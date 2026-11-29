@@ -1,0 +1,37 @@
+{
+  "id": "2026-11-29-swiss-ncsc-first-ai-agent-break-ins",
+  "title": "Switzerland confirms first AI-agent break-ins at critical infrastructure operators",
+  "category": "ai",
+  "priority": 88,
+  "summary": "Switzerland's National Cyber Security Centre said it has confirmed its first cyberattacks carried out with AI agents, hitting organisations in at least two sectors, and that every case it knows of ended in a successful compromise. The agency described agentic offensive frameworks that hunt for exposed systems, choose attack tools and adapt when defences respond, and said the number of such tools available online has almost doubled since October. It urged operators to cut internet exposure, patch critical flaws within 24 hours and enforce multi-factor authentication.",
+  "tags": [
+    "cybersecurity",
+    "ai-agents",
+    "switzerland",
+    "critical-infrastructure"
+  ],
+  "sources": [
+    {
+      "publisher": "Swiss National Cyber Security Centre (NCSC)",
+      "url": "https://www.bacs.admin.ch/en/26-ki-agenten-1-en",
+      "publishedAt": "2026-11-24T00:00:00Z"
+    },
+    {
+      "publisher": "The Hacker News",
+      "url": "https://thehackernews.com/2026/11/switzerland-confirms-ai-assisted.html",
+      "publishedAt": "2026-11-27T00:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-11-29T05:40:00Z",
+  "updatedAt": "2026-11-29T05:40:00Z",
+  "retrievedAt": "2026-11-29T05:40:00Z",
+  "author": {
+    "name": "Aizanoi News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

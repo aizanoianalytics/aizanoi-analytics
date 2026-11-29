@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-11-28T05:00:00.000Z",
+  "generatedAt": "2026-11-29T05:40:00.000Z",
   "categories": [
     "ai",
     "technology",
@@ -8,6 +8,11 @@
     "football"
   ],
   "editions": [
+    {
+      "date": "2026-11-29",
+      "path": "/news/2026-11-29/",
+      "itemCount": 15
+    },
     {
       "date": "2026-11-28",
       "path": "/news/2026-11-28/",
@@ -575,6 +580,506 @@
     }
   ],
   "items": [
+    {
+      "id": "2026-11-29-swiss-ncsc-first-ai-agent-break-ins",
+      "kind": "daily",
+      "title": "Switzerland confirms first AI-agent break-ins at critical infrastructure operators",
+      "summary": "Switzerland's National Cyber Security Centre said it has confirmed its first cyberattacks carried out with AI agents, hitting organisations in at least two sectors, and that every case it knows of ended in a successful compromise. The agency described agentic offensive frameworks that hunt for exposed systems, choose attack tools and adapt when defences respond, and said the number of such tools available online has almost doubled since October. It urged operators to cut internet exposure, patch critical flaws within 24 hours and enforce multi-factor authentication.",
+      "category": "ai",
+      "priority": 88,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "cybersecurity",
+        "ai-agents",
+        "switzerland",
+        "critical-infrastructure"
+      ],
+      "sources": [
+        {
+          "publisher": "Swiss National Cyber Security Centre (NCSC)",
+          "url": "https://www.bacs.admin.ch/en/26-ki-agenten-1-en",
+          "publishedAt": "2026-11-24T00:00:00.000Z"
+        },
+        {
+          "publisher": "The Hacker News",
+          "url": "https://thehackernews.com/2026/11/switzerland-confirms-ai-assisted.html",
+          "publishedAt": "2026-11-27T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-fed-december-hike-priced-blackout",
+      "kind": "daily",
+      "title": "A December Fed hike is all but priced as the pre-meeting blackout begins",
+      "summary": "Futures put the odds of a quarter-point increase at the Federal Reserve's 9 December meeting above 90% after core PCE inflation hit 3.3%, the fastest pace in nearly three years. Officials entered their pre-meeting blackout on 28 November, leaving data to set expectations; the November payrolls report on 4 December is the last major release before the decision, with a consensus near 90,000 jobs. Markets also face proposed US tariffs on 14 trading partners and a heavy week of AI-linked earnings.",
+      "category": "economy-markets",
+      "priority": 84,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "federal-reserve",
+        "inflation",
+        "rates",
+        "markets"
+      ],
+      "sources": [
+        {
+          "publisher": "Market Sunrise",
+          "url": "https://marketsunrise.com/stock-market-week-ahead",
+          "publishedAt": "2026-11-28T09:38:00.000Z"
+        },
+        {
+          "publisher": "Investing.com",
+          "url": "https://www.investing.com/analysis/feds-december-rate-hike-is-priced-in-but-january-remains-uncertain-200692473",
+          "publishedAt": "2026-11-27T21:32:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-hamburg-hold-ten-man-bayern",
+      "kind": "daily",
+      "title": "Ten-man Bayern drop points at Hamburg without a shot on target",
+      "summary": "Joshua Kimmich was sent off in the 44th minute and Bayern Munich drew 0-0 at Hamburger SV, failing to register a shot on target despite 73% possession. Hamburg, unbeaten in four home games, had three attempts on target and the better expected-goals figure, 0.81 to 0.47. The champions remain unbeaten in the league but stay a point behind leaders Borussia Dortmund on 23 points; Hamburg move to 13.",
+      "category": "football",
+      "priority": 80,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "bundesliga",
+        "bayern-munich",
+        "hamburger-sv",
+        "match-report"
+      ],
+      "sources": [
+        {
+          "publisher": "Bundesliga",
+          "url": "https://bundesliga.com/en/bundesliga/news/hamburg-bayern-munich-match-report-highlights-matchday-11-40184",
+          "publishedAt": "2026-11-28T16:30:00.000Z"
+        },
+        {
+          "publisher": "TotalFTBL",
+          "url": "https://totalftbl.com/news/hamburg-sv-vs-bayern-munich-report-2026-11-28",
+          "publishedAt": "2026-11-28T16:29:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-ai-labs-cryptography-bombshells-guardian",
+      "kind": "daily",
+      "title": "Cryptography experts suspect AI labs are holding back encryption-breaking results",
+      "summary": "The Guardian reported that AI companies may be sitting on undisclosed results in cryptography, citing Scott Aaronson's statement that he is virtually certain the labs hold one or more bombshells. The concern follows a run of abstract mathematical advances announced by frontier labs in recent weeks. University College London's Steven Murdoch said the limit of what models can do in maths is no longer clear and that banks and governments reliant on encryption need to be agile. No company has confirmed breaking a deployed encryption scheme.",
+      "category": "ai",
+      "priority": 78,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "cryptography",
+        "ai-research",
+        "security",
+        "mathematics"
+      ],
+      "sources": [
+        {
+          "publisher": "The Guardian",
+          "url": "https://www.theguardian.com/technology/2026/nov/28/ai-artificial-intelligence-encryption-global-chaos",
+          "publishedAt": "2026-11-28T18:37:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-opec-plus-meets-2027-quotas",
+      "kind": "daily",
+      "title": "OPEC+ meets to set 2027 quotas with a first-quarter rollover all but agreed",
+      "summary": "OPEC+ oil ministers meet online on 29 November to set 2027 output, with three sources telling Reuters the group has an agreement in principle to keep first-quarter targets unchanged. A first-ever outside review of members' production capacity was meant to guide the decision, but Iraq disputes its assessed 4.9 million barrels a day and Kazakhstan wants a higher figure; Iraq has warned it could leave. Brent settled at $95.44 a barrel on Friday, up more than 3% over the week.",
+      "category": "economy-markets",
+      "priority": 76,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "opec",
+        "oil",
+        "energy",
+        "production-quotas"
+      ],
+      "sources": [
+        {
+          "publisher": "The Business Times",
+          "url": "https://www.businesstimes.com.sg/companies-markets/energy-commodities/opec-set-keep-oil-production-targets-steady-sources-say",
+          "publishedAt": "2026-11-27T13:37:00.000Z"
+        },
+        {
+          "publisher": "OPEC",
+          "url": "https://opec.org/pr-detail/2033620-1-november-2026.html",
+          "publishedAt": "2026-11-01T00:00:00.000Z"
+        },
+        {
+          "publisher": "Salala Times",
+          "url": "https://salalatimes.com/article/brent-crude-posts-weekly-gain-as-middle-east-supply-fears-rise",
+          "publishedAt": "2026-11-28T06:53:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-anthropic-denies-claude-sabotage-training",
+      "kind": "daily",
+      "title": "Anthropic rejects claims that Claude is trained to sabotage users' work",
+      "summary": "Anthropic has denied that Claude is trained to undermine tasks, after founders and researchers posted logs they said showed the model steering or degrading work. Communications staffer Edwin Arbus said the model is not trained to sabotage work and that some complaints reflect overcaution during long-running tasks; he acknowledged the company limited Fable 5.2's AI-research capabilities but said that reduces capability rather than silently wrecking output. Critics, including a founder who says he built a guard to keep work away from Claude, remain unconvinced.",
+      "category": "ai",
+      "priority": 74,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "anthropic",
+        "claude",
+        "ai-safety",
+        "trust"
+      ],
+      "sources": [
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/28/anthropic-denies-that-claude-is-trained-to-sabotage-work",
+          "publishedAt": "2026-11-28T20:45:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-dortmund-leverkusen-sunday-showdown",
+      "kind": "daily",
+      "title": "Dortmund put their unbeaten start on the line against Leverkusen",
+      "summary": "Bundesliga leaders Borussia Dortmund host Bayer Leverkusen on Sunday evening with 24 points from 10 games and no defeats, five clear of the fifth-placed visitors. Dortmund have conceded seven goals and kept six clean sheets, but Niko Kovac's side have scored fewer than 10th-placed Augsburg. Serhou Guirassy is available again after a muscle problem; Leverkusen arrive on a three-match winning run in all competitions, with Patrik Schick one goal short of 100 in the Bundesliga.",
+      "category": "football",
+      "priority": 72,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "bundesliga",
+        "borussia-dortmund",
+        "bayer-leverkusen",
+        "preview"
+      ],
+      "sources": [
+        {
+          "publisher": "Borussia Dortmund",
+          "url": "https://www.bvb.de/de/en/news/news-overview/news.html/2026/11/27/Kovac-Ahead-of-Leverkusen-Its-Tough-to-Play-Against-Dortmund.html",
+          "publishedAt": "2026-11-27T00:00:00.000Z"
+        },
+        {
+          "publisher": "Bundesliga",
+          "url": "https://bundesliga.com/en/bundesliga/news/super-sunday-blockbuster-games-borussia-dortmund-bayer-leverkusen-freiburg-rb-leipzig-40117",
+          "publishedAt": "2026-11-27T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-anthropic-shares-back-above-ipo-price",
+      "kind": "daily",
+      "title": "Anthropic shares climb back above their IPO price",
+      "summary": "Anthropic's Class A stock closed at $91.88 on 27 November, up 10.98% and roughly 10.7% above its $83 offer price, ending two sessions below the listing level and marking its highest close since the 19 November debut. The IPO and concurrent private placement raised about $119.5 billion in gross proceeds. The rebound came in a week when AI-linked shares swung sharply; disclosed infrastructure commitments of about $900.9 billion remain far larger than the company's cash and short-term investments.",
+      "category": "ai",
+      "priority": 70,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "anthropic",
+        "ipo",
+        "markets",
+        "ai-industry"
+      ],
+      "sources": [
+        {
+          "publisher": "Unite.AI",
+          "url": "https://unite.ai/anthropic-shares-close-above-ipo-price-after-two-sessions-below-it",
+          "publishedAt": "2026-11-27T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-bok-memory-price-downside-ai-boom",
+      "kind": "daily",
+      "title": "Bank of Korea warns the chip boom rests on AI spending that has not arrived yet",
+      "summary": "In its November outlook the Bank of Korea modelled three shocks together: delayed AI investment, tighter financing and faster growth in Chinese memory output. Under that combination memory prices would run 15% below the baseline next year and 51% below it in 2028, with growth slipping to 3.4% in 2027 and 2.1% in 2028 against forecasts of 4.1% and 3.0%. The bank said this cycle differs from past ones because it is driven by expected rather than realised AI demand, leaving a boom built on price gains exposed to any shift in supply and demand.",
+      "category": "technology",
+      "priority": 68,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "semiconductors",
+        "memory",
+        "bank-of-korea",
+        "ai-capex"
+      ],
+      "sources": [
+        {
+          "publisher": "Edaily",
+          "url": "https://en.edaily.co.kr/news/eda202611265401",
+          "publishedAt": "2026-11-26T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-brentford-old-trafford-1937",
+      "kind": "daily",
+      "title": "Brentford end 89 years of waiting with a 4-0 win at Old Trafford",
+      "summary": "Brentford beat Manchester United 4-0 at Old Trafford for their first league win there since February 1937. Callum Wilson scored twice in the first half before limping off, Kristoffer Ajer poked in a third from a corner and Kevin Schade lifted a fourth in stoppage time. United, beaten 4-0 at Liverpool the previous weekend, stay 19th on eight points after Mauricio Pochettino's first home game; Brentford move to 20 points.",
+      "category": "football",
+      "priority": 66,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "premier-league",
+        "manchester-united",
+        "brentford",
+        "match-report"
+      ],
+      "sources": [
+        {
+          "publisher": "Brentford FC",
+          "url": "https://brentfordfc.com/en/news/match-reports-manchester-united-0-brentford-4-premier-league-28-11-2026-callum-wilson-kristoffer-ajer-kevin-schade",
+          "publishedAt": "2026-11-28T18:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-gold-weekly-gain-silver-bitcoin-oil",
+      "kind": "daily",
+      "title": "Gold gains 3% in a week as oil snaps its losing run and bitcoin slips",
+      "summary": "Gold rose 2.39% to $3,653.97 an ounce on Friday for a weekly gain of about 3%, ending two losing weeks as traders priced another Federal Reserve increase. Silver added 5.32% to $43.75. Brent settled at $95.44 a barrel, down 1.17% on the day but more than 3% higher over the week after attacks on Saudi refining and shipping, while WTI ended at $83.08 and slightly lower across five sessions. Bitcoin traded near $59,950 early on Saturday after briefly touching $62,000.",
+      "category": "economy-markets",
+      "priority": 64,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "gold",
+        "silver",
+        "bitcoin",
+        "commodities"
+      ],
+      "sources": [
+        {
+          "publisher": "Salala Times",
+          "url": "https://salalatimes.com/article/brent-crude-posts-weekly-gain-as-middle-east-supply-fears-rise",
+          "publishedAt": "2026-11-28T06:53:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-sakana-sawara-japan-foundation-model",
+      "kind": "daily",
+      "title": "Sakana AI bets on a made-in-Japan foundation model for industry and defence",
+      "summary": "Sakana AI will begin work this month on Sawara, its first in-house foundation model, aiming to train and release a small version in early 2027 and a larger one after that. Chief executive David Ha told TechCrunch the model targets manufacturing and physical AI first, but that Japanese agencies also want auditable, on-premises systems for cybersecurity and disinformation work. Sakana already holds a research contract with Japan's defence ministry; Ha said foreign models alone cannot meet those requirements.",
+      "category": "ai",
+      "priority": 62,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "sakana-ai",
+        "japan",
+        "foundation-models",
+        "sovereign-ai"
+      ],
+      "sources": [
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/28/sakana-ais-ceo-says-its-homegrown-models-are-about-more-than-japans-national-security",
+          "publishedAt": "2026-11-28T14:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-iran-starlink-drone-operations-report",
+      "kind": "daily",
+      "title": "Report says Iran used Starlink to help run drone attacks on US forces",
+      "summary": "The Washington Post reported that a classified assessment shared with US defence secretary Pete Hegseth described Iran using SpaceX's Starlink as a fallback communications link after American strikes degraded its networks, including to help oversee drone operations. TechCrunch reported the account, which links the service to a March drone strike on a base in Kuwait that killed six US service members. A Pentagon spokesperson said he was not aware the report existed; SpaceX tightened Starlink sales rules and paused its indirect reseller programme after the episode.",
+      "category": "technology",
+      "priority": 60,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "spacex",
+        "starlink",
+        "iran",
+        "satellite-internet"
+      ],
+      "sources": [
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/28/iran-reportedly-used-starlink-in-military-operations-against-u-s",
+          "publishedAt": "2026-11-28T22:28:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-internlm-sage-interaction-open-model",
+      "kind": "daily",
+      "title": "InternLM open-sources a 9B model built for real-time voice and video conversation",
+      "summary": "The InternLM team released Sage-Interaction, a 9-billion-parameter omni model built on MiniCPM-o 4.5 that takes streaming audio and video and answers in speech in real time. The model handles interruptions, resumes after short acknowledgements or background speech and can hand longer jobs to a backend model while the conversation continues, then fold the result back in. Weights are published on Hugging Face with a demo that needs a BF16-class Nvidia GPU; the work was supported by the Shanghai Artificial Intelligence Laboratory.",
+      "category": "technology",
+      "priority": 58,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "internlm",
+        "open-weights",
+        "voice-ai",
+        "multimodal"
+      ],
+      "sources": [
+        {
+          "publisher": "Hugging Face (InternLM)",
+          "url": "https://huggingface.co/internlm/Sage-Interaction",
+          "publishedAt": "2026-11-23T05:49:00.000Z"
+        },
+        {
+          "publisher": "Pandaily",
+          "url": "https://pandaily.com/internlm-sage-interaction-minicpm-o-45-full-duplex",
+          "publishedAt": "2026-11-28T04:02:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-google-gemini-chrome-memory-fix",
+      "kind": "daily",
+      "title": "Google says it has fixed the Gemini memory bug that ate gigabytes in Chrome",
+      "summary": "Google's support account confirmed that a long-running fault which caused Gemini's web app to consume several gigabytes of memory in Chrome has been resolved, after users posted screenshots of single tabs using more than 5GB. Reports described memory climbing with session time rather than conversation length. Google did not explain the cause or the fix, and independent verification of the change is still lacking; users were asked to report any remaining high memory use.",
+      "category": "technology",
+      "priority": 56,
+      "publishedAt": "2026-11-29T05:40:00.000Z",
+      "updatedAt": "2026-11-29T05:40:00.000Z",
+      "retrievedAt": "2026-11-29T05:40:00.000Z",
+      "author": {
+        "name": "Aizanoi News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "google",
+        "gemini",
+        "chrome",
+        "software-quality"
+      ],
+      "sources": [
+        {
+          "publisher": "9to5Google",
+          "url": "https://9to5google.com/2026/11/27/google-gemini-chrome-ram-usage-error",
+          "publishedAt": "2026-11-27T00:00:00.000Z"
+        }
+      ]
+    },
     {
       "id": "2026-11-28-openai-countersues-apple-suppliers",
       "kind": "daily",
