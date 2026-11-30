@@ -120,15 +120,21 @@ for(const width of [1280,834,390,320])test(`playlist wheel reaches track 60 and 
   }
   if(width<600){
     const session=await page.context().newCDPSession(page),box=await page.locator('[data-wa-playlist]').boundingBox();
-    const x=box.x+box.width/2,start=box.y+box.height-20,end=box.y+20;
-    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:start}]});
-    for(let i=1;i<=12;i++){await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:start+(end-start)*i/12}]});await page.waitForTimeout(16);}
-    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    await page.waitForFunction(()=>document.querySelector('[data-wa-playlist]').scrollTop>0);
-    assert.notEqual((await scrollMetrics(page)).touch,'none');
-    // Wait for native touch momentum to finish before reversing with a wheel.
-    await page.waitForFunction(()=>{const el=document.querySelector('[data-wa-playlist]'),now=performance.now();const previous=window.__waTouchSettle;if(!previous||previous.top!==el.scrollTop){window.__waTouchSettle={top:el.scrollTop,time:now};return false;}return now-previous.time>200;});
-    await wheelPlaylist(page,-1);
+    const x=box.x+box.width/2;
+    for(const direction of [1,-1]){
+      for(let swipe=0;swipe<25;swipe++){
+        const state=await scrollMetrics(page);if(direction>0?state.top>=state.scroll-state.height-1:state.top===0)break;
+        const start=direction>0?box.y+box.height-20:box.y+20,end=direction>0?box.y+20:box.y+box.height-20;
+        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:start}]});
+        for(let i=1;i<=12;i++){await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:start+(end-start)*i/12}]});await page.waitForTimeout(16);}
+        await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        // Native touch momentum must settle before the next gesture reverses it.
+        await page.waitForFunction(()=>{const el=document.querySelector('[data-wa-playlist]'),now=performance.now();const previous=window.__waTouchSettle;if(!previous||previous.top!==el.scrollTop){window.__waTouchSettle={top:el.scrollTop,time:now};return false;}return now-previous.time>200;});
+      }
+      const state=await scrollMetrics(page);assert.ok(direction>0?state.top>=state.scroll-state.height-1:state.top===0,`touch reaches ${direction>0?'bottom':'top'}: ${JSON.stringify(state)}`);
+      await assertReachable(page,direction>0?'[data-wa-item="59"]':'[data-wa-item="0"]');await assertReachable(page,'[data-wa-play]');
+    }
+    assert.equal((await scrollMetrics(page)).touch,'pan-y');
   }
   assert.equal(await page.locator('[data-wa-item]').count(),60);
   console.log('WINAMP_SCROLL_PASS',JSON.stringify({width,before,bottom,after:await scrollMetrics(page)}));
