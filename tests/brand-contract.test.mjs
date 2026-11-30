@@ -20,7 +20,6 @@ const canonicalIcons = [
   'aizanoi-journal.svg',
   'aizanoi-labs.svg',
   'aizanoi-arcade.svg',
-  'aizanoi-wars.svg',
   'aizanoi-factory.svg',
   'aizanoi-snake-royale.svg'
 ];

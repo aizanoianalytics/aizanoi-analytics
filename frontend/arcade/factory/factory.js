@@ -2232,7 +2232,7 @@
       if (combatOverModal) combatOverModal.hidden = true;
       if (helpModal) helpModal.hidden = true;
       if (combatHudEl) combatHudEl.hidden = false;
-      if (brandKickerEl) brandKickerEl.textContent = 'AIZANOI WARS COMBAT · FACTORY BREACH';
+      if (brandKickerEl) brandKickerEl.textContent = 'FACTORY COMBAT · FACTORY BREACH';
       if (gameModeLabelEl) gameModeLabelEl.textContent = 'Battle Mode';
 
       if (G.enemies && G.enemies.clear) G.enemies.clear();
