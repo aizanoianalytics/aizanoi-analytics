@@ -170,16 +170,11 @@ jobs:
           path: 'artifacts/diagnostics/*'
           retention-days: 3
 
-  browser-smoke:
-    # Preserve the required context while failing closed on every arena shard.
-    needs: arcade-browser
-    if: always()
+  # Independent of the arcade matrix: policy, accessibility and shell coverage.
+  browser-core:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - name: Require successful arcade browser matrix
-        env: { ARCADE_RESULT: '${{ needs.arcade-browser.result }}' }
-        run: test "$ARCADE_RESULT" = success
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
@@ -237,24 +232,6 @@ jobs:
           node tests/cross-device-critical.mjs 2>&1 | tee artifacts/diagnostics/cross-device-critical.log || status=1
           node tests/service-worker-browser.mjs 2>&1 | tee artifacts/diagnostics/service-worker-browser.log || status=1
           exit $status
-      - name: Aizanoi Factory standalone and desktop QA
-        env:
-          ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173'
-        run: |
-          set -o pipefail
-          node --test tests/browser/aizanoi-factory.test.mjs 2>&1 | tee artifacts/diagnostics/aizanoi-factory.log
-      - name: Aizanoi world WebGL smoke
-        env:
-          ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173'
-        run: |
-          set -o pipefail
-          node tests/aizanoi-browser-smoke.mjs 2>&1 | tee artifacts/diagnostics/aizanoi-browser-smoke.log
-      - name: AizanoiOS Aizanoi launch smoke
-        env:
-          ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173'
-        run: |
-          set -o pipefail
-          node --test tests/browser/aizanoi-os-launch.test.mjs 2>&1 | tee artifacts/diagnostics/aizanoi-os-launch.log
       - name: AizanoiOS Arcade and TV surface QA
         env:
           ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173'
@@ -267,6 +244,87 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with: { name: aizanoi-browser-diagnostics, path: 'artifacts/diagnostics/*', retention-days: 3 }
+
+  # Factory dominated eight recent runs (110-198s); world smoke is 19-39s.
+  # Two render runners avoid serializing GPU/software-renderer work with shell QA.
+  # Peak routine fan-out is 16 jobs, not one runner per browser suite.
+  browser-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - surface: factory
+            node-options: --test --test-concurrency=1
+            suites: tests/browser/aizanoi-factory.test.mjs
+          - surface: world
+            node-options: ''
+            suites: tests/aizanoi-browser-smoke.mjs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Restore Playwright browser cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-v1-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install pinned browser QA dependencies
+        run: |
+          mkdir -p artifacts/diagnostics
+          npm ci --ignore-scripts --no-fund
+          node scripts/ci/npm-audit-gate.mjs
+          npx playwright install chromium
+      - name: Build generated News surfaces
+        run: node scripts/news/build-news.mjs
+      - name: Start static frontend server
+        run: |
+          python3 -m http.server 4173 --directory frontend >"${RUNNER_TEMP}/render-http.log" 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 0.5; done
+          cat "${RUNNER_TEMP}/render-http.log"; exit 1
+      - name: Render surface QA
+        env:
+          ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173'
+          RENDER_NODE_OPTIONS: '${{ matrix.node-options }}'
+          RENDER_SUITES: '${{ matrix.suites }}'
+          RENDER_SURFACE: '${{ matrix.surface }}'
+        run: |
+          set -euo pipefail
+          read -r -a options <<< "$RENDER_NODE_OPTIONS"
+          read -r -a suites <<< "$RENDER_SUITES"
+          node "${options[@]}" "${suites[@]}" 2>&1 | tee "artifacts/diagnostics/${RENDER_SURFACE}.log"
+      - name: AizanoiOS Aizanoi launch smoke
+        if: matrix.surface == 'world'
+        env:
+          ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173'
+        run: |
+          set -o pipefail
+          node --test tests/browser/aizanoi-os-launch.test.mjs 2>&1 | tee artifacts/diagnostics/aizanoi-os-launch.log
+      - name: Upload render diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: aizanoi-render-${{ matrix.surface }}-diagnostics
+          path: 'artifacts/diagnostics/*'
+          retention-days: 3
+
+  browser-smoke:
+    # Preserve the protected context; ALL browser owners must actually succeed.
+    needs: [arcade-browser, browser-core, browser-render]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every browser dependency to succeed
+        env:
+          ARCADE_RESULT: '${{ needs.arcade-browser.result }}'
+          CORE_RESULT: '${{ needs.browser-core.result }}'
+          RENDER_RESULT: '${{ needs.browser-render.result }}'
+        run: test "$ARCADE_RESULT" = success && test "$CORE_RESULT" = success && test "$RENDER_RESULT" = success
 
   lighthouse:
     runs-on: ubuntu-latest
