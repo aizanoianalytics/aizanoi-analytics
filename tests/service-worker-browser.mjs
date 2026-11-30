@@ -45,6 +45,13 @@ try {
     await caches.open('aizanoi-field-shell-v1');
   }, { legacyCache: RETIRED_LEGACY_CACHE, retiredRoute: RETIRED_ROUTE, currentRoute: '/journal/' });
 
+  // Seed an unrelated cache as well: deleting old shell namespaces alone is
+  // insufficient proof that activation actually purges each retired prefix.
+  await page.evaluate(async (paths) => {
+    const cache = await caches.open('retirement-regression-cache');
+    for (const path of paths) await cache.put(new Request(path), new Response('retired sentinel'));
+  }, RETIRED);
+
   // ---------------------------------------------------------------------------
   // 2. Install the new release and let activation run.
   // ---------------------------------------------------------------------------
@@ -83,19 +90,19 @@ try {
   // ---------------------------------------------------------------------------
   // 4. No retired entry survives in ANY cache, including the new active one.
   // ---------------------------------------------------------------------------
-  const retiredEntries = await page.evaluate(async (prefix) => {
+  const retiredEntries = await page.evaluate(async (prefixes) => {
     const found = [];
     for (const name of await caches.keys()) {
       const cache = await caches.open(name);
       for (const request of await cache.keys()) {
         const path = new URL(request.url).pathname;
-        if (path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}.`)) {
+        if (prefixes.some(prefix => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}.`))) {
           found.push(`${name}:${path}`);
         }
       }
     }
     return found;
-  }, RETIRED.slice(0, 1)[0] || RETIRED_ROUTE);
+  }, RETIRED);
   assert.deepEqual(retiredEntries, [], `retired routes survived the release transition: ${retiredEntries.join(', ')}`);
 
   // ---------------------------------------------------------------------------
@@ -118,6 +125,24 @@ try {
     !retiredBody.includes('HR Executive Board'),
     `retired HR Full Set content must never be served (offline navigation=${JSON.stringify(retiredNavigation)}, body=${retiredBody.slice(0, 120)})`,
   );
+
+  await page.goto(`${base}/tv/`, { waitUntil: 'networkidle' });
+  // Even a stale entry introduced after activation must never be an offline
+  // fallback, nor may a successful response recache the retired route.
+  await page.evaluate(async (cacheName) => {
+    const cache = await caches.open(cacheName);
+    await cache.put('/arcade/aizanoi-wars/', new Response('Wars stale sentinel'));
+  }, CURRENT_CACHE);
+  await context.setOffline(true);
+  const warsOffline = await page.goto(`${base}/arcade/aizanoi-wars/`, { waitUntil: 'commit', timeout: 15000 })
+    .then(response => Boolean(response?.ok()), () => false);
+  assert.equal(warsOffline, false, 'retired Wars must not resolve offline from cache or shell fallback');
+  await context.setOffline(false);
+  await page.goto(`${base}/tv/`, { waitUntil: 'networkidle' });
+  await page.evaluate(async (cacheName) => {
+    const cache = await caches.open(cacheName);
+    await cache.delete('/arcade/aizanoi-wars/');
+  }, CURRENT_CACHE);
 
   // ---------------------------------------------------------------------------
   // 6. Current products keep the intended offline behaviour.

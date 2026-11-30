@@ -104,13 +104,16 @@ test('cache retirement preserves the bounded offline contract for current produc
 });
 
 
-test('Dungeon retirement purges old caches and forbids offline resurrection without blocking Wars or Markets', async () => {
+test('Dungeon retirement purges old caches and forbids offline resurrection without blocking Factory or Markets', async () => {
   const events = new Map();
   const entries = new Map([
     ['/dungeon/', { old: true }],
+    ['/arcade/aizanoi-wars/', { old: true }],
+    ['/js/v3/apps/aizanoi-wars/src/index.js', { old: true }],
+    ['/assets/icons/aizanoi-wars.svg', { old: true }],
     ['/js/v3/apps/dungeon/src/index.js', { old: true }],
     ['/assets/icons/aizanoi-dungeon.svg', { old: true }],
-    ['/arcade/aizanoi-wars/', { live: true }],
+    ['/arcade/factory/', { live: true }],
     ['/analytics/markets/', { live: true }],
   ]);
   const cache = {
@@ -134,21 +137,23 @@ test('Dungeon retirement purges old caches and forbids offline resurrection with
   let activation;
   events.get('activate')({ waitUntil: (promise) => { activation = promise; } });
   await activation;
-  for (const path of ['/dungeon/', '/js/v3/apps/dungeon/src/index.js', '/assets/icons/aizanoi-dungeon.svg']) {
+  for (const path of ['/dungeon/', '/js/v3/apps/dungeon/src/index.js', '/assets/icons/aizanoi-dungeon.svg', '/arcade/aizanoi-wars/', '/js/v3/apps/aizanoi-wars/src/index.js', '/assets/icons/aizanoi-wars.svg']) {
     assert.equal(entries.has(path), false, `${path} must be purged`);
     await assert.rejects(
       runInNewContext('networkFirstNavigation', sandbox)(new Request(`https://example.test${path}`)),
       /offline/, `${path} must not receive the homepage offline fallback`,
     );
   }
-  assert.equal(entries.has('/arcade/aizanoi-wars/'), true);
+  await runInNewContext('cacheNavigation', sandbox)(new Request('https://example.test/arcade/aizanoi-wars/'), { ok: true, clone: () => ({ stale: true }) });
+  assert.equal(entries.has('/arcade/aizanoi-wars/'), false, 'a retired response must not be recached');
+  assert.equal(entries.has('/arcade/factory/'), true);
   assert.equal(entries.has('/analytics/markets/'), true);
-  assert.deepEqual(await runInNewContext('networkFirstNavigation', sandbox)(new Request('https://example.test/arcade/aizanoi-wars/')), { live: true });
+  assert.deepEqual(await runInNewContext('networkFirstNavigation', sandbox)(new Request('https://example.test/arcade/factory/')), { live: true });
   await assert.rejects(runInNewContext('networkFirstStatic', sandbox)(new Request('https://example.test/js/v3/apps/dungeon/src/index.js')), /Retired asset unavailable/);
 });
 
 
-test('retired Dungeon is absent from current public discovery while Wars, world and Markets remain', () => {
+test('retired Dungeon is absent from current public discovery while Factory, world and Markets remain', () => {
   const surfaces = [
     'frontend/arcade/index.html', 'frontend/forge/index.html', 'frontend/worlds/index.html',
     'frontend/manifest.webmanifest', 'frontend/js/v3/brand-platform.js',
@@ -160,7 +165,7 @@ test('retired Dungeon is absent from current public discovery while Wars, world 
     assert.doesNotMatch(content, /\bDungeon\b|\/dungeon\/|['"]dungeon['"]/i, `${file} must not advertise the retired game`);
   }
   const arcade = readFileSync('frontend/arcade/index.html', 'utf8');
-  assert.match(arcade, /href="\/arcade\/aizanoi-wars\/"/);
+  assert.match(arcade, /href="\/arcade\/factory\/"/);
   assert.match(readFileSync('frontend/worlds/index.html', 'utf8'), /\/worlds\/aizanoi-225\//);
   assert.match(readFileSync('frontend/manifest.webmanifest', 'utf8'), /\/analytics\/markets\//);
 });
