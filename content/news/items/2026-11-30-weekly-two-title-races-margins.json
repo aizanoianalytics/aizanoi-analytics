@@ -1,0 +1,38 @@
+{
+  "id": "2026-11-30-weekly-two-title-races-margins",
+  "title": "Two leagues, two kinds of lead, and the same lesson about margins",
+  "summary": "Arsenal lead by six after twice coming from behind against City, who are now winless in five league games. Dortmund's first defeat leaves them a point clear of Bayern with the top five inside two points. Napoli's goalless night at Sassuolo shows the same mechanic from below: in compressed tables, dropped points against modest opponents cost more than defeats to direct rivals. December's fixture pile-up will test squad depth rather than first-choice elevens.",
+  "category": "football",
+  "priority": 72,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "Arsenal",
+      "url": "https://www.arsenal.com/news/report-arsenal-2-2-manchester-city-a2IvN3U8FBtA",
+      "publishedAt": "2026-11-29T19:30:00Z"
+    },
+    {
+      "publisher": "Flashscore",
+      "url": "https://www.flashscore.com/news/soccer-bundesliga-borussia-dortmund-bayer-leverkusen-report-2026-11-29/OAP2l7eR",
+      "publishedAt": "2026-11-29T21:30:00Z"
+    },
+    {
+      "publisher": "Flashscore",
+      "url": "https://www.flashscoreusa.com/news/soccer-serie-a-sassuolo-napoli-report-2026-11-29/GMJtsPm1/",
+      "publishedAt": "2026-11-29T18:00:00Z"
+    }
+  ],
+  "kind": "weekly",
+  "week": "2026-W49",
+  "publishedAt": "2026-11-30T05:00:00Z",
+  "updatedAt": "2026-11-30T05:00:00Z",
+  "retrievedAt": "2026-11-30T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

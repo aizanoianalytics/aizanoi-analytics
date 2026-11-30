@@ -1,0 +1,37 @@
+{
+  "id": "2026-11-30-sap-ten-thousand-ai-restructuring",
+  "title": "SAP weighs at least 10,000 job cuts as it rebuilds the business for AI",
+  "summary": "Bloomberg reported, and Reuters confirmed with sources, that SAP is preparing to eliminate at least 10,000 positions, roughly 9% of a workforce of about 113,000, with product, engineering and sales in focus. The company said only that roles will naturally change and that no decisions are final. German staff hold employment protection through 2028, so the deepest cuts may fall outside SAP's home market. It would be a second restructuring of similar size in under three years.",
+  "category": "technology",
+  "priority": 76,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/11/27/sap-job-cuts-ai-restructuring.html",
+      "publishedAt": "2026-11-27T06:36:00Z"
+    },
+    {
+      "publisher": "Reuters (via StreetInsider)",
+      "url": "https://www.streetinsider.com/Reuters/Software+giant+SAP+weighs+major+job+cuts+as+AI+transforms+sector%2C+sources+say/27405157.html",
+      "publishedAt": "2026-11-27T09:24:00Z"
+    },
+    {
+      "publisher": "Calcalist",
+      "url": "https://www.calcalistech.com/ctechnews/article/al8iwkfjx",
+      "publishedAt": "2026-11-26T18:48:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-11-30T05:00:00Z",
+  "updatedAt": "2026-11-30T05:00:00Z",
+  "retrievedAt": "2026-11-30T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
