@@ -2,7 +2,7 @@
 
 Purpose: same-origin curated music library plus local-first audio playback from user-selected files and the shared Workspace Music folder.
 
-- `assets/library.json` owns 30 owner-authorized tracks in original numeric order; each row records source video id, duration, byte size and SHA-256.
+- `assets/library.json` owns 60 owner-authorized tracks: the original 30 unchanged, followed by the second authorized batch in its numeric order; each row records source video id, duration, byte size and SHA-256.
 - `assets/*.m4a` are audio-only AAC stream copies (no re-encoding); original video/ZIP files are not published.
 - Fresh profiles load the library without autoplay; existing/cleared playlists opt in via **Load music library**. Loading merges missing library ids, preserving Workspace tracks and avoiding duplicates. Clear removes playlist references only.
 - Browser coverage: `tests/browser/winamp-library.test.mjs`; metadata/hash contract: `tests/winamp-library.test.mjs`.

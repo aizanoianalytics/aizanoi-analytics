@@ -15,10 +15,10 @@ async function open(page){await page.evaluate(()=>window.AIZANOI_OS.openApp('win
 async function count(page,n){await page.waitForFunction(expected=>document.querySelectorAll('[data-wa-item]').length===expected,n);}
 async function playing(page,path){await page.waitForFunction(expected=>{const a=document.querySelector('[data-wa-audio]');return a&&!a.paused&&!a.error&&a.currentTime>0.15&&a.currentSrc.endsWith(expected);},path,{timeout:30000});}
 
-test('all 30 shipped tracks have browser metadata; trusted playback, next/previous and close release media',async()=>withPlayer(async page=>{
-  await open(page);await count(page,30);
+test('all 60 shipped tracks have browser metadata; trusted playback, next/previous and close release media',async()=>withPlayer(async page=>{
+  await open(page);await count(page,60);
   const response=await page.request.get(`${base}/js/v3/apps/winamp/assets/library.json`);assert.equal(response.status(),200);
-  const {tracks}=await response.json();assert.equal(tracks.length,30);
+  const {tracks}=await response.json();assert.equal(tracks.length,60);
   assert.deepEqual(await page.locator('[data-wa-item] strong').allTextContents(),tracks.map(t=>t.name));
   assert.equal(await page.locator('[data-wa-audio]').evaluate(a=>a.paused&&!a.getAttribute('src')),true,'fresh library does not autoplay/download audio');
   const metadata=[];
@@ -31,6 +31,10 @@ test('all 30 shipped tracks have browser metadata; trusted playback, next/previo
     }),track);
     assert.ok(Math.abs(result.duration-track.duration)<0.3,JSON.stringify(result));metadata.push(result);
   }
+  await page.click('[data-wa-item="0"]');await playing(page,tracks[0].url);
+  for(let i=1;i<tracks.length;i++){await page.click(`[data-wa-item="${i}"]`);await playing(page,tracks[i].url);}
+  await page.click('[data-wa-next]');await playing(page,tracks[0].url);
+  await page.click('[data-wa-prev]');await playing(page,tracks[59].url);
   await page.click('[data-wa-item="0"]');await playing(page,tracks[0].url);
   await page.click('[data-wa-next]');await playing(page,tracks[1].url);
   await page.click('[data-wa-prev]');await playing(page,tracks[0].url);
@@ -45,6 +49,18 @@ test('all 30 shipped tracks have browser metadata; trusted playback, next/previo
   console.log('WINAMP_LIBRARY_PLAYBACK',JSON.stringify({metadataCount:metadata.length,...evidence,noRequestsAfterClose:true}));
 }));
 
+test('existing 30-track playlist appends second batch once without changing original order',async()=>withPlayer(async page=>{
+  const response=await page.request.get(`${base}/js/v3/apps/winamp/assets/library.json`);
+  const {tracks}=await response.json();
+  const original=tracks.slice(0,30).map(({id,order,name})=>({source:'library',id,order,name}));
+  await page.evaluate(({key,original})=>localStorage.setItem(key,JSON.stringify(original)),{key,original});
+  await open(page);await count(page,30);
+  assert.match(await page.locator('[data-wa-load-library]').innerText(),/60 tracks/);
+  await page.click('[data-wa-load-library]');await count(page,60);
+  await page.click('[data-wa-load-library]');await page.waitForFunction(()=>!document.querySelector('[data-wa-load-library]').disabled);
+  assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),tracks.map(({id,order,name})=>({source:'library',id,order,name})));
+}));
+
 test('existing Workspace playlist merges library once, persists removal/reorder and respects clear on reopen',async()=>withPlayer(async page=>{
   await page.evaluate(async playlistKey=>{
     const fs=await import('/js/v3/workspace/fs.js');
@@ -52,22 +68,22 @@ test('existing Workspace playlist merges library once, persists removal/reorder 
     localStorage.setItem(playlistKey,JSON.stringify([{source:'workspace',id:node.id,name:node.name}]));
   },key);
   await open(page);await count(page,1);
-  await page.click('[data-wa-load-library]');await count(page,31);
-  await page.click('[data-wa-load-library]');await page.waitForFunction(()=>!document.querySelector('[data-wa-load-library]').disabled);await count(page,31);
+  await page.click('[data-wa-load-library]');await count(page,61);
+  await page.click('[data-wa-load-library]');await page.waitForFunction(()=>!document.querySelector('[data-wa-load-library]').disabled);await count(page,61);
   await page.click('[data-wa-move-up="2"]');
   assert.match(await page.locator('[data-wa-item="1"]').innerText(),/enter the east/);
-  await page.click('[data-wa-remove="2"]');await count(page,30);
+  await page.click('[data-wa-remove="2"]');await count(page,60);
   await page.locator('.az-window[data-app-id="winamp"] [data-action="close"]').click();
-  await open(page);await count(page,30);
+  await open(page);await count(page,60);
   assert.match(await page.locator('[data-wa-item="0"]').innerText(),/Owner local track/);
   await page.click('[data-wa-clear]');await count(page,0);
   await page.locator('.az-window[data-app-id="winamp"] [data-action="close"]').click();await open(page);await count(page,0);
   assert.equal(await page.evaluate(async()=>{const fs=await import('/js/v3/workspace/fs.js');return (await fs.childrenOf(fs.MUSIC_ID)).some(n=>n.name==='Owner local track.wav');}),true,'clear never deletes Workspace files');
-  await page.click('[data-wa-load-library]');await count(page,30);
+  await page.click('[data-wa-load-library]');await count(page,60);
 }));
 
 for(const width of [834,390,320])test(`library controls reachable at ${width}px`,async()=>withPlayer(async page=>{
-  await open(page);await count(page,30);
+  await open(page);await count(page,60);
   assert.ok(await page.locator('[data-wa-load-library]').isVisible());
   assert.equal(await page.locator('.az-winamp').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   await page.click('[data-wa-play]');await playing(page,'01-QDS6xS6uo1I.m4a');
