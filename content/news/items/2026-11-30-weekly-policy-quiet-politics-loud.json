@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-30-weekly-policy-quiet-politics-loud",
+  "title": "Policy went quiet for a week and politics filled the silence",
+  "summary": "The Federal Reserve is in its pre-meeting blackout before 9 December with a quarter-point hike priced above 90%, and payrolls on 4 December are the last input that matters. OPEC+ deferred 2027 quotas to June while leaving output flat, and Spain's right won 186 seats. Monday's Asian rally suggests investors are treating all three as known unknowns. What remains unresolved is not the December decisions but the 2027 supply and fiscal paths, both now pushed past the next meeting.",
+  "category": "economy-markets",
+  "priority": 80,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "Investing.com",
+      "url": "https://www.investing.com/analysis/feds-december-rate-hike-is-priced-in-but-january-remains-uncertain-200692473",
+      "publishedAt": "2026-11-27T21:32:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/11/29/opec-oil-output-iran-war.html",
+      "publishedAt": "2026-11-29T14:00:00Z"
+    },
+    {
+      "publisher": "EFE",
+      "url": "https://efe.com/english/latest-news/2026-11-30/spain-election-pp-wins-majority-vox/",
+      "publishedAt": "2026-11-30T00:30:00Z"
+    },
+    {
+      "publisher": "CNBC-TV18",
+      "url": "https://www.tradingview.com/news/cnbctv:2713ce1fb094b:0",
+      "publishedAt": "2026-11-30T02:30:00Z"
+    }
+  ],
+  "kind": "weekly",
+  "week": "2026-W49",
+  "publishedAt": "2026-11-30T05:00:00Z",
+  "updatedAt": "2026-11-30T05:00:00Z",
+  "retrievedAt": "2026-11-30T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

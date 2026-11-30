@@ -1,0 +1,32 @@
+{
+  "id": "2026-11-30-openai-gpt62-meter-correction",
+  "title": "OpenAI's billing fix means GPT-6.2 Astra burns allowances 40% faster",
+  "summary": "A launch-week accounting error discounted usage of GPT-6.2 Astra and Sol for most subscribers, OpenAI's Thibault Sottiaux said. With the meter corrected, the same work now reaches plan limits 40% faster on Astra and 25% faster on Sol, though both still go further than the models they replaced. OpenAI will not bill retroactively and is adding one banked reset for Go, Plus, Pro and Business. The price did not change; the amount of work it buys did.",
+  "category": "technology",
+  "priority": 55,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "InfoWorld",
+      "url": "https://www.infoworld.com/article/4253883/openais-gpt%E2%80%916-2-correction-means-you-get-less-ai-for-the-same-fee.html",
+      "publishedAt": "2026-11-27T14:00:00Z"
+    },
+    {
+      "publisher": "BleepingComputer",
+      "url": "https://www.bleepingcomputer.com/news/artificial-intelligence/openai-warns-gpt-62-astra-will-hit-usage-limits-40-percent-faster-because-it-fixed-a-bug/",
+      "publishedAt": "2026-11-26T16:06:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-11-30T05:00:00Z",
+  "updatedAt": "2026-11-30T05:00:00Z",
+  "retrievedAt": "2026-11-30T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
