@@ -41,6 +41,8 @@ Every browser-driving suite has exactly one owner, so removing a suite from rout
 
 Software-rendered WebGL suites must run sequentially: parallel worlds time each other out on a small runner.
 
+Routine browser coverage runs independently: the 11-arena `arcade-browser` matrix, `browser-core` (production Nginx policy, accessibility, critical/device/service-worker, Arcade/TV/Winamp), and the two-runner `browser-render` matrix (Factory; world plus AizanoiOS launcher). Suites execute sequentially within each runner. `browser-smoke` is a checkout-free, fail-closed aggregate requiring **success** from all three owners, including every matrix shard; failure, cancellation or skipping cannot satisfy it. Full coverage remains enabled on every PR and main push. Core retains `aizanoi-browser-diagnostics`; render runners upload separate `aizanoi-render-<surface>-diagnostics` artifacts.
+
 Branch protection is **not** verified by CI. A repository cannot read its own protection rules without elevated credentials, so the deterministic contract is the workflow assertions in `tests/test-ownership.test.mjs`; the separate live check runs only where a `gh` CLI with admin scope happens to exist and otherwise reports itself as **skipped**, never as verified. The authoritative required routine checks are `validate`, `browser-smoke` and `lighthouse` — see `docs/HERMES_OPERATIONS.md`.
 
 Run the applicable validation commands from root `AGENTS.md`; do not weaken a failing safety or architecture test simply to make CI green. Narrow compatibility exceptions must remain explicit and exact.
