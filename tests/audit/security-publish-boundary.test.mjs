@@ -288,6 +288,7 @@ const TRADE_ARENA_JSON = new Set([
 ]);
 
 const ALLOWED_JSON = [
+  /^frontend\/js\/v3\/apps\/winamp\/assets\/library\.json$/, // Owner-authorized shipped music metadata.
   /\/js\/v3\/apps\/trade-arena\/manifest\.json$/,
   /\/manifest\.webmanifest$/,
   /\/sitemap\.xml$/,
