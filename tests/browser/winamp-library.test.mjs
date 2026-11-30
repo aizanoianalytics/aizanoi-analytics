@@ -5,7 +5,7 @@ const base=process.env.ANCIENT_WORLD_BASE_URL||'http://127.0.0.1:4173';
 const key='aizanoi-winamp-playlist-v1';
 async function withPlayer(fn,viewport={width:1280,height:860}){
   const browser=await chromium.launch({headless:true});
-  const context=await browser.newContext({viewport,serviceWorkers:'block'});
+  const context=await browser.newContext({viewport,serviceWorkers:'block',isMobile:viewport.width<600,hasTouch:viewport.width<1200});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
@@ -88,6 +88,57 @@ for(const width of [834,390,320])test(`library controls reachable at ${width}px`
   assert.equal(await page.locator('.az-winamp').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   await page.click('[data-wa-play]');await playing(page,'01-QDS6xS6uo1I.m4a');
 },{width,height:900}));
+
+async function scrollMetrics(page){return page.locator('[data-wa-playlist]').evaluate(el=>({top:el.scrollTop,height:el.clientHeight,scroll:el.scrollHeight,width:el.clientWidth,scrollWidth:el.scrollWidth,touch:getComputedStyle(el).touchAction,chain:(()=>{const chain=[];for(let n=el;n&&n!==document.body;n=n.parentElement){const c=getComputedStyle(n);chain.push({class:n.className,height:n.clientHeight,scroll:n.scrollHeight,overflow:c.overflow,minHeight:c.minHeight});}return chain;})()}));}
+async function wheelPlaylist(page,direction){
+  const list=page.locator('[data-wa-playlist]');
+  await list.hover();await page.mouse.wheel(0,direction*10000);
+  await page.waitForFunction(d=>{const el=document.querySelector('[data-wa-playlist]');return d>0?el.scrollTop>0&&Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop)<2:el.scrollTop===0;},direction,{timeout:5000});
+}
+async function assertReachable(page,selector){
+  assert.equal(await page.locator(selector).evaluate(el=>{const r=el.getBoundingClientRect(),parent=el.closest('.az-window-body').getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.top>=parent.top-1&&r.bottom<=parent.bottom+1&&r.left>=parent.left-1&&r.right<=parent.right+1&&!!hit&&(el===hit||el.contains(hit));}),true,`${selector} is inside window and hit-testable`);
+}
+for(const width of [1280,834,390,320])test(`playlist wheel reaches track 60 and returns to 1 at ${width}px`,async()=>withPlayer(async page=>{
+  await open(page);await count(page,60);await page.waitForTimeout(400);
+  const before=await scrollMetrics(page);console.log('WINAMP_SCROLL_BEFORE',width,JSON.stringify(before));
+  assert.ok(before.scroll>before.height,'playlist must be a bounded scroll area, not full-content height');
+  await wheelPlaylist(page,1);await assertReachable(page,'[data-wa-item="59"]');await assertReachable(page,'[data-wa-play]');
+  const bottom=await scrollMetrics(page);assert.ok(bottom.scrollWidth<=bottom.width+1,'no horizontal clipping');
+  await wheelPlaylist(page,-1);await assertReachable(page,'[data-wa-item="0"]');await assertReachable(page,'[data-wa-load-library]');
+  if(width===1280){
+    // Exercise the canonical window manager's resize and maximize/restore paths.
+    const windowEl=page.locator('.az-window[data-app-id="winamp"]');
+    const initial=await windowEl.boundingBox();
+    await windowEl.locator('[data-action="menu"]').click();await page.locator('[data-window-command="resize"]').click();
+    await page.keyboard.press('Shift+ArrowUp');await page.keyboard.press('Shift+ArrowUp');await page.keyboard.press('Shift+ArrowRight');await page.keyboard.press('Enter');
+    assert.ok((await windowEl.boundingBox()).height<initial.height,'window actually resized');
+    await wheelPlaylist(page,1);await assertReachable(page,'[data-wa-item="59"]');await assertReachable(page,'[data-wa-play]');await wheelPlaylist(page,-1);
+    await windowEl.locator('[data-action="menu"]').click();await page.locator('[data-window-command="maximize"]').click();await page.waitForTimeout(400);
+    assert.match(await windowEl.getAttribute('class'),/is-maximized/);
+    await wheelPlaylist(page,1);await assertReachable(page,'[data-wa-item="59"]');await wheelPlaylist(page,-1);
+    await windowEl.locator('[data-action="menu"]').click();await page.locator('[data-window-command="maximize"]').click();await page.waitForTimeout(400);await assertReachable(page,'[data-wa-play]');
+  }
+  if(width<600){
+    const session=await page.context().newCDPSession(page),box=await page.locator('[data-wa-playlist]').boundingBox();
+    const x=box.x+box.width/2;
+    for(const direction of [1,-1]){
+      for(let swipe=0;swipe<25;swipe++){
+        const state=await scrollMetrics(page);if(direction>0?state.top>=state.scroll-state.height-1:state.top===0)break;
+        const start=direction>0?box.y+box.height-20:box.y+20,end=direction>0?box.y+20:box.y+box.height-20;
+        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:start}]});
+        for(let i=1;i<=12;i++){await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:start+(end-start)*i/12}]});await page.waitForTimeout(16);}
+        await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        // Native touch momentum must settle before the next gesture reverses it.
+        await page.waitForFunction(()=>{const el=document.querySelector('[data-wa-playlist]'),now=performance.now();const previous=window.__waTouchSettle;if(!previous||previous.top!==el.scrollTop){window.__waTouchSettle={top:el.scrollTop,time:now};return false;}return now-previous.time>200;});
+      }
+      const state=await scrollMetrics(page);assert.ok(direction>0?state.top>=state.scroll-state.height-1:state.top===0,`touch reaches ${direction>0?'bottom':'top'}: ${JSON.stringify(state)}`);
+      await assertReachable(page,direction>0?'[data-wa-item="59"]':'[data-wa-item="0"]');await assertReachable(page,'[data-wa-play]');
+    }
+    assert.equal((await scrollMetrics(page)).touch,'pan-y');
+  }
+  assert.equal(await page.locator('[data-wa-item]').count(),60);
+  console.log('WINAMP_SCROLL_PASS',JSON.stringify({width,before,bottom,after:await scrollMetrics(page)}));
+},{width,height:740}));
 
 test('closing during a pending library load aborts and cannot repopulate a closed player',async()=>withPlayer(async page=>{
   let release;const gate=new Promise(resolve=>{release=resolve;});
