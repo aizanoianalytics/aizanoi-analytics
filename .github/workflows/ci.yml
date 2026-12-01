@@ -231,6 +231,7 @@ jobs:
           node tests/cross-browser-critical.mjs 2>&1 | tee artifacts/diagnostics/cross-browser-critical.log || status=1
           node tests/cross-device-critical.mjs 2>&1 | tee artifacts/diagnostics/cross-device-critical.log || status=1
           node tests/service-worker-browser.mjs 2>&1 | tee artifacts/diagnostics/service-worker-browser.log || status=1
+          node tests/recruitment-university-browser-qa.mjs 2>&1 | tee artifacts/diagnostics/recruitment-university-browser-qa.log || status=1
           exit $status
       - name: AizanoiOS Arcade and TV surface QA
         env:
