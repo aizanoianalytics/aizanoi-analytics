@@ -2032,6 +2032,8 @@ table thead th {
 
   </style>
   <script>try { var savedTheme = localStorage.getItem("aizanoi-theme"); if (savedTheme === "momentum" || savedTheme === "night" || savedTheme === "tb-theme" || savedTheme === "forest" || savedTheme === "forest-light") document.documentElement.setAttribute("data-theme", savedTheme); else document.documentElement.removeAttribute("data-theme"); } catch (e) {}</script>
+  <script src="university.js"></script>
+  <link rel="stylesheet" href="university.css">
 </head>
 <body>
 
@@ -2109,12 +2111,32 @@ table thead th {
         <span class="tab-badge" id="internCandidateTabCount">0</span>
       </button>
       <button type="button" class="nav-tab" data-view="reference-recent"><span>Referanslı Adaylar</span><span class="tab-badge" id="referenceRecentBadge">0</span></button>
+      <button type="button" class="nav-tab" data-view="university-cooperation"><span>Üniversite İş Birliği</span><span class="tab-badge" id="universityBadge">0</span></button>
 
     </nav>
   </header>
 
   <!-- MAIN APP CONTAINER -->
   <main class="app-main">
+    <section class="view-panel" data-view-panel="university-cooperation" id="universityPanel" aria-labelledby="universityTitle">
+      <article class="card">
+        <div class="card-header"><div><h2 class="card-title" id="universityTitle">Üniversite İş Birliği</h2><p class="card-subtitle" id="universityState" role="status"></p></div></div>
+        <p class="card-subtitle">Sheet1 · 37 sütunlu öğrenci iş birliği başvuru formu. Dosya sunucuya gönderilmez. Ad, soyad, telefon, e-posta, doğum tarihi ve profil adresleri alınmaz. Analitik alanlar yalnızca bu tarayıcıda saklanır; ortak cihazda işiniz bitince yerel veriyi silin. Bu görünüm bir işe alım sonuç / başarı metriği değildir.</p>
+        <div class="dropzone" id="universityDropzone" tabindex="0" role="button" aria-label="Üniversite iş birliği Excel dosyasını yükle"><div class="drop-title">Excel yükle veya yeniden yükle</div><p class="drop-sub">Sheet1 · .xlsx / .xlsm / .xls · en fazla 50MB · aynı Id yalnızca bir kez alınır; yeniden yükleme önceki üniversite verisini değiştirir.</p><input type="file" id="universityFileInput" accept=".xlsx,.xlsm,.xls" hidden></div>
+        <div id="universityImportResult" role="status" aria-live="polite"></div>
+        <div class="university-actions"><button type="button" class="btn btn-white" id="universityReset">Yalnızca üniversite yerel verisini sil</button><button type="button" class="btn btn-white" id="universityExport">Filtreli analitiği Excel indir</button></div>
+      </article>
+      <div id="universityKpis" class="university-kpis"></div>
+      <details class="card university-filters"><summary>Filtreler · çoklu seçim</summary><p class="card-subtitle">Masaüstünde Ctrl / Cmd ile birden fazla değer seçin. Tüm grafikler ve tablo aynı filtreli kayıtları kullanır.</p>
+        <label>Analitik alanlarda ara<input id="universitySearch" type="search" class="filter-input" placeholder="Üniversite, bölüm, kariyer…"></label>
+        <div class="university-filter-grid"><label>Üniversite<select multiple size="3" data-university-filter="university"></select></label><label>Akademik durum<select multiple size="3" data-university-filter="academic"></select></label><label>İngilizce<select multiple size="3" data-university-filter="english"></select></label><label>Kariyer tercihi<select multiple size="3" data-university-filter="career"></select></label><label>Başvuru kaynağı<select multiple size="3" data-university-filter="source"></select></label><label>Başvuru ayı<select multiple size="3" data-university-filter="month"></select></label></div>
+        <button type="button" class="btn btn-white" id="universityClear">Filtreleri temizle</button>
+      </details>
+      <p class="card-subtitle" id="universityCount" aria-live="polite"></p>
+      <p class="card-subtitle">Veri kalitesi: eksik üniversite / başlangıç / tamamlama tarihi, ters tarih sırası veya 0–4 dışında GPA. Geçerli 0–4 GPA aralıkları aynen korunur; orta noktaya veya ortalamaya çevrilmez. Geçersiz GPA dağılımda “Belirtilmemiş” olarak sayılır; geçersiz / ters tamamlama tarihi ay grafiğinde “Belirtilmemiş” olarak sayılır. Kariyer ve akademik durumlar form yanıtlarıdır, süreç sonucu değildir.</p>
+      <div id="universityCharts" class="university-charts"></div>
+      <article class="card"><h3 class="card-title">Başvuru analitiği</h3><div class="university-table-wrap" tabindex="0" role="region" aria-label="Üniversite başvuru tablosu"><table class="data-table"><thead><tr><th scope="col">Yerel sıra</th><th scope="col">Üniversite</th><th scope="col">Bölüm</th><th scope="col">Akademik durum</th><th scope="col">İngilizce</th><th scope="col">Kariyer</th><th scope="col">Başvuru ayı</th><th scope="col">GPA</th></tr></thead><tbody id="universityTable"></tbody></table></div><p id="universityEmpty" hidden>Filtrelere uygun kayıt yok. Filtreleri temizleyin veya Excel yükleyin.</p><div class="university-actions"><button type="button" class="btn btn-white" id="universityPrev">Önceki</button><span id="universityPage"></span><button type="button" class="btn btn-white" id="universityNext">Sonraki</button></div></article>
+    </section>
 
     <!-- GLOBAL FILTER BAR (Present on Dashboard, Cumulative, Pipeline, Candidates, Records) -->
     <section class="filter-bar" id="globalFilterBar" data-collapsible="false">
@@ -4659,7 +4681,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     }
 
     // PORTABLE HTML EXPORT
-    function downloadPortableHtml() {
+    async function downloadPortableHtml() {
       try {
         if (!portableTemplateHtml) throw new Error("Şablon hazır değil.");
         if (!state.portablePayload) throw new Error("Gömülecek veri yüklenmedi.");
@@ -4673,7 +4695,8 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         const marker = /(<script[^>]*\bid="igatsEmbeddedData"[^>]*>)[\s\S]*?(<\/script>)/i;
         if (!marker.test(portableTemplateHtml)) throw new Error("Gömülü veri alanı bulunamadı.");
 
-        const output = portableTemplateHtml.replace(marker, (_, open, close) => `${open}${safeJson}${close}`);
+        const portableSource = await UniversityCooperation.portableTemplate(portableTemplateHtml);
+        const output = portableSource.replace(marker, (_, open, close) => `${open}${safeJson}${close}`);
         const blob = new Blob([output], { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -5081,6 +5104,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     // workbooks together; each file is routed by its header schema, never by filename.
     function detectWorkbookKind(buffer) {
       const workbook = XLSX.read(buffer, { type: "array", cellDates: true, cellFormula: false });
+      if (UniversityCooperation.matches(workbook)) return { kind: "university", workbook };
       if (Object.keys(REFERENCED_SHEETS).some(name => workbook.SheetNames.includes(name))) {
         return { kind: "referenced", workbook };
       }
@@ -5111,6 +5135,11 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     async function routeSingleWorkbook(file) {
       const buffer = await file.arrayBuffer();
       const detected = detectWorkbookKind(buffer);
+      if (detected.kind === "university") {
+        const count = UniversityCooperation.load(detected.workbook);
+        navigate("university-cooperation");
+        return { file: file.name, kind: "university", detail: `${count} başvuru · Sheet1 · önceki üniversite verisinin yerini aldı` };
+      }
       if (detected.kind === "referenced") {
         const parsed = parseReferencedWorkbook(detected.workbook);
         referencedData = parsed; // atomic: failed validation keeps the previous view
@@ -5166,7 +5195,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         let recruitmentLoaded = false;
         let internLoaded = false;
         let candidateLoaded = false;
-        const KIND_LABEL = { recruitment: "İşe alım panosu", intern: "Staj paneli", candidate: "Aday Takip panosu", referenced: "Referanslı Adaylar" };
+        const KIND_LABEL = { university: "Üniversite İş Birliği", recruitment: "İşe alım panosu", intern: "Staj paneli", candidate: "Aday Takip panosu", referenced: "Referanslı Adaylar" };
         for (const file of files) {
           try {
             const outcome = await routeSingleWorkbook(file);
@@ -7683,6 +7712,8 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
           if (e.dataTransfer.files.length) handleUnifiedExcelFiles(e.dataTransfer.files, $(resultId));
         });
       }
+      UniversityCooperation.init();
+      bindImportDropzone("#universityDropzone", "#universityFileInput", "#universityImportResult");
       bindImportDropzone("#unifiedExcelDropzone", "#unifiedExcelInput", "#unifiedImportResult");
       bindImportDropzone("#referencedDropzone", "#referencedFileInput", "#referencedImportResult");
       document.body.append($("#referencedDetailBg"), $("#referencedDetail"));

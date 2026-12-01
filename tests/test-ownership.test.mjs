@@ -222,10 +222,11 @@ test('routine browser topology preserves exactly-once coverage and independent r
     'tests/browser/aizanoi-os-launch.test.mjs', 'tests/browser/aizanoi-os-snake-royale.test.mjs',
     'tests/browser/aizanoi-os-videos.test.mjs', 'tests/browser/winamp-library.test.mjs',
     'tests/browser/nginx-production-policy.test.mjs', 'tests/representative-a11y.mjs',
+    'tests/recruitment-university-browser-qa.mjs',
     'tests/cross-browser-critical.mjs', 'tests/cross-device-critical.mjs', 'tests/service-worker-browser.mjs',
   ];
   const actual = [...(job('browser-core') + render).matchAll(/tests\/(?:browser\/)?[a-z0-9-]+(?:\.test)?\.mjs/g)].map((m) => m[0]);
-  assert.deepEqual(actual.sort(), expected.sort(), 'all eleven existing non-arcade browser suites execute exactly once');
+  assert.deepEqual(actual.sort(), expected.sort(), 'all maintained non-arcade browser suites execute exactly once');
   assert.match(workflows.ci, /push:\n    branches: \[main\]\n  pull_request:\n  workflow_dispatch:/);
   assert.doesNotMatch(workflows.ci, /paths-ignore:|paths:|continue-on-error:/);
 });
