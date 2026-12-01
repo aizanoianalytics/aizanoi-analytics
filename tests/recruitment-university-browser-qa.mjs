@@ -103,6 +103,15 @@ try {
       assert.ok(bytes.includes(source)); assert.ok(!bytes.includes('<script src="university.js"></script>'));
       const portablePath = `${await file.path()}.html`; writeFileSync(portablePath,bytes);
       const portable = await context.newPage(); await portable.goto(`file://${portablePath}`); await portable.waitForFunction(() => document.getElementById('universityBadge')?.textContent === '8'); await portable.close(); unlinkSync(portablePath);
+      // Prior release persisted only a month: never invent a completion day.
+      await page.evaluate(() => localStorage.setItem(UniversityCooperation.storageKey, JSON.stringify({version:1,duplicates:0,rejected:0,rows:[{record:1,university:'Legacy synthetic',month:'2026-01',gpa:null,gpaBand:'',quality:false}]})));
+      await page.reload({waitUntil:'domcontentloaded'}); await page.waitForFunction(() => document.getElementById('universityBadge').textContent === '1'); await open();
+      assert.equal(await page.locator('#universityFrom').isDisabled(), true);
+      assert.equal(await page.locator('#universityTo').isDisabled(), true);
+      assert.match(await page.locator('#universityDateNote').textContent(), /önceki sürüm/i);
+      assert.match(await page.locator('#universityCount').textContent(), /^1 \/ 1/);
+      await importFile(payload); await page.waitForFunction(() => document.getElementById('universityBadge').textContent === '31');
+      assert.equal(await page.locator('#universityFrom').isDisabled(), false);
     }
     if (process.env.UNIVERSITY_PRIVATE_XLSX && width === 1440) {
       await importFile(process.env.UNIVERSITY_PRIVATE_XLSX);

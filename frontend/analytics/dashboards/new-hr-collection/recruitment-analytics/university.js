@@ -118,7 +118,7 @@ var UniversityCooperation = (() => {
   const demo = { version: 1, duplicates: 0, rejected: 0, rows: Array.from({length: 8}, (_, i) => ({
     record: i + 1, source: 'Örnek Kariyer Etkinliği', university: `Örnek Üniversite ${i % 3 + 1}`, faculty: 'Örnek Fakülte', department: 'Örnek Bölüm',
     academic: i % 2 ? 'Student' : 'Recent Graduate', english: i % 2 ? 'B2' : 'C1', career: i % 2 ? 'Operations' : 'Engineering',
-    month: `2026-0${i % 3 + 1}`, gpa: null, gpaBand: i % 2 ? '3.00 – 3.49' : '3.50 – 4.00', quality: false, internship: i % 2 ? 'Yes' : 'No'
+    month: `2026-0${i % 3 + 1}`, completedDate: `2026-0${i % 3 + 1}-04`, gpa: null, gpaBand: i % 2 ? '3.00 – 3.49' : '3.50 – 4.00', quality: false, internship: i % 2 ? 'Yes' : 'No'
   })) };
   let dataset = demo; let live = false; let persisted = false; let page = 0;
   const $ = id => document.getElementById(id);
@@ -174,6 +174,11 @@ var UniversityCooperation = (() => {
     }
   }
   function render() {
+    // Older persisted rows contain a month, not an exact day. Preserve them;
+    // enable day bounds only after reimport rather than inventing dates.
+    const legacyDates = dataset.rows.some(r => r.month && !Object.prototype.hasOwnProperty.call(r, 'completedDate'));
+    for (const id of ['universityFrom', 'universityTo']) { $(id).disabled = legacyDates; if (legacyDates) $(id).value = ''; }
+    $('universityDateNote').hidden = !legacyDates;
     const rows = current(); const m = metrics(rows);
     $('universityState').textContent = live ? `Yerel Excel verisi · ${persisted ? 'bu tarayıcıya kaydedildi' : 'yalnızca bellekte; kayıt kullanılamıyor'}` : 'Sentetik demo · gerçek başvuru verisi değildir';
     $('universityCount').textContent = `${rows.length} / ${dataset.rows.length} kayıt · ${dataset.duplicates} yinelenen Id atlandı · ${dataset.rejected} geçersiz Id atlandı`;
