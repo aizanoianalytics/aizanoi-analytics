@@ -73,7 +73,7 @@ test('source links preserve sharing token, allow only corporate HTTPS and replac
   assert.equal(download.hash, '#view');
   for (const bad of ['', 'javascript:alert(1)', 'http://igairportaero-my.sharepoint.com/x', 'https://evil.example/x', 'https://igairportaero-my.sharepoint.com.evil.example/x', 'https://user:pass@igairportaero-my.sharepoint.com/x', 'https://igairportaero-my.sharepoint.com:8443/x', 'https://igairportaero-my.sharepoint.com/\\npath']) assert.equal(U.sourceLinks(bad), null);
 });
-test('source controls are local-only, use existing button classes and keep filtered export distinct', () => {
+test('source controls are fixed, use existing button classes and keep filtered export distinct', () => {
   const html = fs.readFileSync(`${root}index.html`, 'utf8');
   const panel = html.slice(html.indexOf('id="universityPanel"'), html.indexOf('id="universityKpis"'));
   assert.match(panel, /id="universityLiveOpen"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
