@@ -50,11 +50,21 @@ try {
     await page.locator('#universityFileInput').setInputFiles({ ...payload, name: 'invalid.xlsx', buffer: makeBook(1, true) });
     await page.waitForFunction(() => document.getElementById('universityImportResult').textContent.includes('❌'));
     assert.match(await page.locator('#universityCount').textContent(), /^31 \/ 31/);
+    if (width === 1440) {
+      await page.evaluate(() => {
+        const original = Storage.prototype.setItem;
+        Storage.prototype.setItem = function(key, value) { if (key === UniversityCooperation.storageKey) throw new DOMException('Quota', 'QuotaExceededError'); return original.call(this, key, value); };
+      });
+      await page.locator('#universityFileInput').setInputFiles({...payload, name: 'replacement.xlsx', buffer: makeBook(2)});
+      await page.waitForFunction(() => document.getElementById('universityImportResult').textContent.includes('kaydedilemedi'));
+      assert.match(await page.locator('#universityCount').textContent(), /^31 \/ 31/);
+    }
     await page.reload({waitUntil: 'domcontentloaded'}); await page.waitForFunction(() => document.getElementById('universityBadge').textContent === '31');
     await page.evaluate(() => { document.getElementById('internPageLock').hidden = true; }); await page.locator('[data-view="university-cooperation"]').click();
     const widthState = await page.evaluate(() => ({scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth})); assert.ok(widthState.scroll <= widthState.client + 1, JSON.stringify(widthState));
+    await page.locator('#universityPanel').evaluate(async el => { await Promise.all(el.getAnimations({subtree: true}).map(a => a.finished.catch(() => {}))); });
     await page.addScriptTag({path: 'node_modules/axe-core/axe.min.js'});
-    const violations = await page.evaluate(async () => (await axe.run(document.getElementById('universityPanel'), {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa']}})).violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => ({id: v.id, count: v.nodes.length})));
+    const violations = await page.evaluate(async () => (await axe.run(document.getElementById('universityPanel'), {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa']}})).violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => ({id: v.id, nodes: v.nodes.map(n => ({target: n.target, summary: n.failureSummary}))})));
     assert.deepEqual(violations, []);
     if (process.env.UNIVERSITY_QA_EVIDENCE) await page.screenshot({path: `${process.env.UNIVERSITY_QA_EVIDENCE}/university-${width}.png`, fullPage: true});
     page.once('dialog', d => d.accept()); await page.locator('#universityReset').click(); assert.match(await page.locator('#universityState').textContent(), /Sentetik demo/);

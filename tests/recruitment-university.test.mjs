@@ -54,6 +54,13 @@ test('source-style GPA bands are retained, never midpoint-averaged or marked inv
   assert.equal(parsed.rows[0].quality, false); assert.equal(parsed.rows[0].university, 'Synthetic Abroad');
   assert.equal(U.metrics(parsed.rows).gpa, null);
 });
+test('chronology preserves within-day timestamp precision for typed, text and serial dates', () => {
+  const U = api();
+  for (const [start, end] of [[new Date(2026,0,4,16), new Date(2026,0,4,9)], ['2026-01-04 16:00:00', '2026-01-04 09:00:00'], [46026 + 16/24, 46026 + 9/24]]) {
+    const r = row(); r[1] = start; r[2] = end;
+    const parsed = U.parse(workbook(U, [r])); assert.equal(parsed.rows[0].quality, true); assert.equal(parsed.rows[0].month, '');
+  }
+});
 test('page wires new navigation, isolated storage and unified routing without remote source', () => {
   const html = fs.readFileSync(`${root}index.html`, 'utf8');
   assert.match(html, /data-view="university-cooperation"/); assert.match(html, /Üniversite İş Birliği/);

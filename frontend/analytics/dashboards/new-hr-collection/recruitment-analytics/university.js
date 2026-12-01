@@ -28,6 +28,19 @@ var UniversityCooperation = (() => {
     const d = new Date(`${iso}T00:00:00Z`);
     return !Number.isNaN(d.valueOf()) && d.toISOString().slice(0, 10) === iso ? iso : '';
   }
+  function timestamp(value) {
+    const iso = dateIso(value);
+    if (!iso) return null;
+    if (Object.prototype.toString.call(value) === '[object Date]') {
+      return Date.UTC(value.getFullYear(), value.getMonth(), value.getDate(), value.getHours(), value.getMinutes(), value.getSeconds(), value.getMilliseconds());
+    }
+    if (typeof value === 'number' || /^\d{5}(?:\.\d+)?$/.test(text(value))) return Date.UTC(1899, 11, 30) + Number(value) * 86400000;
+    const t = text(value); const time = t.match(/[T\s](\d{1,2}):(\d{2})(?::(\d{2})(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})?$/);
+    if (!time) return /[T\s]/.test(t) ? null : Date.parse(`${iso}T00:00:00Z`);
+    if (+time[1] > 23 || +time[2] > 59 || +(time[3] || 0) > 59) return null;
+    const n = Date.parse(`${iso}T${time[1].padStart(2, '0')}:${time[2]}:${time[3] || '00'}${time[4] || ''}${time[5] || 'Z'}`);
+    return Number.isNaN(n) ? null : n;
+  }
   // Deliberate allowlist: names, contact details, DOB, URLs and free-form notes
   // never enter the persisted analytics dataset or exports.
   const fields = { source: 5, city: 12, university: 13, faculty: 15, department: 16,
@@ -50,14 +63,15 @@ var UniversityCooperation = (() => {
       const row = Object.fromEntries(Object.entries(fields).map(([key, c]) => [key, get(c).slice(0, 500)]));
       if (get(14) && /other|abroad|trnc/i.test(row.university)) row.university = get(14).slice(0, 500);
       if (get(17) && /other/i.test(row.department)) row.department = get(17).slice(0, 500);
-      const start = dateIso(cell(sheet, r, 1)?.v); const end = dateIso(cell(sheet, r, 2)?.v);
+      const start = timestamp(cell(sheet, r, 1)?.v); const end = timestamp(cell(sheet, r, 2)?.v);
+      const endDay = dateIso(cell(sheet, r, 2)?.v);
       const rawGpa = get(19).replace(',', '.'); const n = Number(rawGpa);
       row.gpa = rawGpa && Number.isFinite(n) && n >= 0 && n <= 4 ? n : null;
       const band = rawGpa.match(/^(\d(?:\.\d+)?)\s*[–−-]\s*(\d(?:\.\d+)?)$/);
       const validBand = band && +band[1] >= 0 && +band[2] <= 4 && +band[1] <= +band[2];
       row.gpaBand = row.gpa !== null ? String(row.gpa) : validBand ? get(19) : '';
-      row.month = end && (!start || start <= end) ? end.slice(0, 7) : '';
-      row.quality = !row.university || !end || !start || start > end || (rawGpa !== '' && !row.gpaBand);
+      row.month = end !== null && (start === null || start <= end) ? endDay.slice(0, 7) : '';
+      row.quality = !row.university || end === null || start === null || start > end || (rawGpa !== '' && !row.gpaBand);
       // A local ordinal rather than applicant identifiers in the analytical table.
       row.record = rows.length + 1;
       rows.push(row);
@@ -130,9 +144,9 @@ var UniversityCooperation = (() => {
   function clearFilters() { $('universitySearch').value = ''; options(); page = 0; render(); }
   function load(book) {
     const parsed = parse(book); // Validate fully before replacing the previous dataset.
-    persisted = false;
-    try { localStorage.setItem(storageKey, JSON.stringify(parsed)); persisted = true; } catch { /* quota/private-mode: honest memory-only state */ }
-    dataset = parsed; live = true; clearFilters(); return parsed.rows.length;
+    try { localStorage.setItem(storageKey, JSON.stringify(parsed)); }
+    catch { throw new Error('Üniversite verisi kaydedilemedi; depolama izni / alanını kontrol edin. Önceki veri korunuyor.'); }
+    dataset = parsed; live = true; persisted = true; clearFilters(); return parsed.rows.length;
   }
   function init() {
     try {
