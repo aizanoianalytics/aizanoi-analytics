@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-01-anthropic-lattice-papers-crypto-panic",
+  "title": "Anthropic's lattice papers land: a real result, not the encryption break",
+  "summary": "Four papers published Monday describe a quantum, quasi-polynomial-time attack on module-lattice problems behind NIST's ML-KEM and ML-DSA standards, found by an internal research version of Claude and formalised in Lean 4. The Cryptography Incident Review Group, whose 21 cryptographers saw the results on 16 November, put the cost on the smallest parameter sets far above 2^1000 quantum operations and called the scale galactic: asymptotic significance, no practical threat today. It urged the post-quantum migration to continue.",
+  "category": "ai",
+  "priority": 86,
+  "sources": [
+    {
+      "publisher": "Cryptography Incident Review Group",
+      "url": "https://cirg.org/statements/1/",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    },
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1047388/a-mystery-cybersecurity-paper-is-sowing-panic-in-the-ai-world",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-01T05:00:00Z",
+  "updatedAt": "2026-12-01T05:00:00Z",
+  "retrievedAt": "2026-12-01T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": []
+}
