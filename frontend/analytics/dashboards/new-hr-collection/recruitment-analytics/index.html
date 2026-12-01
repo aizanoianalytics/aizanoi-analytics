@@ -2122,9 +2122,20 @@ table thead th {
       <article class="card">
         <div class="card-header"><div><h2 class="card-title" id="universityTitle">Üniversite İş Birliği</h2><p class="card-subtitle" id="universityState" role="status"></p></div></div>
         <p class="card-subtitle">Sheet1 · 37 sütunlu öğrenci iş birliği başvuru formu. Dosya sunucuya gönderilmez. Ad, soyad, telefon, e-posta, doğum tarihi ve profil adresleri alınmaz. Analitik alanlar yalnızca bu tarayıcıda saklanır; ortak cihazda işiniz bitince yerel veriyi silin. Bu görünüm bir işe alım sonuç / başarı metriği değildir.</p>
+        <div class="university-actions" aria-label="Kaynak Excel işlemleri">
+          <a id="universityLiveOpen" class="btn btn-white" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">🔗 SharePoint’te Aç</a>
+          <a id="universityLiveDownload" class="btn btn-white" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">⬇️ Excel İndir</a>
+        </div>
+        <p class="card-subtitle" id="universitySourceStatus" role="status" aria-live="polite">Kaynak düğmeleri için SharePoint bağlantısını aşağıdan kaydedin.</p>
+        <details class="university-source-settings"><summary>Kaynak bağlantısı · bu tarayıcıya özel</summary>
+          <p class="card-subtitle" id="universitySourceHelp">Paylaşılan kurum SharePoint bağlantısını yapıştırın. Bağlantı yalnızca bu tarayıcıda saklanır; sunucuya gönderilmez ve taşınabilir HTML dosyasına eklenmez. Ortak cihazda kaldırmak için alanı boşaltıp kaydedin. Excel İndir kaynak dosyayı açar; indirilen dosyayı aşağıdan yükleyin. SharePoint erişim izni gerekebilir.</p>
+          <label for="universitySourceUrl">SharePoint kaynak bağlantısı</label>
+          <input id="universitySourceUrl" class="filter-input" type="password" autocomplete="off" spellcheck="false" aria-describedby="universitySourceHelp universitySourceStatus">
+          <button type="button" class="btn btn-white" id="universitySourceSave">Bağlantıyı Kaydet</button>
+        </details>
         <div class="dropzone" id="universityDropzone" tabindex="0" role="button" aria-label="Üniversite iş birliği Excel dosyasını yükle"><div class="drop-title">Excel yükle veya yeniden yükle</div><p class="drop-sub">Sheet1 · .xlsx / .xlsm / .xls · en fazla 50MB · aynı Id yalnızca bir kez alınır; yeniden yükleme önceki üniversite verisini değiştirir.</p><input type="file" id="universityFileInput" accept=".xlsx,.xlsm,.xls" hidden></div>
         <div id="universityImportResult" role="status" aria-live="polite"></div>
-        <div class="university-actions"><button type="button" class="btn btn-white" id="universityReset">Yalnızca üniversite yerel verisini sil</button><button type="button" class="btn btn-white" id="universityExport">Filtreli analitiği Excel indir</button></div>
+        <div class="university-actions"><button type="button" class="btn btn-white" id="universityReset">Yalnızca üniversite yerel verisini sil</button><button type="button" class="btn btn-white" id="universityExport">Filtreli Analitiği Excel Aktar</button></div>
       </article>
       <div id="universityKpis" class="university-kpis"></div>
       <details class="card university-filters"><summary>Filtreler · çoklu seçim</summary><p class="card-subtitle">Masaüstünde Ctrl / Cmd ile birden fazla değer seçin. Tüm grafikler ve tablo aynı filtreli kayıtları kullanır.</p>

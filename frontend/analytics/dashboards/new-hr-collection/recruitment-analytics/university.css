@@ -4,6 +4,12 @@
 .university-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .university-kpis .card, .university-charts .card { min-width: 0; margin: 0; }
 .university-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1rem; }
+.university-source-settings { margin: 1rem 0; min-width: 0; }
+.university-source-settings summary { cursor: pointer; min-height: 44px; font-weight: 700; }
+.university-source-settings label { display: block; margin: .75rem 0 .4rem; }
+#universitySourceUrl { width: 100%; min-width: 0; margin-bottom: .75rem; }
+.university-actions a[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.university-actions .btn { min-height: 44px; }
 .university-filter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; }
 .university-filters label { display: flex; flex-direction: column; gap: .4rem; min-width: 0; font-size: .875rem; }
 .university-filters summary { cursor: pointer; min-height: 44px; font-weight: 700; }

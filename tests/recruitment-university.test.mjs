@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const root = 'frontend/analytics/dashboards/new-hr-collection/recruitment-analytics/';
 function api() {
-  const context = { console, Date };
+  const context = { console, Date, URL };
   vm.runInNewContext(fs.readFileSync(`${root}university.js`, 'utf8'), context);
   return context.UniversityCooperation;
 }
@@ -60,6 +60,27 @@ test('chronology preserves within-day timestamp precision for typed, text and se
     const r = row(); r[1] = start; r[2] = end;
     const parsed = U.parse(workbook(U, [r])); assert.equal(parsed.rows[0].quality, true); assert.equal(parsed.rows[0].month, '');
   }
+});
+test('source links preserve sharing token, allow only corporate HTTPS and replace download query', () => {
+  const U = api();
+  const source = 'https://igairportaero-my.sharepoint.com/:x:/g/personal/synthetic/Token-_Ab?e=A%2BB&rtime=Exact_1&download=0#view';
+  const links = U.sourceLinks(source);
+  assert.equal(links.open, source);
+  const download = new URL(links.download);
+  assert.equal(download.searchParams.get('download'), '1');
+  assert.equal(download.searchParams.get('e'), 'A+B');
+  assert.equal(download.pathname, new URL(source).pathname);
+  assert.equal(download.hash, '#view');
+  for (const bad of ['', 'javascript:alert(1)', 'http://igairportaero-my.sharepoint.com/x', 'https://evil.example/x', 'https://igairportaero-my.sharepoint.com.evil.example/x', 'https://user:pass@igairportaero-my.sharepoint.com/x', 'https://igairportaero-my.sharepoint.com:8443/x', 'https://igairportaero-my.sharepoint.com/\\npath']) assert.equal(U.sourceLinks(bad), null);
+});
+test('source controls are local-only, use existing button classes and keep filtered export distinct', () => {
+  const html = fs.readFileSync(`${root}index.html`, 'utf8');
+  const panel = html.slice(html.indexOf('id="universityPanel"'), html.indexOf('id="universityKpis"'));
+  assert.match(panel, /id="universityLiveOpen"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
+  assert.match(panel, /id="universityLiveDownload"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
+  assert.match(panel, /SharePoint’te Aç/); assert.match(panel, /Excel İndir/);
+  assert.match(panel, /Filtreli Analitiği Excel Aktar/);
+  assert.ok(!panel.includes('https://'));
 });
 test('page wires new navigation, isolated storage and unified routing without remote source', () => {
   const html = fs.readFileSync(`${root}index.html`, 'utf8');
