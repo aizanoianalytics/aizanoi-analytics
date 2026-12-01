@@ -2119,33 +2119,27 @@ table thead th {
   <!-- MAIN APP CONTAINER -->
   <main class="app-main">
     <section class="view-panel" data-view-panel="university-cooperation" id="universityPanel" aria-labelledby="universityTitle">
-      <article class="card">
-        <div class="card-header"><div><h2 class="card-title" id="universityTitle">Üniversite İş Birliği</h2><p class="card-subtitle" id="universityState" role="status"></p></div></div>
-        <p class="card-subtitle">Sheet1 · 37 sütunlu öğrenci iş birliği başvuru formu. Dosya sunucuya gönderilmez. Ad, soyad, telefon, e-posta, doğum tarihi ve profil adresleri alınmaz. Analitik alanlar yalnızca bu tarayıcıda saklanır; ortak cihazda işiniz bitince yerel veriyi silin. Bu görünüm bir işe alım sonuç / başarı metriği değildir.</p>
+      <article class="card university-hero">
+        <div class="card-header"><div><p class="university-eyebrow">YETENEK HAVUZU · ÜNİVERSİTE İŞ BİRLİĞİ</p><h2 class="card-title" id="universityTitle">Geleceğin yeteneklerine bir bakış</h2><p class="card-subtitle" id="universityState" role="status"></p></div><button type="button" class="btn btn-white" data-go-view="import">Excel Yükleme Merkezi</button></div>
+        <p class="card-subtitle">Üniversiteler, akademik profil ve kariyer tercihleri tek görünümde. Bu görünüm bir işe alım sonuç / başarı metriği değildir.</p>
         <div class="university-actions" aria-label="Kaynak Excel işlemleri">
-          <a id="universityLiveOpen" class="btn btn-white" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">🔗 SharePoint’te Aç</a>
-          <a id="universityLiveDownload" class="btn btn-white" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">⬇️ Excel İndir</a>
+          <a id="universityLiveDownload" class="btn btn-white" target="_blank" rel="noopener noreferrer">↓ Excel İndir</a>
+          <a id="universityLiveOpen" class="btn btn-white" target="_blank" rel="noopener noreferrer">↗ SharePoint’te Aç</a>
+          <button type="button" class="btn btn-white" id="universityExport">Filtreli Analitiği Excel Aktar</button>
         </div>
-        <p class="card-subtitle" id="universitySourceStatus" role="status" aria-live="polite">Kaynak düğmeleri için SharePoint bağlantısını aşağıdan kaydedin.</p>
-        <details class="university-source-settings"><summary>Kaynak bağlantısı · bu tarayıcıya özel</summary>
-          <p class="card-subtitle" id="universitySourceHelp">Paylaşılan kurum SharePoint bağlantısını yapıştırın. Bağlantı yalnızca bu tarayıcıda saklanır; sunucuya gönderilmez ve taşınabilir HTML dosyasına eklenmez. Ortak cihazda kaldırmak için alanı boşaltıp kaydedin. Excel İndir kaynak dosyayı açar; indirilen dosyayı aşağıdan yükleyin. SharePoint erişim izni gerekebilir.</p>
-          <label for="universitySourceUrl">SharePoint kaynak bağlantısı</label>
-          <input id="universitySourceUrl" class="filter-input" type="password" autocomplete="off" spellcheck="false" aria-describedby="universitySourceHelp universitySourceStatus">
-          <button type="button" class="btn btn-white" id="universitySourceSave">Bağlantıyı Kaydet</button>
-        </details>
-        <div class="dropzone" id="universityDropzone" tabindex="0" role="button" aria-label="Üniversite iş birliği Excel dosyasını yükle"><div class="drop-title">Excel yükle veya yeniden yükle</div><p class="drop-sub">Sheet1 · .xlsx / .xlsm / .xls · en fazla 50MB · aynı Id yalnızca bir kez alınır; yeniden yükleme önceki üniversite verisini değiştirir.</p><input type="file" id="universityFileInput" accept=".xlsx,.xlsm,.xls" hidden></div>
-        <div id="universityImportResult" role="status" aria-live="polite"></div>
-        <div class="university-actions"><button type="button" class="btn btn-white" id="universityReset">Yalnızca üniversite yerel verisini sil</button><button type="button" class="btn btn-white" id="universityExport">Filtreli Analitiği Excel Aktar</button></div>
+        <p class="card-subtitle university-source-note">Sabit kurum kaynağı · yalnızca düğmeye bastığınızda açılır; SharePoint erişim izni gerekebilir. İndirdiğiniz dosyayı Excel Yükleme Merkezi’nden yükleyin.</p>
       </article>
       <div id="universityKpis" class="university-kpis"></div>
-      <details class="card university-filters"><summary>Filtreler · çoklu seçim</summary><p class="card-subtitle">Masaüstünde Ctrl / Cmd ile birden fazla değer seçin. Tüm grafikler ve tablo aynı filtreli kayıtları kullanır.</p>
-        <label>Analitik alanlarda ara<input id="universitySearch" type="search" class="filter-input" placeholder="Üniversite, bölüm, kariyer…"></label>
-        <div class="university-filter-grid"><label>Üniversite<select multiple size="3" data-university-filter="university"></select></label><label>Akademik durum<select multiple size="3" data-university-filter="academic"></select></label><label>İngilizce<select multiple size="3" data-university-filter="english"></select></label><label>Kariyer tercihi<select multiple size="3" data-university-filter="career"></select></label><label>Başvuru kaynağı<select multiple size="3" data-university-filter="source"></select></label><label>Başvuru ayı<select multiple size="3" data-university-filter="month"></select></label></div>
-        <button type="button" class="btn btn-white" id="universityClear">Filtreleri temizle</button>
-      </details>
+      <section class="filter-bar university-filters" aria-label="Üniversite analitik filtreleri">
+        <div class="university-filter-heading"><div><h3 class="card-title">Görünümü daraltın</h3><p class="card-subtitle">Çoklu seçim · tüm kartlar, grafikler ve tablo aynı filtreleri kullanır.</p></div><button type="button" class="btn btn-white" id="universityClear">Filtreleri temizle</button></div>
+        <div id="universityFilterFields" class="university-filter-grid"></div>
+        <div class="university-filter-search"><label class="filter-group">Analitik alanlarda ara<input id="universitySearch" type="search" class="filter-control" placeholder="Üniversite, bölüm, kariyer…"></label><label class="filter-group">Tamamlama başlangıcı<input id="universityFrom" type="date" class="filter-control"></label><label class="filter-group">Tamamlama bitişi<input id="universityTo" type="date" class="filter-control"></label></div>
+        <p id="universityDateNote" class="card-subtitle" role="status" hidden>Önceki sürümün yerel verisinde tamamlama günü saklanmadı. Gün bazlı tarih filtresi için dosyayı Excel Yükleme Merkezi’nden yeniden yükleyin. Veriniz korunur; başvuru ayı filtresi kullanılabilir.</p>
+      </section>
       <p class="card-subtitle" id="universityCount" aria-live="polite"></p>
       <p class="card-subtitle">Veri kalitesi: eksik üniversite / başlangıç / tamamlama tarihi, ters tarih sırası veya 0–4 dışında GPA. Geçerli 0–4 GPA aralıkları aynen korunur; orta noktaya veya ortalamaya çevrilmez. Geçersiz GPA dağılımda “Belirtilmemiş” olarak sayılır; geçersiz / ters tamamlama tarihi ay grafiğinde “Belirtilmemiş” olarak sayılır. Kariyer ve akademik durumlar form yanıtlarıdır, süreç sonucu değildir.</p>
       <div id="universityCharts" class="university-charts"></div>
+      <article class="card university-privacy"><h3 class="card-title">Veri gizliliği</h3><p class="card-subtitle">Sheet1 · 37 sütun. Dosya sunucuya gönderilmez. Ad, soyad, telefon, e-posta, doğum tarihi ve profil adresleri alınmaz. Analitik alanlar yalnızca bu tarayıcıda saklanır; ortak cihazda işiniz bitince yerel veriyi silin.</p><div id="universityImportResult" role="status" aria-live="polite"></div><button type="button" class="btn btn-white" id="universityReset">Yalnızca üniversite yerel verisini sil</button></article>
       <article class="card"><h3 class="card-title">Başvuru analitiği</h3><div class="university-table-wrap" tabindex="0" role="region" aria-label="Üniversite başvuru tablosu"><table class="data-table"><thead><tr><th scope="col">Yerel sıra</th><th scope="col">Üniversite</th><th scope="col">Bölüm</th><th scope="col">Akademik durum</th><th scope="col">İngilizce</th><th scope="col">Kariyer</th><th scope="col">Başvuru ayı</th><th scope="col">GPA</th></tr></thead><tbody id="universityTable"></tbody></table></div><p id="universityEmpty" hidden>Filtrelere uygun kayıt yok. Filtreleri temizleyin veya Excel yükleyin.</p><div class="university-actions"><button type="button" class="btn btn-white" id="universityPrev">Önceki</button><span id="universityPage"></span><button type="button" class="btn btn-white" id="universityNext">Sonraki</button></div></article>
     </section>
 
@@ -2857,14 +2851,14 @@ table thead th {
         <div class="card-header">
           <div>
             <h3 class="card-title">Excel Yükleme Merkezi</h3>
-            <p class="card-subtitle">Recruitment ve staj başvuru çalışma kitaplarını tek sayfadan yükleyin. Birden fazla Excel dosyasını aynı anda bırakabilirsiniz; her dosya yapısına göre ilgili bölüme işlenir.</p>
+            <p class="card-subtitle">Recruitment, staj başvuru ve üniversite iş birliği çalışma kitaplarını tek sayfadan yükleyin. Birden fazla Excel dosyasını aynı anda bırakabilirsiniz; her dosya yapısına göre ilgili bölüme işlenir.</p>
           </div>
         </div>
 
         <div class="dropzone" id="unifiedExcelDropzone" tabindex="0" role="button" aria-label="Birden fazla Excel dosyasını birlikte yükle">
           <div class="drop-icon">📦</div>
           <div class="drop-title">Birden fazla Excel dosyasını buraya bırakın</div>
-          <p class="drop-sub">veya tıklayıp bilgisayarınızdan seçin (.xlsx, .xlsm, .xls, en fazla 50MB). Dosyalar başlık yapısına göre otomatik ayrılır: işe alım dosyası Recruitment panosuna, staj başvuru dosyası Staj paneline, aday takip dosyası Aday Takip panosuna işlenir.</p>
+          <p class="drop-sub">veya tıklayıp bilgisayarınızdan seçin (.xlsx, .xlsm, .xls, en fazla 50MB). Dosyalar başlık yapısına göre otomatik ayrılır: işe alım dosyası Recruitment panosuna, staj başvuru dosyası Staj paneline, aday takip dosyası Aday Takip panosuna, 37 sütunlu Sheet1 üniversite dosyası Üniversite İş Birliği panosuna işlenir.</p>
           <input type="file" id="unifiedExcelInput" accept=".xlsx,.xlsm,.xls" multiple="" style="display: none;">
         </div>
 
@@ -7724,7 +7718,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         });
       }
       UniversityCooperation.init();
-      bindImportDropzone("#universityDropzone", "#universityFileInput", "#universityImportResult");
+
       bindImportDropzone("#unifiedExcelDropzone", "#unifiedExcelInput", "#unifiedImportResult");
       bindImportDropzone("#referencedDropzone", "#referencedFileInput", "#referencedImportResult");
       document.body.append($("#referencedDetailBg"), $("#referencedDetail"));

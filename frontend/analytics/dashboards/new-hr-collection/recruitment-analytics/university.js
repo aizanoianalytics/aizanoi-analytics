@@ -3,7 +3,8 @@ var UniversityCooperation = (() => {
   'use strict';
   const headers = ['Id', 'Başlangıç saati', 'Tamamlama saati', 'E-posta', 'Ad', 'Where are you applying from?', 'First Name', 'Last Name', 'Mobile Phone Number', 'E-mail Address', 'LinkedIn Profile URL', 'Date of Birth', 'Current City of Residence', 'University', 'If you selected "Other" / abroad / TRNC for University, please specify', 'Faculty / School', 'Department / Major', 'If you selected "Other" for Faculty or Department, please specify', 'Current Academic Status', 'Cumulative Grade Point Average (CGPA / GPA) – out of 4.00', 'Graduation Date or Expected Graduation Date', 'English Proficiency Level', 'Do you hold an English Language Certification?', 'Do you have proficiency in a second foreign language?', 'If yes, which second foreign language?', 'If yes, what is your proficiency level in that language?', 'Have you completed any internships previously?', 'Total Internship Experience', 'Please indicate the tools and systems you are proficient in', 'Which business function or area of expertise are you most passionate about?', 'Are you available to travel within Türkiye when required?', 'Are you open to relocation and assignments in different cities?', 'Have you participated in any international exchange programs?', 'Have you held any leadership positions in student clubs, associations, or community projects?', 'Please indicate your preferred career track', 'I agree to be contacted regarding current and future career opportunities within the organization.', 'I have read and understood the Personal Data Protection Notice and hereby provide my consent.'];
   const storageKey = 'recruitment.university.analytics.v1';
-  const sourceStorageKey = 'recruitment.university.source.v1';
+  // Owner-authorized fixed source. Never fetched until an explicit link click.
+  const sourceUrl = 'https://igairportaero-my.sharepoint.com/:x:/g/personal/eda_kartal_igairport_aero/IQDDb-V3-VWGSJENDiUuE7PpAXJUIUEYcfDrPxpZv-leGEU?e=FJz5vj';
   function sourceLinks(value) {
     if (typeof value !== 'string' || !value || /[\s\\]/.test(value)) return null;
     try {
@@ -13,32 +14,10 @@ var UniversityCooperation = (() => {
       return { open: value, download: url.href };
     } catch { return null; }
   }
-  function renderSource(value, message = '') {
-    const links = sourceLinks(value);
-    for (const [id, key] of [['universityLiveOpen', 'open'], ['universityLiveDownload', 'download']]) {
-      const link = $(id);
-      link.setAttribute('aria-disabled', String(!links));
-      if (links) { link.href = links[key]; link.removeAttribute('tabindex'); }
-      else { link.removeAttribute('href'); link.setAttribute('tabindex', '-1'); }
-    }
-    $('universitySourceStatus').textContent = message || (links ? 'Kaynak bağlantısı bu tarayıcıda hazır. Dosyaya yalnızca düğmeye bastığınızda gidilir.' : value ? 'Geçersiz bağlantı. Yalnızca kurumun HTTPS SharePoint adresi kabul edilir.' : 'Kaynak düğmeleri için SharePoint bağlantısını aşağıdan kaydedin.');
-  }
   function initSource() {
-    let value = '';
-    try { value = localStorage.getItem(sourceStorageKey) || ''; } catch { /* storage may be unavailable */ }
-    $('universitySourceUrl').value = value;
-    renderSource(value);
-    $('universitySourceSave').addEventListener('click', () => {
-      const next = $('universitySourceUrl').value.trim();
-      if (next && !sourceLinks(next)) { renderSource('', 'Geçersiz bağlantı. Yalnızca kurumun HTTPS SharePoint adresi kabul edilir.'); return; }
-      try {
-        if (next) localStorage.setItem(sourceStorageKey, next);
-        else localStorage.removeItem(sourceStorageKey);
-      } catch { renderSource('', 'Bağlantı kaydedilemedi; tarayıcı depolama izinlerini kontrol edin.'); return; }
-      renderSource(next);
-    });
-    // Never leave an old source active while an edited/invalid URL is displayed.
-    $('universitySourceUrl').addEventListener('input', () => renderSource('', 'Değişikliği uygulamak için Bağlantıyı Kaydet düğmesine basın.'));
+    const links = sourceLinks(sourceUrl);
+    $('universityLiveOpen').href = links.open;
+    $('universityLiveDownload').href = links.download;
   }
   const text = value => String(value ?? '').trim();
   const col = i => { let s = ''; for (i++; i; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; };
@@ -108,6 +87,7 @@ var UniversityCooperation = (() => {
       const validBand = band && +band[1] >= 0 && +band[2] <= 4 && +band[1] <= +band[2];
       row.gpaBand = row.gpa !== null ? String(row.gpa) : validBand ? get(19) : '';
       row.month = end !== null && (start === null || start <= end) ? endDay.slice(0, 7) : '';
+      row.completedDate = row.month ? endDay : '';
       row.quality = !row.university || end === null || start === null || start > end || (rawGpa !== '' && !row.gpaBand);
       // A local ordinal rather than applicant identifiers in the analytical table.
       row.record = rows.length + 1;
@@ -118,7 +98,9 @@ var UniversityCooperation = (() => {
   }
   function filter(rows, filters = {}) {
     const q = text(filters.q).toLocaleLowerCase('tr-TR');
-    return rows.filter(r => ['university', 'academic', 'english', 'career', 'source', 'month'].every(k => !filters[k]?.length || filters[k].includes(r[k])) &&
+    return rows.filter(r => ['university', 'academic', 'english', 'career', 'source', 'month'].every(k => !Array.isArray(filters[k]) || filters[k].includes(r[k])) &&
+      (!filters.from || (r.completedDate && r.completedDate >= filters.from)) &&
+      (!filters.to || (r.completedDate && r.completedDate <= filters.to)) &&
       (!q || Object.values(r).some(v => text(v).toLocaleLowerCase('tr-TR').includes(q))));
   }
   function metrics(rows) {
@@ -136,22 +118,67 @@ var UniversityCooperation = (() => {
   const demo = { version: 1, duplicates: 0, rejected: 0, rows: Array.from({length: 8}, (_, i) => ({
     record: i + 1, source: 'Örnek Kariyer Etkinliği', university: `Örnek Üniversite ${i % 3 + 1}`, faculty: 'Örnek Fakülte', department: 'Örnek Bölüm',
     academic: i % 2 ? 'Student' : 'Recent Graduate', english: i % 2 ? 'B2' : 'C1', career: i % 2 ? 'Operations' : 'Engineering',
-    month: `2026-0${i % 3 + 1}`, gpa: null, gpaBand: i % 2 ? '3.00 – 3.49' : '3.50 – 4.00', quality: false, internship: i % 2 ? 'Yes' : 'No'
+    month: `2026-0${i % 3 + 1}`, completedDate: `2026-0${i % 3 + 1}-04`, gpa: null, gpaBand: i % 2 ? '3.00 – 3.49' : '3.50 – 4.00', quality: false, internship: i % 2 ? 'Yes' : 'No'
   })) };
   let dataset = demo; let live = false; let persisted = false; let page = 0;
   const $ = id => document.getElementById(id);
   function element(tag, value, className) { const el = document.createElement(tag); if (value !== undefined) el.textContent = value; if (className) el.className = className; return el; }
+  const filterFields = [['university', 'Üniversite'], ['academic', 'Akademik durum'], ['english', 'İngilizce'], ['career', 'Kariyer tercihi'], ['source', 'Başvuru kaynağı'], ['month', 'Başvuru ayı']];
+  let applied = {};
   function current() {
-    const f = { q: $('universitySearch').value };
-    document.querySelectorAll('[data-university-filter]').forEach(s => { f[s.dataset.universityFilter] = [...s.selectedOptions].map(o => o.value); });
-    return filter(dataset.rows, f);
+    return filter(dataset.rows, {...applied, q: $('universitySearch').value, from: $('universityFrom').value, to: $('universityTo').value});
+  }
+  function closeFilters() {
+    document.querySelectorAll('[data-university-filter] .multi-filter-popover').forEach(p => { p.hidden = true; });
+    document.querySelectorAll('[data-university-filter] button[aria-expanded]').forEach(b => b.setAttribute('aria-expanded', 'false'));
   }
   function options() {
-    document.querySelectorAll('[data-university-filter]').forEach(s => {
-      s.replaceChildren(); [...new Set(dataset.rows.map(r => r[s.dataset.universityFilter]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr')).forEach(v => { const o = element('option', v); o.value = v; s.append(o); });
-    });
+    const host = $('universityFilterFields'); host.replaceChildren();
+    for (const [field, label] of filterFields) {
+      const group = element('div', undefined, 'filter-group'); group.append(element('label', label));
+      const root = element('div', undefined, 'multi-filter'); root.dataset.universityFilter = field;
+      const trigger = element('button', applied[field] ? `${applied[field].length} seçili` : 'Tümü', 'filter-control multi-filter-trigger');
+      trigger.type = 'button'; trigger.setAttribute('aria-label', `${label} filtresi`); trigger.setAttribute('aria-expanded', 'false'); trigger.setAttribute('aria-haspopup', 'dialog');
+      const popover = element('div', undefined, 'multi-filter-popover'); popover.hidden = true; popover.setAttribute('role', 'dialog'); popover.setAttribute('aria-label', `${label} seçimi`);
+      root.append(trigger, popover); group.append(root); host.append(group);
+      trigger.addEventListener('click', () => {
+        const opening = popover.hidden; closeFilters(); if (!opening) return;
+        const values = [...new Set(dataset.rows.map(r => r[field]).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'tr'));
+        const draft = new Set(applied[field] || values);
+        popover.replaceChildren();
+        const search = element('input', undefined, 'filter-control multi-filter-search'); search.type = 'search'; search.placeholder = 'Değerlerde ara...'; search.setAttribute('aria-label', `${label} değerlerinde ara`);
+        const actions = element('div', undefined, 'multi-filter-actions-row');
+        const list = element('div', undefined, 'multi-filter-options');
+        const count = element('div', undefined, 'multi-filter-count'); count.setAttribute('aria-live', 'polite');
+        const draw = () => {
+          list.replaceChildren();
+          for (const value of values.filter(v => v.toLocaleLowerCase('tr').includes(search.value.toLocaleLowerCase('tr')))) {
+            const option = element('label', undefined, 'multi-filter-option'); const input = element('input'); input.type = 'checkbox'; input.value = value; input.checked = draft.has(value);
+            input.addEventListener('change', () => { if (input.checked) draft.add(value); else draft.delete(value); count.textContent = `${draft.size} seçili · toplam ${values.length}`; });
+            option.append(input, element('span', value)); list.append(option);
+          }
+          if (!list.children.length) list.append(element('p', 'Eşleşen değer yok.', 'multi-filter-empty'));
+          count.textContent = `${draft.size} seçili · toplam ${values.length}`;
+        };
+        const button = (text, fn, primary = false) => { const b = element('button', text, `btn ${primary ? 'btn-primary' : 'btn-white'}`); b.type = 'button'; b.addEventListener('click', fn); return b; };
+        actions.append(button('Tümünü Seç', () => { values.forEach(v => draft.add(v)); draw(); }), button('Temizle', () => { draft.clear(); draw(); }));
+        const footer = element('div', undefined, 'multi-filter-footer');
+        const close = () => { closeFilters(); trigger.focus(); };
+        footer.append(button('Vazgeç', close), button('Uygula', () => {
+          if (draft.size === values.length) delete applied[field]; else applied[field] = values.filter(v => draft.has(v));
+          trigger.textContent = applied[field] ? `${applied[field].length} seçili` : 'Tümü'; close(); page = 0; render();
+        }, true));
+        search.addEventListener('input', draw); popover.append(search, actions, list, count, footer); draw(); popover.hidden = false; trigger.setAttribute('aria-expanded', 'true'); search.focus();
+        popover.onkeydown = event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } };
+      });
+    }
   }
   function render() {
+    // Older persisted rows contain a month, not an exact day. Preserve them;
+    // enable day bounds only after reimport rather than inventing dates.
+    const legacyDates = dataset.rows.some(r => r.month && !Object.prototype.hasOwnProperty.call(r, 'completedDate'));
+    for (const id of ['universityFrom', 'universityTo']) { $(id).disabled = legacyDates; if (legacyDates) $(id).value = ''; }
+    $('universityDateNote').hidden = !legacyDates;
     const rows = current(); const m = metrics(rows);
     $('universityState').textContent = live ? `Yerel Excel verisi · ${persisted ? 'bu tarayıcıya kaydedildi' : 'yalnızca bellekte; kayıt kullanılamıyor'}` : 'Sentetik demo · gerçek başvuru verisi değildir';
     $('universityCount').textContent = `${rows.length} / ${dataset.rows.length} kayıt · ${dataset.duplicates} yinelenen Id atlandı · ${dataset.rejected} geçersiz Id atlandı`;
@@ -178,7 +205,7 @@ var UniversityCooperation = (() => {
     $('universityPrev').disabled = page === 0; $('universityNext').disabled = (page + 1) * 25 >= rows.length;
     $('universityExport').disabled = !rows.length;
   }
-  function clearFilters() { $('universitySearch').value = ''; options(); page = 0; render(); }
+  function clearFilters() { applied = {}; $('universitySearch').value = ''; $('universityFrom').value = ''; $('universityTo').value = ''; options(); page = 0; render(); }
   function load(book) {
     const parsed = parse(book); // Validate fully before replacing the previous dataset.
     try { localStorage.setItem(storageKey, JSON.stringify(parsed)); }
@@ -192,7 +219,8 @@ var UniversityCooperation = (() => {
       if (saved?.version === 1 && Array.isArray(saved.rows) && saved.rows.length && saved.rows.length <= 100000 && saved.rows.every(r => typeof r.university === 'string' && (r.gpa === null || typeof r.gpa === 'number'))) { dataset = saved; live = true; persisted = true; }
     } catch { /* corrupt local storage must not stop other dashboards */ }
     options(); render();
-    document.querySelectorAll('[data-university-filter]').forEach(s => s.addEventListener('change', () => { page = 0; render(); }));
+    document.addEventListener('click', e => { if (!e.target.closest('[data-university-filter]')) closeFilters(); });
+    for (const id of ['universityFrom', 'universityTo']) $(id).addEventListener('change', () => { page = 0; render(); });
     $('universitySearch').addEventListener('input', () => { page = 0; render(); });
     $('universityClear').addEventListener('click', clearFilters);
     $('universityReset').addEventListener('click', () => {
@@ -218,5 +246,5 @@ var UniversityCooperation = (() => {
     return template.replace('<link rel="stylesheet" href="university.css">', () => `<style>${css}</style>`)
       .replace('<script src="university.js"></script>', () => `<script>${safeScript}</script>`);
   }
-  return { headers, matches, parse, dateIso, filter, metrics, categories, init, load, storageKey, sourceStorageKey, sourceLinks, portableTemplate };
+  return { headers, matches, parse, dateIso, filter, metrics, categories, init, load, storageKey, sourceUrl, sourceLinks, portableTemplate };
 })();
