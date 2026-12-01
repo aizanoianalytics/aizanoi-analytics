@@ -3,6 +3,43 @@ var UniversityCooperation = (() => {
   'use strict';
   const headers = ['Id', 'Başlangıç saati', 'Tamamlama saati', 'E-posta', 'Ad', 'Where are you applying from?', 'First Name', 'Last Name', 'Mobile Phone Number', 'E-mail Address', 'LinkedIn Profile URL', 'Date of Birth', 'Current City of Residence', 'University', 'If you selected "Other" / abroad / TRNC for University, please specify', 'Faculty / School', 'Department / Major', 'If you selected "Other" for Faculty or Department, please specify', 'Current Academic Status', 'Cumulative Grade Point Average (CGPA / GPA) – out of 4.00', 'Graduation Date or Expected Graduation Date', 'English Proficiency Level', 'Do you hold an English Language Certification?', 'Do you have proficiency in a second foreign language?', 'If yes, which second foreign language?', 'If yes, what is your proficiency level in that language?', 'Have you completed any internships previously?', 'Total Internship Experience', 'Please indicate the tools and systems you are proficient in', 'Which business function or area of expertise are you most passionate about?', 'Are you available to travel within Türkiye when required?', 'Are you open to relocation and assignments in different cities?', 'Have you participated in any international exchange programs?', 'Have you held any leadership positions in student clubs, associations, or community projects?', 'Please indicate your preferred career track', 'I agree to be contacted regarding current and future career opportunities within the organization.', 'I have read and understood the Personal Data Protection Notice and hereby provide my consent.'];
   const storageKey = 'recruitment.university.analytics.v1';
+  const sourceStorageKey = 'recruitment.university.source.v1';
+  function sourceLinks(value) {
+    if (typeof value !== 'string' || !value || /[\s\\]/.test(value)) return null;
+    try {
+      const url = new URL(value);
+      if (url.protocol !== 'https:' || url.hostname !== 'igairportaero-my.sharepoint.com' || url.username || url.password || url.port) return null;
+      url.searchParams.set('download', '1');
+      return { open: value, download: url.href };
+    } catch { return null; }
+  }
+  function renderSource(value, message = '') {
+    const links = sourceLinks(value);
+    for (const [id, key] of [['universityLiveOpen', 'open'], ['universityLiveDownload', 'download']]) {
+      const link = $(id);
+      link.setAttribute('aria-disabled', String(!links));
+      if (links) { link.href = links[key]; link.removeAttribute('tabindex'); }
+      else { link.removeAttribute('href'); link.setAttribute('tabindex', '-1'); }
+    }
+    $('universitySourceStatus').textContent = message || (links ? 'Kaynak bağlantısı bu tarayıcıda hazır. Dosyaya yalnızca düğmeye bastığınızda gidilir.' : value ? 'Geçersiz bağlantı. Yalnızca kurumun HTTPS SharePoint adresi kabul edilir.' : 'Kaynak düğmeleri için SharePoint bağlantısını aşağıdan kaydedin.');
+  }
+  function initSource() {
+    let value = '';
+    try { value = localStorage.getItem(sourceStorageKey) || ''; } catch { /* storage may be unavailable */ }
+    $('universitySourceUrl').value = value;
+    renderSource(value);
+    $('universitySourceSave').addEventListener('click', () => {
+      const next = $('universitySourceUrl').value.trim();
+      if (next && !sourceLinks(next)) { renderSource('', 'Geçersiz bağlantı. Yalnızca kurumun HTTPS SharePoint adresi kabul edilir.'); return; }
+      try {
+        if (next) localStorage.setItem(sourceStorageKey, next);
+        else localStorage.removeItem(sourceStorageKey);
+      } catch { renderSource('', 'Bağlantı kaydedilemedi; tarayıcı depolama izinlerini kontrol edin.'); return; }
+      renderSource(next);
+    });
+    // Never leave an old source active while an edited/invalid URL is displayed.
+    $('universitySourceUrl').addEventListener('input', () => renderSource('', 'Değişikliği uygulamak için Bağlantıyı Kaydet düğmesine basın.'));
+  }
   const text = value => String(value ?? '').trim();
   const col = i => { let s = ''; for (i++; i; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; };
   const cell = (sheet, r, c) => sheet['!data'] ? sheet['!data'][r]?.[c] : sheet[`${col(c)}${r + 1}`];
@@ -149,6 +186,7 @@ var UniversityCooperation = (() => {
     dataset = parsed; live = true; persisted = true; clearFilters(); return parsed.rows.length;
   }
   function init() {
+    initSource();
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
       if (saved?.version === 1 && Array.isArray(saved.rows) && saved.rows.length && saved.rows.length <= 100000 && saved.rows.every(r => typeof r.university === 'string' && (r.gpa === null || typeof r.gpa === 'number'))) { dataset = saved; live = true; persisted = true; }
@@ -180,5 +218,5 @@ var UniversityCooperation = (() => {
     return template.replace('<link rel="stylesheet" href="university.css">', () => `<style>${css}</style>`)
       .replace('<script src="university.js"></script>', () => `<script>${safeScript}</script>`);
   }
-  return { headers, matches, parse, dateIso, filter, metrics, categories, init, load, storageKey, portableTemplate };
+  return { headers, matches, parse, dateIso, filter, metrics, categories, init, load, storageKey, sourceStorageKey, sourceLinks, portableTemplate };
 })();
