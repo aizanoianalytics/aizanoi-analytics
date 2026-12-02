@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-11-30T05:10:00.000Z",
+  "generatedAt": "2026-12-02T04:55:00.000Z",
   "categories": [
     "ai",
     "technology",
@@ -8,6 +8,11 @@
     "football"
   ],
   "editions": [
+    {
+      "date": "2026-12-02",
+      "path": "/news/2026-12-02/",
+      "itemCount": 15
+    },
     {
       "date": "2026-11-30",
       "path": "/news/2026-11-30/",
@@ -591,6 +596,481 @@
     }
   ],
   "items": [
+    {
+      "id": "2026-12-02-buffett-dies-berkshire-hathaway",
+      "kind": "daily",
+      "title": "Warren Buffett dies at 96, with Berkshire's succession already in place",
+      "summary": "Berkshire Hathaway said its chairman emeritus died peacefully on Tuesday at 96, without giving a cause. Buffett took over a struggling New England textile mill in 1965 and turned it into one of the largest US conglomerates, then handed the chief executive job to Greg Abel at the end of 2025 and the board chair to his son Howard in September 2026. Greg Abel said Buffett entrusted his Berkshire shares to his three children.",
+      "category": "economy-markets",
+      "priority": 95,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "CBS News",
+          "url": "https://www.cbsnews.com/news/warren-buffett-berkshire-hathaway-dies-age-96/",
+          "publishedAt": "2026-12-01T23:08:00.000Z"
+        },
+        {
+          "publisher": "Axios",
+          "url": "https://www.axios.com/2026/12/01/warren-buffett-dies-berkshire-hathaway-obitutary",
+          "publishedAt": "2026-12-01T23:30:00.000Z"
+        },
+        {
+          "publisher": "WOWT",
+          "url": "https://www.wowt.com/2026/12/01/warren-buffett-longtime-berkshire-hathaway-chairman-ceo-dies/",
+          "publishedAt": "2026-12-01T23:10:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-canada-ai-assisted-breach-nexcol",
+      "kind": "daily",
+      "title": "Canada says AI-assisted intruders took 125,000 files from its export control system",
+      "summary": "Ottawa confirmed that hackers stole at least 125,000 files covering about 4,600 people and organisations from Global Affairs Canada's New Export Controls Online portal, and that a military recruitment site was also affected. Foreign Minister Anita Anand said the breach tied to AI-enabled threat actors was found on 25 November and the service restored on 28 November. Prime Minister Mark Carney said such attacks will become more frequent.",
+      "category": "ai",
+      "priority": 88,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "CBC News",
+          "url": "https://www.cbc.ca/news/canada/livestory/cyberattack-canadian-federal-government-black-october-ai-assisted-9.7442930",
+          "publishedAt": "2026-12-01T22:00:00.000Z"
+        },
+        {
+          "publisher": "The Globe and Mail",
+          "url": "https://www.theglobeandmail.com/business/article-cyberattack-canada-ai-enabled-mark-carney-government-data-compromised/",
+          "publishedAt": "2026-12-02T02:00:00.000Z"
+        },
+        {
+          "publisher": "Global Affairs Canada",
+          "url": "https://www.canada.ca/en/global-affairs/news/2026/11/statement-by-minister-of-foreign-affairs-on-cyber-security-breach.html",
+          "publishedAt": "2026-11-30T21:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-anthropic-lattice-cryptography-papers",
+      "kind": "daily",
+      "title": "Anthropic publishes a theoretical attack on post-quantum encryption and urges calm",
+      "summary": "Anthropic released four papers describing an algorithm that, in theory, solves some of the lattice problems behind ML-KEM and ML-DSA, two standards designed to resist quantum computers. The company said it tested whether the method extends to key sizes used in practice and it does not, so deployed systems are not at risk, and it briefed outside cryptographers and the US government first. One expert said breaking the standards would still need a galaxy-sized machine.",
+      "category": "ai",
+      "priority": 82,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Al Jazeera",
+          "url": "https://www.aljazeera.com/economy/2026/12/1/anthropic-unveils-algorithm-that-could-theoretically-break-post-quantum-enc",
+          "publishedAt": "2026-12-01T12:00:00.000Z"
+        },
+        {
+          "publisher": "DW",
+          "url": "https://www.dw.com/en/anthropic-s-models-uncover-potential-cybersecurity-weakness/a-80102685",
+          "publishedAt": "2026-12-01T10:00:00.000Z"
+        },
+        {
+          "publisher": "Euronews",
+          "url": "https://www.euronews.com/2026/12/01/anthropics-claude-finds-theoretical-way-to-crack-complex-data-encryption",
+          "publishedAt": "2026-12-01T09:10:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-oil-hormuz-shipping-attacks",
+      "kind": "daily",
+      "title": "Oil jumps almost 5% as attacks on Hormuz shipping revive supply fears",
+      "summary": "Brent settled $4.35 higher at $94.79 a barrel and US crude rose $4.01 to $86.41 on Tuesday, gains of about 4.8% each, after attacks on shipping in the Strait of Hormuz. The rally followed a November in which WTI fell roughly 21% and Brent about 19%, their steepest monthly declines since 2020, on expectations of a supply surplus. Brent extended the move early on Wednesday, trading near $95.",
+      "category": "economy-markets",
+      "priority": 78,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Reuters",
+          "url": "https://www.reuters.com/business/energy/oil-edges-higher-mideast-disruptions-counter-supply-glut-concern-2026-12-01/",
+          "publishedAt": "2026-12-01T20:30:00.000Z"
+        },
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/02/oil-price-shipping-hormuz-wti-brent.html",
+          "publishedAt": "2026-12-02T02:20:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-wall-street-third-straight-gain",
+      "kind": "daily",
+      "title": "Wall Street starts December with a third straight gain as chip shares lead",
+      "summary": "The S&P 500 rose 0.81% to 7,404.20 and the Nasdaq Composite gained 1.31% to 24,800.05, their third consecutive advance, while the Dow added 111.60 points, or 0.22%, to 50,935.33 for a sixth straight gain. Nvidia and other AI-linked shares extended their recovery from November's selloff. All three indexes still finished November lower, and the session came with oil prices climbing and Treasury yields elevated.",
+      "category": "economy-markets",
+      "priority": 74,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/11/30/stock-market-today-live-updates.html",
+          "publishedAt": "2026-12-01T21:00:00.000Z"
+        },
+        {
+          "publisher": "The Straits Times",
+          "url": "https://www.straitstimes.com/business/companies-markets/wall-st-ends-higher-as-bruised-ai-trade-steadies",
+          "publishedAt": "2026-12-01T22:00:00.000Z"
+        },
+        {
+          "publisher": "Xinhua",
+          "url": "https://english.news.cn/20261202/1a11ce1d94a9415b9220284b23925317/c.html",
+          "publishedAt": "2026-12-02T00:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-china-humanoid-robot-export-licences",
+      "kind": "daily",
+      "title": "China will require licences for large humanoid robot exports from 29 December",
+      "summary": "China's Commerce Ministry and Customs Agency said exports of legged or wheeled humanoid robots will need licences from 29 December, covering models weighing at least 80kg with a battery or 65kg without, and citing dual-use national security risk. The notice also reaches robots built for extreme temperatures or high speed, specialised joints, and training, data and dexterous-hand technology. Unitree's sub-30kg R1 sits below the thresholds, but its shares still fell more than 8%.",
+      "category": "ai",
+      "priority": 72,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/01/china-humanoid-robot-export-controls.html",
+          "publishedAt": "2026-12-01T03:00:00.000Z"
+        },
+        {
+          "publisher": "Ministry of Commerce of China",
+          "url": "https://www.mofcom.gov.cn/zcfb/dwmygl/art/2026/art_4eb550b2111c437ba73954be696bd8f9.html",
+          "publishedAt": "2026-11-30T12:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-eu-ai-act-labelling-deadline",
+      "kind": "daily",
+      "title": "The EU's machine-readable labelling deadline reaches older AI systems today",
+      "summary": "From 2 December, providers whose generative AI systems reached the EU market before 2 August 2026 must also mark synthetic audio, image, video and text in a machine-readable form that lets tools detect it as AI-generated or manipulated, using watermarks, embedded provenance data or comparable markers. The European Commission says the four-month transition covers only that technical duty. Other Article 50 transparency rules have applied since August, and deployers must still label deepfakes for people.",
+      "category": "technology",
+      "priority": 68,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Traficom",
+          "url": "https://www.traficom.fi/en/news/requirement-mark-ai-generated-content-will-be-extended-december",
+          "publishedAt": "2026-11-30T09:00:00.000Z"
+        },
+        {
+          "publisher": "European Commission",
+          "url": "https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act",
+          "publishedAt": "2026-11-25T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-anthropic-pretraining-delay-january",
+      "kind": "daily",
+      "title": "Anthropic pushes pretraining of its next frontier model into January",
+      "summary": "Anthropic has moved the start of pretraining for its next model from November to January 2027 at the earliest, a delay of at least six weeks, citing work on protecting model weights and improving alignment. Chief executive Dario Amodei said the decision followed no incident and will be extended if progress falls short. He also proposed a 60 to 90 day pause before a frontier model helps train its successor, and said the company will trial 14 days.",
+      "category": "ai",
+      "priority": 66,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "AP",
+          "url": "https://apnews.com/article/anthropic-amodei-ai-slowdown-ef0593546fb705014b86591e35887f81",
+          "publishedAt": "2026-12-01T00:30:00.000Z"
+        },
+        {
+          "publisher": "Ars Technica",
+          "url": "https://arstechnica.com/ai/2026/11/anthropic-delays-ai-model-training-to-address-safety-self-improvement-concerns/",
+          "publishedAt": "2026-11-30T17:00:00.000Z"
+        },
+        {
+          "publisher": "VentureBeat",
+          "url": "https://venturebeat.com/security/anthropic-ceo-says-next-major-ai-model-will-be-delayed-for-6-weeks-to-improve-safety-what-does-it-mean-for-customers",
+          "publishedAt": "2026-11-30T19:13:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-cerebras-nvidia-inference-partnership",
+      "kind": "daily",
+      "title": "Cerebras shares jump 17% on a multiyear inference deal with Nvidia",
+      "summary": "Cerebras and Nvidia said they will pair Nvidia systems with Cerebras hardware to speed agentic inference for developers, with the combined workflow due in Cerebras Cloud this year and already running in some data centres. The partners plan to add Nvidia's Vera Rubin chip later. Cerebras shares closed 17.29% higher on Tuesday, extending a run of agreements the company has signed with chipmakers and cloud providers.",
+      "category": "ai",
+      "priority": 62,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/01/cerebras-stock-nvidia-partnership.html",
+          "publishedAt": "2026-12-01T18:23:00.000Z"
+        },
+        {
+          "publisher": "Cerebras",
+          "url": "https://www.cerebras.ai/press-release/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference",
+          "publishedAt": "2026-12-01T13:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-bayern-hertha-dfb-pokal-rout",
+      "kind": "daily",
+      "title": "Pavlovic hat-trick carries Bayern past Hertha and into the cup quarter-finals",
+      "summary": "Bayern Munich beat Hertha Berlin 6-1 at the Allianz Arena to reach the DFB-Pokal quarter-finals and end a three-match winless run. Michael Olise scored after 74 seconds, Joshua Kimmich added a second and Aleksandar Pavlovic completed a hat-trick with goals in the 22nd, 82nd and 91st minutes; Kevin Sessa replied for Hertha before half-time. Vincent Kompany's side had drawn with Cologne and Hamburg either side of a Champions League defeat at Lille.",
+      "category": "football",
+      "priority": 58,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "ESPN",
+          "url": "https://www.espn.com/soccer/report/_/gameId/401932935",
+          "publishedAt": "2026-12-01T23:00:00.000Z"
+        },
+        {
+          "publisher": "Bundesliga",
+          "url": "https://www.bundesliga.com/en/bundesliga/news/2026-27-dfb-cup-live-fixtures-results-draws-bayern-munich-dortmund-37709",
+          "publishedAt": "2026-12-01T23:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-premier-league-matchweek-13",
+      "kind": "daily",
+      "title": "Eight Premier League games on Wednesday as the December pile-up begins",
+      "summary": "Matchweek 13 continues with eight fixtures, including Chelsea against Crystal Palace, Newcastle United against Manchester United, Brentford against Arsenal, Liverpool against Sunderland and Manchester City against Leeds United. Bournemouth host Brighton, Aston Villa meet Everton and Hull City face Nottingham Forest. Coventry City had already beaten Ipswich Town 2-0, and the round opens a congested December schedule.",
+      "category": "football",
+      "priority": 54,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Premier League",
+          "url": "https://www.premierleague.com/en/matches/premier-league/2026-27",
+          "publishedAt": "2026-12-02T00:00:00.000Z"
+        },
+        {
+          "publisher": "Sky Sports",
+          "url": "https://www.skysports.com/football-scores-fixtures/2026-12-02",
+          "publishedAt": "2026-12-02T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-dfb-pokal-last-16-roundup",
+      "kind": "daily",
+      "title": "Kiel's De Regt hits three while two Bundesliga sides exit the cup",
+      "summary": "Holstein Kiel beat Cologne 5-2 with a Gyan De Regt hat-trick, Darmstadt won 2-1 at Borussia Mönchengladbach and Stuttgart edged Dynamo Dresden 2-1 as the DFB-Pokal last 16 opened. Cologne had pulled level at 2-2 through Linton Maina before De Regt scored twice in six minutes. Four more ties follow on Wednesday, including Bayer Leverkusen against RB Leipzig and Eintracht Frankfurt against Borussia Dortmund.",
+      "category": "football",
+      "priority": 50,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Bundesliga",
+          "url": "https://www.bundesliga.com/en/bundesliga/news/2026-27-dfb-cup-live-fixtures-results-draws-bayern-munich-dortmund-37709",
+          "publishedAt": "2026-12-01T23:30:00.000Z"
+        },
+        {
+          "publisher": "TotalFTBL",
+          "url": "https://totalftbl.com/news/holstein-kiel-vs-fc-cologne-report-2026-12-01",
+          "publishedAt": "2026-12-01T19:17:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-ntt-optical-path-controller",
+      "kind": "daily",
+      "title": "NTT and partners manage a million optical paths from one controller",
+      "summary": "NTT, Fujitsu group company 1Finity and NEC said a trial from 26 August to 20 November showed a single controller managing a million optical paths across transmission equipment from different vendors, and recovering from a simulated disaster-scale failure with 50% less operational work than manual methods. The system uses open interfaces and an NEC workflow linked through the Transport API, and the IOWN Global Forum certified it as a Recognized PoC. Commercial systems are due from 2027.",
+      "category": "technology",
+      "priority": 48,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "NTT",
+          "url": "https://group.ntt/en/newsrelease/2026/12/01/261201a.html",
+          "publishedAt": "2026-12-01T06:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-nvidia-verra-rtx-pro-agents",
+      "kind": "daily",
+      "title": "Nvidia bundles verified skills and a new server for enterprise agents",
+      "summary": "At its Washington GTC event Nvidia announced verified agent skills for CUDA-X libraries that it says raise task accuracy by 60%, a Vera RTX PRO Server it claims is up to 200 times faster than x86 CPU-only servers on those workloads, and new open-source contributions to its OpenShell agent runtime, now hosted by the CNCF. Cisco, Dell, HPE and Lenovo will ship the server from the first half of 2027; the Groq 3 LPX systems are in full production.",
+      "category": "technology",
+      "priority": 46,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "GlobeNewswire",
+          "url": "https://www.globenewswire.com/news-release/2026/12/01/3412681/0/en/nvidia-and-us-technology-leaders-make-agents-faster-and-safer.html",
+          "publishedAt": "2026-12-01T14:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-aws-continuum-openai-daybreak",
+      "kind": "daily",
+      "title": "AWS pipes its vulnerability evidence into OpenAI's Daybreak for Codex",
+      "summary": "AWS said Continuum for code vulnerabilities now integrates with OpenAI Daybreak, passing Continuum's evidence about network paths and access policies into Codex so developers can see which findings are actually reachable in their environment and prioritise by business impact. When Continuum proposes a patch, Codex can adapt it to the affected code, build it and run existing tests before merge. The integration is available to Continuum customers inside Codex.",
+      "category": "technology",
+      "priority": 44,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Amazon Web Services",
+          "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/continuum-integrates-openai-daybreak",
+          "publishedAt": "2026-12-01T18:00:00.000Z"
+        }
+      ]
+    },
     {
       "id": "2026-11-30-amazon-trainium-chips-sold-outside-aws",
       "kind": "daily",

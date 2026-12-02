@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-02-china-humanoid-robot-export-licences",
+  "title": "China will require licences for large humanoid robot exports from 29 December",
+  "summary": "China's Commerce Ministry and Customs Agency said exports of legged or wheeled humanoid robots will need licences from 29 December, covering models weighing at least 80kg with a battery or 65kg without, and citing dual-use national security risk. The notice also reaches robots built for extreme temperatures or high speed, specialised joints, and training, data and dexterous-hand technology. Unitree's sub-30kg R1 sits below the thresholds, but its shares still fell more than 8%.",
+  "category": "ai",
+  "priority": 72,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/01/china-humanoid-robot-export-controls.html",
+      "publishedAt": "2026-12-01T03:00:00Z"
+    },
+    {
+      "publisher": "Ministry of Commerce of China",
+      "url": "https://www.mofcom.gov.cn/zcfb/dwmygl/art/2026/art_4eb550b2111c437ba73954be696bd8f9.html",
+      "publishedAt": "2026-11-30T12:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-02T05:00:00Z",
+  "updatedAt": "2026-12-02T05:00:00Z",
+  "retrievedAt": "2026-12-02T04:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

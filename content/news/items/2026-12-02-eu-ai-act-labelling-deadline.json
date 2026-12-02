@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-02-eu-ai-act-labelling-deadline",
+  "title": "The EU's machine-readable labelling deadline reaches older AI systems today",
+  "summary": "From 2 December, providers whose generative AI systems reached the EU market before 2 August 2026 must also mark synthetic audio, image, video and text in a machine-readable form that lets tools detect it as AI-generated or manipulated, using watermarks, embedded provenance data or comparable markers. The European Commission says the four-month transition covers only that technical duty. Other Article 50 transparency rules have applied since August, and deployers must still label deepfakes for people.",
+  "category": "technology",
+  "priority": 68,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "Traficom",
+      "url": "https://www.traficom.fi/en/news/requirement-mark-ai-generated-content-will-be-extended-december",
+      "publishedAt": "2026-11-30T09:00:00Z"
+    },
+    {
+      "publisher": "European Commission",
+      "url": "https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act",
+      "publishedAt": "2026-11-25T00:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-02T05:00:00Z",
+  "updatedAt": "2026-12-02T05:00:00Z",
+  "retrievedAt": "2026-12-02T04:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
