@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-03-fed-hike-bets-adp-payrolls",
+  "title": "Markets price a Fed hike, not a cut, as the 10-year holds above 5%",
+  "summary": "Traders are treating a quarter-point Federal Reserve rate increase at the December 8-9 meeting as close to settled, with CME FedWatch near 91% and Citigroup expecting a second hike in January. ADP reported 76,000 new private-sector jobs in November, with October revised down to 67,000 and manufacturing shedding 5,000. The 10-year Treasury yield held above 5% for a second session at 5.08%. Friday's official payrolls report is the last major data release before the decision.",
+  "category": "economy-markets",
+  "priority": 70,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "ADP Research",
+      "url": "https://mediacenter.adp.com/2026-12-02-ADP-National-Employment-Report-Private-Sector-Employment-Increased-by-76,000-Jobs-in-November",
+      "publishedAt": "2026-12-02T13:00:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://live.euronext.com/en/financial-news/asian-market-rebound-battles-sixth-day-nvidia-and-fed-loom-large",
+      "publishedAt": "2026-12-03T01:00:00Z"
+    },
+    {
+      "publisher": "Xinhua",
+      "url": "https://english.news.cn/northamerica/20261203/72785dc54bd744058d5c9eebecc7d19b/c.html",
+      "publishedAt": "2026-12-02T23:40:15Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-03T04:18:00Z",
+  "updatedAt": "2026-12-03T04:18:00Z",
+  "retrievedAt": "2026-12-03T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

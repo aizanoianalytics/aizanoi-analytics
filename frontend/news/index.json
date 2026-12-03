@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-11-30T05:10:00.000Z",
+  "generatedAt": "2026-12-03T05:10:00.000Z",
   "categories": [
     "ai",
     "technology",
@@ -8,6 +8,21 @@
     "football"
   ],
   "editions": [
+    {
+      "date": "2026-12-03",
+      "path": "/news/2026-12-03/",
+      "itemCount": 15
+    },
+    {
+      "date": "2026-12-02",
+      "path": "/news/2026-12-02/",
+      "itemCount": 12
+    },
+    {
+      "date": "2026-12-01",
+      "path": "/news/2026-12-01/",
+      "itemCount": 15
+    },
     {
       "date": "2026-11-30",
       "path": "/news/2026-11-30/",
@@ -591,6 +606,1338 @@
     }
   ],
   "items": [
+    {
+      "id": "2026-12-03-iphone-duo-tops-fold8-week-three",
+      "kind": "daily",
+      "title": "iPhone Duo overtakes Samsung's foldables in their third week on sale",
+      "summary": "Counterpoint's weekly tracker shows Apple's iPhone Duo outsold Samsung's Galaxy Z Fold8 and Fold8 Ultra combined by 37% in its third week, after trailing the pair by 20% and 14% in the first two weeks. Across three weeks the two Samsung models still lead the single Apple device by 2%. Counterpoint attributes the swing to Apple clearing pre-orders while Samsung's launch demand faded, and says the $1,999 Duo could lead cumulatively by week four if the pattern holds, even with supply limited in several markets.",
+      "category": "technology",
+      "priority": 58,
+      "publishedAt": "2026-12-03T04:55:00.000Z",
+      "updatedAt": "2026-12-03T04:55:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Counterpoint Research",
+          "url": "https://counterpointresearch.com/insights/galaxy-z-fold8-series-leads-after-three-weeks-but-iphone-duo-narrows-gap",
+          "publishedAt": "2026-12-01T00:00:00.000Z"
+        },
+        {
+          "publisher": "9to5Mac",
+          "url": "https://9to5mac.com/2026/12/01/report-iphone-duo-outsold-samsungs-flagship-foldables-by-37-in-its-third-week",
+          "publishedAt": "2026-12-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-android-december-drop-tap-to-share",
+      "kind": "daily",
+      "title": "Android's December drop takes tap-to-share beyond Pixel phones",
+      "summary": "Google's December Android Drop extends tap-to-share beyond Pixel for the first time, letting owners of Xiaomi 17 and 18 Pro, Oppo Find X10 and Motorola Signature 27 handsets pass photos, videos and contacts by touching two phones together, with Samsung support promised soon. The release adds a Google Photos video maker with templates and soundtracks, hundreds of redesigned 3D emoji, Gemini summaries of emails on Android Auto, new family-management controls and a sign-language transcription tool. Android 17 QPR2 features also reach more devices.",
+      "category": "technology",
+      "priority": 60,
+      "publishedAt": "2026-12-03T04:50:00.000Z",
+      "updatedAt": "2026-12-03T04:50:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Google",
+          "url": "https://blog.google/products-and-platforms/platforms/android/android-drop-december-2026",
+          "publishedAt": "2026-12-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-meta-muse-charm-retail-launch",
+      "kind": "daily",
+      "title": "Meta's $299 Muse Charm reaches store shelves with its agent inside",
+      "summary": "Meta's Muse Charm, a pendant-sized device built around its Muse AI agent, goes on sale in US stores after orders opened on December 1 through the Muse app. The $299 gadget has a touchscreen, fingerprint unlock, Wi-Fi, Bluetooth and 5G, up to 24 hours of battery, and is designed to be pressed rather than opened like an app. Meta says the agent keeps context between sessions, takes meeting notes and tracks prices, and bundles a year of Verizon service. It is sold in the US only and restricted to adults.",
+      "category": "technology",
+      "priority": 68,
+      "publishedAt": "2026-12-03T04:45:00.000Z",
+      "updatedAt": "2026-12-03T04:45:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/01/metas-muse-charm-is-officially-on-sale",
+          "publishedAt": "2026-12-01T20:11:00.000Z"
+        },
+        {
+          "publisher": "Meta",
+          "url": "https://www.meta.com/muse-charm",
+          "publishedAt": "2026-12-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-nice-cari-heart-nhs-approval",
+      "kind": "daily",
+      "title": "NICE clears an AI scan reader that flags heart attack risk a decade ahead",
+      "summary": "NICE recommended CaRi-Heart, software from Oxford spin-out Caristo Diagnostics, for routine NHS use in England. The tool reads routine cardiac CT angiograms for hidden inflammation in the fat around the coronary arteries, a warning sign that standard reporting does not capture. It can be used when a scan shows no obstructive disease, and during a three-year evidence-generation period when it does. Oxford modelling cited by the BBC estimates 129 fewer cardiac deaths, 96 fewer heart attacks and 22 fewer strokes for every 5,000 scans analysed.",
+      "category": "technology",
+      "priority": 78,
+      "publishedAt": "2026-12-03T04:40:00.000Z",
+      "updatedAt": "2026-12-03T04:40:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "NICE",
+          "url": "https://www.nice.org.uk/guidance/htg788/chapter/1-Recommendations",
+          "publishedAt": "2026-12-02T00:00:00.000Z"
+        },
+        {
+          "publisher": "BBC News",
+          "url": "https://www.bbc.co.uk/news/articles/cmpw4k8ve8z8o",
+          "publishedAt": "2026-12-02T00:00:00.000Z"
+        },
+        {
+          "publisher": "Oxford University Hospitals",
+          "url": "https://www.ouh.nhs.uk/news/articles/2516",
+          "publishedAt": "2026-12-02T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-dfb-pokal-achtelfinale-goal-fest",
+      "kind": "daily",
+      "title": "Leipzig win a nine-goal cup tie as Dortmund and Leverkusen exit",
+      "summary": "RB Leipzig reached the DFB-Pokal quarter-finals by beating Bayer Leverkusen 5-4 after extra time, with Christopher Nkunku scoring the decider in a tie that had finished 3-3 in normal time. Eintracht Frankfurt thrashed Borussia Dortmund 5-2, Freiburg won 2-1 at Kaiserslautern and Augsburg beat Bochum 2-1 in the other last-16 ties. Leverkusen and Dortmund both leave the competition in the same round, days before the Bundesliga's weekend programme.",
+      "category": "football",
+      "priority": 64,
+      "publishedAt": "2026-12-03T04:38:00.000Z",
+      "updatedAt": "2026-12-03T04:38:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "DFB Datencenter",
+          "url": "https://datencenter.dfb.de/datencenter/dfb-pokal/2026-27/achtelfinale/bayer-leverkusen-rb-leipzig-2431932",
+          "publishedAt": "2026-12-02T19:30:00.000Z"
+        },
+        {
+          "publisher": "Sportschau",
+          "url": "https://www.sportschau.de/live-und-ergebnisse/fussball/deutschland-dfb-pokal/ma12102624/bayer-leverkusen_rb-leipzig/spiel-spiele-und-ergebnisse",
+          "publishedAt": "2026-12-02T22:45:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-openai-spacex-grok-build-agreement",
+      "kind": "daily",
+      "title": "OpenAI reverses course and keeps its models inside SpaceX's Grok Build",
+      "summary": "OpenAI reached a new agreement with SpaceX that keeps its models available in Grok Build, the coding tool formerly known as Cursor, and widens access to its Astra models for developers and businesses. The December 2 update reverses an August notice that set a November 12 cutoff after SpaceX bought Cursor, when OpenAI said it could not be confident its terms would be honoured. Grok Build said the whole GPT-6 family, including Astra and Sol 6.2, remains available alongside third-party models. OpenAI said the agreement adds stronger protections around how its models and outputs can be used.",
+      "category": "ai",
+      "priority": 62,
+      "publishedAt": "2026-12-03T04:35:00.000Z",
+      "updatedAt": "2026-12-03T04:35:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "OpenAI",
+          "url": "https://openai.com/index/our-decision-on-cursor-following-its-acquisition-by-spacex",
+          "publishedAt": "2026-12-02T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-arsenal-lead-cut-city-liverpool-win",
+      "kind": "daily",
+      "title": "Arsenal's lead falls to four points as City and Liverpool close in",
+      "summary": "Arsenal were held 1-1 at Brentford, their third Premier League draw in a row, and their advantage at the top is down to four points over Manchester City and five over Liverpool. Eberechi Eze gave the leaders a first-half lead before Dango Ouattara equalised two minutes from time. City ended a five-match winless run by beating Leeds 2-0 through Enzo Fernandez and Erling Haaland's 178th goal for the club, while Bradley Barcola's 95th-minute finish gave Liverpool a 2-1 win over Sunderland.",
+      "category": "football",
+      "priority": 74,
+      "publishedAt": "2026-12-03T04:32:00.000Z",
+      "updatedAt": "2026-12-03T04:32:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Premier League",
+          "url": "https://www.premierleague.com/en/news/4780539/what-we-learned-from-wednesdays-premier-league-matches",
+          "publishedAt": "2026-12-02T22:00:00.000Z"
+        },
+        {
+          "publisher": "BBC Sport",
+          "url": "https://www.bbc.com/sport/football/articles/cwvg2r0jyx1po",
+          "publishedAt": "2026-12-02T23:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-openai-dots-chatgpt-plus-worldwide",
+      "kind": "daily",
+      "title": "OpenAI opens its always-on Dots agents to every ChatGPT Plus subscriber",
+      "summary": "OpenAI moved Dots, its always-on personal agents, from its Pro and business tiers to ChatGPT Plus worldwide, including the European Economic Area, the UK and Switzerland, from December 2. Dots run on their own cloud computers and keep working in the background on tasks such as tracking a price, drafting a message or handling a booking; users can also let them sign in to sites with saved 1Password credentials after approving each step. Dots now ship with the $20 monthly plan.",
+      "category": "ai",
+      "priority": 66,
+      "publishedAt": "2026-12-03T04:30:00.000Z",
+      "updatedAt": "2026-12-03T04:30:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "OpenAI",
+          "url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt",
+          "publishedAt": "2026-12-02T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-man-utd-pochettino-worst-start",
+      "kind": "daily",
+      "title": "United sink to a 105-year low as Pochettino loses a third straight league game",
+      "summary": "Manchester United lost 2-1 at Newcastle, a third defeat in three league matches under Mauricio Pochettino and the worst start by a United manager in 105 years. Harvey Barnes scored in the 30th and 85th minutes, punishing defensive confusion, before Luke Shaw headed a consolation two minutes from time. United remain 19th and three points from safety, and host Coventry on Saturday. Chelsea's stoppage-time comeback against Crystal Palace kept United off the bottom of the table.",
+      "category": "football",
+      "priority": 82,
+      "publishedAt": "2026-12-03T04:28:00.000Z",
+      "updatedAt": "2026-12-03T04:28:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "BBC Sport",
+          "url": "https://www.bbc.com/sport/football/articles/cwvg2r0jyx1po",
+          "publishedAt": "2026-12-02T23:00:00.000Z"
+        },
+        {
+          "publisher": "Premier League",
+          "url": "https://www.premierleague.com/en/news/4780539/what-we-learned-from-wednesdays-premier-league-matches",
+          "publishedAt": "2026-12-02T22:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-google-gemini-4-live-launch",
+      "kind": "daily",
+      "title": "Google's Gemini 4 Live cuts voice latency to 0.39 seconds",
+      "summary": "Google released Gemini 4 Live and Gemini 4 Live Translate, cutting time to first audio to 0.39 seconds from more than a second in the previous generation and roughly halving live translation waits. The models cover more than 70 languages and over 2,000 preset voices, and add adjustable thinking levels so agents can reason harder mid-conversation without stalling. Google reports a 79.6% score on the Tau Voice v2 benchmark, up from 65.1%. Both models ship in the Gemini app, Google Translate and Google Meet, and reach its intelligent eyewear on December 10.",
+      "category": "ai",
+      "priority": 72,
+      "publishedAt": "2026-12-03T04:25:00.000Z",
+      "updatedAt": "2026-12-03T04:25:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Google",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate",
+          "publishedAt": "2026-12-02T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-salesforce-record-quarter-soft-outlook",
+      "kind": "daily",
+      "title": "Salesforce beats the quarter and gets punished for its next one",
+      "summary": "Salesforce reported record fiscal third-quarter revenue of $11.63 billion, up 13% and above the $11.47 billion consensus, with non-GAAP earnings of $4.14 a share against $3.44 expected. It then guided fourth-quarter revenue to $12.14-12.29 billion, below the $12.34 billion analysts had modelled, and projected current remaining performance obligation growth slowing to about 9% from 14%. Shares fell roughly 10% after hours and remain about 27% lower this year. Management raised full-year revenue guidance by $75 million and pointed to faster AI consumption.",
+      "category": "economy-markets",
+      "priority": 76,
+      "publishedAt": "2026-12-03T04:22:00.000Z",
+      "updatedAt": "2026-12-03T04:22:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Salesforce",
+          "url": "https://www.salesforce.com/news/press-releases/2026/12/02/fy27-q3-earnings",
+          "publishedAt": "2026-12-02T21:01:00.000Z"
+        },
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/02/salesforce-crm-q3-earnings-report-2027.html",
+          "publishedAt": "2026-12-02T21:03:40.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-white-house-pqc-frontier-ai-endorsement",
+      "kind": "daily",
+      "title": "Eight technology groups back a faster move to post-quantum cryptography",
+      "summary": "Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle endorsed a joint statement from the White House cyber office, the NSA and CISA urging organisations to migrate to NIST's post-quantum cryptography standards quickly. The December 2 statement says recent frontier-model advances do not pose an immediate, widespread threat to deployed cryptography, but argues that government and industry must harden infrastructure now under Executive Order 14412. It follows Anthropic's theoretical lattice research, which US and UK agencies said leaves current standards usable.",
+      "category": "ai",
+      "priority": 80,
+      "publishedAt": "2026-12-03T04:20:00.000Z",
+      "updatedAt": "2026-12-03T04:20:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "The White House",
+          "url": "https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf",
+          "publishedAt": "2026-12-02T00:00:00.000Z"
+        },
+        {
+          "publisher": "CNBC-TV18",
+          "url": "https://www.cnbctv18.com/world/anthropic-openai-google-and-other-ai-companies-endorse-us-post-quantum-encryption-guidance-20047098.htm",
+          "publishedAt": "2026-12-03T00:00:00.000Z"
+        },
+        {
+          "publisher": "UK National Cyber Security Centre",
+          "url": "https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research",
+          "publishedAt": "2026-12-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-fed-hike-bets-adp-payrolls",
+      "kind": "daily",
+      "title": "Markets price a Fed hike, not a cut, as the 10-year holds above 5%",
+      "summary": "Traders are treating a quarter-point Federal Reserve rate increase at the December 8-9 meeting as close to settled, with CME FedWatch near 91% and Citigroup expecting a second hike in January. ADP reported 76,000 new private-sector jobs in November, with October revised down to 67,000 and manufacturing shedding 5,000. The 10-year Treasury yield held above 5% for a second session at 5.08%. Friday's official payrolls report is the last major data release before the decision.",
+      "category": "economy-markets",
+      "priority": 70,
+      "publishedAt": "2026-12-03T04:18:00.000Z",
+      "updatedAt": "2026-12-03T04:18:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "ADP Research",
+          "url": "https://mediacenter.adp.com/2026-12-02-ADP-National-Employment-Report-Private-Sector-Employment-Increased-by-76,000-Jobs-in-November",
+          "publishedAt": "2026-12-02T13:00:00.000Z"
+        },
+        {
+          "publisher": "Reuters",
+          "url": "https://live.euronext.com/en/financial-news/asian-market-rebound-battles-sixth-day-nvidia-and-fed-loom-large",
+          "publishedAt": "2026-12-03T01:00:00.000Z"
+        },
+        {
+          "publisher": "Xinhua",
+          "url": "https://english.news.cn/northamerica/20261203/72785dc54bd744058d5c9eebecc7d19b/c.html",
+          "publishedAt": "2026-12-02T23:40:15.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-wall-street-rotation-dow-seventh-gain",
+      "kind": "daily",
+      "title": "Wall Street rotates out of chips as the Dow grinds out a seventh straight gain",
+      "summary": "US stocks split on Wednesday as money left technology and semiconductor shares for health care and other value sectors. The Dow rose 321.99 points, or 0.63%, to 51,257.32 for a seventh consecutive gain and its longest streak since May 2025, while the S&P 500 slipped 0.04% to 7,401.26 and the Nasdaq Composite fell 0.45% to 24,689.01. Seven of the 11 S&P sectors advanced, with health care up 1.68%, and Nvidia dropped more than 3% before Jensen Huang's Senate appearance.",
+      "category": "economy-markets",
+      "priority": 84,
+      "publishedAt": "2026-12-03T04:15:00.000Z",
+      "updatedAt": "2026-12-03T04:15:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Xinhua",
+          "url": "https://english.news.cn/northamerica/20261203/72785dc54bd744058d5c9eebecc7d19b/c.html",
+          "publishedAt": "2026-12-02T23:40:15.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-nvidia-huang-senate-export-controls",
+      "kind": "daily",
+      "title": "Huang takes Nvidia's export-control defence to the Senate under oath",
+      "summary": "Nvidia chief executive Jensen Huang appears before the Senate Banking Committee at 10 a.m. ET on Thursday to defend the company's export-control record, a day after House members said his account had shifted. His written testimony says he did not believe Megaspeed was diverting chips to China, acknowledges recent reports about possible diversion and promises to cooperate with any inquiry. He also denies passing confidential information to Alice Huang and says Nvidia's chief security officer will now report to him. Nvidia fell more than 3% on Wednesday.",
+      "category": "ai",
+      "priority": 90,
+      "publishedAt": "2026-12-03T04:10:00.000Z",
+      "updatedAt": "2026-12-03T04:10:00.000Z",
+      "retrievedAt": "2026-12-03T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "U.S. Senate Committee on Banking, Housing, and Urban Affairs",
+          "url": "https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls",
+          "publishedAt": "2026-12-03T00:00:00.000Z"
+        },
+        {
+          "publisher": "NBC News",
+          "url": "https://www.nbcnews.com/business/corporations/jensen-huang-nvidia-senate-opening-statement-rcna612532",
+          "publishedAt": "2026-12-03T03:12:00.000Z"
+        },
+        {
+          "publisher": "Xinhua",
+          "url": "https://english.news.cn/northamerica/20261203/72785dc54bd744058d5c9eebecc7d19b/c.html",
+          "publishedAt": "2026-12-02T23:40:15.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-buffett-dies-berkshire-hathaway",
+      "kind": "daily",
+      "title": "Warren Buffett dies at 96, with Berkshire's succession already in place",
+      "summary": "Berkshire Hathaway said its chairman emeritus died peacefully on Tuesday at 96, without giving a cause. Buffett took over a struggling New England textile mill in 1965 and turned it into one of the largest US conglomerates, then handed the chief executive job to Greg Abel at the end of 2025 and the board chair to his son Howard in September 2026. Greg Abel said Buffett entrusted his Berkshire shares to his three children.",
+      "category": "economy-markets",
+      "priority": 95,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "CBS News",
+          "url": "https://www.cbsnews.com/news/warren-buffett-berkshire-hathaway-dies-age-96/",
+          "publishedAt": "2026-12-01T23:08:00.000Z"
+        },
+        {
+          "publisher": "Axios",
+          "url": "https://www.axios.com/2026/12/01/warren-buffett-dies-berkshire-hathaway-obitutary",
+          "publishedAt": "2026-12-01T23:30:00.000Z"
+        },
+        {
+          "publisher": "WOWT",
+          "url": "https://www.wowt.com/2026/12/01/warren-buffett-longtime-berkshire-hathaway-chairman-ceo-dies/",
+          "publishedAt": "2026-12-01T23:10:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-canada-ai-assisted-breach-nexcol",
+      "kind": "daily",
+      "title": "Canada says AI-assisted intruders took 125,000 files from its export control system",
+      "summary": "Ottawa confirmed that hackers stole at least 125,000 files covering about 4,600 people and organisations from Global Affairs Canada's New Export Controls Online portal, and that a military recruitment site was also affected. Foreign Minister Anita Anand said the breach tied to AI-enabled threat actors was found on 25 November and the service restored on 28 November. Prime Minister Mark Carney said such attacks will become more frequent.",
+      "category": "ai",
+      "priority": 88,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "CBC News",
+          "url": "https://www.cbc.ca/news/canada/livestory/cyberattack-canadian-federal-government-black-october-ai-assisted-9.7442930",
+          "publishedAt": "2026-12-01T22:00:00.000Z"
+        },
+        {
+          "publisher": "The Globe and Mail",
+          "url": "https://www.theglobeandmail.com/business/article-cyberattack-canada-ai-enabled-mark-carney-government-data-compromised/",
+          "publishedAt": "2026-12-02T02:00:00.000Z"
+        },
+        {
+          "publisher": "Global Affairs Canada",
+          "url": "https://www.canada.ca/en/global-affairs/news/2026/11/statement-by-minister-of-foreign-affairs-on-cyber-security-breach.html",
+          "publishedAt": "2026-11-30T21:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-oil-hormuz-shipping-attacks",
+      "kind": "daily",
+      "title": "Oil jumps almost 5% as attacks on Hormuz shipping revive supply fears",
+      "summary": "Brent settled $4.35 higher at $94.79 a barrel and US crude rose $4.01 to $86.41 on Tuesday, gains of about 4.8% each, after attacks on shipping in the Strait of Hormuz. The rally followed a November in which WTI fell roughly 21% and Brent about 19%, their steepest monthly declines since 2020, on expectations of a supply surplus. Brent extended the move early on Wednesday, trading near $95.",
+      "category": "economy-markets",
+      "priority": 78,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Reuters",
+          "url": "https://www.reuters.com/business/energy/oil-edges-higher-mideast-disruptions-counter-supply-glut-concern-2026-12-01/",
+          "publishedAt": "2026-12-01T20:30:00.000Z"
+        },
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/02/oil-price-shipping-hormuz-wti-brent.html",
+          "publishedAt": "2026-12-02T02:20:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-wall-street-third-straight-gain",
+      "kind": "daily",
+      "title": "Wall Street starts December with a third straight gain as chip shares lead",
+      "summary": "The S&P 500 rose 0.81% to 7,404.20 and the Nasdaq Composite gained 1.31% to 24,800.05, their third consecutive advance, while the Dow added 111.60 points, or 0.22%, to 50,935.33 for a sixth straight gain. Nvidia and other AI-linked shares extended their recovery from November's selloff. All three indexes still finished November lower, and the session came with oil prices climbing and Treasury yields elevated.",
+      "category": "economy-markets",
+      "priority": 74,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/11/30/stock-market-today-live-updates.html",
+          "publishedAt": "2026-12-01T21:00:00.000Z"
+        },
+        {
+          "publisher": "The Straits Times",
+          "url": "https://www.straitstimes.com/business/companies-markets/wall-st-ends-higher-as-bruised-ai-trade-steadies",
+          "publishedAt": "2026-12-01T22:00:00.000Z"
+        },
+        {
+          "publisher": "Xinhua",
+          "url": "https://english.news.cn/20261202/1a11ce1d94a9415b9220284b23925317/c.html",
+          "publishedAt": "2026-12-02T00:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-eu-ai-act-labelling-deadline",
+      "kind": "daily",
+      "title": "The EU's machine-readable labelling deadline reaches older AI systems today",
+      "summary": "From 2 December, providers whose generative AI systems reached the EU market before 2 August 2026 must also mark synthetic audio, image, video and text in a machine-readable form that lets tools detect it as AI-generated or manipulated, using watermarks, embedded provenance data or comparable markers. The European Commission says the four-month transition covers only that technical duty. Other Article 50 transparency rules have applied since August, and deployers must still label deepfakes for people.",
+      "category": "technology",
+      "priority": 68,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Traficom",
+          "url": "https://www.traficom.fi/en/news/requirement-mark-ai-generated-content-will-be-extended-december",
+          "publishedAt": "2026-11-30T09:00:00.000Z"
+        },
+        {
+          "publisher": "European Commission",
+          "url": "https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act",
+          "publishedAt": "2026-11-25T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-cerebras-nvidia-inference-partnership",
+      "kind": "daily",
+      "title": "Cerebras shares jump 17% on a multiyear inference deal with Nvidia",
+      "summary": "Cerebras and Nvidia said they will pair Nvidia systems with Cerebras hardware to speed agentic inference for developers, with the combined workflow due in Cerebras Cloud this year and already running in some data centres. The partners plan to add Nvidia's Vera Rubin chip later. Cerebras shares closed 17.29% higher on Tuesday, extending a run of agreements the company has signed with chipmakers and cloud providers.",
+      "category": "ai",
+      "priority": 62,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/01/cerebras-stock-nvidia-partnership.html",
+          "publishedAt": "2026-12-01T18:23:00.000Z"
+        },
+        {
+          "publisher": "Cerebras",
+          "url": "https://www.cerebras.ai/press-release/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference",
+          "publishedAt": "2026-12-01T13:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-bayern-hertha-dfb-pokal-rout",
+      "kind": "daily",
+      "title": "Pavlovic hat-trick carries Bayern past Hertha and into the cup quarter-finals",
+      "summary": "Bayern Munich beat Hertha Berlin 6-1 at the Allianz Arena to reach the DFB-Pokal quarter-finals and end a three-match winless run. Michael Olise scored after 74 seconds, Joshua Kimmich added a second and Aleksandar Pavlovic completed a hat-trick with goals in the 22nd, 82nd and 91st minutes; Kevin Sessa replied for Hertha before half-time. Vincent Kompany's side had drawn with Cologne and Hamburg either side of a Champions League defeat at Lille.",
+      "category": "football",
+      "priority": 58,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "ESPN",
+          "url": "https://www.espn.com/soccer/report/_/gameId/401932935",
+          "publishedAt": "2026-12-01T23:00:00.000Z"
+        },
+        {
+          "publisher": "Bundesliga",
+          "url": "https://www.bundesliga.com/en/bundesliga/news/2026-27-dfb-cup-live-fixtures-results-draws-bayern-munich-dortmund-37709",
+          "publishedAt": "2026-12-01T23:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-premier-league-matchweek-13",
+      "kind": "daily",
+      "title": "Eight Premier League games on Wednesday as the December pile-up begins",
+      "summary": "Matchweek 13 continues with eight fixtures, including Chelsea against Crystal Palace, Newcastle United against Manchester United, Brentford against Arsenal, Liverpool against Sunderland and Manchester City against Leeds United. Bournemouth host Brighton, Aston Villa meet Everton and Hull City face Nottingham Forest. Coventry City had already beaten Ipswich Town 2-0, and the round opens a congested December schedule.",
+      "category": "football",
+      "priority": 54,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Premier League",
+          "url": "https://www.premierleague.com/en/matches/premier-league/2026-27",
+          "publishedAt": "2026-12-02T00:00:00.000Z"
+        },
+        {
+          "publisher": "Sky Sports",
+          "url": "https://www.skysports.com/football-scores-fixtures/2026-12-02",
+          "publishedAt": "2026-12-02T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-dfb-pokal-last-16-roundup",
+      "kind": "daily",
+      "title": "Kiel's De Regt hits three while two Bundesliga sides exit the cup",
+      "summary": "Holstein Kiel beat Cologne 5-2 with a Gyan De Regt hat-trick, Darmstadt won 2-1 at Borussia Mönchengladbach and Stuttgart edged Dynamo Dresden 2-1 as the DFB-Pokal last 16 opened. Cologne had pulled level at 2-2 through Linton Maina before De Regt scored twice in six minutes. Four more ties follow on Wednesday, including Bayer Leverkusen against RB Leipzig and Eintracht Frankfurt against Borussia Dortmund.",
+      "category": "football",
+      "priority": 50,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Bundesliga",
+          "url": "https://www.bundesliga.com/en/bundesliga/news/2026-27-dfb-cup-live-fixtures-results-draws-bayern-munich-dortmund-37709",
+          "publishedAt": "2026-12-01T23:30:00.000Z"
+        },
+        {
+          "publisher": "TotalFTBL",
+          "url": "https://totalftbl.com/news/holstein-kiel-vs-fc-cologne-report-2026-12-01",
+          "publishedAt": "2026-12-01T19:17:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-ntt-optical-path-controller",
+      "kind": "daily",
+      "title": "NTT and partners manage a million optical paths from one controller",
+      "summary": "NTT, Fujitsu group company 1Finity and NEC said a trial from 26 August to 20 November showed a single controller managing a million optical paths across transmission equipment from different vendors, and recovering from a simulated disaster-scale failure with 50% less operational work than manual methods. The system uses open interfaces and an NEC workflow linked through the Transport API, and the IOWN Global Forum certified it as a Recognized PoC. Commercial systems are due from 2027.",
+      "category": "technology",
+      "priority": 48,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "NTT",
+          "url": "https://group.ntt/en/newsrelease/2026/12/01/261201a.html",
+          "publishedAt": "2026-12-01T06:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-nvidia-verra-rtx-pro-agents",
+      "kind": "daily",
+      "title": "Nvidia bundles verified skills and a new server for enterprise agents",
+      "summary": "At its Washington GTC event Nvidia announced verified agent skills for CUDA-X libraries that it says raise task accuracy by 60%, a Vera RTX PRO Server it claims is up to 200 times faster than x86 CPU-only servers on those workloads, and new open-source contributions to its OpenShell agent runtime, now hosted by the CNCF. Cisco, Dell, HPE and Lenovo will ship the server from the first half of 2027; the Groq 3 LPX systems are in full production.",
+      "category": "technology",
+      "priority": 46,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "GlobeNewswire",
+          "url": "https://www.globenewswire.com/news-release/2026/12/01/3412681/0/en/nvidia-and-us-technology-leaders-make-agents-faster-and-safer.html",
+          "publishedAt": "2026-12-01T14:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-aws-continuum-openai-daybreak",
+      "kind": "daily",
+      "title": "AWS pipes its vulnerability evidence into OpenAI's Daybreak for Codex",
+      "summary": "AWS said Continuum for code vulnerabilities now integrates with OpenAI Daybreak, passing Continuum's evidence about network paths and access policies into Codex so developers can see which findings are actually reachable in their environment and prioritise by business impact. When Continuum proposes a patch, Codex can adapt it to the affected code, build it and run existing tests before merge. The integration is available to Continuum customers inside Codex.",
+      "category": "technology",
+      "priority": 44,
+      "publishedAt": "2026-12-02T05:00:00.000Z",
+      "updatedAt": "2026-12-02T05:00:00.000Z",
+      "retrievedAt": "2026-12-02T04:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Amazon Web Services",
+          "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/continuum-integrates-openai-daybreak",
+          "publishedAt": "2026-12-01T18:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-anthropic-lattice-papers-crypto-panic",
+      "kind": "daily",
+      "title": "Anthropic's lattice papers land: a real result, not the encryption break",
+      "summary": "Four papers published Monday describe a quantum, quasi-polynomial-time attack on module-lattice problems behind NIST's ML-KEM and ML-DSA standards, found by an internal research version of Claude and formalised in Lean 4. The Cryptography Incident Review Group, whose 21 cryptographers saw the results on 16 November, put the cost on the smallest parameter sets far above 2^1000 quantum operations and called the scale galactic: asymptotic significance, no practical threat today. It urged the post-quantum migration to continue.",
+      "category": "ai",
+      "priority": 86,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Cryptography Incident Review Group",
+          "url": "https://cirg.org/statements/1/",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "The Verge",
+          "url": "https://www.theverge.com/ai-artificial-intelligence/1047388/a-mystery-cybersecurity-paper-is-sowing-panic-in-the-ai-world",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-china-robot-export-controls",
+      "kind": "daily",
+      "title": "China puts humanoid robots and joint hardware under export control",
+      "summary": "A joint commerce and customs notice published late Monday requires licences from 29 December for legged and wheeled robots of 65kg or more without a battery, for machines with satellite links, 20km/h speeds or 30cm climbing ability, and for integrated joints and robot software including operating systems, simulation and navigation. Beijing cited national security. US firms including Tesla depend on Chinese components: Ars cites actuators at about $22,000 sourced in China against $58,000 elsewhere.",
+      "category": "technology",
+      "priority": 84,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "China Ministry of Commerce",
+          "url": "https://www.mofcom.gov.cn/zwgk/zcfb/art/2026/art_15dd5d4a7e144c8ebbe2ce80f446d05f.html",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "Ars Technica",
+          "url": "https://arstechnica.com/gadgets/2026/11/chinas-new-export-rules-may-block-us-access-to-robotics-hardware/",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "Reuters",
+          "url": "https://www.reuters.com/world/china-impose-export-controls-some-legged-robots-related-items-2026-11-30/",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/01/china-humanoid-robot-export-controls.html",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-wall-street-worst-november-since-2008",
+      "kind": "daily",
+      "title": "Wall Street closes its worst November since 2008 with an AI rebound",
+      "summary": "The S&P 500 rose 0.6% and the Nasdaq 1.5% on Monday while the Dow added 0.1%, capping a month in which all three closed lower and the S&P and Nasdaq had their worst November since 2008. Anthropic jumped nearly 16% after Amodei's pretraining delay, back above its $83 IPO price having fallen below $74 last week; Nvidia gained 1.37% before Huang's congressional appearances. Memory makers and Broadcom led chip gains, with Nvidia left off Morgan Stanley's top pick.",
+      "category": "economy-markets",
+      "priority": 82,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/live/stock-market-today-monday-november-30-dow-sp-500-nasdaq-tech-crypto-141605527.html",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "Reuters",
+          "url": "https://www.kitco.com/news/off-the-wire/2026-11-30/ai-trades-wild-november-ride-batters-nasdaq",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "Investopedia",
+          "url": "https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-nasdaq-11302026-12288712",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-anthropic-pretraining-delay-speed-limit",
+      "kind": "daily",
+      "title": "Anthropic pushes pretraining to January and writes itself a 14-day speed limit",
+      "summary": "Dario Amodei said the next frontier model's pretraining slipped from November to January, not after an incident but to harden internal systems, replace third-party dependencies and build clusters that make weights harder to steal. Dozens of engineers moved permanently to alignment, security and safeguards work, with more than 100 following. Amodei also committed to an experimental 14-day waiting period after training before a new model can be used for research that improves future models, short of the 60 to 90 days he wants legislated.",
+      "category": "ai",
+      "priority": 80,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Axios",
+          "url": "https://www.axios.com/2026/11/30/amodei-new-essay-pacing-ai-delay",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/11/30/anthropic-delays-ai-model-pretraining-january.html",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "AP",
+          "url": "https://apnews.com/article/anthropic-amodei-ai-slowdown-ef0593546fb705014b86591e35887f81",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-asia-split-fed-hike-priced",
+      "kind": "daily",
+      "title": "Asia splits as traders treat a December Fed hike as settled",
+      "summary": "Asian shares diverged on Tuesday: KOSPI added 1.5% and Taiwan 0.3% after a 2.7% overnight jump in the Philadelphia semiconductor index, while the Nikkei slipped 0.2%, the Hang Seng 1.1% and mainland blue chips 1%. The 10-year Treasury yield reached 4.9655% and the dollar held near a 20-month high after a 2.4% November gain. Futures fully price a 9 December hike, with about 8% odds of a half-point move; bitcoin traded near $59,300 and gold eased to about $3,605.",
+      "category": "economy-markets",
+      "priority": 80,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Reuters",
+          "url": "https://www.reuters.com/world/china/global-markets-wrapup-1-2026-12-01",
+          "publishedAt": "2026-12-01T03:22:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-nvidia-export-compliance-roles",
+      "kind": "daily",
+      "title": "Nvidia answers Congress with three security posts and mandatory chip tracking",
+      "summary": "Before Jensen Huang's closed-door House briefing on Tuesday and Senate Banking testimony on Thursday, Nvidia created a chief compliance officer reporting to the CEO and board, a chief security officer, and a vice president for global intelligence and national security. Non-US neocloud customers must now run Fleet Intelligence, which Nvidia says covers more than 100,000 data-centre GPUs and can verify identity and location for Commerce audits. The tool does not feed data directly to Nvidia.",
+      "category": "technology",
+      "priority": 78,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "NVIDIA",
+          "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Expanded-National-Security-and-Export-Controls-Compliance-Programs",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/11/30/nvidia-ai-chip-export-controls-jensen-huang.html",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/30/nvidia-tightens-chip-controls-with-new-hires-and-tracking-requirements/",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-aws-quick-docs-sheets-slides",
+      "kind": "daily",
+      "title": "AWS puts agents inside the file with Quick Docs, Sheets and Slides",
+      "summary": "Announced at re:Invent, the three apps join AWS Quick and are built for agents and people editing together: agents can make tracked edits, comment, answer feedback and refresh live data, with a cursor of their own so users can see where they are working. Quick Docs enters preview in December, Sheets and Slides in January 2027, and Microsoft Office files can be imported and exported. AWS executives said AI coding agents cut development time; Quick starts at $20 per user a month.",
+      "category": "technology",
+      "priority": 76,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Amazon",
+          "url": "https://www.aboutamazon.com/news/aws/aws-quick-ai-for-work",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "The Verge",
+          "url": "https://www.theverge.com/tech/1046293/amazon-aws-quick-workspace-apps-docs-sheets-slides",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/30/amazon-launches-ai-native-docs-sheets-and-slides-to-challenge-microsoft-and-google/",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-man-city-letter-pro-ref",
+      "kind": "daily",
+      "title": "City's five-question letter gets an acknowledgement, not an explanation",
+      "summary": "Manchester City wrote to Pro Ref on Monday demanding a full account of five incidents in Sunday's 2-2 draw at Arsenal, including the stoppage-time handball by Viktor Gyokeres that VAR Darren England did not penalise, an elbow on Gianluigi Donnarumma before Jurrien Timber's equaliser, a late tackle on Marc Guehi and two hair-pulls on Jeremy Doku. Pro Ref acknowledged the letter and will engage privately, but is expected to wait for the Key Match Incidents Panel rather than apologise.",
+      "category": "football",
+      "priority": 75,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Manchester City",
+          "url": "https://www.mancity.com/news/mens/club-statement-arsenal-game-referee-decisions-63931579",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "BBC Sport",
+          "url": "https://www.bbc.com/sport/football/articles/c68x019reje4o",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-apple-siri-news-publisher-deals",
+      "kind": "daily",
+      "title": "Apple signs news publishers so Siri AI has something to cite",
+      "summary": "Apple announced commercial partnerships covering past and real-time reporting from the AP, BBC, CNN, The Atlantic, The Guardian, The Washington Post, USA TODAY, Conde Nast, Axios and others, folded into Siri AI's world-knowledge answers with links back to the publisher. Terms were not disclosed; The Information reported payment from a revenue pool. The deals contrast with the litigation facing other AI companies and follow Siri AI's September relaunch. Siri AI is still unavailable in the EU on iPhone, iPad and Watch.",
+      "category": "technology",
+      "priority": 74,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Apple",
+          "url": "https://www.apple.com/newsroom/2026/11/apple-partnerships-expand-access-to-news-content-in-siri-ai-responses/",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/30/apple-strikes-deals-with-news-publishers-to-make-siri-ai-more-useful/",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "BBC Media Centre",
+          "url": "https://www.bbc.com/mediacentre/articles/2026/bbc-journalism-included-in-apple-siri-ai",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-google-search-history-ai-optout",
+      "kind": "daily",
+      "title": "Google lets users keep search history and still refuse AI training",
+      "summary": "Google will decouple Search Services History from AI training, so keeping history on no longer means consenting to model training. The new control covers future activity in Search, Maps and Shopping and rolls out globally over the coming months. The July policy drew criticism from the EFF and the Consumer Federation of America, and a consumer-protection firm opened an investigation in August. Google's two-paragraph post did not explain the reversal, and says nothing about data already collected.",
+      "category": "ai",
+      "priority": 72,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Google",
+          "url": "https://blog.google/products-and-platforms/products/search/search-services-history-controls",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/30/google-backtracks-on-controversial-ai-training-policy/",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "The Record",
+          "url": "https://therecord.media/google-allows-search-history-users-opt-out-ai-training",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-man-utd-relegation-filing-risk",
+      "kind": "daily",
+      "title": "United's filings now carry a relegation warning, and the table agrees",
+      "summary": "Manchester United go to Newcastle on Wednesday second from bottom with one win all season, and their annual filing spells out the risk: relegation would halve or void the £900m Adidas deal and cut sponsorship and matchday income. Debt including outstanding transfer fees is just over £1.1bn, with quarterly finance costs of £14.5m. Mauricio Pochettino has lost both league games 4-0; only Dave Jones at Wolves has had a worse start in the Premier League era.",
+      "category": "football",
+      "priority": 70,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "BBC Sport",
+          "url": "https://www.bbc.com/sport/football/articles/c64gnwre1z9wo",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "Manchester United",
+          "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/Governance%20Document/manchester-united-plc-1q27-earnings-release.pdf",
+          "publishedAt": "2026-11-19T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-openai-capability-limits-no-enforcement",
+      "kind": "daily",
+      "title": "OpenAI backs capability limits and leaves out how anyone would enforce them",
+      "summary": "Hours after Amodei's essay, Sam Altman and Greg Brockman published theirs: evolving limits on how smart superintelligence becomes relative to people, loosening as confidence in safety and alignment work grows, plus a demand that companies show adequate safeguards at each capability threshold. They float perplexity as a basis for shared standards while conceding it is hard to compare across labs, and cite a September pause that followed real incidents. Unlike Anthropic, they propose no enforcement mechanism and no government role.",
+      "category": "ai",
+      "priority": 70,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "OpenAI",
+          "url": "https://openai.com/index/people-must-remain-in-control-of-the-future/",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/30/openai-echoes-anthropics-call-to-pace-ai-minus-the-details/",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-strategic-petroleum-reserve-1982-low",
+      "kind": "daily",
+      "title": "The Strategic Petroleum Reserve is a whisker from its 1982 record low",
+      "summary": "Crude in the SPR fell 3 million barrels to 270.5 million in the week to 27 November, just above the 270.455 million recorded in the first weekly reading in August 1982. November withdrawals total 11.7 million barrels as Washington runs down the 172-million-barrel release tied to the Iran conflict, part of a 400-million-barrel IEA action. The EIA expects a trough slightly above 240 million barrels early next year, under 12 days of US consumption, before any refill.",
+      "category": "economy-markets",
+      "priority": 68,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/article/the-strategic-petroleum-reserve-is-nearly-at-its-lowest-level-since-records-began-165409645.html",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "US Department of Energy",
+          "url": "https://energy.gov/articles/united-states-energy-department-continues-execution-strategic-reserve-release-commitments",
+          "publishedAt": "2026-09-29T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-astra-1808-sketchbook-artist",
+      "kind": "daily",
+      "title": "A frontier model names an 1808 sketchbook's artist in 20 minutes",
+      "summary": "Historian Mark Humphries gave ChatGPT 6.2 Astra questions about fur-trade-era sources. For a sketchbook recording a Great Lakes journey in 1808 the model found, in about 20 minutes, a footnote in a 2014 PhD thesis on refugees from the French revolution that pointed to journals identifying the artist as the Vicomte de Chabot; a diary entry describing one of the sketches confirmed it. Humphries said that triangulation across unrelated archives is what specialists rarely manage, and called the parallel with mathematics exciting and frightening.",
+      "category": "ai",
+      "priority": 66,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/30/openais-latest-model-cracked-a-historical-mystery-thats-a-warning-for-the-future/",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-neymar-500-career-goals",
+      "kind": "daily",
+      "title": "Neymar passes 500 goals with a free-kick and a penalty at Vitória",
+      "summary": "The 34-year-old curled in a free-kick for his 500th goal and converted a penalty in Santos' 3-2 win at Vitória on Sunday, 17 years after his first. By his and Santos' count he has 162 goals for Santos, 126 for PSG, 114 for Barcelona, one for Al-Hilal and 18 for Brazil youth teams; ESPN notes the 501 total includes friendlies and unofficial internationals. Neymar, who retired from Brazil duty after this summer's World Cup exit, said the win kept Libertadores qualification alive.",
+      "category": "football",
+      "priority": 64,
+      "publishedAt": "2026-12-01T05:00:00.000Z",
+      "updatedAt": "2026-12-01T05:00:00.000Z",
+      "retrievedAt": "2026-12-01T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [],
+      "sources": [
+        {
+          "publisher": "BBC Sport",
+          "url": "https://www.bbc.com/sport/football/articles/ckge35g3945yo",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "AP",
+          "url": "https://apnews.com/article/neymar-brazil-santos-500-goals-67ab6a0b30b291c42988ff2adc73e48f",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "publisher": "ESPN",
+          "url": "https://www.espn.com/soccer/story/_/id/50643375/neymar-santos-500-career-goals",
+          "publishedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
     {
       "id": "2026-11-30-amazon-trainium-chips-sold-outside-aws",
       "kind": "daily",

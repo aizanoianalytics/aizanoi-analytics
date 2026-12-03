@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-03-google-gemini-4-live-launch",
+  "title": "Google's Gemini 4 Live cuts voice latency to 0.39 seconds",
+  "summary": "Google released Gemini 4 Live and Gemini 4 Live Translate, cutting time to first audio to 0.39 seconds from more than a second in the previous generation and roughly halving live translation waits. The models cover more than 70 languages and over 2,000 preset voices, and add adjustable thinking levels so agents can reason harder mid-conversation without stalling. Google reports a 79.6% score on the Tau Voice v2 benchmark, up from 65.1%. Both models ship in the Gemini app, Google Translate and Google Meet, and reach its intelligent eyewear on December 10.",
+  "category": "ai",
+  "priority": 72,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "Google",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate",
+      "publishedAt": "2026-12-02T00:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-03T04:25:00Z",
+  "updatedAt": "2026-12-03T04:25:00Z",
+  "retrievedAt": "2026-12-03T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

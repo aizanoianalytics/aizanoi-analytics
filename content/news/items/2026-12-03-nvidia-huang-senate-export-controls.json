@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-03-nvidia-huang-senate-export-controls",
+  "title": "Huang takes Nvidia's export-control defence to the Senate under oath",
+  "summary": "Nvidia chief executive Jensen Huang appears before the Senate Banking Committee at 10 a.m. ET on Thursday to defend the company's export-control record, a day after House members said his account had shifted. His written testimony says he did not believe Megaspeed was diverting chips to China, acknowledges recent reports about possible diversion and promises to cooperate with any inquiry. He also denies passing confidential information to Alice Huang and says Nvidia's chief security officer will now report to him. Nvidia fell more than 3% on Wednesday.",
+  "category": "ai",
+  "priority": 90,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "U.S. Senate Committee on Banking, Housing, and Urban Affairs",
+      "url": "https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls",
+      "publishedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "publisher": "NBC News",
+      "url": "https://www.nbcnews.com/business/corporations/jensen-huang-nvidia-senate-opening-statement-rcna612532",
+      "publishedAt": "2026-12-03T03:12:00Z"
+    },
+    {
+      "publisher": "Xinhua",
+      "url": "https://english.news.cn/northamerica/20261203/72785dc54bd744058d5c9eebecc7d19b/c.html",
+      "publishedAt": "2026-12-02T23:40:15Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-03T04:10:00Z",
+  "updatedAt": "2026-12-03T04:10:00Z",
+  "retrievedAt": "2026-12-03T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

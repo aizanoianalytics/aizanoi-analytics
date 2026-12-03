@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-03-openai-dots-chatgpt-plus-worldwide",
+  "title": "OpenAI opens its always-on Dots agents to every ChatGPT Plus subscriber",
+  "summary": "OpenAI moved Dots, its always-on personal agents, from its Pro and business tiers to ChatGPT Plus worldwide, including the European Economic Area, the UK and Switzerland, from December 2. Dots run on their own cloud computers and keep working in the background on tasks such as tracking a price, drafting a message or handling a booking; users can also let them sign in to sites with saved 1Password credentials after approving each step. Dots now ship with the $20 monthly plan.",
+  "category": "ai",
+  "priority": 66,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt",
+      "publishedAt": "2026-12-02T00:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-03T04:30:00Z",
+  "updatedAt": "2026-12-03T04:30:00Z",
+  "retrievedAt": "2026-12-03T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
