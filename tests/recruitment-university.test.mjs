@@ -16,10 +16,11 @@ function workbook(U, rows) {
   return { Sheets: { Sheet1: sheet }, SheetNames: ['Sheet1'] };
 }
 function row(id = 1) { const r = Array(37).fill(''); r[0] = id; r[1] = '2026-01-03'; r[2] = '2026-01-04'; r[6] = 'PRIVATE_SENTINEL'; r[13] = 'Synthetic University'; r[18] = 'Student'; r[19] = '3,25'; r[21] = 'B2'; r[26] = 'Yes'; r[34] = 'Operations'; return r; }
-test('exact 37-column Sheet1 contract, sparse row boundaries, PII excluded', () => {
+test('exact 37-column Sheet1 contract, sparse row boundaries, synthetic candidate fields retained locally', () => {
   const U = api(); const data = U.parse(workbook(U, Array.from({length: 1168}, (_, i) => row(i + 1))));
   assert.equal(data.rows.length, 1168);
-  assert.ok(!JSON.stringify(data).includes('PRIVATE_SENTINEL'));
+  assert.equal(data.rows[0].name, 'PRIVATE_SENTINEL');
+  assert.equal(data.rows[0].firstName, 'PRIVATE_SENTINEL');
   assert.equal(data.rows[0].gpa, 3.25);
   assert.equal(data.rows[0].month, '2026-01');
   assert.throws(() => U.parse({ Sheets: {} }), /Sheet1/);
@@ -75,11 +76,11 @@ test('source links preserve sharing token, allow only corporate HTTPS and replac
 });
 test('source controls are fixed, use existing button classes and keep filtered export distinct', () => {
   const html = fs.readFileSync(`${root}index.html`, 'utf8');
-  const panel = html.slice(html.indexOf('id="universityPanel"'), html.indexOf('id="universityKpis"'));
+  const panel = html.slice(html.indexOf('id="universityPanel"'), html.indexOf('<!-- GLOBAL FILTER BAR'));
   assert.match(panel, /id="universityLiveOpen"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
   assert.match(panel, /id="universityLiveDownload"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
   assert.match(panel, /SharePoint’te Aç/); assert.match(panel, /Excel İndir/);
-  assert.match(panel, /Filtreli Analitiği Excel Aktar/);
+  assert.match(panel, /Filtreli aday listesini Excel’e aktar/);
   assert.ok(!panel.includes('https://'));
 });
 test('page wires new navigation, isolated storage and unified routing without remote source', () => {
