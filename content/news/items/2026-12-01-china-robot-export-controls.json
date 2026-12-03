@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-01-china-robot-export-controls",
+  "title": "China puts humanoid robots and joint hardware under export control",
+  "summary": "A joint commerce and customs notice published late Monday requires licences from 29 December for legged and wheeled robots of 65kg or more without a battery, for machines with satellite links, 20km/h speeds or 30cm climbing ability, and for integrated joints and robot software including operating systems, simulation and navigation. Beijing cited national security. US firms including Tesla depend on Chinese components: Ars cites actuators at about $22,000 sourced in China against $58,000 elsewhere.",
+  "category": "technology",
+  "priority": 84,
+  "sources": [
+    {
+      "publisher": "China Ministry of Commerce",
+      "url": "https://www.mofcom.gov.cn/zwgk/zcfb/art/2026/art_15dd5d4a7e144c8ebbe2ce80f446d05f.html",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    },
+    {
+      "publisher": "Ars Technica",
+      "url": "https://arstechnica.com/gadgets/2026/11/chinas-new-export-rules-may-block-us-access-to-robotics-hardware/",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/world/china-impose-export-controls-some-legged-robots-related-items-2026-11-30/",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/01/china-humanoid-robot-export-controls.html",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-01T05:00:00Z",
+  "updatedAt": "2026-12-01T05:00:00Z",
+  "retrievedAt": "2026-12-01T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": []
+}

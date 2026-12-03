@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-02-nvidia-verra-rtx-pro-agents",
+  "title": "Nvidia bundles verified skills and a new server for enterprise agents",
+  "summary": "At its Washington GTC event Nvidia announced verified agent skills for CUDA-X libraries that it says raise task accuracy by 60%, a Vera RTX PRO Server it claims is up to 200 times faster than x86 CPU-only servers on those workloads, and new open-source contributions to its OpenShell agent runtime, now hosted by the CNCF. Cisco, Dell, HPE and Lenovo will ship the server from the first half of 2027; the Groq 3 LPX systems are in full production.",
+  "category": "technology",
+  "priority": 46,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "GlobeNewswire",
+      "url": "https://www.globenewswire.com/news-release/2026/12/01/3412681/0/en/nvidia-and-us-technology-leaders-make-agents-faster-and-safer.html",
+      "publishedAt": "2026-12-01T14:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-02T05:00:00Z",
+  "updatedAt": "2026-12-02T05:00:00Z",
+  "retrievedAt": "2026-12-02T04:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

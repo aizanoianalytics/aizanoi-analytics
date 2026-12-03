@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-02-aws-continuum-openai-daybreak",
+  "title": "AWS pipes its vulnerability evidence into OpenAI's Daybreak for Codex",
+  "summary": "AWS said Continuum for code vulnerabilities now integrates with OpenAI Daybreak, passing Continuum's evidence about network paths and access policies into Codex so developers can see which findings are actually reachable in their environment and prioritise by business impact. When Continuum proposes a patch, Codex can adapt it to the affected code, build it and run existing tests before merge. The integration is available to Continuum customers inside Codex.",
+  "category": "technology",
+  "priority": 44,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "Amazon Web Services",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/continuum-integrates-openai-daybreak",
+      "publishedAt": "2026-12-01T18:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-02T05:00:00Z",
+  "updatedAt": "2026-12-02T05:00:00Z",
+  "retrievedAt": "2026-12-02T04:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

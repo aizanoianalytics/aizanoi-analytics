@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-03-nice-cari-heart-nhs-approval",
+  "title": "NICE clears an AI scan reader that flags heart attack risk a decade ahead",
+  "summary": "NICE recommended CaRi-Heart, software from Oxford spin-out Caristo Diagnostics, for routine NHS use in England. The tool reads routine cardiac CT angiograms for hidden inflammation in the fat around the coronary arteries, a warning sign that standard reporting does not capture. It can be used when a scan shows no obstructive disease, and during a three-year evidence-generation period when it does. Oxford modelling cited by the BBC estimates 129 fewer cardiac deaths, 96 fewer heart attacks and 22 fewer strokes for every 5,000 scans analysed.",
+  "category": "technology",
+  "priority": 78,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "NICE",
+      "url": "https://www.nice.org.uk/guidance/htg788/chapter/1-Recommendations",
+      "publishedAt": "2026-12-02T00:00:00Z"
+    },
+    {
+      "publisher": "BBC News",
+      "url": "https://www.bbc.co.uk/news/articles/cmpw4k8ve8z8o",
+      "publishedAt": "2026-12-02T00:00:00Z"
+    },
+    {
+      "publisher": "Oxford University Hospitals",
+      "url": "https://www.ouh.nhs.uk/news/articles/2516",
+      "publishedAt": "2026-12-02T00:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-03T04:40:00Z",
+  "updatedAt": "2026-12-03T04:40:00Z",
+  "retrievedAt": "2026-12-03T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

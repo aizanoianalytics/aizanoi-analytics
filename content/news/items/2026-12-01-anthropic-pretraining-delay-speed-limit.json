@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-01-anthropic-pretraining-delay-speed-limit",
+  "title": "Anthropic pushes pretraining to January and writes itself a 14-day speed limit",
+  "summary": "Dario Amodei said the next frontier model's pretraining slipped from November to January, not after an incident but to harden internal systems, replace third-party dependencies and build clusters that make weights harder to steal. Dozens of engineers moved permanently to alignment, security and safeguards work, with more than 100 following. Amodei also committed to an experimental 14-day waiting period after training before a new model can be used for research that improves future models, short of the 60 to 90 days he wants legislated.",
+  "category": "ai",
+  "priority": 80,
+  "sources": [
+    {
+      "publisher": "Axios",
+      "url": "https://www.axios.com/2026/11/30/amodei-new-essay-pacing-ai-delay",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/11/30/anthropic-delays-ai-model-pretraining-january.html",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    },
+    {
+      "publisher": "AP",
+      "url": "https://apnews.com/article/anthropic-amodei-ai-slowdown-ef0593546fb705014b86591e35887f81",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-01T05:00:00Z",
+  "updatedAt": "2026-12-01T05:00:00Z",
+  "retrievedAt": "2026-12-01T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": []
+}
