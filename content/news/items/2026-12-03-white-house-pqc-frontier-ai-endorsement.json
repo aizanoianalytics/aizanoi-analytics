@@ -15,6 +15,11 @@
       "publisher": "CNBC-TV18",
       "url": "https://www.cnbctv18.com/world/anthropic-openai-google-and-other-ai-companies-endorse-us-post-quantum-encryption-guidance-20047098.htm",
       "publishedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "publisher": "UK National Cyber Security Centre",
+      "url": "https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research",
+      "publishedAt": "2026-12-01T00:00:00Z"
     }
   ],
   "kind": "daily",
