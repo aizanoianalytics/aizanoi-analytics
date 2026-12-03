@@ -42,6 +42,14 @@ try {
     const lock = await page.evaluate(() => { const el = document.getElementById('internPageLock'); const s = getComputedStyle(el); const r = el.getBoundingClientRect();return {position:s.position,width:r.width,height:r.height,z:s.zIndex}; });
     assert.equal(lock.position,'fixed'); assert.ok(lock.width >= width); assert.ok(lock.height >= 1000);
     await open(); await count(72); assert.match(await page.locator('#universityState').textContent(), /Sentetik demo/);
+    if (width === 1440) {
+      await page.setViewportSize({width:768,height:1000});
+      await page.waitForFunction(() => !document.getElementById('universityFilterFold').open,null,{timeout:5000});
+      await page.setViewportSize({width:1440,height:1000});
+      await page.waitForFunction(() => document.getElementById('universityFilterFold').open,null,{timeout:5000});
+      assert.equal(await page.locator('#universityQuick button').first().isVisible(),true);
+      assert.equal(await page.locator('#universityFilterFields button').first().isVisible(),true);
+    }
     const otherBefore = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => k !== UniversityCooperation.storageKey).map(k => [k,localStorage.getItem(k)])));
     assert.equal(await page.locator('#universityPanel input[type=file]').count(),0); assert.equal(await page.locator('#globalFilterBar').isVisible(),false); assert.deepEqual(sourceRequests,[]);
     const source = c.UniversityCooperation.sourceUrl;

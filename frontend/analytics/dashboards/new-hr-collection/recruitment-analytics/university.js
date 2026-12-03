@@ -433,7 +433,10 @@ var UniversityCooperation = (() => {
   }
   function init() {
     initSource();
-    $('universityFilterFold').open = matchMedia('(min-width: 901px)').matches;
+    const layout = matchMedia('(min-width: 901px)');
+    const syncFilterLayout = () => { $('universityFilterFold').open = layout.matches; };
+    syncFilterLayout();
+    layout.addEventListener('change', syncFilterLayout);
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
       const restored = restore(saved);
