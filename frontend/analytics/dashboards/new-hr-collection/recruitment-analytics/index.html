@@ -2119,28 +2119,49 @@ table thead th {
   <!-- MAIN APP CONTAINER -->
   <main class="app-main">
     <section class="view-panel" data-view-panel="university-cooperation" id="universityPanel" aria-labelledby="universityTitle">
-      <article class="card university-hero">
-        <div class="card-header"><div><p class="university-eyebrow">YETENEK HAVUZU · ÜNİVERSİTE İŞ BİRLİĞİ</p><h2 class="card-title" id="universityTitle">Geleceğin yeteneklerine bir bakış</h2><p class="card-subtitle" id="universityState" role="status"></p></div><button type="button" class="btn btn-white" data-go-view="import">Excel Yükleme Merkezi</button></div>
-        <p class="card-subtitle">Üniversiteler, akademik profil ve kariyer tercihleri tek görünümde. Bu görünüm bir işe alım sonuç / başarı metriği değildir.</p>
-        <div class="university-actions" aria-label="Kaynak Excel işlemleri">
-          <a id="universityLiveDownload" class="btn btn-white" target="_blank" rel="noopener noreferrer">↓ Excel İndir</a>
-          <a id="universityLiveOpen" class="btn btn-white" target="_blank" rel="noopener noreferrer">↗ SharePoint’te Aç</a>
-          <button type="button" class="btn btn-white" id="universityExport">Filtreli Analitiği Excel Aktar</button>
+      <div class="uc">
+        <aside class="uc-card uc-nav" aria-label="Üniversite iş birliği filtreleri">
+          <h6>Görünüm</h6>
+          <div class="uc-nav-on"><svg class="ip-ic ip-ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Genel Bakış<i id="universityNavCount">0</i></div>
+          <div id="universityLoaded" hidden>
+          <div class="uc-count">
+            <p>Gösterilen başvuru</p>
+            <strong id="universityCountBig">0</strong>
+            <button type="button" id="universityClear">Tüm veriler gösteriliyor</button>
+          </div>
+          <details id="universityFilterFold" open><summary>Filtreler ve hızlı kriterler</summary>
+          <hr>
+          <h6>Hızlı kriterler</h6>
+          <div class="uc-chips" id="universityQuick"></div>
+          <div id="universityFilterFields"></div>
+          <p class="uc-note">Seçenekler formdan gelen cevaplardan otomatik oluşur.</p>
+          </details>
+          </div>
+          <hr>
+          <h6>Kaynak dosya</h6>
+          <div class="uc-tools">
+            <button type="button" class="uc-upl" data-go-view="import"><span class="uc-mi c-orange">⇪</span>Excel Yükleme Merkezi</button>
+            <a id="universityLiveDownload" target="_blank" rel="noopener noreferrer"><span class="uc-mi c-pur">↓</span>Excel İndir</a>
+            <a id="universityLiveOpen" target="_blank" rel="noopener noreferrer"><span class="uc-mi c-green">↗</span>SharePoint’te Aç</a>
+            <button type="button" id="universityExport"><span class="uc-mi c-pur">⤓</span>Filtreli aday listesini Excel’e aktar</button>
+            <button type="button" id="universityReset"><span class="uc-mi c-coral">×</span>Yerel üniversite verisini sil</button>
+          </div>
+          <div id="universityImportResult" role="status" aria-live="polite"></div>
+        </aside>
+
+        <div class="uc-main">
+          <div class="uc-head">
+            <div>
+              <h1 id="universityTitle">Üniversite İş Birliği</h1>
+              <div class="uc-kick" id="universityCount" aria-live="polite">İGA Öğrenci İş Birliği formu cevapları tek ekranda</div>
+            </div>
+            <span class="uc-file" id="universityState" role="status">Dosya yüklenmedi</span>
+          </div>
+          <p id="universityMigration" role="status" hidden>Önceki sürümün analitiği korundu. Ad, iletişim ve ek form alanları saklanmadığı için gösterilemiyor; tam aday kartları için Excel Yükleme Merkezi’nden yeniden yükleyin. Eksik kimlik veya tarih üretilmez.</p>
+          <div id="universityBody"></div>
+          <p class="uc-foot">Sheet1 · 37 sütun. Dosya hiçbir sunucuya gönderilmez; dışa aktarılan Excel tablo araması ve filtrelere uyan aday bilgilerini içerir, paylaşmadan önce erişim yetkisini kontrol edin. Taşınabilir HTML üniversitenin yerel aday verisini içermez; sentetik demo ile açılır. Aday bilgileri (ad, iletişim, form cevapları) yalnızca bu bilgisayardaki tarayıcıda saklanır. Ortak bilgisayarda kullanıyorsan işin bitince “Yerel üniversite verisini sil” ile temizle.</p>
         </div>
-        <p class="card-subtitle university-source-note">Sabit kurum kaynağı · yalnızca düğmeye bastığınızda açılır; SharePoint erişim izni gerekebilir. İndirdiğiniz dosyayı Excel Yükleme Merkezi’nden yükleyin.</p>
-      </article>
-      <div id="universityKpis" class="university-kpis"></div>
-      <section class="filter-bar university-filters" aria-label="Üniversite analitik filtreleri">
-        <div class="university-filter-heading"><div><h3 class="card-title">Görünümü daraltın</h3><p class="card-subtitle">Çoklu seçim · tüm kartlar, grafikler ve tablo aynı filtreleri kullanır.</p></div><button type="button" class="btn btn-white" id="universityClear">Filtreleri temizle</button></div>
-        <div id="universityFilterFields" class="university-filter-grid"></div>
-        <div class="university-filter-search"><label class="filter-group">Analitik alanlarda ara<input id="universitySearch" type="search" class="filter-control" placeholder="Üniversite, bölüm, kariyer…"></label><label class="filter-group">Tamamlama başlangıcı<input id="universityFrom" type="date" class="filter-control"></label><label class="filter-group">Tamamlama bitişi<input id="universityTo" type="date" class="filter-control"></label></div>
-        <p id="universityDateNote" class="card-subtitle" role="status" hidden>Önceki sürümün yerel verisinde tamamlama günü saklanmadı. Gün bazlı tarih filtresi için dosyayı Excel Yükleme Merkezi’nden yeniden yükleyin. Veriniz korunur; başvuru ayı filtresi kullanılabilir.</p>
-      </section>
-      <p class="card-subtitle" id="universityCount" aria-live="polite"></p>
-      <p class="card-subtitle">Veri kalitesi: eksik üniversite / başlangıç / tamamlama tarihi, ters tarih sırası veya 0–4 dışında GPA. Geçerli 0–4 GPA aralıkları aynen korunur; orta noktaya veya ortalamaya çevrilmez. Geçersiz GPA dağılımda “Belirtilmemiş” olarak sayılır; geçersiz / ters tamamlama tarihi ay grafiğinde “Belirtilmemiş” olarak sayılır. Kariyer ve akademik durumlar form yanıtlarıdır, süreç sonucu değildir.</p>
-      <div id="universityCharts" class="university-charts"></div>
-      <article class="card university-privacy"><h3 class="card-title">Veri gizliliği</h3><p class="card-subtitle">Sheet1 · 37 sütun. Dosya sunucuya gönderilmez. Ad, soyad, telefon, e-posta, doğum tarihi ve profil adresleri alınmaz. Analitik alanlar yalnızca bu tarayıcıda saklanır; ortak cihazda işiniz bitince yerel veriyi silin.</p><div id="universityImportResult" role="status" aria-live="polite"></div><button type="button" class="btn btn-white" id="universityReset">Yalnızca üniversite yerel verisini sil</button></article>
-      <article class="card"><h3 class="card-title">Başvuru analitiği</h3><div class="university-table-wrap" tabindex="0" role="region" aria-label="Üniversite başvuru tablosu"><table class="data-table"><thead><tr><th scope="col">Yerel sıra</th><th scope="col">Üniversite</th><th scope="col">Bölüm</th><th scope="col">Akademik durum</th><th scope="col">İngilizce</th><th scope="col">Kariyer</th><th scope="col">Başvuru ayı</th><th scope="col">GPA</th></tr></thead><tbody id="universityTable"></tbody></table></div><p id="universityEmpty" hidden>Filtrelere uygun kayıt yok. Filtreleri temizleyin veya Excel yükleyin.</p><div class="university-actions"><button type="button" class="btn btn-white" id="universityPrev">Önceki</button><span id="universityPage"></span><button type="button" class="btn btn-white" id="universityNext">Sonraki</button></div></article>
+      </div>
     </section>
 
     <!-- GLOBAL FILTER BAR (Present on Dashboard, Cumulative, Pipeline, Candidates, Records) -->
