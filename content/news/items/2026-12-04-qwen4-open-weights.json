@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-04-qwen4-open-weights",
+  "title": "Qwen 4's first open model puts a million-token window on one GPU",
+  "summary": "Alibaba's Qwen team published Qwen4-35B-A3B on Hugging Face early on Friday, the first Qwen 4 model with downloadable weights. The Apache-2.0 release is a natively multimodal mixture-of-experts design with about 35 billion main parameters, 3.8 billion active per token and roughly 20.5 billion per-layer embedding parameters, plus a one-million-token context window. Hugging Face shipped day-0 support for transformers, llama.cpp, vLLM, SGLang and MLX, with an FP8 variant and quantised builds published alongside the base checkpoint.",
+  "category": "ai",
+  "priority": 70,
+  "sources": [
+    {
+      "publisher": "Hugging Face",
+      "url": "https://huggingface.co/blog/qwen4",
+      "publishedAt": "2026-12-04T02:00:00Z"
+    },
+    {
+      "publisher": "Hugging Face (model card)",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "publishedAt": "2026-12-04T02:00:00Z"
+    }
+  ],
+  "tags": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-04T05:45:00Z",
+  "updatedAt": "2026-12-04T05:45:00Z",
+  "retrievedAt": "2026-12-04T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

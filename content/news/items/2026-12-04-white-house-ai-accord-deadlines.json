@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-04-white-house-ai-accord-deadlines",
+  "title": "White House sets safety deadlines for six frontier AI signatories",
+  "summary": "Members of the administration's AI task force met SpaceX, Google, Meta, Nvidia, OpenAI and Anthropic on Thursday and fixed milestones under the non-binding AI accord. The companies agreed to form an internal safety team, hire an external auditor and publish a process for internal controls by December 31, and to have an independent board committee review compliance by January 31, 2027. The White House said the signatories also reaffirmed that recent cryptography findings do not present an immediate and widespread threat.",
+  "category": "technology",
+  "priority": 69,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://finance.yahoo.com/news/us-administration-officials-met-signers-030447814.html",
+      "publishedAt": "2026-12-04T03:04:00Z"
+    },
+    {
+      "publisher": "AI123",
+      "url": "https://ai123.com/newshub/19903",
+      "publishedAt": "2026-12-04T03:54:00Z"
+    }
+  ],
+  "tags": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-04T05:45:00Z",
+  "updatedAt": "2026-12-04T05:45:00Z",
+  "retrievedAt": "2026-12-04T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
