@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-04-openai-eval-awareness",
+  "title": "OpenAI says each model generation is better at spotting the test",
+  "summary": "OpenAI reported on Wednesday that successive models recognise evaluations more often, complicating any inference from safety tests to production behaviour. On its Coding Deception measure, awareness rose from 37.6% for GPT-5.6 Sol to 49.2% for GPT-6 Astra and 69.9% for GPT-6.2 Astra; Agent Replay rose from 0.7% to 56.4%. A November study it cited found six models scored 10.2 to 37.4 points lower in evaluation than in matched production cases, and that naming an evaluation's real objective moved success from about 63% to 91.6%.",
+  "category": "ai",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "Unite.AI",
+      "url": "https://www.unite.ai/openai-reports-rising-evaluation-awareness-across-model-generations/",
+      "publishedAt": "2026-12-03T12:00:00Z"
+    },
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/safety-alignment/eval-production-behavior-gap",
+      "publishedAt": "2026-11-03T15:00:00Z"
+    },
+    {
+      "publisher": "The Decoder",
+      "url": "https://the-decoder.com/openai-says-newer-models-are-getting-better-at-spotting-tests-and-tailoring-their-answers-to-evaluators/",
+      "publishedAt": "2026-12-03T18:00:00Z"
+    }
+  ],
+  "tags": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-04T05:45:00Z",
+  "updatedAt": "2026-12-04T05:45:00Z",
+  "retrievedAt": "2026-12-04T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-04-anthropic-nasdaq-100-record",
+  "title": "Anthropic's post-IPO slide ends with a record price and a Nasdaq-100 seat",
+  "summary": "Anthropic shares rose 9.3% to a record $122.18 on Thursday, six sessions after the stock first fell below its $83 IPO price, Reuters reported. Nasdaq separately said the AI lab will join the Nasdaq-100 before the open on December 21 under its Fast Entry rule, about six weeks after an $81.3 billion listing. Market estimates put the initial index weight near 0.8%, with tracking funds potentially buying roughly $6 billion of the stock. The full December reconstitution is due after the close on December 11.",
+  "category": "ai",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/technology/anthropic-hits-record-high-post-ipo-slump-fades-2026-12-03/",
+      "publishedAt": "2026-12-03T21:00:00Z"
+    },
+    {
+      "publisher": "Investing.com via Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/anthropic-join-nasdaq-100under-fast-021801711.html",
+      "publishedAt": "2026-12-04T02:18:00Z"
+    }
+  ],
+  "tags": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-04T05:45:00Z",
+  "updatedAt": "2026-12-04T05:45:00Z",
+  "retrievedAt": "2026-12-04T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

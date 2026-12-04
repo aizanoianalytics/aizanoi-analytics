@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-04-minimax-m4-huawei-ascend",
+  "title": "MiniMax builds its 2.74-trillion-parameter flagship for Huawei silicon",
+  "summary": "MiniMax released M4 on Thursday: a natively multimodal mixture-of-experts model with 2.74 trillion total parameters, 66 billion active per token and a one-million-token context window. The company says a redesigned sparse attention stack cuts the per-token KV cache fourfold and streams long-context state from SSDs, letting M4 reach 1,589 tokens per second per chip on Huawei's Ascend 950DT, hardware with about half the memory and 13% of the compute of Nvidia's GB300. Weights are promised after safety evaluation; API prices are $0.80 and $3.10 per million input and output tokens.",
+  "category": "ai",
+  "priority": 76,
+  "sources": [
+    {
+      "publisher": "VentureBeat",
+      "url": "https://venturebeat.com/technology/minimax-m4-is-here-a-new-frontier-model-optimized-for-non-nvidia-chips-with-open-weights-to-come",
+      "publishedAt": "2026-12-03T19:49:00Z"
+    },
+    {
+      "publisher": "Unite.AI",
+      "url": "https://www.unite.ai/minimax-launches-m4-for-efficient-serving-on-chinese-accelerators/",
+      "publishedAt": "2026-12-03T12:00:00Z"
+    },
+    {
+      "publisher": "Bloomberg",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-03/minimax-unveils-new-ai-model-built-to-run-on-chinese-chips",
+      "publishedAt": "2026-12-03T09:00:00Z"
+    },
+    {
+      "publisher": "MLQ.ai",
+      "url": "https://mlq.ai/news/minimax-releases-m4-a-274-trillion-parameter-model-built-to-lean-less-on-hbm/",
+      "publishedAt": "2026-12-04T00:08:00Z"
+    }
+  ],
+  "tags": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-04T05:45:00Z",
+  "updatedAt": "2026-12-04T05:45:00Z",
+  "retrievedAt": "2026-12-04T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
