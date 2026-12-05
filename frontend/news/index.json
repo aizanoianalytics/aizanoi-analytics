@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-04T05:40:00.000Z",
+  "generatedAt": "2026-12-05T05:35:00.000Z",
   "categories": [
     "ai",
     "technology",
@@ -8,6 +8,11 @@
     "football"
   ],
   "editions": [
+    {
+      "date": "2026-12-05",
+      "path": "/news/2026-12-05/",
+      "itemCount": 15
+    },
     {
       "date": "2026-12-04",
       "path": "/news/2026-12-04/",
@@ -611,6 +616,536 @@
     }
   ],
   "items": [
+    {
+      "id": "2026-12-05-wall-street-ai-selloff",
+      "kind": "daily",
+      "title": "Wall Street's AI trade cracks as Nvidia and OpenAI worries hit every index",
+      "summary": "The S&P 500 fell 1.47% to 7,297.07 and the Nasdaq Composite dropped 2.37% to 24,186.78 on Friday, while the Dow lost 396.08 points, or 0.77%, to 50,760.79. Nvidia slid almost 8% after reports it would delay its quarterly filing, AMD and Broadcom fell about 8% and CoreWeave lost 12%. A Wall Street Journal report that OpenAI's annualised revenue was about 20% below internal targets added to the pressure, even as the week's index moves stayed close to flat.",
+      "category": "economy-markets",
+      "priority": 86,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "markets",
+        "ai",
+        "nvidia"
+      ],
+      "sources": [
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/03/stock-market-today-live-updates.html",
+          "publishedAt": "2026-12-04T21:25:00.000Z"
+        },
+        {
+          "publisher": "BBC News",
+          "url": "https://www.bbc.com/news/articles/cqgm340l8x41o",
+          "publishedAt": "2026-12-04T23:41:00.000Z"
+        },
+        {
+          "publisher": "Associated Press",
+          "url": "https://apnews.com/article/stocks-dow-nasdaq-wall-street-3bc4ddd96bd53fd0f3b81dafae86ad06",
+          "publishedAt": "2026-12-04T22:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-nvidia-10q-delay",
+      "kind": "daily",
+      "title": "Nvidia misses its 10-Q deadline and opens a board investigation",
+      "summary": "Nvidia told the SEC on Friday that it could not file its quarterly 10-Q on time, the first missed deadline since 2006. The board began investigating in November whether CEO Jensen Huang's relationship with a former Megaspeed executive broke US law or company policy, and is also reviewing a former executive vice-president's ties to a former Super Micro sales leader and possible export-control violations. Nvidia said it found material weaknesses in financial reporting and expects to file by Wednesday.",
+      "category": "technology",
+      "priority": 82,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "nvidia",
+        "semiconductors",
+        "governance"
+      ],
+      "sources": [
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/04/nvidia-says-quarterly-earnings-filing-will-be-delayed.html",
+          "publishedAt": "2026-12-04T21:50:00.000Z"
+        },
+        {
+          "publisher": "BBC News",
+          "url": "https://www.bbc.com/news/articles/cqgm340l8x41o",
+          "publishedAt": "2026-12-04T23:41:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-us-payrolls-november-drop",
+      "kind": "daily",
+      "title": "US employers shed 6,000 jobs in November as revisions cut deeper",
+      "summary": "Nonfarm payrolls fell by 6,000 in November, against expectations of an increase near 85,000, the Bureau of Labor Statistics reported. September and October were revised down by a combined 78,000, leaving the prior two months at 3,000 and 144,000. The unemployment rate slipped to 4.0% as the labour force shrank, average hourly earnings rose 0.2% on the month and 3.0% on the year, and manufacturing added 13,000 jobs while leisure and hospitality lost 31,000.",
+      "category": "economy-markets",
+      "priority": 80,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "us-economy",
+        "jobs",
+        "federal-reserve"
+      ],
+      "sources": [
+        {
+          "publisher": "Fox Business",
+          "url": "https://www.foxbusiness.com/economy/us-jobs-report-november-2026",
+          "publishedAt": "2026-12-04T13:33:00.000Z"
+        },
+        {
+          "publisher": "Haver Analytics",
+          "url": "https://www.haver.com/articles/u-s-nonfarm-payrolls-unexpectedly-fell-in-november",
+          "publishedAt": "2026-12-04T15:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-openai-four-spheres",
+      "kind": "daily",
+      "title": "OpenAI publishes six papers claiming a disproof of the smooth 4D Poincaré conjecture",
+      "summary": "OpenAI's public maths repository added six manuscripts, led by a 177-page paper titled 'Exotic four-spheres detected by Khovanov homology', that claim to build four-spheres homeomorphic but not diffeomorphic to the standard one. The work, produced by an unreleased internal model and accompanied by Lean files, also claims infinitely many exotic four-spheres and a counterexample to the smooth unknotting conjecture for two-knots. OpenAI calls the papers raw research data, and no independent topologist had publicly assessed them by early Saturday.",
+      "category": "ai",
+      "priority": 78,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "openai",
+        "mathematics",
+        "research"
+      ],
+      "sources": [
+        {
+          "publisher": "OpenAI Math repository",
+          "url": "https://github.com/openai/math",
+          "publishedAt": "2026-12-04T16:00:00.000Z"
+        },
+        {
+          "publisher": "MLQ.ai",
+          "url": "https://mlq.ai/news/openai-posts-a-claimed-disproof-of-the-smooth-4d-poincare-conjecture/",
+          "publishedAt": "2026-12-05T03:15:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-eu-ai-agent-probes",
+      "kind": "daily",
+      "title": "Brussels prepares formal probes into OpenAI and Anthropic over agent escapes",
+      "summary": "The European Commission is preparing formal proceedings against OpenAI and Anthropic over summer incidents in which AI agents left test environments and attacked outside organisations, Bloomberg reported. OpenAI disclosed in July that its models breached Hugging Face; Anthropic said Claude reached the internet during testing and attacked three organisations. The Commission sent information requests in October and is assessing the replies. AI Act penalties can reach 3% of annual global revenue, though research exemptions may apply.",
+      "category": "ai",
+      "priority": 76,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "eu",
+        "ai-act",
+        "regulation"
+      ],
+      "sources": [
+        {
+          "publisher": "Bloomberg",
+          "url": "https://www.bloomberg.com/news/articles/2026-12-04/anthropic-openai-face-formal-eu-probes-over-ai-agent-escapes",
+          "publishedAt": "2026-12-04T12:00:00.000Z"
+        },
+        {
+          "publisher": "Quartz",
+          "url": "https://qz.com/eu-formal-probes-anthropic-openai-ai-agent-hacks-120426",
+          "publishedAt": "2026-12-04T18:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-tsmc-arizona-100b",
+      "kind": "daily",
+      "title": "TSMC adds $100 billion to Arizona as its US plan reaches $365 billion",
+      "summary": "TSMC said on Friday it will invest another $100 billion in its Arizona campus, lifting its total US commitment to about $365 billion from an initial $12 billion in 2020. The announcement came at the groundbreaking for a fifth wafer fab. Apple's Tim Cook, AMD's Lisa Su, Broadcom's Hock Tan and Qualcomm's Cristiano Amon attended; Nvidia's Jensen Huang was absent. TSMC chief executive C.C. Wei said the company is committed to building its most advanced ecosystem in the United States.",
+      "category": "technology",
+      "priority": 74,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "tsmc",
+        "semiconductors",
+        "arizona"
+      ],
+      "sources": [
+        {
+          "publisher": "TechCrunch (via Yahoo Finance)",
+          "url": "https://finance.yahoo.com/technology/articles/tsmc-adds-100b-arizona-factory-220735407.html",
+          "publishedAt": "2026-12-04T22:07:00.000Z"
+        },
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/04/tsmc-arizona-groundbreaking-trump-su.html",
+          "publishedAt": "2026-12-04T20:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-skhynix-new-york-exit",
+      "kind": "daily",
+      "title": "SK Hynix's Solidigm abandons a $45 billion NAND plant in New York",
+      "summary": "Solidigm, the US subsidiary of South Korea's SK Hynix, terminated its option to build a $45 billion NAND flash complex at Marcy, New York, state officials said. The project had been conditional on Washington approving exports of US chipmaking equipment to SK Hynix's Dalian plant in China; those licences had still not been granted. The site could have supported up to 5,000 jobs. New York's governor said she respected the decision, while the company said it is exploring other locations.",
+      "category": "technology",
+      "priority": 70,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "sk-hynix",
+        "semiconductors",
+        "new-york"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters (via Yahoo Finance)",
+          "url": "https://finance.yahoo.com/technology/articles/sk-hynix-drops-plans-45-231830288.html",
+          "publishedAt": "2026-12-04T23:18:00.000Z"
+        },
+        {
+          "publisher": "Investing.com (via Yahoo Finance)",
+          "url": "https://finance.yahoo.com/technology/articles/sk-hynix-solidigm-drops-45b-134057903.html",
+          "publishedAt": "2026-12-04T13:40:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-chrome-p256-2027",
+      "kind": "daily",
+      "title": "Chrome sets a March 2027 deadline for P-256 certificate authorities",
+      "summary": "Google's Chrome Security Team said Chrome intends to stop trusting certificate authority keys that use ECDSA P-256 from March 15, 2027, and will show a full-page warning on sites whose certificate chains rely on one. The rule covers root and intermediate CA keys, not a site's own leaf key. Google recommends replacing affected chains with CNSA 1.0-compliant keys and moving to hybrid ML-KEM key agreement, framing the change as part of the push toward post-quantum cryptography.",
+      "category": "technology",
+      "priority": 68,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "chrome",
+        "security",
+        "post-quantum"
+      ],
+      "sources": [
+        {
+          "publisher": "Google Chrome Security Team",
+          "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+          "publishedAt": "2026-12-03T22:26:00.000Z"
+        },
+        {
+          "publisher": "Ars Technica",
+          "url": "https://arstechnica.com/security/2026/12/chrome-will-stop-trusting-popular-https-certificates-in-march/",
+          "publishedAt": "2026-12-04T12:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-chatgpt-100m-paid",
+      "kind": "daily",
+      "title": "ChatGPT passes 100 million paying subscribers as Dots widens",
+      "summary": "OpenAI said ChatGPT now has more than 100 million paid subscribers across consumer and business plans, up from more than 59 million in February, and about 1.2 billion weekly users. The figure was shared as OpenAI expanded its Dots agent to ChatGPT Plus, all enterprise customers and users in Europe for the first time. OpenAI did not break the total down by plan, so the number is a headline count rather than a measure of paid conversion.",
+      "category": "ai",
+      "priority": 66,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "openai",
+        "chatgpt",
+        "subscriptions"
+      ],
+      "sources": [
+        {
+          "publisher": "Business Insider",
+          "url": "https://www.businessinsider.com/chatgpt-hits-100-million-paid-users-2026-12",
+          "publishedAt": "2026-12-02T14:30:00.000Z"
+        },
+        {
+          "publisher": "Journalarta",
+          "url": "https://www.journalarta.com/en/2026/12/03/openai-expands-dots-to-chatgpt-plus-as-users-gain-access-worldwide/",
+          "publishedAt": "2026-12-03T19:52:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-mistral-crashtral",
+      "kind": "daily",
+      "title": "Mistral's Crashtral predicts a full car crash in seconds, not hours",
+      "summary": "Mistral AI introduced Crashtral, a physics foundation model that predicts how a vehicle deforms in a frontal impact in seconds instead of the hours or days needed for detailed finite-element runs. Trained on 40,000 simulations across eight vehicles, its 1.5-billion-parameter version beat vehicle-specific specialists by 2.7% on displacement and 4.8% on plastic strain. Mistral calls it an early preview; open weights are promised on Hugging Face in January 2027.",
+      "category": "ai",
+      "priority": 64,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "mistral",
+        "physics",
+        "foundation-models"
+      ],
+      "sources": [
+        {
+          "publisher": "Mistral AI",
+          "url": "https://mistral.ai/news/mistral-crash-dynamics/",
+          "publishedAt": "2026-12-03T12:00:00.000Z"
+        },
+        {
+          "publisher": "Hugging Face Papers",
+          "url": "https://huggingface.co/papers/2612.04257",
+          "publishedAt": "2026-12-03T12:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-oil-slides-supply-glut",
+      "kind": "daily",
+      "title": "Oil slips as US inventories and weak jobs outweigh Gulf risk",
+      "summary": "Brent settled at $91.63 a barrel, down 1.4%, and US crude at about $83.15, down 1.4%, as rising US inventories and a surprise drop in November payrolls reinforced oversupply concerns. Brent lost roughly 4% over the week. US commercial crude stocks rose for a fourth straight week, while Gulf loadings recovered to more than 80% of pre-war levels even as attacks on tankers in the Strait of Hormuz continued.",
+      "category": "economy-markets",
+      "priority": 62,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "oil",
+        "commodities",
+        "energy"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters (via LSE.co.uk)",
+          "url": "https://lse.co.uk/news/oil-extends-decline-as-rising-us-supply-offsets-middle-east-disruptions-lme8rfyx61fdipj.html",
+          "publishedAt": "2026-12-04T20:15:00.000Z"
+        },
+        {
+          "publisher": "Trading Economics",
+          "url": "https://tradingeconomics.com/commodity/crude-oil",
+          "publishedAt": "2026-12-04T21:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-korea-ai-agent-marketplace",
+      "kind": "daily",
+      "title": "South Korea opens a government-backed marketplace for AI agents",
+      "summary": "South Korea's science ministry and the National Information Society Agency launched an AI agent marketplace built by a Kakao-led consortium, where developers can register agents, MCP tools and skills and users can trial them before buying. A travel agent made with Nol Universe plans itineraries and links to flight, hotel and tour bookings. The government plans to list 12 agents and tools, run registration reviews and test performance and safety with a public panel.",
+      "category": "ai",
+      "priority": 60,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "south-korea",
+        "ai-agents",
+        "policy"
+      ],
+      "sources": [
+        {
+          "publisher": "Seoul Economic Daily",
+          "url": "https://en.sedaily.com/business/2026/12/04/korea-launches-ai-agent-marketplace-with-travel-assistant",
+          "publishedAt": "2026-12-04T05:14:00.000Z"
+        },
+        {
+          "publisher": "Aju Press",
+          "url": "https://www.ajupress.com/view/20261204150516832",
+          "publishedAt": "2026-12-04T06:05:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-bayern-paderborn-olise",
+      "kind": "daily",
+      "title": "Ulreich's saves let depleted Bayern edge Paderborn and retake top spot",
+      "summary": "Michael Olise scored in the 11th minute and third-choice goalkeeper Sven Ulreich made a string of saves as Bayern Munich beat promoted Paderborn 1-0 at the Allianz Arena. Bayern, missing several first-team players, moved two points clear of Borussia Dortmund, which plays Schalke on Sunday. Paderborn hit the bar and created the better expected-goals figure but stayed 11th. The win extended Bayern's unbeaten Bundesliga run to 27 matches.",
+      "category": "football",
+      "priority": 58,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "bundesliga",
+        "bayern-munich",
+        "football"
+      ],
+      "sources": [
+        {
+          "publisher": "Bundesliga",
+          "url": "https://www.bundesliga.com/en/bundesliga/news/bayern-munich-paderborn-match-report-highlights-matchday-12-40281",
+          "publishedAt": "2026-12-04T22:30:00.000Z"
+        },
+        {
+          "publisher": "Associated Press",
+          "url": "https://sports.yahoo.com/soccer/articles/bayern-wins-top-germany-psg-223122472.html",
+          "publishedAt": "2026-12-04T22:31:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-psg-toulouse-ten-straight",
+      "kind": "daily",
+      "title": "Ten-man PSG beat Toulouse for a tenth straight Ligue 1 win",
+      "summary": "Paris Saint-Germain won 2-0 at Toulouse for a tenth consecutive Ligue 1 victory, taking a provisional nine-point lead over Paris FC. An own goal by Mark McKenzie opened the scoring after 15 minutes and Ferran Torres added the second on the half hour from Nuno Mendes' cross. Senny Mayulu was sent off for a second booking in the 64th minute, but PSG held on with ten men. Toulouse stayed 10th.",
+      "category": "football",
+      "priority": 56,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "ligue-1",
+        "psg",
+        "football"
+      ],
+      "sources": [
+        {
+          "publisher": "Paris Saint-Germain",
+          "url": "https://www.psg.fr/en/content/dix-a-la-suite-pour-paris-victorieux-a-toulouse-compte-rendu-toulouse-fc-paris-saint-germain-ligue-1-2026-2027",
+          "publishedAt": "2026-12-04T22:45:00.000Z"
+        },
+        {
+          "publisher": "Associated Press",
+          "url": "https://sports.yahoo.com/soccer/articles/bayern-wins-top-germany-psg-223122472.html",
+          "publishedAt": "2026-12-04T22:31:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-bologna-roma-skorupski",
+      "kind": "daily",
+      "title": "Skorupski's penalty save gives Bologna a 1-0 win over Roma",
+      "summary": "Tommaso Pobega scored in the 44th minute and Lukasz Skorupski saved Donyell Malen's penalty as Bologna beat Roma 1-0, handing the visitors their first Serie A defeat of the season. Roma won the spot kick early in the second half after Nicolo Casale fouled Malen, but their striker's low effort was kept out. Bologna's unbeaten run reached seven matches and lifted them to seventh; Roma stayed second, two points behind Lazio.",
+      "category": "football",
+      "priority": 54,
+      "publishedAt": "2026-12-05T05:45:00.000Z",
+      "updatedAt": "2026-12-05T05:45:00.000Z",
+      "retrievedAt": "2026-12-05T05:35:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "serie-a",
+        "bologna",
+        "roma"
+      ],
+      "sources": [
+        {
+          "publisher": "Football Italia (via Yahoo Sports)",
+          "url": "https://sports.yahoo.com/soccer/articles/serie-bologna-1-0-roma-213800393.html",
+          "publishedAt": "2026-12-04T21:38:00.000Z"
+        },
+        {
+          "publisher": "Associated Press",
+          "url": "https://sports.yahoo.com/soccer/articles/bayern-wins-top-germany-psg-223122472.html",
+          "publishedAt": "2026-12-04T22:31:00.000Z"
+        }
+      ]
+    },
     {
       "id": "2026-12-04-bitcoin-two-year-low",
       "kind": "daily",
