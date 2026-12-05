@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-05-skhynix-new-york-exit",
+  "title": "SK Hynix's Solidigm abandons a $45 billion NAND plant in New York",
+  "summary": "Solidigm, the US subsidiary of South Korea's SK Hynix, terminated its option to build a $45 billion NAND flash complex at Marcy, New York, state officials said. The project had been conditional on Washington approving exports of US chipmaking equipment to SK Hynix's Dalian plant in China; those licences had still not been granted. The site could have supported up to 5,000 jobs. New York's governor said she respected the decision, while the company said it is exploring other locations.",
+  "category": "technology",
+  "priority": 70,
+  "sources": [
+    {
+      "publisher": "Reuters (via Yahoo Finance)",
+      "url": "https://finance.yahoo.com/technology/articles/sk-hynix-drops-plans-45-231830288.html",
+      "publishedAt": "2026-12-04T23:18:00Z"
+    },
+    {
+      "publisher": "Investing.com (via Yahoo Finance)",
+      "url": "https://finance.yahoo.com/technology/articles/sk-hynix-solidigm-drops-45b-134057903.html",
+      "publishedAt": "2026-12-04T13:40:00Z"
+    }
+  ],
+  "tags": [
+    "sk-hynix",
+    "semiconductors",
+    "new-york"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-05T05:45:00Z",
+  "updatedAt": "2026-12-05T05:45:00Z",
+  "retrievedAt": "2026-12-05T05:35:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

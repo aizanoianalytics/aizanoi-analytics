@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-05-chatgpt-100m-paid",
+  "title": "ChatGPT passes 100 million paying subscribers as Dots widens",
+  "summary": "OpenAI said ChatGPT now has more than 100 million paid subscribers across consumer and business plans, up from more than 59 million in February, and about 1.2 billion weekly users. The figure was shared as OpenAI expanded its Dots agent to ChatGPT Plus, all enterprise customers and users in Europe for the first time. OpenAI did not break the total down by plan, so the number is a headline count rather than a measure of paid conversion.",
+  "category": "ai",
+  "priority": 66,
+  "sources": [
+    {
+      "publisher": "Business Insider",
+      "url": "https://www.businessinsider.com/chatgpt-hits-100-million-paid-users-2026-12",
+      "publishedAt": "2026-12-02T14:30:00Z"
+    },
+    {
+      "publisher": "Journalarta",
+      "url": "https://www.journalarta.com/en/2026/12/03/openai-expands-dots-to-chatgpt-plus-as-users-gain-access-worldwide/",
+      "publishedAt": "2026-12-03T19:52:00Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "chatgpt",
+    "subscriptions"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-05T05:45:00Z",
+  "updatedAt": "2026-12-05T05:45:00Z",
+  "retrievedAt": "2026-12-05T05:35:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
