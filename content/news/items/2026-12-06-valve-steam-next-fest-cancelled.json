@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-06-valve-steam-next-fest-cancelled",
+  "title": "Valve cancels February's Steam Next Fest as game submissions outrun review",
+  "summary": "Valve cancelled the February 2027 edition of Steam Next Fest, saying a substantial increase in games, demos and downloadable content has caused significant delays in its review process and in onboarding new partners through Steam Direct. The festival had been scheduled for 22 February to 1 March. Valve said it is hiring reviewers and changing its submission tools, and aims to return for the June 2027 edition. Registered games will be deregistered automatically. Valve did not name generative AI as the cause.",
+  "category": "technology",
+  "priority": 68,
+  "sources": [
+    {
+      "publisher": "Steamworks Development",
+      "url": "https://store.steampowered.com/news/group/4145017/view/696530069632320391",
+      "publishedAt": "2026-11-30T21:49:00Z"
+    },
+    {
+      "publisher": "GamesIndustry.biz",
+      "url": "https://www.gamesindustry.biz/valve-cancels-february-2027s-steam-next-fest-to-address-delays-in-review-and-onboarding-processes",
+      "publishedAt": "2026-12-01T09:20:00Z"
+    }
+  ],
+  "tags": [
+    "gaming",
+    "valve",
+    "steam"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-06T05:40:00Z",
+  "updatedAt": "2026-12-06T05:40:00Z",
+  "retrievedAt": "2026-12-06T05:50:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

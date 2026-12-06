@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-06-standard-chartered-outage",
+  "title": "Standard Chartered's digital banking goes down across Asia and Africa",
+  "summary": "Standard Chartered's online and mobile banking services went down across several markets in Asia and Africa, with maintenance notices appearing on its websites in Hong Kong, India, Pakistan, Singapore, Kenya and Botswana. Customers in Singapore and India filed the most outage reports on Downdetector. The bank said services were temporarily unavailable and that branches, call centres and cash machines remained open; in Botswana it extended branch hours. It did not explain the cause or say when service would be restored.",
+  "category": "technology",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "The Straits Times",
+      "url": "https://www.straitstimes.com/world/europe/standard-chartered-suffers-widespread-digital-banking-outage",
+      "publishedAt": "2026-12-06T03:02:00Z"
+    },
+    {
+      "publisher": "Lianhe Zaobao",
+      "url": "https://www.zaobao.com.sg/en/news/singapore/standard-chartered-online-and-mobile-banking-outage-lasts-over-20-hours-services-still-unavailable",
+      "publishedAt": "2026-12-06T02:47:00Z"
+    }
+  ],
+  "tags": [
+    "banking",
+    "outage",
+    "infrastructure"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-06T05:40:00Z",
+  "updatedAt": "2026-12-06T05:40:00Z",
+  "retrievedAt": "2026-12-06T05:50:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

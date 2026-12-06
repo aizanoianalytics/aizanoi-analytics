@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-06-foxconn-november-revenue",
+  "title": "Foxconn's November revenue jumps 49% as AI orders arrive early",
+  "summary": "Hon Hai Precision Industry, the Taiwanese assembler known as Foxconn, reported November revenue of NT$1.26 trillion, up 49.3% from a year earlier and the highest for the month, as customers pulled AI orders forward. Sales were 3.4% lower than October's record. Revenue for the first 11 months reached NT$10.24 trillion, up 41.4%. The cloud and networking division grew fastest, and the company said it expects strong fourth-quarter growth in line with market expectations.",
+  "category": "economy-markets",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "Hon Hai Precision Industry",
+      "url": "https://image.honhai.com/upload/202612/financy_by_month/Hon%20Hai%20Monthly%20Revenue%20Report_November_2026_EN_20261205_1994.pdf",
+      "publishedAt": "2026-12-05T08:58:00Z"
+    },
+    {
+      "publisher": "Bloomberg",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-05/hon-hai-reports-49-increase-in-revenue-on-sustained-ai-demand",
+      "publishedAt": "2026-12-05T08:58:00Z"
+    }
+  ],
+  "tags": [
+    "foxconn",
+    "ai-hardware",
+    "earnings"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-06T05:40:00Z",
+  "updatedAt": "2026-12-06T05:40:00Z",
+  "retrievedAt": "2026-12-06T05:50:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

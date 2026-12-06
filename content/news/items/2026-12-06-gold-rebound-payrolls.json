@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-06-gold-rebound-payrolls",
+  "title": "Gold rebounds towards $3,800 after a weak US payrolls report",
+  "summary": "Gold rebounded towards $3,800 an ounce on Friday after falling below $3,650 earlier in the session, as an unexpectedly weak US payrolls report pulled Treasury yields and the dollar lower. Spot gold traded near $3,793.40, up 1.63%, and silver recovered above $46. The report showed employers cut 6,000 jobs in November against expectations of a 90,000 gain. Futures still price a quarter-point Fed hike on 9 December, with the 10-year yield easing towards 5.00%.",
+  "category": "economy-markets",
+  "priority": 62,
+  "sources": [
+    {
+      "publisher": "Kitco News",
+      "url": "https://www.kitco.com/news/article/2026-12-04/gold-climbs-toward-3800-silver-gains-weak-us-jobs-data-lifts-metals-kitco",
+      "publishedAt": "2026-12-04T22:08:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://economictimes.indiatimes.com/markets/us-stocks/news/wall-st-week-ahead-fed-interest-rate-outlook-set-to-test-us-stocks-fragile-rebound/articleshow/136470089.cms",
+      "publishedAt": "2026-12-05T04:22:00Z"
+    }
+  ],
+  "tags": [
+    "gold",
+    "commodities",
+    "federal-reserve"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-06T05:40:00Z",
+  "updatedAt": "2026-12-06T05:40:00Z",
+  "retrievedAt": "2026-12-06T05:50:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
