@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-06-tallinn-ai-training-moratorium",
+  "title": "Anthropic investor Jaan Tallinn calls for a moratorium on AI training",
+  "summary": "Jaan Tallinn, a billionaire Skype co-founder and early Anthropic investor, told the BBC he expects extinction in the next few years unless governments act to keep AI under human control, and called for a moratorium on further model training. He said no government has realised what is coming, though he credited the Trump administration for blocking public release of an advanced Anthropic model. Prime Minister Andy Burnham said people should be concerned about the pace of AI but not alarmed. Critics dismissed such warnings as hype or self-interest.",
+  "category": "ai",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "BBC News",
+      "url": "https://www.bbc.co.uk/news/articles/c6wy48yv4xw7o",
+      "publishedAt": "2026-12-05T09:00:00Z"
+    }
+  ],
+  "tags": [
+    "ai-risk",
+    "regulation",
+    "anthropic"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-06T05:40:00Z",
+  "updatedAt": "2026-12-06T05:40:00Z",
+  "retrievedAt": "2026-12-06T05:50:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

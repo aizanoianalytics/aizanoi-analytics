@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-06-anthropic-loss-curve-pacing",
+  "title": "Anthropic publishes its loss curve and rejects a single speed limit for AI",
+  "summary": "Anthropic published its pretraining loss curve, and its chief science officer argued that loss alone cannot set a safe speed limit for frontier AI. Jared Kaplan was answering OpenAI chief scientist Jakub Pachocki, who proposed common loss-based limits. Kaplan said loss misses gains from reinforcement learning, is easy to game and that capping pretraining would push labs towards more reinforcement learning. He proposed tracking capability indices, tests of whether models can evade monitors, and how much AI accelerates AI research.",
+  "category": "ai",
+  "priority": 70,
+  "sources": [
+    {
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+      "publishedAt": "2026-12-04T18:00:00Z"
+    },
+    {
+      "publisher": "The Parameter",
+      "url": "https://theparameter.ai/a/anthropic-pretraining-loss-curve",
+      "publishedAt": "2026-12-05T12:00:00Z"
+    }
+  ],
+  "tags": [
+    "scaling-laws",
+    "ai-safety",
+    "transparency"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-06T05:40:00Z",
+  "updatedAt": "2026-12-06T05:40:00Z",
+  "retrievedAt": "2026-12-06T05:50:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
