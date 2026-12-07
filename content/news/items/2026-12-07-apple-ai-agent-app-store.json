@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-07-apple-ai-agent-app-store",
+  "title": "Apple weighs an App Store where every app brings its own AI agent",
+  "summary": "Apple has discussed building an App Store for AI agents in which downloading an iPhone app would also install its companion agent, much as apps can ship iMessage extensions today, Bloomberg's Mark Gurman reported. The approach would preserve the existing store and payments model while letting Siri call into third-party agents. Software chief Craig Federighi has pushed back on rebuilding iOS from scratch, and Apple plans to begin reviewing Siri App Intents integrations in spring 2027.",
+  "category": "ai",
+  "priority": 82,
+  "sources": [
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1051081/apple-ai-agent-app-store",
+      "publishedAt": "2026-12-06T19:11:00Z"
+    },
+    {
+      "publisher": "MacRumors",
+      "url": "https://www.macrumors.com/2026/12/06/apple-not-fundamentally-rebuilding-ios/",
+      "publishedAt": "2026-12-07T01:20:00Z"
+    }
+  ],
+  "tags": [
+    "apple",
+    "ai-agents",
+    "app-store"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-07T05:40:00Z",
+  "updatedAt": "2026-12-07T05:40:00Z",
+  "retrievedAt": "2026-12-07T05:45:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

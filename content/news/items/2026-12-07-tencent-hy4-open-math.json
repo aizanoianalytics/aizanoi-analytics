@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-07-tencent-hy4-open-math",
+  "title": "Tencent publishes every failed attempt behind its open model's maths results",
+  "summary": "Tencent's Hunyuan team says its open-weight Hy4 model solved 52 of 140 previously unsolved problems in its HYM140 benchmark, with its HyProver agent workflow adding 13 more. The company released the weights, all 416 reasoning runs including failures, and the prover code. On single-attempt accuracy Hy4 reached 26.4%, behind GPT-6.1 Sol at 59.3%, and 9.5% of its claimed proofs were wrong. Tencent says the open traces let mathematicians check both the successes and the errors.",
+  "category": "ai",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "MLQ.ai",
+      "url": "https://mlq.ai/news/tencent-says-open-weight-hy4-and-hyprover-solved-65-unsolved-math-problems-releases-all-416-traces",
+      "publishedAt": "2026-12-06T13:50:00Z"
+    },
+    {
+      "publisher": "Chip Dispatch",
+      "url": "https://chipdispatch.com/articles/tencent-s-open-weight-hy4-solves-52-unsolved-math-problems",
+      "publishedAt": "2026-12-06T12:00:00Z"
+    }
+  ],
+  "tags": [
+    "tencent",
+    "open-weights",
+    "mathematics"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-07T05:40:00Z",
+  "updatedAt": "2026-12-07T05:40:00Z",
+  "retrievedAt": "2026-12-07T05:45:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
