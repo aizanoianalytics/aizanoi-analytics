@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-07-intel-nine-reticle-package",
+  "title": "Intel starts mass production of a nine-reticle AI chip package",
+  "summary": "Intel Foundry has begun initial mass production of a 120mm by 120mm package, nine times the area a lithography tool can expose in one pass, built with more than 20 EMIB-T bridges. It has certified HBM from Samsung, SK Hynix and Micron for the platform. An executive said the first customer tape-out is complete, with a full ramp planned for 2027. Intel claims to be alone at this package scale; TSMC's comparable nine-reticle design is still in development.",
+  "category": "technology",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "Chosun Biz",
+      "url": "https://biz.chosun.com/en/en-it/2026/12/04/AOU3ISAUENEIRDNQGHO7QW6FRE",
+      "publishedAt": "2026-12-04T09:00:00Z"
+    }
+  ],
+  "tags": [
+    "intel",
+    "advanced-packaging",
+    "hbm"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-07T05:40:00Z",
+  "updatedAt": "2026-12-07T05:40:00Z",
+  "retrievedAt": "2026-12-07T05:45:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-07-weekly-two-title-races-margin",
+  "title": "Two title races are being decided by the same margin",
+  "summary": "Arsenal have drawn five games in a row in all competitions and still lead the Premier League by four points, because Manchester City, Liverpool and Brighton also dropped points on Saturday. In Germany, only five points separate Dortmund from fifth-placed Leipzig after 12 matchdays, the tightest top five at this stage since the three-point rule began. The common thread is that the leading teams are accumulating points without convincing performances. That keeps both races open, but it also means the next injury or fixture pile-up can move the table faster than form suggests.",
+  "category": "football",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "Sky Sports",
+      "url": "https://www.skysports.com/football/news/13619707/spurs-1-1-arsenal-gabriels-header-cancels-out-mohammed-kudus-stunner-in-north-london-derby-draw",
+      "publishedAt": "2026-12-06T18:32:00Z"
+    },
+    {
+      "publisher": "Bundesliga",
+      "url": "https://www.bundesliga.com/en/bundesliga/news/most-exciting-bundesliga-title-race-in-years-dortmund-bayern-leipzig-freiburg-40096",
+      "publishedAt": "2026-12-06T17:00:00Z"
+    }
+  ],
+  "tags": [
+    "weekly",
+    "premier-league",
+    "bundesliga",
+    "title-race"
+  ],
+  "kind": "weekly",
+  "publishedAt": "2026-12-07T05:00:00Z",
+  "updatedAt": "2026-12-07T05:00:00Z",
+  "retrievedAt": "2026-12-07T05:45:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "week": "2026-W50"
+}

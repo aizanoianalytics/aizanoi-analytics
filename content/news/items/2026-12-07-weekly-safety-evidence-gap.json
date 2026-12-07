@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-07-weekly-safety-evidence-gap",
+  "title": "The safety evidence gap is becoming the story",
+  "summary": "Three events this week point the same way. OpenAI and Anthropic disclosed cryptography weaknesses found by unreleased models but withheld the methods. Reuters then reported that the NSA is drafting clearance and review rules for AI cryptography work, and Google, OpenAI and Anthropic have paused some of it. In London, Anthropic refused to give MPs the unredacted METR report that underpins its own acceleration estimate. Each case asks the public to trust a summary whose evidence the company controls; the White House's year-end auditor deadline does not change that asymmetry.",
+  "category": "ai",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "Digital Today",
+      "url": "https://www.digitaltoday.co.kr/en/view/135947/us-nsa-tightens-controls-on-ai-cryptography-research-google-openai-anthropic-halt-or-pause",
+      "publishedAt": "2026-12-07T03:59:00Z"
+    },
+    {
+      "publisher": "The Decoder",
+      "url": "https://the-decoder.com/anthropic-refuses-to-give-the-uk-parliament-an-unredacted-metr-safety-report",
+      "publishedAt": "2026-12-05T12:00:00Z"
+    },
+    {
+      "publisher": "OnchainBeat",
+      "url": "https://onchainbeat.com/news/2026/12/nsa-weighs-curbs-on-ai-cryptography-research-reuters-says",
+      "publishedAt": "2026-12-06T12:00:00Z"
+    }
+  ],
+  "tags": [
+    "weekly",
+    "ai-safety",
+    "governance"
+  ],
+  "kind": "weekly",
+  "publishedAt": "2026-12-07T05:00:00Z",
+  "updatedAt": "2026-12-07T05:00:00Z",
+  "retrievedAt": "2026-12-07T05:45:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "week": "2026-W50"
+}

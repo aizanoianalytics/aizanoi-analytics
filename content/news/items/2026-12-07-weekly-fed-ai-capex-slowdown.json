@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-07-weekly-fed-ai-capex-slowdown",
+  "title": "The Fed is tightening into an AI spending slowdown",
+  "summary": "Wednesday's FOMC is expected to raise rates a quarter point even after November payrolls fell by 6,000, with core PCE at 3.3% and the 10-year yield above 5%. At the same time, OpenAI's annualised revenue has stalled near $50 billion, about 20% below its internal target, and AI-linked stocks sold off. Higher discount rates and slower cash generation pull in opposite directions from the capital plans that justify the buildout. The week's $119 billion of Treasury supply and Thursday's CPI will test whether investors demand a bigger premium for that mismatch.",
+  "category": "economy-markets",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "iShook Finance",
+      "url": "https://ishookfinance.com/treasury-119-billion-3-year-10-year-30-year-auctions-fed-decision-cpi-week-10-year-yield-above-5-percent-december-6-2026",
+      "publishedAt": "2026-12-06T12:17:00Z"
+    },
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/04/openais-annualized-revenue-reportedly-hovers-at-50b/",
+      "publishedAt": "2026-12-05T00:14:00Z"
+    },
+    {
+      "publisher": "US Treasury",
+      "url": "https://home.treasury.gov/system/files/221/TentativeAuctionScheduleQ42026.pdf",
+      "publishedAt": "2026-12-03T15:00:00Z"
+    }
+  ],
+  "tags": [
+    "weekly",
+    "federal-reserve",
+    "ai-capex"
+  ],
+  "kind": "weekly",
+  "publishedAt": "2026-12-07T05:00:00Z",
+  "updatedAt": "2026-12-07T05:00:00Z",
+  "retrievedAt": "2026-12-07T05:45:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "week": "2026-W50"
+}

@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-07-treasury-auctions-fed-week",
+  "title": "Treasury sells $119 billion of debt into a Fed hike and a CPI print",
+  "summary": "The Treasury will auction $58 billion of three-year notes on Monday, $39 billion of 10-year notes on Tuesday and $22 billion of 30-year bonds on Thursday, all settling on 15 December. The sales bracket Wednesday's Federal Reserve decision and Thursday's November CPI report, with the 10-year yield at 5.016% and the 30-year at 5.373% after Friday's weak payrolls. Traders still price a quarter-point Fed increase, though the odds of a half-point move fell to 7%.",
+  "category": "economy-markets",
+  "priority": 80,
+  "sources": [
+    {
+      "publisher": "iShook Finance",
+      "url": "https://ishookfinance.com/treasury-119-billion-3-year-10-year-30-year-auctions-fed-decision-cpi-week-10-year-yield-above-5-percent-december-6-2026",
+      "publishedAt": "2026-12-06T12:17:00Z"
+    },
+    {
+      "publisher": "US Treasury",
+      "url": "https://home.treasury.gov/system/files/221/TentativeAuctionScheduleQ42026.pdf",
+      "publishedAt": "2026-12-03T15:00:00Z"
+    }
+  ],
+  "tags": [
+    "treasury",
+    "bonds",
+    "federal-reserve"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-07T05:40:00Z",
+  "updatedAt": "2026-12-07T05:40:00Z",
+  "retrievedAt": "2026-12-07T05:45:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
