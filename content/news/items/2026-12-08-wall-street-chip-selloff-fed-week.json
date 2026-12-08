@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-08-wall-street-chip-selloff-fed-week",
+  "title": "Chip stocks lead another tech selloff as the Fed opens its last meeting of 2026",
+  "summary": "The Nasdaq fell 1.7% and the S&P 500 1.2% on Monday, with the Dow down about 400 points, as AI hardware names led losses: Nvidia dropped 6.5%, Tesla more than 10%, and Micron, Intel, SanDisk and AMD fell sharply. Meta and Alphabet were among the few large caps higher. The move came as the Federal Reserve began its final policy meeting of the year with a rate increase widely expected, and a day before the October trade report. Bitcoin's rebound faded as equities slid.",
+  "category": "economy-markets",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/06/stock-market-today-live-updates.html",
+      "publishedAt": "2026-12-07T21:00:00Z"
+    },
+    {
+      "publisher": "CoinDesk",
+      "url": "https://www.coindesk.com/tech/2026/12/07/live-news-bitcoin-recovers-from-weekend-rout-as-tech-futures-slip",
+      "publishedAt": "2026-12-07T16:44:00Z"
+    }
+  ],
+  "tags": [
+    "wall-street",
+    "nvidia",
+    "federal-reserve",
+    "markets"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-08T04:45:00Z",
+  "updatedAt": "2026-12-08T05:02:00Z",
+  "retrievedAt": "2026-12-08T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

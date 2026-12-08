@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-08-nvidia-10q-delay-taiwan-shipment-review",
+  "title": "Nvidia delays its quarterly filing and puts Taiwan shipments under review",
+  "summary": "Nvidia told the SEC on 4 December that it could not file its 10-Q on time, citing an independent board investigation, material weaknesses in internal controls and a re-evaluation of certain shipments of controlled products in Taiwan. The late-filing notice extends the deadline to 9 December and says earlier management and PwC conclusions on controls can no longer be relied upon, though no prior financial statements were misstated. Nvidia reported $115.8 billion of quarterly revenue, about 26% from customers headquartered in Taiwan. ASUS and Compal deny reports that shipments stopped.",
+  "category": "technology",
+  "priority": 80,
+  "sources": [
+    {
+      "publisher": "Investing.com",
+      "url": "https://www.investing.com/news/company-news/nvidia-reviews-taiwan-chip-shipments-amid-us-export-compliance-concerns-5068711",
+      "publishedAt": "2026-12-05T03:17:00Z"
+    },
+    {
+      "publisher": "TechTimes",
+      "url": "https://www.techtimes.com/articles/332286/20261207/nvidia-taiwan-shipments-under-compliance-review-sec-notice-says-asus-compal-deny-shipment-halt.htm",
+      "publishedAt": "2026-12-07T09:01:00Z"
+    }
+  ],
+  "tags": [
+    "nvidia",
+    "export-controls",
+    "semiconductors",
+    "sec-filing"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-08T04:45:00Z",
+  "updatedAt": "2026-12-08T05:02:00Z",
+  "retrievedAt": "2026-12-08T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

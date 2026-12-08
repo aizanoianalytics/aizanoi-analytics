@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-08-openai-custom-gpt-retirement-december-11",
+  "title": "OpenAI switches off custom GPTs on 11 December, and custom actions will not survive",
+  "summary": "OpenAI's help centre confirms that custom GPTs retire on 11 December 2026 across ChatGPT plans, with GPT pages and shared links becoming inaccessible. Creators can move a published GPT into a plugin, where instructions become a skill and knowledge files become reference files, but earlier conversations, the chosen model, sharing permissions and custom actions do not carry over. A migrated plugin starts private, so audiences must be re-shared. Some enterprise workspaces have a later date; OpenAI advises testing migrations before the cutoff.",
+  "category": "ai",
+  "priority": 60,
+  "sources": [
+    {
+      "publisher": "OpenAI Help Center",
+      "url": "https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq",
+      "publishedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "publisher": "Notebookcheck",
+      "url": "https://www.notebookcheck.net/ChatGPT-custom-GPTs-shut-down-on-December-11-How-to-migrate-yours.1469902.0.html",
+      "publishedAt": "2026-12-06T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "chatgpt",
+    "plugins",
+    "product-retirement"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-08T04:45:00Z",
+  "updatedAt": "2026-12-08T05:02:00Z",
+  "retrievedAt": "2026-12-08T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

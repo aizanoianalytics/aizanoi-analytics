@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-07T05:45:00.000Z",
+  "generatedAt": "2026-12-08T05:02:00.000Z",
   "categories": [
     "ai",
     "technology",
@@ -8,6 +8,11 @@
     "football"
   ],
   "editions": [
+    {
+      "date": "2026-12-08",
+      "path": "/news/2026-12-08/",
+      "itemCount": 15
+    },
     {
       "date": "2026-12-07",
       "path": "/news/2026-12-07/",
@@ -632,6 +637,550 @@
     }
   ],
   "items": [
+    {
+      "id": "2026-12-08-openai-four-dimensional-poincare-disproof",
+      "kind": "daily",
+      "title": "OpenAI posts six papers claiming a century-old topology problem is false",
+      "summary": "OpenAI published six manuscripts on 4 December arguing that the smooth four-dimensional Poincare conjecture is false, the last open case of a question Henri Poincare posed in 1904. The lead paper, 177 pages long, builds infinitely many exotic four-spheres and separates them from the standard one using Khovanov homology. A Lean formalisation was released too, but OpenAI says its formalised argument differs from the papers and that some unformalised results could have issues. Mathematicians have only begun checking, and Nature reports no independent verification yet.",
+      "category": "ai",
+      "priority": 86,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "mathematics",
+        "openai",
+        "proof-assistants",
+        "research"
+      ],
+      "sources": [
+        {
+          "publisher": "Nature",
+          "url": "https://www.nature.com/articles/d41586-026-03994-0",
+          "publishedAt": "2026-12-05T12:00:00.000Z"
+        },
+        {
+          "publisher": "OpenAI math repository",
+          "url": "https://github.com/openai/math/tree/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026",
+          "publishedAt": "2026-12-04T00:00:00.000Z"
+        },
+        {
+          "publisher": "The Decoder",
+          "url": "https://the-decoder.com/an-openai-model-could-close-a-chapter-in-mathematics-spanning-more-than-a-century-if-its-claimed-proof-holds-up/",
+          "publishedAt": "2026-12-05T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-tesla-spacex-merger-talks-end",
+      "kind": "daily",
+      "title": "Tesla and SpaceX call off merger talks and Tesla loses a tenth of its value",
+      "summary": "Tesla disclosed in an 8-K on 7 December that its special committee and SpaceX's could not agree terms, including valuation, ending two months of talks on what would have been the largest corporate merger on record. Tesla dissolved its committee and terminated its advisers; SpaceX said it will pursue a stand-alone strategy. Tesla shares fell more than 10%, erasing roughly $150 billion of market value and most of the rally built on the deal. Neither filing disclosed the numbers under discussion.",
+      "category": "economy-markets",
+      "priority": 84,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "tesla",
+        "spacex",
+        "mergers",
+        "elon-musk"
+      ],
+      "sources": [
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/07/spacex-and-tesla-terminate-merger-talks.html",
+          "publishedAt": "2026-12-07T12:00:00.000Z"
+        },
+        {
+          "publisher": "Electrek",
+          "url": "https://electrek.co/2026/12/07/tesla-tsla-stock-crashes-spacex-merger-talks-end/",
+          "publishedAt": "2026-12-07T14:27:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-barcelona-manchester-city-matchday-six",
+      "kind": "daily",
+      "title": "Barcelona and Manchester City meet with a top-eight place and old scars at stake",
+      "summary": "Barcelona, fourth on 12 points from five league-phase games, host Manchester City, eighth on 10, on Tuesday in the clubs' first Champions League meeting in a decade. Both sit inside the automatic last-16 places but have no margin: the top eight qualify directly and the next 16 go to a playoff. Barcelona are without Lamine Yamal for the rest of the year and lose Pedri to injury. Barcelona have won five of the six previous Champions League meetings between the clubs.",
+      "category": "football",
+      "priority": 82,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "champions-league",
+        "barcelona",
+        "manchester-city",
+        "matchday-six"
+      ],
+      "sources": [
+        {
+          "publisher": "Al Jazeera",
+          "url": "https://www.aljazeera.com/sports/2026/12/7/barcelona-vs-man-city-champions-league-preview-team-news-predictions",
+          "publishedAt": "2026-12-07T00:00:00.000Z"
+        },
+        {
+          "publisher": "Sports Illustrated",
+          "url": "https://www.si.com/soccer/champions-league-predictions-12-8-26-barcelona-man-city-man-utd",
+          "publishedAt": "2026-12-07T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-nvidia-10q-delay-taiwan-shipment-review",
+      "kind": "daily",
+      "title": "Nvidia delays its quarterly filing and puts Taiwan shipments under review",
+      "summary": "Nvidia told the SEC on 4 December that it could not file its 10-Q on time, citing an independent board investigation, material weaknesses in internal controls and a re-evaluation of certain shipments of controlled products in Taiwan. The late-filing notice extends the deadline to 9 December and says earlier management and PwC conclusions on controls can no longer be relied upon, though no prior financial statements were misstated. Nvidia reported $115.8 billion of quarterly revenue, about 26% from customers headquartered in Taiwan. ASUS and Compal deny reports that shipments stopped.",
+      "category": "technology",
+      "priority": 80,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "nvidia",
+        "export-controls",
+        "semiconductors",
+        "sec-filing"
+      ],
+      "sources": [
+        {
+          "publisher": "Investing.com",
+          "url": "https://www.investing.com/news/company-news/nvidia-reviews-taiwan-chip-shipments-amid-us-export-compliance-concerns-5068711",
+          "publishedAt": "2026-12-05T03:17:00.000Z"
+        },
+        {
+          "publisher": "TechTimes",
+          "url": "https://www.techtimes.com/articles/332286/20261207/nvidia-taiwan-shipments-under-compliance-review-sec-notice-says-asus-compal-deny-shipment-halt.htm",
+          "publishedAt": "2026-12-07T09:01:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-wall-street-chip-selloff-fed-week",
+      "kind": "daily",
+      "title": "Chip stocks lead another tech selloff as the Fed opens its last meeting of 2026",
+      "summary": "The Nasdaq fell 1.7% and the S&P 500 1.2% on Monday, with the Dow down about 400 points, as AI hardware names led losses: Nvidia dropped 6.5%, Tesla more than 10%, and Micron, Intel, SanDisk and AMD fell sharply. Meta and Alphabet were among the few large caps higher. The move came as the Federal Reserve began its final policy meeting of the year with a rate increase widely expected, and a day before the October trade report. Bitcoin's rebound faded as equities slid.",
+      "category": "economy-markets",
+      "priority": 74,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "wall-street",
+        "nvidia",
+        "federal-reserve",
+        "markets"
+      ],
+      "sources": [
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/06/stock-market-today-live-updates.html",
+          "publishedAt": "2026-12-07T21:00:00.000Z"
+        },
+        {
+          "publisher": "CoinDesk",
+          "url": "https://www.coindesk.com/tech/2026/12/07/live-news-bitcoin-recovers-from-weekend-rout-as-tech-futures-slip",
+          "publishedAt": "2026-12-07T16:44:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-deepmind-formal-papers-lean-corpus",
+      "kind": "daily",
+      "title": "DeepMind publishes AI-written Lean proofs for nearly 28,000 papers",
+      "summary": "Google DeepMind has open-sourced Formal Papers, Lean 4 formalisations of 27,939 mathematics and computer-science papers produced autonomously by Gemini 4 and accepted by the Lean kernel with no unfinished steps. Metadata marks 1,109 entries, about 4%, with refuted key results, though DeepMind warns such notes often reflect omitted assumptions or translation mistakes rather than errors in the source paper. No author was contacted and no human reviewed the entries, so the flags are leads rather than findings. Only permissively licensed papers were included.",
+      "category": "ai",
+      "priority": 72,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "google-deepmind",
+        "lean",
+        "mathematics",
+        "open-source"
+      ],
+      "sources": [
+        {
+          "publisher": "Google DeepMind GitHub",
+          "url": "https://github.com/google-deepmind/formal-papers",
+          "publishedAt": "2026-12-04T00:00:00.000Z"
+        },
+        {
+          "publisher": "i10X News",
+          "url": "https://i10x.ai/news/deepmind-formal-papers-lean-4-gemini-4-27939-papers-refuted-results",
+          "publishedAt": "2026-12-05T20:56:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-bitcoin-rebound-encryption-scare",
+      "kind": "daily",
+      "title": "Bitcoin steadies near $47,500 after its worst week since 2022",
+      "summary": "Bitcoin rebounded to about $47,500 on Monday after touching $40,953 on Saturday, its lowest since January 2024 and a fall of more than 20% on the week, the steepest since Three Arrows Capital collapsed in 2022. Weekend futures liquidations reached $5.6 billion, on-chain realised losses hit a record $8.1 billion and US spot ETFs shed about $536 million on Friday. The trigger was the encryption scare around frontier AI models, which OpenAI and Anthropic partly calmed on Saturday. Standard Chartered cut its 2027 target to $100,000.",
+      "category": "economy-markets",
+      "priority": 70,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "bitcoin",
+        "crypto",
+        "liquidations",
+        "encryption"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters",
+          "url": "https://www.reuters.com/5f374b32b07b/world/china/bitcoin-hovers-lowest-almost-3-years-hurt-by-ai-threat-encryption-2026-12-07/",
+          "publishedAt": "2026-12-07T01:41:00.000Z"
+        },
+        {
+          "publisher": "CoinDesk",
+          "url": "https://www.coindesk.com/markets/2026/12/07/bitcoin-selloff-triggers-biggest-liquidations-since-2021-as-losses-hit-records",
+          "publishedAt": "2026-12-07T16:47:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-aston-villa-psg-villa-park",
+      "kind": "daily",
+      "title": "PSG bring a 22-goal league phase to Villa Park, where Villa have been perfect",
+      "summary": "Paris Saint-Germain, second on 13 points and unbeaten in the league phase, visit Aston Villa on Tuesday. Luis Enrique's side have scored 22 goals in five matches, including 4-2 at Manchester City and 6-0 at Villarreal, and beat Villa 2-1 in the UEFA Super Cup in August. Villa are 11th on nine points, one behind the last direct qualification place, and have won both home games in Europe while conceding once. A win would lift them to 12 points with two matches left to play.",
+      "category": "football",
+      "priority": 68,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "champions-league",
+        "aston-villa",
+        "psg",
+        "matchday-six"
+      ],
+      "sources": [
+        {
+          "publisher": "Goal.com",
+          "url": "https://goal.com/en-gb/news/aston-villa-v-paris-saint-germain-preview-team-news-injury-latest/blta9d6f6d7d0e4b97c",
+          "publishedAt": "2026-12-07T00:00:00.000Z"
+        },
+        {
+          "publisher": "Soccerstats",
+          "url": "https://soccerstats.ie/match/aston-villa-paris-saint-germain-2026-12-08",
+          "publishedAt": "2026-12-07T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-fbi-agentic-ai-attack-advisory",
+      "kind": "daily",
+      "title": "The FBI says agentic AI attacks have moved from warning to routine intrusion",
+      "summary": "A 5 December FBI advisory describes campaigns, running since at least October 2026, that automate intrusion phases from reconnaissance to data exfiltration using ARTEX and other agentic frameworks it labels super intelligence. Targets include government, law enforcement and critical infrastructure. The bureau names no victims and no incident count, but urges organisations to automate containment, such as revoking credentials and isolating systems, because human-paced response is too slow, and to bar AI tools that read untrusted content from payments or record changes.",
+      "category": "ai",
+      "priority": 66,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "fbi",
+        "cybersecurity",
+        "ai-agents",
+        "critical-infrastructure"
+      ],
+      "sources": [
+        {
+          "publisher": "FBI Internet Crime Complaint Center",
+          "url": "https://www.ic3.gov/PSA/2026/PSA261205",
+          "publishedAt": "2026-12-05T00:00:00.000Z"
+        },
+        {
+          "publisher": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/fbi-warns-hackers-are-using-autonomous.html",
+          "publishedAt": "2026-12-05T18:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-man-utd-leipzig-playoff-pressure",
+      "kind": "daily",
+      "title": "Manchester United and Leipzig meet with little room for error in the playoff race",
+      "summary": "United are 19th on seven points and Leipzig 23rd on six before Tuesday's game at Old Trafford, both inside the playoff places but only just. United have won both home Champions League matches this season yet have conceded in 16 consecutive games, and Mauricio Pochettino is chasing back-to-back wins for the first time after Saturday's 3-1 defeat of Coventry. Leipzig have scored 21 goals in their last six games but lost both European away matches, conceding eight. A win would take United to 10 points, the tally that has usually been enough.",
+      "category": "football",
+      "priority": 64,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "champions-league",
+        "manchester-united",
+        "rb-leipzig",
+        "matchday-six"
+      ],
+      "sources": [
+        {
+          "publisher": "Sports Mole",
+          "url": "https://www.sportsmole.co.uk/football/man-utd/champions-league/preview/man-utd-vs-rb-leipzig-prediction-team-news-lineups_610649.html",
+          "publishedAt": "2026-12-07T10:16:00.000Z"
+        },
+        {
+          "publisher": "Squawka",
+          "url": "https://www.squawka.com/en/news/previews/manchester-united-vs-rb-leipzig-predictions-betting-tips-08-12-26/",
+          "publishedAt": "2026-12-07T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-bloomberg-china-ai-gap-chip-curbs",
+      "kind": "daily",
+      "title": "Bloomberg Intelligence expects US chip curbs to widen the AI gap with China in 2027",
+      "summary": "A Bloomberg Intelligence report says American labs will pull further ahead of Chinese rivals in 2027 as export restrictions bite, including November curbs on advanced Nvidia silicon and on remote access through South-East Asian data centres. The analysts expect Chinese leaders from Alibaba to Moonshot AI to see margins compressed, with the sector unprofitable in cash terms until at least 2030 and increasingly reliant on state support. The performance gap had narrowed to as little as 3% in September, which is what makes the policy turn consequential.",
+      "category": "technology",
+      "priority": 62,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "china",
+        "export-controls",
+        "nvidia",
+        "ai-competition"
+      ],
+      "sources": [
+        {
+          "publisher": "The Japan Times",
+          "url": "https://www.japantimes.co.jp/business/2026/12/07/tech/china-ai-gap-us-chip-curbs/",
+          "publishedAt": "2026-12-07T00:00:00.000Z"
+        },
+        {
+          "publisher": "The Business Times",
+          "url": "https://www.businesstimes.com.sg/international/china-ai-performance-gap-us-likely-widen-new-chip-curbs-says-report",
+          "publishedAt": "2026-12-07T06:15:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-openai-custom-gpt-retirement-december-11",
+      "kind": "daily",
+      "title": "OpenAI switches off custom GPTs on 11 December, and custom actions will not survive",
+      "summary": "OpenAI's help centre confirms that custom GPTs retire on 11 December 2026 across ChatGPT plans, with GPT pages and shared links becoming inaccessible. Creators can move a published GPT into a plugin, where instructions become a skill and knowledge files become reference files, but earlier conversations, the chosen model, sharing permissions and custom actions do not carry over. A migrated plugin starts private, so audiences must be re-shared. Some enterprise workspaces have a later date; OpenAI advises testing migrations before the cutoff.",
+      "category": "ai",
+      "priority": 60,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "openai",
+        "chatgpt",
+        "plugins",
+        "product-retirement"
+      ],
+      "sources": [
+        {
+          "publisher": "OpenAI Help Center",
+          "url": "https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq",
+          "publishedAt": "2026-12-03T00:00:00.000Z"
+        },
+        {
+          "publisher": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/ChatGPT-custom-GPTs-shut-down-on-December-11-How-to-migrate-yours.1469902.0.html",
+          "publishedAt": "2026-12-06T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-amazon-far-1-robotics-model",
+      "kind": "daily",
+      "title": "Amazon's 62-billion-parameter robot model already runs about 500 machines",
+      "summary": "Amazon's Frontier AI and Robotics group published FAR-1 on 4 December, an any-to-any model that handles text, images, depth maps, segmentation masks and robot actions in one autoregressive stack: a 60-billion-parameter mixture-of-experts transformer plus about two billion parameters of vision encoder and decoders. Amazon says it runs on roughly 500 production robots, will scale about tenfold in 2027, and can turn a fresh camera image into a 34-token answer in under 200 milliseconds. No weights, API or licence have been released.",
+      "category": "ai",
+      "priority": 58,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "amazon",
+        "robotics",
+        "foundation-models"
+      ],
+      "sources": [
+        {
+          "publisher": "Amazon FAR technical report",
+          "url": "https://far.amazon/FAR_1_tech_report.pdf",
+          "publishedAt": "2026-12-04T00:00:00.000Z"
+        },
+        {
+          "publisher": "Forbes",
+          "url": "https://www.forbes.com/sites/jonmarkman/2026/12/07/amazon-says-its-far-1-robotics-ai-model-already-powers-about-500-robots/",
+          "publishedAt": "2026-12-07T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-youtube-fully-ai-music-subscription-payouts",
+      "kind": "daily",
+      "title": "YouTube stops paying subscription money to songs that are entirely AI-generated",
+      "summary": "YouTube said on 4 December that tracks it classes as fully AI will be excluded from YouTube Music and Premium subscription payouts, while partly AI-assisted songs stay eligible. It is also extending likeness detection to singing voices, letting artists scan for imitations and request removal, and says recommendations will favour human-made music. Fully AI tracks remain on the platform and may still earn advertising revenue. YouTube has not published a test for fully AI, leaving the line between assisted and generated material to partner declarations and its own signals.",
+      "category": "technology",
+      "priority": 56,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "youtube",
+        "ai-music",
+        "platform-policy",
+        "copyright"
+      ],
+      "sources": [
+        {
+          "publisher": "YouTube Blog",
+          "url": "https://blog.youtube/news-and-events/youtube-ai-music-artist-protections",
+          "publishedAt": "2026-12-04T00:00:00.000Z"
+        },
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/05/youtube-says-its-cutting-off-fully-ai-tracks-from-subscription-payouts/",
+          "publishedAt": "2026-12-05T18:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-eu-chips-act-2-presented-helsinki",
+      "kind": "daily",
+      "title": "Brussels takes Chips Act 2.0 to industry with demand, not subsidies, at the centre",
+      "summary": "European Commission vice-president Henna Virkkunen presented the Chips Act 2.0 proposal at a Helsinki roundtable on 4 December, asking companies to signal future chip needs early and to invest alongside public money. The proposal, adopted in June, shifts emphasis from adding capacity towards stimulating demand for European chips and closing gaps in defence, automotive, health and computing infrastructure. She wants a swift agreement between the Parliament and the Council. The same day Finland's VTT broke ground on a 500 million euro semiconductor and quantum hub due in 2029.",
+      "category": "technology",
+      "priority": 54,
+      "publishedAt": "2026-12-08T04:45:00.000Z",
+      "updatedAt": "2026-12-08T05:02:00.000Z",
+      "retrievedAt": "2026-12-08T05:02:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "european-union",
+        "semiconductors",
+        "industrial-policy",
+        "finland"
+      ],
+      "sources": [
+        {
+          "publisher": "European Commission",
+          "url": "https://digital-strategy.ec.europa.eu/en/news/executive-vice-president-virkkunen-presents-chips-act-20-high-level-roundtable-semiconductors",
+          "publishedAt": "2026-12-04T00:00:00.000Z"
+        },
+        {
+          "publisher": "Chip Dispatch",
+          "url": "https://chipdispatch.com/articles/vtt-breaks-ground-on-500m-kvanttinova-chip-and-quantum-hub-in-espoo",
+          "publishedAt": "2026-12-06T00:00:00.000Z"
+        }
+      ]
+    },
     {
       "id": "2026-12-07-nsa-ai-cryptography-curbs",
       "kind": "daily",

@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-08-amazon-far-1-robotics-model",
+  "title": "Amazon's 62-billion-parameter robot model already runs about 500 machines",
+  "summary": "Amazon's Frontier AI and Robotics group published FAR-1 on 4 December, an any-to-any model that handles text, images, depth maps, segmentation masks and robot actions in one autoregressive stack: a 60-billion-parameter mixture-of-experts transformer plus about two billion parameters of vision encoder and decoders. Amazon says it runs on roughly 500 production robots, will scale about tenfold in 2027, and can turn a fresh camera image into a 34-token answer in under 200 milliseconds. No weights, API or licence have been released.",
+  "category": "ai",
+  "priority": 58,
+  "sources": [
+    {
+      "publisher": "Amazon FAR technical report",
+      "url": "https://far.amazon/FAR_1_tech_report.pdf",
+      "publishedAt": "2026-12-04T00:00:00Z"
+    },
+    {
+      "publisher": "Forbes",
+      "url": "https://www.forbes.com/sites/jonmarkman/2026/12/07/amazon-says-its-far-1-robotics-ai-model-already-powers-about-500-robots/",
+      "publishedAt": "2026-12-07T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "amazon",
+    "robotics",
+    "foundation-models"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-08T04:45:00Z",
+  "updatedAt": "2026-12-08T05:02:00Z",
+  "retrievedAt": "2026-12-08T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

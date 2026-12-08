@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-08-openai-four-dimensional-poincare-disproof",
+  "title": "OpenAI posts six papers claiming a century-old topology problem is false",
+  "summary": "OpenAI published six manuscripts on 4 December arguing that the smooth four-dimensional Poincare conjecture is false, the last open case of a question Henri Poincare posed in 1904. The lead paper, 177 pages long, builds infinitely many exotic four-spheres and separates them from the standard one using Khovanov homology. A Lean formalisation was released too, but OpenAI says its formalised argument differs from the papers and that some unformalised results could have issues. Mathematicians have only begun checking, and Nature reports no independent verification yet.",
+  "category": "ai",
+  "priority": 86,
+  "sources": [
+    {
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/d41586-026-03994-0",
+      "publishedAt": "2026-12-05T12:00:00Z"
+    },
+    {
+      "publisher": "OpenAI math repository",
+      "url": "https://github.com/openai/math/tree/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026",
+      "publishedAt": "2026-12-04T00:00:00Z"
+    },
+    {
+      "publisher": "The Decoder",
+      "url": "https://the-decoder.com/an-openai-model-could-close-a-chapter-in-mathematics-spanning-more-than-a-century-if-its-claimed-proof-holds-up/",
+      "publishedAt": "2026-12-05T10:00:00Z"
+    }
+  ],
+  "tags": [
+    "mathematics",
+    "openai",
+    "proof-assistants",
+    "research"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-08T04:45:00Z",
+  "updatedAt": "2026-12-08T05:02:00Z",
+  "retrievedAt": "2026-12-08T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
