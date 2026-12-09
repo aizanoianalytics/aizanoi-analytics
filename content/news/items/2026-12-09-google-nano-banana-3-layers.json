@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-09-google-nano-banana-3-layers",
+  "title": "Google's Nano Banana 3 splits images into layers and exports editable SVG",
+  "summary": "Released on Tuesday, the third Nano Banana model aims at editing rather than one-shot generation: it separates a picture into layers, confines a change to the object a user selects, produces transparent backgrounds and exports SVG files, and it handles revisions over several turns inside Gemini and Google Flow. Google says the model is better at telling objects apart, so text can be retyped or a single colour changed without disturbing the rest of the frame.",
+  "category": "ai",
+  "priority": 52,
+  "sources": [
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/08/googles-new-image-model-nano-banana-3-brings-non-destructive-editing-chops-with-support-for-layers",
+      "publishedAt": "2026-12-08T17:00:00Z"
+    }
+  ],
+  "tags": [
+    "google",
+    "image-models",
+    "gemini",
+    "design"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-09T05:00:00Z",
+  "updatedAt": "2026-12-09T05:12:00Z",
+  "retrievedAt": "2026-12-09T05:12:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

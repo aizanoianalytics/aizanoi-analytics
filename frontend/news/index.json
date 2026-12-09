@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-08T05:02:00.000Z",
+  "generatedAt": "2026-12-09T05:12:00.000Z",
   "categories": [
     "ai",
     "technology",
@@ -8,6 +8,11 @@
     "football"
   ],
   "editions": [
+    {
+      "date": "2026-12-09",
+      "path": "/news/2026-12-09/",
+      "itemCount": 15
+    },
     {
       "date": "2026-12-08",
       "path": "/news/2026-12-08/",
@@ -637,6 +642,539 @@
     }
   ],
   "items": [
+    {
+      "id": "2026-12-09-fed-warsh-final-decision-2026",
+      "kind": "daily",
+      "title": "Warsh's Fed is expected to raise rates again at its last decision of 2026",
+      "summary": "The Federal Reserve announces its final decision of 2026 at 2pm ET on Wednesday, with markets pricing a quarter-point rise that would leave the federal funds range at 4.00-4.25%. The S&P 500 fell 1.02% to 7,222.54 on Tuesday and the 10-year Treasury yield held near 4.99% as investors waited for Chair Kevin Warsh's guidance on 2027. Some economists expect only one further increase, in early 2027, citing a weak November payrolls report and a turbulent autumn for stocks.",
+      "category": "economy-markets",
+      "priority": 88,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "federal-reserve",
+        "interest-rates",
+        "stocks",
+        "treasuries"
+      ],
+      "sources": [
+        {
+          "publisher": "CBS News",
+          "url": "https://www.cbsnews.com/news/fed-rate-hike-december-2026-economists-2027",
+          "publishedAt": "2026-12-08T18:00:00.000Z"
+        },
+        {
+          "publisher": "Charles Schwab",
+          "url": "https://www.schwab.com/learn/story/stock-market-update-open",
+          "publishedAt": "2026-12-08T13:50:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-microsoft-brad-smith-ai-laws-2027",
+      "kind": "daily",
+      "title": "Microsoft tells Washington that AI has outrun the rules and asks for laws by mid-2027",
+      "summary": "In a speech in Washington on Tuesday, Microsoft president Brad Smith said \"humanity has lost control, collectively, over the AI we have created\" and asked Congress to pass legally binding AI legislation in the first half of 2027. A company white paper proposes limits on the most dangerous capabilities, government evaluation of frontier models before release, know-your-customer checks on cloud access, an authority able to pause deployments, incident response and international coordination. Smith praised existing export controls but said they do not go far enough.",
+      "category": "ai",
+      "priority": 82,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "microsoft",
+        "ai-policy",
+        "regulation",
+        "brad-smith"
+      ],
+      "sources": [
+        {
+          "publisher": "Microsoft",
+          "url": "https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait",
+          "publishedAt": "2026-12-08T12:00:00.000Z"
+        },
+        {
+          "publisher": "The Guardian",
+          "url": "https://www.theguardian.com/technology/2026/dec/08/microsoft-calls-for-ai-safety-laws-brad-smith",
+          "publishedAt": "2026-12-08T16:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-nyt-sues-spacexsi-grok-copyright",
+      "kind": "daily",
+      "title": "The New York Times sues Musk's SpaceXSI over how Grok was trained and what it recites",
+      "summary": "The Times filed suit in a San Francisco federal court on Monday, seeking billions of dollars and alleging that SpaceX Super Intelligence used millions of its articles without permission to train and run Grok. The complaint says Grok reproduces or closely paraphrases Times reporting, that the company promoted it as a news source, and that the output diverts readers and subscription demand. It is the paper's latest copyright case against an AI developer over training data.",
+      "category": "ai",
+      "priority": 80,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "copyright",
+        "grok",
+        "spacex",
+        "new-york-times"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters",
+          "url": "https://www.reuters.com/world/new-york-times-sues-musks-spacexsi-copyright-infringement-over-ai-training-2026-12-08",
+          "publishedAt": "2026-12-08T04:00:00.000Z"
+        },
+        {
+          "publisher": "The Guardian",
+          "url": "https://www.theguardian.com/science/2026/dec/08/new-york-times-sues-elon-musks-ai-company-for-copyright-infringement",
+          "publishedAt": "2026-12-08T15:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-doj-megaspeed-nvidia-chip-indictment",
+      "kind": "daily",
+      "title": "US charges a Chinese executive over servers with Nvidia chips sent to Megaspeed",
+      "summary": "A superseding indictment unsealed in Manhattan on Tuesday charges Shuwei \"Sam\" Shao with conspiring to buy servers built around Nvidia technology and divert them to China on behalf of Megaspeed and its customers, some of which prosecutors link to the Chinese military. Two co-defendants, Yih-Shyan \"Wally\" Liaw and Ruei-Tsang \"Steven\" Chang, were charged in March and remain at large. The Justice Department describes a multibillion-dollar scheme run around export controls; all three are presumed innocent.",
+      "category": "technology",
+      "priority": 78,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "export-controls",
+        "nvidia",
+        "megaspeed",
+        "justice-department"
+      ],
+      "sources": [
+        {
+          "publisher": "US Department of Justice",
+          "url": "https://www.justice.gov/opa/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china",
+          "publishedAt": "2026-12-08T18:00:00.000Z"
+        },
+        {
+          "publisher": "Associated Press",
+          "url": "https://apnews.com/article/nvidia-megaspeed-justice-department-chips-china-67fe564c3127ff479cc61f6b170ee8e5",
+          "publishedAt": "2026-12-08T19:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-barcelona-man-city-raphinha-top",
+      "kind": "daily",
+      "title": "Raphinha sends Barcelona top as City leave Camp Nou outside the top eight",
+      "summary": "Fermin Lopez put Barcelona ahead in the 34th minute, Erling Haaland levelled on 73 and Raphinha curled the winner five minutes later as Hansi Flick's depleted side beat Manchester City 2-1 at Camp Nou. Barcelona, missing Lamine Yamal and Pedri, have 15 points from six league-phase games and lead on goal difference. City stay on 10 and drop out of the automatic qualification places, with nine fixtures still to play on Wednesday.",
+      "category": "football",
+      "priority": 74,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "champions-league",
+        "barcelona",
+        "manchester-city",
+        "raphinha"
+      ],
+      "sources": [
+        {
+          "publisher": "Sky Sports",
+          "url": "https://www.skysports.com/football/news/13621471/barcelona-2-1-man-city-barca-underline-champions-league-credentials-with-statement-win",
+          "publishedAt": "2026-12-08T22:38:00.000Z"
+        },
+        {
+          "publisher": "SuperSport (AFP)",
+          "url": "https://supersport.com/football/news/8df0e9a2-306a-4eee-b6a1-46b9a7d65458/raphinha-hands-barcelona-champions-league-win-over-man-city",
+          "publishedAt": "2026-12-08T21:55:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-bayern-slavia-40-match-run-ends",
+      "kind": "daily",
+      "title": "Slavia Prague end Bayern's 40-match home run with a 5-3 win in Munich",
+      "summary": "Slavia Prague, who had not won a league-phase game, scored five at the Allianz Arena on Tuesday to beat Bayern Munich 5-3 and claim their first away victory in the competition. The result ends a 40-match unbeaten home run in the group and league phase and leaves Bayern 16th on eight points. David Jurasek and Oskar Kubiak each scored twice and Mubarak Suleiman added the fifth on a night when the German champions conceded five at home.",
+      "category": "football",
+      "priority": 70,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "champions-league",
+        "bayern-munich",
+        "slavia-prague"
+      ],
+      "sources": [
+        {
+          "publisher": "BBC Sport",
+          "url": "https://www.bbc.com/sport/football/live/cm1dvkzg93vqt",
+          "publishedAt": "2026-12-08T22:00:00.000Z"
+        },
+        {
+          "publisher": "ESPN",
+          "url": "https://www.espn.com/soccer/match/_/gameId/401915284/slavia-prague-bayern-munich",
+          "publishedAt": "2026-12-08T22:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-states-urge-delay-anthropic-index-entry",
+      "kind": "daily",
+      "title": "Five states ask index providers to slow Anthropic's entry, citing SpaceX's swings",
+      "summary": "Treasurers and comptrollers from Massachusetts, Maryland, New Mexico, Illinois and Washington, joined by New York City's comptroller on one letter, asked Nasdaq and FTSE Russell on Monday to pause Anthropic's index inclusion and to review their fast-entry rules. They argue that accelerated timelines force index funds to buy \"highly volatile, insufficiently seasoned\" shares, and point to SpaceX's trading range since June. FTSE Russell plans to add Anthropic after the close on 11 December; the Nasdaq-100 follows before the open on 21 December.",
+      "category": "economy-markets",
+      "priority": 68,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "anthropic",
+        "indexes",
+        "nasdaq",
+        "ftse-russell"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters",
+          "url": "https://www.investing.com/news/stock-market-news/exclusivefive-us-state-leaders-want-to-delay-anthropicsindex-entry-citing-spacex-volatility-5073100",
+          "publishedAt": "2026-12-08T06:02:00.000Z"
+        },
+        {
+          "publisher": "Bloomberg Law",
+          "url": "https://news.bloomberglaw.com/esg/state-finance-leaders-urge-indexes-to-delay-anthropic-entry",
+          "publishedAt": "2026-12-08T18:51:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-challenger-november-ai-job-cuts",
+      "kind": "daily",
+      "title": "AI was cited in 28% of November's US job-cut announcements",
+      "summary": "US employers announced 75,321 job cuts in November, up 71% from October and the highest November total since 2022, according to Challenger, Gray & Christmas. Artificial intelligence was given as the reason for 20,992 of them, 28% of the total and more than sixteen times October's figure, as consumer-products and insurance firms cited automation alongside technology companies. Through November, AI has been named in 142,393 cuts, up 160% on the same period last year, while announced hiring plans also rose.",
+      "category": "economy-markets",
+      "priority": 60,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "labour-market",
+        "layoffs",
+        "ai",
+        "challenger"
+      ],
+      "sources": [
+        {
+          "publisher": "Challenger, Gray & Christmas",
+          "url": "https://www.challengergray.com/blog/challenger-report-november-2026-job-cut-plans-rise-71",
+          "publishedAt": "2026-12-03T10:30:00.000Z"
+        },
+        {
+          "publisher": "CFO Dive",
+          "url": "https://www.cfodive.com/news/ai-related-job-cuts-resurge-november-layoffs/876337",
+          "publishedAt": "2026-12-03T15:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-interoperable-context-agent-standards",
+      "kind": "daily",
+      "title": "OpenAI, Microsoft, Nvidia and Notion back a shared format for what agents carry",
+      "summary": "A letter last updated on 7 December and signed by the four companies commits them to adopt and extend common standards for what it calls interoperable context: the instructions, skills, plugins, documents and knowledge bases an agent works from. It builds on MCP, AGENTS.md, Agent Skills and Agent Plugins and invites other firms to join. The signatories draw a limit at conversation histories, memories and personalisation, which they say may reasonably stay inside one platform.",
+      "category": "ai",
+      "priority": 58,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "ai-agents",
+        "standards",
+        "mcp",
+        "openai"
+      ],
+      "sources": [
+        {
+          "publisher": "Interoperable Context",
+          "url": "https://interoperable-context.org/letter",
+          "publishedAt": "2026-12-07T18:00:00.000Z"
+        },
+        {
+          "publisher": "Technology Record",
+          "url": "https://www.technologyrecord.com/article/microsoft-openai-nvidia-and-notion-back-portable-ai-context-standards",
+          "publishedAt": "2026-12-08T09:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-google-nano-banana-3-layers",
+      "kind": "daily",
+      "title": "Google's Nano Banana 3 splits images into layers and exports editable SVG",
+      "summary": "Released on Tuesday, the third Nano Banana model aims at editing rather than one-shot generation: it separates a picture into layers, confines a change to the object a user selects, produces transparent backgrounds and exports SVG files, and it handles revisions over several turns inside Gemini and Google Flow. Google says the model is better at telling objects apart, so text can be retyped or a single colour changed without disturbing the rest of the frame.",
+      "category": "ai",
+      "priority": 52,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "google",
+        "image-models",
+        "gemini",
+        "design"
+      ],
+      "sources": [
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/08/googles-new-image-model-nano-banana-3-brings-non-destructive-editing-chops-with-support-for-layers",
+          "publishedAt": "2026-12-08T17:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-cohere-transcribe-2-open-weights",
+      "kind": "daily",
+      "title": "Cohere puts a 2B speech model and a 450M edge version under Apache 2.0",
+      "summary": "Cohere released Transcribe 2 and Transcribe 2 Nano on 7 December, publishing the weights on Hugging Face under Apache 2.0. The company reports a 4.39% average word error rate on seven public English sets for the 2B model, which covers 14 languages and returns word-level timestamps with automatic language detection; the 450M variant is aimed at laptops, phones and high-volume work. The models run in transformers and vLLM and are also sold through Cohere's API and Model Vault.",
+      "category": "ai",
+      "priority": 46,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "cohere",
+        "speech-recognition",
+        "open-weights",
+        "asr"
+      ],
+      "sources": [
+        {
+          "publisher": "Cohere",
+          "url": "https://cohere.com/blog/transcribe-2",
+          "publishedAt": "2026-12-07T14:00:00.000Z"
+        },
+        {
+          "publisher": "Hugging Face",
+          "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
+          "publishedAt": "2026-12-07T14:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-red-hat-ai-3-6-openshell",
+      "kind": "daily",
+      "title": "Red Hat puts agent sandboxes at the centre of its enterprise AI platform",
+      "summary": "Red Hat AI 3.6, announced on Tuesday, adds OpenShell as a technology preview: a sandbox runtime where administrators decide which files, services and programs an agent may reach, with delegated identities, browser-based controls and support for disconnected sites. The release also makes its MCP Gateway generally available, adds an AI gateway that puts provider APIs behind one interface and previews routing inference across clusters. Red Hat says general availability for the full release is due later in December.",
+      "category": "technology",
+      "priority": 44,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "red-hat",
+        "ai-agents",
+        "enterprise",
+        "kubernetes"
+      ],
+      "sources": [
+        {
+          "publisher": "Red Hat",
+          "url": "https://www.redhat.com/en/about/press-releases/red-hat-brings-autonomous-ai-agents-under-enterprise-control-red-hat-ai-36",
+          "publishedAt": "2026-12-08T14:00:00.000Z"
+        },
+        {
+          "publisher": "SiliconANGLE",
+          "url": "https://siliconangle.com/2026/12/08/red-hat-expands-ai-platform-to-govern-autonomous-agents-and-distributed-inference",
+          "publishedAt": "2026-12-08T15:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-google-december-spam-update",
+      "kind": "daily",
+      "title": "Google starts its December spam update, and a core update is still to come",
+      "summary": "Google began rolling out the December 2026 spam update at 00:29 Pacific on 8 December, saying it applies globally and in all languages and may take a week to finish, while a Search Central post gave a window of up to two weeks. The company named no target and no new policy. It is the fifth spam update of the year, and the broad core update pre-announced on 24 November has not yet started, so rankings may move twice before Christmas.",
+      "category": "technology",
+      "priority": 40,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "google",
+        "search",
+        "spam-update",
+        "seo"
+      ],
+      "sources": [
+        {
+          "publisher": "Google Search Status Dashboard",
+          "url": "https://status.search.google.com/incidents/heo3hA3QQ3rnMjqxFW5z",
+          "publishedAt": "2026-12-08T08:29:00.000Z"
+        },
+        {
+          "publisher": "Search Engine Land",
+          "url": "https://searchengineland.com/google-releases-december-2026-spam-update-503892",
+          "publishedAt": "2026-12-08T09:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-niantic-vega-metric-3d-maps",
+      "kind": "daily",
+      "title": "Niantic Spatial's Vega turns phone and drone footage into metric 3D maps",
+      "summary": "Vega, unveiled on Tuesday by the Pokemon Go spinout, builds neural maps of real places from phone video, drone surveys, lidar and satellite imagery, then locates a new photograph inside them. The company says it reconstructs a minute of 360-degree video in about a minute, roughly 15 times faster than earlier pipelines, built a 15-billion-point model of San Francisco over a weekend and places images to within about 17 centimetres. An early-access API is open, with robotics as the target customer.",
+      "category": "technology",
+      "priority": 38,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "niantic",
+        "robotics",
+        "spatial-computing",
+        "world-models"
+      ],
+      "sources": [
+        {
+          "publisher": "Niantic Spatial",
+          "url": "https://www.nianticspatial.com/blog/vega",
+          "publishedAt": "2026-12-08T14:00:00.000Z"
+        },
+        {
+          "publisher": "MIT Technology Review",
+          "url": "https://www.technologyreview.com/2026/12/08/1151617/creator-pokemon-go-ai-model-real-world",
+          "publishedAt": "2026-12-08T15:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-villa-psg-pacho-late-equaliser",
+      "kind": "daily",
+      "title": "Pacho rescues PSG in the 89th minute to deny Villa a win over the holders",
+      "summary": "Leon Goretzka's first-half strike had Aston Villa within two minutes of beating the European champions, but Willian Pacho headed in on 89 minutes to give Paris Saint-Germain a 1-1 draw at Villa Park on Tuesday. PSG, who had not put a shot on target until that header, stay unbeaten after six league-phase games and sit third; Villa are ninth after a third successive match without a win, despite having 20 shots to PSG's 13.",
+      "category": "football",
+      "priority": 36,
+      "publishedAt": "2026-12-09T05:00:00.000Z",
+      "updatedAt": "2026-12-09T05:12:00.000Z",
+      "retrievedAt": "2026-12-09T05:12:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "champions-league",
+        "aston-villa",
+        "psg"
+      ],
+      "sources": [
+        {
+          "publisher": "Sky Sports",
+          "url": "https://www.skysports.com/football/aston-villa-vs-paris-saint-germain/report/577688",
+          "publishedAt": "2026-12-08T22:12:00.000Z"
+        },
+        {
+          "publisher": "SuperSport (AFP)",
+          "url": "https://supersport.com/football/news/8df0e9a2-306a-4eee-b6a1-46b9a7d65458/raphinha-hands-barcelona-champions-league-win-over-man-city",
+          "publishedAt": "2026-12-08T22:05:00.000Z"
+        }
+      ]
+    },
     {
       "id": "2026-12-08-openai-four-dimensional-poincare-disproof",
       "kind": "daily",
