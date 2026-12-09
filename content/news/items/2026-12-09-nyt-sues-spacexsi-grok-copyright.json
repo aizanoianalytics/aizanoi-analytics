@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-09-nyt-sues-spacexsi-grok-copyright",
+  "title": "The New York Times sues Musk's SpaceXSI over how Grok was trained and what it recites",
+  "summary": "The Times filed suit in a San Francisco federal court on Monday, seeking billions of dollars and alleging that SpaceX Super Intelligence used millions of its articles without permission to train and run Grok. The complaint says Grok reproduces or closely paraphrases Times reporting, that the company promoted it as a news source, and that the output diverts readers and subscription demand. It is the paper's latest copyright case against an AI developer over training data.",
+  "category": "ai",
+  "priority": 80,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/world/new-york-times-sues-musks-spacexsi-copyright-infringement-over-ai-training-2026-12-08",
+      "publishedAt": "2026-12-08T04:00:00Z"
+    },
+    {
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/science/2026/dec/08/new-york-times-sues-elon-musks-ai-company-for-copyright-infringement",
+      "publishedAt": "2026-12-08T15:00:00Z"
+    }
+  ],
+  "tags": [
+    "copyright",
+    "grok",
+    "spacex",
+    "new-york-times"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-09T05:00:00Z",
+  "updatedAt": "2026-12-09T05:12:00Z",
+  "retrievedAt": "2026-12-09T05:12:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

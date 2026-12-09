@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-09-doj-megaspeed-nvidia-chip-indictment",
+  "title": "US charges a Chinese executive over servers with Nvidia chips sent to Megaspeed",
+  "summary": "A superseding indictment unsealed in Manhattan on Tuesday charges Shuwei \"Sam\" Shao with conspiring to buy servers built around Nvidia technology and divert them to China on behalf of Megaspeed and its customers, some of which prosecutors link to the Chinese military. Two co-defendants, Yih-Shyan \"Wally\" Liaw and Ruei-Tsang \"Steven\" Chang, were charged in March and remain at large. The Justice Department describes a multibillion-dollar scheme run around export controls; all three are presumed innocent.",
+  "category": "technology",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "US Department of Justice",
+      "url": "https://www.justice.gov/opa/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china",
+      "publishedAt": "2026-12-08T18:00:00Z"
+    },
+    {
+      "publisher": "Associated Press",
+      "url": "https://apnews.com/article/nvidia-megaspeed-justice-department-chips-china-67fe564c3127ff479cc61f6b170ee8e5",
+      "publishedAt": "2026-12-08T19:00:00Z"
+    }
+  ],
+  "tags": [
+    "export-controls",
+    "nvidia",
+    "megaspeed",
+    "justice-department"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-09T05:00:00Z",
+  "updatedAt": "2026-12-09T05:12:00Z",
+  "retrievedAt": "2026-12-09T05:12:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

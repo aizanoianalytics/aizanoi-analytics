@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-09-fed-warsh-final-decision-2026",
+  "title": "Warsh's Fed is expected to raise rates again at its last decision of 2026",
+  "summary": "The Federal Reserve announces its final decision of 2026 at 2pm ET on Wednesday, with markets pricing a quarter-point rise that would leave the federal funds range at 4.00-4.25%. The S&P 500 fell 1.02% to 7,222.54 on Tuesday and the 10-year Treasury yield held near 4.99% as investors waited for Chair Kevin Warsh's guidance on 2027. Some economists expect only one further increase, in early 2027, citing a weak November payrolls report and a turbulent autumn for stocks.",
+  "category": "economy-markets",
+  "priority": 88,
+  "sources": [
+    {
+      "publisher": "CBS News",
+      "url": "https://www.cbsnews.com/news/fed-rate-hike-december-2026-economists-2027",
+      "publishedAt": "2026-12-08T18:00:00Z"
+    },
+    {
+      "publisher": "Charles Schwab",
+      "url": "https://www.schwab.com/learn/story/stock-market-update-open",
+      "publishedAt": "2026-12-08T13:50:00Z"
+    }
+  ],
+  "tags": [
+    "federal-reserve",
+    "interest-rates",
+    "stocks",
+    "treasuries"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-09T05:00:00Z",
+  "updatedAt": "2026-12-09T05:12:00Z",
+  "retrievedAt": "2026-12-09T05:12:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

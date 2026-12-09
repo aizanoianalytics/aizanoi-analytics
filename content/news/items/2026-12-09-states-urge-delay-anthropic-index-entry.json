@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-09-states-urge-delay-anthropic-index-entry",
+  "title": "Five states ask index providers to slow Anthropic's entry, citing SpaceX's swings",
+  "summary": "Treasurers and comptrollers from Massachusetts, Maryland, New Mexico, Illinois and Washington, joined by New York City's comptroller on one letter, asked Nasdaq and FTSE Russell on Monday to pause Anthropic's index inclusion and to review their fast-entry rules. They argue that accelerated timelines force index funds to buy \"highly volatile, insufficiently seasoned\" shares, and point to SpaceX's trading range since June. FTSE Russell plans to add Anthropic after the close on 11 December; the Nasdaq-100 follows before the open on 21 December.",
+  "category": "economy-markets",
+  "priority": 68,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.investing.com/news/stock-market-news/exclusivefive-us-state-leaders-want-to-delay-anthropicsindex-entry-citing-spacex-volatility-5073100",
+      "publishedAt": "2026-12-08T06:02:00Z"
+    },
+    {
+      "publisher": "Bloomberg Law",
+      "url": "https://news.bloomberglaw.com/esg/state-finance-leaders-urge-indexes-to-delay-anthropic-entry",
+      "publishedAt": "2026-12-08T18:51:00Z"
+    }
+  ],
+  "tags": [
+    "anthropic",
+    "indexes",
+    "nasdaq",
+    "ftse-russell"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-09T05:00:00Z",
+  "updatedAt": "2026-12-09T05:12:00Z",
+  "retrievedAt": "2026-12-09T05:12:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-09-google-december-spam-update",
+  "title": "Google starts its December spam update, and a core update is still to come",
+  "summary": "Google began rolling out the December 2026 spam update at 00:29 Pacific on 8 December, saying it applies globally and in all languages and may take a week to finish, while a Search Central post gave a window of up to two weeks. The company named no target and no new policy. It is the fifth spam update of the year, and the broad core update pre-announced on 24 November has not yet started, so rankings may move twice before Christmas.",
+  "category": "technology",
+  "priority": 40,
+  "sources": [
+    {
+      "publisher": "Google Search Status Dashboard",
+      "url": "https://status.search.google.com/incidents/heo3hA3QQ3rnMjqxFW5z",
+      "publishedAt": "2026-12-08T08:29:00Z"
+    },
+    {
+      "publisher": "Search Engine Land",
+      "url": "https://searchengineland.com/google-releases-december-2026-spam-update-503892",
+      "publishedAt": "2026-12-08T09:30:00Z"
+    }
+  ],
+  "tags": [
+    "google",
+    "search",
+    "spam-update",
+    "seo"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-09T05:00:00Z",
+  "updatedAt": "2026-12-09T05:12:00Z",
+  "retrievedAt": "2026-12-09T05:12:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
