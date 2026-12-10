@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-10-eu-dma-cloud-gatekeepers-aws-azure",
+  "title": "Brussels makes AWS and Azure the first cloud gatekeepers under the DMA",
+  "summary": "Amazon Web Services and Microsoft Azure became the first cloud services designated as gatekeepers under the EU's Digital Markets Act, after investigations the Commission opened in November 2025. Neither met the law's turnover thresholds, so Brussels used the qualitative route, citing lock-in and two decades of dominance. The companies have six months to comply with rules on data access, portability and contract terms. Amazon will appeal; Microsoft says Google Cloud was spared.",
+  "category": "technology",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "European Commission",
+      "url": "https://digital-markets-act.ec.europa.eu/commission-designates-amazons-and-microsofts-cloud-services-under-digital-markets-act-2026-12-08_en",
+      "publishedAt": "2026-12-08T11:00:00Z"
+    },
+    {
+      "publisher": "POLITICO",
+      "url": "https://www.politico.eu/article/eu-amazon-microsoft-cloud-big-tech-law/",
+      "publishedAt": "2026-12-08T12:30:00Z"
+    }
+  ],
+  "tags": [
+    "european-union",
+    "digital-markets-act",
+    "cloud",
+    "regulation"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-10T05:00:00Z",
+  "updatedAt": "2026-12-10T05:55:00Z",
+  "retrievedAt": "2026-12-10T05:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

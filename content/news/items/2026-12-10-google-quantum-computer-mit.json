@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-10-google-quantum-computer-mit",
+  "title": "Google's first commercial on-premises quantum computer will sit at MIT",
+  "summary": "Google Quantum AI signed its first deal to install a commercial quantum system on a customer's campus: MIT will host it at the new Quantum Systems Laboratory. Installation begins next year, and MIT expects the computer to be running when the lab opens in 2028. MIT is buying dedicated access for an undisclosed sum, and the machine will also be open to researchers from other institutions, startups and approved partners.",
+  "category": "technology",
+  "priority": 62,
+  "sources": [
+    {
+      "publisher": "Google",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/quantum-computing/google-quantum-computer-mit/",
+      "publishedAt": "2026-12-09T13:00:00Z"
+    },
+    {
+      "publisher": "MIT News",
+      "url": "https://news.mit.edu/2026/mit-site-google-quantum-computer-new-quantum-systems-laboratory-1209",
+      "publishedAt": "2026-12-09T14:00:00Z"
+    }
+  ],
+  "tags": [
+    "quantum-computing",
+    "google",
+    "mit",
+    "research"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-10T05:00:00Z",
+  "updatedAt": "2026-12-10T05:55:00Z",
+  "retrievedAt": "2026-12-10T05:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
