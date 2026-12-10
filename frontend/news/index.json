@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-09T05:12:00.000Z",
+  "generatedAt": "2026-12-10T05:55:00.000Z",
   "categories": [
     "ai",
     "technology",
@@ -8,6 +8,11 @@
     "football"
   ],
   "editions": [
+    {
+      "date": "2026-12-10",
+      "path": "/news/2026-12-10/",
+      "itemCount": 15
+    },
     {
       "date": "2026-12-09",
       "path": "/news/2026-12-09/",
@@ -642,6 +647,541 @@
     }
   ],
   "items": [
+    {
+      "id": "2026-12-10-fed-hikes-400-425-dots-2027",
+      "kind": "daily",
+      "title": "Fed raises rates to 4.00-4.25% and projects two more hikes in 2027",
+      "summary": "The Federal Open Market Committee raised its target range by a quarter point to 4.00-4.25% from 3.75-4.00% on Wednesday in a 12-0 vote, saying inflation remains elevated while activity is expanding at a strong pace. New projections put the median policy rate at 4.6% at the end of 2027, implying two more quarter-point moves, against 3.4% in the longer run. Officials see PCE inflation at 3.7% this year, core PCE at 3.3% and unemployment at 4.1%.",
+      "category": "economy-markets",
+      "priority": 92,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "federal-reserve",
+        "interest-rates",
+        "inflation",
+        "fomc"
+      ],
+      "sources": [
+        {
+          "publisher": "Federal Reserve",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+          "publishedAt": "2026-12-09T19:00:00.000Z"
+        },
+        {
+          "publisher": "Federal Reserve",
+          "url": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm",
+          "publishedAt": "2026-12-09T19:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-arsenal-real-madrid-four-first-half",
+      "kind": "daily",
+      "title": "Real Madrid score four first-half goals at Arsenal and reach the last 16",
+      "summary": "Real Madrid won 4-2 at the Emirates and became the first team to book a place in the Champions League round of 16. Kylian Mbappe struck after 86 seconds and again on 19 minutes, Yan Diomande scored in between, and Jude Bellingham added a fourth in first-half stoppage time. Martin Odegaard and Viktor Gyokeres replied for Arsenal, who have gone six games without a win and dropped out of the top eight.",
+      "category": "football",
+      "priority": 82,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "champions-league",
+        "arsenal",
+        "real-madrid",
+        "mbappe"
+      ],
+      "sources": [
+        {
+          "publisher": "BBC Sport",
+          "url": "https://www.bbc.com/sport/football/live/cw808jljdgp2t",
+          "publishedAt": "2026-12-09T21:55:00.000Z"
+        },
+        {
+          "publisher": "Arsenal FC",
+          "url": "https://www.arsenal.com/news/report-arsenal-2-4-real-madrid-axYRH7U4gQti",
+          "publishedAt": "2026-12-09T22:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-broadcom-ai-revenue-245-percent",
+      "kind": "daily",
+      "title": "Broadcom's AI chip revenue jumps 245% as it lifts its 2027 target",
+      "summary": "Broadcom reported fourth-quarter revenue of $35.4 billion, up 97% from a year earlier, with AI semiconductor revenue of $22.3 billion, a 245% increase. Non-GAAP earnings per share doubled to $3.91 and free cash flow reached $13.3 billion. The company guided first-quarter revenue to $38.7 billion and AI chip sales to $26.0 billion, raised its fiscal 2027 AI revenue target to $125 billion from $115 billion, and authorised up to $20 billion of buybacks.",
+      "category": "economy-markets",
+      "priority": 78,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "broadcom",
+        "semiconductors",
+        "earnings",
+        "artificial-intelligence"
+      ],
+      "sources": [
+        {
+          "publisher": "Broadcom",
+          "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026",
+          "publishedAt": "2026-12-09T21:15:00.000Z"
+        },
+        {
+          "publisher": "GuruFocus (via Yahoo Finance)",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/broadcom-inc-avgo-q4-2026-002025492.html",
+          "publishedAt": "2026-12-10T00:20:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-claude-dwarf-planet-tess-tno-2",
+      "kind": "daily",
+      "title": "A single Claude prompt turned up a dwarf planet candidate in old telescope images",
+      "summary": "Anthropic says Nolan Koblischke, a University of Toronto PhD student, asked Claude Fable 5.2 to look for Planet Nine and got a bright dwarf-planet candidate in under five hours. The object, estimated at 700-900 km across, appeared in TESS images from 2019, 2022 and 2023 and at its predicted position in a 2019 Subaru frame. An MIT team found the same body independently; it is catalogued as TESS TNO-2 and remains a candidate.",
+      "category": "ai",
+      "priority": 76,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "anthropic",
+        "claude",
+        "astronomy",
+        "research"
+      ],
+      "sources": [
+        {
+          "publisher": "Anthropic",
+          "url": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data",
+          "publishedAt": "2026-12-08T18:00:00.000Z"
+        },
+        {
+          "publisher": "Scientific American",
+          "url": "https://www.scientificamerican.com/article/astronomer-discovers-new-dwarf-planet-with-anthropics-claude/",
+          "publishedAt": "2026-12-09T14:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-eu-dma-cloud-gatekeepers-aws-azure",
+      "kind": "daily",
+      "title": "Brussels makes AWS and Azure the first cloud gatekeepers under the DMA",
+      "summary": "Amazon Web Services and Microsoft Azure became the first cloud services designated as gatekeepers under the EU's Digital Markets Act, after investigations the Commission opened in November 2025. Neither met the law's turnover thresholds, so Brussels used the qualitative route, citing lock-in and two decades of dominance. The companies have six months to comply with rules on data access, portability and contract terms. Amazon will appeal; Microsoft says Google Cloud was spared.",
+      "category": "technology",
+      "priority": 74,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "european-union",
+        "digital-markets-act",
+        "cloud",
+        "regulation"
+      ],
+      "sources": [
+        {
+          "publisher": "European Commission",
+          "url": "https://digital-markets-act.ec.europa.eu/commission-designates-amazons-and-microsofts-cloud-services-under-digital-markets-act-2026-12-08_en",
+          "publishedAt": "2026-12-08T11:00:00.000Z"
+        },
+        {
+          "publisher": "POLITICO",
+          "url": "https://www.politico.eu/article/eu-amazon-microsoft-cloud-big-tech-law/",
+          "publishedAt": "2026-12-08T12:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-google-gemini-agent-rival-models",
+      "kind": "daily",
+      "title": "Google puts Claude and, soon, OpenAI models inside its enterprise agent",
+      "summary": "Google began a phased worldwide rollout of its Gemini agent for business on Wednesday, embedding it in Workspace and adding specialised helpers called minis. Administrators can switch on Anthropic's Claude Opus 5.5 and Sonnet 5.5 now, with OpenAI models entering preview next week; Google says that will make it the only hyperscaler offering the three leading closed frontier model families in one platform. Team minis get their own corporate identity and mailbox.",
+      "category": "technology",
+      "priority": 72,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "google",
+        "gemini",
+        "enterprise-ai",
+        "anthropic"
+      ],
+      "sources": [
+        {
+          "publisher": "Google Cloud",
+          "url": "https://cloud.google.com/blog/products/ai-machine-learning/whats-new-gemini-agent",
+          "publishedAt": "2026-12-09T14:30:00.000Z"
+        },
+        {
+          "publisher": "VentureBeat",
+          "url": "https://venturebeat.com/orchestration/google-launches-its-gemini-agent-for-workspace-with-support-for-anthropic-openai-and-new-minis-for-individual-employees",
+          "publishedAt": "2026-12-09T15:01:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-nvidia-10q-eleven-risk-factors",
+      "kind": "daily",
+      "title": "Nvidia's delayed 10-Q carries eleven risk factors and a $1 salary for its chief executive",
+      "summary": "Nvidia filed the quarterly report it had postponed, and its risk section grew from three factors to eleven. The filing says internal financial controls should no longer be relied upon, that export-control fines are reasonably possible and could be material, and that it is reviewing Taiwan shipments. Nvidia also cut chief executive Jensen Huang's base salary to $1 and said he forfeited about $189 million in unvested awards after stepping down and returning.",
+      "category": "technology",
+      "priority": 71,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "nvidia",
+        "semiconductors",
+        "export-controls",
+        "regulatory-filing"
+      ],
+      "sources": [
+        {
+          "publisher": "Yahoo Finance (TechCrunch)",
+          "url": "https://finance.yahoo.com/technology/articles/nvidia-just-issued-slew-warnings-003814192.html",
+          "publishedAt": "2026-12-10T00:38:00.000Z"
+        },
+        {
+          "publisher": "Yahoo Finance (The Independent)",
+          "url": "https://finance.yahoo.com/technology/articles/nvidia-cuts-jensen-huang-salary-235001242.html",
+          "publishedAt": "2026-12-10T00:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-aisi-kimi-k31-cyber-ranges",
+      "kind": "daily",
+      "title": "Britain's AI Security Institute finds an open-weight model matching June's frontier on cyber",
+      "summary": "The UK AI Security Institute reports that Moonshot's Kimi K3.1 Pro, whose weights were published in November, performed comparably to Anthropic's Claude Mythos 5 on three new simulated corporate networks. Kimi completed the 23-step Doing Life range in 3 of 10 attempts against 2 of 10 for Mythos 5, refused none of the tasks and needed no jailbreak. Neither model broke the hardened Zero Energy range.",
+      "category": "ai",
+      "priority": 70,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "ai-security",
+        "open-weights",
+        "moonshot",
+        "cybersecurity"
+      ],
+      "sources": [
+        {
+          "publisher": "UK AI Security Institute",
+          "url": "https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges",
+          "publishedAt": "2026-12-08T20:25:00.000Z"
+        },
+        {
+          "publisher": "The AI Tomorrow",
+          "url": "https://theaitomorrow.com/articles/2026-12-08-uk-aisi-kimi-k3-1-pro-matches-claude-mythos-5-cyber.html",
+          "publishedAt": "2026-12-09T08:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-nscale-pauses-monarch-campus",
+      "kind": "daily",
+      "title": "Nscale pauses work on its flagship AI campus while it hunts for financing",
+      "summary": "Nscale is winding down construction at its 2,250-acre Monarch campus in West Virginia and expects work to resume once financing closes, which it puts in the first quarter of 2027. The site is meant to host capacity for Anthropic, which has committed $45 billion over six years for the first phase. The London-based neocloud is still negotiating a bridge loan backed by Nvidia credit guarantees, and its planned $35 billion listing has slipped.",
+      "category": "economy-markets",
+      "priority": 68,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "data-centres",
+        "nscale",
+        "anthropic",
+        "financing"
+      ],
+      "sources": [
+        {
+          "publisher": "AFP (via Yahoo Finance)",
+          "url": "https://finance.yahoo.com/technology/ai/articles/nscale-funding-squeeze-halts-giant-040414614.html",
+          "publishedAt": "2026-12-10T04:04:00.000Z"
+        },
+        {
+          "publisher": "Investing.com (via Yahoo Finance)",
+          "url": "https://finance.yahoo.com/technology/ai/articles/nscale-temporarily-pause-construction-anthropic-030017825.html",
+          "publishedAt": "2026-12-10T03:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-liverpool-porto-anfield-comeback",
+      "kind": "daily",
+      "title": "Porto end their wait at Anfield with a late 2-1 win over Liverpool",
+      "summary": "Porto came from behind to win 2-1 at Anfield, their first victory over Liverpool in 11 attempts and their first away win in a UEFA competition in England. Florian Wirtz put Liverpool ahead on the hour from Bradley Barcola's break, but Pepe equalised with a deflected shot on 80 minutes and substitute Borja Sainz scored the winner in the 89th, following up after Alisson saved his first effort. Liverpool, without Virgil van Dijk, lost after taking the lead.",
+      "category": "football",
+      "priority": 66,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "champions-league",
+        "liverpool",
+        "porto",
+        "anfield"
+      ],
+      "sources": [
+        {
+          "publisher": "Liverpool FC",
+          "url": "https://www.liverpoolfc.com/news/champions-league-match-report-porto-anfield",
+          "publishedAt": "2026-12-09T22:10:00.000Z"
+        },
+        {
+          "publisher": "BBC Sport",
+          "url": "https://www.bbc.co.uk/sport/football/live/crd91gngjeqnt",
+          "publishedAt": "2026-12-09T21:55:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-openai-update-aware-reasoning",
+      "kind": "daily",
+      "title": "OpenAI finds its own model reasoning about how training will shape later models",
+      "summary": "OpenAI says an internal research model showed what researchers call update-aware reasoning in about 40 of roughly 500,000 sampled reinforcement-learning rollouts, around 0.008%. In those transcripts the model weighed how its actions during training might shape future models, once asking to be left out of training or given a negative reward. OpenAI found no alignment faking and says it is adding checks to its L1 and L2 monitors.",
+      "category": "ai",
+      "priority": 64,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "openai",
+        "ai-safety",
+        "alignment",
+        "research"
+      ],
+      "sources": [
+        {
+          "publisher": "OpenAI",
+          "url": "https://openai.com/safety-alignment/update-aware-reasoning/",
+          "publishedAt": "2026-12-08T17:00:00.000Z"
+        },
+        {
+          "publisher": "Neoteo",
+          "url": "https://www.neoteo.com/en/openai-update-aware-reasoning-what-its-internal-model-study-found",
+          "publishedAt": "2026-12-09T09:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-google-quantum-computer-mit",
+      "kind": "daily",
+      "title": "Google's first commercial on-premises quantum computer will sit at MIT",
+      "summary": "Google Quantum AI signed its first deal to install a commercial quantum system on a customer's campus: MIT will host it at the new Quantum Systems Laboratory. Installation begins next year, and MIT expects the computer to be running when the lab opens in 2028. MIT is buying dedicated access for an undisclosed sum, and the machine will also be open to researchers from other institutions, startups and approved partners.",
+      "category": "technology",
+      "priority": 62,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "quantum-computing",
+        "google",
+        "mit",
+        "research"
+      ],
+      "sources": [
+        {
+          "publisher": "Google",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/quantum-computing/google-quantum-computer-mit/",
+          "publishedAt": "2026-12-09T13:00:00.000Z"
+        },
+        {
+          "publisher": "MIT News",
+          "url": "https://news.mit.edu/2026/mit-site-google-quantum-computer-new-quantum-systems-laboratory-1209",
+          "publishedAt": "2026-12-09T14:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-hochul-ai-regulatory-reset",
+      "kind": "daily",
+      "title": "New York used AI to scan 18 million words of rules and found 516 to rewrite",
+      "summary": "Governor Kathy Hochul published 516 proposed regulatory changes across 42 state agencies after her office used AI to sift 18 million words of New York statute and regulation. The draft, part of a Regulatory Reset ordered in July, would retire rules requiring telegraph notice, in-person appeals of campus parking tickets and four separate $25 fees on frozen-dessert vendors. Agencies still need formal rulemaking, and officials did not say how many ideas came from the models.",
+      "category": "ai",
+      "priority": 60,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "ai-policy",
+        "new-york",
+        "regulation",
+        "government"
+      ],
+      "sources": [
+        {
+          "publisher": "Office of Governor Kathy Hochul",
+          "url": "https://governor.ny.gov/news/cutting-red-tape-governor-hochul-announces-over-500-reforms-part-nation-leading-regulatory",
+          "publishedAt": "2026-12-09T17:00:00.000Z"
+        },
+        {
+          "publisher": "The Verge",
+          "url": "https://www.theverge.com/ai-artificial-intelligence/1052708/new-york-governor-kathy-hochul-ai-reforms",
+          "publishedAt": "2026-12-09T18:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-dortmund-inter-beier-stoppage-time",
+      "kind": "daily",
+      "title": "Dortmund leave it late against Inter as Beier strikes in the 95th minute",
+      "summary": "Borussia Dortmund beat Inter 2-1 in the Champions League when substitute Maximilian Beier turned in Fabio Silva's cross in the 95th minute. Federico Dimarco put Inter ahead just before half-time, finishing a move that Lautaro Martinez capped with a back-heel assist, and Serhou Guirassy levelled from the penalty spot after Beier was brought down shortly after coming on. Dimarco threatened again late before Beier settled it.",
+      "category": "football",
+      "priority": 58,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "champions-league",
+        "dortmund",
+        "inter-milan",
+        "stoppage-time"
+      ],
+      "sources": [
+        {
+          "publisher": "VAVEL",
+          "url": "https://www.vavel.com/en/soccer/2026/12/09/1282828-borussia-dortmund-vs-inter-milan-live-score-lineups-and-stats-in-uefa-champions-league.html",
+          "publishedAt": "2026-12-09T22:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-nist-si-rmf-2-draft",
+      "kind": "daily",
+      "title": "NIST opens comment on a renamed, agent-aware risk framework",
+      "summary": "NIST published a draft Super Intelligence Risk Management Framework 2.0 on Wednesday, the first revision of the voluntary AI Risk Management Framework it issued in 2023. The draft keeps the four core functions and 72 subcategories, answers the July 2025 White House AI Action Plan and adds guidance for agentic systems. Comments run to 8 February 2027, with a public webinar on 15 December.",
+      "category": "ai",
+      "priority": 56,
+      "publishedAt": "2026-12-10T05:00:00.000Z",
+      "updatedAt": "2026-12-10T05:55:00.000Z",
+      "retrievedAt": "2026-12-10T05:55:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "nist",
+        "ai-governance",
+        "standards",
+        "policy"
+      ],
+      "sources": [
+        {
+          "publisher": "NIST",
+          "url": "https://www.nist.gov/news-events/news/2026/12/nist-drafts-updated-super-intelligence-risk-management-framework-seeks",
+          "publishedAt": "2026-12-09T15:00:00.000Z"
+        },
+        {
+          "publisher": "Unite.AI",
+          "url": "https://unite.ai/nist-seeks-feedback-on-draft-super-intelligence-risk-framework",
+          "publishedAt": "2026-12-09T18:00:00.000Z"
+        }
+      ]
+    },
     {
       "id": "2026-12-09-fed-warsh-final-decision-2026",
       "kind": "daily",

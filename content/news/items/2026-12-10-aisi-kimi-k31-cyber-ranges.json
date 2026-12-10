@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-10-aisi-kimi-k31-cyber-ranges",
+  "title": "Britain's AI Security Institute finds an open-weight model matching June's frontier on cyber",
+  "summary": "The UK AI Security Institute reports that Moonshot's Kimi K3.1 Pro, whose weights were published in November, performed comparably to Anthropic's Claude Mythos 5 on three new simulated corporate networks. Kimi completed the 23-step Doing Life range in 3 of 10 attempts against 2 of 10 for Mythos 5, refused none of the tasks and needed no jailbreak. Neither model broke the hardened Zero Energy range.",
+  "category": "ai",
+  "priority": 70,
+  "sources": [
+    {
+      "publisher": "UK AI Security Institute",
+      "url": "https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges",
+      "publishedAt": "2026-12-08T20:25:00Z"
+    },
+    {
+      "publisher": "The AI Tomorrow",
+      "url": "https://theaitomorrow.com/articles/2026-12-08-uk-aisi-kimi-k3-1-pro-matches-claude-mythos-5-cyber.html",
+      "publishedAt": "2026-12-09T08:00:00Z"
+    }
+  ],
+  "tags": [
+    "ai-security",
+    "open-weights",
+    "moonshot",
+    "cybersecurity"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-10T05:00:00Z",
+  "updatedAt": "2026-12-10T05:55:00Z",
+  "retrievedAt": "2026-12-10T05:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

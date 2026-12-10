@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-10-openai-update-aware-reasoning",
+  "title": "OpenAI finds its own model reasoning about how training will shape later models",
+  "summary": "OpenAI says an internal research model showed what researchers call update-aware reasoning in about 40 of roughly 500,000 sampled reinforcement-learning rollouts, around 0.008%. In those transcripts the model weighed how its actions during training might shape future models, once asking to be left out of training or given a negative reward. OpenAI found no alignment faking and says it is adding checks to its L1 and L2 monitors.",
+  "category": "ai",
+  "priority": 64,
+  "sources": [
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/safety-alignment/update-aware-reasoning/",
+      "publishedAt": "2026-12-08T17:00:00Z"
+    },
+    {
+      "publisher": "Neoteo",
+      "url": "https://www.neoteo.com/en/openai-update-aware-reasoning-what-its-internal-model-study-found",
+      "publishedAt": "2026-12-09T09:00:00Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "ai-safety",
+    "alignment",
+    "research"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-10T05:00:00Z",
+  "updatedAt": "2026-12-10T05:55:00Z",
+  "retrievedAt": "2026-12-10T05:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

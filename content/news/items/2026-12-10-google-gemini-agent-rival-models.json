@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-10-google-gemini-agent-rival-models",
+  "title": "Google puts Claude and, soon, OpenAI models inside its enterprise agent",
+  "summary": "Google began a phased worldwide rollout of its Gemini agent for business on Wednesday, embedding it in Workspace and adding specialised helpers called minis. Administrators can switch on Anthropic's Claude Opus 5.5 and Sonnet 5.5 now, with OpenAI models entering preview next week; Google says that will make it the only hyperscaler offering the three leading closed frontier model families in one platform. Team minis get their own corporate identity and mailbox.",
+  "category": "technology",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "Google Cloud",
+      "url": "https://cloud.google.com/blog/products/ai-machine-learning/whats-new-gemini-agent",
+      "publishedAt": "2026-12-09T14:30:00Z"
+    },
+    {
+      "publisher": "VentureBeat",
+      "url": "https://venturebeat.com/orchestration/google-launches-its-gemini-agent-for-workspace-with-support-for-anthropic-openai-and-new-minis-for-individual-employees",
+      "publishedAt": "2026-12-09T15:01:00Z"
+    }
+  ],
+  "tags": [
+    "google",
+    "gemini",
+    "enterprise-ai",
+    "anthropic"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-10T05:00:00Z",
+  "updatedAt": "2026-12-10T05:55:00Z",
+  "retrievedAt": "2026-12-10T05:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
