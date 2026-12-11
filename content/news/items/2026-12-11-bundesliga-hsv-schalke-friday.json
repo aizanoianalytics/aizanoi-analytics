@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-11-bundesliga-hsv-schalke-friday",
+  "title": "Hamburg and Schalke open matchday 13 with contrasting seasons",
+  "summary": "Bundesliga matchday 13 opens on Friday with Hamburger SV hosting Schalke 04 at the Volksparkstadion at 19:30 CET. Hamburg are 11th with 16 points from 12 games, five of them wins, and a goal difference of minus 13. Schalke are 16th on seven points with a single victory, six goals scored and minus 14.",
+  "category": "football",
+  "priority": 52,
+  "sources": [
+    {
+      "publisher": "Bundesliga.com",
+      "url": "https://www.bundesliga.com/en/bundesliga/matchday",
+      "publishedAt": "2026-12-11T04:00:00Z"
+    },
+    {
+      "publisher": "Bundesliga.com",
+      "url": "https://www.bundesliga.com/en/bundesliga/table",
+      "publishedAt": "2026-12-11T04:00:00Z"
+    }
+  ],
+  "tags": [
+    "bundesliga",
+    "hamburger-sv",
+    "schalke",
+    "football"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-11T05:00:00Z",
+  "updatedAt": "2026-12-11T05:20:00Z",
+  "retrievedAt": "2026-12-11T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

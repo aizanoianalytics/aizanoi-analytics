@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-11-kakao-on-device-omni-model",
+  "title": "Kakao puts a phone-sized multimodal model on Hugging Face",
+  "summary": "Kakao open-sourced Kanana-2-o-1.3b, a 1.3-billion-parameter model that handles text, images and audio on the device instead of sending them to servers. It published the model on Hugging Face under the Kanana Open License with a reduced-memory variant and a companion model for faster responses, and reported the best Korean-language scores among compared models in its own image and audio evaluations. On-device processing also lets it work without a stable connection.",
+  "category": "ai",
+  "priority": 56,
+  "sources": [
+    {
+      "publisher": "Korea JoongAng Daily",
+      "url": "https://mt.co.kr/en/tech/2026/12/11/2026121109103765023",
+      "publishedAt": "2026-12-11T00:11:00Z"
+    }
+  ],
+  "tags": [
+    "kakao",
+    "open-weights",
+    "on-device-ai",
+    "multimodal"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-11T05:00:00Z",
+  "updatedAt": "2026-12-11T05:20:00Z",
+  "retrievedAt": "2026-12-11T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

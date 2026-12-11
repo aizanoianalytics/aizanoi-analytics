@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-11-getty-appeal-model-weights",
+  "title": "UK appeal court rules that model weights are not an infringing copy",
+  "summary": "The Court of Appeal of England and Wales dismissed Getty Images' appeal against Stability AI, holding that downloaded model weights are not an \"article\" under the UK's secondary-infringement provisions and that a model is an infringing copy only if it contains a copy of the work. Getty accepted Stable Diffusion stores no such copy: its weights are 3.44 GB against 220 TB of training data. A communication-to-the-public claim remains untested.",
+  "category": "technology",
+  "priority": 68,
+  "sources": [
+    {
+      "publisher": "Court of Appeal (England and Wales)",
+      "url": "https://caselaw.nationalarchives.gov.uk/ewca/civ/2026/1599",
+      "publishedAt": "2026-12-10T10:30:00Z"
+    },
+    {
+      "publisher": "City AM",
+      "url": "https://cityam.com/uk-courts-set-defining-boundary-on-ai-and-copyright-as-getty-images-loses-appeal",
+      "publishedAt": "2026-12-10T12:14:00Z"
+    }
+  ],
+  "tags": [
+    "copyright",
+    "stability-ai",
+    "getty-images",
+    "courts"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-11T05:00:00Z",
+  "updatedAt": "2026-12-11T05:20:00Z",
+  "retrievedAt": "2026-12-11T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
