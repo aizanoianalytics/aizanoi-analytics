@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-11-congress-chip-curbs-defense-bill",
+  "title": "Congress moves to write chip export curbs into the defence bill",
+  "summary": "The House and Senate versions of the annual US defence bill would write new semiconductor export controls into law, including the MATCH Act to press allies to restrict chipmaking-tool sales to China and an 18-month ban on Nvidia Blackwell exports there. Lawmakers also want chip-tracking requirements and licences for remote access to AI chips. The provisions follow scrutiny of Nvidia and Megaspeed; negotiators must reconcile the two bills before the year ends.",
+  "category": "technology",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://live.euronext.com/en/financial-news/us-house-consider-bill-new-china-tech-curbs-amid-nvidia-scandal",
+      "publishedAt": "2026-12-09T17:04:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/10/congress-tries-to-squeeze-chip-export-controls-through-year-end-logjam.html",
+      "publishedAt": "2026-12-10T18:00:00Z"
+    }
+  ],
+  "tags": [
+    "semiconductors",
+    "export-controls",
+    "congress",
+    "nvidia"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-11T05:00:00Z",
+  "updatedAt": "2026-12-11T05:20:00Z",
+  "retrievedAt": "2026-12-11T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

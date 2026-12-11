@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-11-gemini-smart-glasses-on-sale",
+  "title": "Gemini smart glasses reach stores at $395 and up",
+  "summary": "Google, Samsung, Gentle Monster and Warby Parker put their Gemini-powered Intelligent Eyewear on sale in the United States and South Korea on 10 December, across 30 frame designs. Warby Parker models start at $395 and Gentle Monster frames at $449; the display-free glasses carry a 12-megapixel camera, Qualcomm's Snapdragon AR1 Gen 1 and up to nine hours of battery, and pair with Android or iOS phones for split computing.",
+  "category": "technology",
+  "priority": 64,
+  "sources": [
+    {
+      "publisher": "Google",
+      "url": "https://blog.google/innovation-and-ai/technology/xr-ar/google-intelligent-eyewear-collections-pre-order/",
+      "publishedAt": "2026-12-10T13:00:00Z"
+    },
+    {
+      "publisher": "Samsung Newsroom",
+      "url": "https://news.samsung.com/global/samsung-announces-december-release-for-intelligent-eyewear-bringing-a-smarter-way-to-see-the-world",
+      "publishedAt": "2026-11-12T13:00:00Z"
+    }
+  ],
+  "tags": [
+    "google",
+    "samsung",
+    "smart-glasses",
+    "gemini"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-11T05:00:00Z",
+  "updatedAt": "2026-12-11T05:20:00Z",
+  "retrievedAt": "2026-12-11T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

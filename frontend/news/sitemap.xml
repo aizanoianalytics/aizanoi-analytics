@@ -1,6 +1,126 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/global-tech-selloff-ai-financing/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>AI financing fears turn a Wall Street slide into a global tech selloff</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/anthropic-catastrophic-risk-model-7/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>Anthropic lifts its own catastrophic-risk rating as Model 7 proves harder to judge</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/tsmc-november-record-revenue/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>TSMC&#39;s November revenue jumps 63.5% to a monthly record</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/time-amodei-person-of-the-year/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>TIME names Dario Amodei its Person of the Year for 2026</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/congress-chip-curbs-defense-bill/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>Congress moves to write chip export curbs into the defence bill</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/juventus-five-hapoel/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>Juventus hit Hapoel for five to stay top of the Europa League</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/openai-model-command-server-incident/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>OpenAI says a training model built a command server on someone else&#39;s machines</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/us-cpi-november-decline/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>US consumer prices post their first monthly fall in five months</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/getty-appeal-model-weights/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>UK appeal court rules that model weights are not an infringing copy</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/oil-falls-iran-risk-premium/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>Oil slides as Washington and Jerusalem shift the Iran risk premium</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/gemini-smart-glasses-on-sale/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>Gemini smart glasses reach stores at $395 and up</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/alphafold-kinome-kinase-map/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>AlphaFold Kinome starts filling in the cell&#39;s signalling map</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/leverkusen-quansah-besiktas/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>Quansah&#39;s late double rounds off Leverkusen&#39;s 4-0 win over Besiktas</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/kakao-on-device-omni-model/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>Kakao puts a phone-sized multimodal model on Hugging Face</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-11/bundesliga-hsv-schalke-friday/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-11T05:00:00.000Z</news:publication_date>
+      <news:title>Hamburg and Schalke open matchday 13 with contrasting seasons</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://aizanoianalytics.com/news/2026-12-10/fed-hikes-400-425-dots-2027/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>

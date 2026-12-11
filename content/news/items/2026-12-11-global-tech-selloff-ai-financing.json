@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-11-global-tech-selloff-ai-financing",
+  "title": "AI financing fears turn a Wall Street slide into a global tech selloff",
+  "summary": "Technology shares fell across Asia on Friday after a second straight Wall Street slide, with South Korea's KOSPI down 4.6%, Taiwan 5% and Japan's Nikkei 3%. The trigger was Nvidia-backed Nscale pausing work on a West Virginia data centre while it seeks financing, reviving doubts about debt-funded AI buildouts. The Nasdaq had closed 3% lower and the S&P 500 2.9% lower, with Nvidia down 5.5%; bonds and the dollar drew safe-haven flows.",
+  "category": "economy-markets",
+  "priority": 90,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://finance.yahoo.com/news/stocks-slide-ai-financing-worries-013122665.html",
+      "publishedAt": "2026-12-11T03:17:00Z"
+    }
+  ],
+  "tags": [
+    "markets",
+    "artificial-intelligence",
+    "nvidia",
+    "data-centres"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-11T05:00:00Z",
+  "updatedAt": "2026-12-11T05:20:00Z",
+  "retrievedAt": "2026-12-11T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
