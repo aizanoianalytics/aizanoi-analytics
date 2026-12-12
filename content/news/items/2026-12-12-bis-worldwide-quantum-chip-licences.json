@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-12-bis-worldwide-quantum-chip-licences",
+  "title": "Washington puts quantum cooling and chip-design tools under worldwide licence",
+  "summary": "The Commerce Department's Bureau of Industry and Security filed an interim final rule on December 11 requiring an export licence, for every destination, for four groups of quantum and semiconductor technology: large helium refrigeration systems, cryogenic chip-design software, ultra-stable resonator cavities and backside power delivery tools. The rule adds four export control classification numbers and is due to take effect when it publishes in the Federal Register on December 15.",
+  "category": "technology",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "Federal Register (BIS interim final rule 2026-25447)",
+      "url": "https://federalregister.gov/d/2026-25447",
+      "publishedAt": "2026-12-11T00:00:00Z"
+    },
+    {
+      "publisher": "Converge Digest",
+      "url": "https://convergedigest.com/us-imposes-worldwide-export-controls-quantum-semiconductor-bottlenecks/",
+      "publishedAt": "2026-12-11T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "export-controls",
+    "quantum-computing",
+    "semiconductors",
+    "bis",
+    "commerce-department"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-12T05:00:00Z",
+  "updatedAt": "2026-12-12T05:00:00Z",
+  "retrievedAt": "2026-12-12T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

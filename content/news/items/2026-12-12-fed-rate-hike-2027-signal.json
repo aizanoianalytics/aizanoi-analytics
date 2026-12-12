@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-12-fed-rate-hike-2027-signal",
+  "title": "Fed lifts rates to 4-4.25% and signals at least two more hikes in 2027",
+  "summary": "The Federal Open Market Committee voted 12-0 to raise the federal funds target range by a quarter point to 4% to 4.25% on December 9, its second increase of 2026 and the final meeting of the year. The statement said inflation remains elevated and that the move supports a timely return to the 2% goal. Chair Kevin Warsh said he did not believe the inflation situation was deteriorating, while the committee's projections point to at least two more increases next year.",
+  "category": "economy-markets",
+  "priority": 84,
+  "sources": [
+    {
+      "publisher": "Federal Reserve Board",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "publishedAt": "2026-12-09T19:00:00Z"
+    },
+    {
+      "publisher": "CNN Business",
+      "url": "https://cnn.com/2026/12/09/business/live-news/federal-reserve-interest-rate-december",
+      "publishedAt": "2026-12-09T19:00:00Z"
+    }
+  ],
+  "tags": [
+    "federal-reserve",
+    "interest-rates",
+    "inflation",
+    "monetary-policy",
+    "kevin-warsh"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-12T05:00:00Z",
+  "updatedAt": "2026-12-12T05:00:00Z",
+  "retrievedAt": "2026-12-12T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

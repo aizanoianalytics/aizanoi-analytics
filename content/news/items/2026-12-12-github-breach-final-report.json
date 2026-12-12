@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-12-github-breach-final-report",
+  "title": "GitHub puts the May breach at about 4,300 copied internal repositories",
+  "summary": "GitHub's final report on its May 2026 security incident raised the number of internal repositories copied to about 4,300, up from the roughly 3,800 first reported. The attacker entered through a malicious release of the Nx Console VS Code extension that harvested a GitHub CLI token, then pushed workflows that dumped secrets from 11 internal repositories. GitHub said customer data found in its own repositories was limited and notified affected enterprises on December 10.",
+  "category": "technology",
+  "priority": 66,
+  "sources": [
+    {
+      "publisher": "The GitHub Blog",
+      "url": "https://blog.github.com/security/update-on-the-may-2026-github-security-incident/",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    },
+    {
+      "publisher": "BleepingComputer",
+      "url": "https://www.bleepingcomputer.com/news/security/github-says-hackers-breached-4-300-internal-repos-in-may-incident/",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "github",
+    "security",
+    "supply-chain",
+    "nx-console",
+    "data-breach"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-12T05:00:00Z",
+  "updatedAt": "2026-12-12T05:00:00Z",
+  "retrievedAt": "2026-12-12T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
