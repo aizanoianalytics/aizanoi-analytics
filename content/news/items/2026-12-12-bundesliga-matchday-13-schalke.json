@@ -1,0 +1,33 @@
+{
+  "id": "2026-12-12-bundesliga-matchday-13-schalke",
+  "title": "Schalke open matchday 13 with a 3-1 win at Hamburg",
+  "summary": "Schalke won 3-1 at Hamburg on December 11 to open Bundesliga matchday 13. Saturday's programme brings Paderborn against Elversberg, Cologne against Leipzig, Stuttgart against Union Berlin, Borussia Dortmund against Augsburg and Borussia Moenchengladbach against Eintracht Frankfurt. Bayern Munich travel to Hoffenheim on Sunday, with Michael Olise a doubt for the visitors.",
+  "category": "football",
+  "priority": 48,
+  "sources": [
+    {
+      "publisher": "Bundesliga",
+      "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/13",
+      "publishedAt": "2026-12-11T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "bundesliga",
+    "schalke",
+    "hamburg",
+    "matchday-13",
+    "bayern-munich"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-12T05:00:00Z",
+  "updatedAt": "2026-12-12T05:00:00Z",
+  "retrievedAt": "2026-12-12T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

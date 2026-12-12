@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-12-grafana-open-weight-observability-models",
+  "title": "Grafana releases open-weight models for observability and for grading agents",
+  "summary": "Grafana Labs released O11y-1 Flash, an Apache-2.0 observability model fine-tuned from Qwen3.8-27B, and Gavel-1, a family of decision models that read an AI agent's conversation and judge whether it did what the user asked. Grafana says O11y-1 Flash reliably solved 52 of 64 o11y-bench tasks on all three attempts, against 41 for the best base-model entry, and that Gavel-1 scored 88.2 on its internal JudgeBench against 66.0 for Haiku 5.5 at about a quarter of the cost.",
+  "category": "ai",
+  "priority": 50,
+  "sources": [
+    {
+      "publisher": "Grafana Labs",
+      "url": "https://grafana.com/press/2026/12/10/grafana-labs-introduces-specialized-open-weight-and-decision-models/",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    },
+    {
+      "publisher": "Grafana Labs (blog)",
+      "url": "https://grafana.com/blog/introducing-grafana-o11y-1-flash/",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "grafana",
+    "open-weight-models",
+    "observability",
+    "ai-agents",
+    "evaluation"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-12T05:00:00Z",
+  "updatedAt": "2026-12-12T05:00:00Z",
+  "retrievedAt": "2026-12-12T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
