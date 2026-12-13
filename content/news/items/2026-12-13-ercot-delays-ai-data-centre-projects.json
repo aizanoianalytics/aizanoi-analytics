@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-13-ercot-delays-ai-data-centre-projects",
+  "title": "Texas grid postpones 18 AI projects worth about 11 gigawatts of demand",
+  "summary": "ERCOT, the Texas grid operator, is delaying 18 AI-related developments after an audit of billions of dollars of proposed investment ordered by Governor Greg Abbott, Bloomberg reported. The affected projects represent roughly 11 gigawatts of projected electricity demand, about a dozen traditional nuclear reactors, and the operator did not identify them. ERCOT found that more than 90% of reviewed projects met the criteria to advance on a power-demand basis. The Texas Public Utility Commission reviews the findings on 17 December.",
+  "category": "economy-markets",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "Bloomberg (via Energy Connects)",
+      "url": "https://www.energyconnects.com/news/gas-lng/2026/december/texas-grid-s-delay-of-18-projects-risks-adding-to-ai-fears/",
+      "publishedAt": "2026-12-11T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "ercot",
+    "data-centres",
+    "ai-capex",
+    "energy"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-13T05:00:00Z",
+  "updatedAt": "2026-12-13T05:00:00Z",
+  "retrievedAt": "2026-12-13T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

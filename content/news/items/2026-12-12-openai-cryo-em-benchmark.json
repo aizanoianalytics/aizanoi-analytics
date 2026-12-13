@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-12-openai-cryo-em-benchmark",
+  "title": "OpenAI says its model can rebuild cryo-EM maps without the specialist software",
+  "summary": "OpenAI said GPT-6.2 Astra reconstructed cryo-electron microscopy density maps and built atomic models without packages such as RELION or Coot, writing its own GPU code and finishing some analyses in hours rather than weeks. On three standard specimens its maps landed within 0.1 angstrom of the deposited resolutions: 1.50 for apoferritin, 1.76 for beta-galactosidase and 2.03 for the 20S proteasome. The 100-task CryoAnalysisBench was built with Ligo Biosciences.",
+  "category": "ai",
+  "priority": 64,
+  "sources": [
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/reconstructing-molecular-structures-with-ai/",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    },
+    {
+      "publisher": "OpenAI (CryoAnalysisBench technical report)",
+      "url": "https://cdn.openai.com/pdf/cryoanalysisbench.pdf",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "cryo-em",
+    "structural-biology",
+    "benchmarks",
+    "ai-agents"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-12T05:00:00Z",
+  "updatedAt": "2026-12-12T05:00:00Z",
+  "retrievedAt": "2026-12-12T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
