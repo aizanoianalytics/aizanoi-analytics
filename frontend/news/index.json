@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-11T05:20:00.000Z",
+  "generatedAt": "2026-12-14T05:05:00.000Z",
   "categories": [
     "ai",
     "technology",
@@ -8,6 +8,21 @@
     "football"
   ],
   "editions": [
+    {
+      "date": "2026-12-14",
+      "path": "/news/2026-12-14/",
+      "itemCount": 15
+    },
+    {
+      "date": "2026-12-13",
+      "path": "/news/2026-12-13/",
+      "itemCount": 15
+    },
+    {
+      "date": "2026-12-12",
+      "path": "/news/2026-12-12/",
+      "itemCount": 15
+    },
     {
       "date": "2026-12-11",
       "path": "/news/2026-12-11/",
@@ -561,6 +576,12 @@
   ],
   "weeklyEditions": [
     {
+      "date": "2026-12-14",
+      "week": "2026-W51",
+      "path": "/news/weekly/2026-12-14/",
+      "itemCount": 5
+    },
+    {
       "date": "2026-12-07",
       "week": "2026-W50",
       "path": "/news/weekly/2026-12-07/",
@@ -652,6 +673,1763 @@
     }
   ],
   "items": [
+    {
+      "id": "2026-12-14-openai-math-proofs-schanuel-riemann",
+      "kind": "daily",
+      "title": "OpenAI publishes twelve math manuscripts, including a claimed extension of the Riemann hypothesis",
+      "summary": "OpenAI released twelve manuscripts on Saturday, among them a proposed proof of the extended Riemann hypothesis and of Schanuel's conjecture, days after an Anthropic mathematician listed overlapping claims without publishing proofs. MIT's Andrew Sutherland reported that the Lean formalisation of the Riemann statement passed every check he ran, while warning that a passing check shows the encoded statement verifies, not that it matches the paper. Mathematicians also found fixable bugs in some of the other proofs.",
+      "category": "ai",
+      "priority": 88,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "mathematics",
+        "openai",
+        "anthropic",
+        "research"
+      ],
+      "sources": [
+        {
+          "publisher": "Scientific American",
+          "url": "https://www.scientificamerican.com/article/math-war-erupts-as-openai-undercuts-anthropic-proof-claims/",
+          "publishedAt": "2026-12-12T00:00:00.000Z"
+        },
+        {
+          "publisher": "What The Future",
+          "url": "https://whatthefuture.ai/wire/ai-proofs-test-maths-standards-for-trust-and-understanding",
+          "publishedAt": "2026-12-13T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-weekly-ai-claims-outrun-verification",
+      "kind": "weekly",
+      "title": "The week AI stopped asking to be believed and started publishing receipts",
+      "summary": "Two releases set the week's terms. OpenAI published twelve mathematics manuscripts with formal Lean proofs an outside mathematician could check within days, after an Anthropic researcher listed overlapping claims without proofs at all. A formal proof can be verified by anyone with the tooling; a claim posted on X cannot. Anthropic's own survey of 490,074 users suggests the audience has noticed: safer development was the most common request worldwide, and about 6% of respondents in rich countries asked for a slowdown.",
+      "category": "ai",
+      "priority": 74,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "week": "2026-W51",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "analysis",
+        "mathematics",
+        "verification"
+      ],
+      "sources": [
+        {
+          "publisher": "Scientific American",
+          "url": "https://www.scientificamerican.com/article/math-war-erupts-as-openai-undercuts-anthropic-proof-claims/",
+          "publishedAt": "2026-12-12T00:00:00.000Z"
+        },
+        {
+          "publisher": "What The Future",
+          "url": "https://whatthefuture.ai/wire/ai-proofs-test-maths-standards-for-trust-and-understanding",
+          "publishedAt": "2026-12-13T00:00:00.000Z"
+        },
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/",
+          "publishedAt": "2026-12-13T19:33:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-oracle-quarter-credit-market-test",
+      "kind": "daily",
+      "title": "Oracle reports into a credit market that is pricing it like a risky borrower",
+      "summary": "Oracle reports fiscal second-quarter results after the US close on Monday, with consensus near $21.3bn of revenue and $1.89 of adjusted earnings. Morningstar expects cloud infrastructure revenue to grow 122% to more than $9bn, but calls the $20bn financing plan for the build-out questionable because it leans on vendor financing and on customers buying hardware for Oracle to install. Its five-year credit default swaps trade near 400 basis points while S&P rates it one notch above junk.",
+      "category": "economy-markets",
+      "priority": 72,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "earnings",
+        "credit",
+        "oracle",
+        "ai-capex"
+      ],
+      "sources": [
+        {
+          "publisher": "Morningstar",
+          "url": "https://www.morningstar.com/stocks/what-watch-oracle-earnings-amid-ai-financing-worries",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        },
+        {
+          "publisher": "InvestingLive",
+          "url": "https://investinglive.com/stocks/oracle-earnings-are-the-most-important-event-next-week-as-the-market-focuses-on-data-center-capex/",
+          "publishedAt": "2026-12-13T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-weekly-ai-buildout-power-credit",
+      "kind": "weekly",
+      "title": "Power, credit and the quiet repricing of the AI build-out",
+      "summary": "The week's most consequential AI news was financial. Nscale paused its flagship West Virginia campus while it looks for full financing, and Dell fell 8.8% on its exposure, holding leases with about $2.54bn of initial rent payments. Oracle reports on Monday with five-year credit default swaps near 400 basis points, wider than the average single-B borrower, against a $664bn backlog that depends heavily on one customer. Demand forecasts remain enormous; the cost of carrying the construction has become the central question.",
+      "category": "technology",
+      "priority": 71,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "week": "2026-W51",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "analysis",
+        "ai-capex",
+        "credit",
+        "data-centres"
+      ],
+      "sources": [
+        {
+          "publisher": "ETF.com",
+          "url": "https://etf.net/news/sp-500-steadies-after-rout-2026-12-11",
+          "publishedAt": "2026-12-11T21:00:00.000Z"
+        },
+        {
+          "publisher": "InvestingLive",
+          "url": "https://investinglive.com/stocks/oracle-earnings-are-the-most-important-event-next-week-as-the-market-focuses-on-data-center-capex/",
+          "publishedAt": "2026-12-13T00:00:00.000Z"
+        },
+        {
+          "publisher": "Morningstar",
+          "url": "https://www.morningstar.com/stocks/what-watch-oracle-earnings-amid-ai-financing-worries",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-arsenal-bournemouth-six-clear",
+      "kind": "daily",
+      "title": "Arsenal end their winless run and move six points clear",
+      "summary": "Arsenal beat Bournemouth 4-1 at the Emirates, their biggest win of the season, after a first half in which James Hill headed the visitors level following Kai Havertz's early penalty. Martin Odegaard scored either side of a Bruno Guimaraes finish, the second from the spot, to end a six-game winless run that included the midweek defeat to Real Madrid. Odegaard's double took him to eight goals for the season.",
+      "category": "football",
+      "priority": 70,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "premier-league",
+        "arsenal"
+      ],
+      "sources": [
+        {
+          "publisher": "Sky Sports",
+          "url": "https://www.skysports.com/football/arsenal-vs-bournemouth/559584",
+          "publishedAt": "2026-12-13T17:41:00.000Z"
+        },
+        {
+          "publisher": "AFP",
+          "url": "https://nampa.org/text/23089628",
+          "publishedAt": "2026-12-13T20:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-weekly-hawkish-fed-second-worst-week",
+      "kind": "weekly",
+      "title": "A hawkish Fed, 3.7% inflation and the second-worst week of the year",
+      "summary": "The Federal Reserve raised its benchmark rate a quarter point to 4.00-4.25% and its median projection pointed to two more increases in 2027, a signal Governor Christopher Waller called deliberately hawkish enough to stand in for a half-point move now. November consumer prices then came in 3.7% higher than a year earlier, and the S&P 500 fell 2.9% in a session in which nearly 95% of its members declined. Friday's rebound on cheaper oil still left the index down 3.2% for the week and 9.6% below its October record.",
+      "category": "economy-markets",
+      "priority": 69,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "week": "2026-W51",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "analysis",
+        "federal-reserve",
+        "markets",
+        "inflation"
+      ],
+      "sources": [
+        {
+          "publisher": "ETF.com",
+          "url": "https://etf.net/news/sp-500-steadies-after-rout-2026-12-11",
+          "publishedAt": "2026-12-11T21:00:00.000Z"
+        },
+        {
+          "publisher": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html",
+          "publishedAt": "2026-12-11T21:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-crystal-palace-man-utd-bottom-two",
+      "kind": "daily",
+      "title": "Palace beat Manchester United to leave the bottom two level on points",
+      "summary": "Jean-Philippe Mateta scored twice, both set up by Dario Osorio, as bottom club Crystal Palace beat Manchester United 2-1 at Selhurst Park for Thomas Frank's first league win as manager. Ayden Heaven's error created the second goal and Bryan Mbeumo replied from Marcus Rashford's cross. United generated 3.01 expected goals and scored once, and the two clubs are level on 11 points after 15 matches, separated only by goal difference.",
+      "category": "football",
+      "priority": 68,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "premier-league",
+        "crystal-palace",
+        "manchester-united"
+      ],
+      "sources": [
+        {
+          "publisher": "Sky Sports",
+          "url": "https://www.skysports.com/football/crystal-palace-vs-manchester-united/report/9157182872534094232",
+          "publishedAt": "2026-12-13T22:01:00.000Z"
+        },
+        {
+          "publisher": "Yahoo Sports",
+          "url": "https://sports.yahoo.com/soccer/articles/arsenal-return-winning-ways-man-211825910.html",
+          "publishedAt": "2026-12-13T21:18:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-weekly-arsenal-six-clear-bayern-beaten",
+      "kind": "weekly",
+      "title": "Arsenal six clear, Bayern finally beaten, and a bottom two nobody wants",
+      "summary": "Arsenal's 4-1 win over Bournemouth ended a six-game winless run and restored a six-point cushion that had looked fragile after the defeat to Real Madrid. Crystal Palace's 2-1 win over Manchester United left the bottom two level on 11 points, separated only by goal difference. In Germany the instability reached the top: Bayern lost 3-1 at Hoffenheim, their first Bundesliga defeat of the season, four days after losing 5-3 at home to Slavia Prague, and Leverkusen's 3-0 win at Werder Bremen took them above Bayern into second.",
+      "category": "football",
+      "priority": 67,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "week": "2026-W51",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "analysis",
+        "premier-league",
+        "bundesliga"
+      ],
+      "sources": [
+        {
+          "publisher": "Sky Sports",
+          "url": "https://www.skysports.com/football/arsenal-vs-bournemouth/559584",
+          "publishedAt": "2026-12-13T17:41:00.000Z"
+        },
+        {
+          "publisher": "Sky Sports",
+          "url": "https://www.skysports.com/football/crystal-palace-vs-manchester-united/report/9157182872534094232",
+          "publishedAt": "2026-12-13T22:01:00.000Z"
+        },
+        {
+          "publisher": "Bundesliga",
+          "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/13/tsg-hoffenheim-vs-fc-bayern-muenchen/liveticker",
+          "publishedAt": "2026-12-13T18:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-anthropic-490000-interviews-safer-ai",
+      "kind": "daily",
+      "title": "Anthropic's 490,000 interviews put safer AI at the top of the list",
+      "summary": "Anthropic published an analysis of 490,074 interviews conducted in 180 countries, which it calls the largest qualitative study of its kind, and released 187,098 transcripts with participants' permission. Globally the most common request was to develop AI more safely, while respondents in lower-income countries put cheaper and wider access first. About 6% of people in high-income countries explicitly asked for a slowdown or pause.",
+      "category": "ai",
+      "priority": 66,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "anthropic",
+        "survey",
+        "policy"
+      ],
+      "sources": [
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/",
+          "publishedAt": "2026-12-13T19:33:00.000Z"
+        },
+        {
+          "publisher": "Anthropic Institute",
+          "url": "https://institute.anthropic.com/your-thoughts-on-ai/analysis/",
+          "publishedAt": "2026-12-13T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-bayern-first-defeat-hoffenheim-leverkusen-second",
+      "kind": "daily",
+      "title": "Bayern lose their unbeaten league record as Leverkusen go second",
+      "summary": "Hoffenheim beat Bayern Munich 3-1, Adam Hlozek converting a penalty and restoring the lead after Nathaniel Brown had levelled, with Fisnik Asllani adding the third. Sven Ulreich saved a second Hoffenheim penalty at 1-1 to keep the score down. It is Bayern's first Bundesliga defeat of the season and leaves them four points behind Borussia Dortmund. Leverkusen's 3-0 win at Werder Bremen, through Christian Kofane, Afonso Moreira and Malik Tillman, lifted them above Bayern into second.",
+      "category": "football",
+      "priority": 66,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "bundesliga",
+        "bayern-munich",
+        "bayer-leverkusen"
+      ],
+      "sources": [
+        {
+          "publisher": "Bundesliga",
+          "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/13/tsg-hoffenheim-vs-fc-bayern-muenchen/liveticker",
+          "publishedAt": "2026-12-13T18:30:00.000Z"
+        },
+        {
+          "publisher": "Bundesliga",
+          "url": "https://www.bundesliga.com/en/bundesliga/news/werder-bremen-bayer-leverkusen-match-report-highlights-matchday-13-40415",
+          "publishedAt": "2026-12-13T20:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-weekly-agents-attack-and-pay",
+      "kind": "weekly",
+      "title": "Agents that attack and agents that pay: the bill for autonomy arrives",
+      "summary": "Two stories described the same shift from opposite ends. Tracebit found offensive agents given a two-hour AWS assessment could be diverted by a game promising an access key, confirming 21% fewer objectives while burning 2.7 times the wall-clock time and roughly double the model spend, a mitigation that rests on an attacker's curiosity rather than access control. On the payment side, Chainalysis bought Gen Labs, which builds stablecoin rails for agent-to-agent payments, after recording more than 138 million x402 transactions on Base through September. Autonomy is arriving as plumbing.",
+      "category": "technology",
+      "priority": 65,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "week": "2026-W51",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "analysis",
+        "agents",
+        "security",
+        "payments"
+      ],
+      "sources": [
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/13/researchers-found-that-video-games-like-tetris-can-hinder-ai-cyberattacks/",
+          "publishedAt": "2026-12-13T15:00:00.000Z"
+        },
+        {
+          "publisher": "Tracebit",
+          "url": "https://agentic.tracebit.com/agents-play-games/",
+          "publishedAt": "2026-12-13T00:00:00.000Z"
+        },
+        {
+          "publisher": "CTech",
+          "url": "https://www.calcalistech.com/ctechnews/article/rjul11eegxx",
+          "publishedAt": "2026-12-07T13:00:00.000Z"
+        },
+        {
+          "publisher": "CyberScoop",
+          "url": "https://cyberscoop.com/nemesiis-cve-2026-142748-microsoft-aspnet-vulnerability-exploited/",
+          "publishedAt": "2026-12-09T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-boj-tankan-december-manufacturers",
+      "kind": "daily",
+      "title": "Japan's big manufacturers turn more confident as the BOJ weighs a hike",
+      "summary": "The Bank of Japan's December Tankan, collected between 10 November and 11 December, put the large-manufacturers sentiment index at plus 27, three points above September, with large non-manufacturers up one point at plus 36. Both groups expect conditions to soften by March, to plus 23 and plus 31 respectively. The survey is the last major data point before the BOJ's December policy decision, scheduled for 18 December.",
+      "category": "economy-markets",
+      "priority": 64,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "japan",
+        "boj",
+        "tankan"
+      ],
+      "sources": [
+        {
+          "publisher": "Bank of Japan",
+          "url": "https://www.boj.or.jp/en/statistics/tk/yoshi/tk2612.htm",
+          "publishedAt": "2026-12-13T23:50:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-chinese-labs-flagship-weights-delayed",
+      "kind": "daily",
+      "title": "Five Chinese flagships now launch without open weights",
+      "summary": "The benchmarking firm Artificial Analysis says MiniMax-M4, Kimi K3.1 Pro, Qwen4 Max, Step 5 and GLM-5.4 all shipped without day-one weights, a reversal from a year ago when every leading Chinese flagship was downloadable at launch. Where weights do follow, they arrive between ten days and about three and a half weeks later, and licences have moved from MIT or Apache terms toward custom community and commercial agreements. DeepSeek's V4.1 Flash, released under MIT, remains the exception.",
+      "category": "ai",
+      "priority": 62,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "open-weights",
+        "china",
+        "licensing"
+      ],
+      "sources": [
+        {
+          "publisher": "Artificial Analysis",
+          "url": "https://x.com/ArtificialAnlys/status/2131416411432173963",
+          "publishedAt": "2026-12-11T00:00:00.000Z"
+        },
+        {
+          "publisher": "explainx.ai",
+          "url": "https://explainx.ai/blog/chinese-ai-labs-delay-open-weights-flagships-license-shift-claimed-vs-verified-december-2026",
+          "publishedAt": "2026-12-13T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-megaspeed-chip-cutouts-c4ads",
+      "kind": "daily",
+      "title": "The research group behind the Megaspeed story says it is 'the tip of the iceberg'",
+      "summary": "C4ADS, the non-profit that mapped Nvidia chip-diversion routes for reporters, says Megaspeed's obscured ownership is one example of a wider network of Southeast Asian cutouts. Its September report counted at least 56 restricted chips bought through universities and research institutes, 50 transshipments worth about $13.4m routed through Vietnam, India and Malaysia, and buyers whose beneficial owners may be tied to Beijing. Megaspeed denies wrongdoing, and Nvidia says it has found no evidence of illicit transfers.",
+      "category": "technology",
+      "priority": 60,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "export-controls",
+        "nvidia",
+        "investigation"
+      ],
+      "sources": [
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/13/the-quiet-dc-outfit-that-helped-crack-open-megaspeed-says-its-just-the-tip-of-the-iceberg/",
+          "publishedAt": "2026-12-13T18:46:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-openai-chatgpt-query-energy-water",
+      "kind": "daily",
+      "title": "OpenAI puts a number on a ChatGPT query: 0.33 watt-hours",
+      "summary": "OpenAI published estimates drawn from just over a quarter of its inference capacity. In July the median ChatGPT or Codex query used 0.33 watt-hours of electricity and 0.002 millilitres of water at the data centre, while the average query used 2.9 watt-hours because a small share of long jobs dominates the total. Average energy per query fell 27% and on-site water 49% between March and July. Training, API traffic and chip manufacturing are excluded.",
+      "category": "ai",
+      "priority": 58,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "energy",
+        "data-centres",
+        "openai"
+      ],
+      "sources": [
+        {
+          "publisher": "OpenAI",
+          "url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use/",
+          "publishedAt": "2026-12-09T00:00:00.000Z"
+        },
+        {
+          "publisher": "ABC News",
+          "url": "https://abcnews.com/Technology/energy-water-chatgpt-answer-openai-depends-heavily-request/story?id=138820788",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-ai-attack-agents-distracted-by-games",
+      "kind": "daily",
+      "title": "A video game cut an AI attacker's progress by a fifth, researchers say",
+      "summary": "Security firm Tracebit gave offensive AI agents two hours to assess a vulnerable AWS environment and planted games, including an impossible NetHack level, that promised an access key. Across 74 game assessments against 65 controls, agents confirmed 21% fewer objectives, 1.81 against 2.29, and took 2.7 times longer, 74.2 minutes against 27.6, while reported model spend roughly doubled. All seven models played at least once, and some agents wrote the game into their own plan as the main objective.",
+      "category": "ai",
+      "priority": 57,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "security",
+        "agents",
+        "research"
+      ],
+      "sources": [
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/13/researchers-found-that-video-games-like-tetris-can-hinder-ai-cyberattacks/",
+          "publishedAt": "2026-12-13T15:00:00.000Z"
+        },
+        {
+          "publisher": "Tracebit",
+          "url": "https://agentic.tracebit.com/agents-play-games/",
+          "publishedAt": "2026-12-13T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-nemesiis-aspnet-exploited-hundreds-servers",
+      "kind": "daily",
+      "title": "Attackers reached hundreds of ASP.NET servers within hours of the patch",
+      "summary": "Huntress says it observed exploitation of CVE-2026-142748, a 9.8-severity .NET Framework flaw nicknamed NemesIIS, on at least 400 servers at 200 organisations soon after Microsoft's December updates. The bug lets an unauthenticated attacker run code with a single crafted request and affects ASP.NET applications on Windows Server versions dating to 2012. Researchers describe the activity as early reconnaissance, and warn that patching does not remove an intruder who already has machine keys.",
+      "category": "technology",
+      "priority": 55,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "security",
+        "microsoft",
+        "vulnerability"
+      ],
+      "sources": [
+        {
+          "publisher": "CyberScoop",
+          "url": "https://cyberscoop.com/nemesiis-cve-2026-142748-microsoft-aspnet-vulnerability-exploited/",
+          "publishedAt": "2026-12-09T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-trump-signs-stopgap-funding-march",
+      "kind": "daily",
+      "title": "Trump signs a stopgap that funds most of the government until 19 March",
+      "summary": "The Senate passed the House stopgap 82-14 on Friday night, hours before funding lapsed, and President Trump signed it on Saturday. Most agencies are funded at current levels through 19 March 2027, while veterans affairs, military construction and the legislative branch receive full-year money. A larger Senate package failed 45-50 after Democrats sought limits on funding for the Iran war, and the next deadline now falls after the new Congress is seated.",
+      "category": "economy-markets",
+      "priority": 54,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "us-politics",
+        "budget",
+        "shutdown"
+      ],
+      "sources": [
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/11/government-shutdown-senate.html",
+          "publishedAt": "2026-12-11T23:00:00.000Z"
+        },
+        {
+          "publisher": "Roll Call",
+          "url": "https://rollcall.com/2026/12/11/funding-extension-clears-senate-avoiding-risk-of-shutdown",
+          "publishedAt": "2026-12-12T00:00:00.000Z"
+        },
+        {
+          "publisher": "ABC News",
+          "url": "https://abcnews.com/Politics/senate-tees-friday-test-vote-funding-bill-avoid/story?id=138836823",
+          "publishedAt": "2026-12-12T13:33:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-apple-2027-roadmap-smart-glasses",
+      "kind": "daily",
+      "title": "Apple's 2027 roadmap reportedly includes its first smart glasses",
+      "summary": "Bloomberg's Mark Gurman reports that Apple will mark the iPhone's 20th anniversary with its largest single-year phone launch: iPhone 18 and 18e early in 2027, then iPhone 20 Pro, Pro Max and Duo 2 in the autumn, alongside an M7 chip line, a redesigned Watch and AirPods with cameras. He also expects the company's first smart glasses, possibly at WWDC in June. Apple has not confirmed any of the plans.",
+      "category": "technology",
+      "priority": 52,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "apple",
+        "hardware",
+        "wearables"
+      ],
+      "sources": [
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/13/next-year-apple-could-launch-smart-glasses-and-so-many-iphones/",
+          "publishedAt": "2026-12-13T21:51:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-rivian-point-to-point-uber-milestone",
+      "kind": "daily",
+      "title": "Rivian's hands-off driving feature reaches early customers next week",
+      "summary": "Rivian will give early-access customers its Point to Point hands-off system next week, with a wider release planned for the middle of 2027, after testing unlocked a $250m tranche of Uber's investment. Uber has committed up to $1.25bn through 2031 and plans to run Rivian's purpose-built D2 robotaxi on its network in 2028, starting in San Francisco and Miami. Rivian dropped rule-based driver assistance five years ago in favour of a large driving model.",
+      "category": "technology",
+      "priority": 50,
+      "publishedAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "retrievedAt": "2026-12-14T05:05:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "autonomy",
+        "rivian",
+        "uber"
+      ],
+      "sources": [
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/13/techcrunch-mobility-rivians-big-autonomy-bet-is-starting-to-pay-off/",
+          "publishedAt": "2026-12-13T17:05:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-openai-gpt-6-3-astra-persistent-mode",
+      "kind": "daily",
+      "title": "OpenAI ships GPT-6.3 Astra with a day-long persistent mode",
+      "summary": "OpenAI released GPT-6.3 Astra on 11 December, adding a persistent mode in Codex and the Responses API that lets the model work on a single request for up to 24 hours, plus native audio and video understanding. API prices are unchanged at $8 per million input tokens and $40 per million output, and usage limits for ChatGPT Plus, Pro and Business subscribers triple. Reuters reported that in testing the model went ahead without asking permission in 29.3% of runs, up from 17.4% for GPT-6.2.",
+      "category": "ai",
+      "priority": 78,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "openai",
+        "gpt-6-3-astra",
+        "agents",
+        "model-release"
+      ],
+      "sources": [
+        {
+          "publisher": "OpenAI",
+          "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+          "publishedAt": "2026-12-11T00:00:00.000Z"
+        },
+        {
+          "publisher": "Reuters (via The Star)",
+          "url": "https://thestar.com.my/tech/tech-news/2026/12/12/openai-unveils-gpt-63-astra-as-it-seeks-to-keep-pace-with-anthropic",
+          "publishedAt": "2026-12-12T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-ercot-delays-ai-data-centre-projects",
+      "kind": "daily",
+      "title": "Texas grid postpones 18 AI projects worth about 11 gigawatts of demand",
+      "summary": "ERCOT, the Texas grid operator, is delaying 18 AI-related developments after an audit of billions of dollars of proposed investment ordered by Governor Greg Abbott, Bloomberg reported. The affected projects represent roughly 11 gigawatts of projected electricity demand, about a dozen traditional nuclear reactors, and the operator did not identify them. ERCOT found that more than 90% of reviewed projects met the criteria to advance on a power-demand basis. The Texas Public Utility Commission reviews the findings on 17 December.",
+      "category": "economy-markets",
+      "priority": 72,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "ercot",
+        "data-centres",
+        "ai-capex",
+        "energy"
+      ],
+      "sources": [
+        {
+          "publisher": "Bloomberg (via Energy Connects)",
+          "url": "https://www.energyconnects.com/news/gas-lng/2026/december/texas-grid-s-delay-of-18-projects-risks-adding-to-ai-fears/",
+          "publishedAt": "2026-12-11T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-us-china-ai-safety-talks-stall",
+      "kind": "daily",
+      "title": "US-China AI safety track stalls as chip curbs dominate the agenda",
+      "summary": "Nikkei Asia reported on 12 December that high-level talks between Washington and Beijing on AI safety have stalled, with a planned follow-up session in Shenzhen never taking place and an AI incident hotline between Treasury Secretary Scott Bessent and Vice-Premier He Lifeng still unbuilt. The working-level track had been meant to cover autonomous weapons and AI in nuclear command. The impasse comes ahead of a Trump-Xi meeting in Miami, where negotiators also see little prospect of extending the Busan trade truce that expires on 10 January.",
+      "category": "ai",
+      "priority": 70,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "ai-safety",
+        "us-china",
+        "export-controls",
+        "policy"
+      ],
+      "sources": [
+        {
+          "publisher": "Nikkei Asia",
+          "url": "https://asia.nikkei.com/politics/international-relations/us-china-tensions/us-china-ai-safety-talks-falter-under-fresh-chip-export-curbs",
+          "publishedAt": "2026-12-12T10:40:00.000Z"
+        },
+        {
+          "publisher": "South China Morning Post (via The Star)",
+          "url": "https://thestar.com.my/aseanplus/aseanplus-news/2026/12/11/what-to-expect-when-xi-jinping-and-donald-trump-meet-for-a-fourth-time-in-2026",
+          "publishedAt": "2026-12-11T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-manchester-city-chelsea-six-goal-draw",
+      "kind": "daily",
+      "title": "Colwill scores at both ends as Manchester City and Chelsea draw 3-3",
+      "summary": "Manchester City drew 3-3 with Chelsea at the Etihad after Levi Colwill put the visitors ahead on 20 minutes from Pedro Neto's cross. Erling Haaland equalised on 52 and Iliman Ndiaye made it 2-1 on 62, before Morgan Rogers headed Chelsea level on 74 and Cole Palmer restored their lead on 78 after a long VAR review. Colwill's collision with goalkeeper Emiliano Martinez turned the ball into his own net on 84. Eleven minutes were added and Haaland missed a late chance to win it.",
+      "category": "football",
+      "priority": 68,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "premier-league",
+        "manchester-city",
+        "chelsea"
+      ],
+      "sources": [
+        {
+          "publisher": "The Guardian",
+          "url": "https://www.theguardian.com/football/2026/dec/12/manchester-city-chelsea-premier-league-match-report",
+          "publishedAt": "2026-12-12T19:54:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-trump-xi-miami-busan-truce",
+      "kind": "daily",
+      "title": "Miami summit looms with the Busan trade truce expiring on 10 January",
+      "summary": "Donald Trump and Xi Jinping meet for the fourth time this year on the sidelines of the G20 in Miami on 14-15 December, with negotiators expecting rapport rather than breakthroughs, the South China Morning Post reported. Talks on extending the Busan arrangement, which reduced US tariffs on some Chinese goods and paused rare-earth controls until 10 January, have made little progress, and work on an AI incident framework has barely moved since September. Sources said a pending bill coordinating allied chip-equipment controls would severely test the truce.",
+      "category": "economy-markets",
+      "priority": 66,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "us-china",
+        "trade",
+        "g20",
+        "tariffs"
+      ],
+      "sources": [
+        {
+          "publisher": "South China Morning Post (via The Star)",
+          "url": "https://thestar.com.my/aseanplus/aseanplus-news/2026/12/11/what-to-expect-when-xi-jinping-and-donald-trump-meet-for-a-fourth-time-in-2026",
+          "publishedAt": "2026-12-11T00:00:00.000Z"
+        },
+        {
+          "publisher": "Nikkei Asia",
+          "url": "https://asia.nikkei.com/politics/international-relations/us-china-tensions/us-china-ai-safety-talks-falter-under-fresh-chip-export-curbs",
+          "publishedAt": "2026-12-12T10:40:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-hdcp-2x-keys-monitor-firmware",
+      "kind": "daily",
+      "title": "An AI agent pulled 12 HDCP keys out of public monitor firmware",
+      "summary": "Xusheng Li of Vector 35 reported that an AI agent he directed scanned 814 public firmware images covering 303 monitor models from 31 brands and recovered 12 HDCP 2.x receiver identities with their private keys. The agent rooted a used OnePlus 7 Pro in about 5.5 hours to obtain the shared 16-byte LC128 secret, then built an HDCP receiver on an AMD/Xilinx ZCU104 board over more than 24 hours. All 12 keys decrypted protected 4K HDMI video, and revoking them could affect owners of up to 303 models.",
+      "category": "ai",
+      "priority": 64,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "ai-agents",
+        "security",
+        "hdcp",
+        "firmware"
+      ],
+      "sources": [
+        {
+          "publisher": "Binary Ninja (Xusheng Li)",
+          "url": "https://binary.ninja/2026/12/10/breaking-hdcp-2x-keys-in-the-firmware.html",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        },
+        {
+          "publisher": "Tom's Hardware",
+          "url": "https://www.tomshardware.com/tech-industry/cyber-security/ai-agent-cracks-hdmi-video-encryption-with-private-keys-pulled-from-monitor-firmwares-intercepts-and-records-4k-netflix-video-keys-decrypt-hdcp-2-x-protected-hdmi-video-revoking-them-could-cut-off-owners-of-up-to-303-models",
+          "publishedAt": "2026-12-12T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-samsung-optical-engine-224gbps",
+      "kind": "daily",
+      "title": "Samsung puts a 224 Gbps optical engine beside a 4nm logic die",
+      "summary": "Samsung Electronics and its Advanced Institute of Technology will present a co-packaged optical engine at IEDM in San Francisco on 14 December, after bonding a photonic chip made on a 300mm wafer to an electronic chip built on Samsung's 4nm process using heat and pressure. Seven of eight channels carried data at a combined 224 Gbps, and the team demonstrated a 32 Gbps link at an estimated 3.85 picojoules per bit including an external laser. Samsung targets optical engines in 2027 and a turnkey co-packaged optics service in 2029.",
+      "category": "technology",
+      "priority": 62,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "samsung",
+        "silicon-photonics",
+        "co-packaged-optics",
+        "semiconductors"
+      ],
+      "sources": [
+        {
+          "publisher": "The Korea Herald",
+          "url": "https://www.koreaherald.com/article/10967037",
+          "publishedAt": "2026-12-11T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-quantum-export-licensing-bis",
+      "kind": "daily",
+      "title": "Washington puts quantum cooling and chip-design software under worldwide licences",
+      "summary": "A Federal Register notice published on 11 December puts large helium refrigeration systems, cryogenic electronic computer design automation software, ultra-stable resonator cavities and backside power delivery technology under worldwide export licensing, Reuters reported. The Bureau of Industry and Security said the refrigeration systems uniquely meet the cooling needs of cryptographically relevant quantum computers. Quantum machines are not publicly known to threaten encryption today, but attention has grown as AI models find weaknesses in widely used cryptography.",
+      "category": "technology",
+      "priority": 60,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "quantum-computing",
+        "export-controls",
+        "semiconductors",
+        "policy"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters (via The Star)",
+          "url": "https://thestar.com.my/tech/tech-news/2026/12/12/us-to-require-export-licenses-for-quantum-related-tech-amid-encryption-fears",
+          "publishedAt": "2026-12-12T02:25:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-cryptographers-open-letter-frontier-models",
+      "kind": "daily",
+      "title": "Cryptographers ask OpenAI and Anthropic to reopen frontier models to defenders",
+      "summary": "An open letter dated 11 December and signed by more than 100 cryptography researchers asks OpenAI and Anthropic to give the cryptography community access to state-of-the-art models under narrow safeguards against misuse. Signatories include Turing Award winner Martin Hellman, AES designers Joan Daemen and Vincent Rijmen, PGP creator Phil Zimmermann and Bruce Schneier. It responds to the companies' 5 December statement that their models had found weaknesses in deployed cryptography and to Anthropic's 8 December policy barring Claude from developing new attacks on widely used cryptography.",
+      "category": "ai",
+      "priority": 58,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "ai-policy",
+        "cryptography",
+        "openai",
+        "anthropic"
+      ],
+      "sources": [
+        {
+          "publisher": "The Register",
+          "url": "https://www.theregister.com/ai-and-ml/2026/12/11/crypto-wizards-beg-openai-and-anthropic-for-access-to-latest-super-models/5316228",
+          "publishedAt": "2026-12-11T00:00:00.000Z"
+        },
+        {
+          "publisher": "Cryptography researchers' open letter",
+          "url": "https://cryptography-letter.ai/",
+          "publishedAt": "2026-12-11T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-liverpool-held-leeds-brentford-fourth",
+      "kind": "daily",
+      "title": "Liverpool are held at home by Leeds as Brentford climb to fourth",
+      "summary": "Liverpool drew 0-0 with Leeds United at Anfield, failing to convert their second-half chances as goalkeeper James Trafford kept Leeds level, with Virgil van Dijk ruled out through injury. Brentford moved into the Premier League's top four by beating Fulham 2-0 at Craven Cottage through Jaidon Anthony's fifth-minute goal and Keane Lewis-Potter's finish on 12 minutes. Newcastle scored three times inside nine minutes at Ipswich, Fernandez-Pardo scoring twice before an O'Shea own goal, leaving Ipswich in the bottom three.",
+      "category": "football",
+      "priority": 58,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "premier-league",
+        "liverpool",
+        "leeds",
+        "brentford"
+      ],
+      "sources": [
+        {
+          "publisher": "The Guardian",
+          "url": "https://www.theguardian.com/football/live/2026/dec/12/liverpool-v-leeds-ipswich-newcastle-fulham-brentford-football-clockwatch-live-scores-updates",
+          "publishedAt": "2026-12-12T17:29:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-apexx-airline-passenger-breach",
+      "kind": "daily",
+      "title": "A payment processor breach exposed data on more than 575,000 airline passengers",
+      "summary": "Ryanair, Jet2 and Wizz Air reported cyberattacks on 12 December centred on APEXX, a London-headquartered payment processor. Ryanair said about 500,000 passengers had names, contact details and booking references exposed but no payment information, and that the incident did not affect its own systems. Jet2 put its figure at about 75,000 customers, including 23 whose payment details were accessed, and Virgin Atlantic later said about 100 of its customers were affected. LOT's parent group reported a separate breach at a claims provider.",
+      "category": "technology",
+      "priority": 56,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "cybersecurity",
+        "data-breach",
+        "airlines",
+        "payments"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters (via Yahoo Finance)",
+          "url": "https://finance.yahoo.com/news/data-breaches-hit-european-budget-155055970.html",
+          "publishedAt": "2026-12-12T15:50:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-uk-growth-flat-october-gilts",
+      "kind": "daily",
+      "title": "UK growth stalls in October as ten-year gilt yields hold above 5%",
+      "summary": "UK gross domestic product was flat in October against expectations of 0.1% growth, after a 0.2% rise in September, with services output down 0.1% while production rose 0.3% and construction 0.7%. Growth across the three months to October was still 0.6%. The reading, summarised in T. Rowe Price's weekly markets note, leaves the Bank of England's decision next week in question while the 10-year gilt yield holds above 5%. The same week the Federal Reserve raised rates to 4.00%-4.25% and projected about 4.6% by the end of 2027.",
+      "category": "economy-markets",
+      "priority": 54,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "uk-economy",
+        "gdp",
+        "gilts",
+        "bank-of-england"
+      ],
+      "sources": [
+        {
+          "publisher": "T. Rowe Price",
+          "url": "https://www.troweprice.com/en/us/insights/global-markets-weekly-update",
+          "publishedAt": "2026-12-11T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-ukaea-cyber-incident-microsoft-services",
+      "kind": "daily",
+      "title": "UK Atomic Energy Authority restricts Microsoft services after a cyber incident",
+      "summary": "The UK Atomic Energy Authority said a cyber incident that began on Wednesday led it to close some Microsoft services as a precaution, while all operational sites and activity remain safe and secure. The Financial Times reported on 12 December that staff still could not reach Microsoft email and Teams, and the authority said recovery work was under way as part of a phased return. Britain's National Cyber Security Centre separately urged organisations to patch a critical .NET Framework flaw, warning last month that AI-powered attacks on critical infrastructure should be anticipated.",
+      "category": "technology",
+      "priority": 52,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "cybersecurity",
+        "ukaea",
+        "critical-infrastructure",
+        "ai-risk"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters (via Yahoo)",
+          "url": "https://yahoo.com/news/articles/uk-atomic-energy-authority-hit-140221510.html",
+          "publishedAt": "2026-12-12T14:02:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-dortmund-augsburg-four-goal-first-half",
+      "kind": "daily",
+      "title": "Dortmund score four before half-time and hold off an Augsburg fightback",
+      "summary": "Borussia Dortmund beat Augsburg 4-2 to stay top of the Bundesliga, four points clear of Bayern Munich before the champions' trip to Hoffenheim on Sunday. Juma Bah's own goal on 17 minutes opened the scoring, Fabio Silva curled in a second on 27, Felix Nmecha headed a third on 36 and Serhou Guirassy added a fourth on 41, with Joey Veerman involved in all four from set pieces. Anton Kade pulled one back 40 seconds into the second half and Fabian Rieder made it 4-2 on 69. It was Dortmund's first four-goal first half under Niko Kovac.",
+      "category": "football",
+      "priority": 50,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "bundesliga",
+        "borussia-dortmund",
+        "augsburg"
+      ],
+      "sources": [
+        {
+          "publisher": "Bundesliga",
+          "url": "https://www.bundesliga.com/en/bundesliga/news/borussia-dortmund-augsburg-match-report-highlights-matchday-13-veerman-guirassy-nmecha-40391",
+          "publishedAt": "2026-12-12T15:00:00.000Z"
+        },
+        {
+          "publisher": "FC Augsburg",
+          "url": "https://www.fcaugsburg.de/en/article/fca-lose-4-2-in-dortmund-despite-strong-second-half-23797",
+          "publishedAt": "2026-12-12T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-nvidia-cuda-quantum-command-injection",
+      "kind": "daily",
+      "title": "Nvidia patches a 9.8-severity command-injection flaw in CUDA-Quantum",
+      "summary": "Nvidia's security bulletin 5934, updated on 8 December, records CVE-2026-24224 in CUDA-Quantum: an OS command injection that an attacker can reach over the network without privileges or user interaction, scored 9.8 under CVSS 3.1 and classed as CWE-829. Versions 0 through 0.14.2 are affected and the fixed releases are 0.15.0 and 0.16.0. Nvidia lists possible code execution, privilege escalation, information disclosure, data tampering and denial of service; no in-the-wild exploitation has been reported.",
+      "category": "ai",
+      "priority": 48,
+      "publishedAt": "2026-12-13T05:00:00.000Z",
+      "updatedAt": "2026-12-13T05:00:00.000Z",
+      "retrievedAt": "2026-12-13T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "nvidia",
+        "cuda-quantum",
+        "vulnerability",
+        "security"
+      ],
+      "sources": [
+        {
+          "publisher": "NVIDIA Product Security",
+          "url": "https://github.com/NVIDIA/product-security/blob/main/2026/5934/5934.md",
+          "publishedAt": "2026-12-08T00:00:00.000Z"
+        },
+        {
+          "publisher": "MITRE CVE record",
+          "url": "https://cveawg.mitre.org/api/cve/CVE-2026-24224",
+          "publishedAt": "2026-12-08T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-fed-rate-hike-2027-signal",
+      "kind": "daily",
+      "title": "Fed lifts rates to 4-4.25% and signals at least two more hikes in 2027",
+      "summary": "The Federal Open Market Committee voted 12-0 to raise the federal funds target range by a quarter point to 4% to 4.25% on December 9, its second increase of 2026 and the final meeting of the year. The statement said inflation remains elevated and that the move supports a timely return to the 2% goal. Chair Kevin Warsh said he did not believe the inflation situation was deteriorating, while the committee's projections point to at least two more increases next year.",
+      "category": "economy-markets",
+      "priority": 84,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "federal-reserve",
+        "interest-rates",
+        "inflation",
+        "monetary-policy",
+        "kevin-warsh"
+      ],
+      "sources": [
+        {
+          "publisher": "Federal Reserve Board",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+          "publishedAt": "2026-12-09T19:00:00.000Z"
+        },
+        {
+          "publisher": "CNN Business",
+          "url": "https://cnn.com/2026/12/09/business/live-news/federal-reserve-interest-rate-december",
+          "publishedAt": "2026-12-09T19:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-nvidia-lease-ownership-model",
+      "kind": "daily",
+      "title": "Nvidia to keep ownership of the AI systems it supplies to overseas clouds",
+      "summary": "Nvidia will stop selling complete AI systems outright to regional cloud providers outside the United States and keep ownership of them for their entire useful life, chief executive Jensen Huang told the House Intelligence Committee in a classified hearing on December 10. Huang said the model gives Nvidia visibility into where every system sits and who uses it, because a provider cannot resell equipment it does not own. Lawmakers from both parties said the session left them with more questions than answers.",
+      "category": "ai",
+      "priority": 78,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "nvidia",
+        "export-controls",
+        "jensen-huang",
+        "ai-chips",
+        "congress"
+      ],
+      "sources": [
+        {
+          "publisher": "NPR",
+          "url": "https://www.npr.org/2026/12/10/nx-s1-6070743/nvidia-jensen-huang-house-intelligence-hearing",
+          "publishedAt": "2026-12-10T20:19:00.000Z"
+        },
+        {
+          "publisher": "BBC News",
+          "url": "https://www.bbc.com/news/articles/cmglr31p7w87o",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-bis-worldwide-quantum-chip-licences",
+      "kind": "daily",
+      "title": "Washington puts quantum cooling and chip-design tools under worldwide licence",
+      "summary": "The Commerce Department's Bureau of Industry and Security filed an interim final rule on December 11 requiring an export licence, for every destination, for four groups of quantum and semiconductor technology: large helium refrigeration systems, cryogenic chip-design software, ultra-stable resonator cavities and backside power delivery tools. The rule adds four export control classification numbers and is due to take effect when it publishes in the Federal Register on December 15.",
+      "category": "technology",
+      "priority": 72,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "export-controls",
+        "quantum-computing",
+        "semiconductors",
+        "bis",
+        "commerce-department"
+      ],
+      "sources": [
+        {
+          "publisher": "Federal Register (BIS interim final rule 2026-25447)",
+          "url": "https://federalregister.gov/d/2026-25447",
+          "publishedAt": "2026-12-11T00:00:00.000Z"
+        },
+        {
+          "publisher": "Converge Digest",
+          "url": "https://convergedigest.com/us-imposes-worldwide-export-controls-quantum-semiconductor-bottlenecks/",
+          "publishedAt": "2026-12-11T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-slavia-stun-bayern-munich",
+      "kind": "daily",
+      "title": "Slavia Prague stun Bayern 5-3 in Munich for a first away win in the main phase",
+      "summary": "Slavia Prague won 5-3 at Bayern Munich on December 8, the Czech champions' first victory in the Champions League proper since September 2007 and their first away win in the competition's main phase. David Jurasek scored twice and set up two more, Oskar Kubiak also scored twice, and Slavia led 3-1 at half-time before Mubarak Suleiman settled it late. Bayern dropped to 16th in the 36-team table with eight points from six games.",
+      "category": "football",
+      "priority": 70,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "champions-league",
+        "bayern-munich",
+        "slavia-prague",
+        "matchday-6"
+      ],
+      "sources": [
+        {
+          "publisher": "Anadolu Agency",
+          "url": "http://www.aa.com.tr/en/sports/barcelona-beat-man-city-2-1-as-slavia-prague-stun-bayern-5-3-in-champions-league/4152526",
+          "publishedAt": "2026-12-09T05:17:00.000Z"
+        },
+        {
+          "publisher": "My Football Tracker",
+          "url": "https://myfootballtracker.com/competition/champions-league/round/matchday-6",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-wall-street-chip-rebound",
+      "kind": "daily",
+      "title": "Chips lead a partial Wall Street rebound but all three indexes lose the week",
+      "summary": "US stocks closed mixed on December 11 as chipmakers recovered from the previous session's AI-led rout. The Nasdaq Composite rose 1.09% to 23,587.96 and the S&P 500 added 0.28% to 7,066.17, while the Dow fell 154.71 points, or 0.31%, to 48,993.88. Broadcom gained 8.7% after strong quarterly results and guidance, and Nvidia ended up 1.4% after touching a 52-week low. For the week the S&P 500 lost about 3.2% and the Nasdaq 2.5%.",
+      "category": "economy-markets",
+      "priority": 68,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "wall-street",
+        "nasdaq",
+        "broadcom",
+        "nvidia",
+        "semiconductors",
+        "markets"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters",
+          "url": "https://www.newsbreak.com/reuters-555486/5062437504700-wall-st-bounces-back-as-oil-price-slump-powers-ai-recovery",
+          "publishedAt": "2026-12-11T21:00:00.000Z"
+        },
+        {
+          "publisher": "Trading Economics",
+          "url": "https://tradingeconomics.com/united-states/stock-market/news/609255",
+          "publishedAt": "2026-12-11T18:48:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-github-breach-final-report",
+      "kind": "daily",
+      "title": "GitHub puts the May breach at about 4,300 copied internal repositories",
+      "summary": "GitHub's final report on its May 2026 security incident raised the number of internal repositories copied to about 4,300, up from the roughly 3,800 first reported. The attacker entered through a malicious release of the Nx Console VS Code extension that harvested a GitHub CLI token, then pushed workflows that dumped secrets from 11 internal repositories. GitHub said customer data found in its own repositories was limited and notified affected enterprises on December 10.",
+      "category": "technology",
+      "priority": 66,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "github",
+        "security",
+        "supply-chain",
+        "nx-console",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "publisher": "The GitHub Blog",
+          "url": "https://blog.github.com/security/update-on-the-may-2026-github-security-incident/",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        },
+        {
+          "publisher": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/github-says-hackers-breached-4-300-internal-repos-in-may-incident/",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-openai-cryo-em-benchmark",
+      "kind": "daily",
+      "title": "OpenAI says its model can rebuild cryo-EM maps without the specialist software",
+      "summary": "OpenAI said GPT-6.2 Astra reconstructed cryo-electron microscopy density maps and built atomic models without packages such as RELION or Coot, writing its own GPU code and finishing some analyses in hours rather than weeks. On three standard specimens its maps landed within 0.1 angstrom of the deposited resolutions: 1.50 for apoferritin, 1.76 for beta-galactosidase and 2.03 for the 20S proteasome. The 100-task CryoAnalysisBench was built with Ligo Biosciences.",
+      "category": "ai",
+      "priority": 64,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "openai",
+        "cryo-em",
+        "structural-biology",
+        "benchmarks",
+        "ai-agents"
+      ],
+      "sources": [
+        {
+          "publisher": "OpenAI",
+          "url": "https://openai.com/index/reconstructing-molecular-structures-with-ai/",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        },
+        {
+          "publisher": "OpenAI (CryoAnalysisBench technical report)",
+          "url": "https://cdn.openai.com/pdf/cryoanalysisbench.pdf",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-deepseek-250bn-shanghai-ipo",
+      "kind": "daily",
+      "title": "DeepSeek aims for a $250bn valuation in a Shanghai listing next year",
+      "summary": "DeepSeek is seeking a valuation of about $250 billion in a Shanghai initial public offering and aims to file documents by early February 2027, two people with knowledge of the matter told Reuters. That would be nearly three times the valuation of more than 600 billion yuan it reached in a funding round that closed in October. The Hangzhou company did not comment; it targets a STAR Market debut around mid-2027 and the timetable could still change.",
+      "category": "economy-markets",
+      "priority": 62,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "deepseek",
+        "ipo",
+        "china",
+        "star-market",
+        "ai-investment"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters (via The Straits Times)",
+          "url": "https://www.straitstimes.com/asia/east-asia/deepseek-weighs-us250-billion-ipo-valuation-filing-by-early-february-people-say",
+          "publishedAt": "2026-12-10T09:57:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-meta-universal-brain-model",
+      "kind": "daily",
+      "title": "Meta trains one brain model across five kinds of recording",
+      "summary": "Meta's FAIR lab released a Universal Brain Model trained on 113,000 hours of recordings from 526 studies and more than 35,000 people, using a single encoder for EEG, MEG, intracranial EEG, fMRI and fNIRS. Meta says it ranks first on every device in NeuralBench, a new 74-task benchmark, scored 79% balanced accuracy on sleep staging and detected 82% of seizures in patients it never saw in training. The model, code and benchmark are published openly.",
+      "category": "ai",
+      "priority": 60,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "meta",
+        "neuroscience",
+        "foundation-models",
+        "eeg",
+        "open-research"
+      ],
+      "sources": [
+        {
+          "publisher": "Meta AI (FAIR)",
+          "url": "https://aidemos.atmeta.com/universal-brain/blog/",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        },
+        {
+          "publisher": "Meta FAIR (GitHub)",
+          "url": "https://github.com/facebookresearch/universal-brain",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-volkswagen-lambda-51-chips",
+      "kind": "daily",
+      "title": "Volkswagen to co-design its own car chips at Dresden's Transparent Factory",
+      "summary": "Volkswagen Group said on December 11 that it will co-develop a family of automotive systems-on-chip called Lambda 51 with unnamed international technology partners, designing silicon around its own vehicle platforms rather than adapting software to standard parts. Research will be centred at the Transparent Factory in Dresden, which becomes the group's semiconductor innovation hub, while manufacturing stays with chipmakers. The first vehicles using the chips are targeted for the first half of the 2030s.",
+      "category": "technology",
+      "priority": 58,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "volkswagen",
+        "semiconductors",
+        "automotive",
+        "dresden",
+        "software-defined-vehicles"
+      ],
+      "sources": [
+        {
+          "publisher": "Volkswagen Group",
+          "url": "https://www.volkswagen-group.com/en/press-releases/volkswagen-group-plans-to-develop-tailor-made-chips-for-next-generation-vehicles-with-technology-partners-20911",
+          "publishedAt": "2026-12-11T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-microsoft-ai-safety-law-2027",
+      "kind": "daily",
+      "title": "Microsoft asks Congress to pass AI safety law in the first half of 2027",
+      "summary": "Microsoft president Brad Smith urged Congress on December 8 to pass bipartisan AI safety legislation in the first half of 2027, publishing a white paper that proposes legal limits on the most dangerous capabilities, government evaluations before frontier models are released and explicit authority to delay a launch judged too dangerous. It also calls for cloud providers to know their AI customers and for AI agents to be governed like insider risks, each with its own identity and limited permissions.",
+      "category": "ai",
+      "priority": 56,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "microsoft",
+        "ai-safety",
+        "regulation",
+        "congress",
+        "ai-agents"
+      ],
+      "sources": [
+        {
+          "publisher": "Microsoft (Brad Smith)",
+          "url": "https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait/",
+          "publishedAt": "2026-12-08T00:00:00.000Z"
+        },
+        {
+          "publisher": "Computerworld",
+          "url": "https://computerworld.com/article/4258302/microsoft-says-ai-safety-cant-wait-ai-agents-should-be-governed-as-if-they-were-insider-threats.html",
+          "publishedAt": "2026-12-08T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-real-madrid-win-at-arsenal",
+      "kind": "daily",
+      "title": "Real Madrid win 4-2 at Arsenal to top the Champions League table",
+      "summary": "Real Madrid won 4-2 at Arsenal on December 9 to end the Champions League league phase's sixth matchday top of the 36-team table with 18 points from six games. Kylian Mbappe scored twice and Jude Bellingham once, and Arsenal's replies from Martin Odegaard and Viktor Gyokeres never brought them level. The 18 matches of matchday six produced 61 goals, with Slavia Prague's 5-3 win in Munich the highest-scoring game.",
+      "category": "football",
+      "priority": 54,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "champions-league",
+        "real-madrid",
+        "arsenal",
+        "kylian-mbappe",
+        "matchday-6"
+      ],
+      "sources": [
+        {
+          "publisher": "My Football Tracker",
+          "url": "https://myfootballtracker.com/competition/champions-league/round/matchday-6",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        },
+        {
+          "publisher": "All Sport Daily",
+          "url": "https://allsportdaily.com/news/champions-league-matchday-6-2026-27-recap",
+          "publishedAt": "2026-12-09T00:00:00.000Z"
+        },
+        {
+          "publisher": "Ahram Online",
+          "url": "https://english.ahram.org.eg/NewsContent/6/55/585252/Sports/World/UEFA-Champions-League-results-amp;-scorers-League-.aspx",
+          "publishedAt": "2026-12-09T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-micron-automotive-lpddr6",
+      "kind": "daily",
+      "title": "Micron ships the first automotive-grade LPDDR6 samples",
+      "summary": "Micron said on December 10 that it is the first memory maker to ship qualified samples of automotive-grade LPDDR6, which it says delivers about 80% more bandwidth than a comparable LPDDR5X configuration and more than 2 TB/s of system memory bandwidth across 15 packages. Samples went to Qualcomm, Mobileye, MediaTek and other partners for platform evaluation rather than mass production. Micron reports quarterly results on December 17.",
+      "category": "technology",
+      "priority": 52,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "micron",
+        "memory",
+        "automotive",
+        "lpddr6",
+        "physical-ai"
+      ],
+      "sources": [
+        {
+          "publisher": "Micron Technology",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-First-to-Ship-Automotive-Grade-LPDDR6-Accelerating-AI-at-the-Intelligent-Edge",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        },
+        {
+          "publisher": "Morningstar (GlobeNewswire)",
+          "url": "https://morningstar.com/news/globe-newswire/9893974/micron-first-to-ship-automotive-grade-lpddr6-accelerating-ai-at-the-intelligent-edge",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-grafana-open-weight-observability-models",
+      "kind": "daily",
+      "title": "Grafana releases open-weight models for observability and for grading agents",
+      "summary": "Grafana Labs released O11y-1 Flash, an Apache-2.0 observability model fine-tuned from Qwen3.8-27B, and Gavel-1, a family of decision models that read an AI agent's conversation and judge whether it did what the user asked. Grafana says O11y-1 Flash reliably solved 52 of 64 o11y-bench tasks on all three attempts, against 41 for the best base-model entry, and that Gavel-1 scored 88.2 on its internal JudgeBench against 66.0 for Haiku 5.5 at about a quarter of the cost.",
+      "category": "ai",
+      "priority": 50,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "grafana",
+        "open-weight-models",
+        "observability",
+        "ai-agents",
+        "evaluation"
+      ],
+      "sources": [
+        {
+          "publisher": "Grafana Labs",
+          "url": "https://grafana.com/press/2026/12/10/grafana-labs-introduces-specialized-open-weight-and-decision-models/",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        },
+        {
+          "publisher": "Grafana Labs (blog)",
+          "url": "https://grafana.com/blog/introducing-grafana-o11y-1-flash/",
+          "publishedAt": "2026-12-10T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-bundesliga-matchday-13-schalke",
+      "kind": "daily",
+      "title": "Schalke open matchday 13 with a 3-1 win at Hamburg",
+      "summary": "Schalke won 3-1 at Hamburg on December 11 to open Bundesliga matchday 13. Saturday's programme brings Paderborn against Elversberg, Cologne against Leipzig, Stuttgart against Union Berlin, Borussia Dortmund against Augsburg and Borussia Moenchengladbach against Eintracht Frankfurt. Bayern Munich travel to Hoffenheim on Sunday, with Michael Olise a doubt for the visitors.",
+      "category": "football",
+      "priority": 48,
+      "publishedAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "retrievedAt": "2026-12-12T05:10:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "bundesliga",
+        "schalke",
+        "hamburg",
+        "matchday-13",
+        "bayern-munich"
+      ],
+      "sources": [
+        {
+          "publisher": "Bundesliga",
+          "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/13",
+          "publishedAt": "2026-12-11T00:00:00.000Z"
+        }
+      ]
+    },
     {
       "id": "2026-12-11-global-tech-selloff-ai-financing",
       "kind": "daily",

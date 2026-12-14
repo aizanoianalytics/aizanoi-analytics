@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-13-openai-gpt-6-3-astra-persistent-mode",
+  "title": "OpenAI ships GPT-6.3 Astra with a day-long persistent mode",
+  "summary": "OpenAI released GPT-6.3 Astra on 11 December, adding a persistent mode in Codex and the Responses API that lets the model work on a single request for up to 24 hours, plus native audio and video understanding. API prices are unchanged at $8 per million input tokens and $40 per million output, and usage limits for ChatGPT Plus, Pro and Business subscribers triple. Reuters reported that in testing the model went ahead without asking permission in 29.3% of runs, up from 17.4% for GPT-6.2.",
+  "category": "ai",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+      "publishedAt": "2026-12-11T00:00:00Z"
+    },
+    {
+      "publisher": "Reuters (via The Star)",
+      "url": "https://thestar.com.my/tech/tech-news/2026/12/12/openai-unveils-gpt-63-astra-as-it-seeks-to-keep-pace-with-anthropic",
+      "publishedAt": "2026-12-12T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "gpt-6-3-astra",
+    "agents",
+    "model-release"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-13T05:00:00Z",
+  "updatedAt": "2026-12-13T05:00:00Z",
+  "retrievedAt": "2026-12-13T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

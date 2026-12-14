@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-14-crystal-palace-man-utd-bottom-two",
+  "title": "Palace beat Manchester United to leave the bottom two level on points",
+  "summary": "Jean-Philippe Mateta scored twice, both set up by Dario Osorio, as bottom club Crystal Palace beat Manchester United 2-1 at Selhurst Park for Thomas Frank's first league win as manager. Ayden Heaven's error created the second goal and Bryan Mbeumo replied from Marcus Rashford's cross. United generated 3.01 expected goals and scored once, and the two clubs are level on 11 points after 15 matches, separated only by goal difference.",
+  "category": "football",
+  "priority": 68,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "premier-league",
+    "crystal-palace",
+    "manchester-united"
+  ],
+  "sources": [
+    {
+      "publisher": "Sky Sports",
+      "url": "https://www.skysports.com/football/crystal-palace-vs-manchester-united/report/9157182872534094232",
+      "publishedAt": "2026-12-13T22:01:00Z"
+    },
+    {
+      "publisher": "Yahoo Sports",
+      "url": "https://sports.yahoo.com/soccer/articles/arsenal-return-winning-ways-man-211825910.html",
+      "publishedAt": "2026-12-13T21:18:00Z"
+    }
+  ]
+}
