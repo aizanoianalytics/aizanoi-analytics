@@ -1,0 +1,88 @@
+{
+  "archive": {
+    "name": "Kasaba-Arena-Import.zip",
+    "sha256": "421cd20ca07289720faed9387799b6b245a28d8bc0a8f0d8042973c4bb4a6be1",
+    "supplierManifest": "SHA256SUMS (verified before any transformation)"
+  },
+  "route": "/arcade/kasaba-arena/",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "3eed5b42c0c161f2c36b4b7cc18efe5dbdde42d24deecf137007b7108870a66c",
+      "sourceSha256": "3eed5b42c0c161f2c36b4b7cc18efe5dbdde42d24deecf137007b7108870a66c"
+    },
+    {
+      "path": "player.css",
+      "sha256": "7a9c1f7c6ad3e2d1d7a80803bc9d64876205f4af17861aa2b6be78767bd4c5dd",
+      "sourceSha256": "7a9c1f7c6ad3e2d1d7a80803bc9d64876205f4af17861aa2b6be78767bd4c5dd"
+    },
+    {
+      "path": "player.js",
+      "sha256": "25d372424e9235e3e12d0567af99720c25ce01e3e7c0fece9de2e56e02dde58b",
+      "sourceSha256": "25d372424e9235e3e12d0567af99720c25ce01e3e7c0fece9de2e56e02dde58b"
+    },
+    {
+      "path": "mq.js",
+      "sha256": "62b85e802b195241abbb3e8b3efefb172dd7d70b4befb764f4c5424093eeb823",
+      "sourceSha256": "26d10fb183d5f08bda8289c88572396e41e7ce1c69a4d9987ab80a12568ac386",
+      "transformation": "CRLF line endings normalized to LF on copy"
+    },
+    {
+      "path": "kb-view.wasm",
+      "sha256": "072629bbe7d3ba3b9f23de79244a019e4d06e6d3e3f05596c8b4c8b64d43684a",
+      "sourceSha256": "072629bbe7d3ba3b9f23de79244a019e4d06e6d3e3f05596c8b4c8b64d43684a"
+    },
+    {
+      "path": "NOTICE.txt",
+      "sha256": "5701f9aec9aca7893c0963b4ce83c9863960d9079662af9667a7d11f264d65ed",
+      "sourceSha256": "7a90f988d883158c195cd0f6bc6246705614ee804b1cb1e6f7d05211cc53e854",
+      "transformation": "CRLF line endings normalized to LF on copy"
+    }
+  ],
+  "notImported": [
+    {
+      "path": "README.md",
+      "reason": "supplier integration instructions; summarized in this document"
+    },
+    {
+      "path": "qa/smoke.py",
+      "reason": "supplier Playwright smoke script; repository browser suite tests/browser/kasaba-arena.test.mjs replaces it and no Python enters the public web root"
+    }
+  ],
+  "added": [
+    {
+      "path": "frontend/arcade/kasaba-arena/index.md",
+      "reason": "repository router convention for every arcade route"
+    },
+    {
+      "path": "frontend/js/v3/apps/kasaba-arena/",
+      "reason": "AizanoiOS desktop entry framing the standalone document"
+    },
+    {
+      "path": "frontend/assets/icons/aizanoi-kasaba-arena.svg",
+      "reason": "AizanoiOS desktop icon"
+    },
+    {
+      "path": "infra/nginx/snippets/aizanoi-kasaba-arena-security-headers.conf.example",
+      "reason": "route-scoped CSP for WebAssembly compilation"
+    },
+    {
+      "path": "docs/KASABA_ARENA_IMPORT.md",
+      "reason": "import provenance and integration record"
+    }
+  ],
+  "licenseCheck": {
+    "suppliedNoticeSha256": "7a90f988d883158c195cd0f6bc6246705614ee804b1cb1e6f7d05211cc53e854",
+    "thirdPartyPackages": 50,
+    "missingLicenseFilesInSupplierNotice": [
+      "quad-rand 0.2.3",
+      "wasmi 0.40.0",
+      "wasmi_collections 0.40.0",
+      "wasmi_core 0.40.0",
+      "wasmi_ir 0.40.0",
+      "wasmparser 0.221.3"
+    ],
+    "verified": "crates.io API and crate tarballs (2026-12-15): none of the six packages ships a LICENSE*/COPYING*/NOTICE* file; Cargo manifests declare quad-rand 0.2.3 = MIT, wasmi family 0.40.0 = MIT/Apache-2.0, wasmparser 0.221.3 = Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT. The supplied NOTICE.txt already appends MIT texts for the wasmi family and wasmparser; for quad-rand only the manifest declaration exists upstream, so no license text is reproduced beyond the manifest reference and the repository URL.",
+    "ownerDecisionNeeded": "quad-rand 0.2.3 has no published license text anywhere upstream (github.com/not-fl3/quad-rand has no license file; crates.io declares MIT). Owner confirmation that the MIT manifest declaration is acceptable is requested before production publication."
+  }
+}

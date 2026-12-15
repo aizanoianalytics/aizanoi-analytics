@@ -27,6 +27,7 @@ const canonicalBase = [
   '/arcade/football/',
   '/arcade/anatolian-pact/',
   '/arcade/trade-arena/',
+  '/arcade/kasaba-arena/',
   '/worlds/aizanoi-225/'
 ];
 const canonical = [

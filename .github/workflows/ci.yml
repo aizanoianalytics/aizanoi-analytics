@@ -129,6 +129,9 @@ jobs:
               tests/browser/anatolian-pact.test.mjs
               tests/browser/anatolian-pact-review.test.mjs
               tests/browser/anatolian-pact-custom-bot.test.mjs
+          - arena: kasaba-arena
+            suites: >-
+              tests/browser/kasaba-arena.test.mjs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
@@ -239,6 +242,7 @@ jobs:
         run: |
           set -o pipefail
           node --test tests/browser/aizanoi-os-snake-royale.test.mjs 2>&1 | tee artifacts/diagnostics/aizanoi-os-snake-royale.log
+          node --test tests/browser/aizanoi-os-kasaba-arena.test.mjs 2>&1 | tee artifacts/diagnostics/aizanoi-os-kasaba-arena.log
           node --test tests/browser/aizanoi-os-videos.test.mjs 2>&1 | tee artifacts/diagnostics/aizanoi-os-videos.log
           node --test tests/browser/winamp-library.test.mjs 2>&1 | tee artifacts/diagnostics/winamp-library.log
       - name: Upload browser diagnostics

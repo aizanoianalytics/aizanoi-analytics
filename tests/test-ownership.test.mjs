@@ -168,12 +168,12 @@ test('arcade browser matrix executes every arena suite and gates the existing re
   assert.match(arcadeJob, /fail-fast: false/);
   const arenas = [...arcadeJob.matchAll(/^\s+- arena: ([a-z-]+)$/gm)].map((match) => match[1]);
   assert.deepEqual(arenas.sort(), [
-    'anatolian-pact', 'capture-flag', 'chess', 'football', 'holdem', 'maze-chase', 'snake-royale', 'solitaire', 'sudoku', 'trade-arena', 'zuma',
+    'anatolian-pact', 'capture-flag', 'chess', 'football', 'holdem', 'kasaba-arena', 'maze-chase', 'snake-royale', 'solitaire', 'sudoku', 'trade-arena', 'zuma',
   ]);
   const declared = [...arcadeJob.matchAll(/tests\/browser\/[a-z-]+\.test\.mjs/g)].map((match) => match[0]);
   assert.equal(new Set(declared).size, declared.length, 'each arena suite runs once');
   const expected = browserSuites('tests/browser').filter((suite) =>
-    /\/(?:anatolian-pact|arcade-custom-bot|capture-flag|chess|football|holdem|maze-chase|snake-royale|solitaire|sudoku|trade-arena|zuma)(?:[.-])/.test(suite));
+    /\/(?:anatolian-pact|arcade-custom-bot|capture-flag|chess|football|holdem|kasaba-arena|maze-chase|snake-royale|solitaire|sudoku|trade-arena|zuma)(?:[.-])/.test(suite));
   assert.deepEqual([...declared].sort(), expected, 'every arena browser suite must be in the executing matrix');
   for (const suite of declared) {
     assert.match(read(suite), /\bassert\./, `${suite} must assert a regression, not only capture evidence`);
@@ -219,7 +219,7 @@ test('routine browser topology preserves exactly-once coverage and independent r
   assert.match(job('browser-core'), /name: aizanoi-browser-diagnostics/);
   const expected = [
     'tests/browser/aizanoi-factory.test.mjs', 'tests/aizanoi-browser-smoke.mjs',
-    'tests/browser/aizanoi-os-launch.test.mjs', 'tests/browser/aizanoi-os-snake-royale.test.mjs',
+    'tests/browser/aizanoi-os-launch.test.mjs', 'tests/browser/aizanoi-os-kasaba-arena.test.mjs', 'tests/browser/aizanoi-os-snake-royale.test.mjs',
     'tests/browser/aizanoi-os-videos.test.mjs', 'tests/browser/winamp-library.test.mjs',
     'tests/browser/nginx-production-policy.test.mjs', 'tests/representative-a11y.mjs',
     'tests/recruitment-university-browser-qa.mjs',
