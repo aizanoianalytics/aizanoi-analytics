@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-cloudflare-8-6-billion-ai-deal",
+  "title": "Cloudflare signs a seven-year, $8.6 billion AI computing deal",
+  "summary": "Cloudflare said Monday it signed a seven-year agreement worth more than $8.6 billion with an unnamed US-based AI company, including $7.9 billion for CPU compute infrastructure and more than $750 million in cloud services. It expects to spend about $2.3 billion on new equipment and raised its fourth-quarter revenue target to $875 million to $876 million and its full-year outlook to $2.993 billion to $2.994 billion.",
+  "category": "technology",
+  "priority": 72,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "cloudflare",
+    "ai-infrastructure",
+    "earnings"
+  ],
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/technology/cloudflare-signs-86-billion-ai-deal-raises-revenue-forecasts-2026-12-14/",
+      "publishedAt": "2026-12-14T22:00:00Z"
+    },
+    {
+      "publisher": "SEC filing",
+      "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000063/net8k12142026exhibit991.htm",
+      "publishedAt": "2026-12-14T21:00:00Z"
+    }
+  ]
+}

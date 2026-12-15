@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-cruz-azul-apertura-penalties",
+  "title": "Cruz Azul win a second straight Liga MX title on penalties",
+  "summary": "Cruz Azul beat Chivas 5-4 in a penalty shootout on Sunday to win the 2026 Apertura after the tie ended 3-3 on aggregate. Chivas won the second leg 2-1 with goals from Jose Castillo and Roberto Alvarado, whose extra-time equalizer sent the match to penalties; Alvarado then missed his spot kick while Cruz Azul converted all five. It is Cruz Azul's eleventh league title and fourth back-to-back championship.",
+  "category": "football",
+  "priority": 62,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "liga-mx",
+    "cruz-azul",
+    "chivas"
+  ],
+  "sources": [
+    {
+      "publisher": "Associated Press via ABC News",
+      "url": "https://abcnews.com/Sports/wireStory/cruz-azul-clinch-back-back-titles-shootout-thriller-138898136",
+      "publishedAt": "2026-12-14T05:47:24Z"
+    },
+    {
+      "publisher": "EFE via CNN en Espanol",
+      "url": "https://cnnespanol.cnn.com/2026/12/14/deportes/cruz-azul-bicampeon-apertura-ligamx-efe",
+      "publishedAt": "2026-12-14T06:00:00Z"
+    }
+  ]
+}

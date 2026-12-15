@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-14T05:05:00.000Z",
+  "generatedAt": "2026-12-15T05:40:00.000Z",
   "categories": [
     "ai",
     "technology",
@@ -8,6 +8,11 @@
     "football"
   ],
   "editions": [
+    {
+      "date": "2026-12-15",
+      "path": "/news/2026-12-15/",
+      "itemCount": 15
+    },
     {
       "date": "2026-12-14",
       "path": "/news/2026-12-14/",
@@ -673,6 +678,531 @@
     }
   ],
   "items": [
+    {
+      "id": "2026-12-15-oracle-q2-backlog-falls",
+      "kind": "daily",
+      "title": "Oracle beats estimates but its $638 billion backlog shrinks",
+      "summary": "Oracle reported fiscal second-quarter revenue of $22.1 billion, up 38 percent, and cloud revenue of $14.3 billion, up 80 percent, beating expectations and lifting shares after hours. But remaining performance obligations fell $26 billion from August to $638 billion, below the roughly $692 billion consensus, after Oracle removed contracts tied to new US limits on advanced AI chip access. Capital spending reached $30.8 billion and free cash flow was negative $24.4 billion.",
+      "category": "economy-markets",
+      "priority": 86,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "oracle",
+        "earnings",
+        "ai-infrastructure"
+      ],
+      "sources": [
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html",
+          "publishedAt": "2026-12-14T23:30:00.000Z"
+        },
+        {
+          "publisher": "Oracle",
+          "url": "https://prnewswire.com/news-releases/oracle-announces-strong-q2-results-beating-revenue-guidance-by-nearly-1-billion-302966986.html",
+          "publishedAt": "2026-12-14T21:05:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-openai-skydive-voice-mac",
+      "kind": "daily",
+      "title": "OpenAI's Skydive turns ChatGPT for macOS into a voice-controlled computer",
+      "summary": "OpenAI released Skydive on Monday, an interface in the ChatGPT desktop app for macOS that lets users speak or type instructions while the model sees the screen and clicks, types and navigates across desktop apps. OpenAI says it is more than 10 times faster than its earlier computer-use capability and is built on the GPT-6 model family. It rolled out to Pro users outside the EEA, UK and Switzerland and to Business Premium users globally.",
+      "category": "ai",
+      "priority": 82,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "openai",
+        "computer-use",
+        "skydive"
+      ],
+      "sources": [
+        {
+          "publisher": "OpenAI",
+          "url": "https://openai.com/index/meet-skydive/",
+          "publishedAt": "2026-12-14T17:00:00.000Z"
+        },
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/14/openai-rolls-out-skydive-lets-users-control-computer-by-talking-to-it.html",
+          "publishedAt": "2026-12-14T18:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-cloudflare-8-6-billion-ai-deal",
+      "kind": "daily",
+      "title": "Cloudflare signs a seven-year, $8.6 billion AI computing deal",
+      "summary": "Cloudflare said Monday it signed a seven-year agreement worth more than $8.6 billion with an unnamed US-based AI company, including $7.9 billion for CPU compute infrastructure and more than $750 million in cloud services. It expects to spend about $2.3 billion on new equipment and raised its fourth-quarter revenue target to $875 million to $876 million and its full-year outlook to $2.993 billion to $2.994 billion.",
+      "category": "technology",
+      "priority": 72,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "cloudflare",
+        "ai-infrastructure",
+        "earnings"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters",
+          "url": "https://www.reuters.com/technology/cloudflare-signs-86-billion-ai-deal-raises-revenue-forecasts-2026-12-14/",
+          "publishedAt": "2026-12-14T22:00:00.000Z"
+        },
+        {
+          "publisher": "SEC filing",
+          "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000063/net8k12142026exhibit991.htm",
+          "publishedAt": "2026-12-14T21:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-google-free-gemini-agent",
+      "kind": "daily",
+      "title": "Google opens its free Gemini agent to four countries",
+      "summary": "Google began rolling out a free Gemini agent in the United States, Canada, Australia and South Korea on Monday, living in a new Agent tab that keeps one continuous conversation across Gmail, Calendar, Drive and the web. It can draft replies, compare prices, call businesses and pay through Google Pay in the US, with background tasks running in isolated virtual machines. Gemini Live also gained tasks that continue after a call ends in more than 70 languages.",
+      "category": "ai",
+      "priority": 70,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "google",
+        "gemini",
+        "agents"
+      ],
+      "sources": [
+        {
+          "publisher": "Google",
+          "url": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/",
+          "publishedAt": "2026-12-14T17:00:00.000Z"
+        },
+        {
+          "publisher": "Ars Technica",
+          "url": "https://arstechnica.com/ai/2026/12/the-free-gemini-agent-begins-rolling-out-in-gemini-app-today/",
+          "publishedAt": "2026-12-14T17:00:04.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-wall-street-slips-treasury-curve-flattest",
+      "kind": "daily",
+      "title": "Wall Street slips as the Treasury curve flattens to a two-year tightest",
+      "summary": "US stocks closed lower on Monday, with the S&P 500 and Nasdaq 100 down more than 1 percent, as investors weighed Oracle's earnings and a second round of inflation data due Tuesday. The 30-year Treasury yield fell to 5.23 percent and the gap between two- and 10-year yields narrowed to about 12 basis points, the tightest since December 2024, after St. Louis Fed President Alberto Musalem said a few more rate hikes are needed.",
+      "category": "economy-markets",
+      "priority": 68,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "stocks",
+        "treasuries",
+        "federal-reserve"
+      ],
+      "sources": [
+        {
+          "publisher": "Bloomberg via swissinfo",
+          "url": "https://swissinfo.ch/eng/stocks-drop%2C-treasuries-rally-before-oracle-report%3A-markets-wrap/92535621",
+          "publishedAt": "2026-12-14T22:10:37.000Z"
+        },
+        {
+          "publisher": "The Wall Street Journal via Yahoo Finance",
+          "url": "https://finance.yahoo.com/economy/policy/articles/u-two-10-yield-spread-095000016.html",
+          "publishedAt": "2026-12-14T21:02:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-azure-storage-outage-rdagent",
+      "kind": "daily",
+      "title": "Azure Storage outage traced to failing host agent's memory corruption",
+      "summary": "Azure Storage failed across multiple regions for about eleven hours, from 17:20 UTC on 13 December to 04:30 UTC on 14 December, when Microsoft says the Host Agent managing its storage servers began terminating or failing to start because of memory corruption. Virtual machines and databases dependent on storage were disrupted. Microsoft paused deployments, found no sign of a cyberattack, and restored nearly all nodes with a state-clearing recovery.",
+      "category": "technology",
+      "priority": 66,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "microsoft",
+        "azure",
+        "outage"
+      ],
+      "sources": [
+        {
+          "publisher": "Microsoft Azure",
+          "url": "https://azure.status.microsoft/status/history/?trackingId=YG6T-SK8",
+          "publishedAt": "2026-12-14T12:00:00.000Z"
+        },
+        {
+          "publisher": "Microsoft",
+          "url": "https://news.microsoft.com/events/microsoft-responds/2026/live-news/",
+          "publishedAt": "2026-12-14T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-china-november-activity-misses",
+      "kind": "daily",
+      "title": "China's November activity misses forecasts as growth leans on exports",
+      "summary": "China's retail sales rose 0.5 percent year on year in November and industrial output slowed to 4.6 percent, both below Reuters-polled forecasts, while fixed-asset investment fell 8.9 percent in the first eleven months. The data show an economy leaning on exports as domestic demand stays weak, ahead of a Trump-Xi meeting in Miami and the January 10 expiry of a trade truce.",
+      "category": "economy-markets",
+      "priority": 66,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "china",
+        "economy",
+        "trade"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters via Yahoo Finance",
+          "url": "https://finance.yahoo.com/economy/articles/chinas-factory-output-slows-november-020351500.html",
+          "publishedAt": "2026-12-15T03:48:23.000Z"
+        },
+        {
+          "publisher": "National Bureau of Statistics of China",
+          "url": "https://www.stats.gov.cn/english/PressRelease/202612/t20261215_1966085.html",
+          "publishedAt": "2026-12-15T02:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-cma-orders-meta-whatsapp-ai-agents",
+      "kind": "daily",
+      "title": "UK regulator orders Meta to keep rival AI agents on WhatsApp",
+      "summary": "The UK Competition and Markets Authority imposed interim measures on Monday requiring Meta to let rival AI agents operate on WhatsApp on the terms in place before the investigation opened on 9 December, while it examines whether Meta abused a dominant position by favouring its own Muse agent. The order landed as Meta began cutting third-party assistants off the WhatsApp Business API in most markets.",
+      "category": "ai",
+      "priority": 66,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "meta",
+        "whatsapp",
+        "regulation"
+      ],
+      "sources": [
+        {
+          "publisher": "Competition and Markets Authority",
+          "url": "https://www.gov.uk/government/news/cma-orders-meta-to-allow-rival-ai-agents-access-to-whatsapp",
+          "publishedAt": "2026-12-14T18:11:24.000Z"
+        },
+        {
+          "publisher": "The Next Web",
+          "url": "https://thenextweb.com/news/cma-orders-meta-whatsapp-rival-ai-agents-interim-measures",
+          "publishedAt": "2026-12-14T20:13:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-deepseek-v4-1-flash-1214-open-weights",
+      "kind": "daily",
+      "title": "DeepSeek swaps in V4.1-Flash-1214 with MIT-licensed weights",
+      "summary": "DeepSeek published DeepSeek-V4.1-Flash-1214 on Monday, replacing the October checkpoint behind its deepseek-flash API at unchanged prices. The company reports Terminal-Bench 4.1 rising from 39.2 to 61.1 and OSWorld V2.1 from 74.9 to 83.3, with parallel tool calling shortening agent task times. The model card lists a 1M-token context window and MIT-licensed weights on Hugging Face.",
+      "category": "ai",
+      "priority": 64,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "deepseek",
+        "open-weights",
+        "models"
+      ],
+      "sources": [
+        {
+          "publisher": "DeepSeek API Docs",
+          "url": "https://api-docs.deepseek.com/updates",
+          "publishedAt": "2026-12-14T11:39:00.000Z"
+        },
+        {
+          "publisher": "Hugging Face",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+          "publishedAt": "2026-12-14T11:39:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-hull-city-tottenham-sixth",
+      "kind": "daily",
+      "title": "Hull City beat Tottenham 2-0 and climb to sixth",
+      "summary": "Hull City beat Tottenham Hotspur 2-0 at the MKM Stadium on Monday night, scoring through an Antonin Kinsky own goal on 10 minutes and an Oli McBurnie penalty on 21 minutes after Mohammed Kudus handled a corner. Tottenham had about 80 percent possession but could not beat goalkeeper Konstantinos Tzolakis; the win lifts Hull to sixth on 24 points and leaves Spurs 12th on 20.",
+      "category": "football",
+      "priority": 64,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "premier-league",
+        "hull-city",
+        "tottenham"
+      ],
+      "sources": [
+        {
+          "publisher": "Sky Sports",
+          "url": "https://skysports.com/football/hull-city-vs-tottenham-hotspur/report/559589",
+          "publishedAt": "2026-12-14T23:46:00.000Z"
+        },
+        {
+          "publisher": "FOX Sports",
+          "url": "https://www.foxsports.com/soccer/premier-league-hull-city-vs-tottenham-hotspur-dec-14-2026-game-boxscore-1072931",
+          "publishedAt": "2026-12-14T22:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-apple-delays-siri-recap-live-rewind",
+      "kind": "daily",
+      "title": "Apple holds back Siri Recap and Live Rewind from public release",
+      "summary": "Apple delayed the public release of Siri Recap and Live Rewind, the Apple Watch Audio Intelligence features it promoted in September, saying it needs to refine them and address feedback. The tools summarize conversations and the last 15 seconds of speech using on-device processing. They stay in developer and public betas, with no new release date; the delay follows privacy criticism of always-listening wearables.",
+      "category": "technology",
+      "priority": 62,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "apple",
+        "wearables",
+        "privacy"
+      ],
+      "sources": [
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/14/apple-delays-siri-recap-live-rewind-apple-watch.html",
+          "publishedAt": "2026-12-14T19:45:00.000Z"
+        },
+        {
+          "publisher": "The Verge",
+          "url": "https://www.theverge.com/news/1055729/apple-is-delaying-siri-recap-and-live-rewind",
+          "publishedAt": "2026-12-14T18:16:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-cruz-azul-apertura-penalties",
+      "kind": "daily",
+      "title": "Cruz Azul win a second straight Liga MX title on penalties",
+      "summary": "Cruz Azul beat Chivas 5-4 in a penalty shootout on Sunday to win the 2026 Apertura after the tie ended 3-3 on aggregate. Chivas won the second leg 2-1 with goals from Jose Castillo and Roberto Alvarado, whose extra-time equalizer sent the match to penalties; Alvarado then missed his spot kick while Cruz Azul converted all five. It is Cruz Azul's eleventh league title and fourth back-to-back championship.",
+      "category": "football",
+      "priority": 62,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "liga-mx",
+        "cruz-azul",
+        "chivas"
+      ],
+      "sources": [
+        {
+          "publisher": "Associated Press via ABC News",
+          "url": "https://abcnews.com/Sports/wireStory/cruz-azul-clinch-back-back-titles-shootout-thriller-138898136",
+          "publishedAt": "2026-12-14T05:47:24.000Z"
+        },
+        {
+          "publisher": "EFE via CNN en Espanol",
+          "url": "https://cnnespanol.cnn.com/2026/12/14/deportes/cruz-azul-bicampeon-apertura-ligamx-efe",
+          "publishedAt": "2026-12-14T06:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-microsoft-smal-edit-refusal-fools-gold",
+      "kind": "daily",
+      "title": "A small weight edit strips AI refusals; Microsoft says a deeper defense can hold",
+      "summary": "Microsoft Azure researchers showed that an AI agent editing 0.04 to 0.39 percent of weights in two Qwen models removed refusal behavior while keeping MMLU and IFEval near baseline. They packaged the method as Sparbliterate and tested it against Fool's Gold, a training-based defense that makes harmful answers subtly wrong; 53 to 96 percent of useful-looking harmful answers still carried a critical flaw, versus 0 to 32 percent without the defense.",
+      "category": "ai",
+      "priority": 62,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "microsoft",
+        "ai-safety",
+        "research"
+      ],
+      "sources": [
+        {
+          "publisher": "Microsoft Research",
+          "url": "https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/",
+          "publishedAt": "2026-12-14T17:01:03.000Z"
+        },
+        {
+          "publisher": "arXiv",
+          "url": "https://arxiv.org/abs/2612.10050v1",
+          "publishedAt": "2026-12-14T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-man-city-appeal-hearing-opens",
+      "kind": "daily",
+      "title": "Manchester City's appeal against Premier League verdict opens in London",
+      "summary": "Manchester City's appeal against an independent commission's finding that it breached Premier League financial rules began on Monday at the International Dispute Resolution Centre in London. The club's lead lawyer, Lord Pannick, said he was always confident as he arrived. A fast-track timetable requires the hearing to finish by 24 December, with a separate process to decide sanctions; City were found guilty of more than 100 charges.",
+      "category": "football",
+      "priority": 60,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "premier-league",
+        "manchester-city",
+        "legal"
+      ],
+      "sources": [
+        {
+          "publisher": "The Guardian",
+          "url": "https://www.theguardian.com/football/2026/dec/14/manchester-city-lawyer-lord-pannick-confident-appeal-premier-league-verdict",
+          "publishedAt": "2026-12-14T13:00:00.000Z"
+        },
+        {
+          "publisher": "Sky News",
+          "url": "https://news.sky.com/story/manchester-city-lawyer-confident-as-legal-teams-arrive-for-appeal-hearing-13623749",
+          "publishedAt": "2026-12-14T12:15:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-supreme-court-declines-apple-watch-case",
+      "kind": "daily",
+      "title": "Supreme Court leaves Apple Watch import-ban ruling in place",
+      "summary": "The US Supreme Court declined on Monday to hear Apple's challenge to the International Trade Commission's patent ruling that briefly blocked imports of Apple Watch Series 9 and Ultra 2 in 2023. Apple had asked whether Masimo, now owned by Danaher, had a domestic industry in blood-oxygen sensing. Apple said the decision does not affect US availability of its blood-oxygen feature; a $634 million jury verdict remains on appeal.",
+      "category": "technology",
+      "priority": 58,
+      "publishedAt": "2026-12-15T05:00:00.000Z",
+      "updatedAt": "2026-12-15T05:00:00.000Z",
+      "retrievedAt": "2026-12-15T05:40:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "apple",
+        "supreme-court",
+        "patents"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters",
+          "url": "https://www.reuters.com/world/us-supreme-court-turns-down-apple-watch-import-ban-case-2026-12-14/",
+          "publishedAt": "2026-12-14T16:00:00.000Z"
+        },
+        {
+          "publisher": "WHBL",
+          "url": "https://whbl.com/2026/12/14/us-supreme-court-turns-down-apple-watch-import-ban-case",
+          "publishedAt": "2026-12-14T08:48:00.000Z"
+        }
+      ]
+    },
     {
       "id": "2026-12-14-openai-math-proofs-schanuel-riemann",
       "kind": "daily",
