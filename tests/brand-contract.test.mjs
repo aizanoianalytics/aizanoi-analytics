@@ -21,7 +21,8 @@ const canonicalIcons = [
   'aizanoi-labs.svg',
   'aizanoi-arcade.svg',
   'aizanoi-factory.svg',
-  'aizanoi-snake-royale.svg'
+  'aizanoi-snake-royale.svg',
+  'aizanoi-kasaba-arena.svg'
 ];
 const retiredCatalogIconNames = [
   'source-reader.svg', 'data-lab.svg', 'ancient-world.svg', 'projects.svg',

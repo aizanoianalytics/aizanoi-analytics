@@ -9,7 +9,7 @@ server {
     gzip_vary on;
     gzip_comp_level 6;
     gzip_min_length 768;
-    gzip_types text/plain text/javascript application/javascript text/css application/json application/manifest+json image/svg+xml;
+    gzip_types text/plain text/javascript application/javascript text/css application/json application/manifest+json application/wasm image/svg+xml;
 
     error_page 404 /404.html;
     error_page 500 /500.html;
@@ -53,6 +53,12 @@ server {
     # Arcade bundles (Trade Arena UI, bot strategies, workers, roster/league JSON) are unversioned:
     # without an explicit policy browsers apply heuristic caching and can mix an old app.js with a new roster.
     location ^~ /arcade/ { try_files $uri $uri/ =404; expires -1; }
+    # Kasaba Arena is an owner-supplied Rust/WebAssembly cabinet. Its own snippet
+    # is the only place WebAssembly compilation is permitted; the shared arcade
+    # policy above stays `script-src 'self'`. A trailing slash is required so the
+    # relative asset URLs in index.html resolve under this route.
+    location = /arcade/kasaba-arena { return 301 /arcade/kasaba-arena/; }
+    location ^~ /arcade/kasaba-arena/ { include snippets/aizanoi-kasaba-arena-security-headers.conf; try_files $uri $uri/ =404; expires -1; }
     # Trade Arena live tails: recent closed bars published by the private updater
     # (scripts/trade-arena/update_live.py, aizanoi-trade-arena-live.timer). Static JSON only,
     # same strict shared headers; a missing directory simply means archive-only races.

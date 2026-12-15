@@ -47,6 +47,12 @@ http {
       try_files \$uri \$uri/ =404;
     }
 
+    location = /arcade/kasaba-arena { return 301 /arcade/kasaba-arena/; }
+    location ^~ /arcade/kasaba-arena/ {
+      include ${root}/infra/nginx/snippets/aizanoi-kasaba-arena-security-headers.conf.example;
+      try_files \$uri \$uri/ =404;
+    }
+
     location ^~ /analytics/markets/ {
       include ${root}/infra/nginx/snippets/aizanoi-dungeon-markets-security-headers.conf.example;
       try_files \$uri \$uri/ =404;

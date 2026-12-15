@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kasaba Arena</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<header class="bar">
+  <strong class="brand">Kasaba <b>Arena</b></strong>
+  <nav class="keys" aria-label="Oyun kısayolları">
+    <button type="button" data-code="Space">Duraklat/Oynat</button>
+    <button type="button" data-code="KeyM">Harita</button>
+    <button type="button" data-code="KeyC" title="Olaylar biriktikçe kroniği açar (C)">Kronik</button>
+    <button type="button" data-code="KeyH">Hikâye</button>
+    <button type="button" data-code="KeyS">Grafik</button>
+    <button type="button" data-code="KeyP" title="Önce kasabadan bir kişi seçin (P)">Sahiplen</button>
+    <button type="button" data-code="Escape">Geri</button>
+  </nav>
+  <button type="button" id="full">Tam ekran</button>
+  <span class="hint">Yatay ekran önerilir · Yenileme oyunu sıfırlar.</span>
+</header>
+<main class="stage">
+  <canvas id="glcanvas" tabindex="0" aria-label="Kasaba Arena oyun alanı"></canvas>
+  <div id="status" role="status" aria-live="polite">Yükleniyor</div>
+</main>
+<script src="mq.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

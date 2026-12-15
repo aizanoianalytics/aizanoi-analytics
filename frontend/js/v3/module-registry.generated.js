@@ -83,6 +83,15 @@ export const INSTALLED_MODULES = Object.freeze([
   }),
   Object.freeze({
     manifestVersion: 1,
+    id: "kasaba-arena",
+    type: "desktop-app",
+    entry: "/js/v3/apps/kasaba-arena/src/index.js",
+    enabledByDefault: true,
+    requires: Object.freeze([]),
+    provides: Object.freeze(["desktop-app"]),
+  }),
+  Object.freeze({
+    manifestVersion: 1,
     id: "labs",
     type: "desktop-app",
     entry: "/js/v3/apps/labs/src/index.js",

@@ -6,6 +6,7 @@ Scope: public static arena pages, local bot workers and shared browser controls.
 
 - [AI Snake Royale](snake-royale/index.md) — simultaneous snake arena and shared shell renderer.
 - [Aizanoi Factory](factory/index.md) — Ultra HD 3D glass-gilding factory and courtyard architectural free-roam space.
+- [Kasaba Arena](kasaba-arena/index.md) — owner-supplied Rust/WebAssembly town simulation framed as a standalone cabinet and AizanoiOS app.
 - [Chess](chess/index.md) — legal moves, board and worker matches.
 - [Maze Chase](maze-chase/index.md) — maze, ghosts and human controls.
 - [Capture the Flag](capture-flag/index.md) — team arena and accessibility.
