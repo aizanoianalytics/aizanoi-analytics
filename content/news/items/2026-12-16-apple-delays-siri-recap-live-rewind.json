@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-16-apple-delays-siri-recap-live-rewind",
+  "title": "Apple holds back Siri Recap and Live Rewind despite watchOS 27.3 release",
+  "summary": "Apple said it is delaying the public release of Siri Recap and Live Rewind, its Audio Intelligence features for Apple Watch Series 12 and Ultra 4, while it refines them and addresses feedback. Both remain available in developer and public betas but did not ship with watchOS 27.3. Siri Recap summarizes conversations and Live Rewind replays a transcript of the previous 15 seconds; the tools rely on the S11 chip's secure enclave and prompted privacy debate over always-listening wearables.",
+  "category": "technology",
+  "priority": 66,
+  "sources": [
+    {
+      "publisher": "9to5Mac",
+      "url": "https://9to5mac.com/2026/12/14/apple-delaying-the-siri-recap-and-live-rewind-for-apple-watch/",
+      "publishedAt": "2026-12-14T18:15:00Z"
+    },
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/news/1055729/apple-is-delaying-siri-recap-and-live-rewind",
+      "publishedAt": "2026-12-14T18:16:00Z"
+    }
+  ],
+  "tags": [
+    "apple",
+    "apple-watch",
+    "siri",
+    "privacy",
+    "wearables"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-16T05:00:00Z",
+  "updatedAt": "2026-12-16T05:20:00Z",
+  "retrievedAt": "2026-12-16T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

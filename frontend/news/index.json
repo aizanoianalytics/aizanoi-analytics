@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-11T05:20:00.000Z",
+  "generatedAt": "2026-12-16T05:20:00.000Z",
   "categories": [
     "ai",
     "technology",
@@ -8,6 +8,11 @@
     "football"
   ],
   "editions": [
+    {
+      "date": "2026-12-16",
+      "path": "/news/2026-12-16/",
+      "itemCount": 15
+    },
     {
       "date": "2026-12-11",
       "path": "/news/2026-12-11/",
@@ -652,6 +657,555 @@
     }
   ],
   "items": [
+    {
+      "id": "2026-12-16-openai-skydive-mac-computer-use",
+      "kind": "daily",
+      "title": "OpenAI puts voice-controlled Mac control into ChatGPT with Skydive",
+      "summary": "OpenAI launched Skydive, a ChatGPT feature that lets macOS users direct the app by voice or text while it clicks, types and navigates in real time. The company claims response speeds more than 10 times faster than its earlier computer-use mode, helped by a live desktop video feed rather than repeated screenshots. It is initially limited to Pro subscribers outside the EEA, UK and Switzerland plus Business Premium users worldwide, with Windows promised later.",
+      "category": "ai",
+      "priority": 85,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "openai",
+        "chatgpt",
+        "computer-use",
+        "ai-agents"
+      ],
+      "sources": [
+        {
+          "publisher": "OpenAI",
+          "url": "https://openai.com/index/meet-skydive",
+          "publishedAt": "2026-12-14T18:00:00.000Z"
+        },
+        {
+          "publisher": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/14/openais-skydive-offers-high-speed-voice-controlled-computer-use",
+          "publishedAt": "2026-12-14T19:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-nvidia-halts-china-ai-chip-shipments",
+      "kind": "daily",
+      "title": "Nvidia suspends China shipments even of export-compliant AI chips",
+      "summary": "Nvidia told Chinese customers it is suspending shipments of four AI chip products that still comply with US export rules, including the L20, RTX Pro 5000 and RTX Pro 6000D, Reuters reported, citing two people. The company also cancelled planned December shipments of its newer RTX Pro 5500 and a rack system linking 256 of the cards. Sources did not give a reason or duration for the halt, which reverses Nvidia's strategy of selling lower-performance chips to China.",
+      "category": "technology",
+      "priority": 82,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "nvidia",
+        "china",
+        "export-controls",
+        "ai-chips"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters (via Yahoo Finance)",
+          "url": "https://finance.yahoo.com/technology/ai/articles/exclusive-nvidia-halts-china-shipments-050918960.html",
+          "publishedAt": "2026-12-15T05:09:00.000Z"
+        },
+        {
+          "publisher": "Tom's Hardware (via Yahoo Finance)",
+          "url": "https://finance.yahoo.com/technology/ai/articles/nvidia-suspends-china-shipments-ai-115526807.html",
+          "publishedAt": "2026-12-15T11:55:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-oracle-cloud-surge-negative-cash-flow",
+      "kind": "daily",
+      "title": "Oracle cloud revenue jumps 80% but AI buildout drives $24.4B cash burn",
+      "summary": "Oracle reported fiscal second-quarter revenue of $22.09 billion, up 38% from a year earlier, as cloud infrastructure sales rose 146% to $10.04 billion and total cloud revenue gained 80% to $14.33 billion. Remaining performance obligations reached $638 billion, up $115 billion year on year, and Oracle signed $42 billion of new cloud infrastructure contracts with Google, Meta and others. The AI buildout pushed quarterly free cash flow to negative $24.4 billion, reflecting accelerated capital expenditures.",
+      "category": "economy-markets",
+      "priority": 82,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "oracle",
+        "earnings",
+        "cloud",
+        "ai-infrastructure"
+      ],
+      "sources": [
+        {
+          "publisher": "Oracle",
+          "url": "https://www.oracle.com/news/announcement/q2fy27-earnings-release-2026-12-14/",
+          "publishedAt": "2026-12-14T21:05:00.000Z"
+        },
+        {
+          "publisher": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html",
+          "publishedAt": "2026-12-14T21:10:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-google-gemini-consumer-agent",
+      "kind": "daily",
+      "title": "Google turns Gemini into a proactive consumer agent in four countries",
+      "summary": "Google introduced a rebuilt Gemini agent that works across mobile, web, macOS and Windows in one continuous conversation, whether users type or speak. Available first in the US, Canada, Australia and South Korea, it can run background tasks, offer morning briefs and connect to Gmail and Calendar, asking for approval before sending messages or making payments. Google also brought agentic features to Gemini Live globally at no charge.",
+      "category": "ai",
+      "priority": 80,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "google",
+        "gemini",
+        "ai-agents",
+        "consumer-ai"
+      ],
+      "sources": [
+        {
+          "publisher": "Google",
+          "url": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/",
+          "publishedAt": "2026-12-14T16:00:00.000Z"
+        },
+        {
+          "publisher": "The Independent (via Yahoo Finance)",
+          "url": "https://finance.yahoo.com/news/google-unveils-answer-openai-dots-102425874.html",
+          "publishedAt": "2026-12-15T10:24:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-wall-street-dow-erases-2026-gains",
+      "kind": "daily",
+      "title": "Dow wipes out 2026 gain as US stocks slide despite Oracle jump",
+      "summary": "US stocks closed lower on Tuesday, with the Dow Jones Industrial Average falling 786.04 points, or 1.62%, to 47,713.51 and turning negative for the year for the first time in 2026. The S&P 500 dropped 91.12 points, or 1.30%, to 6,893.46, and the Nasdaq Composite lost 0.87% to 23,106.43. Oracle surged 9.9% after strong cloud results and $42 billion of new contracts, but falling oil prices weighed on energy shares and investors remained wary of AI spending.",
+      "category": "economy-markets",
+      "priority": 80,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "stocks",
+        "dow-jones",
+        "s-and-p-500",
+        "oracle",
+        "markets"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters",
+          "url": "https://www.reuters.com/business/wall-st-futures-rebound-oracle-results-ease-ai-nervousness-2026-12-15/",
+          "publishedAt": "2026-12-15T21:30:00.000Z"
+        },
+        {
+          "publisher": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/live/stock-market-today-dow-erases-2026-gains-sp-500-and-nasdaq-sink-as-nvidia-stock-falls-fed-angst-grips-markets-213218523.html",
+          "publishedAt": "2026-12-15T22:28:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-anthropic-scaling-agents-report",
+      "kind": "daily",
+      "title": "Anthropic says 43,000 internal agents now outnumber its 5,300 staff",
+      "summary": "Anthropic's institute reported that its most-used internal agent platform ran about 43,000 agents at once in October, up from roughly 30,000 in August, against about 5,300 employees. It said agents author over 90% of merged code changes and that work worth a person's workweek grew from 4% to about 70% of agent output since March. The report also flagged oversight strain, including one team that requested permission 61,435 times in a day.",
+      "category": "ai",
+      "priority": 78,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "anthropic",
+        "claude",
+        "ai-agents",
+        "research"
+      ],
+      "sources": [
+        {
+          "publisher": "Anthropic Institute",
+          "url": "https://www.anthropic.com/institute/scaling-agents",
+          "publishedAt": "2026-12-15T14:00:00.000Z"
+        },
+        {
+          "publisher": "MLQ.ai",
+          "url": "https://mlq.ai/news/anthropic-says-43000-claude-agents-now-run-at-once-versus-5300-staff",
+          "publishedAt": "2026-12-15T16:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-us-ppi-november-fall",
+      "kind": "daily",
+      "title": "US producer prices slip 0.1% as gasoline posts steep drop",
+      "summary": "The producer price index for final demand fell 0.1% in November after a revised 0.1% rise in October, the Bureau of Labor Statistics reported. A 15.6% slump in gasoline drove final demand goods down 1.4%, while services rose 0.5%. Core PPI, which excludes food, energy and trade services, increased 0.4% for a second month and was up 4.9% over the year. Headline PPI was 5.7% higher than a year earlier, down from 6.3% in October.",
+      "category": "economy-markets",
+      "priority": 78,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "ppi",
+        "inflation",
+        "producer-prices",
+        "us-economy"
+      ],
+      "sources": [
+        {
+          "publisher": "U.S. Bureau of Labor Statistics",
+          "url": "https://www.bls.gov/news.release/archives/ppi_12152026.htm",
+          "publishedAt": "2026-12-15T13:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-ai-labs-disrupt-russia-recruitment-scam",
+      "kind": "daily",
+      "title": "OpenAI, Anthropic and Meta jointly expose AI-powered Russian recruitment scam",
+      "summary": "Anthropic, OpenAI and Meta said they separately disrupted a Moscow-based operation that used AI tools and social platforms to lure job-seekers from Africa, Asia and South America into Russia's military with false civilian job offers. Anthropic attributed the network to Skala Technologies and said about 190 people entered its pipeline in September, with at least 15 recorded in Russia. OpenAI said the operators claimed 70,000 leads but appeared to have recruited only about 70 people since 2025.",
+      "category": "ai",
+      "priority": 76,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "ai-safety",
+        "disinformation",
+        "anthropic",
+        "openai",
+        "meta"
+      ],
+      "sources": [
+        {
+          "publisher": "Anthropic",
+          "url": "https://www.anthropic.com/news/disrupting-deceptive-recruitment-russia",
+          "publishedAt": "2026-12-15T14:00:00.000Z"
+        },
+        {
+          "publisher": "AFP (via Yahoo News)",
+          "url": "https://news.yahoo.com/ai-labs-down-russian-military-175501413.html",
+          "publishedAt": "2026-12-15T17:55:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-openai-beal-conjecture-claim",
+      "kind": "daily",
+      "title": "OpenAI posts model-produced proof claim for Beal's conjecture",
+      "summary": "OpenAI posted a manuscript dated December 14 claiming a proof of Beal's conjecture, a 1993 number-theory problem with a $1 million prize, alongside a Lean formalization that its repository says proves the result and derives Fermat's Last Theorem. OpenAI described the release as raw research data and cautioned that unformalized results could have issues; the Lean proof follows a different argument from the paper. No independent check of the Lean formalization had been posted as of December 15 morning.",
+      "category": "ai",
+      "priority": 74,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "openai",
+        "mathematics",
+        "formal-verification",
+        "ai-research"
+      ],
+      "sources": [
+        {
+          "publisher": "OpenAI (GitHub)",
+          "url": "https://github.com/openai/math",
+          "publishedAt": "2026-12-15T07:46:00.000Z"
+        },
+        {
+          "publisher": "Unite.AI",
+          "url": "https://www.unite.ai/openai-releases-model-generated-proof-of-beals-conjecture/",
+          "publishedAt": "2026-12-15T12:00:00.000Z"
+        },
+        {
+          "publisher": "MLQ.ai",
+          "url": "https://mlq.ai/news/openai-posts-a-claimed-proof-of-beals-conjecture-a-1m-prize-problem/",
+          "publishedAt": "2026-12-15T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-cloudflare-8-6-billion-ai-compute-deal",
+      "kind": "daily",
+      "title": "Cloudflare signs its first dedicated AI compute deal, worth over $8.6B",
+      "summary": "Cloudflare said it agreed to a seven-year deal worth more than $8.6 billion with an unnamed US AI company, comprising $7.9 billion of single-tenant CPU compute infrastructure and more than $750 million in cloud services. The agreement, signed December 10, averages more than $1.2 billion a year and requires roughly $2.3 billion of new capital spending, with initial capacity due at the end of the second quarter of fiscal 2027. Cloudflare said one customer will represent a significant share of future revenue.",
+      "category": "technology",
+      "priority": 72,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "cloudflare",
+        "ai-infrastructure",
+        "cpu",
+        "data-centers"
+      ],
+      "sources": [
+        {
+          "publisher": "Cloudflare",
+          "url": "https://cloudflare.net/news/news-details/2026/Cloudflare-Announces-8-6-Billion-Agreement-with-Leading-AI-Company/default.aspx",
+          "publishedAt": "2026-12-14T22:00:00.000Z"
+        },
+        {
+          "publisher": "Quartz",
+          "url": "https://qz.com/cloudflare-ai-computing-deal-8-6-billion-121526",
+          "publishedAt": "2026-12-15T12:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-man-city-bradford-carabao-cup",
+      "kind": "daily",
+      "title": "Manchester City rout 10-man Bradford to reach Carabao Cup semi-finals",
+      "summary": "Holders Manchester City beat League One Bradford City 5-0 at the Etihad to reach the Carabao Cup semi-finals. Nico O'Reilly scored after three minutes, Rico Lewis added a second and Bradford defender Matt Pennington was sent off after seven minutes for bringing down Antoine Semenyo. Rayan Ait-Nouri, Rayan Cherki and an own goal from Macaulay Gillesphey completed the scoring in a six-minute second-half burst; Cherki finished with a goal and three assists. City await the draw after Thursday's Fleetwood-Everton tie.",
+      "category": "football",
+      "priority": 72,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "carabao-cup",
+        "manchester-city",
+        "bradford-city",
+        "football"
+      ],
+      "sources": [
+        {
+          "publisher": "BBC Sport",
+          "url": "https://www.bbc.com/sport/football/live/cr2kly8xeg2vt",
+          "publishedAt": "2026-12-15T22:30:00.000Z"
+        },
+        {
+          "publisher": "English Football League",
+          "url": "https://www.efl.com/news/2026/december/16/carabao-cup--manchester-city-cruise-into-semi-finals/",
+          "publishedAt": "2026-12-15T23:00:00.000Z"
+        },
+        {
+          "publisher": "Manchester City",
+          "url": "https://www.mancity.com/news/mens/match-report-manchester-city-bradford-city-202627-carabao-cup-63932953",
+          "publishedAt": "2026-12-15T22:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-hull-tottenham-premier-league",
+      "kind": "daily",
+      "title": "Hull beat Tottenham 2-0 to climb to sixth in the Premier League",
+      "summary": "Hull City moved up to sixth in the Premier League with a 2-0 home win over Tottenham, whose errors gifted both goals. Goalkeeper Antonin Kinsky palmed Matt Crooks' cross into his own net in the 10th minute, and Mohammed Kudus was penalised for handball at a corner before Oli McBurnie converted the penalty in the 21st. Tottenham had 80% possession and 21 shots but failed to score, leaving Hull two points off the top four and unbeaten at home this season.",
+      "category": "football",
+      "priority": 70,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "premier-league",
+        "hull-city",
+        "tottenham",
+        "football"
+      ],
+      "sources": [
+        {
+          "publisher": "Sky Sports",
+          "url": "https://skysports.com/football/hull-city-vs-tottenham-hotspur/report/5894008084548986232",
+          "publishedAt": "2026-12-14T23:46:00.000Z"
+        },
+        {
+          "publisher": "The Guardian",
+          "url": "https://theguardian.com/football/2026/dec/14/hull-tottenham-premier-league-match-report",
+          "publishedAt": "2026-12-14T22:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-cma-orders-meta-whatsapp-ai-agents",
+      "kind": "daily",
+      "title": "UK watchdog orders Meta to keep rival AI agents on WhatsApp",
+      "summary": "The UK Competition and Markets Authority imposed interim measures requiring Meta to let third-party AI assistants and agents message UK WhatsApp users on terms no less favourable than other businesses had on the WhatsApp Business Platform on December 8. Meta has five working days to change its terms and must report compliance within 15 working days; the order bars retaliation and lets affected agents tell users their services are restored. The CMA opened its investigation on December 9 and said the directions do not prejudge the outcome.",
+      "category": "technology",
+      "priority": 68,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "meta",
+        "whatsapp",
+        "regulation",
+        "ai-agents",
+        "uk"
+      ],
+      "sources": [
+        {
+          "publisher": "Competition and Markets Authority",
+          "url": "https://www.gov.uk/government/news/cma-orders-meta-to-allow-rival-ai-agents-access-to-whatsapp",
+          "publishedAt": "2026-12-14T19:00:00.000Z"
+        },
+        {
+          "publisher": "Reuters (via Euronext)",
+          "url": "https://live.euronext.com/en/financial-news/british-competition-watchdog-orders-meta-allow-rival-ai-agents-operate-whatsapp",
+          "publishedAt": "2026-12-15T08:37:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-apple-delays-siri-recap-live-rewind",
+      "kind": "daily",
+      "title": "Apple holds back Siri Recap and Live Rewind despite watchOS 27.3 release",
+      "summary": "Apple said it is delaying the public release of Siri Recap and Live Rewind, its Audio Intelligence features for Apple Watch Series 12 and Ultra 4, while it refines them and addresses feedback. Both remain available in developer and public betas but did not ship with watchOS 27.3. Siri Recap summarizes conversations and Live Rewind replays a transcript of the previous 15 seconds; the tools rely on the S11 chip's secure enclave and prompted privacy debate over always-listening wearables.",
+      "category": "technology",
+      "priority": 66,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "apple",
+        "apple-watch",
+        "siri",
+        "privacy",
+        "wearables"
+      ],
+      "sources": [
+        {
+          "publisher": "9to5Mac",
+          "url": "https://9to5mac.com/2026/12/14/apple-delaying-the-siri-recap-and-live-rewind-for-apple-watch/",
+          "publishedAt": "2026-12-14T18:15:00.000Z"
+        },
+        {
+          "publisher": "The Verge",
+          "url": "https://www.theverge.com/news/1055729/apple-is-delaying-siri-recap-and-live-rewind",
+          "publishedAt": "2026-12-14T18:16:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-van-dijk-gravenberch-out-bournemouth",
+      "kind": "daily",
+      "title": "Liverpool without Van Dijk and Gravenberch for Carabao Cup quarter-final",
+      "summary": "Liverpool head coach Andoni Iraola ruled captain Virgil van Dijk and midfielder Ryan Gravenberch out of Wednesday's Carabao Cup quarter-final against Bournemouth at Anfield. Van Dijk has a swollen knee and Iraola said Liverpool would take no risks; Gravenberch is training alone and still feels pain in boots. Wataru Endo remains sidelined with a soleus injury, while Giorgi Mamardashvili will start in goal and Bradley Barcola and Alexis Mac Allister return from suspension.",
+      "category": "football",
+      "priority": 65,
+      "publishedAt": "2026-12-16T05:00:00.000Z",
+      "updatedAt": "2026-12-16T05:20:00.000Z",
+      "retrievedAt": "2026-12-16T05:20:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "liverpool",
+        "carabao-cup",
+        "virgil-van-dijk",
+        "injury"
+      ],
+      "sources": [
+        {
+          "publisher": "BBC Sport",
+          "url": "https://www.bbc.co.uk/sport/football/articles/cjwy597v35z4o",
+          "publishedAt": "2026-12-15T16:30:00.000Z"
+        },
+        {
+          "publisher": "Liverpool FC",
+          "url": "https://www.liverpoolfc.com/news/liverpool-v-bournemouth-carabao-cup-team-news",
+          "publishedAt": "2026-12-15T17:30:00.000Z"
+        }
+      ]
+    },
     {
       "id": "2026-12-11-global-tech-selloff-ai-financing",
       "kind": "daily",
