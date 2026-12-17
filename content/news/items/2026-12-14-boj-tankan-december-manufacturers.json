@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-14-boj-tankan-december-manufacturers",
+  "title": "Japan's big manufacturers turn more confident as the BOJ weighs a hike",
+  "summary": "The Bank of Japan's December Tankan, collected between 10 November and 11 December, put the large-manufacturers sentiment index at plus 27, three points above September, with large non-manufacturers up one point at plus 36. Both groups expect conditions to soften by March, to plus 23 and plus 31 respectively. The survey is the last major data point before the BOJ's December policy decision, scheduled for 18 December.",
+  "category": "economy-markets",
+  "priority": 64,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "japan",
+    "boj",
+    "tankan"
+  ],
+  "sources": [
+    {
+      "publisher": "Bank of Japan",
+      "url": "https://www.boj.or.jp/en/statistics/tk/yoshi/tk2612.htm",
+      "publishedAt": "2026-12-13T23:50:00Z"
+    }
+  ]
+}

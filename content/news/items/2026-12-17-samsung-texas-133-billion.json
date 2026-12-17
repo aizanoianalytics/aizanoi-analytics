@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-17-samsung-texas-133-billion",
+  "title": "Samsung raises Texas chip investment to $133 billion, adds three 2nm fabs",
+  "summary": "Samsung will lift its Texas semiconductor investment to $133 billion and build three additional 2-nanometre fabs, CNBC reported. The expansion deepens one of the largest foreign manufacturing commitments in the United States in a week when Micron agreed an $8.5 billion memory supply deal with Apple and TSMC confirmed a separate $22.6 billion Texas plant. Samsung's move comes as memory and logic shortages raise chip prices and push customers toward domestic capacity.",
+  "category": "technology",
+  "priority": 60,
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/16/samsung-texas-chip-fab-expansion.html",
+      "publishedAt": "2026-12-16T20:00:00Z"
+    }
+  ],
+  "tags": [
+    "samsung",
+    "semiconductors",
+    "texas",
+    "fabs"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-17T05:00:00Z",
+  "updatedAt": "2026-12-17T05:05:00Z",
+  "retrievedAt": "2026-12-17T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-hull-city-tottenham-sixth",
+  "title": "Hull City beat Tottenham 2-0 and climb to sixth",
+  "summary": "Hull City beat Tottenham Hotspur 2-0 at the MKM Stadium on Monday night, scoring through an Antonin Kinsky own goal on 10 minutes and an Oli McBurnie penalty on 21 minutes after Mohammed Kudus handled a corner. Tottenham had about 80 percent possession but could not beat goalkeeper Konstantinos Tzolakis; the win lifts Hull to sixth on 24 points and leaves Spurs 12th on 20.",
+  "category": "football",
+  "priority": 64,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "premier-league",
+    "hull-city",
+    "tottenham"
+  ],
+  "sources": [
+    {
+      "publisher": "Sky Sports",
+      "url": "https://skysports.com/football/hull-city-vs-tottenham-hotspur/report/559589",
+      "publishedAt": "2026-12-14T23:46:00Z"
+    },
+    {
+      "publisher": "FOX Sports",
+      "url": "https://www.foxsports.com/soccer/premier-league-hull-city-vs-tottenham-hotspur-dec-14-2026-game-boxscore-1072931",
+      "publishedAt": "2026-12-14T22:00:00Z"
+    }
+  ]
+}

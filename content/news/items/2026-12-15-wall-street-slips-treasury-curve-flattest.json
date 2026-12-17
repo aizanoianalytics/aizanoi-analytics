@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-wall-street-slips-treasury-curve-flattest",
+  "title": "Wall Street slips as the Treasury curve flattens to a two-year tightest",
+  "summary": "US stocks closed lower on Monday, with the S&P 500 and Nasdaq 100 down more than 1 percent, as investors weighed Oracle's earnings and a second round of inflation data due Tuesday. The 30-year Treasury yield fell to 5.23 percent and the gap between two- and 10-year yields narrowed to about 12 basis points, the tightest since December 2024, after St. Louis Fed President Alberto Musalem said a few more rate hikes are needed.",
+  "category": "economy-markets",
+  "priority": 68,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "stocks",
+    "treasuries",
+    "federal-reserve"
+  ],
+  "sources": [
+    {
+      "publisher": "Bloomberg via swissinfo",
+      "url": "https://swissinfo.ch/eng/stocks-drop%2C-treasuries-rally-before-oracle-report%3A-markets-wrap/92535621",
+      "publishedAt": "2026-12-14T22:10:37Z"
+    },
+    {
+      "publisher": "The Wall Street Journal via Yahoo Finance",
+      "url": "https://finance.yahoo.com/economy/policy/articles/u-two-10-yield-spread-095000016.html",
+      "publishedAt": "2026-12-14T21:02:00Z"
+    }
+  ]
+}

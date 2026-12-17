@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-13-us-china-ai-safety-talks-stall",
+  "title": "US-China AI safety track stalls as chip curbs dominate the agenda",
+  "summary": "Nikkei Asia reported on 12 December that high-level talks between Washington and Beijing on AI safety have stalled, with a planned follow-up session in Shenzhen never taking place and an AI incident hotline between Treasury Secretary Scott Bessent and Vice-Premier He Lifeng still unbuilt. The working-level track had been meant to cover autonomous weapons and AI in nuclear command. The impasse comes ahead of a Trump-Xi meeting in Miami, where negotiators also see little prospect of extending the Busan trade truce that expires on 10 January.",
+  "category": "ai",
+  "priority": 70,
+  "sources": [
+    {
+      "publisher": "Nikkei Asia",
+      "url": "https://asia.nikkei.com/politics/international-relations/us-china-tensions/us-china-ai-safety-talks-falter-under-fresh-chip-export-curbs",
+      "publishedAt": "2026-12-12T10:40:00Z"
+    },
+    {
+      "publisher": "South China Morning Post (via The Star)",
+      "url": "https://thestar.com.my/aseanplus/aseanplus-news/2026/12/11/what-to-expect-when-xi-jinping-and-donald-trump-meet-for-a-fourth-time-in-2026",
+      "publishedAt": "2026-12-11T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "ai-safety",
+    "us-china",
+    "export-controls",
+    "policy"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-13T05:00:00Z",
+  "updatedAt": "2026-12-13T05:00:00Z",
+  "retrievedAt": "2026-12-13T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

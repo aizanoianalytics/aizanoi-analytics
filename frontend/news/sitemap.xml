@@ -1,6 +1,126 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/four-states-ai-lawsuit/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>Four US states sue OpenAI, Anthropic, Meta and others over AI safety</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/gemini-titanium-cyber-defense/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>Google opens Gemini Titanium cyber model to vetted defenders only</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/google-ftc-coppa-1-billion/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>Google to pay record $1 billion over Gemini defaults for children</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/liverpool-bournemouth-carabao/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>Liverpool reach Carabao Cup semis with 4-2 win over Bournemouth</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/psg-intercontinental-cup/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>PSG retain Intercontinental Cup with 2-0 win over Sundowns</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/boe-ecb-rate-hikes/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>Bank of England and ECB expected to raise rates on Thursday</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/wall-street-tech-rally-dollar/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>Tech rally lifts Wall Street as dollar hits 21-month high</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/gemini-live-duplex-1/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>Google adds full-duplex voice model Gemini Live Duplex 1</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/samsung-texas-133-billion/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>Samsung raises Texas chip investment to $133 billion, adds three 2nm fabs</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/tsmc-texas-22-billion-fab/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>TSMC confirms $22.6 billion chip plant in Texas</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/anthropic-arm-model-hardware-standard/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>Anthropic names Arm leading co-developer of device standard for AI agents</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/replit-acquires-cline/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>Replit buys open-source coding agent Cline in its largest deal</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/spacex-broadcom-ai-chip/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>SpaceX developing in-house AI chip with Broadcom, sources say</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/anthropic-17-billion-chip-financing/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>Anthropic in talks to borrow about $17 billion for Nvidia chips</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-17/crystal-palace-sunderland-carabao/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
+      <news:title>Crystal Palace beat Sunderland 1-0 to reach Carabao Cup semi-finals</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://aizanoianalytics.com/news/2026-12-16/openai-skydive-mac-computer-use/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
@@ -118,6 +238,126 @@
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
       <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
       <news:title>Liverpool without Van Dijk and Gravenberch for Carabao Cup quarter-final</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/oracle-q2-backlog-falls/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>Oracle beats estimates but its $638 billion backlog shrinks</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/openai-skydive-voice-mac/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>OpenAI&#39;s Skydive turns ChatGPT for macOS into a voice-controlled computer</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/cloudflare-8-6-billion-ai-deal/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>Cloudflare signs a seven-year, $8.6 billion AI computing deal</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/google-free-gemini-agent/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>Google opens its free Gemini agent to four countries</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/wall-street-slips-treasury-curve-flattest/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>Wall Street slips as the Treasury curve flattens to a two-year tightest</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/azure-storage-outage-rdagent/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>Azure Storage outage traced to failing host agent&#39;s memory corruption</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/china-november-activity-misses/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>China&#39;s November activity misses forecasts as growth leans on exports</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/cma-orders-meta-whatsapp-ai-agents/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>UK regulator orders Meta to keep rival AI agents on WhatsApp</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/deepseek-v4-1-flash-1214-open-weights/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>DeepSeek swaps in V4.1-Flash-1214 with MIT-licensed weights</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/hull-city-tottenham-sixth/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>Hull City beat Tottenham 2-0 and climb to sixth</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/apple-delays-siri-recap-live-rewind/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>Apple holds back Siri Recap and Live Rewind from public release</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/cruz-azul-apertura-penalties/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>Cruz Azul win a second straight Liga MX title on penalties</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/microsoft-smal-edit-refusal-fools-gold/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>A small weight edit strips AI refusals; Microsoft says a deeper defense can hold</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/man-city-appeal-hearing-opens/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>Manchester City&#39;s appeal against Premier League verdict opens in London</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-15/supreme-court-declines-apple-watch-case/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T05:00:00.000Z</news:publication_date>
+      <news:title>Supreme Court leaves Apple Watch import-ban ruling in place</news:title>
     </news:news>
   </url>
 </urlset>
