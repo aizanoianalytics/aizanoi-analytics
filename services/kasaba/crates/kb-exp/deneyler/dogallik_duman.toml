@@ -1,0 +1,18 @@
+name = "dogallik_duman"
+seeds = [101, 102]
+years = 20
+verify_determinism = true
+
+[[conditions]]
+name = "eski_egri_kapilar"
+[conditions.switches]
+legacy_mortality_curve = true
+legacy_birth_gates = true
+
+[[conditions]]
+name = "yeni_p1_p2"
+
+[[conditions]]
+name = "yeni_p1_eski_kapilar"
+[conditions.switches]
+legacy_birth_gates = true

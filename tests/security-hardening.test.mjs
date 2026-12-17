@@ -59,7 +59,10 @@ test('shell escapes dynamic notification and command content',()=>{
 test('public runtime is fully static-first with no application reverse proxy',()=>{
   assert.match(nginx,/location = \/api\/chat[\s\S]*return 410;/);
   assert.match(nginx,/location \^~ \/api\/[\s\S]*return 404;/);
-  assert.deepEqual(nginxProxyTargets,[],'no application reverse proxy may exist after the Fly retirement');
+  // Only the route-scoped Kasaba Arena shared-world API may be proxied; it is a
+  // loopback stdlib service under /arcade/kasaba-arena/api/ and grants nothing else.
+  assert.deepEqual(nginxProxyTargets,['http://127.0.0.1:8642'],'only the route-scoped Kasaba Arena world API may be proxied after the Fly retirement');
+  assert.match(nginx,/location \^~ \/arcade\/kasaba-arena\/api\/ \{[\s\S]*?proxy_pass http:\/\/127\.0\.0\.1:8642;/, 'the loopback API proxy must stay scoped to its own location');
   assert.doesNotMatch(nginx,/127\.0\.0\.1:3001/);
   assert.doesNotMatch(nginx,/127\.0\.0\.1:8787/);
   assert.doesNotMatch(browserApp,/proxy_pass|127\.0\.0\.1:3001/);

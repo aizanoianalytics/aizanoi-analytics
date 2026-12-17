@@ -1,0 +1,16 @@
+[package]
+name = "kb-bot"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+kb-core = { path = "../kb-core" }
+wasmi = "=0.40.0"
+
+[dev-dependencies]
+kb-bot-sdk = { path = "../kb-bot-sdk" }
+wat = "1"
+
+[[bin]]
+name = "kb-bot-check"
+path = "src/check.rs"

@@ -52,6 +52,11 @@ http {
       include ${root}/infra/nginx/snippets/aizanoi-kasaba-arena-security-headers.conf.example;
       try_files \$uri \$uri/ =404;
     }
+    location ^~ /arcade/kasaba-arena/api/ {
+      proxy_pass http://127.0.0.1:8642;
+      proxy_set_header Host \$host;
+      client_max_body_size 16k;
+    }
 
     location ^~ /analytics/markets/ {
       include ${root}/infra/nginx/snippets/aizanoi-dungeon-markets-security-headers.conf.example;

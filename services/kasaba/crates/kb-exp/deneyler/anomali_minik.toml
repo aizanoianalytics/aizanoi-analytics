@@ -1,0 +1,7 @@
+name = "anomali_minik"
+years = 60
+seeds = [101, 102, 103, 104]
+verify_determinism = false
+
+[[conditions]]
+name = "botsuz"

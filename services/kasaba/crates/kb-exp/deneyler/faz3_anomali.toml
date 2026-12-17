@@ -1,0 +1,7 @@
+name = "faz3_anomali"
+seeds = [101, 102, 103, 104, 105, 106, 107, 108]
+years = 100
+verify_determinism = false
+
+[[conditions]]
+name = "varsayilan"

@@ -59,6 +59,14 @@ server {
     # relative asset URLs in index.html resolve under this route.
     location = /arcade/kasaba-arena { return 301 /arcade/kasaba-arena/; }
     location ^~ /arcade/kasaba-arena/ { include snippets/aizanoi-kasaba-arena-security-headers.conf; try_files $uri $uri/ =404; expires -1; }
+    # Kasaba Arena shared-world API: loopback stdlib Python service (127.0.0.1:8642).
+    # The proxy target carries NO trailing URI so the full /arcade/kasaba-arena/api/... path passes through.
+    location ^~ /arcade/kasaba-arena/api/ {
+        proxy_pass http://127.0.0.1:8642;
+        proxy_set_header Host $host;
+        client_max_body_size 16k;
+        proxy_read_timeout 30s;
+    }
     # Trade Arena live tails: recent closed bars published by the private updater
     # (scripts/trade-arena/update_live.py, aizanoi-trade-arena-live.timer). Static JSON only,
     # same strict shared headers; a missing directory simply means archive-only races.

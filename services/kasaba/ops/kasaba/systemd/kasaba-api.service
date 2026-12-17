@@ -1,0 +1,22 @@
+[Unit]
+Description=Kasaba Arena loopback HTTP API
+After=kasaba-world.service
+Wants=kasaba-world.service
+
+[Service]
+Type=simple
+User=kasaba
+Group=kasaba
+WorkingDirectory=/srv/kasaba
+ExecStart=/usr/bin/python3 -B /srv/kasaba/ops/kasaba/service.py --port 8642 --checkpoint /srv/kasaba/world/auto.ckpt.gz --serve-dir /srv/kasaba/commands --password-file /etc/kasaba/admin.pass --token-file /etc/kasaba/admin.token --origin https://aizanoianalytics.com --cookie-secure
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/kasaba/commands
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
