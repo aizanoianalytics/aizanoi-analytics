@@ -53,7 +53,7 @@ export async function mount({ container }) {
 
   const note = document.createElement('p');
   note.className = 'ka-app-note';
-  note.textContent = 'Turkish-language town simulation. Each visit runs its own simulation in this browser; a refresh restarts it.';
+  note.textContent = 'Turkish-language town simulation. One shared town runs on the server at 16×; every visitor watches the same world and a refresh keeps it.';
 
   root.append(head, frame, note);
   container.append(root);
