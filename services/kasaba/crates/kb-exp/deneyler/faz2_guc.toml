@@ -1,0 +1,35 @@
+name = "faz2_guc"
+years = 150
+seeds = [101, 102, 103, 104, 105, 106, 107, 108]
+verify_determinism = true
+
+[[conditions]]
+name = "power_off"
+[conditions.switches]
+power_status = false
+power_extortion = false
+power_patronage = false
+power_feuds = false
+power_family_reputation = false
+power_violence_guardrail = false
+
+[[conditions]]
+name = "power_on"
+[conditions.switches]
+power_status = true
+power_extortion = true
+power_patronage = true
+power_feuds = true
+power_family_reputation = true
+power_violence_guardrail = true
+
+[[conditions]]
+name = "power_weak_institutions"
+[conditions.switches]
+power_status = true
+power_extortion = true
+power_patronage = true
+power_feuds = true
+power_family_reputation = true
+power_violence_guardrail = true
+guards_enabled = false

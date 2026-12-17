@@ -1,0 +1,17 @@
+name = "fazm_mulkiyet"
+years = 150
+seeds = [101, 102, 103, 104, 105, 106, 107, 108]
+verify_determinism = true
+
+[[conditions]]
+name = "miri_kontrol"
+[conditions.switches]
+property_privatization = false
+
+[[conditions]]
+name = "tam_faz_m"
+
+[[conditions]]
+name = "tek_varis"
+[conditions.switches]
+inheritance_norm = "SingleHeir"

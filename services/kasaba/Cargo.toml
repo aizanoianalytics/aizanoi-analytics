@@ -1,0 +1,10 @@
+[workspace]
+resolver = "2"
+members = ["crates/kb-core", "crates/kb-view", "crates/kb-run", "crates/kb-bot", "crates/kb-bot-sdk", "crates/kb-exp"]
+exclude = ["bots/durust_esnaf", "bots/firsatci"]
+
+[profile.release]
+debug = 1
+
+[profile.dev]
+opt-level = 1

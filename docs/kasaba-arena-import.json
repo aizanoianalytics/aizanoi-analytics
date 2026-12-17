@@ -1,74 +1,75 @@
 {
-  "archive": {
-    "name": "Kasaba-Arena-Import.zip",
-    "sha256": "421cd20ca07289720faed9387799b6b245a28d8bc0a8f0d8042973c4bb4a6be1",
-    "supplierManifest": "SHA256SUMS (verified before any transformation)"
+  "package": {
+    "name": "Kasaba-Arena-v2-20261217-claude-LZMA.zip",
+    "sha256": "8f2af88fca3853e577d9b9ba57dd8f0eed239702ac71da47b48582c4891f46cd",
+    "supplierManifest": "SHA256SUMS (142 entries, verified before any transformation)"
   },
   "route": "/arcade/kasaba-arena/",
   "files": [
     {
       "path": "index.html",
-      "sha256": "3eed5b42c0c161f2c36b4b7cc18efe5dbdde42d24deecf137007b7108870a66c",
-      "sourceSha256": "3eed5b42c0c161f2c36b4b7cc18efe5dbdde42d24deecf137007b7108870a66c"
+      "sha256": "1bc982decec4da22326c54fe47e1d5dc3533eca5fa0ecce51edbcc2470535543",
+      "sourceSha256": "1bc982decec4da22326c54fe47e1d5dc3533eca5fa0ecce51edbcc2470535543"
     },
     {
       "path": "player.css",
-      "sha256": "7a9c1f7c6ad3e2d1d7a80803bc9d64876205f4af17861aa2b6be78767bd4c5dd",
-      "sourceSha256": "7a9c1f7c6ad3e2d1d7a80803bc9d64876205f4af17861aa2b6be78767bd4c5dd"
+      "sha256": "24232c7e5b6e2169038383c2fcc9f9f9d7daa30e21e2906f5313951cf2aa049e",
+      "sourceSha256": "24232c7e5b6e2169038383c2fcc9f9f9d7daa30e21e2906f5313951cf2aa049e"
     },
     {
       "path": "player.js",
-      "sha256": "25d372424e9235e3e12d0567af99720c25ce01e3e7c0fece9de2e56e02dde58b",
-      "sourceSha256": "25d372424e9235e3e12d0567af99720c25ce01e3e7c0fece9de2e56e02dde58b"
+      "sha256": "b4e6540191f0b06243b43019b1dccb99e7f7cdb2eb39ee14a1bbd459c0f6dfc5",
+      "sourceSha256": "54880faded29603ff2c2597bd2c1f6199bd677643edf8d566568479f207238ac",
+      "transformation": "CRLF normalized to LF on copy"
     },
     {
       "path": "mq.js",
       "sha256": "62b85e802b195241abbb3e8b3efefb172dd7d70b4befb764f4c5424093eeb823",
       "sourceSha256": "26d10fb183d5f08bda8289c88572396e41e7ce1c69a4d9987ab80a12568ac386",
-      "transformation": "CRLF line endings normalized to LF on copy"
+      "transformation": "CRLF normalized to LF on copy"
     },
     {
       "path": "kb-view.wasm",
-      "sha256": "072629bbe7d3ba3b9f23de79244a019e4d06e6d3e3f05596c8b4c8b64d43684a",
-      "sourceSha256": "072629bbe7d3ba3b9f23de79244a019e4d06e6d3e3f05596c8b4c8b64d43684a"
+      "sha256": "657557adb47d7cdf9efdf661375cf7510b717383f5bed9ea64e0429eaf4f9480",
+      "sourceSha256": "657557adb47d7cdf9efdf661375cf7510b717383f5bed9ea64e0429eaf4f9480"
     },
     {
       "path": "NOTICE.txt",
       "sha256": "5701f9aec9aca7893c0963b4ce83c9863960d9079662af9667a7d11f264d65ed",
       "sourceSha256": "7a90f988d883158c195cd0f6bc6246705614ee804b1cb1e6f7d05211cc53e854",
-      "transformation": "CRLF line endings normalized to LF on copy"
+      "transformation": "CRLF normalized to LF on copy"
     }
   ],
   "notImported": [
     {
-      "path": "README.md",
-      "reason": "supplier integration instructions; summarized in this document"
+      "path": "bin/kb-run (60.5 MB x86_64-musl ELF, sha256 ed3b32a4e8c1fc859cce7ed6fa62135da0572f3c9b09551d42b357edc82da1c6)",
+      "reason": "build artifact; installed server-side at /srv/kasaba/bin/kb-run, not committed to git (repo size); buildable from services/kasaba/crates with cargo build --locked --release -p kb-run"
     },
     {
-      "path": "qa/smoke.py",
-      "reason": "supplier Playwright smoke script; repository browser suite tests/browser/kasaba-arena.test.mjs replaces it and no Python enters the public web root"
+      "path": "assets/atlas.json, assets/atlas.png",
+      "reason": "view build inputs embedded by crates/kb-view/build.rs; not runtime-fetched files"
+    },
+    {
+      "path": "ops/kasaba/DEPLOY.md",
+      "reason": "duplicated guidance folded into docs/KASABA_ARENA_V2.md (kept at services/kasaba/ops/kasaba/DEPLOY.md as supplied)"
     }
   ],
-  "added": [
+  "services": [
     {
-      "path": "frontend/arcade/kasaba-arena/index.md",
-      "reason": "repository router convention for every arcade route"
+      "path": "services/kasaba/crates, Cargo.toml, Cargo.lock",
+      "reason": "supplied Rust workspace: deterministic sim core, runner, view, experiments"
     },
     {
-      "path": "frontend/js/v3/apps/kasaba-arena/",
-      "reason": "AizanoiOS desktop entry framing the standalone document"
+      "path": "services/kasaba/ops/kasaba/service.py",
+      "reason": "loopback admin/state HTTP API (stdlib only)"
     },
     {
-      "path": "frontend/assets/icons/aizanoi-kasaba-arena.svg",
-      "reason": "AizanoiOS desktop icon"
+      "path": "services/kasaba/ops/kasaba/systemd/*.service",
+      "reason": "service unit examples for the shared world and API"
     },
     {
-      "path": "infra/nginx/snippets/aizanoi-kasaba-arena-security-headers.conf.example",
-      "reason": "route-scoped CSP for WebAssembly compilation"
-    },
-    {
-      "path": "docs/KASABA_ARENA_IMPORT.md",
-      "reason": "import provenance and integration record"
+      "path": "services/kasaba/KURULUM.md, VERIFICATION.md",
+      "reason": "supplier install and verification notes"
     }
   ],
   "licenseCheck": {
@@ -84,5 +85,6 @@
     ],
     "verified": "crates.io API and crate tarballs (2026-12-15): none of the six packages ships a LICENSE*/COPYING*/NOTICE* file; Cargo manifests declare quad-rand 0.2.3 = MIT, wasmi family 0.40.0 = MIT/Apache-2.0, wasmparser 0.221.3 = Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT. The supplied NOTICE.txt already appends MIT texts for the wasmi family and wasmparser; for quad-rand only the manifest declaration exists upstream, so no license text is reproduced beyond the manifest reference and the repository URL.",
     "ownerDecisionNeeded": "quad-rand 0.2.3 has no published license text anywhere upstream (github.com/not-fl3/quad-rand has no license file; crates.io declares MIT). Owner confirmation that the MIT manifest declaration is acceptable is requested before production publication."
-  }
+  },
+  "servicesLineEndings": "121 of 134 supplied text files under services/kasaba/ were CRLF and were normalized to LF on copy; content unchanged"
 }

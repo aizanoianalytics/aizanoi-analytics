@@ -7,6 +7,9 @@ const sw = read('frontend/service-worker.js');
 const release = read('frontend/release.js');
 const index = read('frontend/index.html');
 const nginx = read('infra/nginx/aizanoianalytics.com.conf.example');
+// The only permitted reverse proxy: the loopback Kasaba Arena shared-world API,
+// scoped to its own route. Every historical proxy target stays forbidden.
+const allowedProxyTargets = ['http://127.0.0.1:8642'];
 const nginxProxyTargets = [...nginx.matchAll(/proxy_pass\s+([^;]+);/g)].map((match) => match[1]);
 const nginxStaticHeaders = read('infra/nginx/snippets/aizanoi-static-security-headers.conf.example');
 const architecture = read('ARCHITECTURE.md');
@@ -31,7 +34,7 @@ function releaseMetadata() {
 test('Aizanoi public runtime is static-first and static-only', () => {
   assert.equal(existsSync('backend'), false, 'backend directory must remain removed');
   assert.equal(existsSync('infra/systemd/aizanoi-backend.service.example'), false, 'obsolete backend systemd unit returned');
-  assert.deepEqual(nginxProxyTargets, [], 'the retired Fly service was the only proxy exception; none may remain');
+  assert.deepEqual(nginxProxyTargets, allowedProxyTargets, 'only the route-scoped Kasaba Arena world API may be proxied; the retired Fly service must not return');
   assert.doesNotMatch(nginx, /127\.0\.0\.1:3001/);
   assert.doesNotMatch(nginx, /127\.0\.0\.1:8787/);
   assert.doesNotMatch(nginx, /telemetry-1/);
@@ -79,8 +82,9 @@ test('mutable static requests are network-first with cache fallback for offline 
 test('nginx fails closed for historical API paths', () => {
   assert.match(nginx, /location = \/api\/chat[\s\S]*return 410;/);
   assert.match(nginx, /location \^~ \/api\/[\s\S]*return 404;/);
-  assert.deepEqual(nginxProxyTargets, []);
+  assert.deepEqual(nginxProxyTargets, allowedProxyTargets);
   assert.doesNotMatch(nginx, /127\.0\.0\.1:3001/);
+  assert.doesNotMatch(nginx, /location\s+\^~\s+\/api\/api\/[\s\S]*?proxy_pass/, 'historical /api/ paths must never be proxied');
 });
 
 test('static delivery baseline enables compression, manifest MIME and hardened script policy', () => {

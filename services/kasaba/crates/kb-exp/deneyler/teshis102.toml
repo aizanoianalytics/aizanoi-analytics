@@ -1,0 +1,26 @@
+# Tohum 102 nüfus/stok teşhisi (iş 21/22): önce tek kol, sonra etkileşimli.
+name = "teshis102"
+seeds = [102]
+years = 60
+verify_determinism = false
+
+[[conditions]]
+name = "Yalin"
+
+[[conditions]]
+name = "Tam_kasaba"
+[conditions.switches]
+power_status = true
+power_extortion = true
+power_patronage = true
+power_feuds = true
+power_family_reputation = true
+power_violence_guardrail = true
+craft_specialization = true
+craft_apprenticeship = true
+craft_guilds = true
+craft_price_review = true
+culture_learning = true
+culture_norms = true
+culture_networks = true
+culture_rituals = true

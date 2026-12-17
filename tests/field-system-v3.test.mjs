@@ -24,6 +24,9 @@ const manifest = read('frontend/manifest.webmanifest');
 const sw = read('frontend/service-worker.js');
 const worldsIndex = read('frontend/worlds/index.html');
 const nginx = read('infra/nginx/aizanoianalytics.com.conf.example');
+// The only permitted reverse proxy: the loopback Kasaba Arena shared-world API,
+// scoped to its own route. Every historical proxy target stays forbidden.
+const allowedProxyTargets = ['http://127.0.0.1:8642'];
 const nginxProxyTargets = [...nginx.matchAll(/proxy_pass\s+([^;]+);/g)].map((match) => match[1]);
 const product = read('PRODUCT.md');
 const contentPolicy = read('CONTENT_POLICY.md');
@@ -221,7 +224,8 @@ assert.doesNotMatch(sw, /os-(?:platform|unified|product-polish|v2)\.js/);
 assert.match(worldsIndex, /\/worlds\/aizanoi-225\//);
 assert.match(nginx, /location = \/api\/chat[\s\S]*return 410;/);
 assert.match(nginx, /location \^~ \/api\/[\s\S]*return 404;/);
-assert.deepEqual(nginxProxyTargets, [], 'the retired Fly telemetry proxy must not remain in the nginx topology');
+assert.deepEqual(nginxProxyTargets, allowedProxyTargets, 'only the route-scoped Kasaba Arena world API may be proxied; the retired Fly telemetry proxy must not remain');
+assert.match(nginx, /location \^~ \/arcade\/kasaba-arena\/api\/ \{[\s\S]*?proxy_pass http:\/\/127\.0\.0\.1:8642;/, 'the loopback proxy must stay scoped to the kasaba api location');
 assert.doesNotMatch(nginx, /127\.0\.0\.1:3001/);
 
 const canonicalFiles = walk(frontend).filter((file) => /\.(?:html|css|js|json|webmanifest|svg|xml|txt)$/i.test(file));

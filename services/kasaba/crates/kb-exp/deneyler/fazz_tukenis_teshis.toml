@@ -1,0 +1,7 @@
+name = "fazz_tukenis_teshis"
+seeds = [105, 106]
+years = 150
+verify_determinism = false
+
+[[conditions]]
+name = "kapali"

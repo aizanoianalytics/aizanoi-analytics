@@ -1,0 +1,11 @@
+name = "ornek_terbiye"
+years = 50
+seeds = [101, 102, 103, 104, 105, 106, 107, 108]
+verify_determinism = true
+
+[[conditions]]
+name = "botsuz"
+
+[[conditions]]
+name = "iki_terbiye"
+bots = ["../../../bots/durust_esnaf.wasm", "../../../bots/firsatci.wasm"]
