@@ -92,12 +92,12 @@ test('without the world API the cabinet reports the missing server instead of fa
   await cabinet({ viewport: { width: 1280, height: 800 } }, async ({ page, pageErrors, requests }) => {
     await page.goto(route, { waitUntil: 'load', timeout: 90000 });
     await page.waitForFunction(
-      () => /Sunucuya bağlanılamadı|Oyun başlatılamadı|Bağlanıyor/.test(document.getElementById('status')?.textContent || ''),
+      () => /Sunucuya bağlanılamadı|Oyun başlatılamadı/.test(document.getElementById('status')?.textContent || ''),
       null,
       { timeout: 90000 },
     );
     const status = await page.locator('#status').textContent();
-    assert.match(status, /Sunucuya bağlanılamadı|Oyun başlatılamadı|Bağlanıyor…/, `unexpected status: ${status}`);
+    assert.match(status, /Sunucuya bağlanılamadı|Oyun başlatılamadı/, `unexpected status: ${status}`);
     assert.equal(await page.locator('#status').isVisible(), true, 'the connection state stays visible');
     // The client must reach for its own same-origin API and nothing else.
     const api = requests.filter((item) => item.url.includes('/arcade/kasaba-arena/api/'));
