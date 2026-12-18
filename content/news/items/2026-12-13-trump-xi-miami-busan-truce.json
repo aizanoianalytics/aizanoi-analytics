@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-13-trump-xi-miami-busan-truce",
+  "title": "Miami summit looms with the Busan trade truce expiring on 10 January",
+  "summary": "Donald Trump and Xi Jinping meet for the fourth time this year on the sidelines of the G20 in Miami on 14-15 December, with negotiators expecting rapport rather than breakthroughs, the South China Morning Post reported. Talks on extending the Busan arrangement, which reduced US tariffs on some Chinese goods and paused rare-earth controls until 10 January, have made little progress, and work on an AI incident framework has barely moved since September. Sources said a pending bill coordinating allied chip-equipment controls would severely test the truce.",
+  "category": "economy-markets",
+  "priority": 66,
+  "sources": [
+    {
+      "publisher": "South China Morning Post (via The Star)",
+      "url": "https://thestar.com.my/aseanplus/aseanplus-news/2026/12/11/what-to-expect-when-xi-jinping-and-donald-trump-meet-for-a-fourth-time-in-2026",
+      "publishedAt": "2026-12-11T00:00:00Z"
+    },
+    {
+      "publisher": "Nikkei Asia",
+      "url": "https://asia.nikkei.com/politics/international-relations/us-china-tensions/us-china-ai-safety-talks-falter-under-fresh-chip-export-curbs",
+      "publishedAt": "2026-12-12T10:40:00Z"
+    }
+  ],
+  "tags": [
+    "us-china",
+    "trade",
+    "g20",
+    "tariffs"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-13T05:00:00Z",
+  "updatedAt": "2026-12-13T05:00:00Z",
+  "retrievedAt": "2026-12-13T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

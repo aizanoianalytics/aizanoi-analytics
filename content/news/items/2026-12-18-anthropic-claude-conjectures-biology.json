@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-18-anthropic-claude-conjectures-biology",
+  "title": "Anthropic publishes 270 biology conjectures and $100m grant programme",
+  "summary": "Anthropic has released Claude Conjectures, an open catalogue of 270 biology leads its Claude agents surfaced from public genomic and protein data, and will fund outside labs with up to $100 million in grants. Each accepted project can receive $120,000 in cash plus $100,000 in Claude credits. The company says preliminary lab tests support four ideas, including a new family of RNA-guided DNA-cutting enzymes, but none has been confirmed in a living organism and the technical paper has not been peer-reviewed.",
+  "category": "ai",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/conjectures",
+      "publishedAt": "2026-12-17T14:00:00Z"
+    },
+    {
+      "publisher": "Fortune",
+      "url": "https://fortune.com/2026/12/17/anthropic-claude-ai-agents-biology-discoveries-conjectures-100-million-grants",
+      "publishedAt": "2026-12-17T17:00:00Z"
+    }
+  ],
+  "tags": [
+    "anthropic",
+    "claude",
+    "biology",
+    "research"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-18T05:00:00Z",
+  "updatedAt": "2026-12-18T05:05:00Z",
+  "retrievedAt": "2026-12-18T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

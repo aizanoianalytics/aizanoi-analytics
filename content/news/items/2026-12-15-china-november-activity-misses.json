@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-china-november-activity-misses",
+  "title": "China's November activity misses forecasts as growth leans on exports",
+  "summary": "China's retail sales rose 0.5 percent year on year in November and industrial output slowed to 4.6 percent, both below Reuters-polled forecasts, while fixed-asset investment fell 8.9 percent in the first eleven months. The data show an economy leaning on exports as domestic demand stays weak, ahead of a Trump-Xi meeting in Miami and the January 10 expiry of a trade truce.",
+  "category": "economy-markets",
+  "priority": 66,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "china",
+    "economy",
+    "trade"
+  ],
+  "sources": [
+    {
+      "publisher": "Reuters via Yahoo Finance",
+      "url": "https://finance.yahoo.com/economy/articles/chinas-factory-output-slows-november-020351500.html",
+      "publishedAt": "2026-12-15T03:48:23Z"
+    },
+    {
+      "publisher": "National Bureau of Statistics of China",
+      "url": "https://www.stats.gov.cn/english/PressRelease/202612/t20261215_1966085.html",
+      "publishedAt": "2026-12-15T02:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-14-bayern-first-defeat-hoffenheim-leverkusen-second",
+  "title": "Bayern lose their unbeaten league record as Leverkusen go second",
+  "summary": "Hoffenheim beat Bayern Munich 3-1, Adam Hlozek converting a penalty and restoring the lead after Nathaniel Brown had levelled, with Fisnik Asllani adding the third. Sven Ulreich saved a second Hoffenheim penalty at 1-1 to keep the score down. It is Bayern's first Bundesliga defeat of the season and leaves them four points behind Borussia Dortmund. Leverkusen's 3-0 win at Werder Bremen, through Christian Kofane, Afonso Moreira and Malik Tillman, lifted them above Bayern into second.",
+  "category": "football",
+  "priority": 66,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "bundesliga",
+    "bayern-munich",
+    "bayer-leverkusen"
+  ],
+  "sources": [
+    {
+      "publisher": "Bundesliga",
+      "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/13/tsg-hoffenheim-vs-fc-bayern-muenchen/liveticker",
+      "publishedAt": "2026-12-13T18:30:00Z"
+    },
+    {
+      "publisher": "Bundesliga",
+      "url": "https://www.bundesliga.com/en/bundesliga/news/werder-bremen-bayer-leverkusen-match-report-highlights-matchday-13-40415",
+      "publishedAt": "2026-12-13T20:00:00Z"
+    }
+  ]
+}

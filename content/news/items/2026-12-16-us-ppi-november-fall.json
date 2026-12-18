@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-16-us-ppi-november-fall",
+  "title": "US producer prices slip 0.1% as gasoline posts steep drop",
+  "summary": "The producer price index for final demand fell 0.1% in November after a revised 0.1% rise in October, the Bureau of Labor Statistics reported. A 15.6% slump in gasoline drove final demand goods down 1.4%, while services rose 0.5%. Core PPI, which excludes food, energy and trade services, increased 0.4% for a second month and was up 4.9% over the year. Headline PPI was 5.7% higher than a year earlier, down from 6.3% in October.",
+  "category": "economy-markets",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/news.release/archives/ppi_12152026.htm",
+      "publishedAt": "2026-12-15T13:30:00Z"
+    }
+  ],
+  "tags": [
+    "ppi",
+    "inflation",
+    "producer-prices",
+    "us-economy"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-16T05:00:00Z",
+  "updatedAt": "2026-12-16T05:20:00Z",
+  "retrievedAt": "2026-12-16T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

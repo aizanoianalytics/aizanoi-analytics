@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-14-chinese-labs-flagship-weights-delayed",
+  "title": "Five Chinese flagships now launch without open weights",
+  "summary": "The benchmarking firm Artificial Analysis says MiniMax-M4, Kimi K3.1 Pro, Qwen4 Max, Step 5 and GLM-5.4 all shipped without day-one weights, a reversal from a year ago when every leading Chinese flagship was downloadable at launch. Where weights do follow, they arrive between ten days and about three and a half weeks later, and licences have moved from MIT or Apache terms toward custom community and commercial agreements. DeepSeek's V4.1 Flash, released under MIT, remains the exception.",
+  "category": "ai",
+  "priority": 62,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "open-weights",
+    "china",
+    "licensing"
+  ],
+  "sources": [
+    {
+      "publisher": "Artificial Analysis",
+      "url": "https://x.com/ArtificialAnlys/status/2131416411432173963",
+      "publishedAt": "2026-12-11T00:00:00Z"
+    },
+    {
+      "publisher": "explainx.ai",
+      "url": "https://explainx.ai/blog/chinese-ai-labs-delay-open-weights-flagships-license-shift-claimed-vs-verified-december-2026",
+      "publishedAt": "2026-12-13T00:00:00Z"
+    }
+  ]
+}
