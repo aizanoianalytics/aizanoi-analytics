@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-microsoft-smal-edit-refusal-fools-gold",
+  "title": "A small weight edit strips AI refusals; Microsoft says a deeper defense can hold",
+  "summary": "Microsoft Azure researchers showed that an AI agent editing 0.04 to 0.39 percent of weights in two Qwen models removed refusal behavior while keeping MMLU and IFEval near baseline. They packaged the method as Sparbliterate and tested it against Fool's Gold, a training-based defense that makes harmful answers subtly wrong; 53 to 96 percent of useful-looking harmful answers still carried a critical flaw, versus 0 to 32 percent without the defense.",
+  "category": "ai",
+  "priority": 62,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "microsoft",
+    "ai-safety",
+    "research"
+  ],
+  "sources": [
+    {
+      "publisher": "Microsoft Research",
+      "url": "https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/",
+      "publishedAt": "2026-12-14T17:01:03Z"
+    },
+    {
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2612.10050v1",
+      "publishedAt": "2026-12-14T00:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-12-meta-universal-brain-model",
+  "title": "Meta trains one brain model across five kinds of recording",
+  "summary": "Meta's FAIR lab released a Universal Brain Model trained on 113,000 hours of recordings from 526 studies and more than 35,000 people, using a single encoder for EEG, MEG, intracranial EEG, fMRI and fNIRS. Meta says it ranks first on every device in NeuralBench, a new 74-task benchmark, scored 79% balanced accuracy on sleep staging and detected 82% of seizures in patients it never saw in training. The model, code and benchmark are published openly.",
+  "category": "ai",
+  "priority": 60,
+  "sources": [
+    {
+      "publisher": "Meta AI (FAIR)",
+      "url": "https://aidemos.atmeta.com/universal-brain/blog/",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    },
+    {
+      "publisher": "Meta FAIR (GitHub)",
+      "url": "https://github.com/facebookresearch/universal-brain",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "meta",
+    "neuroscience",
+    "foundation-models",
+    "eeg",
+    "open-research"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-12T05:00:00Z",
+  "updatedAt": "2026-12-12T05:00:00Z",
+  "retrievedAt": "2026-12-12T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-17-gemini-titanium-cyber-defense",
+  "title": "Google opens Gemini Titanium cyber model to vetted defenders only",
+  "summary": "Google introduced Gemini Titanium, a frontier model built for security work, and restricted it to approved partners through a new Fairwind Beacon tier of its programme for critical-infrastructure operators, allied governments and authorised red teams. Google priced the model at $6 per million input tokens and $30 per million output tokens. Chrome's security team said Titanium surfaced 140 previously unknown Chromium vulnerabilities during testing with Google's CodeMender patching agent.",
+  "category": "ai",
+  "priority": 76,
+  "sources": [
+    {
+      "publisher": "Google",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+      "publishedAt": "2026-12-16T17:00:00Z"
+    },
+    {
+      "publisher": "Aju Press",
+      "url": "https://ajupress.com/view/20261217104806615",
+      "publishedAt": "2026-12-17T01:49:00Z"
+    }
+  ],
+  "tags": [
+    "google",
+    "gemini",
+    "cybersecurity",
+    "model-launch"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-17T05:00:00Z",
+  "updatedAt": "2026-12-17T05:05:00Z",
+  "retrievedAt": "2026-12-17T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-16-cloudflare-8-6-billion-ai-compute-deal",
+  "title": "Cloudflare signs its first dedicated AI compute deal, worth over $8.6B",
+  "summary": "Cloudflare said it agreed to a seven-year deal worth more than $8.6 billion with an unnamed US AI company, comprising $7.9 billion of single-tenant CPU compute infrastructure and more than $750 million in cloud services. The agreement, signed December 10, averages more than $1.2 billion a year and requires roughly $2.3 billion of new capital spending, with initial capacity due at the end of the second quarter of fiscal 2027. Cloudflare said one customer will represent a significant share of future revenue.",
+  "category": "technology",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "Cloudflare",
+      "url": "https://cloudflare.net/news/news-details/2026/Cloudflare-Announces-8-6-Billion-Agreement-with-Leading-AI-Company/default.aspx",
+      "publishedAt": "2026-12-14T22:00:00Z"
+    },
+    {
+      "publisher": "Quartz",
+      "url": "https://qz.com/cloudflare-ai-computing-deal-8-6-billion-121526",
+      "publishedAt": "2026-12-15T12:00:00Z"
+    }
+  ],
+  "tags": [
+    "cloudflare",
+    "ai-infrastructure",
+    "cpu",
+    "data-centers"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-16T05:00:00Z",
+  "updatedAt": "2026-12-16T05:20:00Z",
+  "retrievedAt": "2026-12-16T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

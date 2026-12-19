@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-17-replit-acquires-cline",
+  "title": "Replit buys open-source coding agent Cline in its largest deal",
+  "summary": "Replit acquired Cline, the start-up behind an open-source AI coding agent used by engineering teams at Samsung, SAP and Oracle, in what Replit called its fourth and largest acquisition. Cline's agent stays available under the Apache 2.0 licence, but new account sign-ups closed on Wednesday and Cline credits and ClinePass subscriptions run until 15 January 2027. Neither company disclosed terms; Replit said Cline had more than 100,000 daily active users and 15 million downloads.",
+  "category": "ai",
+  "priority": 54,
+  "sources": [
+    {
+      "publisher": "Replit",
+      "url": "https://replit.com/news/replit-acquires-cline",
+      "publishedAt": "2026-12-16T17:00:00Z"
+    },
+    {
+      "publisher": "Cline",
+      "url": "https://cline.bot/announcement",
+      "publishedAt": "2026-12-16T17:00:00Z"
+    }
+  ],
+  "tags": [
+    "replit",
+    "cline",
+    "coding-agents",
+    "acquisition"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-17T05:00:00Z",
+  "updatedAt": "2026-12-17T05:05:00Z",
+  "retrievedAt": "2026-12-17T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

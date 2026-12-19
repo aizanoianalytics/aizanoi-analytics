@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-18-chinese-ai-video-models-wave",
+  "title": "Chinese AI video models crowd into film and advertising work",
+  "summary": "Chinese video-generation models have released a wave of upgrades aimed at professional film and advertising production. ByteDance unveiled Seedance 2.6 in Flagship and Flash editions, with the top tier supporting native 4K and new editing and clip-extension tools. Alibaba's HappyWan, Kuaishou's Kling 4.5 and AISphere's PixVerse V7 have pushed advertised clip length toward 45 to 60 seconds. Analysts told the Global Times that fast iteration reflects China's model-to-tool supply chain, although a stable profit model is still unclear.",
+  "category": "ai",
+  "priority": 58,
+  "sources": [
+    {
+      "publisher": "Global Times",
+      "url": "https://en.people.cn/n3/2026/1218/c90000-20530770.html",
+      "publishedAt": "2026-12-18T00:59:00Z"
+    },
+    {
+      "publisher": "TechNode",
+      "url": "https://technode.com/2026/12/16/bytedance-launches-seedance-2-6-with-improved-video-editing-and-extension/",
+      "publishedAt": "2026-12-16T12:00:00Z"
+    },
+    {
+      "publisher": "Caixin Global",
+      "url": "https://www.caixinglobal.com/2026-12-16/bytedance-launches-seedance-26-as-ai-video-price-war-heats-up-102516191.html",
+      "publishedAt": "2026-12-16T10:06:00Z"
+    }
+  ],
+  "tags": [
+    "video-models",
+    "bytedance",
+    "alibaba",
+    "kuaishou"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-18T05:00:00Z",
+  "updatedAt": "2026-12-18T05:05:00Z",
+  "retrievedAt": "2026-12-18T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

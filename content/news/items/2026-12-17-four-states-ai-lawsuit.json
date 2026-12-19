@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-17-four-states-ai-lawsuit",
+  "title": "Four US states sue OpenAI, Anthropic, Meta and others over AI safety",
+  "summary": "Attorneys general from four US states sued Alphabet, Anthropic, Meta, OpenAI and SpaceX on Wednesday, arguing that existing law already covers frontier AI and asking a federal court to halt development and release of high-risk systems until their safety can be independently verified. The complaint adds to a widening set of state-level legal challenges to AI laboratories and their release practices.",
+  "category": "ai",
+  "priority": 82,
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/16/four-states-sue-anthropic-openai-meta-spacex-over-safety-concerns.html",
+      "publishedAt": "2026-12-16T21:00:00Z"
+    },
+    {
+      "publisher": "The Washington Post",
+      "url": "https://www.washingtonpost.com/technology/2026/12/16/openai-anthropic-google-others-sued-by-states-over-ai-safety/",
+      "publishedAt": "2026-12-16T18:00:00Z"
+    }
+  ],
+  "tags": [
+    "ai-policy",
+    "litigation",
+    "openai",
+    "anthropic"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-17T05:00:00Z",
+  "updatedAt": "2026-12-17T05:05:00Z",
+  "retrievedAt": "2026-12-17T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

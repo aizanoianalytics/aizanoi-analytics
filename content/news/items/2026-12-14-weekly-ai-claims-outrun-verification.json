@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-14-weekly-ai-claims-outrun-verification",
+  "title": "The week AI stopped asking to be believed and started publishing receipts",
+  "summary": "Two releases set the week's terms. OpenAI published twelve mathematics manuscripts with formal Lean proofs an outside mathematician could check within days, after an Anthropic researcher listed overlapping claims without proofs at all. A formal proof can be verified by anyone with the tooling; a claim posted on X cannot. Anthropic's own survey of 490,074 users suggests the audience has noticed: safer development was the most common request worldwide, and about 6% of respondents in rich countries asked for a slowdown.",
+  "category": "ai",
+  "priority": 74,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "analysis",
+    "mathematics",
+    "verification"
+  ],
+  "sources": [
+    {
+      "publisher": "Scientific American",
+      "url": "https://www.scientificamerican.com/article/math-war-erupts-as-openai-undercuts-anthropic-proof-claims/",
+      "publishedAt": "2026-12-12T00:00:00Z"
+    },
+    {
+      "publisher": "What The Future",
+      "url": "https://whatthefuture.ai/wire/ai-proofs-test-maths-standards-for-trust-and-understanding",
+      "publishedAt": "2026-12-13T00:00:00Z"
+    },
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/",
+      "publishedAt": "2026-12-13T19:33:00Z"
+    }
+  ],
+  "kind": "weekly",
+  "week": "2026-W51"
+}
