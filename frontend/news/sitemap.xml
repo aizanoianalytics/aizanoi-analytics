@@ -1,6 +1,126 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/google-gemini-helium/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>Google releases Gemini Helium, a faster midrange model at the same token price</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/microsoft-post-quantum-2027/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>Microsoft brings post-quantum cryptography target forward to end of 2027</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/us-stocks-third-straight-gain/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>S&amp;P 500 closes above 7,300 as Wall Street posts a third straight gain</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/anthropic-pretraining-safeguards/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>Anthropic to block pretraining research on its next Claude Opus model</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/openai-gpt-live-1-2/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>OpenAI makes GPT-Live-1.2 its default voice model with live video</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/bis-47-entity-list/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>US adds 47 companies and people to export blacklist over chip diversion risk</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/boj-rate-hike-1-5/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>Bank of Japan raises its policy rate to 1.5%, a 31-year high</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/bayern-werder-bremen-2-0/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>Bayern end 2026 with a 2-0 win over Werder Bremen</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/carabao-semi-final-draw/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>Liverpool draw Crystal Palace and Everton face Manchester City in Carabao Cup semis</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/meta-muse-glimmer-1-5/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>Meta releases Muse Glimmer 1.5, a 30-billion-parameter open-weights model for local agents</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/belgium-fifa-balogun/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>Belgium seek legal advice over Balogun ban as FIFA defends its process</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/openai-codex-decision-survey/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>OpenAI finds researchers often cannot tell which decisions Codex made</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/gold-slips-dollar-rises/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>Gold falls 1.63% as the dollar extends its monthly gain</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/weride-rhd-robotaxi/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>WeRide rolls out its first mass-produced right-hand-drive robotaxi</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-19/quobly-st-cmos-quantum/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-19T05:00:00.000Z</news:publication_date>
+      <news:title>Quobly and STMicroelectronics detail a CMOS platform for silicon quantum chips</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://aizanoianalytics.com/news/2026-12-18/us-stocks-chip-rally-nvidia/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
@@ -238,126 +358,6 @@
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
       <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
       <news:title>Crystal Palace beat Sunderland 1-0 to reach Carabao Cup semi-finals</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/openai-skydive-mac-computer-use/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>OpenAI puts voice-controlled Mac control into ChatGPT with Skydive</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/nvidia-halts-china-ai-chip-shipments/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>Nvidia suspends China shipments even of export-compliant AI chips</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/oracle-cloud-surge-negative-cash-flow/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>Oracle cloud revenue jumps 80% but AI buildout drives $24.4B cash burn</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/google-gemini-consumer-agent/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>Google turns Gemini into a proactive consumer agent in four countries</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/wall-street-dow-erases-2026-gains/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>Dow wipes out 2026 gain as US stocks slide despite Oracle jump</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/anthropic-scaling-agents-report/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>Anthropic says 43,000 internal agents now outnumber its 5,300 staff</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/us-ppi-november-fall/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>US producer prices slip 0.1% as gasoline posts steep drop</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/ai-labs-disrupt-russia-recruitment-scam/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>OpenAI, Anthropic and Meta jointly expose AI-powered Russian recruitment scam</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/openai-beal-conjecture-claim/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>OpenAI posts model-produced proof claim for Beal&#39;s conjecture</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/cloudflare-8-6-billion-ai-compute-deal/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>Cloudflare signs its first dedicated AI compute deal, worth over $8.6B</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/man-city-bradford-carabao-cup/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>Manchester City rout 10-man Bradford to reach Carabao Cup semi-finals</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/hull-tottenham-premier-league/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>Hull beat Tottenham 2-0 to climb to sixth in the Premier League</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/cma-orders-meta-whatsapp-ai-agents/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>UK watchdog orders Meta to keep rival AI agents on WhatsApp</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/apple-delays-siri-recap-live-rewind/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>Apple holds back Siri Recap and Live Rewind despite watchOS 27.3 release</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-16/van-dijk-gravenberch-out-bournemouth/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-16T05:00:00.000Z</news:publication_date>
-      <news:title>Liverpool without Van Dijk and Gravenberch for Carabao Cup quarter-final</news:title>
     </news:news>
   </url>
 </urlset>

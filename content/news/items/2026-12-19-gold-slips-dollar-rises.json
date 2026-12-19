@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-19-gold-slips-dollar-rises",
+  "title": "Gold falls 1.63% as the dollar extends its monthly gain",
+  "summary": "Gold futures fell 1.63% to $3,673.60 an ounce on Friday, the largest move among the major assets tracked by CEO Economy, while the US Dollar Index rose 0.38% to 106.45 for a 1.97% month-to-date gain. Yields were mixed: the 2-year Treasury held at 4.81%, the 10-year slipped 1 basis point to 4.98% and the 30-year eased to 5.37%. Brent crude fell 1.53% to $88.29 a barrel and WTI slipped 0.53% to $81.08.",
+  "category": "economy-markets",
+  "priority": 60,
+  "sources": [
+    {
+      "publisher": "CEO Economy",
+      "url": "https://ceoeconomy.com/article/markets-wrap-2026-12-18",
+      "publishedAt": "2026-12-18T22:45:00Z"
+    },
+    {
+      "publisher": "MetalAPI",
+      "url": "https://metalapi.com/news/metals-market-close-december-18-2026",
+      "publishedAt": "2026-12-18T21:00:00Z"
+    }
+  ],
+  "tags": [
+    "gold",
+    "dollar",
+    "treasuries",
+    "commodities"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-19T05:00:00Z",
+  "updatedAt": "2026-12-19T05:05:00Z",
+  "retrievedAt": "2026-12-19T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

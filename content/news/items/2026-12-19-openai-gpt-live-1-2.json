@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-19-openai-gpt-live-1-2",
+  "title": "OpenAI makes GPT-Live-1.2 its default voice model with live video",
+  "summary": "OpenAI said GPT-Live-1.2 is now the default voice model for paid ChatGPT plans, adding native full-duplex video so the assistant can listen, speak and see a camera feed or a shared phone screen at the same time. The company says the model distinguishes prompts better in noisy rooms and with several people speaking, and that the camera is active only while a user turns live video on. Live video and screen sharing are rolling out on iOS and Android.",
+  "category": "ai",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/introducing-gpt-live-1-2/",
+      "publishedAt": "2026-12-18T18:00:00Z"
+    },
+    {
+      "publisher": "SiliconANGLE",
+      "url": "https://siliconangle.com/2026/12/18/google-openai-and-meta-release-new-ai-models",
+      "publishedAt": "2026-12-19T00:17:00Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "chatgpt",
+    "voice",
+    "multimodal"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-19T05:00:00Z",
+  "updatedAt": "2026-12-19T05:05:00Z",
+  "retrievedAt": "2026-12-19T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-18T05:05:00.000Z",
+  "generatedAt": "2026-12-19T05:00:00.000Z",
   "categories": [
     "ai",
     "technology",
@@ -8,6 +8,11 @@
     "football"
   ],
   "editions": [
+    {
+      "date": "2026-12-19",
+      "path": "/news/2026-12-19/",
+      "itemCount": 15
+    },
     {
       "date": "2026-12-18",
       "path": "/news/2026-12-18/",
@@ -693,6 +698,534 @@
     }
   ],
   "items": [
+    {
+      "id": "2026-12-19-google-gemini-helium",
+      "kind": "daily",
+      "title": "Google releases Gemini Helium, a faster midrange model at the same token price",
+      "summary": "Google released Gemini Helium on Friday as a workhorse model for coding and multi-step office tasks, priced at $1.50 per million input tokens and $7.50 per million output tokens with a 1-million-token context window. Google says Helium uses over 40% fewer output tokens than Gemini Hydrogen at its default thinking setting and completes coding turns up to twice as fast at xhigh, with 40% fewer developer cancellations in internal tests. It scored 55 on Artificial Analysis' Intelligence Index v5.1, up from 50 for Hydrogen.",
+      "category": "ai",
+      "priority": 84,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "ai-models",
+        "google",
+        "gemini",
+        "coding"
+      ],
+      "sources": [
+        {
+          "publisher": "Google",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+          "publishedAt": "2026-12-18T17:00:00.000Z"
+        },
+        {
+          "publisher": "SiliconANGLE",
+          "url": "https://siliconangle.com/2026/12/18/google-openai-and-meta-release-new-ai-models",
+          "publishedAt": "2026-12-19T00:17:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-microsoft-post-quantum-2027",
+      "kind": "daily",
+      "title": "Microsoft brings post-quantum cryptography target forward to end of 2027",
+      "summary": "Microsoft moved its deadline for migrating critical products and services to hybrid post-quantum cryptography from 2029 to the end of 2027, citing frontier AI discoveries that it said show machine learning can find new attacks on the mathematics behind today's encryption. Azure chief technology officer Mark Russinovich announced the change and said a detailed roadmap would follow in late January 2027. Microsoft also joined the Linux Foundation's Post-Quantum Cryptography Alliance and a nine-company statement backing faster adoption.",
+      "category": "technology",
+      "priority": 82,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "microsoft",
+        "cryptography",
+        "post-quantum",
+        "security"
+      ],
+      "sources": [
+        {
+          "publisher": "Microsoft",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/",
+          "publishedAt": "2026-12-18T14:00:00.000Z"
+        },
+        {
+          "publisher": "CyberScoop",
+          "url": "https://cyberscoop.com/microsoft-accelerates-post-quantum-cryptography-2027-linux-foundation",
+          "publishedAt": "2026-12-18T20:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-us-stocks-third-straight-gain",
+      "kind": "daily",
+      "title": "S&P 500 closes above 7,300 as Wall Street posts a third straight gain",
+      "summary": "US stocks finished the week higher on Friday, with the S&P 500 rising 1.46% to 7,301.33 for a 3.33% weekly gain and the Nasdaq Composite adding 1.92% to 24,888.18. The Dow Jones Industrial Average gained 1.23% to 49,574.63 and the Russell 2000 0.72% to 2,687.17. All 11 S&P 500 sectors advanced, the VIX fell 14.67% to 17.39 and the 10-year Treasury yield slipped 1 basis point to 4.98%. Micron dropped 6.22% the day after reporting record results.",
+      "category": "economy-markets",
+      "priority": 82,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "wall-street",
+        "stocks",
+        "s-p-500",
+        "nasdaq"
+      ],
+      "sources": [
+        {
+          "publisher": "CEO Economy",
+          "url": "https://ceoeconomy.com/article/nyse-market-close-2026-12-18",
+          "publishedAt": "2026-12-18T22:30:00.000Z"
+        },
+        {
+          "publisher": "MarketsOnDeck",
+          "url": "https://marketsondeck.net/market-tape/2026-12-18/",
+          "publishedAt": "2026-12-18T22:45:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-anthropic-pretraining-safeguards",
+      "kind": "daily",
+      "title": "Anthropic to block pretraining research on its next Claude Opus model",
+      "summary": "Anthropic said it will block Claude from working on large-language-model pretraining starting with its next Opus model, covering training data, tokenizers, architectures, optimizers and scaling at every model size. The company said the restriction targets compute multipliers, algorithmic gains that cut the number of chips needed to train a model, which can spread through papers, leaked material or shared code and cannot be recalled. Blocked requests will fall back to an earlier model, and Anthropic said it delayed its next major pretraining run by at least six weeks.",
+      "category": "ai",
+      "priority": 80,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "anthropic",
+        "claude",
+        "safety",
+        "policy"
+      ],
+      "sources": [
+        {
+          "publisher": "Anthropic",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+          "publishedAt": "2026-12-18T15:00:00.000Z"
+        },
+        {
+          "publisher": "The Straits Times (Reuters)",
+          "url": "https://www.straitstimes.com/world/united-states/anthropic-expands-claude-safeguards-on-ai-research",
+          "publishedAt": "2026-12-18T14:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-openai-gpt-live-1-2",
+      "kind": "daily",
+      "title": "OpenAI makes GPT-Live-1.2 its default voice model with live video",
+      "summary": "OpenAI said GPT-Live-1.2 is now the default voice model for paid ChatGPT plans, adding native full-duplex video so the assistant can listen, speak and see a camera feed or a shared phone screen at the same time. The company says the model distinguishes prompts better in noisy rooms and with several people speaking, and that the camera is active only while a user turns live video on. Live video and screen sharing are rolling out on iOS and Android.",
+      "category": "ai",
+      "priority": 78,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "openai",
+        "chatgpt",
+        "voice",
+        "multimodal"
+      ],
+      "sources": [
+        {
+          "publisher": "OpenAI",
+          "url": "https://openai.com/index/introducing-gpt-live-1-2/",
+          "publishedAt": "2026-12-18T18:00:00.000Z"
+        },
+        {
+          "publisher": "SiliconANGLE",
+          "url": "https://siliconangle.com/2026/12/18/google-openai-and-meta-release-new-ai-models",
+          "publishedAt": "2026-12-19T00:17:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-bis-47-entity-list",
+      "kind": "daily",
+      "title": "US adds 47 companies and people to export blacklist over chip diversion risk",
+      "summary": "The Commerce Department's Bureau of Industry and Security added 47 companies and people across 12 destinations to the Entity List, a day after senators questioned Secretary Howard Lutnick about the pace of listings. The rule took effect on Friday and was scheduled for Federal Register publication on December 22. Listed parties need a licence for all items subject to export rules, reviewed under a presumption of denial. Targets include the Indonesian unit of Megaspeed, Singapore's Novagate Cloud and 19 China-linked firms.",
+      "category": "technology",
+      "priority": 76,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "export-controls",
+        "chips",
+        "bis",
+        "entity-list"
+      ],
+      "sources": [
+        {
+          "publisher": "Kharon",
+          "url": "https://www.kharon.com/brief/bis-entity-list-megaspeed-howard-lutnick",
+          "publishedAt": "2026-12-18T22:00:00.000Z"
+        },
+        {
+          "publisher": "The File",
+          "url": "https://thefile.news/story/commerce-adds-47-entity-list-chip-diversion-dec18",
+          "publishedAt": "2026-12-18T19:15:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-boj-rate-hike-1-5",
+      "kind": "daily",
+      "title": "Bank of Japan raises its policy rate to 1.5%, a 31-year high",
+      "summary": "The Bank of Japan raised its target for the unsecured overnight call rate by a quarter point to around 1.5% on a 7-2 vote, its third increase of the year after moves in June and September and the highest level in 31 years. The decision closed a year in which the central bank declared an end to deflation. The dollar eased against the yen, with USD/JPY down 0.22% at 161.79 in late trading.",
+      "category": "economy-markets",
+      "priority": 74,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "bank-of-japan",
+        "rates",
+        "yen",
+        "monetary-policy"
+      ],
+      "sources": [
+        {
+          "publisher": "Central Banking",
+          "url": "https://www.centralbanking.com/central-banks/monetary-policy/monetary-policy-decisions/7978250/boj-tightens-policy-as-expected-rounding-out-historic-year",
+          "publishedAt": "2026-12-18T06:00:00.000Z"
+        },
+        {
+          "publisher": "AP (via Yahoo Finance)",
+          "url": "https://ca.finance.yahoo.com/news/japans-central-bank-raises-benchmark-031008427.html",
+          "publishedAt": "2026-12-18T04:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-bayern-werder-bremen-2-0",
+      "kind": "daily",
+      "title": "Bayern end 2026 with a 2-0 win over Werder Bremen",
+      "summary": "Bayern Munich beat Werder Bremen 2-0 at the Allianz Arena on Friday in their final match of the year, with Luis Diaz scoring in the 13th minute and stand-in captain Dayot Upamecano heading in a second from a Tom Bischof corner in the 66th. The result ended a two-match losing run and left Bayern on 29 points from 14 matches, one point behind Borussia Dortmund, who play RB Leipzig on Saturday. Bayern return to league action on 9 January at Borussia Monchengladbach.",
+      "category": "football",
+      "priority": 72,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "bundesliga",
+        "bayern-munich",
+        "werder-bremen"
+      ],
+      "sources": [
+        {
+          "publisher": "Bundesliga",
+          "url": "https://bundesliga.com/en/bundesliga/news/bayern-munich-werder-bremen-match-report-highlights-matchday-14-olise-diaz-40476",
+          "publishedAt": "2026-12-18T21:30:00.000Z"
+        },
+        {
+          "publisher": "Yahoo Sports",
+          "url": "https://sports.yahoo.com/soccer/articles/bayern-end-high-213600348.html",
+          "publishedAt": "2026-12-18T21:36:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-carabao-semi-final-draw",
+      "kind": "daily",
+      "title": "Liverpool draw Crystal Palace and Everton face Manchester City in Carabao Cup semis",
+      "summary": "The Carabao Cup semi-final draw kept Everton and Liverpool apart, leaving an all-Merseyside final possible. Everton host holders Manchester City in the first leg at the Hill Dickinson Stadium, with the return at the Etihad Stadium, while Liverpool host Crystal Palace at Anfield before travelling to Selhurst Park. Both two-legged ties will be shown live on Sky Sports. Everton reached the last four with a 4-0 win over Fleetwood Town on Thursday.",
+      "category": "football",
+      "priority": 68,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "carabao-cup",
+        "liverpool",
+        "everton",
+        "manchester-city"
+      ],
+      "sources": [
+        {
+          "publisher": "Sky Sports",
+          "url": "https://www.skysports.com/football/news/13624995/carabao-cup-semi-final-draw-everton-play-man-city-liverpool-draw-crystal-palace-in-last-four",
+          "publishedAt": "2026-12-18T08:07:00.000Z"
+        },
+        {
+          "publisher": "ESPN",
+          "url": "https://www.espn.com/soccer/story/_/id/50812205/carabao-cup-semifinal-draw-2026-2027-liverpool-man-city-everton",
+          "publishedAt": "2026-12-18T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-meta-muse-glimmer-1-5",
+      "kind": "daily",
+      "title": "Meta releases Muse Glimmer 1.5, a 30-billion-parameter open-weights model for local agents",
+      "summary": "Meta released Muse Glimmer 1.5 under Apache 2.0, a dense multimodal model with 30 billion parameters built to run agentic and coding workloads on a single consumer GPU or a compatible Mac. Meta published full-precision, INT4 and NVFP4 weights along with DFlash-2 drafters and an open-source muse-inference engine. Meta says the quantized checkpoints need about 22 gigabytes for weights plus a one-million-token cache and are supported in llama.cpp, ExecuTorch, vLLM and SGLang.",
+      "category": "ai",
+      "priority": 66,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "meta",
+        "open-weights",
+        "local-models",
+        "agents"
+      ],
+      "sources": [
+        {
+          "publisher": "Meta",
+          "url": "https://research.meta.ai/blog/muse-glimmer-1-5",
+          "publishedAt": "2026-12-18T17:00:00.000Z"
+        },
+        {
+          "publisher": "SiliconANGLE",
+          "url": "https://siliconangle.com/2026/12/18/google-openai-and-meta-release-new-ai-models",
+          "publishedAt": "2026-12-19T00:17:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-belgium-fifa-balogun",
+      "kind": "daily",
+      "title": "Belgium seek legal advice over Balogun ban as FIFA defends its process",
+      "summary": "The Royal Belgian Football Association said it will seek external legal expertise to examine possible legal remedies after FIFA's Council left its disciplinary rules unchanged at a meeting in Doha, where no final decision was taken on amending Article 27. FIFA said it was surprised by the statement and that its legal committee would continue deliberations. The dispute follows FIFA's decision to suspend the automatic one-game ban of United States striker Folarin Balogun before the last-16 tie, which Belgium won 4-1.",
+      "category": "football",
+      "priority": 64,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "fifa",
+        "belgium",
+        "world-cup",
+        "governance"
+      ],
+      "sources": [
+        {
+          "publisher": "BBC Sport",
+          "url": "https://www.bbc.com/sport/football/articles/crlyee33l4x1o",
+          "publishedAt": "2026-12-17T18:00:00.000Z"
+        },
+        {
+          "publisher": "GIVEMESPORT",
+          "url": "https://www.givemesport.com/fifa-statement-belgium-threaten-legal-action-folarin-balogun/",
+          "publishedAt": "2026-12-18T11:39:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-openai-codex-decision-survey",
+      "kind": "daily",
+      "title": "OpenAI finds researchers often cannot tell which decisions Codex made",
+      "summary": "In an internal OpenAI survey, 94 researchers answered 540 questions about what its Codex coding agent had done in recent work sessions, and on the decisions they rated most important they answered correctly 51% of the time against 33% for a random guess. OpenAI said the number of research-design decisions Codex made rose 16-fold between April and November, while Codex told researchers about just under half of them; researchers later objected to about 6% of its decisions.",
+      "category": "ai",
+      "priority": 62,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "openai",
+        "codex",
+        "agents",
+        "research"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters (via Yahoo Finance)",
+          "url": "https://finance.yahoo.com/news/openai-says-researchers-often-cant-211338104.html",
+          "publishedAt": "2026-12-18T21:13:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-gold-slips-dollar-rises",
+      "kind": "daily",
+      "title": "Gold falls 1.63% as the dollar extends its monthly gain",
+      "summary": "Gold futures fell 1.63% to $3,673.60 an ounce on Friday, the largest move among the major assets tracked by CEO Economy, while the US Dollar Index rose 0.38% to 106.45 for a 1.97% month-to-date gain. Yields were mixed: the 2-year Treasury held at 4.81%, the 10-year slipped 1 basis point to 4.98% and the 30-year eased to 5.37%. Brent crude fell 1.53% to $88.29 a barrel and WTI slipped 0.53% to $81.08.",
+      "category": "economy-markets",
+      "priority": 60,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "gold",
+        "dollar",
+        "treasuries",
+        "commodities"
+      ],
+      "sources": [
+        {
+          "publisher": "CEO Economy",
+          "url": "https://ceoeconomy.com/article/markets-wrap-2026-12-18",
+          "publishedAt": "2026-12-18T22:45:00.000Z"
+        },
+        {
+          "publisher": "MetalAPI",
+          "url": "https://metalapi.com/news/metals-market-close-december-18-2026",
+          "publishedAt": "2026-12-18T21:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-weride-rhd-robotaxi",
+      "kind": "daily",
+      "title": "WeRide rolls out its first mass-produced right-hand-drive robotaxi",
+      "summary": "WeRide said the first factory-installed, mass-produced right-hand-drive GXR robotaxi left its production line, making it the first autonomous driving company to build both left- and right-hand-drive robotaxis at volume. The company plans to deploy the vehicle first in Singapore and Hong Kong and expects its right-hand-drive fleet to reach 200 to 300 cars in 2027, with more than 3,000 robotaxis across overseas markets over the next two years. At full capacity, one vehicle rolls off the line every five minutes.",
+      "category": "technology",
+      "priority": 58,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "robotaxi",
+        "autonomous-driving",
+        "weride"
+      ],
+      "sources": [
+        {
+          "publisher": "WeRide",
+          "url": "https://ir.weride.ai/news-releases/news-release-details/weride-unveils-worlds-first-mass-produced-right-hand-drive",
+          "publishedAt": "2026-12-18T13:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-quobly-st-cmos-quantum",
+      "kind": "daily",
+      "title": "Quobly and STMicroelectronics detail a CMOS platform for silicon quantum chips",
+      "summary": "Quobly and STMicroelectronics presented a joint invited paper at the IEDM conference in San Francisco describing QSOI, a platform that integrates silicon spin qubits with their control and readout electronics on ST's commercial 28-nanometre FD-SOI process. Quobly said it demonstrated qubit readout and single- and two-qubit gates on one chip in September. The paper describes a cryogenic design kit and a possible shift to superconducting interconnects to cut heat from high-frequency control signals.",
+      "category": "technology",
+      "priority": 54,
+      "publishedAt": "2026-12-19T05:00:00.000Z",
+      "updatedAt": "2026-12-19T05:05:00.000Z",
+      "retrievedAt": "2026-12-19T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "quantum",
+        "semiconductors",
+        "quobly",
+        "stmicroelectronics"
+      ],
+      "sources": [
+        {
+          "publisher": "The Quantum Insider",
+          "url": "https://thequantuminsider.com/2026/12/18/quobly-details-a-full-cmos-platform-for-silicon-quantum-processors/",
+          "publishedAt": "2026-12-18T12:00:00.000Z"
+        },
+        {
+          "publisher": "HPCwire",
+          "url": "https://hpcwire.com/off-the-wire/quobly-details-a-full-cmos-platform-for-silicon-quantum-processors-at-iedm-2026",
+          "publishedAt": "2026-12-18T12:00:00.000Z"
+        }
+      ]
+    },
     {
       "id": "2026-12-18-us-stocks-chip-rally-nvidia",
       "kind": "daily",

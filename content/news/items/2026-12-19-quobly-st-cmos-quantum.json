@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-19-quobly-st-cmos-quantum",
+  "title": "Quobly and STMicroelectronics detail a CMOS platform for silicon quantum chips",
+  "summary": "Quobly and STMicroelectronics presented a joint invited paper at the IEDM conference in San Francisco describing QSOI, a platform that integrates silicon spin qubits with their control and readout electronics on ST's commercial 28-nanometre FD-SOI process. Quobly said it demonstrated qubit readout and single- and two-qubit gates on one chip in September. The paper describes a cryogenic design kit and a possible shift to superconducting interconnects to cut heat from high-frequency control signals.",
+  "category": "technology",
+  "priority": 54,
+  "sources": [
+    {
+      "publisher": "The Quantum Insider",
+      "url": "https://thequantuminsider.com/2026/12/18/quobly-details-a-full-cmos-platform-for-silicon-quantum-processors/",
+      "publishedAt": "2026-12-18T12:00:00Z"
+    },
+    {
+      "publisher": "HPCwire",
+      "url": "https://hpcwire.com/off-the-wire/quobly-details-a-full-cmos-platform-for-silicon-quantum-processors-at-iedm-2026",
+      "publishedAt": "2026-12-18T12:00:00Z"
+    }
+  ],
+  "tags": [
+    "quantum",
+    "semiconductors",
+    "quobly",
+    "stmicroelectronics"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-19T05:00:00Z",
+  "updatedAt": "2026-12-19T05:05:00Z",
+  "retrievedAt": "2026-12-19T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

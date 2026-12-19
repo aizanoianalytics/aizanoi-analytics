@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-19-google-gemini-helium",
+  "title": "Google releases Gemini Helium, a faster midrange model at the same token price",
+  "summary": "Google released Gemini Helium on Friday as a workhorse model for coding and multi-step office tasks, priced at $1.50 per million input tokens and $7.50 per million output tokens with a 1-million-token context window. Google says Helium uses over 40% fewer output tokens than Gemini Hydrogen at its default thinking setting and completes coding turns up to twice as fast at xhigh, with 40% fewer developer cancellations in internal tests. It scored 55 on Artificial Analysis' Intelligence Index v5.1, up from 50 for Hydrogen.",
+  "category": "ai",
+  "priority": 84,
+  "sources": [
+    {
+      "publisher": "Google",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+      "publishedAt": "2026-12-18T17:00:00Z"
+    },
+    {
+      "publisher": "SiliconANGLE",
+      "url": "https://siliconangle.com/2026/12/18/google-openai-and-meta-release-new-ai-models",
+      "publishedAt": "2026-12-19T00:17:00Z"
+    }
+  ],
+  "tags": [
+    "ai-models",
+    "google",
+    "gemini",
+    "coding"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-19T05:00:00Z",
+  "updatedAt": "2026-12-19T05:05:00Z",
+  "retrievedAt": "2026-12-19T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
