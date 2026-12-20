@@ -59,3 +59,14 @@ location ^~ /arcade/kasaba-arena/api/ {
 - The admin password must be chosen over a non-echoing prompt (`python3 /srv/kasaba/ops/kasaba/service.py hash-password /etc/kasaba/admin.pass`, which reads stdin and writes a 0600/0640 digest) and never in a shell argument, commit, log or chat.
 - Disk watch: `world/` grows slowly today; check `auto.ckpt.gz` (< 64 MB bound enforced by the API) and `chronicle-*.jsonl` growth before considering retention.
 - The supplier's own notes (`services/kasaba/KURULUM.md`, `VERIFICATION.md`) describe limits measured on the author's machine (Windows); this host's figures are the ones above.
+
+
+## 2026-12-20 refresh — package `kasaba-arena-v2-2026-12-20.zip`
+
+Owner-supplied archive `kasaba-arena-v2-2026-12-20.zip` (3,079,591 bytes, SHA256 `6f446575bc77853c4be4162ebbf97817c32d79036bff13532123435e507fe309`); its own `SHA256SUMS` (144 entries) was verified with `sha256sum -c SHA256SUMS` before any transformation (144/144 OK). Inventory: [kasaba-arena-import.json](kasaba-arena-import.json).
+
+- **Web runtime delta:** `kb-view.wasm` shrinks **48,394,426 → 5,919,422 bytes** (`strip` + thin LTO + `opt-level = "s"`), new SHA256 `b85558ad821f248174ebc25c87fb50a58a52ec93faddf7516104424b5d70a0c7`; `index.html` gains the Kip lens / ranking affordances (new SHA256 `8a66820fdb3ba311961dd8506db9ddbaaab3cdc810b7c4b53cccf021d43e7c1c`). `player.css`, `player.js` and `mq.js` are byte-identical to the 2026-12-17 copies after the same LF normalization.
+- **Rust source refreshed** under `services/kasaba/` (`crates/`, `Cargo.toml`, `Cargo.lock`, `KURULUM.md`, `VERIFICATION.md`, `ops/kasaba/`, `assets/`) from the same package, LF-normalized on copy.
+- **No runner binary in the package** (the Windows author had no musl cross-linker): built on this host with `cargo build --locked --release -p kb-run` (rustup stable, thin LTO + strip) → **6,660,600 bytes** ELF x86_64, SHA256 `31c5df579ecbf8d7143d07a67d1bba961203d57c20bb032864352246c2cf8ca9`, installed at `/srv/kasaba/bin/kb-run`.
+- **World format** `SIM_FORMAT_VERSION = 5`; the shared world restarted from a clean `/srv/kasaba/world` at seed 7843282, 16× realtime.
+- **Server-side checklist passed on staging before cutover:** `kb-view.wasm` 200 `application/wasm` 5,919,422 bytes, missing asset 404, slash-less URL 301, route CSP `script-src 'self' 'wasm-unsafe-eval'`, `GET /api/state` 200 `application/octet-stream` `no-store` + ETag, two separate browser contexts on the same world tick, `K` Kip lens ("Harita kipi: Servet"), `Tab` → "KASABA İSTATİSTİKLERİ" → Sıralamalar (Kişiler/Haneler/Soylar; Kese/Servet/Moral/Yaş/Sağlık/İtibar/Çocuk/Zekâ/Beceri), wrong password 401, wrong/missing Origin 403, unauthenticated admin command 401, 0 page errors, 0 CSP violations, `nginx -t` clean.

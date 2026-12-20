@@ -30,10 +30,6 @@ pub fn temperature_anomaly(temperature: i8, season: u32) -> f32 {
     ((f32::from(temperature) - seasonal_normal_c(season)) * 0.08).clamp(-2.0, 2.0)
 }
 
-fn weather_override_default_anomaly() -> f32 {
-    0.0
-}
-
 /// Tek bir göçmen üyesi. `genome: null` ise sunucu rastgele doğal genom üretir.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AdminMember {

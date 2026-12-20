@@ -80,6 +80,40 @@ const INVENTION_CATALOG: [[&str; 3]; 7] = [
     ],
 ];
 
+/// İyelik ekiyle biten ad tamlamasının belirtme hâli: "derin saban yöntemi" → "derin saban yöntemini".
+fn belirtme_iyelikli(name: &str) -> String {
+    let v = name.chars().rev().find(|c| "aeıioöuü".contains(*c)).unwrap_or('ı');
+    let v = match v {
+        'a' | 'ı' => 'ı',
+        'e' | 'i' => 'i',
+        'o' | 'u' => 'u',
+        _ => 'ü',
+    };
+    format!("{name}n{v}")
+}
+
+/// Türkçe kurala göre ilk harfi büyütür (i → İ).
+fn tr_buyuk_ilk(s: &str) -> String {
+    let mut c = s.chars();
+    match c.next() {
+        Some('i') => format!("İ{}", c.as_str()),
+        Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
+        None => String::new(),
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn katalog_adlari_belirtme_hali() {
+    let got: Vec<String> = INVENTION_CATALOG.iter().flatten().map(|m| belirtme_iyelikli(m)).collect();
+    for g in &got {
+        assert!(["yöntemini", "düzenini", "tekniğini", "düzeneğini", "ağını", "tuzağını", "teknesini", "kapağını", "usulünü"]
+            .iter()
+            .any(|e| g.ends_with(e)), "{g}");
+    }
+    assert_eq!(tr_buyuk_ilk("iki kürekli dengeli av teknesini"), "İki kürekli dengeli av teknesini");
+}
+
 /// Bir `known_techniques: u64` bit maskesindeki okunabilir teknik adları.
 pub(crate) fn technique_names_from_mask(mask: u64) -> Vec<String> {
     let mut out = Vec::new();
@@ -513,7 +547,7 @@ impl Sim {
                     self.chronicle.record_actors(
                         self.day,
                         vec![pid, mid],
-                        format_args!("{aname}, usta {title} {mname} yanına çırak girdi."),
+                        format_args!("{aname}, usta {title} {mname}{} yanına çırak girdi.", crate::sim::ilgi_eki(&mname)),
                     );
                 }
             }
@@ -617,7 +651,8 @@ impl Sim {
                     self.day,
                     vec![pid],
                     format_args!(
-                        "{pname}, kasaba arşivindeki kayıtlardan {method} yöntemini yeniden uygulamaya aldı."
+                        "{pname}, kasaba arşivindeki kayıtlardan {} yeniden uygulamaya aldı.",
+                        belirtme_iyelikli(method)
                     ),
                 );
             }
@@ -757,7 +792,8 @@ impl Sim {
                         self.day,
                         vec![*did],
                         format_args!(
-                            "{method} yöntemini bilen son kişi {dname} öldü; yöntem unutuldu ({output_phrase} düştü)."
+                            "{} bilen son kişi {dname} öldü; yöntem unutuldu ({output_phrase} düştü).",
+                            tr_buyuk_ilk(&belirtme_iyelikli(method))
                         ),
                         Some("kural: bilen son kişi öldü ve arşiv kaydı yok".to_owned()),
                     );
@@ -766,7 +802,8 @@ impl Sim {
                         self.day,
                         Vec::new(),
                         format_args!(
-                            "{method} yöntemini bilen kimse kalmadı; yöntem unutuldu ({output_phrase} düştü)."
+                            "{} bilen kimse kalmadı; yöntem unutuldu ({output_phrase} düştü).",
+                            tr_buyuk_ilk(&belirtme_iyelikli(method))
                         ),
                         Some("kural: yaşayan taşıyıcı kalmadı ve arşiv kaydı yok".to_owned()),
                     );
@@ -913,14 +950,15 @@ impl Sim {
                     self.day,
                     vec![pid],
                     format_args!(
-                        "{pname} yıllar önce unutulan {method} yöntemini yeniden keşfetti ({output_phrase} +%6)."
+                        "{pname} yıllar önce unutulan {} yeniden keşfetti ({output_phrase} +%6).",
+                        belirtme_iyelikli(method)
                     ),
                 );
             } else {
                 self.chronicle.record_actors(
                     self.day,
                     vec![pid],
-                    format_args!("{pname} {method} buldu ({output_phrase} +%6)."),
+                    format_args!("{pname} {} buldu ({output_phrase} +%6).", belirtme_iyelikli(method)),
                 );
             }
         }

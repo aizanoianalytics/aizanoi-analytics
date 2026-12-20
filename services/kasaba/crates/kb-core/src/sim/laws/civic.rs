@@ -61,10 +61,17 @@ impl Sim {
         self.step_power_daily();
         if self.laws.switches.politics && self.day.is_multiple_of(u64::from(DAYS_PER_YEAR)) {
             self.elect();
+            // Yeni muhtar elindeki kamu kadrosunu hemen bırakır (haftalık denetimi beklemez).
+            self.review_service_posts();
             self.public_goods();
+        }
+        if self.day.is_multiple_of(u64::from(DAYS_PER_YEAR)) {
+            self.record_year();
         }
         if self.day > 0 && self.day.is_multiple_of(u64::from(DAYS_PER_YEAR)) {
             self.step_property_yearly();
+            self.step_region_yearly();
+            self.update_labor_day_ref();
         }
         for (k, level) in [self.economy.forest.level(), self.economy.fish.level()]
             .into_iter()
@@ -953,9 +960,11 @@ impl Sim {
                                 self.day,
                                 vec![thief, witness],
                                 format!(
-                                    "Meclis, {} tanıklığıyla {} adlı kişiye hırsızlık nedeniyle {} gün hapis verdi.",
+                                    "Meclis, {}{} tanıklığıyla {}{} hırsızlık nedeniyle {} gün hapis verdi.",
                                     self.name(witness),
+                                    crate::sim::ilgi_eki(self.name(witness)),
                                     self.name(thief),
+                                    crate::sim::laws::diaspora::yonelme_eki(self.name(thief)),
                                     self.people[i].law.jail_until - self.day
                                 ),
                             );
@@ -1067,9 +1076,11 @@ impl Sim {
                                 self.day,
                                 vec![aggressor, witness],
                                 format!(
-                                    "Meclis, {} tanıklığıyla kavga çıkaran {} adlı kişiye {} akçe ceza ve {} gün hapis verdi.",
+                                    "Meclis, {}{} tanıklığıyla kavga çıkaran {}{} {} akçe ceza ve {} gün hapis verdi.",
                                     self.name(witness),
+                                    crate::sim::ilgi_eki(self.name(witness)),
                                     self.name(aggressor),
+                                    crate::sim::laws::diaspora::yonelme_eki(self.name(aggressor)),
                                     akce(fine as u64),
                                     jail_days
                                 ),
@@ -1456,8 +1467,12 @@ impl Sim {
                 }
             }
             let stolen_coins = if self.homes[h].coins >= 120 {
-                let take = (self.homes[h].coins / 14)
-                    .clamp(60, 480)
+                // Hırsız sandıkta ne bulursa: hanenin parasının rastgele bir payı. Üst sınır sabit
+                // akçe değil, kasabanın iş günü değerine bağlı (~20 iş günü; eskiden hep 48 akçe).
+                let share = 0.04 + 0.08 * self.people[i].law.rng.unit();
+                let cap = (20.0 * self.laws.services.labor_day_ref).max(120.0) as u64;
+                let take = ((self.homes[h].coins as f32 * share) as u64)
+                    .clamp(60, cap)
                     .min(self.homes[h].coins);
                 self.homes[h].coins -= take;
                 self.people[i].coins += take;
@@ -1569,10 +1584,11 @@ impl Sim {
                         self.day,
                         vec![observer, thief],
                         format!(
-                            "Bekçi {} gece devriyesinde {} çalan {} adlı kişiyi yakalayıp meclise bildirdi.",
+                            "Bekçi {} gece devriyesinde {} çalan {}{} yakalayıp meclise bildirdi.",
                             self.name(observer),
                             loot_desc,
-                            self.name(thief)
+                            self.name(thief),
+                            crate::sim::belirtme_eki(self.name(thief))
                         ),
                         theft_reason,
                     );
@@ -1581,10 +1597,11 @@ impl Sim {
                         self.day,
                         vec![observer, thief],
                         format!(
-                            "{} gece bir evden {} çalan {} adlı kişiyi gördü ve meclise bildirdi.",
+                            "{} gece bir evden {} çalan {}{} gördü ve meclise bildirdi.",
                             self.name(observer),
                             loot_desc,
-                            self.name(thief)
+                            self.name(thief),
+                            crate::sim::belirtme_eki(self.name(thief))
                         ),
                         theft_reason,
                     );

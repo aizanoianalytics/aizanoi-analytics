@@ -1342,7 +1342,7 @@ mod tests {
             decision_kind: 0,
             phase: 0,
             title: "Sabah Planı — Arda Kaya".to_owned(),
-            subtitle: "İlkbahar, 1. gün".to_owned(),
+            subtitle: "Bahar, 1. gün".to_owned(),
             options: (0..6)
                 .map(|i| PromptOption {
                     label: format!("Seçenek {i}"),

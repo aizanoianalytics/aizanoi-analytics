@@ -27,6 +27,7 @@ mod personality;
 pub(crate) mod spots;
 mod why;
 mod ledger;
+pub mod records;
 pub mod archive;
 pub use why::WhyLine;
 pub use ledger::{FamilyLedger, LedgerEvent, WealthSplit};
@@ -155,6 +156,9 @@ pub struct Sim {
     pub(crate) admin_weather: Option<crate::admin::WeatherOverride>,
     climate: Rng,
     migration: Rng,
+    /// Dış bölgenin durumu ve kasabanın dışarıdaki ünü (göç çekimi yasası).
+    #[serde(default)]
+    pub(crate) region: laws::attraction::Region,
     /// Dış dünya teması yükü: göçle gelen aileler taşır, günlük söner (salgın girişi yasası).
     #[serde(default)]
     pub(crate) outside_contact: f32,
@@ -197,6 +201,9 @@ pub struct Sim {
     /// Hayvancılık: tek tek hayvanlar, barınaklar ve mera.
     #[serde(default)]
     pub(crate) livestock: laws::livestock::Livestock,
+    /// Yıllık kişi kayıt defteri (dönem sıralamaları için; yalnız ölçüm).
+    #[serde(default)]
+    pub(crate) records: records::RecordBook,
 }
 
 fn current_sim_format() -> u32 {
@@ -268,6 +275,7 @@ impl Sim {
             admin_weather: None,
             climate: Rng::stream(seed, 2),
             migration: Rng::stream(seed, 3),
+            region: laws::attraction::Region::default(),
             outside_contact: 0.,
             movers: vec![],
             forest_thin: false,
@@ -285,6 +293,7 @@ impl Sim {
             craft: craft::CraftState::default(),
             diaspora: laws::diaspora::Diaspora::default(),
             livestock: laws::livestock::Livestock::default(),
+            records: records::RecordBook::default(),
         };
         for h in 0..FOUNDING_HOMES {
             sim.family(h, if h % 4 == 0 { 5 } else { 4 });
@@ -419,7 +428,7 @@ impl Sim {
                 let first_new = self.people.len();
                 let mut ids = Vec::with_capacity(members.len());
 
-                for (i, member) in members.iter().enumerate() {
+                for member in members.iter() {
                     let mut p = self.person(home, member.sex, member.age, surname);
                     p.name = member.name.trim().to_owned();
                     // Sağlanan genomu kullan veya rastgele üret (endogenous migration akışı)
@@ -1020,8 +1029,26 @@ impl Sim {
             let first = p.name.split_whitespace().next().unwrap_or("").to_owned();
             p.name = format!("{first} {}", self.surname_text(surname));
         }
+        // Aile, yaşayan bir kardeşin ya da aynı soyadlı bir kasabalının adını yeni çocuğa
+        // koymaz ("Ahmet Yücel'in kardeşi Ahmet Yücel"); boş ad kalmadıysa çekiliş geçerli.
+        if let Some(free) = self.free_name(&p.name, sex, id, None) {
+            p.name = free;
+        }
         p.law.wear = Self::prior_wear(age as f32);
         p
+    }
+
+    /// `name` yaşayan başka biri (dizini `skip` olmayan) tarafından taşınıyorsa aynı soyadla
+    /// boş bir ad önerir; çakışma yoksa ya da boş ad kalmadıysa `None`.
+    fn free_name(&self, name: &str, sex: Sex, id: u32, skip: Option<usize>) -> Option<String> {
+        let taken = |cand: &str| self.people.iter().enumerate().any(|(k, q)| Some(k) != skip && q.name == cand);
+        if !taken(name) {
+            return None;
+        }
+        let last = name.split_once(' ').map_or("", |(_, l)| l);
+        let names = if sex == Sex::Female { crate::person::FEMALE } else { crate::person::MALE };
+        let start = Rng::stream(self.seed, 0x4E41_4D45 ^ u64::from(id)).index(names.len());
+        (0..names.len()).map(|k| format!("{} {last}", names[(start + k) % names.len()])).find(|c| !taken(c))
     }
 
     /// Yaşayarak gelen kişinin (kurucu, göçmen) geçmiş yıllarındaki asgari aşınma:
@@ -1083,8 +1110,16 @@ impl Sim {
         }
         let youngest_child_days = children.iter().map(|c| c.age_days).min();
         mother.last_birth = youngest_child_days.map(|d| self.day.saturating_sub(u64::from(d)));
+        let first_new = self.people.len();
         self.people.extend([mother, father]);
         self.people.extend(children);
+        // Aynı anda yaratılan kardeşler birbirinin adını göremedi: toplu kontrol.
+        for k in first_new..self.people.len() {
+            let (name, sex, id) = (self.people[k].name.clone(), self.people[k].sex, self.people[k].id);
+            if let Some(free) = self.free_name(&name, sex, id, Some(k)) {
+                self.people[k].name = free;
+            }
+        }
         let (building_id, field_id, capacity, floor_area_sqm) = (
             self.homes[home].building_id,
             self.homes[home].field_id,
@@ -1359,11 +1394,14 @@ impl Sim {
                         || p.needs.belonging < 0.38);
             }
             let burnout_rest = 0.25 * (0.30 - self.people[i].needs.fun).max(0.);
+            // İleri aşınmış (kırılgan) beden ağır işten çekilir: yaş sınırı değil, aşınma.
+            let frail_rest = 3.0 * (self.people[i].law.wear - 0.40).max(0.);
             let mut best = (
                 Job::Rest,
                 0.27 + (1. - self.people[i].needs.health) * 1.8
                     + (1. - self.people[i].needs.energy) * 0.75
                     + burnout_rest
+                    + frail_rest
                     - 0.24 * self.people[i].personality.diligence,
             );
             // Bot kararı varsa iş + sosyallik isteği ondan gelir.
@@ -2013,10 +2051,32 @@ impl Sim {
             })
             .collect();
         let home_doors: Vec<Tile> = (0..n_homes).map(|h| self.home_door(h)).collect();
+        let keeps: Vec<crate::economy::Stock> = self
+            .homes
+            .iter()
+            .map(|h| {
+                let mut k = crate::economy::Stock::default();
+                for g in [Good::Grain, Good::Flour, Good::Meat] {
+                    k[g] = crate::economy::Economy::workshop_input(h, g);
+                }
+                k
+            })
+            .collect();
+        let honey_homes: Vec<f32> = if self.laws.switches.craft_specialization {
+            let mut hh = vec![0.0f32; self.homes.len()];
+            for hi in 0..self.homes.len() {
+                if self.homes[hi].members > 0 {
+                    hh[hi] = self.take_honey(hi, 0.05);
+                }
+            }
+            hh
+        } else {
+            vec![0.0; self.homes.len()]
+        };
         for p in &mut self.people {
             let size = ration(p, &self.craft);
             let h = &mut self.homes[p.home];
-            let (fed, rich) = h.stock.meal_quality(size * shares[p.home]);
+            let (fed, rich) = h.stock.meal_quality_keeping(size * shares[p.home], &keeps[p.home]);
             if fed > 0.01 {
                 p.law.diet += 0.05 * (rich / fed - p.law.diet);
             }
@@ -2045,13 +2105,29 @@ impl Sim {
             // Deri giyim takımı: temiz ve sağlam giyim hijyeni ve saygınlığı artırır, yırtık
             // giyim düşürür.
             // Terzisi olmayan kasabada herkes aynı eski giyimdedir: eksiklik fark yaratmaz.
+            let mut craft_diet_bonus = 0.0f32;
             if self.laws.switches.craft_specialization {
                 let d = self.craft.outfit(h.house_id) - 0.35;
                 if d > 0. || self.craft.has_tailor() {
                     p.needs.hygiene = (p.needs.hygiene + 0.004 * d).clamp(0., 1.);
                     p.needs.status = (p.needs.status + 0.003 * d).clamp(0., 1.);
                 }
+                if let Some(row) = self.craft.condition.get(&h.house_id) {
+                    let vessel = row[crate::sim::craft::VESSEL];
+                    let light = row[crate::sim::craft::LIGHT];
+                    if vessel > 0.05 {
+                        p.needs.hygiene = (p.needs.hygiene + 0.003 * vessel).clamp(0., 1.);
+                        craft_diet_bonus += 0.003 * vessel;
+                    }
+                    if winter && light > 0.05 {
+                        p.needs.fun = (p.needs.fun + 0.005 * light).clamp(0., 1.);
+                    }
+                }
+                if honey_homes[p.home] > 0.001 {
+                    craft_diet_bonus += 0.004 * (honey_homes[p.home] / 0.05).min(1.0);
+                }
             }
+            let outdoor_winter = if h.is_outdoors() && winter { 0.12f32 } else { 0.0f32 };
             p.needs.warmth = (if h.warm {
                 if winter {
                     0.71f32 - exposure + cloth_warmth
@@ -2059,14 +2135,14 @@ impl Sim {
                     0.95f32
                 }
             } else {
-                0.39f32 - exposure + cloth_warmth
+                0.39f32 - exposure + cloth_warmth - outdoor_winter
             })
             .clamp(0.05, 1.0);
             let cold_resist = 1.20 - 0.40 * p.genome.constitution;
             let hygiene_drag = 0.008 * (0.30 - p.needs.hygiene).max(0.);
             // Beslenme kalitesi: tahıl/ekmekle doyan, et-süt yiyenden yavaş toparlanır.
             // Nötr nokta: kalorinin ~%10'u hayvansal (sanayi öncesi tahıl ağırlıklı köylü diyeti).
-            let diet_gain = 0.006 * (p.law.diet - 0.10);
+            let diet_gain = 0.006 * (p.law.diet - 0.10) + craft_diet_bonus;
             p.needs.health = (p.needs.health + 0.020 + 0.004 * p.genome.constitution + well + diet_gain
                 - 0.087 * p.needs.hunger.powi(2)
                 - 0.13 * (0.62 - p.needs.warmth).max(0.) * cold_resist
@@ -2168,8 +2244,14 @@ impl Sim {
                 if job == Job::Farm {
                     craft_mul *= self.farm_incentive_multiplier(home);
                     if self.laws.switches.craft_specialization {
-                        craft_mul *= 1.0 + 0.08 * self.craft_condition(home, 1);
+                        craft_mul *= 1.0
+                            + 0.08 * self.craft_condition(home, 1)
+                            + 0.05 * self.craft_condition(home, crate::sim::craft::HARNESS)
+                            + 0.05 * self.craft_condition(home, crate::sim::craft::HOOVES)
+                            + 0.04 * self.craft_condition(home, crate::sim::craft::BASKET);
                     }
+                } else if job == Job::Fish && self.laws.switches.craft_specialization {
+                    craft_mul *= 1.0 + 0.04 * self.craft_condition(home, crate::sim::craft::BASKET);
                 }
                 let (paid, amount) = {
                     let p = &mut self.people[i];
@@ -2535,6 +2617,7 @@ impl Sim {
             self.step_marital_strain();
             self.step_courtship();
             self.marriages();
+            self.foster_lone_children();
             self.births();
             self.step_apprenticeships();
             self.step_inventions();
@@ -2752,12 +2835,16 @@ impl Sim {
             season,
         );
         let h_hunger = 0.030 * (hunger_n - 0.65).max(0.0).powi(2);
-        let h_cold = 0.007 * (0.42 - p.needs.warmth).max(0.0).powi(2);
+        let h_cold = 0.032 * (0.45 - p.needs.warmth).max(0.0).powi(2) * resist;
         let h_health = 0.012 * (0.58 - p.needs.health).max(0.0).powi(2);
         let mut h_res = 0.010 * (1.0 - reserve).powi(2);
         // Yorgunluk kirilganligi dogrusal degil hizlanarak artar (K01 eksiklik
         // birikimi): yas katsayisi yok, biriken asinmanin kendisi oldurur.
-        let mut h_wear = 0.00002 + 0.006 * wear.powf(1.6);
+        // Kırılganlık endeksi (Mitnitski & Rockwood 2005): ölüm riski biriken eksiklikle
+        // üstel artar. Yaş değil, aşınmanın kendisi; ileri aşınmada eğri dikleşir
+        // (80 yaş civarı ~%8/yıl, 100 yaş civarı ~%30/yıl düzeyine çıkar).
+        let frailty = 0.0004 * (9.0 * (wear - 0.40)).exp();
+        let mut h_wear = 0.00002 + 0.006 * wear.powf(1.6) + frailty;
         if age < 1.0 {
             h_res *= 3.0 * mother_mul;
             h_wear *= mother_mul;
@@ -2785,8 +2872,11 @@ impl Sim {
                     "bebeklik zayıflığından"
                 } else if age < 5.0 {
                     "çocukluk ateşinden"
+                } else if age >= 60.0 {
+                    "yaşlılıktan"
                 } else {
-                    "yıpranmadan"
+                    // Biriken aşınma (kırılganlık) öldürdü; "yıpranmadan" "yıpranmadan önce" diye okunuyordu.
+                    "bitkinlikten"
                 },
                 if age < 5.0 { 4 } else { 5 },
             ),
@@ -3002,8 +3092,9 @@ impl Sim {
                         self.day,
                         vec![id],
                         format!(
-                            "{}: {} akçe miras {n} varise pay edildi.",
+                            "{}{} {} akçelik mirası {n} varise pay edildi.",
                             self.name(id),
+                            ilgi_eki(self.name(id)),
                             akce(estate as u64)
                         ),
                         Some(crate::EventKind::Title),
@@ -3027,6 +3118,10 @@ impl Sim {
         self.handle_master_deaths(&dead_masters);
         for (gid, kind) in grievers {
             if let Some(i) = self.index(gid) {
+                if matches!(kind, personality::ShockKind::BereavementSpouse) {
+                    let days = self.widow_mourning_days(i);
+                    self.people[i].law.widowed_until = self.day + days;
+                }
                 self.people[i].law.mourning_until = self.day + 6;
                 self.people[i].needs.belonging = (self.people[i].needs.belonging - 0.24).max(0.);
                 self.people[i].needs.meaning = (self.people[i].needs.meaning - 0.16).max(0.);
@@ -3039,6 +3134,15 @@ impl Sim {
     /// Tek bir kişiyi tam para korunumu, miras, yas ve bilgi kaybı denetimiyle öldürür
     /// (ölümcül kavga ve anne doğum ölümü için).
     pub(in crate::sim) fn kill_person_clean(&mut self, idx: usize, cause: &str) {
+        self.kill_person_inner(idx, cause, true);
+    }
+
+    /// Ölüm satırı çağıran tarafça (fail adıyla) zaten yazıldıysa kronik tekrarlanmaz.
+    pub(in crate::sim) fn kill_person_already_told(&mut self, idx: usize, cause: &str) {
+        self.kill_person_inner(idx, cause, false);
+    }
+
+    fn kill_person_inner(&mut self, idx: usize, cause: &str, announce: bool) {
         if idx >= self.people.len() {
             return;
         }
@@ -3061,17 +3165,19 @@ impl Sim {
         self.laws.demography.deaths_by_cause[kill_cause_idx] += 1;
         let hid = self.homes[p.home].house_id;
         let lineage = p.lineage_id;
-        self.chronicle.append(
-            self.day,
-            vec![p.id],
-            format_args!("{} {} öldü.", p.name, cause),
-            Some(crate::EventKind::Family),
-            if lineage != 0 { vec![lineage] } else { vec![] },
-            Some(hid).filter(|&id| id != 0),
-            None,
-            None,
-            None,
-        );
+        if announce {
+            self.chronicle.append(
+                self.day,
+                vec![p.id],
+                format_args!("{} {} öldü.", p.name, cause),
+                Some(crate::EventKind::Family),
+                if lineage != 0 { vec![lineage] } else { vec![] },
+                Some(hid).filter(|&id| id != 0),
+                None,
+                None,
+                None,
+            );
+        }
         self.burials.push(Burial {
             person: p.id,
             name: p.name.clone(),
@@ -3155,6 +3261,10 @@ impl Sim {
         self.handle_master_deaths(&dead_masters);
         for (gid, kind) in grievers {
             if let Some(gi) = self.index(gid) {
+                if matches!(kind, personality::ShockKind::BereavementSpouse) {
+                    let days = self.widow_mourning_days(gi);
+                    self.people[gi].law.widowed_until = self.day + days;
+                }
                 self.people[gi].law.mourning_until = self.day + 6;
                 self.people[gi].needs.belonging = (self.people[gi].needs.belonging - 0.24).max(0.);
                 self.people[gi].needs.meaning = (self.people[gi].needs.meaning - 0.16).max(0.);
@@ -3233,8 +3343,14 @@ impl Sim {
     }
 
     fn marriages(&mut self) {
+        let today = self.day;
         let eligible = |p: &Person| {
-            p.spouse.is_none() && p.age() >= 18. && p.needs.health > 0.68 && p.needs.hunger < 0.45
+            p.spouse.is_none()
+                && p.age() >= 18.
+                && p.needs.health > 0.68
+                && p.needs.hunger < 0.45
+                && p.law.mourning_until <= today
+                && p.law.widowed_until <= today
         };
         for a in 0..self.people.len() {
             let p = &self.people[a];
@@ -3396,6 +3512,19 @@ impl Sim {
             let Some(home) = target else {
                 continue;
             };
+            // Bakmakla yükümlü olunan çocuklar ebeveynle birlikte taşınır; yeni ocakta
+            // hepsine yer yoksa bu evlilik şimdilik olmaz (dul ebeveyn çocuğunu bırakmaz).
+            let followers: Vec<usize> = [a, b]
+                .into_iter()
+                .filter(|&i| self.people[i].home != home)
+                .flat_map(|i| self.minor_followers(i))
+                .collect();
+            let movers = [a, b].into_iter().filter(|&i| self.people[i].home != home).count();
+            if !followers.is_empty()
+                && self.homes[home].members + movers + followers.len() > self.homes[home].capacity
+            {
+                continue;
+            }
             // Damadın hane botu evliliği veto edebilir (0 = ret).
             let vetoed = {
                 let (bond, affin) = {
@@ -3526,6 +3655,19 @@ impl Sim {
                 .push_romance(format!("{}. gün: {aname} ile evlendi", self.day + 1));
             let surname = self.people[b].surname;
             let surname_text = self.surname_text(surname).to_owned();
+            let a_first = self.people[a].name.split_whitespace().next().unwrap_or("").to_owned();
+            let a_old_surname = self.surname_text(self.people[a].surname).to_owned();
+            let target_name = format!("{a_first} {surname_text}");
+            let name_taken = self
+                .people
+                .iter()
+                .enumerate()
+                .any(|(idx, q)| idx != a && q.name == target_name);
+            let married_name = if name_taken && a_old_surname != surname_text {
+                format!("{a_first} {a_old_surname}-{surname_text}")
+            } else {
+                target_name
+            };
             let target_door = self.home_door(home);
             let mut dowry_from: Vec<(usize, usize)> = Vec::new();
             for (i, other) in [(a, bid), (b, aid)] {
@@ -3540,11 +3682,7 @@ impl Sim {
                 p.needs.status = (p.needs.status + 0.06).min(1.);
                 p.bubble = Some(Bubble::Heart);
                 if i == a && p.surname != surname {
-                    p.name = format!(
-                        "{} {}",
-                        p.name.split_whitespace().next().unwrap(),
-                        surname_text
-                    );
+                    p.name = married_name.clone();
                     p.surname = surname;
                 }
                 if p.home != home {
@@ -3565,6 +3703,12 @@ impl Sim {
                     p.tile = target_door;
                 }
             }
+            for &k in &followers {
+                let c = &mut self.people[k];
+                c.home = home;
+                c.household = home as u32;
+                c.tile = target_door;
+            }
             // Çeyiz sürüsü: baba evinin hayvan servetinden pay gelinle (ya da damatla) gider.
             for (i, from) in dowry_from {
                 if let Some(what) = self.dowry_animals(from, home) {
@@ -3584,6 +3728,129 @@ impl Sim {
             }
         }
     }
+    /// Kişiyle aynı evde yaşayan, 16 yaşından küçük ve evde başka ebeveyni kalmayan çocukları.
+    /// Ebeveyn başka ocağa geçerken bunlar onunla gider.
+    fn minor_followers(&self, i: usize) -> Vec<usize> {
+        let p = &self.people[i];
+        let home = p.home;
+        p.children
+            .iter()
+            .filter_map(|&cid| self.index(cid))
+            .filter(|&ci| {
+                let c = &self.people[ci];
+                c.home == home
+                    && c.age_days < 16 * DAYS_PER_YEAR
+                    && !c.parents.is_some_and(|pars| {
+                        pars.iter().any(|&pid| {
+                            pid != p.id && self.index(pid).is_some_and(|pi| self.people[pi].home == home)
+                        })
+                    })
+            })
+            .collect()
+    }
+
+    /// Eşini kaybedenin evliliğe kapalı kaldığı yas süresi (gün). Sabit bir süre atanmaz:
+    /// bağlılık (evlilik süresi ve sadakat) uzatır, bakılacak küçük çocuk ve geçim baskısı kısaltır
+    /// (erken modern dul/dul erkek yeniden evliliği: geçim ve çocuk bakımı belirleyici).
+    fn widow_mourning_days(&self, i: usize) -> u64 {
+        let p = &self.people[i];
+        let married_years =
+            self.day.saturating_sub(p.law.married_day) as f32 / DAYS_PER_YEAR as f32;
+        let attach = (married_years / 15.0).clamp(0.2, 1.0);
+        let devotion = 0.4 + 0.6 * p.personality.devotion;
+        let young_kids = p
+            .children
+            .iter()
+            .filter_map(|&c| self.index(c))
+            .filter(|&c| self.people[c].home == p.home && self.people[c].age_days < 10 * DAYS_PER_YEAR)
+            .count();
+        let need = if young_kids > 0 { 0.6 } else { 1.0 };
+        (6.0 + 36.0 * attach * devotion * need).round() as u64
+    }
+
+    /// Yetişkini kalmamış (herkes 16 yaşından küçük) haneler: çocuklar önce yakın akrabanın,
+    /// yoksa geçimi yerinde komşu bir ailenin yanına alınır. Ocağın kesesi ve erzakı onlarla gider;
+    /// tapu ve hayvanlar boşalan hane yasasıyla yeni haneye geçer.
+    fn foster_lone_children(&mut self) {
+        let adult = |p: &Person| p.age_days >= 16 * DAYS_PER_YEAR;
+        for from in 0..self.homes.len() {
+            if self.homes[from].members == 0 {
+                continue;
+            }
+            let kids: Vec<usize> = (0..self.people.len()).filter(|&i| self.people[i].home == from).collect();
+            if kids.is_empty() || kids.iter().any(|&i| adult(&self.people[i])) {
+                continue;
+            }
+            let need = kids.len();
+            let mut best: Option<(usize, bool, f32)> = None;
+            for to in 0..self.homes.len() {
+                let h = &self.homes[to];
+                if to == from || h.members == 0 || h.members + need > h.capacity {
+                    continue;
+                }
+                let adults: Vec<&Person> = self.people.iter().filter(|q| q.home == to && adult(q)).collect();
+                if adults.is_empty() || adults.iter().all(|q| self.isolated(q) || self.jail(q)) {
+                    continue;
+                }
+                let kin = adults
+                    .iter()
+                    .any(|q| kids.iter().any(|&k| self.close_kin(&self.people[k], q)));
+                let food_pc = h.stock.food() / h.members as f32;
+                let warmth = adults.iter().map(|q| q.personality.generosity).fold(0.0f32, f32::max);
+                let room = (h.capacity - h.members - need) as f32;
+                let score = food_pc.min(6.0) * 0.5 + warmth + 0.1 * room;
+                let better = match best {
+                    None => true,
+                    Some((_, bk, bs)) => (kin && !bk) || (kin == bk && score > bs),
+                };
+                if better {
+                    best = Some((to, kin, score));
+                }
+            }
+            let Some((to, kin, _)) = best else {
+                continue;
+            };
+            let coins = std::mem::take(&mut self.homes[from].coins);
+            self.homes[to].coins += coins;
+            let mut stock = std::mem::take(&mut self.homes[from].stock);
+            self.homes[to].stock.deposit(&mut stock);
+            let door = self.home_door(to);
+            let names: Vec<String> = kids.iter().map(|&k| self.people[k].name.clone()).collect();
+            let ids: Vec<u32> = kids.iter().map(|&k| self.people[k].id).collect();
+            for &k in &kids {
+                let c = &mut self.people[k];
+                c.home = to;
+                c.household = to as u32;
+                c.tile = door;
+            }
+            let host = self
+                .people
+                .iter()
+                .filter(|q| q.home == to && adult(q))
+                .max_by(|x, y| x.age_days.cmp(&y.age_days))
+                .map(|q| q.name.clone())
+                .unwrap_or_default();
+            let plural = names.len() > 1;
+            let who = match names.split_last() {
+                Some((last, rest)) if !rest.is_empty() => format!("{} ve {last}", rest.join(", ")),
+                _ => names.join(""),
+            };
+            let how = match (kin, plural) {
+                (true, false) => "akrabası",
+                (true, true) => "akrabaları",
+                (false, false) => "komşusu",
+                (false, true) => "komşuları",
+            };
+            let verb = if plural { "alındılar" } else { "alındı" };
+            self.chronicle.record_actors(
+                self.day,
+                ids,
+                format_args!("Ocağında büyüğü kalmayan {who}, {how} {host} hanesinin yanına {verb}."),
+            );
+            self.recount();
+        }
+    }
+
     fn births(&mut self) {
         // Faz 4 P2: varsayilan yeni mekanizma; eski sabit kapilar yalniz
         // karsilastirma kolunda (`legacy_birth_gates`).
@@ -3798,9 +4065,9 @@ impl Sim {
                 let name = self.people[i].name.clone();
                 let id = self.people[i].id;
                 let line = if phrase.is_empty() {
-                    format!("{name} gebeliği düşükle sonlandı.")
+                    format!("{name}{} gebeliği düşükle sonlandı.", ilgi_eki(&name))
                 } else {
-                    format!("{name} gebeliği düşükle sonlandı ({phrase}).")
+                    format!("{name}{} gebeliği düşükle sonlandı ({phrase}).", ilgi_eki(&name))
                 };
                 self.chronicle.record_actors(day, vec![id], line);
             } else {
@@ -3809,7 +4076,7 @@ impl Sim {
                 self.chronicle.record_actors(
                     day,
                     vec![id],
-                    format_args!("{name} gebeliği düşükle sonlandı."),
+                    format_args!("{name}{} gebeliği düşükle sonlandı.", ilgi_eki(&name)),
                 );
             }
             return;
@@ -4383,6 +4650,8 @@ impl Sim {
         // O10 (SF12): Yaşam döngüsü göçü (Schofield 1971 Clayworth):
         // 15–28 yaş arası bekâr gençler hizmetkârlık, kalfalık veya dış evlilik için kasabadan ayrılır.
         let pop_now = self.people.len();
+        // Dışarısı kasabadan iyiyse gençler daha çok, kötüyse daha az gider (Lee: iki yönlü fark).
+        let out_pull = (1.0 - 0.8 * self.region.pull_ema).clamp(0.6, 1.6);
         if pop_now > 55 {
             let pop_scale = (pop_now as f32 / 85.0).clamp(0.45, 1.45);
             let mut youth_leave: Vec<(usize, String, f32, f32, f32, f32)> = Vec::new();
@@ -4418,7 +4687,8 @@ impl Sim {
                 let app_drag = if p.law.master.is_some() { 0.45 } else { 1.0 };
                 let prob = ((0.0006 + crowd_w * 0.42 + cash_w * 0.42 + seek_w * 0.45 + tie_w * 0.45)
                     * pop_scale
-                    * app_drag)
+                    * app_drag
+                    * out_pull)
                     .clamp(0.0, 0.014);
                 let draw = self.migration.unit();
                 if draw < prob {
@@ -4498,127 +4768,121 @@ impl Sim {
             }
         }
 
-        // O10: Karşılıklı bölgesel genç dolaşımı — komşu köylerden hizmetkâr/kalfa/gelin-damat gelişi.
-        let pop_after = self.people.len();
-        let food_pc = self.homes.iter().map(|h| h.stock.food()).sum::<f32>()
-            / pop_after.max(1) as f32;
-        if pop_after < 165 && food_pc > 1.40 {
-            let max_in = if pop_after < 75 { 2 } else { 1 };
-            let arrival_prob = ((food_pc - 1.35) * 0.075 * (95.0 / pop_after.max(45) as f32))
-                .clamp(0.035, 0.22);
-            for _ in 0..max_in {
-                if self.migration.unit() >= arrival_prob {
-                    continue;
-                }
-                // Boş yeri ve gıdası olan bir hane bul (kalabalıklaşmayı dengeleyerek).
-                let candidates: Vec<usize> = (0..self.homes.len())
-                    .filter(|&h| {
-                        self.homes[h].members > 0
-                            && self.homes[h].members + 1 <= self.homes[h].capacity
-                            && self.homes[h].members <= 6
-                            && self.homes[h].stock.food() >= self.homes[h].members as f32 * 1.3
-                    })
-                    .collect();
-                if candidates.is_empty() {
-                    break;
-                }
-                let target_home = candidates[self.migration.index(candidates.len())];
-                let sex = if self.migration.index(2) == 0 {
-                    crate::Sex::Female
-                } else {
-                    Sex::Male
-                };
-                let age_years = 16 + self.migration.index(9) as u32; // 16..24 yaş
-                let surname = self.migration.index(SURNAMES.len());
-                let mut newcomer = self.person(target_home, sex, age_years, surname);
-                newcomer.lineage_id = self.power.alloc_lineage_id(surname);
-                let pocket = self.treasury.min(520);
-                self.treasury -= pocket;
-                newcomer.coins = pocket;
-                // Bölgesel okuryazarlık (~%20 okuryazar).
-                newcomer.law.school_education = if self.migration.unit() < 0.20 {
-                    0.28 + 0.12 * self.migration.unit()
-                } else {
-                    0.04 * self.migration.unit()
-                };
-                for j in 0..7 {
-                    newcomer.skills[j] = 0.12 + 0.20 * self.migration.unit();
-                }
-                let n_name = newcomer.name.clone();
-                let nid = newcomer.id;
-                self.people.push(newcomer);
-                self.homes[target_home].members += 1;
-                self.events.arrivals += 1;
-                self.outside_contact += 0.35;
-                if self.day % (WEEK * 4) == 0 {
-                    self.chronicle.record_actors(
+        // Göç çekimi yasası (attraction.rs): dışarıdan geliş, kasabanın bölgeye göre
+        // gerçek cazibesinden doğar. Haftalık ölçü yavaş ortalamayla süzülür.
+        let pull = self.town_pull();
+        self.region.pull_ema += 0.08 * (pull.income_gap - self.region.pull_ema);
+        let pull = laws::attraction::Pull { income_gap: self.region.pull_ema, ..pull };
+
+        // 0) Köy dışı evlilik: yerelde eş bulamayan bekâra komşu köyden eş gelir.
+        self.marriage_in(pull.network);
+
+        // 1) Hizmetkâr / ırgat (Kussmaul 1981): işgücü açığı ve geçimi olan hane genç tutar;
+        //    genç ancak kasabada beklediği gelir bölgedekinden yüksekse gelir.
+        let youth_net = pull.youth();
+        if youth_net > 0.0 {
+            let demand = self.servant_demand();
+            if !demand.is_empty() {
+                let prob = (0.05 * demand.len().min(6) as f32 * (2.0 * youth_net).min(1.5)
+                    * (0.7 + 0.6 * pull.network)
+                    * (1.0 + 0.8 * pull.push))
+                    .clamp(0.0, 0.45);
+                if self.migration.unit() < prob {
+                    let target_home = demand[self.migration.index(demand.len())];
+                    // Evlilik pazarında kıt olan cinsiyet dışarıdan daha kolay bulunur (köy dışı evlilik ufku).
+                    let (mut f_single, mut m_single) = (0u32, 0u32);
+                    for p in &self.people {
+                        if p.spouse.is_none() && (18 * DAYS_PER_YEAR..33 * DAYS_PER_YEAR).contains(&p.age_days) {
+                            if p.sex == crate::Sex::Female {
+                                f_single += 1;
+                            } else {
+                                m_single += 1;
+                            }
+                        }
+                    }
+                    let female_p = if f_single < m_single {
+                        0.70
+                    } else if m_single < f_single {
+                        0.30
+                    } else {
+                        0.50
+                    };
+                    let sex = if self.migration.unit() < female_p { crate::Sex::Female } else { Sex::Male };
+                    let age_years = 15 + self.migration.index(10) as u32; // 15..24 yaş
+                    let surname = self.migration.index(SURNAMES.len());
+                    let mut newcomer = self.person(target_home, sex, age_years, surname);
+                    newcomer.lineage_id = self.power.alloc_lineage_id(surname);
+                    let pocket = self.treasury.min(520);
+                    self.treasury -= pocket;
+                    newcomer.coins = pocket;
+                    // Bölgesel okuryazarlık (~%20 okuryazar).
+                    newcomer.law.school_education = if self.migration.unit() < 0.20 {
+                        0.28 + 0.12 * self.migration.unit()
+                    } else {
+                        0.04 * self.migration.unit()
+                    };
+                    for j in 0..7 {
+                        newcomer.skills[j] = 0.12 + 0.20 * self.migration.unit();
+                    }
+                    let n_name = newcomer.name.clone();
+                    let nid = newcomer.id;
+                    self.people.push(newcomer);
+                    self.homes[target_home].members += 1;
+                    self.events.arrivals += 1;
+                    self.outside_contact += 0.35;
+                    let host = self
+                        .people
+                        .iter()
+                        .filter(|p| p.home == target_home && p.id != nid)
+                        .max_by_key(|p| p.age_days)
+                        .map(|p| p.name.clone())
+                        .unwrap_or_default();
+                    let tr = causal::build_trace(
+                        self.day,
+                        CausalKind::Migration,
+                        "Kasabaya hizmetkâr olarak geldi",
+                        &[
+                            ("kasabada beklenen gelir farkı", pull.income_gap.max(0.0)),
+                            ("hanenin işgücü açığı", 0.05 * demand.len().min(6) as f32),
+                            ("tanıdık ağı", 0.2 * pull.network),
+                            ("memleketteki darlık", 0.3 * pull.push),
+                        ],
+                    );
+                    let phrase = tr.factors_phrase();
+                    let hid = self.homes[target_home].house_id;
+                    self.record_structured(
                         self.day,
                         vec![nid],
-                        format_args!("{n_name} çevre köylerden çalışmak için kasabaya geldi."),
+                        format_args!("{n_name} çevre köylerden gelip {host} hanesinin yanında hizmetkâr olarak tutuldu."),
+                        Some(crate::EventKind::Family),
+                        Some(hid).filter(|&id| id != 0),
+                        None,
+                        Some(phrase),
+                        Some(tr),
                     );
                 }
             }
         }
 
+        // 2) Aile yerleşimi: boş ev + iş/toprak + engeli aşan net çekim.
         let Some(home) = (0..self.homes.len()).find(|&h| self.is_available_for_new_home(h))
         else {
             return;
         };
-        let food = self.homes.iter().map(|h| h.stock.food()).sum::<f32>()
-            / self.people.len().max(1) as f32;
         let real_wage = self.economy.wage / self.economy.price[Good::Bread as usize];
-        // Ekilebilir boş parsel de bir iş olanağıdır; ücret göstergesi sadece çekimi artırır.
         let has_work = self.home_field(home).is_some_and(|f| !f.is_empty()) || real_wage > 0.12;
-        // Terk edilmiş mülk çekimi (§0c): dışarıdaki aile boş konut + toprak +
-        // ücret + güvenlik bilgisine göre gelir; oran hedefi yok. Normal devirde
-        // (net çıkış ~0) taban çekim aynen korunur; kaskad haberi (son 8 haftanın
-        // net çıkışı) boş arzla birleşince ek sinyal doğar.
-        let mut attraction =
-            ((food - 2.0) * 0.006).clamp(0., 0.10) * (0.40 + real_wage.min(1.) * 0.60);
-        if has_work {
-            let outflow = self.outflow8();
-            if outflow > 0 && food >= 2.0 {
-                let mut vacant_houses = 0u64;
-                let mut free_fields = 0u64;
-                for l in self.property.listings.values() {
-                    match l.kind {
-                        ListingKind::ForRentHousing => vacant_houses += 1,
-                        ListingKind::ForLeaseField => free_fields += 1,
-                        _ => {}
-                    }
-                }
-                for p in self.property.plots.values() {
-                    if p.archived || p.owner != OwnerRef::Council {
-                        continue;
-                    }
-                    if self.property.tenures.contains_key(&p.id)
-                        || self.property.active_contract_for_plot(p.id).is_some()
-                        || self.property.active_listing_for_plot(p.id).is_some()
-                    {
-                        continue;
-                    }
-                    match p.kind {
-                        PlotKind::Residential if p.building_id.is_some() => vacant_houses += 1,
-                        PlotKind::Field => free_fields += 1,
-                        _ => {}
-                    }
-                }
-                let crime = self.laws.crime_days.len().min(28) as f32 / 28.0;
-                let outbreak = if self.laws.outbreak.is_some() {
-                    0.20
-                } else {
-                    0.0
-                };
-                let safety = (1.0 - crime * 0.5 - outbreak).clamp(0.3, 1.0);
-                let supply = (vacant_houses + free_fields).min(12) as f32 / 12.0;
-                let pull = (laws::OUTFLOW_PULL_PER_UNIT * outflow.min(24) as f32)
-                    .min(laws::OUTFLOW_PULL_CAP)
-                    * (0.35 + 0.65 * supply);
-                attraction = (attraction * (0.50 + 0.50 * safety) + pull).clamp(0.0, 0.25);
-            }
-        } else {
-            attraction = 0.0;
+        let family_net = pull.family();
+        if !has_work || family_net <= 0.0 {
+            return;
         }
+        // Terk edilmiş mülk haberi (§0c): son 8 haftanın net çıkışı boş arzla birleşince ek sinyal.
+        let outflow = self.outflow8();
+        let cascade = (laws::OUTFLOW_PULL_PER_UNIT * outflow.min(24) as f32)
+            .min(laws::OUTFLOW_PULL_CAP)
+            * (0.35 + 0.65 * pull.land);
+        let attraction = ((0.10 * family_net) * (0.7 + 0.6 * pull.network) * (1.0 + 0.8 * pull.push)
+            + cascade)
+            .clamp(0.0, 0.25);
         if self.migration.unit() >= attraction {
             return;
         }
@@ -4632,10 +4896,31 @@ impl Sim {
         self.events.arrivals += size as u64;
         // Yolculuk eden aile dış dünyanın hastalıklarını da taşıyabilir.
         self.outside_contact += size as f32;
-        let name = &self.people[self.people.len() - size].name;
-        self.chronicle.record(
+        let head = self.people.len() - size;
+        let name = self.people[head].name.clone();
+        let fam_ids: Vec<u32> = self.people[head..].iter().map(|p| p.id).collect();
+        let tr = causal::build_trace(
             self.day,
-            format_args!("{name} hanesi, {size} kişi, boş bir eve yerleşti."),
+            CausalKind::Migration,
+            "Kasabaya yerleşti",
+            &[
+                ("kasabada beklenen gelir farkı", pull.income_gap.max(0.0)),
+                ("boş toprak ve konut", 0.45 * pull.land),
+                ("tanıdık ağı", 0.2 * pull.network),
+                ("memleketteki darlık", 0.3 * pull.push),
+            ],
+        );
+        let phrase = tr.factors_phrase();
+        let hid = self.homes[home].house_id;
+        self.record_structured(
+            self.day,
+            fam_ids,
+            format_args!("{name} hanesi, {size} kişi, kasabada iş ve toprak umuduyla boş bir eve yerleşti."),
+            Some(crate::EventKind::Family),
+            Some(hid).filter(|&id| id != 0),
+            None,
+            Some(phrase),
+            Some(tr),
         );
     }
 }

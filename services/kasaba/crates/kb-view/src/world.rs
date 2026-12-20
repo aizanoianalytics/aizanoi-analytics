@@ -187,6 +187,54 @@ pub fn hash(mut x: u32) -> u32 {
     x ^ (x >> 16)
 }
 
+/// Çatı köşesinde keskin piksel doluluk rozeti (`•N`).
+fn draw_indoor_badge(top_right: Vec2, count: usize, selected_inside: bool) {
+    const DIGITS: [[u8; 5]; 10] = [
+        [0b111, 0b101, 0b101, 0b101, 0b111], // 0
+        [0b010, 0b110, 0b010, 0b010, 0b111], // 1
+        [0b111, 0b001, 0b111, 0b100, 0b111], // 2
+        [0b111, 0b001, 0b111, 0b001, 0b111], // 3
+        [0b101, 0b101, 0b111, 0b001, 0b001], // 4
+        [0b111, 0b100, 0b111, 0b001, 0b111], // 5
+        [0b111, 0b100, 0b111, 0b101, 0b111], // 6
+        [0b111, 0b001, 0b010, 0b010, 0b010], // 7
+        [0b111, 0b101, 0b111, 0b101, 0b111], // 8
+        [0b111, 0b101, 0b111, 0b001, 0b111], // 9
+    ];
+    let text = if count > 99 { "99".to_owned() } else { count.to_string() };
+    let text_w = text.len() as f32 * 4. - 1.;
+    let bw = text_w + 8.;
+    let bh = 9.;
+    let x = (top_right.x - bw).floor();
+    let y = top_right.y.floor();
+    let border = if selected_inside {
+        GOLD
+    } else {
+        Color::new(0.62, 0.48, 0.34, 0.90)
+    };
+    draw_rectangle(x, y, bw, bh, Color::new(0.13, 0.10, 0.14, 0.88));
+    draw_rectangle_lines(x, y, bw, bh, 1., border);
+    let dot_col = if selected_inside {
+        GOLD
+    } else {
+        Color::new(0.96, 0.78, 0.42, 0.95)
+    };
+    draw_rectangle(x + 2., y + 3., 2., 3., dot_col);
+    let fg = Color::new(0.96, 0.92, 0.84, 1.);
+    let mut cx = x + 6.;
+    for ch in text.bytes() {
+        let idx = (ch.saturating_sub(b'0') as usize).min(9);
+        for (ry, row) in DIGITS[idx].iter().enumerate() {
+            for rx in 0..3 {
+                if (row >> (2 - rx)) & 1 == 1 {
+                    draw_rectangle(cx + rx as f32, y + 2. + ry as f32, 1., 1., fg);
+                }
+            }
+        }
+        cx += 4.;
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct View {
     pub origin: Vec2,
@@ -702,6 +750,8 @@ pub struct Scene<'a> {
     pub director: bool,
     /// Seçili kişinin haritada gösterilecek bağları: (kimlik, güven −1..1).
     pub ties: &'a [(u32, f32)],
+    /// Harita kipi katmanı (K tuşu); kapalıyken None.
+    pub lens: Option<&'a crate::lens::LensData>,
 }
 impl Scene<'_> {
     pub fn draw(&self) {
@@ -717,6 +767,7 @@ impl Scene<'_> {
             walk_goal,
             director,
             ties,
+            lens,
         } = *self;
         let facing = facing_overrides(s, positions);
         let phase = time.rem_euclid(120.0) as f32;
@@ -1387,6 +1438,35 @@ impl Scene<'_> {
 
         draw_patio_tables(s, positions, light);
 
+        // İçerideki kişi sayısını ve seçili kişinin içeride olup olmadığını bina başına hesapla.
+        let mut indoor_counts: BTreeMap<u32, (usize, bool)> = BTreeMap::new();
+        for p in s.people.iter().filter(|p| p.indoors) {
+            let px = p.x.floor() as i32;
+            let py = p.y.floor() as i32;
+            let matched = s
+                .buildings
+                .iter()
+                .find(|b| {
+                    (px == i32::from(b.door_x) && py == i32::from(b.door_y))
+                        || (px >= i32::from(b.x)
+                            && px < i32::from(b.x) + i32::from(b.w)
+                            && py >= i32::from(b.y)
+                            && py < i32::from(b.y) + i32::from(b.h))
+                })
+                .or_else(|| {
+                    s.buildings
+                        .iter()
+                        .find(|b| b.owner_household == Some(p.household))
+                });
+            if let Some(b) = matched {
+                let entry = indoor_counts.entry(b.id).or_default();
+                entry.0 += 1;
+                if selected == Some(p.id) || possessed == Some(p.id) {
+                    entry.1 = true;
+                }
+            }
+        }
+
         for item in &items {
             match item {
                 Item::Prop(p) if p.key.starts_with("tree/") => {
@@ -1706,6 +1786,28 @@ impl Scene<'_> {
                         ground_shadow(atlas, xy + vec2(src.w / 2., src.h), vec2(8., 3.), sun * 0.2, dark);
                         atlas.blit(src, xy, src.size(), light);
                     }
+                    // İçerideki kişi rozeti (•N) ve pencere silueti (yakın zoomda).
+                    if view.zoom >= 2 {
+                        if let Some(&(count, has_sel)) = indoor_counts.get(&b.id) {
+                            if count > 0 {
+                                if lit != 0 && b.kind != BuildingKind::Market {
+                                    let win_col = Color::new(0.24, 0.14, 0.12, 0.56);
+                                    draw_rectangle(
+                                        (xy.x + src.w * 0.5 - 1.).floor(),
+                                        (xy.y + src.h - 15.).floor(),
+                                        2.,
+                                        3.,
+                                        win_col,
+                                    );
+                                }
+                                draw_indoor_badge(
+                                    vec2((xy.x + src.w - 3.).floor(), (xy.y + 2.).floor()),
+                                    count,
+                                    has_sel,
+                                );
+                            }
+                        }
+                    }
                 }
                 Item::Person(p, pos) => {
                     if possessed == Some(p.id) {
@@ -1777,8 +1879,33 @@ impl Scene<'_> {
                         draw_rectangle(q.x + 3., q.y - 14., 2., 2., Color::new(1.0, 0.88, 0.48, glow));
                         draw_rectangle(q.x + 3., q.y - 13., 1., 1., WHITE);
                     }
+                    // Kişi başı üstünde 3×3 durum noktası (yalnız mercek kapalıyken ve yakın zoomda).
+                    if lens.is_none() && view.zoom >= 3 {
+                        let pip = if p.activity == Activity::Fighting
+                            || matches!(p.bubble, Some(Bubble::Angry | Bubble::Thief | Bubble::Eviction))
+                        {
+                            Some(Color::new(0.94, 0.28, 0.24, 0.96))
+                        } else if matches!(p.bubble, Some(Bubble::Sick | Bubble::Medicine)) {
+                            Some(Color::new(0.62, 0.88, 0.34, 0.96))
+                        } else if matches!(p.bubble, Some(Bubble::Sad | Bubble::BrokenHeart | Bubble::Debt)) {
+                            Some(Color::new(0.48, 0.68, 0.94, 0.96))
+                        } else if selected == Some(p.id) || hovered == Some(p.id) {
+                            Some(Color::new(0.98, 0.82, 0.36, 0.96))
+                        } else {
+                            None
+                        };
+                        if let Some(c) = pip {
+                            let px = draw_pos.x.floor() - 1.;
+                            let py = draw_pos.y.floor() - 25.;
+                            draw_rectangle(px - 1., py - 1., 5., 5., Color::new(0.08, 0.06, 0.10, 0.85));
+                            draw_rectangle(px, py, 3., 3., c);
+                        }
+                    }
                 }
             }
+        }
+        if let Some(l) = lens {
+            draw_lens(s, positions, l);
         }
         draw_ties(s, positions, selected, ties, phase, dark);
         draw_interaction_arcs(s, positions, [selected, hovered], phase, dark);
@@ -2108,6 +2235,32 @@ fn draw_interaction_arcs(
 
 /// Seçili kişinin dostları (yeşil) ve küs oldukları (kırmızı); kalınlık yerine
 /// opaklık = güvenin büyüklüğü.
+/// Harita kipi: hane binalarının zeminini boyar, kişilerin başına renkli nokta koyar.
+fn draw_lens(s: &Snapshot, positions: &[Vec2], l: &crate::lens::LensData) {
+    for b in &s.buildings {
+        let Some(&v) = l.buildings.get(&b.id) else { continue };
+        let c = crate::lens::value_color_with(l, v);
+        let r = Rect::new(
+            f32::from(b.x) * TILE,
+            f32::from(b.y) * TILE,
+            f32::from(b.w) * TILE,
+            f32::from(b.h) * TILE,
+        );
+        draw_rectangle(r.x, r.y, r.w, r.h, Color::new(c.r, c.g, c.b, 0.30));
+        draw_rectangle_lines(r.x, r.y, r.w, r.h, 2., Color::new(c.r, c.g, c.b, 0.95));
+    }
+    for (i, p) in s.people.iter().enumerate() {
+        if p.indoors {
+            continue;
+        }
+        let (Some(&v), Some(&pos)) = (l.people.get(&p.id), positions.get(i)) else { continue };
+        let c = crate::lens::value_color_with(l, v);
+        let q = pos.floor();
+        draw_rectangle(q.x - 2., q.y - 27., 5., 5., Color::new(0.08, 0.06, 0.10, 0.9));
+        draw_rectangle(q.x - 1., q.y - 26., 3., 3., c);
+    }
+}
+
 fn draw_ties(
     s: &Snapshot,
     positions: &[Vec2],

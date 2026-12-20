@@ -426,7 +426,7 @@ impl Sim {
 
     /// Kasaba içi değer: et değeri + damızlık primi × türün kasabadaki arz-talep endeksi.
     /// Et değeri tabandır: kasaba ne kadar dolsa da hayvan kasaplık fiyatının altına inmez.
-    fn animal_value_cents(&self, a: &Animal) -> u64 {
+    pub(crate) fn animal_value_cents(&self, a: &Animal) -> u64 {
         let (meat, premium) = self.animal_parts(a);
         let idx = 1.0 + self.livestock.price_dev[a.species.idx()];
         (((meat + premium * idx) * 100.0) as u64).max(10)
@@ -1162,7 +1162,8 @@ impl Sim {
                 let a = &mut self.livestock.animals[k];
                 a.disease = d;
                 a.sick_until = day + dur;
-                (a.owner, a.display_name().map(str::to_owned).unwrap_or_else(|| a.kind_word(day).to_owned()))
+                let kind = iyelik_bulunma(a.kind_word(day));
+                (a.owner, a.display_name().map_or_else(|| kind.clone(), |n| format!("{n} adlı {kind}")))
             };
             self.note_case(d, owner, &label);
         }
@@ -1312,7 +1313,8 @@ impl Sim {
         self.close_outbreaks();
     }
 
-    fn note_case(&mut self, d: u8, owner: u32, label: &str) {
+    /// `place`: hayvanın iyelik + bulunma hâlinde adı ("ineğinde", "Sarıkız adlı ineğinde").
+    fn note_case(&mut self, d: u8, owner: u32, place: &str) {
         let day = self.day;
         if let Some(o) = self.livestock.outbreaks.iter_mut().find(|o| o.disease == d) {
             o.cases += 1;
@@ -1330,7 +1332,7 @@ impl Sim {
                     day,
                     vec![h],
                     format!(
-                        "Hayvanlar arasında {name} salgını başladı: ilk hastalık {who}{} {label} hayvanında görüldü.",
+                        "Hayvanlar arasında {name} salgını başladı: ilk hastalık {who}{} {place} görüldü.",
                         ilgi_eki(&who)
                     ),
                 );
@@ -1382,6 +1384,32 @@ fn belirtme_hali(word: &str) -> String {
         Some(stem) if !ek.starts_with('y') => format!("{stem}ğ{ek}"),
         _ => format!("{word}{ek}"),
     }
+}
+
+/// Cins ismin 3. tekil iyelik + bulunma hâli: civcivinde, tavuğunda, keçisinde, ineğinde.
+fn iyelik_bulunma(word: &str) -> String {
+    let ek = belirtme_eki(word).trim_start_matches('\'');
+    let v = ek.chars().last().unwrap_or('ı');
+    let loc = if matches!(v, 'i' | 'ü') { "nde" } else { "nda" };
+    if ek.starts_with('y') {
+        return format!("{word}s{v}{loc}");
+    }
+    let stem = match word.strip_suffix('k') {
+        Some(stem) if word.chars().filter(|c| "aeıioöuü".contains(*c)).count() > 1 => format!("{stem}ğ"),
+        _ => word.to_owned(),
+    };
+    format!("{stem}{v}{loc}")
+}
+
+#[cfg(test)]
+#[test]
+fn iyelik_bulunma_cins_isim() {
+    let got: Vec<String> =
+        ["civciv", "tavuk", "keçi", "inek", "oğlak", "koç", "buzağı", "kuzu", "öküz"].iter().map(|w| iyelik_bulunma(w)).collect();
+    assert_eq!(
+        got,
+        ["civcivinde", "tavuğunda", "keçisinde", "ineğinde", "oğlağında", "koçunda", "buzağısında", "kuzusunda", "öküzünde"]
+    );
 }
 
 #[cfg(test)]
@@ -2584,6 +2612,11 @@ impl Sim {
         for a in self.livestock.animals.iter().filter(|a| a.species != Species::Chicken) {
             *heads.entry(a.owner).or_default() += 1;
         }
+        // "Sayılı sürü" göreli bir ölçü: eşik aşılsa da kasabanın ilk üç sürüsü arasında
+        // değilse kayda geçer ama kronikte duyurulmaz (her 20 başlık sürü haber değildir).
+        let mut sizes: Vec<u32> = heads.iter().filter(|(&h, _)| h != 0).map(|(_, &n)| n).collect();
+        sizes.sort_unstable_by(|a, b| b.cmp(a));
+        let third = sizes.get(2).copied().unwrap_or(0);
         for (hid, n) in heads {
             if hid == 0 {
                 continue;
@@ -2591,6 +2624,9 @@ impl Sim {
             let prev = self.livestock.milestones.get(&hid).copied().unwrap_or(10);
             if n >= prev * 2 {
                 self.livestock.milestones.insert(hid, n);
+                if n < third {
+                    continue;
+                }
                 if let Some(head) = self.house_index_by_id(hid).and_then(|i| self.house_head(i)) {
                     let who = self.name(head).to_string();
                     self.chronicle.record_actors(
@@ -2687,7 +2723,7 @@ impl Sim {
             }
             self.livestock.animals.push(a);
             if let Some(d) = carrier {
-                self.note_case(d, buyer, label);
+                self.note_case(d, buyer, &iyelik_bulunma(label));
             }
         }
         self.livestock.stats.imported += heads as u64;

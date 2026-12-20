@@ -102,8 +102,17 @@ impl Sim {
                 .copied()
                 .fold(0.0f32, f32::max);
             let cloth_status = if h.has_cloth { 0.06 } else { 0.0 };
+            let dyed_status = if self.laws.switches.craft_specialization {
+                0.04 * self
+                    .craft
+                    .condition
+                    .get(&h.house_id)
+                    .map_or(0.0, |r| r[crate::sim::craft::DYED])
+            } else {
+                0.0
+            };
             let mut status_target =
-                0.50 + 0.30 * p.law.reputation + rel_wealth + 0.08 * max_skill + cloth_status;
+                0.50 + 0.30 * p.law.reputation + rel_wealth + 0.08 * max_skill + cloth_status + dyed_status;
             if mayor_id == Some(p.id) {
                 status_target += 0.20;
             }
@@ -137,7 +146,7 @@ impl Sim {
             if age >= 20.0 && p.spouse.is_none() {
                 b_drain += 0.018;
             }
-            if members >= 6 {
+            if members > h.capacity {
                 // Kalabalık ev aidiyeti düşürür (Parça 3 yeni ev inşaat talebi kancası).
                 b_drain += 0.022;
             }
@@ -174,6 +183,14 @@ impl Sim {
             }
             if winter && !h.warm {
                 safety_target -= 0.12;
+            }
+            if winter && self.laws.switches.craft_specialization {
+                let light = self
+                    .craft
+                    .condition
+                    .get(&h.house_id)
+                    .map_or(0.0, |r| r[crate::sim::craft::LIGHT]);
+                safety_target += 0.04 * light;
             }
             if town_sick >= 4 {
                 safety_target -= 0.12;

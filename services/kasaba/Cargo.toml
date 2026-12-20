@@ -4,7 +4,14 @@ members = ["crates/kb-core", "crates/kb-view", "crates/kb-run", "crates/kb-bot",
 exclude = ["bots/durust_esnaf", "bots/firsatci"]
 
 [profile.release]
-debug = 1
+debug = false
+strip = "symbols"
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+
+[profile.release.package.kb-view]
+opt-level = "s"
 
 [profile.dev]
 opt-level = 1

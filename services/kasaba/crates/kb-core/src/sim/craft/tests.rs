@@ -26,8 +26,7 @@ fn catalogue_has_all_branches_and_distinguishes_import_lots() {
     let ids: std::collections::BTreeSet<_> = RECIPES.iter().map(|r| r.id as u8).collect();
     assert_eq!(
         ids.into_iter().collect::<Vec<_>>(),
-        // Ayakkabıcı (10) ayrı dal değil: terzi deriden takım giyim (elbise + ayakkabı) diker.
-        (1..=21).filter(|&id| id != CraftId::Cobbler as u8).collect::<Vec<_>>()
+        (1..=21).collect::<Vec<_>>()
     );
     let mut sim = Sim::new_with_switches(101, LawSwitches::craft_on());
     let hid = sim.homes[0].house_id;

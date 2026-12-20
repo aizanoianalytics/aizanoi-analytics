@@ -228,7 +228,8 @@ impl Sim {
                 }
                 let members = self.homes[h].members;
                 let couples = self.married_couples_in_home(h);
-                let overcrowded = members >= 7 || (couples >= 2 && members >= 6);
+                let cap = self.homes[h].capacity;
+                let overcrowded = members > cap || (couples >= 2 && members >= cap.saturating_sub(1).max(5));
                 if !overcrowded {
                     continue;
                 }
@@ -1311,15 +1312,33 @@ impl Sim {
 
     fn cancel_stalled_construction(&mut self, site: ConstructionSite) {
         self.refund_construction_budget(site.sponsor, site.budget_cents);
-        if let ConstructionTarget::Wall(ring) = &site.target {
-            if site.wall_applied > 0 {
-                let end = site.wall_applied.min(ring.len());
-                self.map.revert_wall_segment(&ring[..end]);
+        // Depolanmış odun/taş buharlaşmasın: özel sponsor haneye iade edilir.
+        if let Sponsor::Household(hid) = site.sponsor {
+            if let Some(h) = self.homes.get_mut(hid) {
+                h.stock[Good::Wood] += site.wood_stored.max(0.0);
+                h.stock[Good::Stone] += site.stone_stored.max(0.0);
             }
         }
-        // Yarım kalmış bina varsa inşaat tamamlanmadığından boş bırakılmaz; ancak mevcut
-        // harita tutarlılığı için bina kaydını 0 aşamada pasif bırakmayıp (evse) temizleriz
-        // veya tamamlanmamış olarak kalır. Binalarda tıkanma çok nadirdir.
+        match &site.target {
+            ConstructionTarget::Wall(ring) => {
+                if site.wall_applied > 0 {
+                    let end = site.wall_applied.min(ring.len());
+                    self.map.revert_wall_segment(&ring[..end]);
+                }
+            }
+            ConstructionTarget::Building(bid) => {
+                // Yarım kalan sahipsiz şantiye karolarını serbest bırak.
+                let referenced = self.homes.iter().any(|h| h.building_id == *bid);
+                if !referenced {
+                    if let Some(b) = self.map.buildings.get(*bid).cloned() {
+                        if b.construction < 4 {
+                            self.map.demolish_building(*bid);
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
         let _ = site.id;
     }
 
@@ -1412,18 +1431,21 @@ impl Sim {
                         return;
                     }
                     self.homes[home].house_level = self.homes[home].house_level.max(level);
+                    self.homes[home].sync_capacity_from_level();
                     self.homes[home].house_neglect = 0;
                     self.laws.dwelling_stats.upgrades += 1;
                     if imece {
                         self.laws.dwelling_stats.imece += 1;
                     }
                     let actors: Vec<u32> = site.initiator.into_iter().collect();
-                    let who = site.initiator.map_or("Bir", |id| self.name(id)).to_owned();
+                    let who = site
+                        .initiator
+                        .map_or_else(|| "Bir hanenin".to_owned(), |id| format!("{} hanesinin", self.name(id)));
                     self.chronicle.record_actors(
                         self.day,
                         actors,
                         format_args!(
-                            "{who} hanesinin evi {} oldu ({}).",
+                            "{who} evi {} oldu ({}).",
                             crate::sim::laws::dwelling::LEVEL_NAMES[usize::from(level.clamp(1, 6)) - 1],
                             if imece { "komşular imeceyle yaptı" } else { "ustalar yaptı" }
                         ),

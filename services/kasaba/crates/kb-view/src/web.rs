@@ -48,7 +48,7 @@ pub fn parse_timeline_json(bytes: &[u8]) -> Result<Timeline, String> {
         return Err("checkpoint geçmişi boş".to_owned());
     }
     if state.seen.tick > state.sim().tick() {
-        return Err("checkpoint 'görülen' tikı simülasyondan ileride".to_owned());
+        return Err("checkpoint 'görülen' tiki simülasyondan ileride".to_owned());
     }
     Ok(state)
 }

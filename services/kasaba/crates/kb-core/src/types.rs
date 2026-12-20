@@ -438,3 +438,33 @@ pub struct PlotView {
     pub listed_price_cents: Option<u64>,
     pub listed_rent_cents: Option<u64>,
 }
+
+/// Hane malvarlığı özeti (sıralamalar için): hayvan başları ve tapulu toprak.
+/// Paylı (bölünmemiş miras) parseller hanenin payı oranında sayılır.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct HouseholdHoldings {
+    /// Büyükbaş (sığır, öküz, inek, düve, buzağı).
+    pub cattle: u32,
+    /// Küçükbaş (koyun, keçi).
+    pub small: u32,
+    /// Kümes (tavuk, horoz).
+    pub poultry: u32,
+    /// Tapulu tarla sayısı (paylı ise pay oranı).
+    pub fields: f32,
+    /// Tapulu konut arsası sayısı (paylı ise pay oranı).
+    pub house_plots: f32,
+    /// Sahip olunan kışlık ot çayırı sayısı.
+    pub meadows: u32,
+    /// Tapulu toprağın karo alanı (tarla + konut + çayır parseli; paya göre).
+    pub land_area: f32,
+}
+
+impl HouseholdHoldings {
+    /// Hayvan birimi (büyükbaş eşdeğeri): sığır 1, koyun/keçi 0,15, tavuk 0,01.
+    pub fn livestock_units(&self) -> f32 {
+        self.cattle as f32 + 0.15 * self.small as f32 + 0.01 * self.poultry as f32
+    }
+    pub fn heads(&self) -> u32 {
+        self.cattle + self.small + self.poultry
+    }
+}

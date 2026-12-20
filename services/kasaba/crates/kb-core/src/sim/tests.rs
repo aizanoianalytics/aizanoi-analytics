@@ -1278,7 +1278,13 @@ fn uretim_zinciri_hayvan_surusu_ve_deadlock_yok() {
     let cm = Good::CuredMeat as usize;
     sim.economy.price[cm] *= 4.0;
     sim.economy.expect[cm] = sim.economy.price[cm];
+    // Et arzı sürsün (kesim mevsimi): eklenen et birkaç günde yenip bitmesin.
     for _ in 0..60 {
+        for h in &mut sim.homes {
+            if h.members > 0 && h.stock[Good::Meat] < 6.0 {
+                h.stock[Good::Meat] = 6.0;
+            }
+        }
         sim.run_days(1);
     }
     assert_eq!(sim.stats().money_cents, initial_money);
@@ -1402,9 +1408,16 @@ fn hayvan_surusu_sabit_esige_takilmaz_ve_mevsimle_dalgalanir() {
         let money = sim.total_money_cents();
         let (mut min_h, mut max_h) = (usize::MAX, 0usize);
         let (mut spring_sum, mut winter_sum) = (0usize, 0usize);
+        // Kasabada doğup iğdiş edilen genç öküz (kurucu öküzler en az 2,2 yaşında başlar).
+        let mut saw_young_steer = false;
         for _year in 0..8 {
             for d in 0..DAYS_PER_YEAR {
                 sim.run_days(1);
+                saw_young_steer |= sim
+                    .livestock
+                    .animals
+                    .iter()
+                    .any(|a| a.species == Species::Cattle && a.castrated && a.age_years(sim.day) < 2.2);
                 let c = sim.livestock_counts();
                 let small = c[0] + c[1];
                 min_h = min_h.min(small);
@@ -1426,7 +1439,7 @@ fn hayvan_surusu_sabit_esige_takilmaz_ve_mevsimle_dalgalanir() {
         // Her hayvanın sahibi yaşayan bir hane, kasaba (0) ya da satıştaki göçmüş hanedir.
         let live = sim.live_houses();
         assert!(sim.livestock.animals.iter().all(|a| a.owner == 0 || live.contains_key(&a.owner) || a.for_sale));
-        assert!(sim.livestock.animals.iter().any(|a| a.species == Species::Cattle && a.castrated));
+        assert!(saw_young_steer, "tohum {seed}: erkek danalar çift öküzü için iğdiş edilmeli");
         finals.push(c);
     }
     assert_ne!(finals[0], finals[1], "farklı tohumlar aynı sürüye kilitlenmemeli");
@@ -3590,16 +3603,26 @@ fn iq_iklim_stokculuk_ve_bosanma_yasalari() {
 /// Gurbet ve boşalan hane yasaları: ayrılanların ve dağılan hanelerin parası donmaz.
 #[test]
 fn gurbet_parasi_donmaz_ve_para_korunur() {
-    let mut sim = Sim::new(7);
-    sim.set_law_switches(LawSwitches::town());
-    let total = sim.total_money_cents();
-    sim.run_days(DAYS_PER_YEAR * 70);
-    assert_eq!(sim.total_money_cents(), total);
-    let (st, _, frozen) = sim.diaspora_stats();
-    assert!(frozen * 100 < total * 2, "gaip hesaplarda donan para %2'yi aşmamalı: {frozen}");
-    // Mirasçısız ölen/ayrılanın parası hazineye geçer; bu nadir kalmalı.
-    assert!(st.escheat_cents * 200 < total, "sahipsiz kalan para çok az olmalı: {}", st.escheat_cents);
-    assert!(st.withdrawn_cents > 0 && st.remittances > 0);
+    // Mülklü hanenin topluca göçü artık yalnız gerçek darlıkta olur (eski gel-git yok); her tohumda
+    // kendiliğinden çıkmayabilir. Bu yüzden 10. yılda en kalabalık hane darlığa düşürülüp göç ettirilir.
+    let (mut withdrawn, mut remittances) = (0u64, 0u64);
+    for seed in [7u64, 1] {
+        let mut sim = Sim::new(seed);
+        sim.set_law_switches(LawSwitches::town());
+        let total = sim.total_money_cents();
+        sim.run_days(DAYS_PER_YEAR * 10);
+        let h = (0..sim.homes.len()).max_by_key(|&h| (sim.homes[h].members, h)).unwrap();
+        sim.homes[h].hardship = 100;
+        sim.run_days(DAYS_PER_YEAR * 60);
+        assert_eq!(sim.total_money_cents(), total);
+        let (st, _, frozen) = sim.diaspora_stats();
+        assert!(frozen * 100 < total * 2, "gaip hesaplarda donan para %2'yi aşmamalı: {frozen}");
+        // Mirasçısız ölen/ayrılanın parası hazineye geçer; bu nadir kalmalı.
+        assert!(st.escheat_cents * 200 < total, "sahipsiz kalan para çok az olmalı: {}", st.escheat_cents);
+        withdrawn += st.withdrawn_cents as u64;
+        remittances += st.remittances as u64;
+    }
+    assert!(withdrawn > 0 && remittances > 0, "çekim {withdrawn}, havale {remittances}");
 }
 
 /// Yara yasası: hafif yara kapanır; ağır, azmış yara ya kapanır ya ölümle biter (asılı kalmaz).
@@ -4041,7 +4064,7 @@ fn kronik_donum_noktalari_256_sonrasi_korunur_ve_aile_defteri_olaylari_toplar() 
     sim.chronicle.record_actors(
         7,
         vec![pid],
-        format_args!("Bakımsız kalan {pname} evinin bir bölümü çöktü; ev artık iki göz kerpiç."),
+        format_args!("Bakımsız kalan {pname}{} evinin bir bölümü çöktü; ev artık iki göz kerpiç.", crate::sim::ilgi_eki(&pname)),
     );
     for k in 0..300u64 {
         sim.chronicle
@@ -4183,4 +4206,193 @@ fn admin_weather_expires_and_restores_natural_climate() {
     sim.update_weather();
     assert!(sim.admin_weather.is_none());
     assert_eq!(sim.economy.season_anomaly, natural);
+}
+
+#[test]
+fn dul_ebeveyn_cocugunu_yeni_ocaga_goturur() {
+    let mut sim = Sim::new(7);
+    let a = sim.people.len();
+    evlilik_adayi(&mut sim, 16, Sex::Female, 0);
+    evlilik_adayi(&mut sim, 18, Sex::Male, 1);
+    // Damadın aynı evde yaşayan 3 yaşında çocuğu var; öteki ebeveyni yok (dul).
+    let child = sim.person(18, Sex::Female, 3, 1);
+    let cid = child.id;
+    let groom_id = sim.people[a + 1].id;
+    sim.people.push(child);
+    let ci = sim.people.len() - 1;
+    sim.people[ci].parents = Some([groom_id, 999_999]);
+    sim.people[a + 1].children.push(cid);
+    sim.recount();
+    let (x, z) = (sim.people[a].id, groom_id);
+    sim.people[a].trust.insert(z, 1.);
+    sim.people[a + 1].trust.insert(x, 1.);
+    sim.marriages();
+    assert_eq!(sim.people[a].spouse, Some(z));
+    let groom_home = sim.people[a + 1].home;
+    let ci = sim.index(cid).unwrap();
+    assert_eq!(sim.people[ci].home, groom_home, "çocuk babasıyla aynı ocakta kalmalı");
+}
+
+#[test]
+fn yalniz_kalan_cocuk_akrabanin_yanina_alinir() {
+    let mut sim = Sim::new(7);
+    // Boş bir eve yalnız bir çocuk koy; nenesi başka bir evde yaşasın.
+    let empty = (0..sim.homes.len()).find(|&h| sim.homes[h].members == 0).unwrap();
+    let granny_i = sim.people.iter().position(|p| p.age() > 40.0 && sim.homes[p.home].members < 6).unwrap();
+    let granny_id = sim.people[granny_i].id;
+    let granny_home = sim.people[granny_i].home;
+    let parent = sim.person(granny_home, Sex::Male, 30, 0);
+    let parent_id = parent.id;
+    sim.pedigree.insert(parent_id, [granny_id, 999_998]);
+    let mut child = sim.person(empty, Sex::Male, 6, 0);
+    child.parents = Some([parent_id, 999_997]);
+    let cid = child.id;
+    sim.people.push(child);
+    sim.homes[empty].coins = 1234;
+    sim.recount();
+    let before = sim.homes[granny_home].coins;
+    sim.foster_lone_children();
+    let ci = sim.index(cid).unwrap();
+    assert_eq!(sim.people[ci].home, granny_home, "çocuk akrabasının evine geçmeli");
+    assert_eq!(sim.homes[granny_home].coins, before + 1234, "ocağın kesesi çocukla gider");
+    assert!(sim.chronicle_tail(1)[0].contains("akrabası"));
+}
+
+#[test]
+fn es_olunce_dul_yasi_evliligi_bekletir() {
+    let mut sim = Sim::new(7);
+    let a = sim.people.len();
+    evlilik_adayi(&mut sim, 16, Sex::Female, 0);
+    evlilik_adayi(&mut sim, 18, Sex::Male, 1);
+    let (x, z) = (sim.people[a].id, sim.people[a + 1].id);
+    sim.people[a].trust.insert(z, 1.);
+    sim.people[a + 1].trust.insert(x, 1.);
+    sim.people[a].law.widowed_until = sim.day + 20;
+    sim.marriages();
+    assert_eq!(sim.people[a].spouse, None, "dul yası bitmeden evlenilmez");
+    sim.day += 21;
+    sim.people[a].law.widowed_until = sim.day - 1;
+    sim.marriages();
+    assert_eq!(sim.people[a].spouse, Some(z));
+    // Süre kişiden ve koşuldan doğar: bağlılık uzatır, küçük çocuk kısaltır.
+    let i = a + 1;
+    sim.people[i].law.married_day = sim.day.saturating_sub(15 * u64::from(DAYS_PER_YEAR));
+    sim.people[i].personality.devotion = 1.0;
+    let long = sim.widow_mourning_days(i);
+    sim.people[i].personality.devotion = 0.0;
+    let short = sim.widow_mourning_days(i);
+    assert!(long > short && (6..=42).contains(&long) && short >= 6);
+}
+
+#[test]
+fn muhtar_kamu_kadrosunu_birakir() {
+    let mut sim = Sim::new(7);
+    let mid = sim.people[0].id;
+    sim.laws.services.teacher = Some(mid);
+    sim.laws.services.healer = Some(mid);
+    sim.laws.stats.mayor_id = Some(mid);
+    sim.review_service_posts();
+    assert_ne!(sim.laws.services.teacher, Some(mid));
+    assert_ne!(sim.laws.services.healer, Some(mid));
+}
+
+#[test]
+fn vekil_muhtar_da_kamu_kadrosunu_birakir() {
+    // Muhtar ölünce meclisten geçen vekil, sabah denetimini beklemeden kadrosunu bırakır.
+    let mut sim = Sim::new(7);
+    sim.open_day(); // İlk seçim ve meclis oluşsun.
+    let old = sim.people[0].id;
+    let heir = sim.people[1].id;
+    sim.laws.stats.mayor_id = Some(old);
+    let platform = sim.laws.council.first().map(|(_, p)| p.clone()).expect("meclis");
+    sim.laws.council = vec![(heir, platform)];
+    sim.laws.services.healer = Some(heir);
+    sim.forget_residents(&[old]);
+    assert_eq!(sim.laws.stats.mayor_id, Some(heir));
+    assert_eq!(sim.laws.services.healer, None);
+}
+
+#[test]
+fn kirilganlik_ileri_asinmada_olumu_hizlandirir() {
+    // Aynı kişi: aşınma 0,39 (≈80 yaş) ve 0,60 (≈100 yaş) — yıllık risk belirgin büyümeli.
+    let f = |w: f32| 0.00002 + 0.006 * w.powf(1.6) + 0.0004 * (9.0 * (w - 0.40)).exp();
+    let year = |w: f32| 1.0 - (1.0 - f(w)).powi(DAYS_PER_YEAR as i32);
+    assert!((0.05..0.12).contains(&year(0.39)), "{}", year(0.39));
+    assert!(year(0.60) > 0.22, "{}", year(0.60));
+}
+
+#[test]
+fn bolge_iyiyken_ve_kasaba_kotuyken_goc_gelmez() {
+    let mut sim = Sim::new(7);
+    for _ in 0..(3 * crate::TICKS_PER_YEAR) {
+        sim.step();
+    }
+    sim.region.wage = 1.35;
+    sim.economy.wage_multiplier = 0.82;
+    let bad = sim.town_pull();
+    assert!(bad.youth() < 0.0 && bad.family() < 0.0, "{bad:?}");
+    sim.region.wage = 0.6;
+    sim.economy.wage_multiplier = 1.4;
+    let good = sim.town_pull();
+    assert!(good.income_gap > bad.income_gap + 0.8 && good.push > 0.9, "{good:?}");
+}
+
+#[test]
+fn kamu_ucreti_is_gunu_degerine_baglidir() {
+    // Ücret sabit değil: çarpan × kasabanın yıllık ölçülen iş günü değeri; beceri primi ~1,5.
+    let mut sim = Sim::new(7);
+    sim.laws.services.labor_day_ref = 40.0;
+    assert_eq!(sim.public_pay(1.5), 60);
+    assert_eq!(sim.public_pay(1.0), 40);
+    // İki yıl koşunca dayanak gerçekleşen üretimden ölçülür (başlangıç değerinden ayrılır).
+    let mut sim = Sim::new(7);
+    for _ in 0..(2 * crate::TICKS_PER_YEAR + u64::from(crate::TICKS_PER_DAY)) {
+        sim.step();
+    }
+    let r = sim.laws.services.labor_day_ref;
+    println!("iş günü dayanağı {r:.1} kuruş");
+    assert!(r > 0.0 && (r - super::laws::services::LABOR_DAY_REF_START).abs() > 0.01, "{r}");
+}
+
+
+#[test]
+fn yeni_dogana_yasayan_biriyle_ayni_ad_konmaz() {
+    let mut sim = Sim::new(77);
+    let surname = sim.people[0].surname;
+    for k in 0..20 {
+        let sex = if k % 2 == 0 { Sex::Male } else { Sex::Female };
+        let p = sim.person(0, sex, 0, surname);
+        sim.people.push(p);
+    }
+    let mut names: Vec<&str> = sim.people.iter().map(|p| p.name.as_str()).collect();
+    let n = names.len();
+    names.sort_unstable();
+    names.dedup();
+    assert_eq!(names.len(), n, "aynı tam adı taşıyan iki yaşayan kişi olmamalı");
+}
+
+#[test]
+fn yillik_kayit_defteri_birikimli_ve_parayi_degistirmez() {
+    let mut sim = Sim::new_with_switches(91, crate::LawSwitches::town());
+    let money0 = sim.stats().money_cents;
+    sim.run_days(3 * crate::DAYS_PER_YEAR + 1);
+    assert_eq!(sim.stats().money_cents, money0, "kayıt defteri para yaratmamalı");
+    let book = sim.record_book();
+    let years: Vec<u32> = book.years.iter().map(|y| y.year).collect();
+    assert_eq!(years, vec![0, 1, 2, 3]);
+    let first = &book.years[1];
+    let last = &book.years[3];
+    let mut checked = 0;
+    for r in &last.rows {
+        assert!(r.worth >= r.cash);
+        assert!(book.names.contains_key(&r.id));
+        if let Some(prev) = first.rows.iter().find(|p| p.id == r.id) {
+            for k in [0, 1, 2, 3, 5, 8, 9] {
+                assert!(r.counters[k] >= prev.counters[k], "sayaç {k} geri gitmemeli");
+            }
+            checked += 1;
+        }
+    }
+    assert!(checked > 20);
+    assert!(last.rows.iter().any(|r| r.counters[crate::sim::records::COUNTER_WORK_DAYS] > 0));
 }

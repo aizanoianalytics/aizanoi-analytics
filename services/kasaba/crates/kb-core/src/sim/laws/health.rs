@@ -329,7 +329,8 @@ impl Sim {
                 self.chronicle.record(
                     self.day,
                     format_args!(
-                        "Salgın sona erdi: {cases} vaka görüldü, {dead} kişi hastalıktan öldü."
+                        "Salgın sona erdi: {cases} vaka görüldü, {}.",
+                        if dead == 0 { "kimse ölmedi".to_owned() } else { format!("{dead} kişi hastalıktan öldü") }
                     ),
                 );
             }

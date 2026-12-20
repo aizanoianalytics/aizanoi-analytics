@@ -3,6 +3,7 @@ mod atlas;
 mod demo;
 mod director;
 mod font;
+mod lens;
 mod live;
 mod panels;
 mod player_ui;
@@ -79,18 +80,40 @@ pub trait SnapshotSource {
         None
     }
     /// Sıralamalar sekmesi: gerçek kişi/hane verisinden sıralı liste (grafikten ayrı).
-    fn rankings(
-        &self,
-        _s: &Snapshot,
-        _scope: RankScope,
-        _metric: RankMetric,
-        _order: RankOrder,
-    ) -> Option<RankedList> {
+    /// Harita kipi katmanı (canlı simülasyon); demo/arşivde yok.
+    fn lens_data(&self, _s: &Snapshot, _lens: lens::Lens) -> Option<lens::LensData> {
+        None
+    }
+    fn rankings(&self, _s: &Snapshot, _q: rankings::RankQuery) -> Option<RankedList> {
         None
     }
 }
 
 /// Kronik satırından "NEDEN?" paneli (önce yapısal olay kimliği, yoksa gün+metin).
+/// Hazır dönem: son `years` yıl (ya da `None` ise kayıt defterinin tamamı), bitiş "şimdi".
+fn rank_preset(span: Option<(u32, u32)>, years: Option<u32>) -> rankings::RankPeriod {
+    let (first, last) = span.unwrap_or((1, 1));
+    let from = years.map_or(first, |n| last.saturating_sub(n - 1).max(first));
+    rankings::RankPeriod::Range { from, to: None }
+}
+
+/// Dönem başlangıç (`start`) ya da bitiş yılını `d` yıl kaydırır; aralık kayıt sınırlarında
+/// ve başlangıç ≤ bitiş olacak biçimde kalır. Bitiş son yıla ulaşınca "şimdi" olur.
+fn rank_step_year(period: rankings::RankPeriod, span: Option<(u32, u32)>, start: bool, d: i32) -> rankings::RankPeriod {
+    let (first, last) = span.unwrap_or((1, 1));
+    let (from, to) = match period {
+        rankings::RankPeriod::Range { from, to } => (from, to),
+        rankings::RankPeriod::Now => {
+            let rankings::RankPeriod::Range { from, to } = rank_preset(span, Some(10)) else { unreachable!() };
+            (from, to)
+        }
+    };
+    let to_v = to.unwrap_or(last);
+    let shift = |v: u32| (i64::from(v) + i64::from(d)).clamp(i64::from(first), i64::from(last)) as u32;
+    let (from, to_v) = if start { (shift(from).min(to_v), to_v) } else { (from, shift(to_v).max(from)) };
+    rankings::RankPeriod::Range { from, to: (to_v < last).then_some(to_v) }
+}
+
 fn why_panel(source: &dyn SnapshotSource, item: &ChronicleItem) -> Option<panels::AwayInfo> {
     let lines = item
         .event_id
@@ -102,7 +125,7 @@ fn why_panel(source: &dyn SnapshotSource, item: &ChronicleItem) -> Option<panels
 
 const CANVAS: Vec2 = Vec2::new(1260., 780.);
 const VIDEO_CANVAS: Vec2 = Vec2::new(1920., 1080.);
-const HELP: &str = "kb-view [--seed N] [--demo] [--load DOSYA] [--resume] [--watch KLASÖR]\n  [--day N] [--minute 0..1439] [--zoom 1|2|3|4|5|6|8|10|12] [--center x,y] [--person ID] [--follow ID]\n  [--show-stances] [--show-prompt morning|sale|election]\n  [--show-interact ID|--show-interact-first] [--show-journal] [--show-stories] [--show-why] [--walk-market]\n  [--tab genel|kisilik|iliskiler|hafiza|kararlar] [--stats] [--stats-tab 0|1|2|3]\n  [--resolution WxH] [--screenshot DOSYA.png] [--director] [--clean-hud]\n  [--hud full|story|none] [--safe-area] [--text-scale 1.0-2.0] [--reduced-motion] [--high-contrast] [--fixed-camera]\n  [--make-video CIKIS.mp4 [--plan tanitim|uzun] [--keep-frames]]\nKB_RECORD=klasör;kare;tik_adımı ile PNG dizisi + frames.csv kaydedilir. 1× = 6 tik/sn.\nTuşlar: G günlük, T tutum, F odak, B geri, N ileri, R yavaşlatma, 0 kontrast, +/- yazı. Masaüstünde P sahiplen/bırak.\nWeb: izleme kipi; sahiplenme/oynatma yoktur, tıklayarak incele ve izle.";
+const HELP: &str = "kb-view [--seed N] [--demo] [--load DOSYA] [--resume] [--watch KLASÖR]\n  [--day N] [--minute 0..1439] [--zoom 1|2|3|4|5|6|8|10|12] [--center x,y] [--person ID] [--follow ID]\n  [--show-stances] [--show-prompt morning|sale|election]\n  [--show-interact ID|--show-interact-first] [--show-journal] [--show-stories] [--show-why] [--walk-market]\n  [--tab genel|kisilik|iliskiler|hafiza|kararlar] [--stats] [--stats-tab 0|1|2|3] [--lens servet|ruh|saglik|itibar|soy]\n  [--resolution WxH] [--screenshot DOSYA.png] [--director] [--clean-hud]\n  [--hud full|story|none] [--safe-area] [--text-scale 1.0-2.0] [--reduced-motion] [--high-contrast] [--fixed-camera]\n  [--make-video CIKIS.mp4 [--plan tanitim|uzun] [--keep-frames]]\nKB_RECORD=klasör;kare;tik_adımı ile PNG dizisi + frames.csv kaydedilir. 1× = 6 tik/sn.\nTuşlar: G günlük, T tutum, F odak, B geri, N ileri, R yavaşlatma, 0 kontrast, +/- yazı. Masaüstünde P sahiplen/bırak.\nWeb: izleme kipi; sahiplenme/oynatma yoktur, tıklayarak incele ve izle.";
 const BASE_RATE: f64 = 6.;
 /// Ortak dünya izleme hızı (`ui::SPEEDS` dizini): sunucu ile aynı 16×.
 const WATCH_SPEED: usize = 3;
@@ -177,6 +200,7 @@ struct Options {
     card_tab: CardTab,
     stats: bool,
     stats_tab: StatsTab,
+    lens: lens::Lens,
     resolution: Option<Vec2>,
     output: Option<PathBuf>,
     make_video: Option<PathBuf>,
@@ -218,6 +242,7 @@ impl Options {
             card_tab: CardTab::Genel,
             stats: false,
             stats_tab: StatsTab::Toplum,
+            lens: lens::Lens::Off,
             resolution: None,
             output: None,
             make_video: None,
@@ -298,6 +323,10 @@ impl Options {
                     options.card_tab = CardTab::from_str(&raw).ok_or_else(invalid)?;
                 }
                 "--stats" => options.stats = true,
+                "--lens" => {
+                    let raw = value()?;
+                    options.lens = lens::Lens::from_name(&raw).ok_or_else(invalid)?;
+                }
                 "--stats-tab" => {
                     let raw = value()?;
                     options.stats_tab = match raw.to_lowercase().as_str() {
@@ -703,9 +732,11 @@ async fn run(
     let mut chron_drag: Option<ChronDrag> = None;
     let mut chron_touch_id: Option<u64> = None;
     let mut away_scroll = 0usize;
-    let mut rank_scope = RankScope::People;
-    let mut rank_metric = RankMetric::Wealth;
-    let mut rank_order = RankOrder::High;
+    let mut rank_q = rankings::RankQuery::default();
+    // Harita kipi (K tuşu): servet/ruh hâli/sağlık/itibar/soy katmanı.
+    let mut map_lens = opts.lens;
+    // Sıralama listesi kaydırma (tekerlek); sorgu değişince başa döner.
+    let mut rank_scroll: usize = 0;
     let mut stats = opts.stats;
     let mut card_scroll = 0usize;
     let mut journal_scroll = 0usize;
@@ -722,6 +753,10 @@ async fn run(
     let mut previous_tab = card_tab;
     let mut away = live.and_then(|l| l.away());
     let mut last_fast = false;
+    let mut target_center: Option<Vec2> = None;
+    let mut last_toast_key: Option<(Option<u64>, String)> = None;
+    let mut toast_item: Option<ChronicleItem> = None;
+    let mut toast_ttl: f32 = 0.;
     let mut heroes_day: Option<u64> = None;
     let mut show_away = !offline && away.is_some();
     if opts.show_stories {
@@ -894,17 +929,42 @@ async fn run(
             alpha,
         );
         let camera_target = if fixed_camera || director.is_some() {
+            target_center = None;
             None
         } else if follow_player && possessed.is_some() {
+            target_center = None;
             possessed
         } else if selected.is_some() && (!offline || opts.person.is_some() || possessed.is_some()) {
             selected
         } else {
             None
         };
+        let ease_dt = if offline || reduced_motion {
+            0.
+        } else {
+            get_frame_time().min(0.1)
+        };
         if let Some(cid) = camera_target {
             if let Some(idx) = snapshot.people.iter().position(|p| p.id == cid) {
-                center = positions[idx];
+                let goal = positions[idx];
+                if let Some(tc) = target_center.as_mut() {
+                    *tc = goal;
+                    if ease_dt <= 0. || center.distance(goal) < 1.5 {
+                        center = goal;
+                        target_center = None;
+                    } else {
+                        center += (goal - center) * (1. - (-10. * ease_dt).exp());
+                    }
+                } else {
+                    center = goal;
+                }
+            }
+        } else if let Some(tc) = target_center {
+            if ease_dt <= 0. || center.distance(tc) < 1.5 {
+                center = tc;
+                target_center = None;
+            } else {
+                center += (tc - center) * (1. - (-10. * ease_dt).exp());
             }
         }
         if let Some(d) = director.as_mut() {
@@ -980,10 +1040,39 @@ async fn run(
         let full_chronicle: Vec<ChronicleItem> = big_chronicle
             .then(|| source.chronicle_entries_all())
             .unwrap_or_default();
+        if toast_ttl > 0. && !offline {
+            toast_ttl = (toast_ttl - get_frame_time().min(0.1)).max(0.);
+            if toast_ttl <= 0. {
+                toast_item = None;
+            }
+        }
+        if let Some(last) = tail_items.last() {
+            let key = (last.event_id, last.text.clone());
+            match &last_toast_key {
+                None => {
+                    // İlk karede başlangıç kayıtlarını sessizce işaretle (spam olmasın).
+                    last_toast_key = Some(key);
+                }
+                Some(prev) if prev != &key => {
+                    last_toast_key = Some(key);
+                    if !offline {
+                        toast_item = Some(last.clone());
+                        toast_ttl = 5.0;
+                    }
+                }
+                _ => {}
+            }
+        }
         // Sıralamalar yalnız sekme açıkken ve tıklama konumu için güncel anlık görüntüden hesaplanır.
         let ranked_now: Option<RankedList> = (stats && stats_tab == StatsTab::Siralamalar)
-            .then(|| source.rankings(&snapshot, rank_scope, rank_metric, rank_order))
+            .then(|| source.rankings(&snapshot, rank_q))
             .flatten();
+        rank_scroll = rank_scroll.min(ranked_now.as_ref().map_or(0, |l| l.rows.len().saturating_sub(1)));
+        let ranked_view: Option<RankedList> = ranked_now.as_ref().map(|l| {
+            let mut v = l.clone();
+            v.rows.drain(..rank_scroll.min(v.rows.len()));
+            v
+        });
 
         if selected.is_some() {
             place = None;
@@ -1000,6 +1089,27 @@ async fn run(
             && player_hud_info
                 .as_ref()
                 .is_some_and(|_| !stats && !big_chronicle && !show_away);
+        let toast_rect_now = if panels_visible
+            && !stats
+            && !big_chronicle
+            && !show_away
+            && active_prompt.is_none()
+            && !show_stances
+            && toast_ttl > 0.
+        {
+            toast_item.as_ref().and_then(|it| {
+                let top_base = ui::top_bar_rect(ui_size, live.is_some_and(|l| l.is_watch())).bottom();
+                let top_y = if map_lens != crate::lens::Lens::Off {
+                    top_base + 60.
+                } else {
+                    top_base + 8.
+                };
+                let msg = font::strip_ids(&it.text);
+                ui::toast_rect(ui_size, has_player_hud, selected.is_some(), top_y, &msg)
+            })
+        } else {
+            None
+        };
         let over_card =
             panels_visible && selected.is_some() && ui::card_rect(ui_size).contains(mouse_ui);
         let over_stats =
@@ -1164,7 +1274,12 @@ async fn run(
                             follow_player = false;
                         }
                         if let Some(idx) = snapshot.people.iter().position(|p| p.id == hero) {
-                            center = positions[idx];
+                            if !offline && !reduced_motion && !fixed_camera {
+                                target_center = Some(positions[idx]);
+                            } else {
+                                center = positions[idx];
+                                target_center = None;
+                            }
                         }
                         show_away = false;
                     } else if ui::away_close_at(ui_size, mouse_ui) || !over_away {
@@ -1259,7 +1374,12 @@ async fn run(
                         big_chronicle = false;
                         chron_drag = None;
                         if let Some(idx) = snapshot.people.iter().position(|p| p.id == actor_id) {
-                            center = positions[idx];
+                            if !offline && !reduced_motion && !fixed_camera {
+                                target_center = Some(positions[idx]);
+                            } else {
+                                center = positions[idx];
+                                target_center = None;
+                            }
                         }
                     } else if let Some(info) = ui::big_chronicle_entry_at(
                         ui_size,
@@ -1312,6 +1432,9 @@ async fn run(
                 }
                 if is_key_pressed(KeyCode::Tab) {
                     stats = !stats;
+                }
+                if live.is_some() && is_key_pressed(KeyCode::K) {
+                    map_lens = map_lens.next();
                 }
                 if let Some(l) = live.filter(|l| !l.is_watch() && ui::possession_enabled()) {
                     if is_key_pressed(KeyCode::P) {
@@ -1406,7 +1529,23 @@ async fn run(
                     }
                 }
                 let wheel = mouse_wheel().1;
-                if over_journal && wheel != 0. {
+                if over_stats && stats_tab == StatsTab::Siralamalar && wheel != 0. {
+                    let c = ui::rank_controls_n(ui_size, RankMetric::for_query(rank_q.scope, rank_q.period).len());
+                    let span = ranked_now.as_ref().and_then(|l| l.span);
+                    let d: i32 = if wheel > 0. { 1 } else { -1 };
+                    if c.from_label.contains(mouse_ui) || c.from_dec.contains(mouse_ui) || c.from_inc.contains(mouse_ui) {
+                        rank_q.period = rank_step_year(rank_q.period, span, true, d);
+                        rank_scroll = 0;
+                    } else if c.to_label.contains(mouse_ui) || c.to_dec.contains(mouse_ui) || c.to_inc.contains(mouse_ui) {
+                        rank_q.period = rank_step_year(rank_q.period, span, false, d);
+                        rank_scroll = 0;
+                    } else {
+                        let total = ranked_now.as_ref().map_or(0, |l| l.rows.len());
+                        let visible = c.visible_rows(c.footer_y - 2.);
+                        let max = total.saturating_sub(visible);
+                        rank_scroll = rank_scroll.saturating_add_signed(if wheel < 0. { 3 } else { -3 }).min(max);
+                    }
+                } else if over_journal && wheel != 0. {
                     if let Some(info) = &player_hud_info {
                         let max =
                             player_ui::player_journal_max_scroll(ui_size, info.goals.len());
@@ -1458,6 +1597,7 @@ async fn run(
                                 nav_guard =
                                     prev.selected != selected || prev.card_tab != card_tab;
                                 center = prev.center;
+                                target_center = None;
                                 follow_player = false;
                                 if !fixed_camera && prev.zoom != zoom {
                                     zoom = prev.zoom;
@@ -1478,6 +1618,7 @@ async fn run(
                     if let Some(next) = nav_forward.pop() {
                         nav_guard = next.selected != selected || next.card_tab != card_tab;
                         center = next.center;
+                        target_center = None;
                         follow_player = false;
                         if !fixed_camera && next.zoom != zoom {
                             zoom = next.zoom;
@@ -1516,6 +1657,7 @@ async fn run(
                         Vec2::from(mouse_position()),
                         next_zoom,
                     );
+                    target_center = None;
                 }
                 if on_canvas && is_mouse_button_pressed(MouseButton::Left) {
                     let card = ui::card_rect(ui_size);
@@ -1623,26 +1765,51 @@ async fn run(
                             && over_stats
                         {
                             // Sıralamalar: kapsam/ölçüt/yön düğmeleri ve satır inceleme.
-                            let c = ui::rank_controls(ui_size);
-                            let metrics = RankMetric::for_scope(rank_scope);
+                            let metrics = RankMetric::for_query(rank_q.scope, rank_q.period);
+                            let c = ui::rank_controls_n(ui_size, metrics.len());
+                            let span = ranked_now.as_ref().and_then(|l| l.span);
+                            let big = if is_key_down(KeyCode::LeftShift) || is_key_down(KeyCode::RightShift) { 10 } else { 1 };
+                            let before = rank_q;
                             if c.scope_people.contains(mouse_ui) {
-                                rank_scope = RankScope::People;
-                                rank_metric = RankMetric::normalize(rank_scope, rank_metric);
+                                rank_q.scope = RankScope::People;
                             } else if c.scope_households.contains(mouse_ui) {
-                                rank_scope = RankScope::Households;
-                                rank_metric = RankMetric::normalize(rank_scope, rank_metric);
+                                rank_q.scope = RankScope::Households;
+                            } else if c.scope_lineages.contains(mouse_ui) {
+                                rank_q.scope = RankScope::Lineages;
                             } else if c.order_high.contains(mouse_ui) {
-                                rank_order = RankOrder::High;
+                                rank_q.order = RankOrder::High;
                             } else if c.order_low.contains(mouse_ui) {
-                                rank_order = RankOrder::Low;
+                                rank_q.order = RankOrder::Low;
+                            } else if c.mode_now.contains(mouse_ui) {
+                                rank_q.period = rankings::RankPeriod::Now;
+                            } else if c.mode_range.contains(mouse_ui) && !rank_q.period.is_range() {
+                                rank_q.period = rank_preset(span, Some(10));
+                            } else if c.preset_all.contains(mouse_ui) {
+                                rank_q.period = rank_preset(span, None);
+                            } else if c.preset_ten.contains(mouse_ui) {
+                                rank_q.period = rank_preset(span, Some(10));
+                            } else if c.from_dec.contains(mouse_ui) {
+                                rank_q.period = rank_step_year(rank_q.period, span, true, -big);
+                            } else if c.from_inc.contains(mouse_ui) {
+                                rank_q.period = rank_step_year(rank_q.period, span, true, big);
+                            } else if c.to_dec.contains(mouse_ui) {
+                                rank_q.period = rank_step_year(rank_q.period, span, false, -big);
+                            } else if c.to_inc.contains(mouse_ui) {
+                                rank_q.period = rank_step_year(rank_q.period, span, false, big);
+                            } else if c.to_label.contains(mouse_ui) && rank_q.period.is_range() {
+                                // Bitiş kutusuna tıklamak "şimdi"ye döndürür.
+                                if let rankings::RankPeriod::Range { from, .. } = rank_q.period {
+                                    rank_q.period = rankings::RankPeriod::Range { from, to: None };
+                                }
                             } else if let Some(m) = c.metric_at(metrics, mouse_ui) {
-                                rank_metric = m;
+                                rank_q.metric = m;
                             } else if let Some(i) = ui::rank_row_at(
                                 ui_size,
-                                ranked_now.as_ref().map_or(0, |l| l.rows.len()),
+                                metrics.len(),
+                                ranked_now.as_ref().map_or(0, |l| l.rows.len().saturating_sub(rank_scroll)),
                                 mouse_ui,
                             ) {
-                                if let Some(entry) = ranked_now.as_ref().and_then(|l| l.rows.get(i)) {
+                                if let Some(entry) = ranked_now.as_ref().and_then(|l| l.rows.get(i + rank_scroll)) {
                                     selected = Some(entry.person_id);
                                     follow_player = false;
                                     stats = false;
@@ -1651,13 +1818,22 @@ async fn run(
                                     if let Some(idx) =
                                         snapshot.people.iter().position(|p| p.id == entry.person_id)
                                     {
-                                        center = positions[idx];
+                                        if !offline && !reduced_motion && !fixed_camera {
+                                            target_center = Some(positions[idx]);
+                                        } else {
+                                            center = positions[idx];
+                                            target_center = None;
+                                        }
                                     }
                                 }
                             } else if ui::stats_close_at(ui_size, mouse_ui)
                                 || (mouse_ui.x > r.right() - 40. && mouse_ui.y < r.y + 38.)
                             {
                                 stats = false;
+                            }
+                            rank_q.metric = RankMetric::normalize_for(rank_q.scope, rank_q.period, rank_q.metric);
+                            if rank_q != before {
+                                rank_scroll = 0;
                             }
                         } else if ui::stats_close_at(ui_size, mouse_ui)
                             || (mouse_ui.x > r.right() - 40. && mouse_ui.y < r.y + 38.)
@@ -1706,7 +1882,12 @@ async fn run(
                             follow_player = false;
                             card_tab = CardTab::Genel;
                             if let Some(idx) = snapshot.people.iter().position(|p| p.id == pid) {
-                                center = positions[idx];
+                                if !offline && !reduced_motion && !fixed_camera {
+                                    target_center = Some(positions[idx]);
+                                } else {
+                                    center = positions[idx];
+                                    target_center = None;
+                                }
                             }
                         } else if ui::place_close_at(ui_size, mouse_ui) {
                             place = None;
@@ -1757,6 +1938,30 @@ async fn run(
                         {
                             selected = None;
                         }
+                    } else if let Some(tr) = toast_rect_now.filter(|tr| tr.contains(mouse_ui)) {
+                        let _ = tr;
+                        if let Some(it) = toast_item.take() {
+                            toast_ttl = 0.;
+                            if let Some(actor) = it.actors.first() {
+                                let aid = actor.id;
+                                selected = Some(aid);
+                                if Some(aid) != possessed {
+                                    follow_player = false;
+                                }
+                                if let Some(idx) = snapshot.people.iter().position(|p| p.id == aid) {
+                                    if !offline && !reduced_motion && !fixed_camera {
+                                        target_center = Some(positions[idx]);
+                                    } else {
+                                        center = positions[idx];
+                                        target_center = None;
+                                    }
+                                }
+                            } else if let Some(info) = why_panel(source, &it) {
+                                away = Some(info);
+                                away_scroll = 0;
+                                show_away = true;
+                            }
+                        }
                     } else if over_chron {
                         if let Some(actor_id) = ui::chronicle_actor_at(ui_size, &tail_items, mouse_ui) {
                             selected = Some(actor_id);
@@ -1764,7 +1969,12 @@ async fn run(
                                 follow_player = false;
                             }
                             if let Some(idx) = snapshot.people.iter().position(|p| p.id == actor_id) {
-                                center = positions[idx];
+                                if !offline && !reduced_motion && !fixed_camera {
+                                    target_center = Some(positions[idx]);
+                                } else {
+                                    center = positions[idx];
+                                    target_center = None;
+                                }
                             }
                         } else if let Some(info) = ui::chronicle_entry_at(ui_size, &tail_items, mouse_ui)
                             .and_then(|k| why_panel(source, &tail_items[k]))
@@ -1832,6 +2042,7 @@ async fn run(
                     if !fixed_camera {
                         selected = None;
                         follow_player = false;
+                        target_center = None;
                         center = view.origin
                             + size / (2. * zoom as f32)
                             + (d.last - mouse_canvas) / zoom as f32;
@@ -1922,6 +2133,7 @@ async fn run(
             .collect();
         let history = stats.then(|| source.stats_history(&snapshot));
         let town = stats.then(|| source.town_now()).flatten();
+        let lens_now = source.lens_data(&snapshot, map_lens);
         set_camera(&view.camera(target.clone()));
         clear_background(Color::new(0.10, 0.09, 0.14, 1.));
         Scene {
@@ -1936,6 +2148,7 @@ async fn run(
             walk_goal,
             director: director_labels,
             ties: &ties,
+            lens: lens_now.as_ref(),
         }
         .draw();
         // UI kamerası: 1080p'de 1×, 4K'da 2× tam sayı piksel ölçeklemesi.
@@ -1949,6 +2162,10 @@ async fn run(
         };
         if hud_mode != HudMode::None {
             ui::draw_vignette(ui_size, night_dark);
+        }
+        if lens_now.is_some() && !stats {
+            let top = ui::top_bar_rect(ui_size, live.is_some_and(|l| l.is_watch())).bottom() + 8.;
+            ui::draw_lens_legend(ui_size, top, map_lens, lens_now.as_ref());
         }
         // Çakışmasız kişi üstü ad etiketleri (HUD panellerinin gerisinde, keskin UI çözünürlüğünde).
         let show_notice = panels_visible
@@ -2040,10 +2257,10 @@ async fn run(
             card_scroll,
             stats: history.as_deref(),
             stats_tab,
-            ranking: ranked_now
+            ranking: ranked_view
                 .as_ref()
                 .filter(|_| stats_tab == StatsTab::Siralamalar)
-                .map(|l| (l, l.scope, l.metric, l.order)),
+                .map(|l| (l, l.query())),
             town,
             demo_stats: details.demo || opts.demo,
             chronicle: show_chron_hud,
@@ -2073,7 +2290,7 @@ async fn run(
                     .map(|s| font::strip_ids(s))
                     .or_else(|| tail_items.last().map(|e| font::strip_ids(&e.text)))
                     .unwrap_or_else(|| {
-                        let seasons = ["İlkbahar", "Yaz", "Sonbahar", "Kış"];
+                        let seasons = ["Bahar", "Yaz", "Sonbahar", "Kış"];
                         let s_lbl = seasons[(snapshot.season() as usize).min(3)];
                         let m = snapshot.minute_of_day();
                         let day_in_year = snapshot.day() % u64::from(kb_core::DAYS_PER_YEAR) + 1;
@@ -2172,6 +2389,66 @@ async fn run(
                     14,
                     Color::new(1., 0.93, 0.85, 1.),
                 );
+            }
+        }
+        if let (Some(tr), Some(it)) = (toast_rect_now, toast_item.as_ref()) {
+            let msg = font::strip_ids(&it.text);
+            ui::draw_toast_pill(tr, &msg, tr.contains(ui_mouse));
+        }
+        // İmleç yakınında 2 satırlı bilgi balonu (kişi veya bina).
+        if !offline
+            && panels_visible
+            && on_canvas
+            && drag.is_none()
+            && !over_hud
+            && !stats
+            && !big_chronicle
+            && !show_away
+            && active_prompt.is_none()
+            && !show_stances
+        {
+            if let Some(pid) = hovered {
+                if let Some(hp) = snapshot.people.iter().find(|p| p.id == pid) {
+                    let l1 = format!("{} ({})", hp.name, hp.age_years.floor() as u32);
+                    let l2 = world::activity_label(hp.activity);
+                    ui::draw_hover_tooltip(ui_size, ui_mouse, &l1, l2);
+                }
+            } else if let Some(bid) = world::building_at(&snapshot, view.to_world(mouse_canvas)) {
+                if let Some(b) = snapshot.buildings.iter().find(|b| b.id == bid) {
+                    let raw = world::building_turkish_place(b.kind);
+                    let mut chars = raw.chars();
+                    let l1 = match chars.next() {
+                        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+                        None => raw.to_owned(),
+                    };
+                    let l2 = if b.construction < 4 {
+                        "İnşaat sürüyor".to_owned()
+                    } else {
+                        let inside = snapshot
+                            .people
+                            .iter()
+                            .filter(|p| {
+                                if !p.indoors {
+                                    return false;
+                                }
+                                let px = p.x.floor() as i32;
+                                let py = p.y.floor() as i32;
+                                (px == i32::from(b.door_x) && py == i32::from(b.door_y))
+                                    || (px >= i32::from(b.x)
+                                        && px < i32::from(b.x) + i32::from(b.w)
+                                        && py >= i32::from(b.y)
+                                        && py < i32::from(b.y) + i32::from(b.h))
+                                    || b.owner_household == Some(p.household)
+                            })
+                            .count();
+                        if inside > 0 {
+                            format!("{inside} kişi içeride")
+                        } else {
+                            "Boş / açık".to_owned()
+                        }
+                    };
+                    ui::draw_hover_tooltip(ui_size, ui_mouse, &l1, &l2);
+                }
             }
         }
         if !video_mode && hud_mode != HudMode::None {

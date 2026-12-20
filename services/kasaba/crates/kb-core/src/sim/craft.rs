@@ -82,13 +82,13 @@ enum Output {
     Well,
 }
 
-const SHOE: usize = 2;
-const HARNESS: usize = 3;
-const BASKET: usize = 4;
-const VESSEL: usize = 5;
-const LIGHT: usize = 6;
-const DYED: usize = 7;
-const HOOVES: usize = 8;
+pub(super) const SHOE: usize = 2;
+pub(super) const HARNESS: usize = 3;
+pub(super) const BASKET: usize = 4;
+pub(super) const VESSEL: usize = 5;
+pub(super) const LIGHT: usize = 6;
+pub(super) const DYED: usize = 7;
+pub(super) const HOOVES: usize = 8;
 
 struct Recipe {
     id: CraftId,
@@ -189,7 +189,7 @@ const RECIPES: &[Recipe] = &[
         Some(BuildingKind::Smithy),
         5
     ),
-    // Tabakhane: koyun, keçi ve sığır derisini yerli meşe kabuğunun tanenleriyle (odun) işler.
+    // Tabakhane: koyun, keçi ve sığır derisini yerli meşe kabuğunun tanenleriyle (odun) veya ithal kabukla işler.
     recipe!(
         Tanner,
         "tabakçı",
@@ -197,6 +197,22 @@ const RECIPES: &[Recipe] = &[
         Output::Lot(Lot::Leather),
         None,
         5
+    ),
+    recipe!(
+        Tanner,
+        "tabakçı",
+        [(New(Lot::Hide), 0.50), (New(Lot::Bark), 0.25)],
+        Output::Lot(Lot::Leather),
+        None,
+        5
+    ),
+    recipe!(
+        Cobbler,
+        "ayakkabıcı",
+        [(New(Lot::Leather), 0.35), (New(Lot::Cord), 0.08)],
+        Output::Durable(SHOE),
+        None,
+        3
     ),
     recipe!(
         Saddler,
@@ -346,7 +362,7 @@ pub struct CraftMetrics {
 #[derive(Default, Serialize, Deserialize)]
 pub(super) struct CraftState {
     lots: BTreeMap<u32, BTreeMap<Lot, f32>>,
-    condition: BTreeMap<u32, [f32; 9]>, // dayanıklı hane sonuçları
+    pub(super) condition: BTreeMap<u32, [f32; 9]>, // dayanıklı hane sonuçları
     birth_care: BTreeMap<u32, u64>,
     practice: BTreeMap<u32, BTreeMap<CraftId, Practice>>,
     shifts: BTreeMap<u32, Shift>,
@@ -435,6 +451,22 @@ impl Sim {
             .condition
             .get(&self.homes[home].house_id)
             .map_or(0.0, |row| row[slot])
+    }
+
+    pub(super) fn take_honey(&mut self, home: usize, amount: f32) -> f32 {
+        let hid = self.homes[home].house_id;
+        let Some(row) = self.craft.lots.get_mut(&hid) else {
+            return 0.0;
+        };
+        let Some(val) = row.get_mut(&Lot::Honey) else {
+            return 0.0;
+        };
+        let taken = val.min(amount.max(0.0));
+        *val -= taken;
+        if *val <= 0.001 {
+            row.remove(&Lot::Honey);
+        }
+        taken
     }
 
     fn add_lot(&mut self, hid: u32, lot: Lot, amount: f32) {
@@ -1200,7 +1232,7 @@ impl Sim {
                 Output::Garment => {
                     let row = self.craft.condition.entry(buyer_hid).or_default();
                     row[0] = quality;
-                    row[SHOE] = quality;
+                    row[SHOE] = row[SHOE].max(quality * 0.85);
                 }
                 Output::Edge => self.craft.condition.entry(buyer_hid).or_default()[1] = quality,
                 Output::Durable(slot) => {

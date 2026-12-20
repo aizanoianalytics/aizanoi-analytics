@@ -141,6 +141,27 @@ impl Stock {
     pub(crate) fn meal(&mut self, ration: f32) -> f32 {
         self.meal_quality(ration).0
     }
+    /// Atölye girdisini (`keep`) koruyarak öğün: hane önce girdinin dışındaki yiyeceği yer,
+    /// girdiye ancak öğün başka yoldan doymuyorsa el sürer (kasap etini, değirmenci tahılını,
+    /// fırıncı ununu iş için saklar; açlık yine de önce gelir).
+    pub(crate) fn meal_quality_keeping(&mut self, ration: f32, keep: &Self) -> (f32, f32) {
+        let mut kept = Self::default();
+        for g in [Grain, Flour, Meat] {
+            let k = keep[g].min(self[g]).max(0.);
+            kept[g] = k;
+            self[g] -= k;
+        }
+        let (mut got, mut rich) = self.meal_quality(ration);
+        for g in [Grain, Flour, Meat] {
+            self[g] += kept[g];
+        }
+        if got < ration - 0.0001 {
+            let (g2, r2) = self.meal_quality(ration - got);
+            got += g2;
+            rich += r2;
+        }
+        (got, rich)
+    }
     /// Öğün: (alınan kalori, bunun besleyici yiyecekten — et, süt, yumurta, balık, pastırma —
     /// gelen kısmı).
     pub(crate) fn meal_quality(&mut self, ration: f32) -> (f32, f32) {
@@ -333,6 +354,9 @@ pub(crate) struct Household {
     /// Hayvancılık: geçmiş kışlarda yemi tükenmiş hanenin fazladan ayırdığı pay (öğrenilmiş temkin).
     #[serde(default)]
     pub hay_caution: f32,
+    /// Kayan tahıl net satış miktarı (narh satıcı hanesini tarla sahibi yerine gerçek satıcıdan ölçmek için).
+    #[serde(default)]
+    pub grain_net_sold: f32,
 }
 
 fn default_capacity() -> usize {
@@ -389,6 +413,13 @@ impl Household {
 
     pub fn is_outdoors(&self) -> bool {
         matches!(self.residence, Some(crate::property::Residence::Outdoors { .. }))
+    }
+
+    /// Ev basamağından (1..=6) gerçek barınma kapasitesini günceller.
+    pub fn sync_capacity_from_level(&mut self) {
+        if self.house_level > 0 {
+            self.capacity = crate::sim::laws::dwelling::level_capacity(self.house_level) as usize;
+        }
     }
 
     fn sync_ring_bucket(&mut self, day: u64) {
@@ -764,6 +795,7 @@ impl Economy {
                 h.has_cloth = false;
                 h.has_pottery = false;
             }
+            h.grain_net_sold *= 0.96;
         }
     }
     pub fn work(
@@ -895,6 +927,8 @@ impl Economy {
                 0.010
             };
         p.inventory[g] += amount;
+        p.law.tally.work_days += 1;
+        p.law.tally.output_cents += (amount.max(0.) * self.price[g as usize] * 100.) as u64;
         self.output[g as usize] += f64::from(amount);
         self.work_days += 1;
         // Ücret, hanenin mevcut akçesinden ödenir (stoktan para yaratılmaz) ve emek kıtlığıyla ölçeklenir (O2).
@@ -907,7 +941,7 @@ impl Economy {
     }
 
     /// Atölyenin işleyeceği girdi stoku (yiyecek sayılan girdiler için).
-    fn workshop_input(h: &Household, g: Good) -> f32 {
+    pub(crate) fn workshop_input(h: &Household, g: Good) -> f32 {
         match g {
             Grain => h.crafts[Job::Mill as usize] as f32 * 15.,
             Flour => h.crafts[Job::Bake as usize] as f32 * 16.,
@@ -1329,6 +1363,10 @@ impl Economy {
                     );
                     let actual = homes[seller].stock.take(g, delivered);
                     homes[buyer].stock[g] += actual;
+                    if g == Good::Grain {
+                        homes[seller].grain_net_sold += actual;
+                        homes[buyer].grain_net_sold = (homes[buyer].grain_net_sold - actual).max(0.0);
+                    }
                     lots[j].1 -= actual;
                     need[buyer] -= qty;
                     traded_qty += qty;
@@ -1552,5 +1590,23 @@ mod tests {
         protected.spoil_with(4, false);
         assert!(protected[Bread] > plain[Bread] + 0.5);
         assert!(protected[Meat] > plain[Meat] + 0.5);
+    }
+
+    #[test]
+    fn ogun_atolye_girdisini_korur_ama_aclikta_yer() {
+        let mut keep = Stock::default();
+        keep[Meat] = 4.5;
+        let mut s = Stock::default();
+        s[Meat] = 6.0;
+        s[Bread] = 5.0;
+        let (got, _) = s.meal_quality_keeping(3.0, &keep);
+        assert!((got - 3.0).abs() < 1e-4);
+        assert!(s[Meat] >= 4.5 - 1e-4, "kasabın iş eti yenmemeli: {}", s[Meat]);
+
+        let mut hungry = Stock::default();
+        hungry[Meat] = 6.0;
+        let (got, _) = hungry.meal_quality_keeping(3.0, &keep);
+        assert!((got - 3.0).abs() < 1e-4, "başka yiyecek yoksa girdi yenir");
+        assert!(hungry[Meat] < 4.5);
     }
 }

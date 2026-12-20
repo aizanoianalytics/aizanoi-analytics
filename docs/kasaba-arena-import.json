@@ -1,90 +1,91 @@
 {
-  "package": {
-    "name": "Kasaba-Arena-v2-20261217-claude-LZMA.zip",
-    "sha256": "8f2af88fca3853e577d9b9ba57dd8f0eed239702ac71da47b48582c4891f46cd",
-    "supplierManifest": "SHA256SUMS (142 entries, verified before any transformation)"
+ "package": {
+  "name": "kasaba-arena-v2-2026-12-20.zip",
+  "sha256": "6f446575bc77853c4be4162ebbf97817c32d79036bff13532123435e507fe309",
+  "supplierManifest": "SHA256SUMS (144 entries, verified before any transformation)"
+ },
+ "route": "/arcade/kasaba-arena/",
+ "files": [
+  {
+   "path": "index.html",
+   "sha256": "8a66820fdb3ba311961dd8506db9ddbaaab3cdc810b7c4b53cccf021d43e7c1c",
+   "sourceSha256": "8a66820fdb3ba311961dd8506db9ddbaaab3cdc810b7c4b53cccf021d43e7c1c"
   },
-  "route": "/arcade/kasaba-arena/",
-  "files": [
-    {
-      "path": "index.html",
-      "sha256": "1bc982decec4da22326c54fe47e1d5dc3533eca5fa0ecce51edbcc2470535543",
-      "sourceSha256": "1bc982decec4da22326c54fe47e1d5dc3533eca5fa0ecce51edbcc2470535543"
-    },
-    {
-      "path": "player.css",
-      "sha256": "24232c7e5b6e2169038383c2fcc9f9f9d7daa30e21e2906f5313951cf2aa049e",
-      "sourceSha256": "24232c7e5b6e2169038383c2fcc9f9f9d7daa30e21e2906f5313951cf2aa049e"
-    },
-    {
-      "path": "player.js",
-      "sha256": "b4e6540191f0b06243b43019b1dccb99e7f7cdb2eb39ee14a1bbd459c0f6dfc5",
-      "sourceSha256": "54880faded29603ff2c2597bd2c1f6199bd677643edf8d566568479f207238ac",
-      "transformation": "CRLF normalized to LF on copy"
-    },
-    {
-      "path": "mq.js",
-      "sha256": "62b85e802b195241abbb3e8b3efefb172dd7d70b4befb764f4c5424093eeb823",
-      "sourceSha256": "26d10fb183d5f08bda8289c88572396e41e7ce1c69a4d9987ab80a12568ac386",
-      "transformation": "CRLF normalized to LF on copy"
-    },
-    {
-      "path": "kb-view.wasm",
-      "sha256": "657557adb47d7cdf9efdf661375cf7510b717383f5bed9ea64e0429eaf4f9480",
-      "sourceSha256": "657557adb47d7cdf9efdf661375cf7510b717383f5bed9ea64e0429eaf4f9480"
-    },
-    {
-      "path": "NOTICE.txt",
-      "sha256": "5701f9aec9aca7893c0963b4ce83c9863960d9079662af9667a7d11f264d65ed",
-      "sourceSha256": "7a90f988d883158c195cd0f6bc6246705614ee804b1cb1e6f7d05211cc53e854",
-      "transformation": "CRLF normalized to LF on copy"
-    }
-  ],
-  "notImported": [
-    {
-      "path": "bin/kb-run (60.5 MB x86_64-musl ELF, sha256 ed3b32a4e8c1fc859cce7ed6fa62135da0572f3c9b09551d42b357edc82da1c6)",
-      "reason": "build artifact; installed server-side at /srv/kasaba/bin/kb-run, not committed to git (repo size); buildable from services/kasaba/crates with cargo build --locked --release -p kb-run"
-    },
-    {
-      "path": "assets/atlas.json, assets/atlas.png",
-      "reason": "view build inputs embedded by crates/kb-view/build.rs; not runtime-fetched files"
-    },
-    {
-      "path": "ops/kasaba/DEPLOY.md",
-      "reason": "duplicated guidance folded into docs/KASABA_ARENA_V2.md (kept at services/kasaba/ops/kasaba/DEPLOY.md as supplied)"
-    }
-  ],
-  "services": [
-    {
-      "path": "services/kasaba/crates, Cargo.toml, Cargo.lock",
-      "reason": "supplied Rust workspace: deterministic sim core, runner, view, experiments"
-    },
-    {
-      "path": "services/kasaba/ops/kasaba/service.py",
-      "reason": "loopback admin/state HTTP API (stdlib only)"
-    },
-    {
-      "path": "services/kasaba/ops/kasaba/systemd/*.service",
-      "reason": "service unit examples for the shared world and API"
-    },
-    {
-      "path": "services/kasaba/KURULUM.md, VERIFICATION.md",
-      "reason": "supplier install and verification notes"
-    }
-  ],
-  "licenseCheck": {
-    "suppliedNoticeSha256": "7a90f988d883158c195cd0f6bc6246705614ee804b1cb1e6f7d05211cc53e854",
-    "thirdPartyPackages": 50,
-    "missingLicenseFilesInSupplierNotice": [
-      "quad-rand 0.2.3",
-      "wasmi 0.40.0",
-      "wasmi_collections 0.40.0",
-      "wasmi_core 0.40.0",
-      "wasmi_ir 0.40.0",
-      "wasmparser 0.221.3"
-    ],
-    "verified": "crates.io API and crate tarballs (2026-12-15): none of the six packages ships a LICENSE*/COPYING*/NOTICE* file; Cargo manifests declare quad-rand 0.2.3 = MIT, wasmi family 0.40.0 = MIT/Apache-2.0, wasmparser 0.221.3 = Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT. The supplied NOTICE.txt already appends MIT texts for the wasmi family and wasmparser; for quad-rand only the manifest declaration exists upstream, so no license text is reproduced beyond the manifest reference and the repository URL.",
-    "ownerDecisionNeeded": "quad-rand 0.2.3 has no published license text anywhere upstream (github.com/not-fl3/quad-rand has no license file; crates.io declares MIT). Owner confirmation that the MIT manifest declaration is acceptable is requested before production publication."
+  {
+   "path": "player.css",
+   "sha256": "24232c7e5b6e2169038383c2fcc9f9f9d7daa30e21e2906f5313951cf2aa049e",
+   "sourceSha256": "24232c7e5b6e2169038383c2fcc9f9f9d7daa30e21e2906f5313951cf2aa049e"
   },
-  "servicesLineEndings": "121 of 134 supplied text files under services/kasaba/ were CRLF and were normalized to LF on copy; content unchanged"
+  {
+   "path": "player.js",
+   "sha256": "b4e6540191f0b06243b43019b1dccb99e7f7cdb2eb39ee14a1bbd459c0f6dfc5",
+   "sourceSha256": "54880faded29603ff2c2597bd2c1f6199bd677643edf8d566568479f207238ac",
+   "transformation": "CRLF normalized to LF on copy"
+  },
+  {
+   "path": "mq.js",
+   "sha256": "62b85e802b195241abbb3e8b3efefb172dd7d70b4befb764f4c5424093eeb823",
+   "sourceSha256": "26d10fb183d5f08bda8289c88572396e41e7ce1c69a4d9987ab80a12568ac386",
+   "transformation": "CRLF normalized to LF on copy"
+  },
+  {
+   "path": "kb-view.wasm",
+   "sha256": "b85558ad821f248174ebc25c87fb50a58a52ec93faddf7516104424b5d70a0c7",
+   "sourceSha256": "b85558ad821f248174ebc25c87fb50a58a52ec93faddf7516104424b5d70a0c7"
+  },
+  {
+   "path": "NOTICE.txt",
+   "sha256": "5701f9aec9aca7893c0963b4ce83c9863960d9079662af9667a7d11f264d65ed",
+   "sourceSha256": "7a90f988d883158c195cd0f6bc6246705614ee804b1cb1e6f7d05211cc53e854",
+   "transformation": "CRLF normalized to LF on copy"
+  }
+ ],
+ "notImported": [
+  {
+   "path": "bin/kb-run (absent from the 2026-12-20 package; Linux build 6,660,600 bytes x86_64 ELF, sha256 31c5df579ecbf8d7143d07a67d1bba961203d57c20bb032864352246c2cf8ca9)",
+   "reason": "build artifact produced on the host with cargo build --locked --release -p kb-run; installed at /srv/kasaba/bin/kb-run, not committed to git (repo size)"
+  },
+  {
+   "path": "assets/atlas.json, assets/atlas.png",
+   "reason": "view build inputs embedded by crates/kb-view/build.rs; not runtime-fetched files"
+  },
+  {
+   "path": "ops/kasaba/DEPLOY.md",
+   "reason": "duplicated guidance folded into docs/KASABA_ARENA_V2.md (kept at services/kasaba/ops/kasaba/DEPLOY.md as supplied)"
+  }
+ ],
+ "services": [
+  {
+   "path": "services/kasaba/crates, Cargo.toml, Cargo.lock",
+   "reason": "supplied Rust workspace: deterministic sim core, runner, view, experiments"
+  },
+  {
+   "path": "services/kasaba/ops/kasaba/service.py",
+   "reason": "loopback admin/state HTTP API (stdlib only)"
+  },
+  {
+   "path": "services/kasaba/ops/kasaba/systemd/*.service",
+   "reason": "service unit examples for the shared world and API"
+  },
+  {
+   "path": "services/kasaba/KURULUM.md, VERIFICATION.md",
+   "reason": "supplier install and verification notes"
+  }
+ ],
+ "licenseCheck": {
+  "suppliedNoticeSha256": "7a90f988d883158c195cd0f6bc6246705614ee804b1cb1e6f7d05211cc53e854",
+  "thirdPartyPackages": 50,
+  "missingLicenseFilesInSupplierNotice": [
+   "quad-rand 0.2.3",
+   "wasmi 0.40.0",
+   "wasmi_collections 0.40.0",
+   "wasmi_core 0.40.0",
+   "wasmi_ir 0.40.0",
+   "wasmparser 0.221.3"
+  ],
+  "verified": "crates.io API and crate tarballs (2026-12-15): none of the six packages ships a LICENSE*/COPYING*/NOTICE* file; Cargo manifests declare quad-rand 0.2.3 = MIT, wasmi family 0.40.0 = MIT/Apache-2.0, wasmparser 0.221.3 = Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT. The supplied NOTICE.txt already appends MIT texts for the wasmi family and wasmparser; for quad-rand only the manifest declaration exists upstream, so no license text is reproduced beyond the manifest reference and the repository URL.",
+  "ownerDecisionNeeded": "quad-rand 0.2.3 has no published license text anywhere upstream (github.com/not-fl3/quad-rand has no license file; crates.io declares MIT). Owner confirmation that the MIT manifest declaration is acceptable is requested before production publication."
+ },
+ "servicesLineEndings": "121 of 134 supplied text files under services/kasaba/ were CRLF and were normalized to LF on copy; content unchanged",
+ "verifiedAt": "2026-12-20"
 }
