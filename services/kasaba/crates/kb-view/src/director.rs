@@ -702,7 +702,7 @@ impl Director {
                 });
             }
             if s.day() % 15 < 2 {
-                let names = ["İlkbahar", "Yaz", "Sonbahar", "Kış"];
+                let names = ["Bahar", "Yaz", "Sonbahar", "Kış"];
                 let c = Self::map_center(s);
                 cands.push(Candidate {
                     center: c,

@@ -57,7 +57,8 @@ impl Sim {
             (m.id, m.personality.generosity, m.personality.agreeableness, m.personality.ambition, m.personality.honesty)
         };
         let mayor_home = self.people[mi].home;
-        let mayor_has_field = self.homes[mayor_home].field_id.is_some();
+        let mayor_has_field = self.homes[mayor_home].grain_net_sold > 0.5
+            || (self.day < 30 && self.homes[mayor_home].field_id.is_some());
 
         // 1) Yürürlükteki narhları gözden geçir.
         let mut keep = Vec::new();
@@ -143,7 +144,8 @@ impl Sim {
             let seller_home = |hi: usize| match good {
                 Good::Bread => bakers[hi],
                 Good::Meat => herders[hi],
-                _ => self.homes[hi].field_id.is_some(),
+                _ => self.homes[hi].grain_net_sold > 0.5
+                    || (self.day < 30 && self.homes[hi].field_id.is_some()),
             };
             let mayor_sells = seller_home(mayor_home);
             let (trigger, chance, narh_price) = if ceiling {

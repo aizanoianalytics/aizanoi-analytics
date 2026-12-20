@@ -676,10 +676,20 @@ impl Sim {
             let aname = self.name(attacker).to_string();
             let arm = if weapon == 2 { "bıçak" } else { "sopa" };
             self.laws.demography.homicides += 1;
-            self.chronicle.record_actors(
+            // Ölüm satırı burada fail adıyla tek kez yazılır (aile defteri için soy ve hane etiketli);
+            // `kill_person_already_told` aynı ölümü ikinci kez kroniğe geçirmez.
+            let lineage = self.people[vi].lineage_id;
+            let hid = self.homes[self.people[vi].home].house_id;
+            self.chronicle.append(
                 self.day,
                 vec![attacker, victim],
                 format_args!("{vname}, {aname} ile kavgada aldığı {arm} yarasının azması sonucu öldü."),
+                Some(crate::EventKind::Family),
+                if lineage != 0 { vec![lineage] } else { vec![] },
+                Some(hid).filter(|&id| id != 0),
+                None,
+                None,
+                None,
             );
             // Kanlı sonun faili ağır itibar kaybı ve sabıka alır, kasabada korku uyandırır.
             if let Some(ai) = self.index(attacker) {
@@ -705,7 +715,7 @@ impl Sim {
                 }
                 let Some(vi) = self.index(victim) else { continue };
                 let victim_spouse = self.people[vi].spouse;
-                self.kill_person_clean(vi, "kavgada aldığı yaradan");
+                self.kill_person_already_told(vi, "kavgada aldığı yaradan");
                 let b_cents = self.basic_food_basket_cents();
                 self.try_open_feud_with_spouse(
                     ev,
@@ -717,7 +727,7 @@ impl Sim {
                     "kavgada ölüm",
                 );
             } else {
-                self.kill_person_clean(vi, "kavgada aldığı yaradan");
+                self.kill_person_already_told(vi, "kavgada aldığı yaradan");
             }
         }
     }
@@ -824,29 +834,42 @@ impl Sim {
         }
     }
 
-    /// Haftalık sosyal bağ zayıflaması: uzun süre görüşülmeyen olumlu bağlar yavaşça aşınır,
-    /// böylece `close_friends` dinamik olarak büyür ve zayıflar.
+    /// Haftalık sosyal bağ zayıflaması: uzun süre görüşülmeyen yabancı bağlar yavaşça aşınır,
+    /// `0.005` altına düşünce gerçekten budanır. Eş, anne-baba, çocuk ve aynı hane üyeleri korunur.
     pub(in crate::sim) fn decay_social_ties(&mut self) {
+        let mut home_members: BTreeMap<usize, Vec<u32>> = BTreeMap::new();
+        for p in &self.people {
+            home_members.entry(p.home).or_default().push(p.id);
+        }
+        let day = self.day;
         for p in &mut self.people {
             let spouse = p.spouse;
-            let day = self.day;
+            let parents = p.parents;
+            let my_home = p.home;
             let mut drop_ids = Vec::new();
             for (&other, val) in &mut p.trust {
-                if Some(other) == spouse {
+                let is_kin = Some(other) == spouse
+                    || parents.is_some_and(|[m, f]| m == other || f == other)
+                    || p.children.contains(&other)
+                    || home_members
+                        .get(&my_home)
+                        .is_some_and(|ms| ms.contains(&other));
+                if is_kin {
                     continue;
                 }
-                if *val > 0.08 {
+                if *val > 0.0 {
                     let recent = p.memory.iter().rev().any(|m| {
                         m.other == other && day.saturating_sub(m.day) <= 22
                     });
                     if !recent {
-                        *val = (*val - 0.016).max(0.0);
+                        let step = if *val > 0.08 { 0.014 } else { 0.008 };
+                        *val = (*val - step).max(0.0);
                         if *val < 0.005 {
                             drop_ids.push(other);
                         }
                     }
-                } else if *val < -0.05 && !p.law.is_estranged(other) {
-                    // Küs olmayan küçük kırgınlıklar zamanla hafifler.
+                } else if *val < 0.0 && !p.law.is_estranged(other) {
+                    // Küs olmayan küçük kırgınlıklar zamanla hafifler ve sıfıra yakınken budanır.
                     let heal = 0.006 + 0.010 * p.personality.agreeableness * (1.0 - p.personality.grudges);
                     *val = (*val + heal).min(0.0);
                     if val.abs() < 0.005 {
@@ -1042,6 +1065,7 @@ impl Sim {
                 && p.needs.health > 0.65
                 && p.needs.hunger < 0.45
                 && p.law.mourning_until <= self.day
+                && p.law.widowed_until <= self.day
         };
         let n = self.people.len();
         let mut handled_pairs: std::collections::BTreeSet<(u32, u32)> =

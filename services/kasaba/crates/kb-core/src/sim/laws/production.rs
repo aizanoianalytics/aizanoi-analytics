@@ -348,15 +348,14 @@ impl Sim {
                 Profession::Weaver => {
                     let shop_mul = if has_weaver { 1.25 } else { 1.0 };
                     let wool_used = h.stock.take(Good::Wool, 2.2 * effort);
-                    let cloth = if wool_used > 0.05 {
-                        wool_used * 1.15 * shop_mul
+                    if wool_used <= 0.01 {
+                        0.0
                     } else {
-                        // İlk geçiş gününde eldeki kırpıntıdan küçük dokuma; h.ext_crafts pazardan yün alır.
-                        0.20 * effort * shop_mul
-                    };
-                    p.inventory[Good::Cloth] += cloth;
-                    self.economy.output[Good::Cloth as usize] += f64::from(cloth);
-                    cloth * self.economy.price[Good::Cloth as usize]
+                        let cloth = wool_used * 1.15 * shop_mul;
+                        p.inventory[Good::Cloth] += cloth;
+                        self.economy.output[Good::Cloth as usize] += f64::from(cloth);
+                        cloth * self.economy.price[Good::Cloth as usize]
+                    }
                 }
                 Profession::Potter => {
                     let shop_mul = if has_pottery { 1.25 } else { 1.0 };

@@ -490,8 +490,10 @@ pub fn sift(
         push(
             StoryKind::ShortLife,
             format!(
-                "{mfirst}{} bebeği {}: {span}",
+                "{mfirst}{} {} {}: {span}",
                 crate::sim::ilgi_eki(mfirst),
+                // Bir yaşını dolduran artık bebek değil, çocuktur.
+                if years == 0 { "bebeği" } else { "çocuğu" },
                 first_name(&name(baby))
             ),
             vec![mother, baby],
@@ -1155,7 +1157,7 @@ mod tests {
             ("Ali 40 oydan 22'siyle yeniden muhtar seçildi. Vaadi: vergi %3.", Beat::Reelected),
             ("Muhtar Ali kasadan 3 akçe zimmetine geçirdi, meclisin hesabı incelemesiyle ortaya çıktı.", Beat::Scandal),
             ("21 kasabalı zimmet iddiası ve güvensizlik nedeniyle meydanda protesto düzenledi.", Beat::Protest),
-            ("Ali, Veli adlı kişiden parselini ipotek vererek 12 akçe borç aldı.", Beat::Mortgage),
+            ("Ali, parselini ipotek vererek Veli'den 12 akçe borç aldı.", Beat::Mortgage),
             ("Ali ipotek borcunu (12,99 akçe) ödeyemedi; parsel açık haciz satışına çıkarıldı.", Beat::Foreclosure),
             ("Ali Kaya hizmet ve geçim için komşu yerleşime göç etti.", Beat::Left),
             ("Ali Kaya hanesi özel satışla 8,65 akçeye parsel satın aldı (malik kasabadan ayrıldığı için).", Beat::Purchase),
@@ -1178,7 +1180,7 @@ mod tests {
         for (t, b) in cases {
             assert_eq!(beat_of(&format!("Yaz, 4. yıl: {t}")), Some(b), "{t}");
         }
-        assert_eq!(beat_of("Kış, 2. yıl: Salgın sona erdi: 5 vaka görüldü, 0 kişi hastalıktan öldü."), None);
+        assert_eq!(beat_of("Kış, 2. yıl: Salgın sona erdi: 5 vaka görüldü, kimse ölmedi."), None);
         assert_eq!(beat_of("Kış, 2. yıl: Şap salgını geçti: 30 hayvan hastalandı, bunlardan 4 tanesi öldü."), None);
     }
 

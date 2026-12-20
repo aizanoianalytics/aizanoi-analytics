@@ -13,12 +13,20 @@ use crate::{
     sim::personality::ShockKind,
 };
 
-const TEACHER_SALARY: u64 = 65;
-const GUARD_SALARY: u64 = 62;
-const CLERK_SALARY: u64 = 58;
-const HEALER_STIPEND: u64 = 38;
+// Kamu ücreti = çarpan × kasabanın iş günü değeri (yavaş ortalama). Dayanak:
+// - Beceri primi: okuryazar/zanaatkâr ücreti emekçinin ~1,5 katı (Clark 2005, JPE 113(6);
+//   van Zanden 2009, EREH 13(1); Allen 2001, EEH 38(4)).
+// - Köy bekçisi ve imamı köylünün kendi geçimi düzeyinde, köyce beslenirdi (1924 Köy Kanunu;
+//   Osmanlı köy imamı ayni bağışla geçinirdi). Şifacı/ebe az bir bağlantı + hasta ücreti alırdı.
+// - Ücretler yapışkandır: yıllar içinde yavaş ayarlanır (Parker, Stephenson & Wallis 2023).
+const TEACHER_PAY_MUL: f32 = 1.5;
+const CLERK_PAY_MUL: f32 = 1.4;
+const GUARD_PAY_MUL: f32 = 1.0;
+const HEALER_STIPEND_MUL: f32 = 0.5;
+const IMAM_PAY_MUL: f32 = 1.0;
 const HEALER_PATIENT_FEE: u64 = 25;
-const IMAM_STIPEND: u64 = 52;
+/// İş günü değeri ölçülmeden önceki başlangıç (kuruş): canlı 187. yıl ölçümü ~35–40.
+pub(crate) const LABOR_DAY_REF_START: f32 = 36.0;
 
 const TEACHER_OPEN_MIN: u64 = 4_200;
 const TEACHER_CLOSE_MIN: u64 = 1_600;
@@ -65,6 +73,13 @@ pub(crate) struct ServicePosts {
     /// İlk 7 klasik mesleğin toplam ödenen ücreti (kuruş).
     #[serde(default)]
     pub job_pay_cents: [u64; 7],
+    /// Kamu ücret dayanağı: birincil işlerde bir iş gününün yavaş ortalama değeri (kuruş).
+    #[serde(default)]
+    pub labor_day_ref: f32,
+    #[serde(default)]
+    pub ref_prev_days: u64,
+    #[serde(default)]
+    pub ref_prev_output: [f64; 4],
     /// Hizmet etkisi sayaçları.
     #[serde(default)]
     pub healer_cures_total: u64,
@@ -241,12 +256,14 @@ impl Sim {
         let sick_count = self.people.iter().filter(|p| p.law.illness > 0).count();
         let mayor_id = self.laws.stats.mayor_id;
 
-        // Ölen, hapisteki veya artık uygun olmayan görevlileri temizle.
+        // Ölen, hapisteki veya artık uygun olmayan görevlileri temizle. Muhtarlık tam zamanlı
+        // bir görevdir: seçilen kişi elindeki kamu kadrosunu bırakır (çift maaş yok).
         let invalid = |sim: &Sim, id: u32| -> bool {
-            sim.index(id).is_none_or(|i| {
-                let p = &sim.people[i];
-                sim.jail(p) || p.age() > 74.0 || p.law.reputation < -0.45
-            })
+            mayor_id == Some(id)
+                || sim.index(id).is_none_or(|i| {
+                    let p = &sim.people[i];
+                    sim.jail(p) || p.age() > 74.0 || p.law.reputation < -0.45
+                })
         };
         if self
             .laws
@@ -467,10 +484,14 @@ impl Sim {
                 }
                 match prof {
                     Profession::Clerk => mayor_id != Some(p.id) && p.personality.honesty >= clerk_min_honesty,
-                    Profession::Guard => p.age() <= 54.0 && p.personality.honesty >= 0.34,
-                    Profession::Imam => p.age() >= 24.0 && p.personality.devotion >= 0.48,
+                    Profession::Guard => {
+                        mayor_id != Some(p.id) && p.age() <= 54.0 && p.personality.honesty >= 0.34
+                    }
+                    Profession::Imam => {
+                        mayor_id != Some(p.id) && p.age() >= 24.0 && p.personality.devotion >= 0.48
+                    }
                     Profession::Teacher => mayor_id != Some(p.id),
-                    Profession::Healer => true,
+                    Profession::Healer => mayor_id != Some(p.id),
                     _ => false,
                 }
             })
@@ -583,6 +604,13 @@ impl Sim {
 
         let act = post.activity();
         let bub = post.bubble();
+        let pay = |mul: f32| crate::sim::akce(self.public_pay(mul));
+        let (teacher_pay, guard_pay, clerk_pay, healer_pay) = (
+            pay(TEACHER_PAY_MUL),
+            pay(GUARD_PAY_MUL),
+            pay(CLERK_PAY_MUL),
+            pay(HEALER_STIPEND_MUL),
+        );
         {
             let p = &mut self.people[i];
             p.job = Job::Rest;
@@ -590,11 +618,11 @@ impl Sim {
             p.law.active_profession = Some(post);
             p.bubble = bub;
             p.plan_reason = match post {
-                Profession::Teacher => "Okulda öğretmenlik (meclis maaşı)".to_owned(),
-                Profession::Healer => "Şifahanede hekimlik ve ebelik".to_owned(),
+                Profession::Teacher => format!("Okulda öğretmenlik (meclis maaşı, günde {teacher_pay} akçe)"),
+                Profession::Healer => format!("Şifahanede hekimlik ve ebelik (günde {healer_pay} akçe + hasta ücreti)"),
                 Profession::Imam => "Tapınakta imamlık (bağış havuzu)".to_owned(),
-                Profession::Guard => "Bekçi devriyesi (meclis maaşı)".to_owned(),
-                Profession::Clerk => "Belediyede kâtiplik ve hesap denetimi".to_owned(),
+                Profession::Guard => format!("Bekçi devriyesi (meclis maaşı, günde {guard_pay} akçe)"),
+                Profession::Clerk => format!("Belediyede kâtiplik ve hesap denetimi (günde {clerk_pay} akçe)"),
                 _ => post.label().to_owned(),
             };
         }
@@ -617,6 +645,43 @@ impl Sim {
         true
     }
 
+    /// Yıllık: birincil işlerin (tarla, odun, balık, taş) yıl içindeki toplam çıktısının piyasa
+    /// değeri ÷ o işlere harcanan iş günü. Hasat da dahildir. Dayanak yavaş izler (~1,5 yıl).
+    pub(in crate::sim) fn update_labor_day_ref(&mut self) {
+        use crate::economy::Good;
+        const PRIMARY: [(usize, Good); 4] =
+            [(0, Good::Grain), (1, Good::Wood), (2, Good::Fish), (3, Good::Stone)];
+        let sv = &self.laws.services;
+        let days: u64 = PRIMARY.iter().map(|&(j, _)| sv.job_work_days[j]).sum();
+        let out: [f64; 4] = PRIMARY.map(|(_, g)| self.economy.output[g as usize]);
+        let (prev_days, prev_out) = (sv.ref_prev_days, sv.ref_prev_output);
+        let sv = &mut self.laws.services;
+        sv.ref_prev_days = days;
+        sv.ref_prev_output = out;
+        let worked = days.saturating_sub(prev_days);
+        if prev_days == 0 || worked < 60 {
+            return;
+        }
+        let value: f64 = PRIMARY
+            .iter()
+            .enumerate()
+            .map(|(k, &(_, g))| (out[k] - prev_out[k]).max(0.0) * f64::from(self.economy.price[g as usize]) * 100.0)
+            .sum();
+        let day_value = (value / worked as f64) as f32;
+        let r = &mut self.laws.services.labor_day_ref;
+        if *r <= 0.0 {
+            *r = LABOR_DAY_REF_START;
+        }
+        *r += 0.5 * (day_value.clamp(5.0, 200.0) - *r);
+    }
+
+    /// Bir kamu kadrosunun günlük ücreti (kuruş): çarpan × iş günü değeri.
+    pub(crate) fn public_pay(&self, mul: f32) -> u64 {
+        let r = self.laws.services.labor_day_ref;
+        let r = if r > 0.0 { r } else { LABOR_DAY_REF_START };
+        (mul * r.clamp(12.0, 120.0)).round() as u64
+    }
+
     /// İş günü sonunda (minute 905) hizmet mesleklerinin ücretlerini öder ve becerilerini artırır.
     pub(in crate::sim) fn finish_service_work(&mut self) {
         let len = self.people.len();
@@ -631,12 +696,12 @@ impl Sim {
                 continue;
             }
             let paid = match prof {
-                Profession::Teacher => self.spend_public(TEACHER_SALARY, 1_000),
-                Profession::Guard => self.spend_public(GUARD_SALARY, 1_000),
-                Profession::Clerk => self.spend_public(CLERK_SALARY, 1_000),
-                Profession::Healer => self.spend_public(HEALER_STIPEND, 900),
+                Profession::Teacher => self.spend_public(self.public_pay(TEACHER_PAY_MUL), 1_000),
+                Profession::Guard => self.spend_public(self.public_pay(GUARD_PAY_MUL), 1_000),
+                Profession::Clerk => self.spend_public(self.public_pay(CLERK_PAY_MUL), 1_000),
+                Profession::Healer => self.spend_public(self.public_pay(HEALER_STIPEND_MUL), 900),
                 Profession::Imam => {
-                    let amt = self.laws.services.temple_pool_cents.min(IMAM_STIPEND);
+                    let amt = self.laws.services.temple_pool_cents.min(self.public_pay(IMAM_PAY_MUL));
                     self.laws.services.temple_pool_cents -= amt;
                     amt
                 }
@@ -721,7 +786,7 @@ impl Sim {
         }
         // Yarı-zamanlı çalışan imam akşam tapınak hizmetinde de iş günü / beceri kazanır.
         if self.people[ii].law.active_profession != Some(Profession::Imam) && self.minute == 1220 {
-            let amt = self.laws.services.temple_pool_cents.min(IMAM_STIPEND / 2);
+            let amt = self.laws.services.temple_pool_cents.min(self.public_pay(IMAM_PAY_MUL) / 2);
             self.laws.services.temple_pool_cents -= amt;
             self.people[ii].coins += amt;
             let k = Profession::Imam as usize;

@@ -13,7 +13,7 @@ const inventory = JSON.parse(read('docs/kasaba-arena-import.json'));
 const gameDir = 'frontend/arcade/kasaba-arena';
 
 test('every imported byte matches the recorded import inventory', () => {
-  assert.equal(inventory.package.sha256, '8f2af88fca3853e577d9b9ba57dd8f0eed239702ac71da47b48582c4891f46cd');
+  assert.equal(inventory.package.sha256, '6f446575bc77853c4be4162ebbf97817c32d79036bff13532123435e507fe309');
   assert.equal(inventory.route, '/arcade/kasaba-arena/');
   for (const entry of inventory.files) {
     const rel = `${gameDir}/${entry.path}`;
@@ -21,7 +21,7 @@ test('every imported byte matches the recorded import inventory', () => {
     assert.equal(sha256(bytes(rel)), entry.sha256, `${rel} does not match the inventory hash`);
   }
   // Supplier manifest hashes recorded before LF normalization.
-  assert.equal(inventory.files.find((f) => f.path === 'kb-view.wasm').sha256, '657557adb47d7cdf9efdf661375cf7510b717383f5bed9ea64e0429eaf4f9480');
+  assert.equal(inventory.files.find((f) => f.path === 'kb-view.wasm').sha256, 'b85558ad821f248174ebc25c87fb50a58a52ec93faddf7516104424b5d70a0c7');
   assert.equal(inventory.files.find((f) => f.path === 'mq.js').sourceSha256, '26d10fb183d5f08bda8289c88572396e41e7ce1c69a4d9987ab80a12568ac386');
   assert.equal(inventory.files.find((f) => f.path === 'player.js').sourceSha256, '54880faded29603ff2c2597bd2c1f6199bd677643edf8d566568479f207238ac');
 });

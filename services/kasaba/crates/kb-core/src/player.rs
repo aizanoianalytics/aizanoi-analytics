@@ -1459,13 +1459,13 @@ impl Sim {
         let forest_pct = (self.economy.forest.level() * 100.0).round() as u32;
         let fish_pct = (self.economy.fish.level() * 100.0).round() as u32;
         let prices = self.economy.price;
-        let seasons = ["İlkbahar", "Yaz", "Sonbahar", "Kış"];
+        let seasons = ["Bahar", "Yaz", "Sonbahar", "Kış"];
         let season_name = seasons[self.season as usize];
 
         let mut options = Vec::new();
         if has_field {
             let field_note = match self.season {
-                0 if h.crop <= 0.01 => format!("İlkbahar ekimi · tahıl {} akçe", crate::sim::tr_dec(f64::from(prices[0] * crate::PRICE_TO_AKCE), 1)),
+                0 if h.crop <= 0.01 => format!("Bahar ekimi · tahıl {} akçe", crate::sim::tr_dec(f64::from(prices[0] * crate::PRICE_TO_AKCE), 1)),
                 2 if h.crop > 0.01 => format!("Hasat zamanı! · tahıl {} akçe", crate::sim::tr_dec(f64::from(prices[0] * crate::PRICE_TO_AKCE), 1)),
                 _ => format!("Tarla bakımı · ekin %{:.0}", h.crop * 100.0),
             };

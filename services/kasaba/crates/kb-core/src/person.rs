@@ -15,13 +15,13 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, VecDeque};
 
-const FEMALE: &[&str] = &[
+pub(crate) const FEMALE: &[&str] = &[
     "Ada", "Ahu", "Aslı", "Ayşe", "Banu", "Başak", "Bengü", "Bilge", "Ceren", "Çağla", "Defne",
     "Deniz", "Derya", "Dilek", "Ece", "Elif", "Emel", "Esin", "Fatma", "Fidan", "Gökçe", "Gül",
     "Hande", "İpek", "Leyla", "Melek", "Nehir", "Özge", "Pınar", "Selin", "Sema", "Sevgi",
     "Yasemin", "Zehra",
 ];
-const MALE: &[&str] = &[
+pub(crate) const MALE: &[&str] = &[
     "Ahmet", "Ali", "Alp", "Arda", "Barış", "Berk", "Burak", "Can", "Cem", "Cihan", "Doğan", "Efe",
     "Emir", "Emre", "Engin", "Erhan", "Fırat", "Gökhan", "Hakan", "Hasan", "İlker", "Kerem",
     "Levent", "Mehmet", "Mert", "Murat", "Mustafa", "Oğuz", "Onur", "Orhan", "Osman", "Serkan",
@@ -616,6 +616,10 @@ impl Person {
     /// Kişinin etkin bilişsel yetisi (genetik taban + 0–14 yaş gelişimsel sapma).
     pub(crate) fn intellect(&self) -> f32 {
         (self.genome.intellect + self.law.intellect_dev).clamp(0.05, 0.98)
+    }
+    /// Kişinin halk gözündeki güncel itibar puanı (-1..=+1).
+    pub fn reputation(&self) -> f32 {
+        self.law.reputation()
     }
     pub(crate) fn attitude(&self, other: u32) -> f32 {
         self.trust.get(&other).copied().unwrap_or(0.)

@@ -5,7 +5,7 @@ use crate::{
         fmt_delta, AwayInfo, AwayStyle, CardTab, ChronicleActor, ChronicleItem, Details,
         LedgerBadgeRow, NeedIcon, StatsDay, StatsTab, TraitEntry, TrustRow,
     },
-    rankings::{RankMetric, RankOrder, RankScope, RankedList},
+    rankings::{RankMetric, RankOrder, RankPeriod, RankQuery, RankScope, RankedList},
     world::{
         activity_label, building_turkish_place, draw_person, is_event_activity, is_event_bubble,
         View, TILE,
@@ -29,7 +29,7 @@ const LABELS: [&str; 5] = ["II", "1×", "4×", "16×", "64×"];
 /// Karakter sahiplenme/oynatma yalnız masaüstü izleyicisinde vardır.
 /// Herkese açık WASM derlemesinde düğmeler ve klavye yolları kapalıdır.
 pub const fn possession_enabled() -> bool {
-    false
+    cfg!(not(target_arch = "wasm32"))
 }
 
 /// Üst bilgi çubuğunun ölçeğe göre yüksekliği (1×: 66, 2×: 78).
@@ -359,9 +359,21 @@ pub struct RankControls {
     pub panel: Rect,
     pub scope_people: Rect,
     pub scope_households: Rect,
+    pub scope_lineages: Rect,
     pub order_high: Rect,
     pub order_low: Rect,
-    pub metric_rects: [Rect; 7],
+    /// Zaman dilimi: anlık / dönem kipi, başlangıç ve bitiş yılı adımlayıcıları, hazır aralıklar.
+    pub mode_now: Rect,
+    pub mode_range: Rect,
+    pub from_dec: Rect,
+    pub from_label: Rect,
+    pub from_inc: Rect,
+    pub to_dec: Rect,
+    pub to_label: Rect,
+    pub to_inc: Rect,
+    pub preset_all: Rect,
+    pub preset_ten: Rect,
+    pub metric_rects: [Rect; RANK_METRIC_SLOTS],
     pub list_top: f32,
     pub row_h: f32,
     pub footer_y: f32,
@@ -372,6 +384,7 @@ impl RankControls {
             .iter()
             .copied()
             .enumerate()
+            .take(RANK_METRIC_SLOTS)
             .find(|(i, _)| self.metric_rects[*i].contains(mouse))
             .map(|(_, m)| m)
     }
@@ -380,22 +393,59 @@ impl RankControls {
         (avail / self.row_h).floor() as usize
     }
 }
-pub fn rank_controls(size: Vec2) -> RankControls {
+/// Sıralama metrik düğmesi yuvası (dönem kipi: 14 ölçüt; iki sıra × 8).
+pub const RANK_METRIC_SLOTS: usize = 16;
+const RANK_METRICS_PER_ROW: usize = 8;
+
+/// Sıralama düğmeleri; metrik düğmeleri o kipteki metrik sayısına göre bir ya da iki sıraya
+/// paylaştırılır (liste başlangıcı buna göre kayar).
+pub fn rank_controls_n(size: Vec2, metric_count: usize) -> RankControls {
     let r = stats_rect(size);
     let tab_bot = stats_tab_rect(size, 0).bottom();
     let th = (9. * font::pixel_scale(14) + 8.).ceil().max(26.);
-    let row1_y = tab_bot + 8.;
-    let bw = (font::measure("Sıralamalar", 14) + 34.).ceil().clamp(76., 116.);
     let gap = 6.;
+    let row1_y = tab_bot + 8.;
+    let bw = (font::measure("Sıralamalar", 14) + 22.).ceil().clamp(70., 104.);
     let scope_people = Rect::new(r.x + 16., row1_y, bw, th);
     let scope_households = Rect::new(scope_people.right() + gap, row1_y, bw, th);
+    let scope_lineages = Rect::new(scope_households.right() + gap, row1_y, bw, th);
     let order_low = Rect::new(r.right() - 16. - bw, row1_y, bw, th);
     let order_high = Rect::new(order_low.x - gap - bw, row1_y, bw, th);
+    // 2. sıra: zaman dilimi.
     let row2_y = row1_y + th + 6.;
     let inner_w = r.w - 32.;
-    let mw = ((inner_w - gap * 6.) / 7.).floor().max(40.);
-    let metric_rects = std::array::from_fn(|i| Rect::new(r.x + 16. + i as f32 * (mw + gap), row2_y, mw, th));
-    let list_top = row2_y + th + 8.;
+    let mode_w = (font::measure("Dönem", 14) + 18.).ceil().max(58.);
+    let step_w = th;
+    let year_w = (font::measure("→ 9999. yıl", 14) + 10.).ceil();
+    let preset_w = (font::measure("Son 10", 14) + 16.).ceil();
+    let mut x = r.x + 16.;
+    let mut place = |w: f32, extra_gap: f32| {
+        let rect = Rect::new(x, row2_y, w, th);
+        x += w + gap + extra_gap;
+        rect
+    };
+    let mode_now = place(mode_w, 0.);
+    let mode_range = place(mode_w, 6.);
+    let from_dec = place(step_w, -gap + 1.);
+    let from_label = place(year_w, -gap + 1.);
+    let from_inc = place(step_w, 4.);
+    let to_dec = place(step_w, -gap + 1.);
+    let to_label = place(year_w, -gap + 1.);
+    let to_inc = place(step_w, 6.);
+    let _ = inner_w;
+    let preset_all = place(preset_w, 0.);
+    let preset_ten = place(preset_w, 0.);
+    // 3.-4. sıra: ölçütler.
+    let row3_y = row2_y + th + 6.;
+    let n = metric_count.clamp(1, RANK_METRIC_SLOTS);
+    let rows = n.div_ceil(RANK_METRICS_PER_ROW);
+    let per_row = n.div_ceil(rows);
+    let mw = ((inner_w - gap * (per_row as f32 - 1.)) / per_row as f32).floor().max(40.);
+    let metric_rects = std::array::from_fn(|i| {
+        let (row, col) = (i / per_row, i % per_row);
+        Rect::new(r.x + 16. + col as f32 * (mw + gap), row3_y + row as f32 * (th + 4.), mw, th)
+    });
+    let list_top = row3_y + rows as f32 * (th + 4.) + 4.;
     let footer_h = (11. * font::pixel_scale(14) + 12.).max(32.);
     let footer_y = r.bottom() - footer_h;
     let row_h = (11. * font::pixel_scale(15) + 8.).max(28.);
@@ -403,8 +453,19 @@ pub fn rank_controls(size: Vec2) -> RankControls {
         panel: r,
         scope_people,
         scope_households,
+        scope_lineages,
         order_high,
         order_low,
+        mode_now,
+        mode_range,
+        from_dec,
+        from_label,
+        from_inc,
+        to_dec,
+        to_label,
+        to_inc,
+        preset_all,
+        preset_ten,
         metric_rects,
         list_top,
         row_h,
@@ -412,8 +473,8 @@ pub fn rank_controls(size: Vec2) -> RankControls {
     }
 }
 /// Sıralamalar listesinde tıklanan görünür satır dizini (0 tabanlı).
-pub fn rank_row_at(size: Vec2, row_count: usize, mouse: Vec2) -> Option<usize> {
-    let c = rank_controls(size);
+pub fn rank_row_at(size: Vec2, metric_count: usize, row_count: usize, mouse: Vec2) -> Option<usize> {
+    let c = rank_controls_n(size, metric_count);
     let r = c.panel;
     if mouse.x < r.x + 14. || mouse.x > r.right() - 14. || mouse.y < c.list_top || mouse.y >= c.footer_y - 2. {
         return None;
@@ -1414,6 +1475,128 @@ fn weather_icon(weather: Weather, is_night: bool, x: f32, y: f32) {
     }
 }
 
+/// Harita kipi açıklaması: üst çubuğun altında ortada küçük kutu (kip adı + renk ölçeği / ilk soylar).
+pub fn draw_lens_legend(size: Vec2, top: f32, lens: crate::lens::Lens, data: Option<&crate::lens::LensData>) {
+    use crate::lens::Lens;
+    if lens == Lens::Off {
+        return;
+    }
+    let title = format!("Harita kipi: {}  (K: sonraki)", lens.label());
+    let (lo, hi) = lens.legend();
+    let tw = font::measure(&title, 14);
+    let bar_w = 140.;
+    let lw = font::measure(lo, 13);
+    let hw = font::measure(hi, 13);
+    let lineage_items = data.map(|d| d.lineage_legend.as_slice()).unwrap_or(&[]);
+    let row2 = if lens.is_categorical() && !lineage_items.is_empty() {
+        lineage_items
+            .iter()
+            .map(|(nm, _)| 14. + font::measure(nm, 12) + 10.)
+            .sum::<f32>()
+    } else if lens.is_categorical() {
+        lw + 12. * 13. + 8.
+    } else {
+        lw + bar_w + hw + 16.
+    };
+    let w = (tw.max(row2) + 24.).min(size.x - 16.);
+    let r = Rect::new(((size.x - w) / 2.).round(), top, w, 46.);
+    draw_rectangle(r.x, r.y, r.w, r.h, Color::new(0.14, 0.11, 0.16, 0.92));
+    draw_rectangle_lines(r.x, r.y, r.w, r.h, 1., GOLD_TEXT);
+    text_at(&title, r.x + 12., r.y + 17., 14., GOLD_TEXT);
+    let y = r.y + 26.;
+    if lens.is_categorical() && !lineage_items.is_empty() {
+        let mut x = r.x + 12.;
+        for (nm, c) in lineage_items {
+            let need = 14. + font::measure(nm, 12) + 10.;
+            if x + need > r.x + r.w - 6. {
+                break;
+            }
+            draw_rectangle(x, y + 1., 10., 10., *c);
+            text_at(nm, x + 13., y + 10., 12., PAPER);
+            x += need;
+        }
+    } else {
+        text_at(lo, r.x + 12., y + 11., 13., PAPER);
+        let bx = r.x + 12. + lw + 8.;
+        if lens.is_categorical() {
+            for g in 0..12u32 {
+                let c = crate::lens::palette_color(g as usize);
+                draw_rectangle(bx + g as f32 * 13., y + 1., 10., 10., c);
+            }
+        } else {
+            let steps = 28;
+            for i in 0..steps {
+                let c = crate::lens::scale_color(i as f32 / (steps - 1) as f32);
+                draw_rectangle(bx + i as f32 * bar_w / steps as f32, y + 1., bar_w / steps as f32 + 0.5, 11., c);
+            }
+            text_at(hi, bx + bar_w + 8., y + 11., 13., PAPER);
+        }
+    }
+}
+
+/// İmleç yakınında 2 satırlı, ekran sınırlarına kırpılmış bilgi balonu.
+pub fn draw_hover_tooltip(size: Vec2, mouse: Vec2, line1: &str, line2: &str) {
+    let l1 = shorten(line1, 14, 240.);
+    let l2 = shorten(line2, 13, 240.);
+    let w = (font::measure(&l1, 14).max(font::measure(&l2, 13)) + 16.).clamp(80., 264.);
+    let h = 38.;
+    let mut x = mouse.x + 14.;
+    let mut y = mouse.y + 14.;
+    if x + w > size.x - 8. {
+        x = (mouse.x - w - 10.).max(8.);
+    }
+    if y + h > size.y - footer_height() - 8. {
+        y = (mouse.y - h - 10.).max(8.);
+    }
+    let r = Rect::new(x.floor(), y.floor(), w.ceil(), h);
+    draw_rectangle(r.x, r.y, r.w, r.h, Color::new(0.11, 0.09, 0.14, 0.94));
+    draw_rectangle_lines(r.x, r.y, r.w, r.h, 1., Color::new(0.76, 0.60, 0.36, 0.95));
+    text_at(&l1, r.x + 8., r.y + 15., 14., GOLD_TEXT);
+    text_at(&l2, r.x + 8., r.y + 30., 13., PAPER);
+}
+
+/// Önemli kronik olayı için tıklanabilir 5 saniyelik bildirim şeridi konumu.
+pub fn toast_rect(
+    size: Vec2,
+    has_player_hud: bool,
+    has_card: bool,
+    top: f32,
+    msg: &str,
+) -> Option<Rect> {
+    let left_limit = if has_player_hud {
+        crate::player_ui::player_hud_rect(size, false, 0).right() + 8.
+    } else {
+        16.
+    };
+    let right_limit = if has_card {
+        card_rect(size).x - 12.
+    } else {
+        size.x - 16.
+    };
+    let max_w = right_limit - left_limit;
+    if max_w < 200. {
+        return None;
+    }
+    let w = (font::measure(msg, 13) + 26.).clamp(180., max_w.min(520.));
+    let x = left_limit + ((max_w - w) * 0.5).max(0.);
+    Some(Rect::new(x.floor(), top.floor(), w.ceil(), 26.))
+}
+
+pub fn draw_toast_pill(r: Rect, msg: &str, hovered: bool) {
+    let bg = if hovered {
+        Color::new(0.24, 0.18, 0.22, 0.96)
+    } else {
+        Color::new(0.14, 0.11, 0.16, 0.93)
+    };
+    let border = if hovered {
+        GOLD_TEXT
+    } else {
+        Color::new(0.78, 0.60, 0.36, 0.90)
+    };
+    let shown = shorten(msg, 13, (r.w - 20.).max(40.));
+    draw_pill(r, bg, border, &shown, 13, PAPER);
+}
+
 pub fn draw_vignette(size: Vec2, dark: f32) {
     let a = 0.08 + dark * 0.10;
     let strip = (size.x.min(size.y) * 0.065).round().clamp(24., 64.);
@@ -1443,7 +1626,7 @@ pub struct Hud<'a> {
     pub stats: Option<&'a [StatsDay]>,
     pub stats_tab: StatsTab,
     /// Sıralamalar sekmesi: gerçek kişi/hane listesi ve seçili kapsam/ölçüt/yön.
-    pub ranking: Option<(&'a RankedList, RankScope, RankMetric, RankOrder)>,
+    pub ranking: Option<(&'a RankedList, RankQuery)>,
     pub town: Option<TownStats>,
     pub demo_stats: bool,
     pub chronicle: bool,
@@ -1535,7 +1718,7 @@ impl Hud<'_> {
         draw_rectangle(div_x, top_r.y + 9., 1., top_r.h - 19., Color::new(0.50, 0.35, 0.30, 0.85));
         let rx = div_x + 14.;
         let minute = s.minute_of_day();
-        let seasons = ["İlkbahar", "Yaz", "Sonbahar", "Kış"];
+        let seasons = ["Bahar", "Yaz", "Sonbahar", "Kış"];
         let season_cols = [
             Color::from_rgba(128, 178, 92, 255),
             Color::from_rgba(224, 172, 72, 255),
@@ -1768,9 +1951,9 @@ impl Hud<'_> {
                 if possessed.is_some() {
                     "P: bırak · Sağ tık: yürü/etkileş · WASD: adım · T: tutum · G: günlük · F: odakla"
                 } else if possession_enabled() {
-                    "Tekerlek: zoom · Tıkla: kişi seç/sürükle · +/−: yakınlaştır · 1-5: sekme"
+                    "Tekerlek/+−: yakınlaştır · Tıkla: seç/sürükle · 1-5: sekme"
                 } else {
-                    "Tekerlek: zoom · Tıkla: kişi seç/incele · +/−: yakınlaştır · 1-5: sekme"
+                    "Tekerlek/+−: yakınlaştır · Tıkla: kişiyi incele · 1-5: sekme"
                 },
                 15,
                 (footer_w - 20.).max(20.),
@@ -2282,14 +2465,14 @@ fn draw_rankings(
     _atlas: &Atlas,
     size: Vec2,
     demo: bool,
-    ranking: Option<(&RankedList, RankScope, RankMetric, RankOrder)>,
+    ranking: Option<(&RankedList, RankQuery)>,
     mouse: Vec2,
 ) {
-    let c = rank_controls(size);
+    let q = ranking.map(|(_, q)| q).unwrap_or_default();
+    let (scope, metric, order) = (q.scope, q.metric, q.order);
+    let metrics = RankMetric::for_query(scope, q.period);
+    let c = rank_controls_n(size, metrics.len());
     let r = c.panel;
-    let (scope, metric, order) = ranking
-        .map(|(_, s, m, o)| (s, m, o))
-        .unwrap_or((RankScope::People, RankMetric::Wealth, RankOrder::High));
     let toggle = |rect: Rect, label: &str, on: bool, mouse: Vec2| {
         let hov = rect.contains(mouse);
         let (bg, border, fg) = if on {
@@ -2303,10 +2486,52 @@ fn draw_rankings(
     };
     toggle(c.scope_people, "Kişiler", scope == RankScope::People, mouse);
     toggle(c.scope_households, "Haneler", scope == RankScope::Households, mouse);
+    toggle(c.scope_lineages, "Soylar", scope == RankScope::Lineages, mouse);
     toggle(c.order_high, "Yüksek", order == RankOrder::High, mouse);
     toggle(c.order_low, "Düşük", order == RankOrder::Low, mouse);
-    let metrics = RankMetric::for_scope(scope);
-    for (i, m) in metrics.iter().enumerate() {
+    // Zaman dilimi satırı.
+    let range = q.period.is_range();
+    toggle(c.mode_now, "Anlık", !range, mouse);
+    toggle(c.mode_range, "Dönem", range, mouse);
+    let span = ranking.and_then(|(l, _)| l.span);
+    let (from, to) = match q.period {
+        RankPeriod::Range { from, to } => (Some(from), to),
+        RankPeriod::Now => (None, None),
+    };
+    let step = |rect: Rect, label: &str, mouse: Vec2| {
+        let hov = rect.contains(mouse);
+        let (bg, border, fg) = if !range {
+            (BAR_BG, Color::new(0.32, 0.26, 0.28, 0.7), MUTED)
+        } else if hov {
+            (Color::new(0.36, 0.28, 0.34, 1.), GOLD_TEXT, GOLD_TEXT)
+        } else {
+            (CARD_BG, Color::new(0.45, 0.34, 0.32, 0.85), PAPER)
+        };
+        draw_pill(rect, bg, border, label, 14, fg);
+    };
+    let year_box = |rect: Rect, label: &str, mouse: Vec2| {
+        let hov = range && rect.contains(mouse);
+        let border = if hov { GOLD_TEXT } else { Color::new(0.40, 0.31, 0.32, 0.85) };
+        draw_pill(rect, Color::from_rgba(38, 31, 45, 255), border, label, 14, if range { GOLD_TEXT } else { MUTED });
+    };
+    step(c.from_dec, "<", mouse);
+    year_box(c.from_label, &from.map_or_else(|| "başlangıç".to_owned(), |f| format!("{f}. yıl")), mouse);
+    step(c.from_inc, ">", mouse);
+    step(c.to_dec, "<", mouse);
+    let to_text = if range {
+        to.map_or_else(|| "→ şimdi".to_owned(), |t| format!("→ {t}. yıl"))
+    } else {
+        "→ bitiş".to_owned()
+    };
+    year_box(c.to_label, &to_text, mouse);
+    step(c.to_inc, ">", mouse);
+    let all_on = range && to.is_none() && span.is_some_and(|(a, _)| from == Some(a));
+    let ten_on = range && to.is_none() && span.is_some_and(|(_, b)| from == Some(b.saturating_sub(9).max(1)));
+    if c.preset_ten.right() <= r.right() - 12. {
+        toggle(c.preset_all, "Tümü", all_on, mouse);
+        toggle(c.preset_ten, "Son 10", ten_on, mouse);
+    }
+    for (i, m) in metrics.iter().enumerate().take(RANK_METRIC_SLOTS) {
         let on = *m == metric;
         let hov = c.metric_rects[i].contains(mouse);
         let (bg, border, fg) = if on {
@@ -2316,9 +2541,10 @@ fn draw_rankings(
         } else {
             (BAR_BG, Color::new(0.40, 0.31, 0.32, 0.85), MUTED)
         };
-        draw_pill(c.metric_rects[i], bg, border, m.short_label(), 14, fg);
+        let label = shorten(m.short_label(), 14, c.metric_rects[i].w - 6.);
+        draw_pill(c.metric_rects[i], bg, border, &label, 14, fg);
     }
-    let Some((list, _, _, _)) = ranking else {
+    let Some((list, _)) = ranking else {
         let msg = if demo {
             "Sıralamalar canlı simülasyonun gerçek kişi ve hane verisiyle doldurulur."
         } else {
@@ -2329,12 +2555,17 @@ fn draw_rankings(
         return;
     };
     if list.rows.is_empty() {
-        let msg = "Bu ölçüt için ölçülebilir kayıt yok.";
+        let msg = if range && span.is_none() {
+            "Kayıt defteri henüz boş: dönem sıralaması ilk yıl başından sonra dolar."
+        } else {
+            "Bu ölçüt için ölçülebilir kayıt yok."
+        };
         let row = Rect::new(r.x + 16., c.list_top, r.w - 32., c.footer_y - c.list_top - 4.);
-        text_at(msg, row.x + 4., font::centered_baseline(row, msg, 15), 15., MUTED);
+        text_at(&shorten(msg, 15, row.w - 8.), row.x + 4., font::centered_baseline(row, msg, 15), 15., MUTED);
     }
     let visible = c.visible_rows(c.footer_y - 2.);
-    let s15 = font::pixel_scale(15);
+    // Değer çubuğu: satırın altında, en büyük mutlak değere göre (bir bakışta oran).
+    let vmax = list.rows.iter().map(|r| r.value.abs()).fold(0.0f32, f32::max).max(1e-6);
     for (i, row) in list.rows.iter().take(visible).enumerate() {
         let rr = Rect::new(r.x + 16., c.list_top + i as f32 * c.row_h, r.w - 32., c.row_h - 2.);
         let hov = rr.contains(mouse);
@@ -2346,12 +2577,25 @@ fn draw_rankings(
             Color::from_rgba(46, 38, 54, 255)
         };
         draw_rectangle(rr.x, rr.y, rr.w, rr.h, bg);
+        let frac = (row.value.abs() / vmax).clamp(0., 1.);
+        let bar_col = if row.value < 0. {
+            Color::new(0.80, 0.32, 0.28, 0.55)
+        } else {
+            Color::new(0.95, 0.78, 0.36, 0.45)
+        };
+        draw_rectangle(rr.x + 40., rr.bottom() - 3., (rr.w - 48.) * frac, 2., bar_col);
         if hov {
             draw_rectangle_lines(rr.x, rr.y, rr.w, rr.h, 1., GOLD_TEXT);
         }
         let base_y = font::centered_baseline(rr, &format!("#{}", row.rank), 15);
         let rank_s = format!("{}.", row.rank);
-        text_at(&rank_s, rr.x + 6., base_y, 15., GOLD_TEXT);
+        let medal = match row.rank {
+            1 => GOLD_TEXT,
+            2 => Color::new(0.80, 0.82, 0.86, 1.),
+            3 => Color::new(0.82, 0.56, 0.34, 1.),
+            _ => MUTED,
+        };
+        text_at(&rank_s, rr.x + 6., base_y, 15., medal);
         let val_s = list.metric.format(row.value);
         let vw = font::measure(&val_s, 15);
         text_at(&val_s, rr.right() - vw - 8., base_y, 15., PAPER);
@@ -2364,13 +2608,20 @@ fn draw_rankings(
         };
         let label = shorten(&label, 15, name_w);
         text_at(&label, name_x, base_y, 15., if hov { GOLD_TEXT } else { PAPER });
-        let _ = s15;
     }
-    let foot = "Satıra tıkla: kişiyi incele · Ruh hâli = 11 ihtiyacın ortalaması ×100 · Servet akçe";
+    let foot = if range {
+        format!(
+            "{} · {} · Shift+</>: 10 yıl, tekerlek: 1 yıl · ölenler de dönemde kalır",
+            q.period.label(),
+            list.metric.label()
+        )
+    } else {
+        format!("Anlık · {} · Satıra tıkla: kişiyi incele", list.metric.label())
+    };
     text_at(
-        &shorten(foot, 14, (r.w - 32.).max(40.)),
+        &shorten(&foot, 14, (r.w - 32.).max(40.)),
         r.x + 16.,
-        font::centered_baseline(Rect::new(r.x, c.footer_y, r.w, 24.), foot, 14),
+        font::centered_baseline(Rect::new(r.x, c.footer_y, r.w, 24.), &foot, 14),
         14.,
         MUTED,
     );
@@ -2387,7 +2638,7 @@ fn draw_stats(
     minute: u32,
     demo: bool,
     mouse: Vec2,
-    ranking: Option<(&RankedList, RankScope, RankMetric, RankOrder)>,
+    ranking: Option<(&RankedList, RankQuery)>,
 ) {
     draw_rectangle(0., 0., size.x, size.y, Color::new(0.05, 0.04, 0.08, 0.44));
     atlas.panel(r);
@@ -2621,7 +2872,7 @@ fn draw_stats(
         }
     }
     text_at(
-        &shorten("Sayım grafikleri 0 tabanlı · Oranlar kendi aralığında · 1-3: sekme · S/Tab: kapat", 14, r.w - 32.),
+        &shorten("Sayım grafikleri 0 tabanlı · Oranlar kendi aralığında · 1-4: sekme · S/Tab: kapat", 14, r.w - 32.),
         r.x + 16.,
         r.bottom() - 2. * font::pixel_scale(14) - 6.,
         14.,

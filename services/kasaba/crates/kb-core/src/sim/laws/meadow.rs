@@ -89,8 +89,9 @@ impl Sim {
                     day,
                     head.into_iter().collect(),
                     format_args!(
-                        "{} hanesi kasabadan bir çayır parseli satın aldı ({} akçe); kışlık otunu artık kendi çayırından biçecek.",
-                        head.and_then(|id| self.index(id)).map_or("Bir", |i| self.people[i].name.as_str()),
+                        "{} kasabadan bir çayır parseli satın aldı ({} akçe); kışlık otunu artık kendi çayırından biçecek.",
+                        head.and_then(|id| self.index(id))
+                            .map_or_else(|| "Bir hane".to_owned(), |i| format!("{} hanesi", self.people[i].name)),
                         crate::sim::akce(price)
                     ),
                 );

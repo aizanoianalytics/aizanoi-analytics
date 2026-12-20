@@ -241,18 +241,21 @@ impl Sim {
                 }
                 let value_align = (p.personality.honesty + p.personality.generosity) * 0.5;
                 let common_good = (p.needs.belonging * 0.5 + 0.25).min(1.0);
-                let rel = 0.30;
-                let cost = 0.20;
+                // Yerel sosyal bağ yoğunluğu ve uyumluluk/risk tabanlı uyum bedeli (sabit 0.30/0.20 yerine).
+                let rel = (p.trust.values().filter(|&&t| t > 0.2).count() as f32 / 8.0).min(0.60);
+                let cost = (0.28 - 0.12 * p.personality.agreeableness).max(0.08);
                 if 0.35 * value_align + 0.25 * common_good + 0.15 * rel - 0.35 * cost > 0.18 {
-                    declarants += 1;
-                    // Tanık, gözlediği baskın örneği onaylar ("bunu yapmalı").
                     let ch = (crate::sim::spots::spot_hash(self.seed, p.id, self.day / 7, 0xB1A7)
                         % 3) as usize;
                     let c = &mut self.laws.culture.norms[ch];
+                    // Yeterli gerçek gözlem yoksa beyan yazılmaz (1. yılda kör norm doyumunu önler).
+                    if c.ew < 2.0 {
+                        continue;
+                    }
+                    declarants += 1;
                     c.bw += 1.0;
-                    // Uyum çoğunluktaysa onay uyum yönündedir, değilse itiraz (B yine de kanıt sayılır).
                     let e = (1.0 + c.e_pos) / (2.0 + c.ew);
-                    if e >= 0.5 {
+                    if e >= 0.58 {
                         c.b_pos += 1.0;
                     }
                 }

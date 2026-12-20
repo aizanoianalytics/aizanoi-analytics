@@ -3684,7 +3684,8 @@ impl Sim {
                 self.day,
                 vec![borrower_id, lender_id],
                 format_args!(
-                    "{bname}, {lname} adlı kişiden parselini ipotek vererek {} akçe borç aldı.",
+                    "{bname}, parselini ipotek vererek {lname}{} {} akçe borç aldı.",
+                    crate::sim::laws::diaspora::ayrilma_eki(&lname),
                     akce(principal as u64)
                 ),
                 reason,

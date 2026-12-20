@@ -1538,16 +1538,39 @@ impl Sim {
                         );
                         self.people[*gi].signal(self.tick, Bubble::Food);
                     }
-                    // Gönüllü seçim sofrası belgeli zorlama değildir (`conditional_vote_deal = false`).
+                    // Gönüllü seçim sofrası belgeli zorlama değildir; yalnız düşük dürüstlük/cömertlik
+                    // ve yüksek hırs durumunda açık oylamada koşullu oy anlaşması veya kamu fonu
+                    // suiistimali olarak kayda geçer (0 kuruş sapma).
+                    let dishon = self.people[si].personality.honesty;
+                    let is_corrupt = dishon < 0.35 && gen < 0.45 && amb > 0.62;
+                    let conditional_vote_deal = is_corrupt
+                        && !self.laws.switches.secret_ballot
+                        && expected_margin > 0.35;
+                    let public_funds_misuse = if is_corrupt
+                        && self.laws.stats.mayor_id == Some(sid)
+                        && self.laws.stats.treasury_cents >= 100
+                    {
+                        let skim = (self.laws.stats.treasury_cents / 10).clamp(1, 150);
+                        self.laws.stats.treasury_cents -= skim;
+                        self.people[si].coins += skim;
+                        true
+                    } else {
+                        false
+                    };
+                    let ev_score = if conditional_vote_deal || public_funds_misuse {
+                        0.72
+                    } else {
+                        0.35
+                    };
                     self.power.patronage_cases.push(PatronageCase {
                         event_id: ev_id,
                         sponsor_id: sid,
                         candidate_id: sid,
                         day,
                         cost_cents: spent,
-                        conditional_vote_deal: false,
-                        public_funds_misuse: false,
-                        evidence: 0.35,
+                        conditional_vote_deal,
+                        public_funds_misuse,
+                        evidence: ev_score,
                         complainant_id: None,
                         audited: false,
                         upheld: false,
@@ -1618,15 +1641,20 @@ impl Sim {
                             },
                         );
                         self.power.stats.patron_reliefs += 1;
+                        let dishon = self.people[si].personality.honesty;
+                        let cond_relief = dishon < 0.35
+                            && gen < 0.45
+                            && amb > 0.62
+                            && expected_margin > 0.40;
                         self.power.patronage_cases.push(PatronageCase {
                             event_id: ev_id,
                             sponsor_id: sid,
                             candidate_id: sid,
                             day,
                             cost_cents: forgiven,
-                            conditional_vote_deal: false,
+                            conditional_vote_deal: cond_relief,
                             public_funds_misuse: false,
-                            evidence: 0.30,
+                            evidence: if cond_relief { 0.70 } else { 0.30 },
                             complainant_id: None,
                             audited: false,
                             upheld: false,
@@ -1930,7 +1958,7 @@ impl Sim {
             self.day,
             vec![lid, offender_id],
             format_args!(
-                "{lname}, {oname} ile yaşanan {severity_label} sonrası hak ve onur davası açtı."
+                "{lname}, {severity_label} yüzünden {oname} aleyhine hak ve onur davası açtı."
             ),
             reason,
         );

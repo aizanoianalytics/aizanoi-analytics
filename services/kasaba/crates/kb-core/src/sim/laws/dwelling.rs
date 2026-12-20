@@ -44,6 +44,7 @@ impl Sim {
                     l += 1;
                 }
                 h.house_level = l;
+                h.sync_capacity_from_level();
             }
         }
         for p in &mut self.people {
@@ -118,6 +119,7 @@ impl Sim {
                 self.homes[hi].house_neglect += 1;
                 if self.homes[hi].house_neglect >= 3 && level > 1 {
                     self.homes[hi].house_level -= 1;
+                    self.homes[hi].sync_capacity_from_level();
                     self.homes[hi].house_neglect = 0;
                     self.laws.dwelling_stats.collapses += 1;
                     let head = self.home_head(hi);
@@ -125,8 +127,11 @@ impl Sim {
                         day,
                         head.into_iter().collect(),
                         format_args!(
-                            "Bakımsız kalan {} evinin bir bölümü çöktü; ev artık {}.",
-                            self.home_name(hi),
+                            "Bakımsız kalan {} bir bölümü çöktü; ev artık {}.",
+                            head.and_then(|id| self.index(id)).map_or_else(
+                                || "boş bir evin".to_owned(),
+                                |i| format!("{}{} evinin", self.people[i].name, crate::sim::ilgi_eki(&self.people[i].name))
+                            ),
                             LEVEL_NAMES[(level - 2) as usize]
                         ),
                     );
@@ -221,7 +226,7 @@ impl Sim {
             day,
             head.into_iter().collect(),
             format_args!(
-                "{} hanesi evini {} yapmak için işe girişti ({}).",
+                "{} evini {} yapmak için işe girişti ({}).",
                 self.home_name(hi),
                 LEVEL_NAMES[usize::from(next) - 1],
                 if imece { "komşularını imeceye çağırdı" } else { "usta tuttu" }
@@ -292,7 +297,7 @@ impl Sim {
     fn home_name(&self, hi: usize) -> String {
         self.home_head(hi)
             .and_then(|id| self.index(id))
-            .map_or_else(|| "Bir".to_owned(), |i| self.people[i].name.clone())
+            .map_or_else(|| "Bir hane".to_owned(), |i| format!("{} hanesi", self.people[i].name))
     }
 
     /// Hane yetişkinlerinin ortalama hırsı ve sokulganlığı.

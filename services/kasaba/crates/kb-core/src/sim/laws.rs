@@ -3,6 +3,7 @@ use super::*;
 use crate::person::{Genome, Needs, Personality};
 use std::collections::{BTreeMap, VecDeque};
 
+pub(crate) mod attraction;
 mod caravan;
 pub(crate) mod civic;
 pub(crate) mod culture;
@@ -127,6 +128,9 @@ pub(crate) struct PersonalLaw {
     pub(crate) hunger_streak: u8,
     #[serde(default)]
     pub(crate) mourning_until: u64,
+    /// Eşini kaybedenin evlilik ve flörte kapalı kaldığı son gün (dul yası; `widow_mourning_days`).
+    #[serde(default)]
+    pub(crate) widowed_until: u64,
     #[serde(default)]
     pub(crate) work_streak: u8,
     #[serde(default)]
@@ -300,6 +304,18 @@ pub(crate) struct PersonalLaw {
     /// Bilişsel yeti gelişimsel sapması (0–14 yaş beslenme/hastalık/okul/ev ortamı, `[-0.18, +0.18]`).
     #[serde(default)]
     pub(crate) intellect_dev: f32,
+    /// Ömür boyu iş sayaçları (sıralamalar ve dönem kayıt defteri için; davranışı etkilemez).
+    #[serde(default)]
+    pub(crate) tally: LifeTally,
+}
+
+/// Kişinin ömür boyu biriken iş sayaçları (yalnız ölçüm).
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
+pub(crate) struct LifeTally {
+    /// Klasik işlerde (tarla, odun, balık, taş, değirmen, fırın, demirci) çalışılan gün.
+    pub work_days: u32,
+    /// Bu günlerde üretilen malın o günkü piyasa değeri (kuruş; hasat hariç, brüt).
+    pub output_cents: u64,
 }
 
 impl PersonalLaw {
@@ -333,6 +349,7 @@ impl PersonalLaw {
             shocks: VecDeque::new(),
             hunger_streak: 0,
             mourning_until: 0,
+            widowed_until: 0,
             work_streak: 0,
             shift_logged: false,
             sales_honest: 0,
@@ -395,6 +412,7 @@ impl PersonalLaw {
             separation: None,
             divorced: Vec::new(),
             intellect_dev: 0.0,
+            tally: LifeTally::default(),
         }
     }
 
@@ -1047,12 +1065,68 @@ impl Sim {
             })
             .unwrap_or("Bilinmeyen kişi")
     }
-    pub fn household_name(&self, home: usize) -> String {
-        // Salt okunur hane etiketi (görüntü için): ilk sakinin soyadı.
-        if let Some(p) = self.people.iter().find(|p| p.home == home) {
-            return format!("{} hanesi", self.surname_text(p.surname));
+    /// Hanenin hayvan ve toprak varlığı (salt okunur, sıralamalar için).
+    pub fn household_holdings(&self, home: usize) -> crate::HouseholdHoldings {
+        let mut h = crate::HouseholdHoldings::default();
+        let Some(hid) = self.homes.get(home).map(|x| x.house_id).filter(|&id| id != 0) else {
+            return h;
+        };
+        for a in self.livestock.animals.iter().filter(|a| a.owner == hid) {
+            match a.species {
+                livestock::Species::Cattle => h.cattle += 1,
+                livestock::Species::Sheep | livestock::Species::Goat => h.small += 1,
+                livestock::Species::Chicken => h.poultry += 1,
+            }
         }
-        format!("Boş hane {}", home + 1)
+        h.meadows = self.livestock.meadows.iter().filter(|m| m.owner == hid).count() as u32;
+        for p in self.property.plots.values().filter(|p| !p.archived) {
+            let share = if p.shares.is_empty() {
+                if p.owner == crate::OwnerRef::Household(hid) { 1.0 } else { 0.0 }
+            } else {
+                p.shares
+                    .iter()
+                    .filter(|(o, _)| *o == crate::OwnerRef::Household(hid))
+                    .map(|&(_, bp)| f32::from(bp) / 10_000.0)
+                    .sum()
+            };
+            if share <= 0.0 {
+                continue;
+            }
+            match p.kind {
+                crate::PlotKind::Field => h.fields += share,
+                crate::PlotKind::Residential => h.house_plots += share,
+                crate::PlotKind::Pasture => {}
+                _ => continue,
+            }
+            h.land_area += share * p.tiles.len() as f32;
+        }
+        h
+    }
+
+    pub fn household_name(&self, home: usize) -> String {
+        // Salt okunur hane etiketi (görüntü için): soyadı tekilse "<Soyad> hanesi",
+        // aynı soyadı taşıyan birden fazla dolu hane varsa en yaşlı üyenin ön adıyla ayrım.
+        let mut members: Vec<&crate::person::Person> =
+            self.people.iter().filter(|p| p.home == home).collect();
+        if members.is_empty() {
+            return format!("Boş hane {}", home + 1);
+        }
+        members.sort_by(|a, b| b.age_days.cmp(&a.age_days).then(a.id.cmp(&b.id)));
+        let head = members[0];
+        let surname = head.surname;
+        let surname_text = self.surname_text(surname);
+        let mut same_surname_homes = std::collections::BTreeSet::new();
+        for p in &self.people {
+            if p.surname == surname {
+                same_surname_homes.insert(p.home);
+            }
+        }
+        if same_surname_homes.len() <= 1 {
+            format!("{surname_text} hanesi")
+        } else {
+            let first = head.name.split_whitespace().next().unwrap_or(surname_text);
+            format!("{first} {surname_text} hanesi")
+        }
     }
     pub fn town_stats(&self) -> TownStats {
         let mut result = self.laws.stats.clone();
@@ -1433,6 +1507,10 @@ impl Sim {
                 .iter()
                 .map(|(id, _)| *id)
                 .find(|id| self.index(*id).is_some());
+            // Vekil muhtar da elindeki kamu kadrosunu hemen bırakır (sabah denetimini beklemez).
+            if let Some(new_mayor) = self.laws.stats.mayor_id {
+                self.laws.services.purge(&[new_mayor]);
+            }
         }
         self.laws.council.retain(|(id, _)| !removed.contains(id));
         self.laws.services.purge(removed);

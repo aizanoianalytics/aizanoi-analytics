@@ -63,6 +63,10 @@ pub struct Live {
     ff_mark: RefCell<Option<Sample>>,
     /// Pahalı Aile Defteri önbelleği (10): kişi kimliği -> (kronik sayacı, defter).
     ledger_cache: RefCell<BTreeMap<u32, (u64, Option<kb_core::FamilyLedger>)>>,
+    /// Harita kipi (K) önbelleği: (tik, kip, veri). 60 FPS yeniden hesabı önler.
+    lens_cache: RefCell<Option<(u64, crate::lens::Lens, crate::lens::LensData)>>,
+    /// Sıralamalar önbelleği: (tik, sorgu, sonuç).
+    rankings_cache: RefCell<Option<(u64, crate::rankings::RankQuery, crate::rankings::RankedList)>>,
     /// Son otomatik kayıt hatası (arayüz uyarısı için).
     save_error: RefCell<Option<String>>,
     /// Yalnız Seen (görülen) kaydı hatası; ana kayıttan ayrı gösterilir.
@@ -104,6 +108,8 @@ impl Live {
             readonly: false,
             ff_mark: RefCell::new(None),
             ledger_cache: RefCell::new(BTreeMap::new()),
+            lens_cache: RefCell::new(None),
+            rankings_cache: RefCell::new(None),
             save_error: RefCell::new(None),
             seen_error: RefCell::new(None),
             save_failures: Cell::new(0),
@@ -133,6 +139,8 @@ impl Live {
             readonly: false,
             ff_mark: RefCell::new(None),
             ledger_cache: RefCell::new(BTreeMap::new()),
+            lens_cache: RefCell::new(None),
+            rankings_cache: RefCell::new(None),
             save_error: RefCell::new(None),
             seen_error: RefCell::new(None),
             save_failures: Cell::new(0),
@@ -165,6 +173,8 @@ impl Live {
             readonly: watch,
             ff_mark: RefCell::new(None),
             ledger_cache: RefCell::new(BTreeMap::new()),
+            lens_cache: RefCell::new(None),
+            rankings_cache: RefCell::new(None),
             save_error: RefCell::new(None),
             seen_error: RefCell::new(None),
             save_failures: Cell::new(0),
@@ -366,6 +376,8 @@ impl Live {
         self.record_p1(&time);
         // Yüklemede önbelleği temizle (10).
         self.ledger_cache.borrow_mut().clear();
+        *self.lens_cache.borrow_mut() = None;
+        *self.rankings_cache.borrow_mut() = None;
         *self.time.borrow_mut() = time;
         self.last_day.set(tick / DAY);
         self.last_year.set(tick / TICKS_PER_YEAR);
@@ -732,6 +744,8 @@ impl SnapshotSource for Live {
                 // Tik ilerleyince defter önbelleği geçersizdir (10): kronik sayacı
                 // değişmese bile bayat satır aynı tikte yeniden kurulur.
                 self.ledger_cache.borrow_mut().clear();
+                *self.lens_cache.borrow_mut() = None;
+                *self.rankings_cache.borrow_mut() = None;
             }
         }
         self.maintain();
@@ -839,22 +853,154 @@ impl SnapshotSource for Live {
     }
     /// Sıralamalar sekmesi: anlık görüntüdeki gerçek kişilerden, simülasyonun
     /// ihtiyaç kayıtlarından ruh hâli/sağlık türetilir; hane adı simülasyondan gelir.
-    fn rankings(
-        &self,
-        s: &Snapshot,
-        scope: crate::rankings::RankScope,
-        metric: crate::rankings::RankMetric,
-        order: crate::rankings::RankOrder,
-    ) -> Option<crate::rankings::RankedList> {
+    fn lens_data(&self, s: &Snapshot, lens: crate::lens::Lens) -> Option<crate::lens::LensData> {
+        use crate::lens::{Lens, LensData, LensValue};
+        if lens == Lens::Off {
+            return None;
+        }
         let time = self.time.borrow();
         let sim = time.sim();
+        let tick = sim.tick();
+        if let Some((ct, cl, ref cached)) = *self.lens_cache.borrow() {
+            if ct == tick && cl == lens {
+                return Some(cached.clone());
+            }
+        }
+        let by_id: BTreeMap<u32, &kb_core::person::Person> = sim.people().iter().map(|p| (p.id, p)).collect();
+        let mut data = LensData { lens, ..LensData::default() };
+        if lens == Lens::Lineage {
+            let mut counts: BTreeMap<u32, (u32, String)> = BTreeMap::new();
+            for p in &s.people {
+                if let Some(q) = by_id.get(&p.id) {
+                    data.people.insert(p.id, LensValue::Group(q.lineage_id));
+                    let entry = counts
+                        .entry(q.lineage_id)
+                        .or_insert_with(|| (0, sim.surname_text(q.surname).to_owned()));
+                    entry.0 += 1;
+                }
+            }
+            // En kalabalık soylara çakışmasız sıra → renk ata (16 yüksek kontrastlı renk).
+            let mut order: Vec<(u32, u32, String)> = counts.into_iter().map(|(g, (n, nm))| (g, n, nm)).collect();
+            order.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+            for (rank, (g, _n, nm)) in order.into_iter().enumerate() {
+                let col = crate::lens::palette_color(rank);
+                data.lineage_colors.insert(g, col);
+                if data.lineage_legend.len() < 6 {
+                    data.lineage_legend.push((nm, col));
+                }
+            }
+            // Bina: hanede en çok temsil edilen soy (eşitlikte küçük kimlik).
+            let mut votes: BTreeMap<u32, BTreeMap<u32, u32>> = BTreeMap::new();
+            for p in &s.people {
+                if let Some((q, b)) = by_id.get(&p.id).and_then(|q| Some((q, sim.home_building(q.home)?))) {
+                    *votes.entry(b).or_default().entry(q.lineage_id).or_default() += 1;
+                }
+            }
+            for (b, v) in votes {
+                if let Some((&g, _)) = v.iter().max_by(|a, b| a.1.cmp(b.1).then(b.0.cmp(a.0))) {
+                    data.buildings.insert(b, LensValue::Group(g));
+                }
+            }
+            *self.lens_cache.borrow_mut() = Some((tick, lens, data.clone()));
+            return Some(data);
+        }
+        let worth: BTreeMap<u32, f32> = if lens == Lens::Wealth {
+            sim.record_live_rows().into_iter().map(|r| (r.id, r.worth as f32)).collect()
+        } else {
+            BTreeMap::new()
+        };
+        let raw: BTreeMap<u32, f32> = s
+            .people
+            .iter()
+            .filter_map(|p| {
+                let q = by_id.get(&p.id)?;
+                let n = &q.needs;
+                let v = match lens {
+                    Lens::Wealth => *worth.get(&p.id)?,
+                    Lens::Health => n.health.clamp(0., 1.),
+                    Lens::Mood => {
+                        // Sıralamalarla birebir aynı 11 ihtiyaç ortalaması.
+                        let parts = [
+                            (1. - n.hunger).clamp(0., 1.),
+                            n.energy.clamp(0., 1.),
+                            n.social.clamp(0., 1.),
+                            n.warmth.clamp(0., 1.),
+                            n.health.clamp(0., 1.),
+                            n.status.clamp(0., 1.),
+                            n.belonging.clamp(0., 1.),
+                            n.safety.clamp(0., 1.),
+                            n.meaning.clamp(0., 1.),
+                            n.fun.clamp(0., 1.),
+                            n.hygiene.clamp(0., 1.),
+                        ];
+                        (crate::rankings::mood_index(&parts) / 100.0).clamp(0., 1.)
+                    }
+                    Lens::Reputation => ((q.reputation() + 1.) / 2.).clamp(0., 1.),
+                    Lens::Off | Lens::Lineage => return None,
+                };
+                Some((p.id, v))
+            })
+            .collect();
+        // Servet geniş dağılır: sıra yüzdeliği; diğerleri zaten 0..1 mutlak ölçektedir.
+        let scaled = if lens == Lens::Wealth { crate::lens::percentile_ranks(&raw) } else { raw };
+        let mut sums: BTreeMap<u32, (f32, u32)> = BTreeMap::new();
+        for p in &s.people {
+            let Some(&v) = scaled.get(&p.id) else { continue };
+            data.people.insert(p.id, LensValue::Scale(v));
+            if let Some(b) = by_id.get(&p.id).and_then(|q| sim.home_building(q.home)) {
+                let e = sums.entry(b).or_default();
+                e.0 += v;
+                e.1 += 1;
+            }
+        }
+        for (b, (sum, n)) in sums {
+            data.buildings.insert(b, LensValue::Scale(sum / n.max(1) as f32));
+        }
+        *self.lens_cache.borrow_mut() = Some((tick, lens, data.clone()));
+        Some(data)
+    }
+    fn rankings(&self, s: &Snapshot, q: crate::rankings::RankQuery) -> Option<crate::rankings::RankedList> {
+        let crate::rankings::RankQuery { scope, metric, order, period } = q;
+        let time = self.time.borrow();
+        let sim = time.sim();
+        let tick = sim.tick();
+        if let Some((ct, cq, ref cached)) = *self.rankings_cache.borrow() {
+            if ct == tick && cq == q {
+                return Some(cached.clone());
+            }
+        }
+        let current_year = (sim.day() / u64::from(kb_core::DAYS_PER_YEAR)) as u32 + 1;
+        if let crate::rankings::RankPeriod::Range { from, to } = period {
+            let live = sim.record_live_rows();
+            let list = crate::rankings::build_period_rankings(
+                sim.record_book(),
+                &live,
+                current_year,
+                scope,
+                metric,
+                order,
+                from,
+                to,
+            );
+            *self.rankings_cache.borrow_mut() = Some((tick, q, list.clone()));
+            return Some(list);
+        }
         let iq = sim.town_iq();
+        let live_rows: BTreeMap<u32, kb_core::sim::records::PersonYearRow> =
+            sim.record_live_rows().into_iter().map(|r| (r.id, r)).collect();
+        let by_id: BTreeMap<u32, &kb_core::person::Person> = sim.people().iter().map(|p| (p.id, p)).collect();
+        let mut h_cache: BTreeMap<usize, (String, kb_core::HouseholdHoldings)> = BTreeMap::new();
+        for p in &s.people {
+            let h = p.household as usize;
+            h_cache.entry(h).or_insert_with(|| (sim.household_name(h), sim.household_holdings(h)));
+        }
         let records: Vec<crate::rankings::PersonRecord> = s
             .people
             .iter()
             .map(|p| {
-                let needs = sim.person_detail(p.id).map(|d| {
-                    let n = d.needs;
+                let person = by_id.get(&p.id).copied();
+                let needs = person.map(|q| {
+                    let n = &q.needs;
                     [
                         (1. - n.hunger).clamp(0., 1.),
                         n.energy.clamp(0., 1.),
@@ -869,28 +1015,36 @@ impl SnapshotSource for Live {
                         n.hygiene.clamp(0., 1.),
                     ]
                 });
+                let (h_name, h_hold) = h_cache
+                    .get(&(p.household as usize))
+                    .cloned()
+                    .unwrap_or_default();
                 crate::rankings::PersonRecord {
                     id: p.id,
                     name: p.name.clone(),
                     household: p.household,
-                    household_name: sim.household_name(p.household as usize),
+                    household_name: h_name,
                     age_years: p.age_years,
                     // Anlık görüntü serveti eski 100 kuruşluk birimdedir; ekranın geri kalanı gibi akçeye çevir.
                     wealth: p.wealth * kb_core::PRICE_TO_AKCE,
                     needs,
-                    reputation: sim
-                        .person_law_snapshot(p.id)
-                        .map(|l| (l.reputation * 100.).clamp(-100., 100.)),
-                    children: sim
-                        .people()
-                        .iter()
-                        .find(|q| q.id == p.id)
-                        .map_or(0, |q| q.children.len() as u32),
+                    reputation: person.map(|q| (q.reputation() * 100.).clamp(-100., 100.)),
+                    children: person.map_or(0, |q| q.children.len() as u32),
                     iq: iq.get(&p.id).map(|&v| f32::from(v)),
+                    holdings: Some(h_hold),
+                    net_worth: live_rows.get(&p.id).map(|r| r.worth as f32 / kb_core::KURUS_PER_AKCE as f32),
+                    skill: live_rows.get(&p.id).map(|r| f32::from(r.skill)),
+                    lineage: person.map_or(0, |q| q.lineage_id),
+                    lineage_name: person
+                        .map(|q| sim.surname_text(q.surname).to_owned())
+                        .unwrap_or_default(),
                 }
             })
             .collect();
-        Some(crate::rankings::build_rankings(&records, scope, metric, order))
+        let mut list = crate::rankings::build_rankings(&records, scope, metric, order);
+        list.span = crate::rankings::record_span(sim.record_book(), current_year);
+        *self.rankings_cache.borrow_mut() = Some((tick, q, list.clone()));
+        Some(list)
     }
 }
 
@@ -1479,6 +1633,29 @@ mod tests {
         expect("Anlam", d.needs.meaning);
         expect("Eğlence", d.needs.fun);
         expect("Hijyen", d.needs.hygiene);
+    }
+
+    #[test]
+    fn harita_kipi_ev_ve_kisileri_boyar() {
+        let live = Live::fresh(1);
+        let snap = live.snapshot(live.tick());
+        let ids: std::collections::BTreeSet<u32> = snap.buildings.iter().map(|b| b.id).collect();
+        for lens in crate::lens::Lens::ALL {
+            let d = live.lens_data(&snap, lens);
+            if lens == crate::lens::Lens::Off {
+                assert!(d.is_none());
+                continue;
+            }
+            let d = d.expect("canlı kaynakta kip verisi");
+            assert!(!d.people.is_empty(), "{lens:?}: kişi değeri yok");
+            assert!(!d.buildings.is_empty(), "{lens:?}: ev değeri yok");
+            assert!(d.buildings.keys().all(|b| ids.contains(b)), "{lens:?}: bina kimliği anlık görüntüde yok");
+            for v in d.people.values().chain(d.buildings.values()) {
+                if let crate::lens::LensValue::Scale(t) = v {
+                    assert!((0.0..=1.0).contains(t), "{lens:?}: ölçek dışı {t}");
+                }
+            }
+        }
     }
 
     #[test]
