@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-19T05:00:00.000Z",
+  "generatedAt": "2026-12-20T05:00:00.000Z",
   "categories": [
     "ai",
     "technology",
@@ -8,6 +8,11 @@
     "football"
   ],
   "editions": [
+    {
+      "date": "2026-12-20",
+      "path": "/news/2026-12-20/",
+      "itemCount": 15
+    },
     {
       "date": "2026-12-19",
       "path": "/news/2026-12-19/",
@@ -698,6 +703,546 @@
     }
   ],
   "items": [
+    {
+      "id": "2026-12-20-neel-nanda-deepmind-resignation",
+      "kind": "daily",
+      "title": "Neel Nanda leaves Google DeepMind, warning AI safety work is falling behind",
+      "summary": "Neel Nanda, who led Google DeepMind's mechanistic interpretability team for three years, said he resigned on Friday because he does not believe safety research can keep pace with advancing models. In a Guardian op-ed and posts on X, he warned the industry risks an \"AI Chernobyl\" and called on governments to slow development while speeding up safety work. He is joining METR to work on embedded alignment evaluations. Google did not comment in the published reports.",
+      "category": "ai",
+      "priority": 82,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "ai-safety",
+        "google-deepmind",
+        "interpretability",
+        "metr"
+      ],
+      "sources": [
+        {
+          "publisher": "The Guardian",
+          "url": "https://www.theguardian.com/technology/2026/dec/18/google-ai-researcher-resigns-slowdown",
+          "publishedAt": "2026-12-18T19:37:00.000Z"
+        },
+        {
+          "publisher": "AP News",
+          "url": "https://apnews.com/article/google-engineer-resigns-neel-nanda-jeff-klingner-fd1a6e106b8c44c65e6a79ed0a0fbab1",
+          "publishedAt": "2026-12-18T22:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-wall-street-pce-week-ahead",
+      "kind": "daily",
+      "title": "Wall Street looks to November PCE as holiday-shortened week packs the data",
+      "summary": "Investors head into Christmas week awaiting the November PCE price index and the final third-quarter GDP estimate, both due Wednesday, together with personal income, durable goods and new home sales. Economists expect core PCE at 3.3% year on year, according to a Reuters poll. The Fed raised rates to 4.00%-4.25% on December 9, and markets were pricing further increases in 2027. US stocks ended Friday with the S&P 500 at 7,301.33, up 3.33% for the week but still more than 6% below October's record.",
+      "category": "economy-markets",
+      "priority": 74,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "wall-street",
+        "pce-inflation",
+        "federal-reserve",
+        "market-outlook"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters (via Economic Times)",
+          "url": "https://m.economictimes.com/markets/us-stocks/news/wall-street-week-ahead-inflation-data-headlines-holiday-shortened-week-as-investors-hope-for-santa-rally/articleshow/136868072.cms",
+          "publishedAt": "2026-12-19T02:30:00.000Z"
+        },
+        {
+          "publisher": "Premarket Letter",
+          "url": "https://premarketletter.com/en-us/wall-street-week-ahead-dec-21-2026",
+          "publishedAt": "2026-12-20T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-huawei-ai-chips-2027",
+      "kind": "daily",
+      "title": "Huawei targets more than 2 million AI chips in 2027 as memory shortage bites",
+      "summary": "Huawei has told suppliers it aims to more than double AI chip shipments to over 2 million units in 2027, according to Reuters, but high-bandwidth memory constraints threaten the plan. The company has asked some customers to secure their own HBM and warned that older HBM2 or HBM2E memory may be required for some products. CXMT began mass-producing HBM3E in November with yields near 40%, and Morgan Stanley estimates domestic HBM3E supply could support only about 800,000 accelerators in 2027.",
+      "category": "technology",
+      "priority": 72,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "huawei",
+        "ai-chips",
+        "hbm",
+        "export-controls"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters",
+          "url": "https://www.reuters.com/world/china/huawei-targets-over-2-million-ai-chips-2027-memory-shortage-threatens-goal-2026-12-18/",
+          "publishedAt": "2026-12-18T05:31:00.000Z"
+        },
+        {
+          "publisher": "Channel NewsAsia",
+          "url": "https://channelnewsasia.com/east-asia/huawei-targets-ai-chips-2027-memory-shortage-6725011",
+          "publishedAt": "2026-12-18T06:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-houthi-saudi-port-threat",
+      "kind": "daily",
+      "title": "Houthis threaten all Saudi Red Sea ports; Jeddah remains open",
+      "summary": "Houthi military spokesman Yahya Saree said Jeddah and every other Saudi Red Sea port would be targets and told shipping lines to withdraw, Xinhua reported. The warning followed a Saudi-led coalition operation against three vessels near Ras Isa. No attack on Jeddah has been confirmed, and no port closure or major carrier suspension was reported. Forwarder News cited shipping data showing a short dip in arrivals after earlier warnings, and said the threat is likely to raise war-risk insurance and surcharge costs before it stops vessels calling at Jeddah.",
+      "category": "economy-markets",
+      "priority": 71,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "red-sea",
+        "shipping",
+        "insurance",
+        "saudi-arabia"
+      ],
+      "sources": [
+        {
+          "publisher": "Forwarder News",
+          "url": "https://www.forwardernews.com/news/2026-12-19-houthis-threaten-saudi-red-sea-ports",
+          "publishedAt": "2026-12-20T00:00:00.000Z"
+        },
+        {
+          "publisher": "CEOWORLD Magazine",
+          "url": "https://ceoworld.biz/2026/12/20/saudi-port-threat-puts-red-sea-shipping-costs-in-focus/",
+          "publishedAt": "2026-12-20T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-openai-etched-inference-kernel",
+      "kind": "daily",
+      "title": "OpenAI models write an Etched inference kernel that reaches 97% of roofline",
+      "summary": "OpenAI said its models created a numerically accurate Kimi-K3 Gated MLA kernel for Etched's AI hardware in 28 hours, reaching 97% of the estimated performance ceiling, given only documentation for the chip's programming model and architecture. In follow-up tests the models raised prefill throughput on engineer-optimized Kimi-K3-2.8T by 14.2% in 30 hours and improved DeepSeek-V3.1 decode speed by up to 116% at high concurrency. Etched's architecture was absent from the models' training data, OpenAI said.",
+      "category": "ai",
+      "priority": 70,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "openai",
+        "etched",
+        "inference",
+        "chips"
+      ],
+      "sources": [
+        {
+          "publisher": "OpenAI",
+          "url": "https://openai.com/index/faster-inference-with-etched/",
+          "publishedAt": "2026-12-18T10:00:00.000Z"
+        },
+        {
+          "publisher": "Interesting Engineering",
+          "url": "https://interestingengineering.com/ai-robotics/openai-models-etched-chips-97-percent-roofline-28-hours",
+          "publishedAt": "2026-12-18T18:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-premier-league-saturday-wins",
+      "kind": "daily",
+      "title": "Liverpool and Manchester City edge Saturday wins as Newcastle rout Brentford",
+      "summary": "Liverpool beat Tottenham 2-1 at Anfield with Cody Gakpo scoring twice to return to the Premier League top four for Christmas, while Manchester City beat Hull City 2-1 with an Erling Haaland double and a Donnarumma error in the visitors' goal. Newcastle came from behind to win 4-1 at 10-man Brentford after Caoimhin Kelleher's red card, with Harvey Barnes scoring twice. Newcastle moved level on 25 points with Brentford and have now won four of their last five.",
+      "category": "football",
+      "priority": 69,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "premier-league",
+        "liverpool",
+        "manchester-city",
+        "newcastle"
+      ],
+      "sources": [
+        {
+          "publisher": "ESPN",
+          "url": "https://www.espn.com/soccer/match/_/gameId/401879200/tottenham-hotspur-liverpool",
+          "publishedAt": "2026-12-19T16:00:00.000Z"
+        },
+        {
+          "publisher": "Brentford FC",
+          "url": "https://www.brentfordfc.com/en/news/match-reports-brentford-1-newcastle-united-4-premier-league-19-12-2026",
+          "publishedAt": "2026-12-19T16:00:00.000Z"
+        },
+        {
+          "publisher": "Associated Press (via Lethbridge Herald)",
+          "url": "https://lethbridgeherald.com/sports/national-sports/2026/12/19/haaland-double-and-donnarumma-error-in-man-city-win-in-premier-league-liverpool-beats-tottenham/",
+          "publishedAt": "2026-12-19T19:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-x-humanoid-tianyi-3",
+      "kind": "daily",
+      "title": "Beijing's X-Humanoid unveils TianYi 3.0 and a 3bn yuan ecosystem plan",
+      "summary": "At its Global Ecosystem Conference in Beijing, X-Humanoid launched TianYi 3.0, a mass-production wheeled humanoid rated for thousand-hour-class reliability, an 11kg single-arm payload and a two-meter working envelope for factories, warehouses and power-grid inspection. The centre also announced a five-year, 3 billion yuan Symbiosis Plan that includes 1,000 robot bodies for universities and 100,000 GPU hours for developers. It said its production line has automated seven core assembly steps, including bearing press-fitting and chip installation.",
+      "category": "ai",
+      "priority": 68,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "robotics",
+        "humanoids",
+        "china",
+        "embodied-ai"
+      ],
+      "sources": [
+        {
+          "publisher": "The Robot Daily",
+          "url": "https://therobotdaily.com/x-humanoid-tianyi-3-ecosystem-3b-yuan",
+          "publishedAt": "2026-12-19T10:00:00.000Z"
+        },
+        {
+          "publisher": "China On China",
+          "url": "https://chinaonchina.com/article/beijing-humanoid-plan-to-invest-3-billion-yuan-over-five-years-to-support",
+          "publishedAt": "2026-12-19T08:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-bundesliga-leverkusen-winter-leaders",
+      "kind": "daily",
+      "title": "Leverkusen top Bundesliga for winter break as nine-man Dortmund lose at Leipzig",
+      "summary": "Bayer Leverkusen beat Eintracht Frankfurt 4-1, with two goals from Afonso Moreira and one each from Patrik Schick and Nathan Tella, to take top spot going into the winter break. Borussia Dortmund, who began the day first, lost 2-0 at RB Leipzig after Waldemar Anton and Julian Ryerson were sent off, with Christopher Nkunku scoring both goals. Leverkusen lead on 31 points, one ahead of Dortmund; Bayern Munich are third on 29 after Friday's 2-0 win over Werder Bremen.",
+      "category": "football",
+      "priority": 67,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "bundesliga",
+        "leverkusen",
+        "dortmund",
+        "rb-leipzig"
+      ],
+      "sources": [
+        {
+          "publisher": "BBC Sport",
+          "url": "https://www.bbc.com/sport/football/live/c3j4rjrj7qqxt",
+          "publishedAt": "2026-12-19T19:30:00.000Z"
+        },
+        {
+          "publisher": "Anadolu Agency",
+          "url": "https://www.aa.com.tr/en/sports/leverkusen-go-top-of-bundesliga-as-9-man-dortmund-lose-to-leipzig/4164836",
+          "publishedAt": "2026-12-19T20:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-nvidia-cascade-3-open-coding-model",
+      "kind": "daily",
+      "title": "Nvidia releases Cascade-3, a 30B open model tuned for agentic coding",
+      "summary": "Nvidia published Nemotron-Labs Cascade-3-30B-A3B on Hugging Face, an open mixture-of-experts model with about 3 billion active parameters and a 1-million-token context window. The company reports Terminal-Bench 2.1 at 85.3 and SWE Verified at 75.7, though the scores are self-reported and a full technical report was still to come. Nvidia says the model was post-trained on nearly 1 million environments and tasks. The bf16 checkpoint is about 63GB and was tested on H100, H200 and GB200 systems.",
+      "category": "ai",
+      "priority": 66,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "nvidia",
+        "open-weights",
+        "coding-models",
+        "mixture-of-experts"
+      ],
+      "sources": [
+        {
+          "publisher": "AI.info",
+          "url": "https://ai.info/daily/2026-12-20",
+          "publishedAt": "2026-12-20T00:30:00.000Z"
+        },
+        {
+          "publisher": "Hugging Face (Nvidia)",
+          "url": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+          "publishedAt": "2026-12-18T12:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-barcelona-juventus-clean-sheet-wins",
+      "kind": "daily",
+      "title": "Barcelona stretch La Liga lead as Juventus beat Roma 3-0",
+      "summary": "Raphinha scored twice inside five minutes, including a 34-second opener, as 10-man Barcelona beat Real Sociedad 3-0; Joao Cancelo added the third after Gerard Martin's red card. The win leaves Barcelona 17 wins from 18 league games and 11 points clear of Real Madrid, who play at Deportivo on Sunday. In Serie A, Juventus beat Roma 3-0 through Randal Kolo Muani, Nick Woltemade's penalty and Francisco Conceicao, handing Roma a third straight defeat.",
+      "category": "football",
+      "priority": 65,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "la-liga",
+        "serie-a",
+        "barcelona",
+        "juventus"
+      ],
+      "sources": [
+        {
+          "publisher": "ESPN",
+          "url": "https://africa.espn.com/football/match/_/gameId/401882762",
+          "publishedAt": "2026-12-19T19:25:00.000Z"
+        },
+        {
+          "publisher": "RTE Sport",
+          "url": "https://rte.ie/sport/soccer/2026/1219/1603523-european-wrap-raphina-brace-fires-barca-to-latest-win",
+          "publishedAt": "2026-12-19T20:32:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-prime-intellect-intellect-4",
+      "kind": "daily",
+      "title": "Prime Intellect releases INTELLECT-4, a 284B open model built for long-running agents",
+      "summary": "Prime Intellect published INTELLECT-4, a 284-billion-parameter mixture-of-experts model with 13 billion active parameters and a 1-million-token context window, post-trained from DeepSeek-V4-Flash-Base under an MIT license. The company designed it as a recursive language model that writes Python in a persistent kernel, calls tools from code and delegates subtasks to sub-agents. It reports 81.0 on Terminal-Bench 2.1 and 58.0 on DeepSWE, evaluated in its own Prime Agent harness; independent results were not yet available.",
+      "category": "ai",
+      "priority": 64,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "open-weights",
+        "agents",
+        "mixture-of-experts",
+        "prime-intellect"
+      ],
+      "sources": [
+        {
+          "publisher": "Prime Intellect",
+          "url": "https://www.primeintellect.ai/blog/intellect-4",
+          "publishedAt": "2026-12-18T23:00:00.000Z"
+        },
+        {
+          "publisher": "Hugging Face (PrimeIntellect)",
+          "url": "https://huggingface.co/PrimeIntellect/INTELLECT-4",
+          "publishedAt": "2026-12-18T23:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-microsoft-gpu-patent-suit",
+      "kind": "daily",
+      "title": "Neural AI sues Microsoft over GPU accelerator patents in Texas",
+      "summary": "Neural AI sued Microsoft in the Western District of Texas over three patents covering graphics-processor accelerator systems, alleging that Azure virtual machines and Copilot's use of GPT models infringe them. The complaint, filed on December 17, says Microsoft knew of the patents since at least 2017 and chose to keep using the technology rather than buy or license it, and seeks a jury trial and enhanced damages. Microsoft has not publicly responded to the filing.",
+      "category": "technology",
+      "priority": 62,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "microsoft",
+        "patents",
+        "courts",
+        "gpu"
+      ],
+      "sources": [
+        {
+          "publisher": "Reuters",
+          "url": "https://www.reuters.com/legal/legalindustry/microsoft-sued-over-technology-used-ai-processing-chips-2026-12-18",
+          "publishedAt": "2026-12-18T18:00:00.000Z"
+        },
+        {
+          "publisher": "Patent Litigator",
+          "url": "https://patentlitigator.com/analysis/neural-ai-v-microsoft-gpu-accelerator-patents-wdtx/",
+          "publishedAt": "2026-12-18T12:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-samsung-dx-pay-freeze",
+      "kind": "daily",
+      "title": "Samsung freezes 2027 pay for 600 executives in its device division",
+      "summary": "Samsung Electronics said all roughly 600 executives in its Device eXperience division, which runs smartphones, televisions and home appliances, will have their 2027 salaries frozen regardless of individual performance. The division posted operating losses of about 800 billion won in each of the second and third quarters as memory chip costs rose; the company said mobile memory prices in the third quarter were about 263% above last year's average. Division head Roh Tae-moon told executives not to blame market conditions.",
+      "category": "technology",
+      "priority": 60,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "samsung",
+        "memory-prices",
+        "electronics",
+        "korea"
+      ],
+      "sources": [
+        {
+          "publisher": "Korea JoongAng Daily",
+          "url": "https://www.koreajoongangdaily.com/business/samsung-to-freeze-salaries-of-600-dx-executives-as-rising-chip-costs-squeeze-profits/13026361",
+          "publishedAt": "2026-12-16T08:07:00.000Z"
+        },
+        {
+          "publisher": "The Korea Times",
+          "url": "https://www.koreatimes.co.kr/business/companies/20261216/samsung-device-experience-divisions-600-executives-to-freeze-salaries-next-year",
+          "publishedAt": "2026-12-16T05:36:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-japan-chip-materials-capacity",
+      "kind": "daily",
+      "title": "Japan's chip materials makers expand capacity for AI packaging",
+      "summary": "Japanese suppliers of wafer-processing tapes and insulating materials are adding capacity for advanced AI chip packaging, with new lines scheduled to come online in 2027 and 2028, DigiTimes reported. The expansions respond to demand for multi-chip packages used in complex AI processors. Fujifilm has raised its 2030 back-end materials sales target to 150 billion yen, while Maxell plans to roughly double dicing and backgrinding tape capacity at its Kyoto plant by May 2027.",
+      "category": "technology",
+      "priority": 58,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "semiconductors",
+        "advanced-packaging",
+        "japan",
+        "materials"
+      ],
+      "sources": [
+        {
+          "publisher": "DigiTimes",
+          "url": "https://www.digitimes.com/news/a20261218VL230/materials-packaging-capacity-production-manufacturing.html",
+          "publishedAt": "2026-12-19T16:25:00.000Z"
+        },
+        {
+          "publisher": "SEMICON.TODAY",
+          "url": "https://semicon.today/archives/18673",
+          "publishedAt": "2026-12-19T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-china-epdm-rubber-duties",
+      "kind": "daily",
+      "title": "China extends anti-dumping duties on EPDM rubber from US, EU and South Korea",
+      "summary": "China's Ministry of Commerce said it will keep anti-dumping duties on ethylene propylene diene monomer rubber from the United States, the European Union and South Korea for another five years, effective December 20, Investing.com reported. The rates remain unchanged after a year-long sunset review that began on December 20, 2025. EPDM rubber is used in automotive parts, construction, electrical insulation and roofing.",
+      "category": "economy-markets",
+      "priority": 56,
+      "publishedAt": "2026-12-20T05:00:00.000Z",
+      "updatedAt": "2026-12-20T05:05:00.000Z",
+      "retrievedAt": "2026-12-20T05:00:00.000Z",
+      "author": {
+        "name": "News Desk"
+      },
+      "editor": {
+        "name": "Editorial Desk"
+      },
+      "corrections": [],
+      "tags": [
+        "china",
+        "trade",
+        "anti-dumping",
+        "epdm"
+      ],
+      "sources": [
+        {
+          "publisher": "Investing.com (via Yahoo Finance)",
+          "url": "https://finance.yahoo.com/economy/policy/articles/china-extends-rubber-anti-dumping-101913336.html",
+          "publishedAt": "2026-12-19T10:19:00.000Z"
+        }
+      ]
+    },
     {
       "id": "2026-12-19-google-gemini-helium",
       "kind": "daily",

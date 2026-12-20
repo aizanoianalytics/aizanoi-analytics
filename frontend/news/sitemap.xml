@@ -1,6 +1,126 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/neel-nanda-deepmind-resignation/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>Neel Nanda leaves Google DeepMind, warning AI safety work is falling behind</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/wall-street-pce-week-ahead/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>Wall Street looks to November PCE as holiday-shortened week packs the data</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/huawei-ai-chips-2027/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>Huawei targets more than 2 million AI chips in 2027 as memory shortage bites</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/houthi-saudi-port-threat/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>Houthis threaten all Saudi Red Sea ports; Jeddah remains open</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/openai-etched-inference-kernel/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>OpenAI models write an Etched inference kernel that reaches 97% of roofline</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/premier-league-saturday-wins/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>Liverpool and Manchester City edge Saturday wins as Newcastle rout Brentford</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/x-humanoid-tianyi-3/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>Beijing&#39;s X-Humanoid unveils TianYi 3.0 and a 3bn yuan ecosystem plan</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/bundesliga-leverkusen-winter-leaders/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>Leverkusen top Bundesliga for winter break as nine-man Dortmund lose at Leipzig</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/nvidia-cascade-3-open-coding-model/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>Nvidia releases Cascade-3, a 30B open model tuned for agentic coding</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/barcelona-juventus-clean-sheet-wins/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>Barcelona stretch La Liga lead as Juventus beat Roma 3-0</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/prime-intellect-intellect-4/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>Prime Intellect releases INTELLECT-4, a 284B open model built for long-running agents</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/microsoft-gpu-patent-suit/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>Neural AI sues Microsoft over GPU accelerator patents in Texas</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/samsung-dx-pay-freeze/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>Samsung freezes 2027 pay for 600 executives in its device division</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/japan-chip-materials-capacity/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>Japan&#39;s chip materials makers expand capacity for AI packaging</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-20/china-epdm-rubber-duties/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-20T05:00:00.000Z</news:publication_date>
+      <news:title>China extends anti-dumping duties on EPDM rubber from US, EU and South Korea</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://aizanoianalytics.com/news/2026-12-19/google-gemini-helium/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
@@ -238,126 +358,6 @@
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
       <news:publication_date>2026-12-18T05:00:00.000Z</news:publication_date>
       <news:title>Athletic Club score six at Granada to reach Copa del Rey last 16</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/four-states-ai-lawsuit/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>Four US states sue OpenAI, Anthropic, Meta and others over AI safety</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/gemini-titanium-cyber-defense/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>Google opens Gemini Titanium cyber model to vetted defenders only</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/google-ftc-coppa-1-billion/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>Google to pay record $1 billion over Gemini defaults for children</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/liverpool-bournemouth-carabao/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>Liverpool reach Carabao Cup semis with 4-2 win over Bournemouth</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/psg-intercontinental-cup/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>PSG retain Intercontinental Cup with 2-0 win over Sundowns</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/boe-ecb-rate-hikes/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>Bank of England and ECB expected to raise rates on Thursday</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/wall-street-tech-rally-dollar/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>Tech rally lifts Wall Street as dollar hits 21-month high</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/gemini-live-duplex-1/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>Google adds full-duplex voice model Gemini Live Duplex 1</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/samsung-texas-133-billion/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>Samsung raises Texas chip investment to $133 billion, adds three 2nm fabs</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/tsmc-texas-22-billion-fab/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>TSMC confirms $22.6 billion chip plant in Texas</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/anthropic-arm-model-hardware-standard/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>Anthropic names Arm leading co-developer of device standard for AI agents</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/replit-acquires-cline/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>Replit buys open-source coding agent Cline in its largest deal</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/spacex-broadcom-ai-chip/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>SpaceX developing in-house AI chip with Broadcom, sources say</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/anthropic-17-billion-chip-financing/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>Anthropic in talks to borrow about $17 billion for Nvidia chips</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://aizanoianalytics.com/news/2026-12-17/crystal-palace-sunderland-carabao/</loc>
-    <news:news>
-      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-12-17T05:00:00.000Z</news:publication_date>
-      <news:title>Crystal Palace beat Sunderland 1-0 to reach Carabao Cup semi-finals</news:title>
     </news:news>
   </url>
 </urlset>
