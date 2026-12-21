@@ -1,0 +1,48 @@
+{
+  "id": "2026-12-21-weekly-ai-proofs-referees",
+  "title": "AI labs are announcing proofs; the referees are still catching up",
+  "summary": "OpenAI's claimed Birch and Swinnerton-Dyer solution, a 900-page manuscript plus a Lean formalisation covering the weak form, is the third Millennium Prize problem claimed with AI help since September, after Navier-Stokes and Anthropic's Riemann hypothesis. None has been accepted by the Clay Mathematics Institute, whose rules require publication and about two years of scrutiny and predate AI. Anthropic's biology 'conjectures' show the alternative: an open catalog, up to $100 million in grants and outside labs paid to test claims, because biology still needs experiments.",
+  "category": "ai",
+  "priority": 71,
+  "sources": [
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1059950/openai-solves-another-millennium-prize-mathematics-problem",
+      "publishedAt": "2026-12-20T11:59:00Z"
+    },
+    {
+      "publisher": "The Decoder",
+      "url": "https://the-decoder.com/openai-claims-its-internal-ai-model-has-cracked-another-major-unsolved-problem-in-mathematics/",
+      "publishedAt": "2026-12-20T11:15:08Z"
+    },
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1059029/anthropic-claude-conjectures-biology-hypotheses",
+      "publishedAt": "2026-12-18T13:00:03Z"
+    },
+    {
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/d41586-026-04156-y",
+      "publishedAt": "2026-12-17T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "weekly",
+    "mathematics",
+    "anthropic",
+    "research"
+  ],
+  "kind": "weekly",
+  "week": "2026-W52",
+  "publishedAt": "2026-12-21T05:00:00Z",
+  "updatedAt": "2026-12-21T05:30:00Z",
+  "retrievedAt": "2026-12-21T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

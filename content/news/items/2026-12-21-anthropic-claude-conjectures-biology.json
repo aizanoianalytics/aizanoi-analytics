@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-21-anthropic-claude-conjectures-biology",
+  "title": "Anthropic offers $100 million to test Claude's biology 'conjectures'",
+  "summary": "Anthropic published an open catalog of several hundred biological 'conjectures' produced by Claude agents that scanned public genomic data, and is offering up to $100 million in grants for scientists to test them in the lab. The Verge reports the catalog spans animals, plants, viruses, fungi, archaea and bacteria, including possible shark smell receptors and coral DNA-cutting enzymes, and that Anthropic has preliminary evidence for four. Nature reported Anthropic's own scientists winnowed tens of thousands of machine-flagged leads, and that none has yet been confirmed in a living organism.",
+  "category": "ai",
+  "priority": 68,
+  "sources": [
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1059029/anthropic-claude-conjectures-biology-hypotheses",
+      "publishedAt": "2026-12-18T13:00:03Z"
+    },
+    {
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/d41586-026-04156-y",
+      "publishedAt": "2026-12-17T00:00:00Z"
+    },
+    {
+      "publisher": "Ars Technica",
+      "url": "https://arstechnica.com/science/2026/12/anthropic-wants-to-solve-biology-it-needs-scientists-help/",
+      "publishedAt": "2026-12-18T17:00:22Z"
+    }
+  ],
+  "tags": [
+    "anthropic",
+    "claude",
+    "biology",
+    "ai-for-science"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-21T05:00:00Z",
+  "updatedAt": "2026-12-21T05:30:00Z",
+  "retrievedAt": "2026-12-21T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

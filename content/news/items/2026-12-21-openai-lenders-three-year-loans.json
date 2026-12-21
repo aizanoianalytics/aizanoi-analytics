@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-21-openai-lenders-three-year-loans",
+  "title": "Lenders push OpenAI toward three-year loans and faster repayment",
+  "summary": "Lenders negotiating new OpenAI financing want loans due in three years instead of five, and private credit firms want the debt repaid in full before the chip leases expire, the Financial Times reported. The Decoder, citing the FT, said the terms reflect doubts about OpenAI's creditworthiness: without a rating from a major agency it cannot issue bonds and must rely on costlier loans. One investor told the paper OpenAI must either grow revenue much faster or sell computing capacity. The Decoder added that Broadcom is providing most of the financing for OpenAI's custom Jalapeno chip.",
+  "category": "ai",
+  "priority": 70,
+  "sources": [
+    {
+      "publisher": "Financial Times",
+      "url": "https://www.ft.com/content/ca2618e0-3e14-4aa2-b29b-42dc787a4a4f",
+      "publishedAt": "2026-12-20T00:00:00Z"
+    },
+    {
+      "publisher": "The Decoder",
+      "url": "https://the-decoder.com/nervous-lenders-are-reportedly-closing-the-door-on-five-year-loans-for-openai/",
+      "publishedAt": "2026-12-20T16:03:37Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "financing",
+    "credit",
+    "ai-infrastructure"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-21T05:00:00Z",
+  "updatedAt": "2026-12-21T05:30:00Z",
+  "retrievedAt": "2026-12-21T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

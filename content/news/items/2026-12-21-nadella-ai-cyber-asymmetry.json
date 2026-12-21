@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-21-nadella-ai-cyber-asymmetry",
+  "title": "Nadella says AI has handed attackers a 'new physics of cyber'",
+  "summary": "Microsoft chief executive Satya Nadella wrote on LinkedIn that AI is tipping cybersecurity toward attackers, echoing JPMorgan's Jamie Dimon, who compared buying cyber defence from AI labs to 'buying a fire extinguisher from the arsonists'. Nadella said a single message to an AI agent can now launch attacks that once needed a nation-state, and called for labs to spend more on defence, early access for defenders, tougher action against attackers and multi-model defences priced at the cost of compute. 'We have to build the hearths and the fire codes while the fire is already burning,' he wrote.",
+  "category": "ai",
+  "priority": 66,
+  "sources": [
+    {
+      "publisher": "LinkedIn (Satya Nadella)",
+      "url": "https://linkedin.com/feed/update/urn:li:activity:7540441598204186624/",
+      "publishedAt": "2026-12-20T00:00:00Z"
+    },
+    {
+      "publisher": "The Decoder",
+      "url": "https://the-decoder.com/microsoft-ceo-satya-nadella-warns-ai-favors-cyberattackers-and-urges-labs-to-prioritize-defense/",
+      "publishedAt": "2026-12-20T16:38:16Z"
+    }
+  ],
+  "tags": [
+    "microsoft",
+    "cybersecurity",
+    "ai-policy",
+    "satya-nadella"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-21T05:00:00Z",
+  "updatedAt": "2026-12-21T05:30:00Z",
+  "retrievedAt": "2026-12-21T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
