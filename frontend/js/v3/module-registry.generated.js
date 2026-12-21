@@ -101,6 +101,15 @@ export const INSTALLED_MODULES = Object.freeze([
   }),
   Object.freeze({
     manifestVersion: 1,
+    id: "magaza-studyosu",
+    type: "desktop-app",
+    entry: "/js/v3/apps/magaza-studyosu/src/index.js",
+    enabledByDefault: true,
+    requires: Object.freeze([]),
+    provides: Object.freeze(["desktop-app"]),
+  }),
+  Object.freeze({
+    manifestVersion: 1,
     id: "markets",
     type: "desktop-app",
     entry: "/js/v3/apps/markets/src/index.js",
