@@ -1,0 +1,14 @@
+# Route-scoped headers for Mağaza Stüdyosu (/arcade/magaza-studyosu/ only).
+# Owner-supplied client-only retail studio: ES modules + Canvas 2D, no backend,
+# no WebAssembly, no eval. Inline styles are permitted on this route because the
+# shell uses style attributes for bar widths; scripts stay strictly same-origin.
+# Install as /etc/nginx/snippets/aizanoi-magaza-studyosu-security-headers.conf.
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
+add_header Cross-Origin-Opener-Policy "same-origin" always;
+add_header Cross-Origin-Resource-Policy "same-origin" always;
+add_header Cache-Control "no-cache" always;
+add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" always;
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;

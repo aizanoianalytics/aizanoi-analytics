@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-21-senate-chip-export-controls",
+  "title": "Senate passes chip export controls after the defence bill stalled",
+  "summary": "The US Senate unanimously passed legislation tightening controls on advanced semiconductor exports, assembling text from the AI Overwatch Act, the Chip Security Act and the Match Act that had been dropped when a defence spending bill failed. TechCrunch, citing CNBC, said the package would block the most powerful AI chips from going to adversaries such as China and Iran, restrict chipmaking equipment sales and require companies to track where advanced chips are. Senator Elizabeth Warren called it 'a critical step forward'. The House could take it up on Monday.",
+  "category": "technology",
+  "priority": 76,
+  "sources": [
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/20/us-senate-passes-new-chip-export-controls/",
+      "publishedAt": "2026-12-20T21:05:06Z"
+    },
+    {
+      "publisher": "Yahoo Finance (Investing.com)",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/asian-stocks-rise-ai-optimism-034204998.html",
+      "publishedAt": "2026-12-21T03:42:04Z"
+    }
+  ],
+  "tags": [
+    "chips",
+    "export-controls",
+    "congress",
+    "semiconductors"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-21T05:00:00Z",
+  "updatedAt": "2026-12-21T05:30:00Z",
+  "retrievedAt": "2026-12-21T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

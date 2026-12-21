@@ -58,6 +58,12 @@ http {
       client_max_body_size 16k;
     }
 
+    location = /arcade/magaza-studyosu { return 301 /arcade/magaza-studyosu/; }
+    location ^~ /arcade/magaza-studyosu/ {
+      include ${root}/infra/nginx/snippets/aizanoi-magaza-studyosu-security-headers.conf.example;
+      try_files \$uri \$uri/ =404;
+    }
+
     location ^~ /analytics/markets/ {
       include ${root}/infra/nginx/snippets/aizanoi-dungeon-markets-security-headers.conf.example;
       try_files \$uri \$uri/ =404;

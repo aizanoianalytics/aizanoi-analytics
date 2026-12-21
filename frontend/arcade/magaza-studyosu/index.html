@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aizanoi Mağaza Stüdyosu</title>
+  <link rel="stylesheet" href="ui/stil.css">
+</head>
+<body>
+  <header id="ust">
+    <div class="logo"><span class="logo-kare">A</span><div><b id="marka-adi">Aizanoi</b><small>Mağaza Stüdyosu</small></div></div>
+    <div class="saat"><div id="tarih">—</div><div id="saat-hava">—</div></div>
+    <div class="hiz" id="hiz">
+      <button data-hiz="0" title="Duraklat (Boşluk)">⏸</button>
+      <button data-hiz="1" class="aktif" title="1×">1×</button>
+      <button data-hiz="4" title="4×">4×</button>
+      <button data-hiz="16" title="16×">16×</button>
+      <button data-hiz="64" title="64×">64×</button>
+      <button data-ileri="1" title="Bir gün ileri">+1g</button>
+      <button data-ileri="7" title="Bir hafta ileri">+1h</button>
+      <button data-ileri="30" title="Bir ay ileri">+1a</button>
+    </div>
+    <div class="ust-kpi">
+      <div><small>Kasa</small><b id="k-kasa">—</b></div>
+      <div><small>Bugün ciro</small><b id="k-bugun">—</b></div>
+      <div><small>Bu ay kâr</small><b id="k-kar">—</b></div>
+      <div><small>Mağaza</small><b id="k-magaza">—</b></div>
+    </div>
+    <div class="ust-arac">
+      <button id="hizli-kaydet" class="ikon-btn" title="Hızlı kaydet (tarayıcı belleği)">💾</button>
+      <button id="yardim-btn" class="ikon-btn" title="Yardım ve kısayollar (?)">?</button>
+      <button id="tema" title="Açık / koyu tema"></button>
+    </div>
+  </header>
+  <nav id="sekmeler"></nav>
+  <main id="icerik"></main>
+  <div id="bildirim"></div>
+  <div id="ipucu-kutu"></div>
+  <div id="yardim-modal" class="modal gizli" role="dialog" aria-modal="true" aria-labelledby="yardim-baslik">
+    <div class="modal-ic">
+      <div class="satir"><h3 id="yardim-baslik" style="margin:0">Mağaza Stüdyosu — Hızlı Rehber</h3><button id="yardim-kapat" class="btn kucuk" style="margin-left:auto">✕</button></div>
+      <p class="ipucu">Kurgusal 3–5 mağazalı moda perakende zinciri. Tüm sonuçlar günlük talep (Huff + yaya), mağaza içi 5 dakikalık ajanlar ve 4857/1475 iş hukuku kurallarından kendiliğinden doğar.</p>
+      <ol class="rehber-liste">
+        <li><b>Genel Bakış &amp; Mağaza:</b> Şehri ve canlı kat planını izleyin; kişiye tıklayarak verim, moral, tazminat önizlemesi veya sepet görün.</li>
+        <li><b>Finans &amp; Analiz:</b> Kalem kalem kâr-zarar, satış hunisi, kayıp satış nedenleri ve Huff pazar paylarını inceleyin.</li>
+        <li><b>Deney Lab:</b> Mevcut dünyanın eşli A/B kopyasında müdahale (yeni mağaza, kadro, fiyat, prim, kampanya) sınayın; kazananı canlı oyuna uygulayın.</li>
+      </ol>
+      <div class="kisayol-izgara">
+        <span><kbd>Boşluk</kbd> Duraklat / başlat</span>
+        <span><kbd>1</kbd>–<kbd>9</kbd> Sekme geçişi</span>
+        <span><kbd>0</kbd> Kronik</span>
+        <span><kbd>?</kbd> Bu pencere</span>
+        <span><kbd>Esc</kbd> Pencereyi kapat</span>
+      </div>
+      <div class="satir" style="margin-top:12px">
+        <button id="rehber-90" class="btn ana">90 gün ileri sar (örnek grafikler)</button>
+        <button id="rehber-tamam" class="btn">Kapat</button>
+      </div>
+    </div>
+  </div>
+  <div id="ilerleme" class="gizli"><div class="kutu"><div id="ilerleme-metin">Hesaplanıyor…</div><div class="cubuk"><i id="ilerleme-cubuk"></i></div></div></div>
+  <script type="module" src="ui/app.js"></script>
+</body>
+</html>
