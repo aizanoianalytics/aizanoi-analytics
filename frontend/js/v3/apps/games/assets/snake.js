@@ -16,7 +16,7 @@
         </div>
         <div class="ag-screen"><canvas id="snake-canvas" width="${W * CELL}" height="${H * CELL}" tabindex="0" aria-label="Signal Snake playfield. Use the arrow keys, or swipe on the playfield."></canvas></div>
         <p class="ag-status" id="snake-status"></p>
-        <p class="ag-hint"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> steer · <kbd>P</kbd> pause · <kbd>Space</kbd> restart. On touch, swipe on the playfield, or tap the side you want to turn to.</p>
+        <p class="ag-hint"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> steer · <kbd>P</kbd> pause · <kbd>Space</kbd> restart. On touch, swipe, or tap the playfield on the side you want to turn to.</p>
       </div>`;
     const cab = container.querySelector('.ag-cab');
     const canvas = container.querySelector('#snake-canvas');
