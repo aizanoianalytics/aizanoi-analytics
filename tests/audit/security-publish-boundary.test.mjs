@@ -363,7 +363,8 @@ test('JSON allow-list: every JSON inside frontend/ is on the public list', () =>
   const files = listDir(path.join(repoRoot, 'frontend')).filter((p) => p.endsWith('.json'));
   const offenders = files
     .map((p) => path.relative(repoRoot, p).replaceAll(path.sep, '/'))
-    .filter((rel) => !TRADE_ARENA_JSON.has(rel) && !ALLOWED_JSON.some((re) => re.test(rel)));
+    // A short copy (data/recent) may exist only for an archive file that is itself on the list.
+    .filter((rel) => !TRADE_ARENA_JSON.has(rel.replace('/trade-arena/data/recent/', '/trade-arena/data/raw/')) && !ALLOWED_JSON.some((re) => re.test(rel)));
   assert.deepEqual(offenders, [], `Unexpected JSON files inside frontend/: ${offenders.join(', ')}`);
 });
 
