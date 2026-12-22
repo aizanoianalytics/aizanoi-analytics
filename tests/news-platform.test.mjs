@@ -418,7 +418,7 @@ test('hostile text and links in a record stay inert in HTML, JSON-LD, RSS and bo
   for (const file of ['news/rss.xml', 'news/sitemap.xml', 'sitemap.xml']) {
     const xml = await read(dir, `frontend/${file}`);
     assert.doesNotMatch(xml.replace(/&(?:amp|lt|gt|quot|#39);/g, ''), /&/, `${file}: bare ampersand`);
-    assert.doesNotMatch(xml, /<script|<svg|<b>/, file);
+    for (const tag of ['<script', '<svg', '<b>']) assert.ok(!xml.toLowerCase().includes(tag), `${file}: ${tag}`);
   }
 });
 
