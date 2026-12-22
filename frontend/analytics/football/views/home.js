@@ -1,6 +1,6 @@
 import { COL, dayToIso, outcome } from '../core.js';
 import { load, loadClub, loadIndex, loadSeason } from '../data.js';
-import { a, ask, h, isoDate, num, opening, section, snapDate, table, clubLink, to, word } from '../dom.js';
+import { a, ask, h, isoDate, num, opening, section, snapDate, table, clubLink, to, ways, word } from '../dom.js';
 import { ratingsLead } from '../headlines.js';
 import { picker } from '../picker.js';
 import { eloChart, eloSeries } from './club.js';
@@ -39,7 +39,7 @@ export async function home() {
       h('div', { class: 'fc-two' },
         section('Find a club or a league', `${num(index.counts.leagues)} leagues, ${num(index.counts.clubs)} clubs and ${num(index.counts.matches)} matches since 2000.`, picker({ label: 'Name', placeholder: 'Galatasaray, Serie A, Leeds…', leagues: true, onpick: (option) => { location.hash = option.kind === 'club' ? to.club(option.key) : to.league(option.key); } })),
         section('Strongest in Europe', `Estimated from results on ${snapDate(index.lastSnap)}.`, table('Europe, top clubs by estimated rating', [{ label: '#', num: true, class: 'rank', get: (_, position) => position + 1 }, { label: 'Club', get: ([slug, name]) => clubLink(slug, name) }, { label: 'Country', get: ([, , code]) => index.countries[code] }, { label: 'Rating', num: true, class: 'strong', get: (row) => num(row[3]) }], elo.europe.yearly.at(-1)[1]), h('p', { class: 'fc-more' }, a('#/elo', 'All ratings, any date')))),
-      section('Try it yourself', null, h('ul', { class: 'fc-index' }, [['#/simulator', 'Season simulator: play out a season from any day'], ['#/time-machine', 'Time machine: two sides from different years'], ['#/arena', 'Prediction arena: who forecasts matches best']].map(([href, text]) => h('li', null, a(href, text))))),
+      section('Three things to play with', null, ways([['#/arena', 'Prediction arena', 'who forecasts matches best'], ['#/simulator', 'Season simulator', 'play a season from any day'], ['#/time-machine', 'Time machine', 'one season against another']])),
       section('Latest results in the data', `This is not a live score service. The results here run to ${isoDate(index.through)}.`, h('div', { class: 'fc-two' }, [0, 1].map((side) => h('div', { class: 'fc-minis' }, latest.filter((_, position) => position % 2 === side))))),
       section('Choose a league', null, h('ul', { class: 'fc-index' }, group(true))),
       ended.length ? section('Leagues that stop in 2024', 'These have results and match odds from 2012 to autumn 2024, with no shots, corners or cards.', h('ul', { class: 'fc-index' }, ended)) : null,

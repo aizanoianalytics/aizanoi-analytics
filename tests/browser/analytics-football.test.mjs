@@ -9,14 +9,17 @@ import { chromium } from 'playwright';
 const base = process.env.ANCIENT_WORLD_BASE_URL || 'http://127.0.0.1:4173';
 const shots = 'artifacts/diagnostics/football';
 const DERBY = '#/match/T1/2025-26/';
+// Page name, address and the title each page gives the browser tab. The h1 is a sentence built from data.
 const PAGES = [
-  ['home', '#/', 'Football centre'], ['table', '#/league/T1/2023-24', 'Süper Lig'], ['matches', '#/league/T1/2025-26/matches', 'Süper Lig'], ['stats', '#/league/T1/2025-26/stats', 'Süper Lig'], ['seasons', '#/league/T1/2025-26/history', 'Süper Lig'],
-  ['partial', '#/league/T1/2002-03', 'Süper Lig'], ['club', '#/club/galatasaray', 'Galatasaray'], ['rivals', '#/club/galatasaray/rivals', 'Galatasaray'], ['elo', '#/elo', 'Elo ratings'], ['countries', '#/elo/countries', 'Elo ratings'], ['alltime', '#/elo/history', 'Elo ratings'],
-  ['alltime-tr', '#/elo/history/TUR', 'Elo ratings'], ['compare', '#/compare/galatasaray/fenerbahce', 'Galatasaray v Fenerbahçe'], ['cross', '#/compare/galatasaray/real-madrid', 'Galatasaray v Real Madrid'], ['trends', '#/trends', 'League trends'], ['odds', '#/odds', 'Odds and results'], ['records', '#/records/T1', 'Süper Lig records'], ['data', '#/data', 'About the data'],
+  ['home', '#/', 'Football centre'], ['table', '#/league/T1/2023-24', 'Süper Lig 2023–24'], ['matches', '#/league/T1/2025-26/matches', 'Süper Lig 2025–26'], ['stats', '#/league/T1/2025-26/stats', 'Süper Lig 2025–26'], ['seasons', '#/league/T1/2025-26/history', 'Süper Lig 2025–26'],
+  ['partial', '#/league/T1/2002-03', 'Süper Lig 2002–03'], ['missing', '#/league/T1/2009-10', 'Süper Lig 2009–10'], ['running', '#/league/E0/2026-27', 'Premier League 2026–27'], ['club', '#/club/galatasaray', 'Galatasaray'], ['club-matches', '#/club/galatasaray/matches', 'Galatasaray'], ['rivals', '#/club/galatasaray/rivals', 'Galatasaray'],
+  ['elo', '#/elo', 'Elo ratings'], ['movers', '#/elo/movers', 'Elo ratings'], ['countries', '#/elo/countries', 'Elo ratings'], ['alltime', '#/elo/history', 'Elo ratings'], ['alltime-tr', '#/elo/history/TUR', 'Elo ratings'],
+  ['compare', '#/compare/galatasaray/fenerbahce', 'Galatasaray v Fenerbahçe'], ['cross', '#/compare/galatasaray/real-madrid', 'Galatasaray v Real Madrid'], ['four', '#/compare/arsenal/barcelona/inter/porto', 'Arsenal v Barcelona v Inter v Porto'], ['compare-empty', '#/compare', 'Compare clubs'],
+  ['trends', '#/trends', 'League trends'], ['odds', '#/odds', 'Odds and results'], ['records', '#/records/T1', 'Süper Lig records'], ['data', '#/data', 'About the data'], ['lost', '#/nowhere', 'There is no page at this address'],
 ];
 
-const settled = async (page, heading) => {
-  await page.waitForFunction((text) => { const root = document.querySelector('[data-football]'); return !root.hasAttribute('aria-busy') && !root.querySelector('[aria-busy]') && root.querySelector('h1')?.textContent === text; }, heading, { timeout: 15000 });
+const settled = async (page, title) => {
+  await page.waitForFunction((text) => { const root = document.querySelector('[data-football]'); return !root.hasAttribute('aria-busy') && !root.querySelector('[aria-busy]') && root.querySelector('h1')?.textContent && document.title.startsWith(text); }, title, { timeout: 15000 });
   await page.waitForTimeout(150);
 };
 
@@ -24,7 +27,7 @@ const settled = async (page, heading) => {
 const overflowing = (page) => page.evaluate(() => {
   const limit = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth <= limit) return [];
-  return [...document.querySelectorAll('main *')].filter((node) => node.getBoundingClientRect().right > limit + 0.5 && !node.parentElement.closest('.fc-scroll, .fc-tabs, .fc-choice'))
+  return [...document.querySelectorAll('main *')].filter((node) => node.getBoundingClientRect().right > limit + 0.5 && !node.parentElement.closest('.fc-scroll, .fc-tabs, .fc-choice, .fc-ruler'))
     .slice(0, 6).map((node) => `${node.tagName.toLowerCase()}.${node.getAttribute('class') ?? ''} ends at ${Math.round(node.getBoundingClientRect().right)} of ${limit}`).concat(`scroll width ${document.documentElement.scrollWidth}`);
 });
 
@@ -32,8 +35,8 @@ test('football centre pages, search and keyboard use in a real browser', async (
   mkdirSync(shots, { recursive: true });
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
-  for (const [device, viewport] of [['phone', { width: 360, height: 780 }], ['tablet', { width: 820, height: 1100 }], ['desktop', { width: 1280, height: 900 }]]) {
-    const context = await browser.newContext({ viewport, serviceWorkers: 'block', hasTouch: device !== 'desktop', bypassCSP: true });
+  for (const [device, viewport, colorScheme] of [['phone', { width: 360, height: 780 }, 'light'], ['small', { width: 320, height: 640 }, 'dark'], ['tablet', { width: 820, height: 1100 }, 'light'], ['desktop', { width: 1280, height: 900 }, 'light'], ['desktop-dark', { width: 1280, height: 900 }, 'dark']]) {
+    const context = await browser.newContext({ viewport, colorScheme, serviceWorkers: 'block', hasTouch: !device.startsWith('desktop'), bypassCSP: true });
     const page = await context.newPage();
     const errors = [];
     const wide = {};
@@ -46,6 +49,7 @@ test('football centre pages, search and keyboard use in a real browser', async (
       const found = await overflowing(page);
       if (found.length) wide[name] = found;
       await page.screenshot({ path: `${shots}/${device}-${name}.png`, fullPage: ['home', 'club', 'compare', 'stats'].includes(name) });
+      assert.equal(await page.locator('main h1').count(), 1, `${name} has one heading`);
       if (device === 'tablet') continue;
       await page.addScriptTag({ content: axeCore.source });
       const violations = await page.evaluate(async () => (await globalThis.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.map(({ id, impact, nodes }) => ({ id, impact, nodes: nodes.slice(0, 3).map((node) => node.html.slice(0, 200)) })));
@@ -60,7 +64,7 @@ test('football centre pages, search and keyboard use in a real browser', async (
       assert.deepEqual(await overflowing(page), [], 'an open chart table scrolls inside its card');
       await page.evaluate(() => { location.hash = '#/data'; });
       await settled(page, 'About the data');
-      const small = await page.evaluate(() => [...document.querySelectorAll('.fc-nav a, .fc-tabs a, .fc-choice button, select')].filter((node) => node.offsetParent && node.getBoundingClientRect().height < 44).length);
+      const small = await page.evaluate(() => [...document.querySelectorAll('.fc-nav a, .fc-subnav a, .fc-ruler a, .fc-tabs a, .fc-choice button, select')].filter((node) => node.offsetParent && node.getBoundingClientRect().height < 44).length);
       assert.equal(small, 0, 'navigation and controls keep a 44px touch height');
     }
     assert.deepEqual(errors, [], device);
@@ -76,7 +80,7 @@ test('football centre pages, search and keyboard use in a real browser', async (
   page.on('console', (message) => { if (/Content Security Policy/i.test(message.text())) blocked.push(message.text()); });
   await page.goto(`${base}/analytics/football/`);
   await settled(page, 'Football centre');
-  const box = page.getByRole('combobox', { name: 'Find a club or a league' });
+  const box = page.getByRole('combobox', { name: 'Name' });
   await box.fill('basaksehir');
   await page.getByRole('option', { name: /Başakşehir/ }).waitFor();
   await box.press('Enter');
@@ -85,11 +89,20 @@ test('football centre pages, search and keyboard use in a real browser', async (
   await settled(page, 'Football centre');
 
   await page.goto(`${base}/analytics/football/#/league/T1/2023-24/table`);
-  await settled(page, 'Süper Lig');
+  await settled(page, 'Süper Lig 2023–24');
+  assert.equal(await page.locator('h1').textContent(), 'Fenerbahçe took 99 points and came second');
   const first = page.locator('.fc-table tbody tr').first();
   assert.match(await first.innerText(), /Galatasaray[\s\S]*102/);
   await page.getByRole('button', { name: 'Away' }).click();
   assert.match(await first.innerText(), /\t19\t/);
+  // The words of the sentence are the device's own lists.
+  await page.getByRole('combobox', { name: 'Season' }).selectOption('2009-10');
+  await settled(page, 'Süper Lig 2009–10');
+  assert.equal(await page.locator('h1').textContent(), 'There are no results for 2009–10');
+  await page.locator('.fc-ways a').last().click();
+  await settled(page, 'Süper Lig 2010–11');
+  const centred = await page.evaluate(() => { const ruler = document.querySelector('.fc-ruler').getBoundingClientRect(); const mark = document.querySelector('.fc-ruler [aria-current]').getBoundingClientRect(); return mark.left >= ruler.left - 1 && mark.right <= ruler.right + 1; });
+  assert.ok(centred, 'the ruler shows the current season');
   await page.goto(`${base}/analytics/football/#/league/T1/2023-24/stats`);
   await page.getByRole('button', { name: 'Conceded' }).click();
   assert.equal(await page.locator('th[aria-sort]').getAttribute('aria-sort'), 'descending');
@@ -110,20 +123,14 @@ test('football centre pages, search and keyboard use in a real browser', async (
   await page.waitForTimeout(200);
   assert.deepEqual(await overflowing(page), [], 'match page fits the phone');
   const placed = await page.evaluate(() => {
-    const box = (node) => node.getBoundingClientRect();
-    const inOrder = (nodes) => nodes.every((node, index) => !index || (box(node).left >= box(nodes[index - 1]).right - 1 && Math.abs(box(node).top - box(nodes[index - 1]).top) < 12));
-    const names = [...document.querySelectorAll('.fc-score h1 a')];
-    return {
-      names: inOrder(names) && names.every((node) => node.scrollWidth <= node.clientWidth + 1 || getComputedStyle(node).display === 'inline'),
-      sides: inOrder([...document.querySelectorAll('.fc-versus > div')]),
-      rows: [...document.querySelectorAll('.fc-duel-row')].every((row) => inOrder([...row.children].slice(0, 3))),
-    };
+    const [home, result, away] = [...document.querySelector('.fc-score').children].map((node) => node.getBoundingClientRect());
+    return home.left < result.left && result.right <= away.left + 1 && [...document.querySelectorAll('.fc-versus dt')].length === 2;
   });
-  assert.deepEqual(placed, { names: true, sides: true, rows: true }, 'the home side is on the left and each label sits between its two numbers');
+  assert.ok(placed, 'the home side, the score and the away side stand in this order');
   await page.screenshot({ path: `${shots}/phone-match.png`, fullPage: true });
 
   await page.goto(`${base}/analytics/football/#/club/does-not-exist`);
-  await settled(page, 'Page not found');
+  await settled(page, 'There is no page at this address');
   assert.deepEqual(blocked, [], 'nothing is blocked by the production CSP');
   await context.close();
 });

@@ -1,7 +1,7 @@
 // Season simulator: play the rest of a league season many times, from any day.
 import { COL, dayToIso, isoToDay } from '../core.js';
 import { loadIndex, loadSeason } from '../data.js';
-import { a, ask, banner, clubLink, dayDate, h, marked, num, ruler, seasonLabel, section, signed, table, word } from '../dom.js';
+import { a, ask, banner, clubLink, dayDate, h, marked, num, opening, ruler, seasonLabel, section, signed, table, ways, word } from '../dom.js';
 import { columnChart, lineChart } from '../charts.js';
 import { the } from '../headlines.js';
 import { simulatorLead } from '../lab/headlines.js';
@@ -28,10 +28,18 @@ async function sliced(sim, runs, alive, progress) {
   return sim.result();
 }
 
+/** A league or season whose remaining matches cannot be worked out. */
+const closed = (name, why, on) => ({ title: 'Season simulator', nodes: [opening({ title: `${name} cannot be simulated`, say: [why], after: ways(on) })] });
+
 export async function simulator(wantedLeague, wantedSeason, wantedDay) {
   const [index, menu] = await Promise.all([loadIndex(), loadLab('lab/data/simulator')]);
-  const [league, list] = menu.leagues.find(([id]) => id === wantedLeague) ?? menu.leagues.find(([id]) => id === 'T1');
-  const season = list.includes(wantedSeason) ? wantedSeason : list.at(-1);
+  if (wantedLeague && !menu.leagues.some(([id]) => id === wantedLeague)) {
+    const other = index.leagues.find((item) => item.id === wantedLeague);
+    return other ? closed(other.name, menu.leftOut.find(([names]) => names.includes(other.name))?.[1] ?? 'Its results stop in autumn 2024.', [[simulatorHref('T1'), 'Süper Lig', 'a league that can be simulated']]) : null;
+  }
+  const [league, list] = menu.leagues.find(([id]) => id === (wantedLeague || 'T1'));
+  if (wantedSeason && !list.includes(wantedSeason)) return closed(/^\d{4}-\d{2}$/.test(wantedSeason) ? seasonLabel(wantedSeason) : 'This season', 'Some or all of its matches are missing, so we cannot know which ones were left to play.', [[simulatorHref(league), index.leagues.find((item) => item.id === league).name, 'the latest season']]);
+  const season = wantedSeason || list.at(-1);
   const info = index.leagues.find((item) => item.id === league);
   const [file, rules, model] = await Promise.all([loadSeason(league, season), loadLab(`lab/data/start/${league}`), loadLab('lab/data/model')]);
   const { start, zones, deductions = {}, note } = rules.seasons[season];

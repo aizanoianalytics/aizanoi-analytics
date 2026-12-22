@@ -120,6 +120,9 @@ export function matchLead({ home, away, score, half = null, chance = null, targe
   return side ? `${winner} won away at ${loser}` : `${winner} beat ${loser} at home`;
 }
 
+/** A season the source has nothing for. */
+export const missingLead = (season, league) => ({ title: `There are no results for ${season}`, say: [`The source has nothing for ${the(league)} in this season. We leave the gap rather than fill it.`] });
+
 /** Running difference in wins (first minus second) after each meeting with a result: [{ lead, day }]. */
 export function leadPath(games) {
   let lead = 0;

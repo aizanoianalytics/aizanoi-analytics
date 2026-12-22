@@ -82,13 +82,17 @@ export function wordSearch(text, label, field) {
   return [button, box];
 }
 
-/** Every season as a mark on one ruler. Items: { href, label, short, open }; the current one is `at`. The router scrolls to it. */
+/** Every season as a mark on one ruler. Items: { href, label, short, open, gone }; the current one is `at`. The router scrolls to it. */
 export function ruler(label, items, at) {
-  return h('nav', { class: 'fc-ruler', 'aria-label': label }, items.map((item, index) => a(item.href, index === at ? item.label : item.short, { 'aria-label': item.label, 'aria-current': index === at ? 'page' : null, class: item.open ? 'open' : null, title: item.open ? `${item.label}: incomplete` : null })));
+  return h('nav', { class: 'fc-ruler', 'aria-label': label }, items.map((item, index) => a(item.href, index === at ? item.label : item.short, { 'aria-label': `${item.label}${item.gone ? ', no results' : item.open ? ', matches missing' : ''}`, 'aria-current': index === at ? 'page' : null, class: item.gone ? 'gone' : item.open ? 'open' : null })));
 }
 export const tile = (label, value, detail) => h('div', { class: 'fc-tile' }, h('span', { class: 'fc-tile-label' }, label), h('strong', null, value), detail && h('span', { class: 'fc-tile-detail' }, detail));
 export const banner = (...kids) => h('p', { class: 'fc-banner' }, kids);
-export const empty = (text) => h('p', { class: 'fc-empty' }, text);
+/** Says what is missing, why, and offers one way on. Used instead of an empty table or axis. */
+export const state = (title, text, action, failed = false) => h('div', { class: failed ? 'fc-state failed' : 'fc-state', role: failed ? 'alert' : null }, h('p', null, h('strong', null, title)), text && h('p', null, text), action && h('p', { class: 'fc-more' }, action));
+export const empty = (text) => state(text);
+/** Ways on: [[address, name, one fact]]. */
+export const ways = (list) => h('ul', { class: 'fc-ways' }, list.map(([href, name, fact]) => h('li', null, a(href, [h('strong', null, name), h('span', null, fact)]))));
 
 /** Columns: { label, get(row), num?, title?, wide?, sort?(row) }. */
 export function table(caption, columns, rows, { rowProps } = {}) {

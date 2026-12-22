@@ -5,7 +5,7 @@ Scope: the static visitor product at `/analytics/football/`.
 ## Owners
 
 - `index.html` — metadata, navigation, credits and the no-JavaScript fallback.
-- `app.js` — hash router, page titles, focus and error states.
+- `app.js` — hash router, page titles, focus, loading, offline and error states. `menu.js` — the two menu rows; add a page there.
 - `views/` — one module per page: home, league, club, match, Elo, compare, trends and odds, records, about the data.
 - `core.js` — pure rules (tables, head-to-head, runs, odds, dates), shared with the build script and the tests.
 - `headlines.js` — the opening sentences, as pure tested rules.
@@ -20,6 +20,7 @@ Every page opens with one sentence and one large chart. One accent (`--hot`) mar
 
 - `ask(label, ...parts)` with `word(...)` or `wordSearch(...)` — the sentence whose underlined parts change the page. `ruler(...)` — one mark per season.
 - `opening({ title, say, chart, after })` — sentence, short text and chart. `say` may hold `{ hot }` and `{ own }` names.
+- `state(...)` and `ways(...)` — what is missing, why, and ways on. Never an empty table or axis.
 - `section`, `table` (`rowProps: { class: 'sub' }` marks the subject), `tabs`, `choice`, `splitBar`, `formDots`, `tick` — the rest of a page.
 - `lineChart` (bands, callouts, named line ends), `gapChart`, `columnChart`, `leadChart`, `duel`, `rangeChart`, `dotGrid`, `barList`, `calibrationChart`. Slot 0 is the subject, slot 1 the rival.
 - A sentence that states a finding needs a rule in `headlines.js` that holds for missing, unfinished and tied data. Without one, use a plain title.
@@ -34,5 +35,5 @@ Every page opens with one sentence and one large chart. One accent (`--hot`) mar
 
 ## Tests
 
-- `tests/analytics-football-core.test.mjs`, `tests/analytics-football-data.test.mjs`, `tests/analytics-football-page.test.mjs`
+- `tests/analytics-football-core.test.mjs`, `tests/analytics-football-data.test.mjs`, `tests/analytics-football-page.test.mjs`, `tests/analytics-football-headlines.test.mjs`
 - `tests/browser/analytics-football.test.mjs`

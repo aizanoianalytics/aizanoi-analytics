@@ -10,7 +10,7 @@ const base = process.env.ANCIENT_WORLD_BASE_URL || 'http://127.0.0.1:4173';
 const shots = 'artifacts/diagnostics/football';
 const PAGES = [
   ['simulator', '#/simulator/T1/2023-24', 'Season simulator: Süper Lig 2023–24'], ['simulator-now', '#/simulator/D1', 'Season simulator: Bundesliga'], ['time-machine', '#/time-machine', 'Galatasaray 2012–13 v Galatasaray 2023–24'],
-  ['arena', '#/arena', 'Prediction arena'], ['arena-round', '#/arena/replay-t1-2025-26', 'Süper Lig 2025–26, last 54 matches'], ['model', '#/model', 'The match model'],
+  ['arena', '#/arena', 'Prediction arena'], ['arena-round', '#/arena/replay-t1-2025-26', 'Süper Lig 2025–26, last 54 matches'], ['model', '#/model', 'The match model'], ['simulator-closed', '#/simulator/T1/2009-10', 'Season simulator'],
 ];
 
 /** Waits until the page whose title starts with `title` is drawn and every simulation has ended. */
@@ -23,8 +23,8 @@ test('football lab pages and controls in a real browser', async (t) => {
   mkdirSync(shots, { recursive: true });
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
-  for (const [device, viewport] of [['phone', { width: 360, height: 780 }], ['desktop', { width: 1280, height: 900 }]]) {
-    const context = await browser.newContext({ viewport, serviceWorkers: 'block', hasTouch: device === 'phone', bypassCSP: true });
+  for (const [device, viewport, colorScheme] of [['phone', { width: 360, height: 780 }, 'light'], ['small-dark', { width: 320, height: 640 }, 'dark'], ['desktop', { width: 1280, height: 900 }, 'light']]) {
+    const context = await browser.newContext({ viewport, colorScheme, serviceWorkers: 'block', hasTouch: device !== 'desktop', bypassCSP: true });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
