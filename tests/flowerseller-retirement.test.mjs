@@ -28,7 +28,7 @@ test('offline caches cannot resurrect Flowerseller static assets', () => {
   const worker = read('frontend/service-worker.js');
   assert.match(worker, /'\/js\/v3\/apps\/flowerseller'/);
   assert.match(worker, /'\/assets\/icons\/aizanoi-flowerseller\.svg'/);
-  assert.match(worker, /async function networkFirstStatic\(request\)[\s\S]*?isRetiredPath\(new URL\(request\.url\)\.pathname\)/);
+  assert.match(worker, /async function networkFirstStatic\(request,event\)[\s\S]*?isRetiredPath\(new URL\(request\.url\)\.pathname\)/);
   assert.match(worker, /if\(isRetiredPath\(url\.pathname\)\)throw error/);
   const context={};runInNewContext(read('frontend/release.js'),context);
   assert.match(context.AIZANOI_RELEASE.VERSION,/^\d+\.\d+\.\d+$/);
