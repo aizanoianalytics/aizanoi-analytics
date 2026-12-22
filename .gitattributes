@@ -1,2 +1,4 @@
 # Vendored upstream builds are byte-preserved and are not subject to authored-source whitespace rules.
 frontend/worlds/shared/vendor/*.js -whitespace
+# Byte-identical third-party datasets: never normalise line endings and keep them out of text diffs.
+analytics/football/data/raw/*.csv -text -diff

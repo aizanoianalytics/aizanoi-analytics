@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "name": "Club Football Match Data",
+  "repository": "https://github.com/xgabora/Club-Football-Match-Data-2000-2025",
+  "commit": "25882a58a736daf7ece3781940eac17ae1117a66",
+  "commitDate": "2026-09-06",
+  "retrieved": "2026-12-22",
+  "license": "MIT, Copyright (c) 2025 xgabora",
+  "citation": "Gábor, A. (2026). Club Football Match Data. Retrieved from https://github.com/xgabora/Club-Football-Match-Data/.",
+  "origins": [
+    { "name": "Football-Data.co.uk", "url": "https://www.football-data.co.uk/", "provides": "results, match statistics and bookmaker odds" },
+    { "name": "ClubElo", "url": "http://clubelo.com/", "provides": "Elo ratings through 2025-06-01" }
+  ],
+  "files": {
+    "Matches.csv": {
+      "bytes": 45370018,
+      "sha256": "ef224cf2c252f07a842b3bcfd4ba5c718c25cedd8937ffa174a74b86b5ba4221",
+      "rows": 238858,
+      "columns": 48
+    },
+    "EloRatings.csv": {
+      "bytes": 11057235,
+      "sha256": "1bbd3f8b171407483cf6e0a5a37fa983b9e9bf53a62a92f537bbe40d7dbb36f1",
+      "rows": 273972,
+      "columns": 4
+    }
+  }
+}
