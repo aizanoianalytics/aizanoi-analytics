@@ -39,9 +39,17 @@ The reader accepts bold marks, bullets, tables, club names, percent signs and sh
 
 `replay` makes a round from finished matches for testing; replays are never ranked with live rounds.
 
-## Before the first live round
+## Fixtures
 
-The fixtures file is Football-Data.co.uk's, for private use and not for data training products that use automated bots, scrapers or AI. Ask its owner before using it here, or write the fixtures by hand in the same columns: `Div,Date,Time,HomeTeam,AwayTeam`, UK time, odds optional.
+`open` takes the columns `Div,Date,Time,HomeTeam,AwayTeam`, with optional `Zone` (otherwise UK time) and `B365H,B365D,B365A`. Football-Data.co.uk publishes such a file each week at `fixtures.csv`, for private use and not for data training products that use automated bots, scrapers or AI, so ask its owner first. A file written by hand from the league's own programme works too; add the odds later with `odds`, before kick-off.
+
+`fixtures/2027-super-lig-17.csv` is ready for the first live round, 15 to 18 January 2027. Its times are the Turkish federation's, announced on 10 December 2026 and the same at beIN Sports (checked 2026-12-22). The cup matches of 12 to 14 January can still move it, so check it again on [the federation's page](https://www.tff.org/Default.aspx?pageID=198) before opening:
+
+```bash
+node scripts/football/arena/arena.mjs open --id 2027-super-lig-17 --fixtures scripts/football/arena/fixtures/2027-super-lig-17.csv --matchday 17 --title "Süper Lig, matchday 17"
+```
+
+`--matchday` lets a round open after a winter break, but only when nearly every earlier result is in the match data.
 
 ## Rules
 

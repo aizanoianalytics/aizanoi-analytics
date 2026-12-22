@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fault, scoreRound, standings } from '../frontend/analytics/football/lab/arena.js';
-import { openRound, paste, promptFor, readFixtures, settle, submit, ukToUtc } from '../scripts/football/arena/arena.mjs';
+import { addOdds, openRound, paste, promptFor, readFixtures, settle, submit, toUtc } from '../scripts/football/arena/arena.mjs';
 import { dayToIso } from '../frontend/analytics/football/core.js';
 import { remaining } from '../frontend/analytics/football/lab/simulate.js';
 import { readAnswer } from '../frontend/analytics/football/lab/prompt.js';
@@ -109,9 +109,12 @@ test('the prompt gives every model the same facts and no odds of ours', () => {
   assert.ok(promptFor(matchday).length < 4000, 'a matchday fits a phone message');
 });
 
-test('fixture files are read in UK time, summer and winter', () => {
-  assert.equal(ukToUtc('2027-01-10', '16:00'), '2027-01-10T16:00:00.000Z');
-  assert.equal(ukToUtc('2026-08-15', '19:30'), '2026-08-15T18:30:00.000Z');
+test('fixture files are read in UK time, or in the zone they name', () => {
+  assert.equal(toUtc('2027-01-15', '20:00', 'Europe/Istanbul'), '2027-01-15T17:00:00.000Z');
+  assert.equal(toUtc('2027-01-15', '20:00', 'America/New_York'), '2027-01-16T01:00:00.000Z');
+  assert.equal(readFixtures(readFileSync('scripts/football/arena/fixtures/2027-super-lig-17.csv', 'utf8'))[1].kickoff, '2027-01-16T10:30:00.000Z');
+  assert.equal(toUtc('2027-01-10', '16:00'), '2027-01-10T16:00:00.000Z');
+  assert.equal(toUtc('2026-08-15', '19:30'), '2026-08-15T18:30:00.000Z');
   const [first] = readFixtures('\uFEFFDiv,Date,Time,HomeTeam,AwayTeam,Referee,B365H,B365D,B365A\r\nT1,10/01/2027,16:00,Galatasaray,Goztep,,1.4,4.75,7\r\n,,,,,,,,\r\n');
   assert.deepEqual(first, { division: 'T1', kickoff: '2027-01-10T16:00:00.000Z', home: 'Galatasaray', away: 'Goztep', odds: [1.4, 4.75, 7] });
   assert.throws(() => readFixtures('Div,Date\nT1,1/1/2027'), /no Time column/);
@@ -188,6 +191,13 @@ test('a live round opens with house forecasts for a real matchday, from results 
     assert.equal(predictions.length, fixtures.length, entrant);
     for (const item of predictions) assert.equal(fault(item), null, `${entrant} ${item.match}`);
   }
+  assert.throws(() => openRound(store, { id: 'gap', csv, matchday: 34, now }), /results before matchday 34/);
+  const bare = csv.replaceAll(',2,3.4,3.8', '').replace(',B365H,B365D,B365A', '');
+  openRound(store, { id: 'bare', csv: bare, now });
+  assert.equal(store.has('rounds/bare/p/betting-odds.json'), false);
+  assert.throws(() => addOdds(store, { id: 'bare', csv: bare, now }), /No odds/);
+  assert.equal(addOdds(store, { id: 'bare', csv, now }), fixtures.length);
+  assert.deepEqual(store.read('rounds/bare/p/betting-odds.json').predictions, store.read('rounds/live/p/betting-odds.json').predictions);
   assert.throws(() => openRound(store, { id: 'late', csv, now: new Date(`${dayToIso(day + 6)}T10:00:00Z`) }), /already kicked off/);
   assert.throws(() => openRound(store, { id: 'stale', csv: csv.replaceAll(`/${year},`, `/${Number(year) + 1},`), now }), /too long before/);
 });

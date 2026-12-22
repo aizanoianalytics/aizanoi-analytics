@@ -1,6 +1,7 @@
 // Runs the prediction arena from files. It calls no model and needs no key.
 //
-//   open    --id 2027-w02 --fixtures fixtures.csv --leagues T1 [--until 2027-01-11] [--title "..."]
+//   open    --id 2027-w02 --fixtures fixtures.csv --leagues T1 [--until 2027-01-11] [--matchday 17] [--title "..."]
+//   odds    --id 2027-w02 --fixtures fixtures.csv   seal the betting odds when the fixtures came without them
 //   prompt  --id 2027-w02                        the text to paste into every model's chat
 //   paste   --id 2027-w02 --file answers.txt     read the pasted answers; add --record to seal them
 //   settle  --id 2027-w02
@@ -12,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { COL, dayToIso, implied, isoToDay, outcome, slugify } from '../../../frontend/analytics/football/core.js';
+import { COL, dayToIso, fold, implied, isoToDay, outcome, slugify } from '../../../frontend/analytics/football/core.js';
 import { fault } from '../../../frontend/analytics/football/lab/arena.js';
 import { MODEL, expected, outcomes } from '../../../frontend/analytics/football/lab/model.js';
 import { PROMPT, promptText, readAnswer, splitAnswers } from '../../../frontend/analytics/football/lab/prompt.js';
@@ -32,16 +33,17 @@ const DAY = 86400000;
 const round4 = (value) => Math.round(value * 1e4) / 1e4;
 const chances = (chance) => Object.fromEntries(SIDES.map((side) => [side, round4(chance[side])]));
 
-/** Football-Data.co.uk gives UK clock time. Returns the UTC instant. */
-export function ukToUtc(iso, clock) {
+/** The UTC instant of a clock time in one time zone. */
+export function toUtc(iso, clock, zone = 'Europe/London') {
   const guess = Date.parse(`${iso}T${clock}:00Z`);
-  const shown = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(guess);
+  const shown = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(guess);
   const minutes = (text) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5));
-  const ahead = (minutes(shown) - minutes(clock) + 1440) % 1440;
+  // Between 12 hours behind and 12 hours ahead of UTC.
+  const ahead = ((minutes(shown) - minutes(clock) + 2160) % 1440) - 720;
   return new Date(guess - ahead * 60000).toISOString();
 }
 
-/** Rows of the upcoming-fixtures file published by Football-Data.co.uk. */
+/** Rows of an upcoming-fixtures file in Football-Data.co.uk's columns. Times are UK time unless a Zone column says otherwise. */
 export function readFixtures(csv) {
   const [head, ...lines] = csv.replace(/^\uFEFF/, '').split(/\r?\n/).filter((line) => line.replaceAll(',', '').trim());
   const names = head.split(',').map((name) => name.trim());
@@ -51,7 +53,7 @@ export function readFixtures(csv) {
     const get = (name) => { const at = names.indexOf(name); return at < 0 ? '' : (cells[at] ?? '').trim(); };
     const [day, month, year] = get('Date').split('/');
     const odds = ['B365H', 'B365D', 'B365A'].map((name) => Number(get(name)) || null);
-    return { division: get('Div'), kickoff: ukToUtc(`${year.length === 2 ? `20${year}` : year}-${month}-${day}`, get('Time')), home: get('HomeTeam'), away: get('AwayTeam'), odds: odds.every(Boolean) ? odds : null };
+    return { division: get('Div'), kickoff: toUtc(`${year.length === 2 ? `20${year}` : year}-${month}-${day}`, get('Time'), get('Zone') || undefined), home: get('HomeTeam'), away: get('AwayTeam'), odds: odds.every(Boolean) ? odds : null };
   });
 }
 
@@ -108,7 +110,24 @@ const saveHouse = (store, round, at, made) => {
   }
 };
 
-export function openRound(store, { id, csv, leagues = null, until = null, title = id, now = new Date() }) {
+/** Refuse to forecast from old results. A long gap is fine when nearly every earlier matchday is in, as after a winter break. */
+function current({ league, file }, day, matchday) {
+  const last = file.rows.at(-1)[COL.day];
+  if (matchday) {
+    const [held, due] = [file.rows.filter((row) => row[COL.fh] != null).length, ((matchday - 1) * file.clubs.length) / 2];
+    if (held < due - 3) throw new Error(`${league.id}: only ${held} of the ${due} results before matchday ${matchday} are in the match data. Update it first.`);
+  } else if (day - last > STALE_DAYS) throw new Error(`${league.id}: results stop on ${dayToIso(last)}, too long before ${dayToIso(day)}. Update the match data first, or give --matchday after a break.`);
+}
+
+const clubIn = ({ league, season, file }, raw) => {
+  const kept = keptName(league.country, raw);
+  const name = DISPLAY[league.country]?.[kept] ?? kept;
+  const club = file.clubs.findIndex(([, text]) => fold(text) === fold(name));
+  if (club < 0) throw new Error(`${league.id}: “${raw}” is not in the ${season} season file.`);
+  return club;
+};
+
+export function openRound(store, { id, csv, leagues = null, until = null, matchday = null, title = id, now = new Date() }) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error('A round id has lower-case letters, digits and hyphens only.');
   const at = now.toISOString();
   const { seasons, ratings, shares } = history();
@@ -116,18 +135,9 @@ export function openRound(store, { id, csv, leagues = null, until = null, title 
   const oddsOf = new Map();
   const matches = readFixtures(csv).filter((row) => (!leagues || leagues.includes(row.division)) && (!until || row.kickoff.slice(0, 10) <= until) && latest.has(row.division)).map((row) => {
     const item = latest.get(row.division);
-    const { country } = item.league;
-    const find = (raw) => {
-      const kept = keptName(country, raw);
-      const name = DISPLAY[country]?.[kept] ?? kept;
-      const club = item.file.clubs.findIndex(([, text]) => text === name);
-      if (club < 0) throw new Error(`${row.division}: “${raw}” is not in the ${item.season} season file.`);
-      return club;
-    };
-    const [home, away] = [find(row.home), find(row.away)];
+    const [home, away] = [clubIn(item, row.home), clubIn(item, row.away)];
     const day = isoToDay(row.kickoff.slice(0, 10));
-    const last = item.file.rows.at(-1)[COL.day];
-    if (day - last > STALE_DAYS) throw new Error(`${row.division}: results stop on ${dayToIso(last)}, too long before ${row.kickoff.slice(0, 10)}. Update the match data first.`);
+    current(item, day, matchday);
     if (Date.parse(row.kickoff) <= now.getTime()) throw new Error(`${row.home} v ${row.away} has already kicked off.`);
     const [homeClub, awayClub] = [item.file.clubs[home], item.file.clubs[away]];
     const match = { id: `${row.division}-${row.kickoff.slice(0, 10)}-${homeClub[0]}-${awayClub[0]}`, league: row.division, season: item.season, kickoff: row.kickoff, home: homeClub, away: awayClub, facts: facts(item.file, row.division, home, away, day) };
@@ -148,6 +158,23 @@ export function openRound(store, { id, csv, leagues = null, until = null, title 
   return round;
 }
 
+/** Seal the betting odds of an open round from a fixtures file that has them. Matches that have kicked off are left out. */
+export function addOdds(store, { id, csv, load = loadSeason, league = (division) => loadIndex().leagues.find((item) => item.id === division), now = new Date() }) {
+  const round = store.read(`rounds/${id}/round.json`);
+  const { entrant, model } = HOUSE.find((item) => item.entrant === 'betting-odds');
+  const rows = readFixtures(csv).filter((row) => row.odds);
+  const predictions = round.matches.flatMap((match) => {
+    if (now.getTime() >= Date.parse(match.kickoff)) return [];
+    const item = { league: league(match.league), season: match.season, file: load(match.league, match.season) };
+    const row = rows.find((other) => other.division === match.league && Math.abs(Date.parse(other.kickoff) - Date.parse(match.kickoff)) < 4 * DAY && item.file.clubs[clubIn(item, other.home)][0] === match.home[0] && item.file.clubs[clubIn(item, other.away)][0] === match.away[0]);
+    return row ? [{ match: match.id, ...chances(implied(...row.odds)) }] : [];
+  });
+  if (!predictions.length) throw new Error('No odds were found for a match of this round that is still to come.');
+  const at = now.toISOString();
+  store.seal(`rounds/${id}/p/${entrant}.json`, { round: id, entrant, model, prompt: null, web: null, recordedAt: at, predictions }, at);
+  return predictions.length;
+}
+
 /** The last matches of a finished season, for testing the arena. Never ranked with live rounds. */
 export function replayRound(store, { id, league, season, last, now = new Date() }) {
   const at = now.toISOString();
@@ -162,7 +189,7 @@ export function replayRound(store, { id, league, season, last, now = new Date() 
     const [home, away] = [row[COL.home], row[COL.away]];
     const iso = dayToIso(row[COL.day]);
     const time = row[COL.time] == null ? '12:00' : `${String(Math.floor(row[COL.time] / 100)).padStart(2, '0')}:${String(row[COL.time] % 100).padStart(2, '0')}`;
-    const match = { id: `${league}-${iso}-${item.file.clubs[home][0]}-${item.file.clubs[away][0]}`, league, season, kickoff: ukToUtc(iso, time), home: item.file.clubs[home], away: item.file.clubs[away], facts: facts(item.file, league, home, away, row[COL.day]) };
+    const match = { id: `${league}-${iso}-${item.file.clubs[home][0]}-${item.file.clubs[away][0]}`, league, season, kickoff: toUtc(iso, time), home: item.file.clubs[home], away: item.file.clubs[away], facts: facts(item.file, league, home, away, row[COL.day]) };
     results[match.id] = [row[COL.fh], row[COL.fa]];
     made.set(match.id, { ...before.get(`${league}/${season}/${position}`), 'betting-odds': implied(row[COL.o1] ?? null, row[COL.ox] ?? null, row[COL.o2] ?? null) });
     return [match];
@@ -268,13 +295,14 @@ export function settle(store, { id, load }) {
 
 export const refresh = (store) => store.write('index.json', store.index());
 
-const OPTIONS = { id: 'string', fixtures: 'string', leagues: 'string', until: 'string', title: 'string', league: 'string', season: 'string', last: 'string', file: 'string', record: 'boolean', partial: 'boolean', write: 'boolean' };
+const OPTIONS = { id: 'string', fixtures: 'string', leagues: 'string', until: 'string', matchday: 'string', title: 'string', league: 'string', season: 'string', last: 'string', file: 'string', record: 'boolean', partial: 'boolean', write: 'boolean' };
 
 function main() {
   const { positionals: [command], values } = parseArgs({ allowPositionals: true, options: Object.fromEntries(Object.entries(OPTIONS).map(([name, type]) => [name, { type }])) });
   const store = new Store(ARENA);
   const commands = {
-    open() { const round = openRound(store, { id: values.id, csv: readFileSync(values.fixtures, 'utf8'), leagues: values.leagues?.split(','), until: values.until, title: values.title }); console.log(`Opened ${round.id} with ${round.matches.length} matches. First kick-off ${round.matches[0].kickoff}.`); },
+    open() { const round = openRound(store, { id: values.id, csv: readFileSync(values.fixtures, 'utf8'), leagues: values.leagues?.split(','), until: values.until, matchday: Number(values.matchday) || null, title: values.title }); console.log(`Opened ${round.id} with ${round.matches.length} matches. First kick-off ${round.matches[0].kickoff}.`); },
+    odds() { console.log(`Recorded the odds of ${addOdds(store, { id: values.id, csv: readFileSync(values.fixtures, 'utf8') })} matches.`); },
     replay() { const round = replayRound(store, { id: values.id, league: values.league, season: values.season, last: Number(values.last) }); console.log(`Made replay ${round.id} with ${round.matches.length} matches.`); },
     prompt() { process.stdout.write(promptFor(store.read(`rounds/${values.id}/round.json`))); },
     paste() {
@@ -290,7 +318,7 @@ function main() {
   };
   if (!Object.hasOwn(commands, command ?? '')) { console.error(`Commands: ${Object.keys(commands).join(', ')}. See scripts/football/arena/index.md.`); process.exitCode = 1; return; }
   commands[command]();
-  if (['open', 'replay', 'settle'].includes(command) || values.record) refresh(store);
+  if (['open', 'odds', 'replay', 'settle'].includes(command) || values.record) refresh(store);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
