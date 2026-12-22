@@ -167,7 +167,7 @@ span.fc-chip { min-height: 44px; font-weight: 600; box-shadow: inset 0 -3px var(
 .fc a.fc-club:hover { text-decoration-color: currentColor; }
 .fc-tick { display: inline-block; width: 6px; height: 15px; margin-right: 8px; background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); vertical-align: -2px; outline: 1px solid var(--line); }
 .fc-tick.none { background: none; outline: 0; }
-.fc-sort { min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
+.fc-sort { min-width: 26px; min-height: 32px; text-align: inherit; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
 [aria-sort] .fc-sort { color: var(--ink); font-weight: 700; }
 [aria-sort="descending"] .fc-sort::after { content: " ↓"; }
 [aria-sort="ascending"] .fc-sort::after { content: " ↑"; }
