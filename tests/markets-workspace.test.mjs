@@ -1,6 +1,7 @@
 // Behaviour of the Markets pages: the modules are imported and run, not read as text.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 const core = await import('../frontend/analytics/markets/core.js');
 const { marketCsv } = await import('../frontend/analytics/markets/dashboard.js');
@@ -116,4 +117,21 @@ test('a selected four-hour bar shows its day and stays selected on daily bars', 
     page.fire('change', page.control('data-frequency', '1d'));
     assert.match(page.root.innerHTML, /Selected value: Jun 11, 2026 · Close 11\.00 USDT/);
   } finally { page.close(); }
+});
+
+test('in dark mode no Markets surface keeps a light background under light text', () => {
+  const css = (name) => readFileSync(new URL(`../frontend/analytics/markets/${name}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const ux = css('markets-ux.css');
+  const [light, dark] = [css('markets.css') + ux.slice(0, ux.indexOf('@media (prefers-color-scheme')), ux.slice(ux.indexOf('@media (prefers-color-scheme'))];
+  const dashboard = readFileSync(new URL('../frontend/analytics/markets/dashboard.js', import.meta.url), 'utf8');
+  const missing = new Set();
+  for (const [, selectors, body] of light.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const background = /background(?:-color)?:\s*([^;]+)/.exec(body)?.[1] ?? '';
+    if (!/#(?:f|e)/i.test(background)) continue;
+    for (const selector of selectors.split(',')) {
+      const name = [...selector.matchAll(/\.(market-[\w-]+)/g)].at(-1)?.[1];
+      if (name && dashboard.includes(name) && !dark.includes(`.${name}`)) missing.add(selector.trim());
+    }
+  }
+  assert.deepEqual([...missing], []);
 });
