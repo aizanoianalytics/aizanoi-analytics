@@ -198,7 +198,7 @@ function shellTemplate() {
  return `<div class="az-shell" data-layout="${layoutMode()}">
  <header class="az-system-bar">
  <button class="az-brand-button" type="button" data-shell-action="home" aria-label="AizanoiOS home"><img src="/assets/branding/aizanoi-logo-mark.svg" alt=""><span class="az-brand-copy"><strong>AizanoiOS</strong></span></button>
- <span class="az-active-app" data-active-app title="Active application"></span>
+ <span class="az-active-app" data-active-app title="App in use"></span>
  <div class="az-system-spacer"></div>
  <nav class="az-system-actions" aria-label="System actions">
  <span class="az-local-state" title="AizanoiOS runs in this browser">LOCAL</span>
@@ -232,7 +232,7 @@ function overlayMarkup() {
  <div class="az-overlay" id="az-switcher-overlay" aria-hidden="true"><section class="az-dialog" role="dialog" aria-modal="true" aria-labelledby="az-switcher-title"><header class="az-dialog-header"><strong id="az-switcher-title">Open Apps</strong><span class="az-system-spacer"></span><button class="az-icon-button" type="button" data-overlay-close aria-label="Close open apps">×</button></header><div class="az-dialog-body"><div class="az-switcher-list" data-switcher-list></div></div></section></div>
  <div class="az-overlay" id="az-settings-overlay" aria-hidden="true"><section class="az-dialog" role="dialog" aria-modal="true" aria-labelledby="az-settings-title"><header class="az-dialog-header"><strong id="az-settings-title">AizanoiOS Settings</strong><span class="az-system-spacer"></span><button class="az-icon-button" type="button" data-overlay-close aria-label="Close settings">×</button></header><div class="az-dialog-body" data-settings-body></div></section></div>
  <div class="az-overlay" id="az-window-menu-overlay" aria-hidden="true"><section class="az-dialog az-window-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="az-window-menu-title"><header class="az-dialog-header"><strong id="az-window-menu-title">Window</strong><span class="az-system-spacer"></span><button class="az-icon-button" type="button" data-overlay-close aria-label="Close window menu">×</button></header><div class="az-dialog-body" data-window-menu-body></div></section></div>
- <div class="az-overlay" id="az-confirm-overlay" aria-hidden="true"><section class="az-dialog az-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="az-confirm-title" aria-describedby="az-confirm-body"><header class="az-dialog-header"><strong id="az-confirm-title">Reset local state?</strong><span class="az-system-spacer"></span><button class="az-icon-button" type="button" data-overlay-close aria-label="Cancel reset">×</button></header><div class="az-dialog-body" id="az-confirm-body">${RESET_SUMMARY_HTML}<div class="az-confirm-actions"><button class="az-button" type="button" data-overlay-close data-confirm-cancel>Cancel</button><button class="az-button az-button-danger" type="button" data-confirm-reset>Reset local state</button></div></div></section></div>
+ <div class="az-overlay" id="az-confirm-overlay" aria-hidden="true"><section class="az-dialog az-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="az-confirm-title" aria-describedby="az-confirm-body"><header class="az-dialog-header"><strong id="az-confirm-title">Reset local state?</strong><span class="az-system-spacer"></span><button class="az-icon-button" type="button" data-overlay-close aria-label="Cancel reset">×</button></header><div class="az-dialog-body" id="az-confirm-body">${RESET_SUMMARY_HTML}<div class="az-confirm-actions"><button class="az-button" type="button" data-overlay-close data-confirm-cancel>Cancel</button><button class="az-button az-button-danger" type="button" data-confirm-reset>Reset the desktop</button></div></div></section></div>
  <div class="az-overlay" id="az-notifications-overlay" aria-hidden="true"><section class="az-dialog" role="dialog" aria-modal="true" aria-labelledby="az-notifications-title"><header class="az-dialog-header"><strong id="az-notifications-title">Notifications</strong><span class="az-system-spacer"></span><button class="az-button" type="button" data-clear-activity>Clear</button><button class="az-icon-button" type="button" data-overlay-close aria-label="Close notifications">×</button></header><div class="az-dialog-body"><div class="az-notifications-list" data-notifications-list></div></div></section></div>`;
 }
 
@@ -786,7 +786,7 @@ function renderSwitcher() {
  const state=Store.getState();
  host.innerHTML=state.openApps.length ? state.openApps.map((id)=>{
  const app=appById(id); if(!app)return '';
- return `<button class="az-switcher-item" type="button" data-switch-app="${escapeHtml(id)}"><img src="${escapeHtml(app.icon)}" alt=""><span><strong>${escapeHtml(app.label)}</strong><small>${state.activeApp===id?'Active application':'Open'}</small></span></button>`;
+ return `<button class="az-switcher-item" type="button" data-switch-app="${escapeHtml(id)}"><img src="${escapeHtml(app.icon)}" alt=""><span><strong>${escapeHtml(app.label)}</strong><small>${state.activeApp===id?'In use':'Open'}</small></span></button>`;
  }).join('') : '<div class="az-empty-state"><div><h3>No apps open</h3><p>Open an Aizanoi application from Home.</p></div></div>';
 }
 
@@ -797,10 +797,12 @@ export function applyWallpaper(id=Store.getState().wallpaper) {
 function renderSettings() {
  const body=document.querySelector('[data-settings-body]'); if(!body)return;
  const state=Store.getState();
- const wallpapers=[['morning','Morning','Bright temple sunrise'],['blue-hour','Blue hour','Evening light over the river'],['aurora','Aurora','The original night sky']];
+ const wallpapers=[['morning','Morning','Sunrise by day, blue hour in the dark look'],['blue-hour','Blue hour','Evening light over the river'],['aurora','Aurora','The original night sky']];
  const wallpaper=state.wallpaper||'morning';
+ const look=window.AizanoiTheme?.choice()||'auto';
+ const appearance=`<fieldset class="az-appearance"><legend>Light or dark</legend>${[['auto','Automatic'],['light','Light'],['dark','Dark']].map(([id,label])=>`<label><input type="radio" name="az-appearance" value="${id}" ${look===id?'checked':''}><span>${label}</span></label>`).join('')}</fieldset>`;
  const picker=`<fieldset class="az-wallpaper-picker"><legend>Wallpaper</legend>${wallpapers.map(([id,label,hint])=>`<label class="az-wallpaper-choice" data-wallpaper-choice="${id}"><input type="radio" name="az-wallpaper" value="${id}" ${wallpaper===id?'checked':''}><span class="az-wallpaper-thumb" aria-hidden="true"></span><strong>${label}</strong><small>${hint}</small></label>`).join('')}</fieldset>`;
- body.innerHTML=`<div class="az-simple-grid az-settings-grid"><div class="az-simple-card az-settings-wide"><h3>Desktop</h3>${picker}</div><div class="az-simple-card"><h3>Appearance</h3><p>Motion follows your preference across the AizanoiOS shell.</p><label class="az-setting-row"><input type="checkbox" data-setting="reduceMotion" ${state.reduceMotion?'checked':''}> Reduce non-essential motion</label><label class="az-setting-row"><input type="checkbox" data-setting="soundOn" ${state.soundOn!==false?'checked':''}> Interface sounds</label></div><div class="az-simple-card"><h3>Local state</h3><p>Open apps, recent items, notification history and window positions are stored in this browser. Resetting clears those and keeps your preferences, saved files and Aizanoi progress.</p><button class="az-button az-button-danger" type="button" data-reset-workspace>Reset local state</button></div></div>`;
+ body.innerHTML=`<div class="az-simple-grid az-settings-grid"><div class="az-simple-card az-settings-wide"><h3>Desktop</h3>${picker}</div><div class="az-simple-card"><h3>Appearance</h3>${appearance}<p>Turn animations down if you prefer a calmer desktop.</p><label class="az-setting-row"><input type="checkbox" data-setting="reduceMotion" ${state.reduceMotion?'checked':''}> Reduce non-essential motion</label><label class="az-setting-row"><input type="checkbox" data-setting="soundOn" ${state.soundOn!==false?'checked':''}> Interface sounds</label></div><div class="az-simple-card"><h3>Saved in this browser</h3><p>Open apps, recent items, notification history and window positions are stored in this browser. Resetting clears those and keeps your preferences, saved files and Aizanoi progress.</p><button class="az-button az-button-danger" type="button" data-reset-workspace>Reset the desktop</button></div></div>`;
 }
 
 function loadStaticSearchEntries() {
@@ -821,11 +823,12 @@ function visibleCommandRows(query='') {
  const commands=[
  {type:'action',id:'home',label:'Go Home',description:'Return to the AizanoiOS home screen',keywords:['home','desktop']},
  {type:'action',id:'continue',label:'Walk through Aizanoi',description:'Open the reconstructed city full screen',keywords:['continue','aizanoi','world','walk','explore']},
- {type:'action',id:'settings',label:'Settings',description:'Wallpaper, motion, sound and local state',keywords:['settings','preferences','wallpaper','reset','options']},
+ {type:'action',id:'settings',label:'Settings',description:'Light or dark, wallpaper, motion and sound',keywords:['settings','preferences','wallpaper','reset','options','theme']},
+ {type:'action',id:'toggle-theme',label:document.documentElement.dataset.theme==='dark'?'Switch to light':'Switch to dark',description:'Change between the day and night look',keywords:['dark','light','night','theme','appearance','mode']},
  {type:'action',id:'toggle-sound',label:state.soundOn?'Mute system sounds':'Unmute system sounds',description:'Toggle AizanoiOS interface sounds',keywords:['sound','mute','unmute','audio','volume']},
  {type:'action',id:'toggle-fullscreen',label:document.fullscreenElement?'Exit fullscreen':'Enter fullscreen',description:'Toggle fullscreen for the AizanoiOS shell',keywords:['fullscreen','screen','expand']},
  {type:'action',id:'close-active',label:'Close active window',description:state.activeApp?`Close ${appById(state.activeApp)?.label||'the active app'}`:'No active window to close',keywords:['close','window','quit','exit']},
- {type:'action',id:'toggle-motion',label:state.reduceMotion?'Enable interface motion':'Reduce interface motion',description:'Toggle non-essential shell animation',keywords:['motion','animation','reduce','accessibility']},
+ {type:'action',id:'toggle-motion',label:state.reduceMotion?'Enable interface motion':'Reduce interface motion',description:'Turn desktop animations on or off',keywords:['motion','animation','reduce','accessibility']},
  {type:'action',id:'toggle-fps',label:fpsActive?'Hide performance meter':'Show performance meter',description:'Toggle the real frame-rate meter in the system bar',keywords:['fps','performance','meter','frames']}
  ];
   // Actions, apps, content: searchRows keeps that order for an empty query and ranks by match otherwise.
@@ -927,6 +930,7 @@ function executeCommand(index) {
  else if(row.id==='toggle-fullscreen')toggleFullscreen();
  else if(row.id==='close-active'){const id=Store.getState().activeApp;if(id)closeApp(id);}
  else if(row.id==='toggle-motion'){const next=!Store.getState().reduceMotion;Store.setPreference('reduceMotion',next);document.body.classList.toggle('az-reduce-motion',next);}
+ else if(row.id==='toggle-theme')window.AizanoiTheme?.set(document.documentElement.dataset.theme==='dark'?'light':'dark');
  else if(row.id==='toggle-fps')toggleFps();
  else if(row.id==='settings')openSettings(opener);
  else if(row.id==='continue')location.href='/worlds/aizanoi-225/';
@@ -1001,6 +1005,7 @@ function handleRootClick(event) {
  if(event.target.closest('[data-clear-activity]')){Store.clearActivity();renderNotifications();return;}
  if(event.target.closest('[data-reset-workspace]')){confirmReturnOpener=overlayOpener;openOverlay('az-confirm-overlay',event.target.closest('button'),'[data-confirm-cancel]');return;}
  if(event.target.closest('[data-confirm-reset]')){resetLocalState();return;}
+ if(event.target.matches('input[type="radio"][name="az-appearance"]')){window.AizanoiTheme?.set(event.target.value);return;}
  if(event.target.matches('input[type="radio"][name="az-wallpaper"]')){if(Store.setPreference('wallpaper',event.target.value))applyWallpaper(event.target.value);return;}
  const settingToggle=event.target.matches('input[type="checkbox"][data-setting]')?event.target:null;
  if(settingToggle){

@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mağaza Stüdyosu">
-  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#12263a"/><stop offset="1" stop-color="#07101c"/></linearGradient></defs>
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
-  <path d="M10 26h44l-4-9H14z" fill="#ffbd4a"/>
-  <path d="M14 26v22h36V26" fill="none" stroke="#55d6be" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M26 48V34h12v14" fill="none" stroke="#dce6f5" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M42 12h8M46 8v8" stroke="#ffbd4a" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Mağaza Stüdyosu">
+<defs><linearGradient id="magazastudyosub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb067"/><stop offset="1" stop-color="#e0662f"/></linearGradient><linearGradient id="magazastudyosus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#magazastudyosub)"/>
+<path d="M22 44h52v31H22z" fill="#fff7ec"/><path d="M19 25h58l5 17H14z" fill="#fff"/><path d="M14 42h13.600a6.8 6.8 0 0 1-13.6 0zM41.2 42h13.600a6.8 6.8 0 0 1-13.6 0zM68.4 42H82a6.8 6.8 0 0 1-13.6 0z" fill="#d9482b"/><path d="M27.6 42h13.600a6.8 6.8 0 0 1-13.6 0zM54.8 42h13.600a6.8 6.8 0 0 1-13.6 0z" fill="#fff"/><path d="M31 25h12l-2 17H27.600zM54 25h12l2.4 17H54.800z" fill="#d9482b"/><rect x="29" y="55" width="17" height="13" rx="2" fill="#8fc3dc"/><rect x="54" y="55" width="13" height="20" rx="2" fill="#a85a32"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#magazastudyosus)" stroke-width="1.5"/>
 </svg>

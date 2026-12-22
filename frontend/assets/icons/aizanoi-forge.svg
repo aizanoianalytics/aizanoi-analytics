@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Aizanoi Forge"><rect x="7" y="7" width="50" height="50" rx="13" fill="#eef2f5"/><path d="M20 20h10l4 5h10a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H20a5 5 0 0 1-5-5V25a5 5 0 0 1 5-5Z" fill="#607488"/><path d="m27 38 4 4 8-10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Aizanoi Forge">
+<defs><linearGradient id="forgeb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f6f88"/><stop offset="1" stop-color="#27344b"/></linearGradient><linearGradient id="forges" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#forgeb)"/>
+<path d="M27 54h47c-1 9-8 13-16 14v5h7v6H33v-6h7v-5c-9-1-16-7-18-14z" fill="#fff"/><path d="m35 41 24-13" stroke="#e9b27a" stroke-width="6.5" stroke-linecap="round"/><path d="m53 18 15 25 7-4.200L60 14z" fill="#ffb15c"/><path d="M24 40l-6-4M27 32l-3-7M19 47h-6" stroke="#ffd58a" stroke-width="3.5" stroke-linecap="round"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#forges)" stroke-width="1.5"/>
+</svg>

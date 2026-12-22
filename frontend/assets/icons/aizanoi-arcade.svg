@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Aizanoi Arcade"><rect x="7" y="7" width="50" height="50" rx="13" fill="#f3effb"/><path d="M21 27h22a8 8 0 0 1 7.5 10.7l-3 8.4a4.8 4.8 0 0 1-8.1 1.6L35 43h-6l-4.4 4.7a4.8 4.8 0 0 1-8.1-1.6l-3-8.4A8 8 0 0 1 21 27Z" fill="#6b63a8"/><path d="M23 33v9M18.5 37.5h9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="41" cy="35" r="2.4" fill="#fff"/><circle cx="46" cy="40" r="2.4" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Aizanoi Arcade">
+<defs><linearGradient id="arcadeb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a7bf2"/><stop offset="1" stop-color="#5534b4"/></linearGradient><linearGradient id="arcades" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#arcadeb)"/>
+<path d="M31 33h34c11 0 17 12 17 26 0 7-3 11-8 11-6 0-8-9-15-9H37c-7 0-9 9-15 9-5 0-8-4-8-11 0-14 6-26 17-26z" fill="#fff"/><path d="M34 41v13M27.5 47.5h13" stroke="#5f3fc0" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="51" r="3.6" fill="#ff7a59"/><circle cx="68" cy="44" r="3.6" fill="#2fb89a"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#arcades)" stroke-width="1.5"/>
+</svg>

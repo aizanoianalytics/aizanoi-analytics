@@ -49,8 +49,8 @@
   ::selection { background: rgba(89,105,220,.22); color: var(--az-text); }
   ::-webkit-scrollbar { width: 11px; height: 11px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(53,68,94,.26); border: 3px solid transparent; background-clip: padding-box; border-radius: 999px; }
-  ::-webkit-scrollbar-thumb:hover { background-color: rgba(53,68,94,.40); }
+  ::-webkit-scrollbar-thumb { background: rgb(var(--az-line-rgb) / .26); border: 3px solid transparent; background-clip: padding-box; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgb(var(--az-line-rgb) / .40); }
 }
 
 @layer utilities {

@@ -1,11 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Football Centre">
-  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0f2a24"/><stop offset="1" stop-color="#07101c"/></linearGradient></defs>
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
-  <rect x="9" y="11" width="46" height="42" rx="4" fill="none" stroke="#55d6be" stroke-width="3"/>
-  <path d="M32 11v42" stroke="#55d6be" stroke-width="2" opacity=".7"/>
-  <circle cx="32" cy="32" r="8" fill="none" stroke="#55d6be" stroke-width="2" opacity=".7"/>
-  <path d="M12 11h7" stroke="#ffbd4a" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="45" cy="45" r="11" fill="#dce6f5"/>
-  <path d="M45 39l4.8 3.5-1.8 5.7h-6l-1.8-5.7z" fill="#12263a"/>
-  <path d="M35.6 46.5l-1.4 3.4M54.4 46.5l1.4 3.4M45 50.5v3.6" stroke="#12263a" stroke-width="2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Football Centre">
+<defs><linearGradient id="footballcentreb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9a57"/><stop offset="1" stop-color="#11603a"/></linearGradient><linearGradient id="footballcentres" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#footballcentreb)"/>
+<path d="M48 8v80M8 26h13v44H8M88 26H75v44h13" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="3"/><circle cx="48" cy="48" r="23" fill="#fff"/><path d="m48 38 9.5 7-3.6 11H42.100l-3.6-11z" fill="#16243a"/><path d="M48 38V26M57.5 45l11-4M53.9 56l7 9.5M42.1 56l-7 9.5M38.5 45l-11-4" stroke="#16243a" stroke-width="3" stroke-linecap="round"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#footballcentres)" stroke-width="1.5"/>
 </svg>

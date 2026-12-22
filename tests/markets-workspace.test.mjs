@@ -127,7 +127,7 @@ test('a selected four-hour bar shows its day and stays selected on daily bars', 
 test('in dark mode no Markets surface keeps a light background under light text', () => {
   const css = (name) => readFileSync(new URL(`../frontend/analytics/markets/${name}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const ux = css('markets-ux.css');
-  const [light, dark] = [css('markets.css') + ux.slice(0, ux.indexOf('@media (prefers-color-scheme')), ux.slice(ux.indexOf('@media (prefers-color-scheme'))];
+  const [light, dark] = [css('markets.css') + ux.slice(0, ux.indexOf('html[data-theme="dark"]')), ux.slice(ux.indexOf('html[data-theme="dark"]'))];
   const dashboard = readFileSync(new URL('../frontend/analytics/markets/dashboard.js', import.meta.url), 'utf8');
   const missing = new Set();
   for (const [, selectors, body] of light.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
