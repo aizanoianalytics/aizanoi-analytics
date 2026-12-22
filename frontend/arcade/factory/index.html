@@ -7,6 +7,12 @@
   <meta name="description" content="Explore the Ultra HD 3D glass-gilding factory in Free Tour mode or fight waves of Gull drones and Hound machines in Battle Mode.">
   <link rel="canonical" href="https://aizanoianalytics.com/arcade/factory/">
   <meta name="theme-color" content="#0b0d0f">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Aizanoi Analytics">
+  <meta property="og:title" content="Aizanoi Factory — 3D glass-gilding factory and combat arena">
+  <meta property="og:description" content="Walk or fly through a 3D glass-gilding factory, or fight waves of drones and machines in Battle Mode. Runs in the browser.">
+  <meta property="og:url" content="https://aizanoianalytics.com/arcade/factory/">
+  <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./factory.css">
   <script src="./engine.js" defer></script>
   <script src="./vehicles.js" defer></script>
@@ -15,7 +21,7 @@
 </head>
 <body>
 <div id="app">
-  <canvas id="view" tabindex="0"></canvas>
+  <canvas id="view" tabindex="0" role="application" aria-label="3D factory view. Press H for the controls."></canvas>
   <div id="ui">
     <!-- Top Architectural & Tactical HUD Bar -->
     <header class="hud-top">
@@ -30,7 +36,7 @@
           <span class="btn-key">G</span>
           <span class="btn-label" id="game-mode-label">Mode</span>
         </button>
-        <button type="button" class="hud-btn" id="btn-mode" title="Toggle Camera Mode [V]">
+        <button type="button" class="hud-btn" id="btn-mode" aria-pressed="false" title="Toggle Camera Mode [V]">
           <span class="btn-key">V</span>
           <span class="btn-label" id="mode-label">Walk Mode</span>
         </button>
@@ -38,11 +44,11 @@
           <span class="btn-key">T</span>
           <span class="btn-label" id="atmo-label">Sunset</span>
         </button>
-        <button type="button" class="hud-btn" id="btn-flash" title="Toggle Flashlight [F]">
+        <button type="button" class="hud-btn" id="btn-flash" aria-pressed="false" title="Toggle Flashlight [F]">
           <span class="btn-key">F</span>
           <span class="btn-label">Light</span>
         </button>
-        <button type="button" class="hud-btn active" id="btn-map" title="2D Floor Plan Minimap [M]">
+        <button type="button" class="hud-btn active" id="btn-map" aria-pressed="true" title="2D Floor Plan Minimap [M]">
           <span class="btn-key">M</span>
           <span class="btn-label">Map</span>
         </button>
@@ -130,7 +136,7 @@
         <span>SITE &amp; FLOOR PLAN</span>
         <span id="compass-dir">N 0°</span>
       </div>
-      <canvas id="minimap" width="252" height="252"></canvas>
+      <canvas id="minimap" width="252" height="252" role="img" aria-label="Site plan with your position"></canvas>
     </aside>
 
     <!-- Quick Teleport Bookmarks [1]-[9] (Free Tour Mode) -->
@@ -147,11 +153,11 @@
     </nav>
 
     <!-- Mode Selection Modal (Free Tour vs Battle Mode) -->
-    <section id="mode-modal" class="mode-modal" hidden>
+    <section id="mode-modal" class="mode-modal" role="dialog" aria-modal="true" aria-labelledby="mode-title" hidden>
       <div class="mode-card">
         <div class="mode-head">
           <div class="mode-kicker">AIZANOI FACTORY · ULTRA HD 3D</div>
-          <h1>Choose Your Mode</h1>
+          <h1 id="mode-title">Choose Your Mode</h1>
           <p class="mode-sub">Explore the 1:1 glass-gilding factory freely or deploy with PAC-9 combat, cyborg troopers and garage extraction.</p>
         </div>
         <div class="mode-grid">
@@ -172,7 +178,7 @@
     </section>
 
     <!-- Combat Debrief Modal (Victory / Defeat) -->
-    <section id="combat-over-modal" class="mode-modal" hidden>
+    <section id="combat-over-modal" class="mode-modal" role="dialog" aria-modal="true" aria-labelledby="over-title" hidden>
       <div class="mode-card combat-over-card" id="combat-over-card">
         <div class="mode-head">
           <div class="mode-kicker" id="over-kicker">FACTORY COMBAT · BREACHER DOWN</div>
@@ -193,12 +199,12 @@
     </section>
 
     <!-- Controls Overlay Modal [H] -->
-    <section id="help-modal" class="help-modal" hidden>
+    <section id="help-modal" class="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
       <div class="help-card">
         <div class="help-head">
           <div>
             <div class="help-kicker">AIZANOI FACTORY · CONTROLS</div>
-            <h2>Controls &amp; Tactical Guide</h2>
+            <h2 id="help-title">Controls &amp; Tactical Guide</h2>
           </div>
           <button type="button" class="help-close" id="btn-help-close">Close [H]</button>
         </div>
@@ -224,12 +230,13 @@
               <div><dt>Flashlight / Minimap</dt><dd><kbd>F</kbd> / <kbd>M</kbd></dd></div>
               <div><dt>Quick Locations</dt><dd><kbd>1</kbd> – <kbd>9</kbd> (Free Tour)</dd></div>
               <div><dt>Quality</dt><dd><kbd>Q</kbd> Low · Medium · High · Ultra</dd></div>
-              <div><dt>Touch</dt><dd>Left thumb move · Right thumb look · Jump</dd></div>
+              <div><dt>Pause Battle</dt><dd><kbd>Esc</kbd> / <kbd>P</kbd></dd></div>
+              <div><dt>Touch</dt><dd>Left thumb move · Right thumb look · Jump · Use</dd></div>
             </dl>
           </div>
         </div>
         <p class="help-foot">
-          Switch between Free Tour and Battle Mode anytime with [G]. In Battle Mode, resupply ammo and health at glowing tactical crates across the courtyard and production halls.
+          Everything stands still while this panel is open. Switch between Free Tour and Battle Mode anytime with [G]. In Battle Mode, resupply ammo and health at glowing tactical crates across the courtyard and production halls.
         </p>
       </div>
     </section>
@@ -244,7 +251,7 @@
   <!-- Loading Boot Screen -->
   <div id="boot">
     <div class="boot-mark">AIZANOI FACTORY</div>
-    <div class="boot-sub" id="boot-msg">Preparing Ultra HD 3D scene</div>
+    <div class="boot-sub" id="boot-msg" role="status">Preparing Ultra HD 3D scene</div>
     <div class="boot-bar"><i id="boot-fill"></i></div>
   </div>
 </div>

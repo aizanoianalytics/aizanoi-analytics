@@ -426,6 +426,8 @@ html, body {
 
 .help-card {
   width: min(680px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
   background: var(--plate-solid);
   border: 1px solid var(--line);
   border-top: 3px solid var(--signal);
@@ -611,6 +613,14 @@ body.mode-combat .t-reload {
   color: var(--signal);
 }
 
+body.mode-combat .t-pause {
+  display: block;
+  width: 44px;
+  height: 44px;
+  right: 14px;
+  bottom: 256px;
+}
+
 .t-jump {
   width: 60px;
   height: 60px;
@@ -660,6 +670,8 @@ body.mode-combat .t-reload {
 
 .mode-card {
   width: min(760px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
   background: var(--plate-solid);
   border: 1px solid var(--line);
   border-top: 3px solid var(--signal);
@@ -722,7 +734,11 @@ body.mode-combat .t-reload {
   transform: translateY(-2px);
   border-color: var(--teal);
   background: rgba(88, 196, 184, 0.12);
-  outline: none;
+}
+
+#ui button:focus-visible {
+  outline: 2px solid var(--signal-hot);
+  outline-offset: 2px;
 }
 
 .mode-option-combat {
@@ -1195,5 +1211,102 @@ html.is-touch #touch-dock { display: flex; }
     right: 12px;
     min-width: 158px;
     bottom: 12px;
+  }
+}
+
+/* Phones and small tablets: the action buttons wrap under the title instead of running off the screen. */
+@media (max-width: 900px) {
+  .hud-top {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hud-brand {
+    flex: none;
+    padding: 6px 10px;
+  }
+  .brand-kicker, .btn-key {
+    display: none;
+  }
+  .brand-title {
+    margin-top: 0;
+    font-size: 13px;
+  }
+  .hud-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  #btn-help {
+    position: relative;
+    top: auto;
+    right: auto;
+    z-index: 31;
+  }
+  .hud-btn {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .toast-msg {
+    top: 196px;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+  }
+  /* One row that scrolls sideways: nine wrapped buttons covered the thumb controls. */
+  .bookmark-bar {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+  .bm-btn {
+    flex: none;
+    min-height: 44px;
+  }
+  .bm-btn kbd {
+    display: none;
+  }
+  .combat-wave-strip {
+    top: 142px;
+    bottom: auto;
+    max-width: calc(100vw - 16px);
+  }
+  .cw-cell {
+    min-width: 0;
+    padding: 5px 9px;
+  }
+  body.mode-combat .hud-brand {
+    display: none;
+  }
+  .combat-objective-bar {
+    top: 108px;
+    max-width: calc(100vw - 16px);
+  }
+  .ob-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wave-banner {
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    text-align: center;
+  }
+  .help-modal, .mode-modal {
+    padding: 10px;
+  }
+  .mode-card, .help-card {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app *, #app *::before, #app *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .damage-flash.on {
+    opacity: 0.35;
   }
 }
