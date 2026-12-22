@@ -171,7 +171,7 @@ export async function mountNotepad({container,options,capabilities}){
 
   const actions={
     new:newDocument,
-    save:()=>save(false),
+    save:async()=>{if(await save(false))hideList({restore:'text'});},
     saveas:()=>save(true),
     download,
     open:async()=>{if(!listEl.hidden){hideList({restore:'opener'});return;}await refreshList();if(!closed)showList();},

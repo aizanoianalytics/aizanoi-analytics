@@ -479,7 +479,7 @@ export async function mountWebEditor({container,options,capabilities}){
         return;
       }
       if(action==='run')runPreview();
-      else if(action==='save')await saveFile(false);
+      else if(action==='save'){if(await saveFile(false))hideProjects('editor');}
       else if(action==='saveas')await saveFile(true);
       else if(action==='new')await newFile();
       else if(action==='open'){if(!projectPanel.hidden)hideProjects();else{await refreshFiles();showProjects();}}

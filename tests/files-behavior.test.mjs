@@ -1,13 +1,16 @@
 /** Executes the real Files (Workspace) and Recycle Bin apps on the real Workspace core. */
-import test from 'node:test';
+import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from './fixtures/app-harness.mjs';
 import { makeEvent, until, wait } from './fixtures/mini-dom.mjs';
 import { mount as mountFiles } from '../frontend/js/v3/apps/workspace/src/index.js';
 import { mount as mountBin } from '../frontend/js/v3/apps/recycle-bin/src/index.js';
 
-const files = (page, options) => mountFiles({ container:page.container, capabilities:page.capabilities, options });
-const bin = (page) => mountBin({ container:page.container, capabilities:page.capabilities });
+// Tests share one global document, so a window left open would act on the next test's page.
+const openWindows = [];
+afterEach(() => { for (const close of openWindows.splice(0)) close(); });
+const files = async (page, options) => { const close = await mountFiles({ container:page.container, capabilities:page.capabilities, options }); openWindows.push(close); return close; };
+const bin = async (page) => { const app = await mountBin({ container:page.container, capabilities:page.capabilities }); openWindows.push(app.cleanup); return app; };
 const add = (page, name, extra = {}) => page.fs.createFile({ name, blob:new Blob([name], { type:extra.mime || 'text/plain' }), ...extra });
 const listed = (page, attr) => page.container.querySelectorAll(`[${attr}]`).map((node) => node.getAttribute(attr));
 const change = (page, selector, list) => { const input = page.find(selector); input.files = list; input.dispatchEvent(makeEvent('change')); };
