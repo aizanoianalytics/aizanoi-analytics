@@ -447,8 +447,11 @@ export async function mountWebEditor({container,options,capabilities}){
       if(!tabIndent||event.shiftKey||tabEscape||event.ctrlKey||event.altKey||event.metaKey)return;
       event.preventDefault();
       const node=event.target,start=node.selectionStart,end=node.selectionEnd;
-      node.setRangeText('  ',start,end,'end');
-      node.dispatchEvent(new Event('input',{bubbles:true}));
+      // execCommand is the only insertion that stays in the browser's undo history; it fires `input` itself.
+      if(!document.execCommand?.('insertText',false,'  ')){
+        node.setRangeText('  ',start,end,'end');
+        node.dispatchEvent(new Event('input',{bubbles:true}));
+      }
       return;
     }
     if(event.target.matches('[data-web-source]')&&tabEscape&&event.key!=='Tab'&&event.key!=='Shift'&&event.key!=='Escape')tabEscape=false;

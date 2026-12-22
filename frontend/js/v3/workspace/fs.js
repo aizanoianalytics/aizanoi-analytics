@@ -290,7 +290,7 @@ export async function childrenOf(id) {
 /** A name is a label, never a path: keep it one visible, bounded line that is safe as a download name. */
 export function cleanName(value, fallback = 'untitled') {
   const name = String(value ?? '')
-    .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]+/g, ' ')
+    .replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]+/gu, ' ')
     .replace(/[\\/]+/g, '-')
     .replace(/\s+/g, ' ')
     .trim();

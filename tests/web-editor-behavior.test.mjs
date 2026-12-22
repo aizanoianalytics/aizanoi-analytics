@@ -83,6 +83,15 @@ test('only the preview frame of the current run can write to the console', async
   assert.deepEqual(Object.keys(sent[0].message.source), ['html']);
 });
 
+test('Tab indents through the undoable insertion when the browser has one, and works without it', async () => {
+  const page = await openPage(); await start(page); const source = page.find(SOURCE);
+  page.input(SOURCE, 'ab'); source.selectionStart = source.selectionEnd = 1;
+  assert.equal(page.key(SOURCE, 'Tab').defaultPrevented, true); assert.equal(source.value, 'a  b');
+  const commands = []; page.document.execCommand = (...args) => { commands.push(args); return true; };
+  page.key(SOURCE, 'Tab'); assert.deepEqual(commands, [['insertText', false, '  ']]); assert.equal(source.value, 'a  b', 'never inserted twice');
+  page.key(SOURCE, 'Escape'); assert.equal(page.key(SOURCE, 'Tab').defaultPrevented, false, 'Escape then Tab leaves the editor');
+});
+
 test('closing removes every listener', async () => {
   const page = await openPage(); const app = await start(page); page.input(SOURCE, 'x'); app.cleanup();
   assert.equal(page.container.listenerCount() + page.window.listenerCount() + page.document.listenerCount(), 0);
