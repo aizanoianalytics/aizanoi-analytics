@@ -136,5 +136,21 @@
     return say;
   }
 
-  window.AizanoiGames = Object.freeze({ read, list, save, best, toolbar, refreshToolbar, setPauseButton, setText, onScreen, isEditable, acceptsKey, liveRegion });
+  /**
+   * Give a canvas enough backing pixels for the size it is shown at, and keep drawing in its own units.
+   * The 400-pixel boards are stretched to twice that on a laptop and more on a phone, which blurred them.
+   * Returns the context and the scale; shadowBlur ignores transforms, so multiply it by the scale.
+   */
+  function sharpen(canvas) {
+    const ctx = canvas.getContext('2d');
+    const ratio = Number(window.devicePixelRatio);
+    if (!(ratio > 0)) return { ctx, scale: 1 };
+    const scale = Math.min(3, Math.ceil(ratio) + 1);
+    canvas.width *= scale;
+    canvas.height *= scale;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    return { ctx, scale };
+  }
+
+  window.AizanoiGames = Object.freeze({ read, list, save, best, toolbar, refreshToolbar, setPauseButton, setText, onScreen, isEditable, acceptsKey, liveRegion, sharpen });
 })();

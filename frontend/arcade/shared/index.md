@@ -36,7 +36,7 @@ Exposes `window.ArenaStage`; load it before `game.js`.
 - `show(first, last)`: when a match starts, scrolls the scoreboard (`first`) to the
   top unless everything down to `last` is already on screen.
 - `reveal(result, stage)`: scrolls to the result unless the visitor left the stage.
-- `control(bar, startButton, stop)`: adds one Start / Stop / Play again button to the
+- `control(bar, startButton, stop)`: adds one Stop / Play again button to the
   scoreboard and returns `sync(isRunning)`. Call `sync` wherever the start button changes.
 
 ## custom-bot.js

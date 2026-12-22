@@ -31,15 +31,16 @@
         <p class="ag-hint"><kbd>←</kbd><kbd>→</kbd> move · <kbd>↑</kbd> rotate · <kbd>↓</kbd> drop · <kbd>Space</kbd> hard drop · <kbd>P</kbd> pause. On touch, tap a side to move, the top to rotate, the bottom to drop; double tap the bottom for hard drop.</p>
       </div>`;
 
+    const utils = window.AizanoiGames;
     const canvas = container.querySelector('[data-bf-canvas]');
     const nextCanvas = container.querySelector('[data-bf-next]');
-    const ctx = canvas.getContext('2d');
-    const nctx = nextCanvas.getContext('2d');
+    const { ctx } = utils.sharpen(canvas);
+    const { ctx: nctx } = utils.sharpen(nextCanvas);
+    const PW = COLS * CELL, PH = ROWS * CELL;
     const scoreEl = container.querySelector('[data-bf-score]');
     const linesEl = container.querySelector('[data-bf-lines]');
     const statusEl = container.querySelector('[data-bf-status]');
     const pauseBtn = container.querySelector('[data-bf-pause]');
-    const utils = window.AizanoiGames;
     const say = utils.liveRegion(container.querySelector('.ag-cab'));
     const FONT = '"Inter", system-ui, "Segoe UI", sans-serif';
     let paused = false;
@@ -103,30 +104,50 @@
     }
     function hardDrop() { while (!collide(piece.x, piece.y + 1, piece.cells)) { piece.y++; score += 1; } drop(); scoreEl.textContent = Math.floor(score); }
     function drawCell(context, x, y, color, size = CELL) {
+      const left = x * size + 1, top = y * size + 1, side = size - 2;
       context.fillStyle = color;
-      context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-      context.fillStyle = 'rgba(255,255,255,.25)';
-      context.fillRect(x * size + 1, y * size + 1, size - 2, 3);
+      context.beginPath();
+      if (context.roundRect) context.roundRect(left, top, side, side, 3); else context.rect(left, top, side, side);
+      context.fill();
+      context.fillStyle = 'rgba(255,255,255,.3)';
+      context.fillRect(left + 2, top + 1, side - 4, 2);
+      context.fillStyle = 'rgba(4,8,20,.22)';
+      context.fillRect(left + 2, top + side - 4, side - 4, 3);
     }
     function drawNext() {
-      nctx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
-      next?.cells.forEach((row, y) => row.forEach((value, x) => { if (value) drawCell(nctx, x, y, next.color); }));
+      nctx.clearRect(0, 0, 4 * CELL, 4 * CELL);
+      if (!next) return;
+      const dx = (4 - next.cells[0].length) / 2, dy = (4 - next.cells.length) / 2;
+      next.cells.forEach((row, y) => row.forEach((value, x) => { if (value) drawCell(nctx, x + dx, y + dy, next.color); }));
     }
     function draw() {
       ctx.fillStyle = '#0d1524';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, PW, PH);
+      ctx.fillStyle = 'rgba(150,180,230,.07)';
+      for (let x = 1; x < COLS; x++) ctx.fillRect(x * CELL - .5, 0, 1, PH);
+      for (let y = 1; y < ROWS; y++) ctx.fillRect(0, y * CELL - .5, PW, 1);
       grid.forEach((row, y) => row.forEach((cell, x) => { if (cell) drawCell(ctx, x, y, cell); }));
+      if (piece && !over) {
+        // Where the form would land.
+        let land = piece.y;
+        while (!collide(piece.x, land + 1, piece.cells)) land++;
+        ctx.strokeStyle = piece.color;
+        ctx.globalAlpha = .5;
+        ctx.lineWidth = 1.5;
+        piece.cells.forEach((row, y) => row.forEach((value, x) => { if (value && land + y >= 0) ctx.strokeRect((piece.x + x) * CELL + 2.5, (land + y) * CELL + 2.5, CELL - 5, CELL - 5); }));
+        ctx.globalAlpha = 1;
+      }
       if (piece) piece.cells.forEach((row, y) => row.forEach((value, x) => { if (value && piece.y + y >= 0) drawCell(ctx, piece.x + x, piece.y + y, piece.color); }));
       if (over || paused) {
         ctx.fillStyle = 'rgba(6,10,18,.72)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, PW, PH);
         ctx.fillStyle = '#d9c2ff';
         ctx.font = `700 22px ${FONT}`;
         ctx.textAlign = 'center';
-        ctx.fillText(over ? 'Game over' : 'Paused', canvas.width / 2, canvas.height / 2 - 8);
+        ctx.fillText(over ? 'Game over' : 'Paused', PW / 2, PH / 2 - 8);
         ctx.font = `13px ${FONT}`;
         ctx.fillStyle = '#9fb0c8';
-        ctx.fillText(over ? 'Press Space or New game' : 'Press P or Resume', canvas.width / 2, canvas.height / 2 + 18);
+        ctx.fillText(over ? 'Press Space or New game' : 'Press P or Resume', PW / 2, PH / 2 + 18);
       }
     }
     function endGame() {

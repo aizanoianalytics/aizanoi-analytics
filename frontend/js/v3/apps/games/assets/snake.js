@@ -14,13 +14,14 @@
           <div class="ag-stat"><span>Score</span><output id="snake-score" aria-live="off">0000</output></div>
           <div class="ag-stat"><span>Length</span><output id="snake-length" aria-live="off">3</output></div>
         </div>
-        <div class="ag-screen"><canvas id="snake-canvas" width="${W * CELL}" height="${H * CELL}" tabindex="0" aria-label="Signal Snake playfield. Use the arrow keys, or tap the playfield in the direction you want to turn."></canvas></div>
+        <div class="ag-screen"><canvas id="snake-canvas" width="${W * CELL}" height="${H * CELL}" tabindex="0" aria-label="Signal Snake playfield. Use the arrow keys, or swipe on the playfield."></canvas></div>
         <p class="ag-status" id="snake-status"></p>
-        <p class="ag-hint"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> steer · <kbd>P</kbd> pause · <kbd>Space</kbd> restart. On touch, tap the playfield to turn toward that side of the snake.</p>
+        <p class="ag-hint"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> steer · <kbd>P</kbd> pause · <kbd>Space</kbd> restart. On touch, swipe on the playfield, or tap the side you want to turn to.</p>
       </div>`;
     const cab = container.querySelector('.ag-cab');
     const canvas = container.querySelector('#snake-canvas');
-    const ctx = canvas.getContext('2d');
+    const { ctx, scale } = utils.sharpen(canvas);
+    const PW = W * CELL, PH = H * CELL;
     const scoreEl = container.querySelector('#snake-score');
     const lengthEl = container.querySelector('#snake-length');
     const statusEl = container.querySelector('#snake-status');
@@ -60,14 +61,33 @@
       if (turns.length < 2) turns.push(next);
     }
 
+    let touch = null;
     function onPointerDown(e) {
       canvas.focus({ preventScroll: true });
       if (e.pointerType === 'mouse' || !snake?.length) return;
       e.preventDefault();
+      touch = { id: e.pointerId, x: e.clientX, y: e.clientY, swiped: false };
+      canvas.setPointerCapture?.(e.pointerId);
+    }
+
+    function onPointerMove(e) {
+      if (!touch || e.pointerId !== touch.id) return;
+      const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+      touch.x = e.clientX; touch.y = e.clientY; touch.swiped = true;
+      setDirection(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'));
+    }
+
+    /** A finger that did not swipe is a tap: turn toward that side of the snake. */
+    function onPointerUp(e) {
+      if (!touch || e.pointerId !== touch.id) return;
+      const tapped = !touch.swiped && e.type === 'pointerup';
+      touch = null;
+      if (!tapped) return;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
-      const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const x = (e.clientX - rect.left) * (PW / rect.width);
+      const y = (e.clientY - rect.top) * (PH / rect.height);
       const dx = x - (snake[0].x + .5) * CELL, dy = y - (snake[0].y + .5) * CELL;
       if (Math.abs(dx) < CELL * .4 && Math.abs(dy) < CELL * .4) return;
       setDirection(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'));
@@ -109,17 +129,17 @@
     }
 
     function draw() {
-      const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      const bg = ctx.createLinearGradient(0, 0, 0, PH);
       bg.addColorStop(0, '#081828'); bg.addColorStop(1, '#030b13');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, PW, PH);
 
       ctx.strokeStyle = 'rgba(104,155,192,.10)'; ctx.lineWidth = 1;
-      for (let x = 0; x <= W; x++) { ctx.beginPath(); ctx.moveTo(x * CELL + .5, 0); ctx.lineTo(x * CELL + .5, canvas.height); ctx.stroke(); }
-      for (let y = 0; y <= H; y++) { ctx.beginPath(); ctx.moveTo(0, y * CELL + .5); ctx.lineTo(canvas.width, y * CELL + .5); ctx.stroke(); }
+      for (let x = 0; x <= W; x++) { ctx.beginPath(); ctx.moveTo(x * CELL + .5, 0); ctx.lineTo(x * CELL + .5, PH); ctx.stroke(); }
+      for (let y = 0; y <= H; y++) { ctx.beginPath(); ctx.moveTo(0, y * CELL + .5); ctx.lineTo(PW, y * CELL + .5); ctx.stroke(); }
 
       if (food) {
         const fx = food.x * CELL + CELL / 2, fy = food.y * CELL + CELL / 2;
-        ctx.save(); ctx.shadowColor = '#ff6d55'; ctx.shadowBlur = 14 + pulse * 2;
+        ctx.save(); ctx.shadowColor = '#ff6d55'; ctx.shadowBlur = (14 + pulse * 2) * scale;
         const fg = ctx.createRadialGradient(fx - 3, fy - 4, 2, fx, fy, 9);
         fg.addColorStop(0, '#fff0ae'); fg.addColorStop(.24, '#ff855f'); fg.addColorStop(1, '#c8242d');
         ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
@@ -129,7 +149,7 @@
         const s = snake[i];
         const x = s.x * CELL + 2, y = s.y * CELL + 2, w = CELL - 4;
         const g = ctx.createLinearGradient(x, y, x + w, y + w);
-        if (i === 0) { g.addColorStop(0, '#78f0b2'); g.addColorStop(1, '#168f62'); ctx.shadowColor = '#4ff1aa'; ctx.shadowBlur = 10; }
+        if (i === 0) { g.addColorStop(0, '#78f0b2'); g.addColorStop(1, '#168f62'); ctx.shadowColor = '#4ff1aa'; ctx.shadowBlur = 10 * scale; }
         else { g.addColorStop(0, '#45a6e6'); g.addColorStop(1, '#205cb8'); ctx.shadowBlur = 0; }
         ctx.fillStyle = g; rounded(x, y, w, w, 4);
         ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x + 3, y + 3, w - 6, 2);
@@ -144,13 +164,13 @@
       ctx.shadowBlur = 0;
 
       if (paused && !over) {
-        ctx.fillStyle = 'rgba(2,8,14,.58)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.textAlign = 'center'; ctx.fillStyle = '#eef8ff'; ctx.font = `700 25px ${FONT}`; ctx.fillText('PAUSED', canvas.width / 2, canvas.height / 2);
+        ctx.fillStyle = 'rgba(2,8,14,.58)'; ctx.fillRect(0, 0, PW, PH);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#eef8ff'; ctx.font = `700 25px ${FONT}`; ctx.fillText('PAUSED', PW / 2, PH / 2);
       }
       if (over) {
-        ctx.fillStyle = 'rgba(2,8,14,.68)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.textAlign = 'center'; ctx.fillStyle = '#eef8ff'; ctx.font = `700 28px ${FONT}`; ctx.fillText(cleared ? 'BOARD FULL' : 'GAME OVER', canvas.width / 2, canvas.height / 2 - 8);
-        ctx.fillStyle = '#8fc9ef'; ctx.font = `13px ${FONT}`; ctx.fillText('Press Space or New game to play again', canvas.width / 2, canvas.height / 2 + 20);
+        ctx.fillStyle = 'rgba(2,8,14,.68)'; ctx.fillRect(0, 0, PW, PH);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#eef8ff'; ctx.font = `700 28px ${FONT}`; ctx.fillText(cleared ? 'BOARD FULL' : 'GAME OVER', PW / 2, PH / 2 - 8);
+        ctx.fillStyle = '#8fc9ef'; ctx.font = `13px ${FONT}`; ctx.fillText('Press Space or New game to play again', PW / 2, PH / 2 + 20);
       }
 
       utils.setText(scoreEl, String(score).padStart(4, '0'));
@@ -185,11 +205,17 @@
       window.removeEventListener('keydown', onKey);
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointercancel', onPointerUp);
     }
 
     window.addEventListener('keydown', onKey);
     document.addEventListener('visibilitychange', onVisibility);
     canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
     init();
     return dispose;
   }

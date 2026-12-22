@@ -261,6 +261,12 @@
     return `${RANKS[item.r - 1]}${SUIT_MARKS[item.s]}`;
   }
 
+  /** Rank and suit in the corner, a large suit (drawn by CSS from data-suit) in the middle. */
+  function face(button, item) {
+    button.textContent = cardLabel(item);
+    button.dataset.suit = SUIT_MARKS[item.s];
+  }
+
   function mount(host) {
     const utils = window.AizanoiGames;
     let game = createGame(Math.random, { drawCount: 1 });
@@ -330,7 +336,7 @@
       top.innerHTML = '';
       const stockBtn = document.createElement('button');
       stockBtn.type = 'button';
-      stockBtn.className = 'ag-card ag-stock' + (game.stock.length ? '' : ' is-empty');
+      stockBtn.className = 'ag-card ag-stock' + (game.stock.length ? ' is-back' : ' is-empty');
       stockBtn.setAttribute('data-sol-stock', '');
       stockBtn.setAttribute('aria-label', game.stock.length ? `Stock, ${game.stock.length} cards. Activate to draw.` : 'Stock is empty. Activate to recycle the waste.');
       stockBtn.textContent = game.stock.length ? `${game.stock.length}` : '\u21BB';
@@ -347,12 +353,13 @@
         btn.setAttribute('data-sol-waste', '');
         btn.setAttribute('aria-pressed', String(isSelected({ zone: 'waste' })));
         btn.setAttribute('aria-label', `Waste: ${describe(wasteTopCard)}`);
-        btn.textContent = cardLabel(wasteTopCard);
+        face(btn, wasteTopCard);
         waste.appendChild(btn);
       } else {
         const empty = document.createElement('span');
         empty.className = 'ag-slot';
-        empty.textContent = 'W';
+        empty.setAttribute('aria-hidden', 'true');
+        empty.textContent = '';
         waste.appendChild(empty);
       }
       top.appendChild(waste);
@@ -369,7 +376,7 @@
           btn.setAttribute('data-sol-foundation', String(index));
           btn.setAttribute('aria-pressed', String(picked));
           btn.setAttribute('aria-label', `Foundation ${index + 1}: ${describe(topCard)}`);
-          btn.textContent = cardLabel(topCard);
+          face(btn, topCard);
           slot.appendChild(btn);
         } else {
           const empty = document.createElement('button');
@@ -404,7 +411,7 @@
           btn.type = 'button';
           if (item.up) {
             btn.className = 'ag-card' + (RED.has(item.s) ? ' is-red' : '') + (isSelected({ zone: 'tableau', col, index }) ? ' is-selected' : '');
-            btn.textContent = cardLabel(item);
+            face(btn, item);
             btn.setAttribute('aria-pressed', String(isSelected({ zone: 'tableau', col, index })));
             btn.setAttribute('aria-label', `Tableau column ${col + 1}: ${describe(item)}`);
           } else {

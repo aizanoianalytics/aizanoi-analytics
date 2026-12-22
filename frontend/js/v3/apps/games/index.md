@@ -25,6 +25,7 @@ None. Arcade is a zero-capability module. It uses browser-local DOM, Canvas, ani
 - `assets/sudoku.js` — Sudoku: bounded local puzzle bank, game state and mount/cleanup factory. See [Sudoku validation](../../../../../tests/sudoku.test.mjs).
 - `assets/solitaire.js` — Klondike Solitaire: seeded 52-card deal, stock/waste/foundation/tableau rules, undo, win/dead-end detection and mount/cleanup factory. See [Solitaire validation](../../../../../tests/solitaire.test.mjs).
 - `assets/zuma.js` — Marble Serpent: procedural spiral track, chain physics, 3+ color-match pops with combos, five chambers, lives, and a polished canvas renderer (gradient orbs, sanctum glow, particles, floaters, shake). See [Marble Serpent validation](../../../../../tests/zuma.test.mjs).
+- `assets/covers/*.webp` — 640×400 pictures of each cabinet in play, taken from the running game; the launcher and `/arcade/` show them. Retake one when its cabinet's look changes.
 - `manifest.json` — installation identity.
 
 ## Sudoku
@@ -41,6 +42,8 @@ Controls: select a cell; 1–9 or the large keypad enters; Delete/Backspace/Eras
 
 Solitaire lives in this existing module, not a second app or shell. It has its own cabinet tile and public landing card. Klondike draw-1/draw-3 from a seeded shuffle; tableau builds down in alternating colours, only kings fill gaps, foundations build up by suit from aces, exposed tableau cards flip, every mutation is undoable, and the status line reports win, dead-end (no legal move with empty stock), or cards-home progress.
 
+Cards keep real proportions (5:7) and every size counts from the cabinet's own width, so the same table works from a 320px phone to a wide window.
+
 Controls: tap/click the stock to draw or recycle; select a card then its destination; tap the selected card again to send it home (only a pile's last card can go); a home card can be picked up and put back on the table for −15 points; Auto-home, Undo (or `U`), draw with `S`, auto-home with `F`, new game with `N`, `Esc` deselects (with nothing selected it closes the game). Keyboard focus stays on the played place after each move. Moving cards between columns scores nothing. No persistence beyond the score toolbar; the seven columns collapse gracefully to 320px phones with 44px action targets.
 
 `tests/browser/solitaire.test.mjs` is routine CI acceptance: actual launcher clicks, stock draw/undo round-trip, keyboard draw/undo, redeal validity, responsive layout and teardown.
@@ -56,6 +59,10 @@ Visuals are procedural canvas paint only — radial-gradient orbs with specular 
 ## Storage
 
 `localStorage['aizanoi-games']` is owned by Arcade and stores local score history only: the latest 20 plays per game, always including the lowest and highest score. Unreadable or wrongly shaped data counts as empty.
+
+## Layout and sharpness
+
+`.az-arcade` is a size container named `arcade`; `arcade.css` lays cabinets out by the window, not the screen. From 720px wide the playfield stands beside its controls and is sized from the window height, so it is never cut off. `AizanoiGames.sharpen(canvas)` gives a playfield backing pixels for the screen while the game keeps its own units.
 
 ## Input and pausing
 

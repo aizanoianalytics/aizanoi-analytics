@@ -15,7 +15,7 @@
 /* The start button of every arena looks the same. */
 .arena > main .arena-start { border-color: var(--arena-cta); background: var(--arena-cta); color: #fff; font-weight: 750; }
 .arena > main .arena-start:not(:disabled):hover { border-color: var(--arena-cta-hover); background: var(--arena-cta-hover); }
-/* Start / Stop / Play again beside the scoreboard (arena-stage.js). The scoreboards are dark or light. */
+/* Stop / Play again beside the scoreboard (arena-stage.js). The scoreboards are dark or light. */
 .arena > main .arena-control {
   min-height: 44px;
   margin-inline-start: auto;

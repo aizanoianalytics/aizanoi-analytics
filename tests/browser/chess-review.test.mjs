@@ -241,15 +241,19 @@ test('light shell, dark arena and phone input fit without horizontal overflow', 
         width: innerWidth,
         documentWidth: document.documentElement.scrollWidth,
         bodyWidth: document.body.scrollWidth,
-        background: body.backgroundColor,
+        background: body.backgroundImage,
+        canvas: body.getPropertyValue('--az-canvas').trim(),
+        text: body.color,
         stage: stage.backgroundColor,
         brand: brand.color,
         inputRight: input.right,
         inputLeft: input.left
       };
     });
-    assert.equal(metrics.background, 'rgb(244, 247, 252)');
-    assert.equal(metrics.brand, 'rgb(21, 36, 62)');
+    // The shell colours come from the site's tokens, not from a copy in chess.css.
+    assert.ok(metrics.canvas, 'the token sheet is loaded');
+    assert.match(metrics.background, /gradient/);
+    assert.equal(metrics.brand, metrics.text);
     assert.ok(metrics.documentWidth <= metrics.width);
     assert.ok(metrics.bodyWidth <= metrics.width);
     assert.ok(metrics.inputLeft >= 0 && metrics.inputRight <= metrics.width);

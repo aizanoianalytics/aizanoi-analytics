@@ -92,6 +92,22 @@ test('Signal Snake keeps two quick turns and may follow its own tail', () => {
   ring.dispose();
 });
 
+test('Signal Snake turns by swipe, and a tap still turns toward the tapped side', () => {
+  const env = cabinet('snake', { random: () => 0 });
+  const canvas = env.find('#snake-canvas');
+  const touch = (type, clientX, clientY) => env.fire(canvas, type, { pointerType: 'touch', pointerId: 5, clientX, clientY });
+  touch('pointerdown', 50, 50); touch('pointermove', 55, 52); touch('pointermove', 52, 90); touch('pointerup', 52, 90);
+  env.clock.advance(119 * 9);
+  // Down from row 7 the snake reaches the floor (row 14) in seven steps; going on to the right it would last nine.
+  assert.match(env.text('#snake-status'), /Run ended/);
+  env.key(' ');
+  const above = canvas.getBoundingClientRect().width * 10.5 / 20;
+  touch('pointerdown', above, 1); touch('pointerup', above, 1);
+  env.clock.advance(119 * 8);
+  assert.match(env.text('#snake-status'), /Run ended/, 'a tap above the snake turns it up');
+  env.dispose();
+});
+
 test('a held restart key does not start and lose new rounds', () => {
   const env = cabinet('snake');
   for (let i = 0; i < 20; i++) env.clock.advance(118);
@@ -143,7 +159,8 @@ test('Survey Mines: a drag cancels the long press and a right click still flags 
 test('Blockfall: quick side taps move, only a double tap in the drop zone hard-drops', () => {
   const env = cabinet('blockfall', { random: () => 0.3 });
   const canvas = env.find('[data-bf-canvas]');
-  const tap = (x, y) => env.fire(canvas, 'pointerdown', { pointerType: 'touch', clientX: x * 220, clientY: y * 440 });
+  const { width, height } = canvas.getBoundingClientRect();
+  const tap = (x, y) => env.fire(canvas, 'pointerdown', { pointerType: 'touch', clientX: x * width, clientY: y * height });
   tap(.1, .5); env.clock.advance(80); tap(.1, .5); env.clock.advance(80); tap(.9, .9);
   env.clock.frame();
   assert.equal(env.text('[data-bf-score]'), '0', 'no hard drop, no drop points');
@@ -186,8 +203,8 @@ test('Strata Breaker: holding an arrow glides at once and stops on release or fo
   const env = cabinet('brick');
   const api = env.find('#brick-canvas').getContext();
   const xs = [];
-  const original = api.createLinearGradient;
-  api.createLinearGradient = (x, y, ...rest) => { if (y === 275) xs.push(x); return original(x, y, ...rest); };
+  // The paddle is a painted-ahead picture of 76 by 11 with an 18-unit glow around it.
+  api.drawImage = (image, x, y, w, h) => { if (h === 11 + 36) xs.push(x + 18); };
   env.clock.frame(); env.key('ArrowRight');
   for (let i = 0; i < 6; i++) env.clock.frame(17);
   const moving = xs.at(-1);

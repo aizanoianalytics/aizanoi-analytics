@@ -561,28 +561,23 @@
       ctx.fill();
     }
 
-    function render() {
-      const track = state.track;
-      ctx.save();
-      if (state.shake > 0 && !calm?.matches) {
-        ctx.translate((state.random() - 0.5) * state.shake, (state.random() - 0.5) * state.shake);
-      }
+    // The sky, the glow and the wide spiral groove stay the same for a whole chamber: three strokes
+    // along the full spiral were the costliest part of a frame, so they are painted once and copied.
+    const scene = document.createElement('canvas');
+    scene.width = canvas.width;
+    scene.height = canvas.height;
+    let sceneTrack = null;
+
+    function paintScene(track) {
+      const ctx = scene.getContext('2d');
+      sceneTrack = track;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const bg = ctx.createLinearGradient(0, 0, 0, H);
       bg.addColorStop(0, '#0d2033');
       bg.addColorStop(0.55, '#081423');
       bg.addColorStop(1, '#050b14');
       ctx.fillStyle = bg;
       ctx.fillRect(-14, -14, W + 28, H + 28);
-
-      ctx.fillStyle = PAINT.star;
-      for (const star of stars) {
-        const alpha = 0.25 + 0.35 * Math.abs(Math.sin(elapsed * 0.7 + star.tw));
-        ctx.globalAlpha = alpha * 0.5;
-        ctx.beginPath();
-        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
 
       const glow = ctx.createRadialGradient(track.cx, track.cy, 10, track.cx, track.cy, 190);
       glow.addColorStop(0, 'rgba(212,175,55,.20)');
@@ -606,6 +601,28 @@
       ctx.strokeStyle = PAINT.trackEdge;
       ctx.lineWidth = 2;
       ctx.stroke();
+    }
+
+    function render() {
+      const track = state.track;
+      ctx.save();
+      if (state.shake > 0 && !calm?.matches) {
+        ctx.fillStyle = '#081423';
+        ctx.fillRect(0, 0, W, H);
+        ctx.translate((state.random() - 0.5) * state.shake, (state.random() - 0.5) * state.shake);
+      }
+      if (sceneTrack !== track) paintScene(track);
+      ctx.drawImage(scene, 0, 0, W, H);
+
+      ctx.fillStyle = PAINT.star;
+      for (const star of stars) {
+        const alpha = 0.25 + 0.35 * Math.abs(Math.sin(elapsed * 0.7 + star.tw));
+        ctx.globalAlpha = alpha * 0.5;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
 
       const entry = track.points[0];
       ctx.strokeStyle = PAINT.portal;

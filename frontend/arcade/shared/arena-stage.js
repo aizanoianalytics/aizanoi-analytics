@@ -35,7 +35,8 @@
   }
 
   /**
-   * One button beside the scoreboard: Start, then Stop while a match runs, then Play again.
+   * One button beside the scoreboard: Stop while a match runs, Play again afterwards.
+   * Before the first match the form's own start button is enough.
    * Start goes through the form's own button, so its checks stay in one place.
    */
   function control(bar, startButton, stop) {
@@ -52,7 +53,8 @@
     function sync(isRunning) {
       if (isRunning) played = true;
       running = isRunning;
-      button.textContent = running ? 'Stop' : played ? 'Play again' : startButton.textContent;
+      button.textContent = running ? 'Stop' : 'Play again';
+      button.hidden = !running && !played;
       button.disabled = !running && startButton.disabled;
       button.classList.toggle('is-running', running);
     }

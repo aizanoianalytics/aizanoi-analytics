@@ -22,7 +22,33 @@
       </div>`;
     const cab = container.querySelector('.ag-cab');
     const canvas = container.querySelector('#brick-canvas');
-    const ctx = canvas.getContext('2d');
+    const { ctx, scale } = utils.sharpen(canvas);
+    // Sky and glowing bricks change only when a brick breaks; painted ahead and copied on every frame.
+    const wall = document.createElement('canvas');
+    wall.width = canvas.width; wall.height = canvas.height;
+    const wallCtx = wall.getContext('2d');
+    let wallLeft = -1;
+    // The two glowing shapes, painted once: a canvas shadow is slow to redo sixty times a second.
+    const GLOW = 18;
+    const sprites = { paddle: sprite(PADDLE_W, PADDLE_H, paintPaddle), ball: sprite(BALL_R * 2, BALL_R * 2, paintBall) };
+    function sprite(w, h, paint) {
+      const image = document.createElement('canvas');
+      image.width = Math.round((w + 2 * GLOW) * scale); image.height = Math.round((h + 2 * GLOW) * scale);
+      const ink = image.getContext('2d');
+      ink.setTransform(scale, 0, 0, scale, GLOW * scale, GLOW * scale);
+      paint(ink);
+      return image;
+    }
+    function paintPaddle(ink) {
+      ink.shadowColor = '#82dcff'; ink.shadowBlur = 15 * scale;
+      const fill = ink.createLinearGradient(0, 0, PADDLE_W, PADDLE_H); fill.addColorStop(0, '#2e72c9'); fill.addColorStop(.5, '#8fd5ff'); fill.addColorStop(1, '#2653a3');
+      ink.fillStyle = fill; roundRect(0, 0, PADDLE_W, PADDLE_H, 5, ink);
+    }
+    function paintBall(ink) {
+      ink.shadowColor = '#d9f5ff'; ink.shadowBlur = 13 * scale;
+      const fill = ink.createRadialGradient(BALL_R - 2, BALL_R - 2, 1, BALL_R, BALL_R, BALL_R); fill.addColorStop(0, '#fff'); fill.addColorStop(.4, '#ccecff'); fill.addColorStop(1, '#659ad0');
+      ink.fillStyle = fill; ink.beginPath(); ink.arc(BALL_R, BALL_R, BALL_R, 0, Math.PI * 2); ink.fill();
+    }
     const scoreEl = container.querySelector('#brick-score');
     const livesEl = container.querySelector('#brick-lives');
     const statusEl = container.querySelector('#brick-status');
@@ -114,27 +140,29 @@
       if (ballY > H + BALL_R) { lives--; if (lives <= 0) { end(false); return; } resetBall(); say(`${lives} ${lives === 1 ? 'life' : 'lives'} left`); }
     }
 
-    function roundRect(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); }
-    function draw() {
+    function roundRect(x, y, w, h, r, ctx) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); }
+    function paintWall(ctx) {
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
       const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#07172a'); bg.addColorStop(1, '#02060b'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
       for (let i = 0; i < 38; i++) { const x = (i * 83) % W, y = (i * 47) % H, a = .12 + ((i % 5) / 25); ctx.fillStyle = 'rgba(155,205,255,' + a + ')'; ctx.fillRect(x, y, 1 + (i % 2), 1 + (i % 2)); }
       ctx.fillStyle = 'rgba(48,102,159,.10)'; for (let y = 22; y < H; y += 22) ctx.fillRect(0, y, W, 1);
 
       for (const b of bricks) {
         if (!b.alive) continue;
-        ctx.save(); ctx.shadowColor = b.colors[0]; ctx.shadowBlur = 6;
+        ctx.save(); ctx.shadowColor = b.colors[0]; ctx.shadowBlur = 6 * scale;
         const g = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h); g.addColorStop(0, b.colors[0]); g.addColorStop(1, b.colors[1]);
-        ctx.fillStyle = g; roundRect(b.x, b.y, b.w, b.h, 3);
+        ctx.fillStyle = g; roundRect(b.x, b.y, b.w, b.h, 3, ctx);
         ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(b.x + 3, b.y + 2, b.w - 6, 2); ctx.restore();
       }
+    }
+    function draw() {
+      const left = bricks.reduce((sum, b) => sum + (b.alive ? 1 : 0), 0);
+      if (left !== wallLeft) { wallLeft = left; paintWall(wallCtx); }
+      ctx.drawImage(wall, 0, 0, W, H);
 
       trail.forEach((p, i) => { const alpha = (i + 1) / trail.length * .22; ctx.fillStyle = 'rgba(151,218,255,' + alpha + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, BALL_R * (i + 1) / trail.length, 0, Math.PI * 2); ctx.fill(); });
-      ctx.save(); ctx.shadowColor = '#82dcff'; ctx.shadowBlur = 15;
-      const pg = ctx.createLinearGradient(paddleX, H - 25, paddleX + PADDLE_W, H - 14); pg.addColorStop(0, '#2e72c9'); pg.addColorStop(.5, '#8fd5ff'); pg.addColorStop(1, '#2653a3');
-      ctx.fillStyle = pg; roundRect(paddleX, H - 24, PADDLE_W, PADDLE_H, 5); ctx.restore();
-      ctx.save(); ctx.shadowColor = '#d9f5ff'; ctx.shadowBlur = 13;
-      const ballG = ctx.createRadialGradient(ballX - 2, ballY - 2, 1, ballX, ballY, BALL_R); ballG.addColorStop(0, '#fff'); ballG.addColorStop(.4, '#ccecff'); ballG.addColorStop(1, '#659ad0');
-      ctx.fillStyle = ballG; ctx.beginPath(); ctx.arc(ballX, ballY, BALL_R, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      ctx.drawImage(sprites.paddle, paddleX - GLOW, H - 24 - GLOW, PADDLE_W + 2 * GLOW, PADDLE_H + 2 * GLOW);
+      ctx.drawImage(sprites.ball, ballX - BALL_R - GLOW, ballY - BALL_R - GLOW, 2 * (BALL_R + GLOW), 2 * (BALL_R + GLOW));
 
       for (const p of particles) { ctx.globalAlpha = Math.max(0, p.life / 36); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 2.5, 2.5); }
       ctx.globalAlpha = 1;

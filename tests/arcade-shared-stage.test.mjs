@@ -60,7 +60,7 @@ test('the result is shown unless the visitor scrolled away from the stage', () =
   assert.equal(far.scrolled, undefined);
 });
 
-test('one button starts, stops and replays; starting goes through the form button', () => {
+test('one button stops and replays; replaying goes through the form button', () => {
   const { ArenaStage } = stagePage();
   const bar = new Node();
   const start = Object.assign(new Node(), { textContent: 'Kick off', disabled: true });
@@ -69,17 +69,15 @@ test('one button starts, stops and replays; starting goes through the form butto
   start.addEventListener('click', () => started++);
   const sync = ArenaStage.control(bar, start, () => stopped++);
   const [button] = bar.children;
-  assert.deepEqual([button.textContent, button.disabled], ['Kick off', true]);
-  start.disabled = false;
-  sync(false);
-  button.click();
+  assert.equal(button.hidden, true, 'no second start button before the first match');
   start.disabled = true;
   sync(true);
-  assert.deepEqual([button.textContent, button.disabled], ['Stop', false]);
+  assert.deepEqual([button.textContent, button.disabled, button.hidden], ['Stop', false, false]);
   button.click();
   start.disabled = false;
   sync(false);
   assert.equal(button.textContent, 'Play again');
+  button.click();
   assert.deepEqual([started, stopped], [1, 1]);
 });
 
