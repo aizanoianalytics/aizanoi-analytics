@@ -1,7 +1,14 @@
 /**
  * ui.js — Comprehensive HUD, Minimap, Evidence Lens, Teleport Menu, & Source Dialogs
- * Aizanoi Analytics unified worlds runtime (originally Athens 450-430 BCE reference implementation)
+ * Aizanoi Analytics unified worlds runtime
  */
+
+// Visitors read these; `type` is the engine's word ("round", "stoa").
+const TYPE_NAMES = {
+  temple: 'Temple', forum: 'Public square', round: 'Market building', theatre: 'Theatre',
+  stadium: 'Stadium', bath: 'Baths', stoa: 'Street', bridge: 'Bridge',
+  house: 'Town house', dressing: 'Set dressing',
+};
 
 export class UISystem {
   constructor(cityData, camera, collisionSystem) {
@@ -24,6 +31,8 @@ export class UISystem {
     ].join(',');
     this._modalStates = new Map();
     this._activeModal = null;
+    /** Called with true/false when a dialog takes or gives back the floor. */
+    this.onModalChange = null;
 
     this.evidenceColors = {
       archaeological: '#77b989',
@@ -68,6 +77,16 @@ export class UISystem {
 
     this.infoCard = document.getElementById('info-card');
     this.infoCardTimer = null;
+    if (this.infoCard) {
+      // The card closes itself, but never under someone who is reading its
+      // source link with the pointer or the keyboard on it.
+      const hold = () => clearTimeout(this.infoCardTimer);
+      const release = () => this._scheduleInfoCardClose();
+      this.infoCard.addEventListener('mouseenter', hold);
+      this.infoCard.addEventListener('focusin', hold);
+      this.infoCard.addEventListener('mouseleave', release);
+      this.infoCard.addEventListener('focusout', release);
+    }
 
     // HUD DOM writes are throttled: text nodes and canvas repaints cost more
     // than they look at 120 Hz, and compass/place text changing 120×/s is
@@ -88,12 +107,16 @@ export class UISystem {
     }
     if (this.teleportSearch) {
       this.teleportSearch.addEventListener('input', (e) => {
-        const query = e.target.value.toLowerCase();
+        const query = e.target.value.trim().toLowerCase();
+        let hits = 0;
         const items = this.teleportList ? this.teleportList.querySelectorAll('li') : [];
         items.forEach((item) => {
           const text = item.textContent.toLowerCase();
-          item.style.display = text.includes(query) ? 'flex' : 'none';
+          const shown = text.includes(query);
+          item.style.display = shown ? '' : 'none';
+          if (shown) hits += 1;
         });
+        if (this.teleportEmpty) this.teleportEmpty.hidden = hits > 0;
       });
     }
 
@@ -141,18 +164,21 @@ export class UISystem {
           this.closeModal(this._activeModal);
           return;
         }
-        this.hideEvidencePanel();
-        this.hideInfoCard();
+        // Say whether Escape was used up, so it only leaves the world when
+        // there was nothing here to close.
+        const closedPanel = this.hideEvidencePanel();
+        if (this.hideInfoCard() || closedPanel) e.preventDefault();
       }
     });
 
-    // Close overlay menus when tapping/clicking outside them (mobile has no Escape key;
-    // desktop users expect outside-click dismiss like every other modal).
+    // Tapping beside a dialog closes it (a phone has no Escape key). A dialog's
+    // backdrop is the dialog element itself, so "outside" means exactly it.
     document.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('#teleport-menu, #research-modal, #evidence-panel, #info-card, .hud-top, .hud-bottom, #mobile-controls')) return;
-      this.hideTeleportMenu();
-      this.hideSourcesModal();
-      this.hideInfoCard();
+      if (this._activeModal && e.target === this._activeModal && this._activeModal !== this.introModal) {
+        this.closeModal(this._activeModal);
+        return;
+      }
+      if (!e.target.closest?.('#info-card, .hud-top, .hud-bottom, #mobile-controls, #tour-bar')) this.hideInfoCard();
     });
   }
 
@@ -236,6 +262,7 @@ export class UISystem {
     modal.setAttribute('aria-hidden', 'false');
     this._activeModal = modal;
     this._setBackgroundInert(modal, state);
+    this.onModalChange?.(true);
 
     if (modal === this.teleportMenu) {
       document.getElementById('btn-teleport')?.setAttribute('aria-expanded', 'true');
@@ -254,7 +281,10 @@ export class UISystem {
     modal.style.display = 'none';
     modal.setAttribute('aria-hidden', 'true');
     this._restoreBackgroundInert(state);
-    if (this._activeModal === modal) this._activeModal = null;
+    if (this._activeModal === modal) {
+      this._activeModal = null;
+      this.onModalChange?.(false);
+    }
 
     if (wasOpen) this._focusAfterModal(modal, state.opener);
     state.opener = null;
@@ -262,6 +292,11 @@ export class UISystem {
       document.getElementById('btn-teleport')?.setAttribute('aria-expanded', 'false');
     }
     return true;
+  }
+
+  /** True while a dialog has the floor and the world behind it should wait. */
+  get isModalOpen() {
+    return this._activeModal !== null;
   }
 
   _setPressed(ids, pressed) {
@@ -310,7 +345,10 @@ export class UISystem {
     // Center and rotate canvas to match player heading
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate(-playerAngle);
+    // Heading up. Yaw grows to the left and canvas angles grow clockwise, so the
+    // map turns WITH the yaw; the opposite sign was right only when facing north
+    // or south and pointed the visitor the wrong way everywhere else.
+    ctx.rotate(playerAngle);
 
     // 1. Draw Waters
     if (this.cityData.WATERS) {
@@ -365,15 +403,12 @@ export class UISystem {
 
         if (this.evidenceActive && b.evidence) {
           ctx.fillStyle = this.evidenceColors[b.evidence.level] || '#c69a4b';
-        } else if (b.id === 'parthenon') {
-          ctx.fillStyle = '#f0e6d2';
         } else {
           ctx.fillStyle = '#8f7e65';
         }
 
         ctx.save();
         ctx.translate(bx, bz);
-        if (b.rot) ctx.rotate(b.rot);
         ctx.fillRect(-bw / 2, -bd / 2, bw, bd);
         ctx.strokeStyle = 'rgba(0,0,0,0.5)';
         ctx.lineWidth = 1;
@@ -423,7 +458,9 @@ export class UISystem {
   }
 
   hideEvidencePanel() {
-    if (this.evidencePanel) this.evidencePanel.classList.add('hidden');
+    if (!this.evidencePanel || this.evidencePanel.classList.contains('hidden')) return false;
+    this.evidencePanel.classList.add('hidden');
+    return true;
   }
 
   _populateEvidenceList() {
@@ -431,16 +468,16 @@ export class UISystem {
     this.monumentsList.innerHTML = '';
 
     const sorted = [...this.cityData.BUILDINGS].sort((a, b) => a.name.localeCompare(b.name));
-    for (const b of sorted) {
+    // Everything that is not a monument comes last and says plainly what it is.
+    for (const b of [...sorted, ...(this.cityData.CONTEXT_LAYERS || [])]) {
       const item = document.createElement('div');
       item.className = 'monument-item';
       const level = b.evidence?.level || 'plausible';
-      const levelShort = level.substring(0, 4);
 
       item.innerHTML = `
         <div class="monument-item__header">
           <span class="monument-item__name">${b.name}</span>
-          <span class="badge evidence-${level} ${levelShort}">${level}</span>
+          <span class="badge evidence-${level}">${level}</span>
         </div>
         <div class="monument-item__detail">${b.detail || ''}</div>
       `;
@@ -453,9 +490,10 @@ export class UISystem {
   toggleTeleportMenu(opener = document.activeElement) {
     if (!this.teleportMenu) return;
     if (this.teleportMenu.classList.contains('hidden')) {
-      if (this.teleportSearch) {
-        this.teleportSearch.value = '';
-      }
+      // Clearing the field must also clear the filter it left on the list.
+      if (this.teleportSearch) this.teleportSearch.value = '';
+      for (const item of this.teleportList?.querySelectorAll('li') || []) item.style.display = '';
+      if (this.teleportEmpty) this.teleportEmpty.hidden = true;
       return this.openModal(this.teleportMenu, opener, this.teleportSearch);
     } else {
       return this.hideTeleportMenu();
@@ -471,6 +509,13 @@ export class UISystem {
     this.teleportList.innerHTML = '';
 
     const list = this.cityData.TELEPORTS || [];
+    this.teleportEmpty = document.createElement('p');
+    this.teleportEmpty.className = 'teleport-empty';
+    this.teleportEmpty.setAttribute('role', 'status');
+    this.teleportEmpty.textContent = 'No landmark with that name.';
+    this.teleportEmpty.hidden = true;
+    this.teleportList.after?.(this.teleportEmpty);
+
     for (const item of list) {
       const li = document.createElement('li');
       const button = document.createElement('button');
@@ -486,8 +531,6 @@ export class UISystem {
       action.textContent = 'Fast Travel ➔';
       button.append(name, action);
 
-      button.addEventListener('mouseenter', () => { button.style.background = 'rgba(211, 166, 90, 0.15)'; });
-      button.addEventListener('mouseleave', () => { button.style.background = 'transparent'; });
       button.addEventListener('click', () => {
         if (this.onTeleport) {
           this.onTeleport(item.id);
@@ -548,8 +591,7 @@ export class UISystem {
     const level = building.evidence?.level || 'plausible';
     if (metaEl) {
       metaEl.innerHTML = `
-        <span>${building.type ? building.type.toUpperCase() : 'STRUCTURE'}</span> ·
-        <span>${building.state || 'standing'}</span>
+        <span>${TYPE_NAMES[building.type] || 'Structure'}</span>
         <span class="badge evidence-${level}">${level}</span>
       `;
     }
@@ -574,14 +616,32 @@ export class UISystem {
 
     this.infoCard.classList.remove('hidden');
 
-    if (this.infoCardTimer) clearTimeout(this.infoCardTimer);
-    this.infoCardTimer = setTimeout(() => {
-      this.hideInfoCard();
-    }, 9000);
+    this._scheduleInfoCardClose();
+  }
+
+  _scheduleInfoCardClose() {
+    clearTimeout(this.infoCardTimer);
+    this.infoCardTimer = setTimeout(() => this.hideInfoCard(), 9000);
   }
 
   hideInfoCard() {
-    if (this.infoCard) this.infoCard.classList.add('hidden');
+    clearTimeout(this.infoCardTimer);
+    if (!this.infoCard || this.infoCard.classList.contains('hidden')) return false;
+    this.infoCard.classList.add('hidden');
+    return true;
+  }
+
+  /** One short line for things that need saying but no dialog. */
+  announce(text, ms = 3000) {
+    const toast = document.getElementById('world-toast');
+    if (!toast) return;
+    toast.textContent = text;
+    toast.classList.add('is-shown');
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => {
+      toast.classList.remove('is-shown');
+      toast.textContent = '';
+    }, ms);
   }
 
   /* ── Place Name HUD ─────────────────────────────────────── */
@@ -620,26 +680,28 @@ export class UISystem {
       }
     }
 
-    if (this.placeNameEl) {
-      this.placeNameEl.textContent = currentRegion ? currentRegion.name : (this.cityData.CITY?.title || 'Unknown Region');
-    }
-
-    if (this.placeDetailEl && nearest) {
-      const distM = Math.round(minDist * 0.7); // 1 unit ≈ 0.7m
-      this.placeDetailEl.textContent = `Near ${nearest.name} (${distM}m)`;
-    }
+    // No distance in metres: the plan is compressed by different factors along
+    // and across the valley, so no figure from it would be true.
+    const place = currentRegion ? currentRegion.name : (this.cityData.CITY?.title || '');
+    if (this.placeNameEl && this.placeNameEl.textContent !== place) this.placeNameEl.textContent = place;
+    const detail = nearest ? `Near ${nearest.name}` : '';
+    if (this.placeDetailEl && this.placeDetailEl.textContent !== detail) this.placeDetailEl.textContent = detail;
   }
 
   /* ── Per-frame HUD update (throttled DOM flush) ──────────── */
 
   updateHud(dt, playerX, playerZ, playerAngle) {
     // Flush player-driven HUD elements at ~12.5 Hz instead of every animation
-    // frame. Accumulator-based so the throttle is frame-rate independent; the
-    // minimap still redraws (canvas is cheap) but text stays off the hot path.
+    // frame, and repaint the minimap at 30. Accumulator-based so the throttle is
+    // frame-rate independent.
     this._hudAccumulator += dt;
+    this._mapAccumulator = (this._mapAccumulator || 0) + dt;
     const flush = this._hudAccumulator >= 0.08;
     if (flush) this._hudAccumulator = 0;
-    this.updateMinimap(playerX, playerZ, playerAngle);
+    if (this._mapAccumulator >= 0.032) {
+      this._mapAccumulator = 0;
+      this.updateMinimap(playerX, playerZ, playerAngle);
+    }
     if (flush) {
       this.updatePlaceName(playerX, playerZ);
       this.updateCompass(playerAngle);

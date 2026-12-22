@@ -1,9 +1,9 @@
 /**
  * controls.js — Unified Desktop + Mobile Input System
- * Aizanoi Analytics unified worlds runtime (originally Athens 450-430 BCE reference implementation)
+ * Aizanoi Analytics unified worlds runtime
  *
- * Desktop: PointerLockControls (mouse look + WASD)
- * Mobile:  Virtual joystick (left) + touch-look (right)
+ * Desktop: pointer lock or drag to look, WASD to move, left/right arrows to turn
+ * Mobile:  virtual joystick (left) + touch-look (right)
  *
  * Exposes a unified input state consumed by the physics/movement loop.
  */
@@ -15,11 +15,46 @@ import * as THREE from '../vendor/three.module.js';
 const MOVE_SPEED = 28;       // units/sec walking
 const RUN_MULTIPLIER = 2.2;  // sprint factor
 const JUMP_IMPULSE = 12;     // vertical velocity on jump
+const TURN_SPEED = 1.9;      // rad/sec for the arrow keys
 const MOUSE_SENSITIVITY = 0.002;
 const TOUCH_SENSITIVITY = 0.004;
 const JOYSTICK_DEADZONE = 0.08;
+const JOYSTICK_RADIUS = 50;
+const DOUBLE_TAP_MS = 300;
+const TAP_SLOP = 24;         // px between two taps that still count as one spot
 const PITCH_MIN = -Math.PI * 0.42;
 const PITCH_MAX = Math.PI * 0.42;
+
+/* ── Key bindings ─────────────────────────────────────────── */
+
+// Bound to the physical key, so the same finger positions work on every layout.
+// Reading the printed letter as well made one key do two things: on a Turkish F
+// or Dvorak keyboard the key right of "S" prints "e", so walking right also
+// fired Inspect. The letter is only used where a device reports no code.
+const BINDINGS = {
+  KeyW: 'forward', ArrowUp: 'forward',
+  KeyS: 'back', ArrowDown: 'back',
+  KeyA: 'left', KeyD: 'right',
+  ArrowLeft: 'turnLeft', ArrowRight: 'turnRight',
+  ShiftLeft: 'run', ShiftRight: 'run',
+  Space: 'jump',
+  KeyE: 'interact', KeyF: 'interact',
+};
+const LETTERS = {
+  w: 'forward', s: 'back', a: 'left', d: 'right', e: 'interact', f: 'interact',
+  arrowup: 'forward', arrowdown: 'back', arrowleft: 'turnLeft', arrowright: 'turnRight',
+  shift: 'run', ' ': 'jump',
+};
+const MOVES = new Set(['forward', 'back', 'left', 'right', 'turnLeft', 'turnRight', 'jump']);
+
+/** What a keyboard event asks for, or undefined. */
+export function actionFor(event) {
+  if (event.code) return BINDINGS[event.code];
+  return LETTERS[event.key?.toLowerCase()];
+}
+
+const isTextField = (el) => el instanceof HTMLInputElement || el instanceof HTMLSelectElement
+  || el instanceof HTMLTextAreaElement || Boolean(el?.isContentEditable);
 
 /* ── Unified input state ──────────────────────────────────── */
 
@@ -50,8 +85,16 @@ export class Controls {
     this.isLocked = false;
     this.enabled = false;
 
-    // Keyboard state
-    this._keys = new Set();
+    // Held actions, keyed by the physical key that holds them, so two keys for
+    // the same action (W and Up) release independently.
+    this._held = new Map();
+    this._runButton = false;
+    this._dragging = false;
+
+    // Per-step scratch, so walking allocates nothing.
+    this._velocity = new THREE.Vector3();
+    this._forward = new THREE.Vector3();
+    this._right = new THREE.Vector3();
 
     // Touch state
     this._moveTouchId = null;
@@ -64,9 +107,8 @@ export class Controls {
     this._moveKnob = null;
 
     this._initDesktop();
-    if (this.isMobile) {
-      this._initMobile();
-    }
+    if (this.isMobile) this._initMobile();
+    this._initFocusLoss();
   }
 
   /* ── Device detection ─────────────────────────────────── */
@@ -86,16 +128,15 @@ export class Controls {
      ═══════════════════════════════════════════════════════ */
 
   _initDesktop() {
-    let isMouseDown = false;
     let prevMouseX = 0;
     let prevMouseY = 0;
 
     // Click to request PointerLock
     this.canvas.addEventListener('click', () => {
-      if (!this.enabled) this.enable();
-      if (!this.isLocked && document.pointerLockElement !== this.canvas) {
-        this.canvas.requestPointerLock?.();
-      }
+      if (!this.enabled || this.isMobile || this.isLocked) return;
+      // Browsers refuse a new lock for about a second after Escape. That is a
+      // normal answer, not an error: dragging still looks around meanwhile.
+      try { this.canvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* refused */ }
     });
 
     document.addEventListener('pointerlockchange', () => {
@@ -105,14 +146,15 @@ export class Controls {
     // Mouse drag fallback (works even without pointer lock)
     this.canvas.addEventListener('mousedown', (e) => {
       if (e.button === 0 || e.button === 2) {
-        isMouseDown = true;
+        this._dragging = true;
         prevMouseX = e.clientX;
         prevMouseY = e.clientY;
       }
     });
+    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     window.addEventListener('mouseup', () => {
-      isMouseDown = false;
+      this._dragging = false;
     });
 
     // Mouse move handling
@@ -121,7 +163,7 @@ export class Controls {
       if (this.isLocked) {
         inputState.yawDelta -= e.movementX * MOUSE_SENSITIVITY;
         inputState.pitchDelta -= e.movementY * MOUSE_SENSITIVITY;
-      } else if (isMouseDown) {
+      } else if (this._dragging) {
         const dx = e.clientX - prevMouseX;
         const dy = e.clientY - prevMouseY;
         prevMouseX = e.clientX;
@@ -131,62 +173,66 @@ export class Controls {
       }
     });
 
-    // Keyboard handling — always active!
     window.addEventListener('keydown', (e) => {
-      // Ignore keystrokes aimed at form fields — typing in the teleport search
-      // or AizanoiOS inputs must never drive the player or fire interactions.
-      const target = e.target;
-      if (target && (target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement || target.isContentEditable)) {
-        return;
-      }
+      const action = actionFor(e);
+      if (!action) return;
+      // Browser shortcuts (Ctrl+F, Cmd+S) are not movement. macOS also never
+      // reports the release of a key pressed with Cmd, so it stayed held.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Typing in the fast-travel search must never drive the player.
+      if (isTextField(e.target)) return;
+      // Space on a focused button presses that button. Swallowing it here made
+      // every HUD and dialog button dead to keyboard visitors.
+      if (action === 'jump' && e.target instanceof HTMLButtonElement) return;
+      // While a dialog, the intro or a lost context has the floor, keys are not
+      // ours. The release handler still runs, so nothing can stay held.
+      if (action === 'jump') e.preventDefault();
+      if (MOVES.has(action)) window.dispatchEvent(new CustomEvent('player-movement-start'));
+      if (!this.enabled) return;
 
-      const code = e.code;
-      const key = e.key ? e.key.toLowerCase() : '';
-
-      this._keys.add(code);
-      if (key) this._keys.add(key);
-
-      // Notify that user wants to move (skips intro if active)
-      if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','w','a','s','d'].includes(code) || ['w','a','s','d'].includes(key)) {
-        window.dispatchEvent(new CustomEvent('player-movement-start'));
-      }
-
-      if (code === 'Space') {
-        e.preventDefault();
-        inputState.jump = true;
-      }
-      if (code === 'KeyE' || code === 'KeyF' || key === 'e' || key === 'f') {
-        // Edge-triggered intent: fire once per physical press instead of
-        // repeating while held. The main loop consumes this flag; keyup does
-        // NOT clear it, so a quick tap inside one frame is never lost.
-        if (!this._keys.has('__interactLatched')) {
-          this._keys.add('__interactLatched');
-          inputState.interact = true;
-        }
-      }
+      const first = !e.repeat && !this._held.has(e.code || e.key);
+      this._held.set(e.code || e.key, action);
+      if (action === 'jump') inputState.jump = true;
+      // Edge-triggered: once per physical press. The main loop consumes the
+      // flag; keyup does not clear it, so a tap shorter than a frame counts.
+      if (action === 'interact' && first) inputState.interact = true;
     });
 
     window.addEventListener('keyup', (e) => {
-      const code = e.code;
-      const key = e.key ? e.key.toLowerCase() : '';
-      this._keys.delete(code);
-      if (key) this._keys.delete(key);
-
-      if (code === 'Space') inputState.jump = false;
-      if (code === 'KeyE' || code === 'KeyF' || key === 'e' || key === 'f') this._keys.delete('__interactLatched');
+      if (!this._held.delete(e.code)) this._held.delete(e.key);
+      if (actionFor(e) === 'jump') inputState.jump = false;
+      // Releasing Cmd ends the period in which macOS hides other releases.
+      if (e.key === 'Meta') this.releaseAll();
     });
+  }
 
-    // A window losing focus (alt-tab, notification click, OS overlay) leaves
-    // keydown state orphaned — the matching keyup never arrives and the player
-    // keeps walking after refocus. Drop everything on blur.
-    window.addEventListener('blur', () => {
-      this._keys.clear();
-      inputState.forward = 0;
-      inputState.strafe = 0;
-      inputState.jump = false;
-      inputState.run = false;
-      // interact intentionally survives: it is an unconsumed press, not a held key
+  /**
+   * A window that loses focus (alt-tab, a notification, a system overlay) or a
+   * page that is hidden never sees the matching releases, and the player would
+   * walk, look or run on alone after coming back.
+   */
+  _initFocusLoss() {
+    window.addEventListener('blur', () => this.releaseAll());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.releaseAll();
     });
+  }
+
+  /** Let go of every key, button and finger. */
+  releaseAll() {
+    this._held.clear();
+    this._runButton = false;
+    this._dragging = false;
+    this._releaseJoystick();
+    this._lookTouchId = null;
+    document.getElementById('btn-mobile-run')?.classList.remove('active');
+    inputState.forward = 0;
+    inputState.strafe = 0;
+    inputState.yawDelta = 0;
+    inputState.pitchDelta = 0;
+    inputState.jump = false;
+    inputState.run = false;
+    // interact survives: it is an unconsumed press, not a held key
   }
 
   /* ═══════════════════════════════════════════════════════
@@ -219,44 +265,41 @@ export class Controls {
     this.canvas.addEventListener('touchend',   (e) => this._onLookEnd(e),   { passive: false });
     this.canvas.addEventListener('touchcancel',(e) => this._onLookEnd(e),   { passive: false });
 
-    // Mobile buttons
+    // Run: hold with a finger, or toggle with a click from assistive tech, which
+    // sends no touch events.
     const runBtn = document.getElementById('btn-mobile-run');
     if (runBtn) {
-      runBtn.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        inputState.run = true;
-        runBtn.classList.add('active');
-      });
-      runBtn.addEventListener('touchend', () => {
-        inputState.run = false;
-        runBtn.classList.remove('active');
-      });
+      const setRun = (on) => {
+        this._runButton = on;
+        runBtn.classList.toggle('active', on);
+        runBtn.setAttribute('aria-pressed', String(on));
+      };
+      runBtn.addEventListener('touchstart', (e) => { e.preventDefault(); setRun(true); }, { passive: false });
+      for (const end of ['touchend', 'touchcancel']) runBtn.addEventListener(end, () => setRun(false));
+      runBtn.addEventListener('click', () => setRun(!this._runButton));
     }
 
-    const inspectBtn = document.getElementById('btn-mobile-inspect');
-    if (inspectBtn) {
-      inspectBtn.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        inputState.interact = true;
-      });
-      inspectBtn.addEventListener('touchend', () => {
-        inputState.interact = false;
-      });
-    }
-
-    // Jump on double-tap (right side)
-    let lastTap = 0;
-    this.canvas.addEventListener('touchstart', (e) => {
-      const now = Date.now();
-      const touch = e.changedTouches[0];
-      if (touch.clientX > window.innerWidth * 0.5) {
-        if (now - lastTap < 300) {
-          inputState.jump = true;
-          setTimeout(() => { inputState.jump = false; }, 100);
-        }
-        lastTap = now;
-      }
+    // Inspect: a click, whatever produced it. The touch pair used to clear the
+    // request again on release, so a quick tap between two frames did nothing.
+    document.getElementById('btn-mobile-inspect')?.addEventListener('click', () => {
+      if (this.enabled) inputState.interact = true;
     });
+
+    // Jump on double-tap (right side), two taps in one spot. Without the
+    // distance check two quick looks around also jumped.
+    let lastTap = { at: -Infinity, x: 0, y: 0 };
+    this.canvas.addEventListener('touchstart', (e) => {
+      const touch = e.changedTouches[0];
+      if (!this.enabled || touch.clientX <= window.innerWidth * 0.5) return;
+      const now = performance.now();
+      const near = Math.hypot(touch.clientX - lastTap.x, touch.clientY - lastTap.y) < TAP_SLOP;
+      if (near && now - lastTap.at < DOUBLE_TAP_MS) {
+        inputState.jump = true;
+        lastTap = { at: -Infinity, x: 0, y: 0 };
+      } else {
+        lastTap = { at: now, x: touch.clientX, y: touch.clientY };
+      }
+    }, { passive: true });
   }
 
   _onJoystickStart(e) {
@@ -290,7 +333,7 @@ export class Controls {
 
       const dx = touch.clientX - this._joystickOrigin.x;
       const dy = touch.clientY - this._joystickOrigin.y;
-      const maxRadius = 50;
+      const maxRadius = JOYSTICK_RADIUS;
       const dist = Math.sqrt(dx * dx + dy * dy);
       const clampDist = Math.min(dist, maxRadius);
       const angle = Math.atan2(dy, dx);
@@ -306,13 +349,17 @@ export class Controls {
   _onJoystickEnd(e) {
     for (const touch of e.changedTouches) {
       if (touch.identifier !== this._moveTouchId) continue;
-      this._moveTouchId = null;
-      if (this._moveKnob) this._moveKnob.style.transform = '';
-      if (this._movePad) {
-        this._movePad.style.left = '';
-        this._movePad.style.top = '';
-        this._movePad.classList.remove('active');
-      }
+      Controls.prototype._releaseJoystick.call(this);
+    }
+  }
+
+  _releaseJoystick() {
+    this._moveTouchId = null;
+    if (this._moveKnob) this._moveKnob.style.transform = '';
+    if (this._movePad) {
+      this._movePad.style.left = '';
+      this._movePad.style.top = '';
+      this._movePad.classList.remove('active');
     }
   }
 
@@ -323,6 +370,7 @@ export class Controls {
     for (const touch of e.changedTouches) {
       if (touch.clientX >= window.innerWidth * 0.5) {
         this._lookTouchId = touch.identifier;
+        document.body.classList.add('has-looked');
         this._lastLookX = touch.clientX;
         this._lastLookY = touch.clientY;
         break;
@@ -377,75 +425,72 @@ export class Controls {
   }
 
   /**
-   * Read input state and (optionally) apply pending camera look.
-   * @param {number} dt
-   * @param {boolean} applyLookNow - keep true for legacy single-loop callers.
-   *        Fixed-step worlds pass false here and call applyLook() at display
-   *        rate from the render path instead (lower look latency).
+   * Read the held keys, the joystick and the run button into inputState.
+   * Look is applied separately, at display rate, by applyLook().
+   * @param {number} dt seconds
    */
-  update(dt, applyLookNow = true) {
+  update(dt) {
+    inputState.forward = 0;
+    inputState.strafe = 0;
+    inputState.run = false;
     if (!this.enabled) {
-      inputState.forward = 0;
-      inputState.strafe = 0;
       inputState.yawDelta = 0;
       inputState.pitchDelta = 0;
       return;
     }
 
-    /* ── Keyboard input (always active!) ─────────────── */
-    inputState.forward = 0;
-    inputState.strafe = 0;
-    inputState.run = this._keys.has('ShiftLeft') || this._keys.has('ShiftRight');
+    let turn = 0;
+    for (const action of this._held.values()) {
+      if (action === 'forward') inputState.forward = Math.min(1, inputState.forward + 1);
+      else if (action === 'back') inputState.forward = Math.max(-1, inputState.forward - 1);
+      else if (action === 'left') inputState.strafe = Math.max(-1, inputState.strafe - 1);
+      else if (action === 'right') inputState.strafe = Math.min(1, inputState.strafe + 1);
+      else if (action === 'turnLeft') turn += 1;
+      else if (action === 'turnRight') turn -= 1;
+      else if (action === 'run') inputState.run = true;
+    }
+    inputState.yawDelta += turn * TURN_SPEED * dt;
+    // The phone's run button used to be overwritten here on every step, so it
+    // had never made anyone run.
+    if (this._runButton) inputState.run = true;
 
-    if (this._keys.has('KeyW') || this._keys.has('ArrowUp') || this._keys.has('w'))    inputState.forward += 1;
-    if (this._keys.has('KeyS') || this._keys.has('ArrowDown') || this._keys.has('s'))  inputState.forward -= 1;
-    if (this._keys.has('KeyA') || this._keys.has('ArrowLeft') || this._keys.has('a'))  inputState.strafe -= 1;
-    if (this._keys.has('KeyD') || this._keys.has('ArrowRight') || this._keys.has('d')) inputState.strafe += 1;
-
-    /* ── Mobile joystick (overrides if touch active) ─── */
-    if (this.isMobile && this._moveTouchId !== null) {
-      const dx = this._joystickCurrent.x - this._joystickOrigin.x;
-      const dy = this._joystickCurrent.y - this._joystickOrigin.y;
-      const maxRadius = 50;
-      const normX = Math.max(-1, Math.min(1, dx / maxRadius));
-      const normY = Math.max(-1, Math.min(1, dy / maxRadius));
-
-      const joyStrafe = Math.abs(normX) > JOYSTICK_DEADZONE ? normX : 0;
-      const joyForward = Math.abs(normY) > JOYSTICK_DEADZONE ? -normY : 0; // inverted Y
-      if (Math.abs(joyStrafe) > 0.05 || Math.abs(joyForward) > 0.05) {
-        inputState.strafe = joyStrafe;
-        inputState.forward = joyForward;
+    if (this._moveTouchId !== null) {
+      const axis = (offset) => {
+        const n = Math.max(-1, Math.min(1, offset / JOYSTICK_RADIUS));
+        return Math.abs(n) > JOYSTICK_DEADZONE ? n : 0;
+      };
+      const x = axis(this._joystickCurrent.x - this._joystickOrigin.x);
+      const y = axis(this._joystickCurrent.y - this._joystickOrigin.y);
+      if (x || y) {
+        inputState.strafe = x;
+        inputState.forward = -y;
       }
     }
 
-    /* ── Apply camera rotation ────────────────────────── */
-    if (applyLookNow) this.applyLook();
+    // Two keys at once are a direction, not extra speed.
+    const length = Math.hypot(inputState.forward, inputState.strafe);
+    if (length > 1) {
+      inputState.forward /= length;
+      inputState.strafe /= length;
+    }
   }
 
   /* ── Movement vector (world-space) ──────────────────── */
 
   /**
    * Returns the desired movement velocity vector in world space.
-   * Does NOT apply collision — that's handled by collision.js.
+   * Does NOT apply collision — that's handled by collision.js. The returned
+   * vector is reused by the next call.
    */
   getMovementVector(dt) {
-    const speed = MOVE_SPEED * (inputState.run ? RUN_MULTIPLIER : 1);
-    const velocity = new THREE.Vector3();
-
-    // Forward/backward (camera direction projected to XZ plane)
-    const forward = new THREE.Vector3();
-    this.camera.getWorldDirection(forward);
+    const distance = MOVE_SPEED * (inputState.run ? RUN_MULTIPLIER : 1) * dt;
+    const forward = this.camera.getWorldDirection(this._forward);
     forward.y = 0;
     forward.normalize();
-
-    // Strafe (perpendicular)
-    const right = new THREE.Vector3();
-    right.crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
-
-    velocity.addScaledVector(forward, inputState.forward * speed * dt);
-    velocity.addScaledVector(right, inputState.strafe * speed * dt);
-
-    return velocity;
+    this._right.set(-forward.z, 0, forward.x);
+    return this._velocity.set(0, 0, 0)
+      .addScaledVector(forward, inputState.forward * distance)
+      .addScaledVector(this._right, inputState.strafe * distance);
   }
 
   /**
@@ -471,23 +516,11 @@ export class Controls {
 
   disable() {
     this.enabled = false;
-    inputState.forward = 0;
-    inputState.strafe = 0;
-    inputState.jump = false;
-    inputState.run = false;
-    if (document.pointerLockElement) {
-      document.exitPointerLock();
-    }
+    this.releaseAll();
+    if (document.pointerLockElement) document.exitPointerLock();
   }
 
   /* ── Camera position helpers ────────────────────────── */
-
-  /** Set camera position and look direction */
-  teleportTo(x, z, angle, y = 1.7) {
-    this.camera.position.set(x, y, z);
-    this.euler.set(0, angle, 0, 'YXZ');
-    this.camera.quaternion.setFromEuler(this.euler);
-  }
 
   /** Frame a target and keep the internal YXZ Euler in sync with the camera. */
   teleportFacing(x, z, targetX, targetY, targetZ, y = 1.7) {
@@ -496,44 +529,32 @@ export class Controls {
     this.euler.setFromQuaternion(this.camera.quaternion, 'YXZ');
   }
 
-  /** Smooth camera transition (returns a tween-like updater) */
-  smoothMoveTo(targetX, targetZ, targetAngle, duration = 1.5) {
-    const startPos = this.camera.position.clone();
-    const startYaw = this.euler.y;
-    const endPos = new THREE.Vector3(targetX, 1.7, targetZ);
+  /**
+   * Fly the camera to an arrival pose ({x,y,z,target}), over the rooftops.
+   * @returns {{update:(dt:number)=>boolean}} update() returns whether the
+   *          flight is still on; the last call lands exactly on the pose.
+   */
+  flyTo(pose, duration = 2) {
+    const from = this.camera.position.clone();
+    const to = new THREE.Vector3(pose.x, pose.y, pose.z);
+    const fromTurn = this.camera.quaternion.clone();
+    const view = new THREE.Matrix4().lookAt(to, new THREE.Vector3(pose.target.x, pose.target.y, pose.target.z), this.camera.up);
+    const toTurn = new THREE.Quaternion().setFromRotationMatrix(view);
+    // High enough to clear houses on a long leg, a gentle hop on a short one.
+    const lift = Math.min(26, from.distanceTo(to) * 0.3);
     let elapsed = 0;
-
-    // Shortest angle difference
-    let angleDiff = targetAngle - startYaw;
-    while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
-    while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
-
     return {
-      active: true,
       update: (dt) => {
         elapsed += dt;
-        const t = Math.min(1, elapsed / duration);
-        const ease = t < 0.5
-          ? 4 * t * t * t
-          : 1 - Math.pow(-2 * t + 2, 3) / 2; // cubic ease in-out
-
-        this.camera.position.lerpVectors(startPos, endPos, ease);
-        this.euler.y = startYaw + angleDiff * ease;
-        this.euler.x = this.euler.x * (1 - ease * 0.5); // gradually level pitch
-        this.camera.quaternion.setFromEuler(this.euler);
-
-        if (t >= 1) this.active = false;
-        return this.active;
+        const t = duration > 0 ? Math.min(1, elapsed / duration) : 1;
+        const ease = t * t * (3 - 2 * t);
+        this.camera.position.lerpVectors(from, to, ease);
+        this.camera.position.y += Math.sin(Math.PI * ease) * lift;
+        this.camera.quaternion.slerpQuaternions(fromTurn, toTurn, ease);
+        this.euler.setFromQuaternion(this.camera.quaternion, 'YXZ');
+        return t < 1;
       },
     };
-  }
-
-  /* ── Dispose ────────────────────────────────────────── */
-
-  dispose() {
-    // Note: event listeners are not removed for simplicity;
-    // in a full teardown, store and remove them.
-    this.disable();
   }
 }
 

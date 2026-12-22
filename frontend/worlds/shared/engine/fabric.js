@@ -35,15 +35,15 @@ function seeded(str) {
 }
 
 const GROUND_Y = 0.02;
+// Just under the paving and the water, so nothing at y = 0 is coplanar with it.
+const GROUND_LEVEL = -0.03;
 
 /**
- * Ground variation. The city sat on a terrace above the Penkalas, so the plain
- * is not level: it steps down toward the river and lifts slightly under the
- * sanctuary. A flat plane is why the world read as "objects on a floor".
- *
- * The relief is gentle (a couple of units across hundreds) so it never fights
- * the collision system or the arrival framing, but it is enough that the
- * horizon line is not dead straight and that the eye reads terrain.
+ * The ground. Inside the walkable bounds it is level: streets, courts, floors
+ * and the collision system all stand at y = 0, and terrain that rose through
+ * them buried the Penkalas between the two bridges, half the east bank's paving
+ * and the visitor's feet. The valley's terraces rise beyond the bounds, where
+ * they shape the horizon and can cover nothing.
  */
 export function buildGroundRelief(bounds, waterPoints) {
   const width = bounds.maxX - bounds.minX + 220;
@@ -56,74 +56,98 @@ export function buildGroundRelief(bounds, waterPoints) {
   const riverX = waterPoints.reduce((sum, p) => sum + p.x, 0) / (waterPoints.length || 1);
 
   const pos = geo.attributes.position;
+  // One grid step of margin: a triangle that starts to climb outside the bounds
+  // must not reach back over the edge.
+  const margin = Math.max(width, depth) / 72;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
-    // Terraces rise away from the river, with a low sine so the steps are not
-    // perfectly straight. The amplitudes are small on purpose.
-    const awayFromRiver = (x - riverX) / 200;
-    const terrace = Math.tanh(awayFromRiver * 1.6) * 1.9;
-    const undulation = Math.sin(x * 0.021) * Math.cos(z * 0.017) * 0.55;
-    pos.setY(i, terrace + undulation);
+    const outside = Math.max(bounds.minX - x, x - bounds.maxX, bounds.minZ - z, z - bounds.maxZ) - margin;
+    const rise = Math.max(0, Math.min(1, outside / 70));
+    // Terraces rise away from the river on both sides, with a low sine so the
+    // skyline is not perfectly straight. The amplitudes are small on purpose.
+    const terrace = Math.tanh((Math.abs(x - riverX) / 200) * 1.6) * 1.9;
+    const undulation = (1 + Math.sin(x * 0.021) * Math.cos(z * 0.017)) * 2.2;
+    pos.setY(i, GROUND_LEVEL + (terrace + undulation) * rise);
   }
   pos.needsUpdate = true;
   geo.computeVertexNormals();
   return geo;
 }
 
-/** The stone surface treatment for the ground, coloured by district. */
-export function buildGroundMaterial(getMaterial) {
-  return getMaterial('ground');
+/** x of the river's west (city) bank at z, interpolated along its course. */
+export function westBankX(river, z) {
+  const pts = [...river.points].sort((p, q) => p.z - q.z);
+  const at = Math.max(pts[0].z, Math.min(pts[pts.length - 1].z, z));
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p = pts[i];
+    const q = pts[i + 1];
+    if (at <= q.z) return p.x + ((q.x - p.x) * (at - p.z)) / (q.z - p.z) - river.width / 2;
+  }
+  return pts[pts.length - 1].x - river.width / 2;
 }
 
 /**
- * Riverbank treatment. The quay street already exists as a polyline; this
- * gives it an actual embankment: a raised stone edge with steps down to the
- * water, so the river reads as contained rather than as a stripe painted on
- * the ground. This is the single biggest scale cue in the scene.
+ * Riverbank treatment. The quay street already exists as a polyline; this gives
+ * the river beside it an actual embankment: a stone edge that follows the west
+ * bank, with coping, and steps up to it from the street. It used to be one
+ * straight line at a fixed offset from the river's average x, which, once the
+ * plan was compacted, ran through the macellum and walled the river off.
+ *
+ * @param {object} river WATERS entry
+ * @param {object} quay the quay street, whose extent the embankment shares
+ * @param {{scale?: number, isBlocked?: (x:number,z:number)=>boolean}} layout
  */
-export function buildRiverbank(scene, quay, riverPoints, materials) {
+export function buildRiverbank(scene, river, quay, materials, { scale = 1, isBlocked = () => false } = {}) {
   const group = new THREE.Group();
   group.name = 'riverbank';
-  if (!quay?.points?.length || !riverPoints?.length) return group;
-
-  const riverX = riverPoints.reduce((s, p) => s + p.x, 0) / riverPoints.length;
+  if (!quay?.points?.length || !river?.points?.length) return group;
   const bankMat = materials.bank || materials.road;
+  const zs = quay.points.map((p) => p[1]);
+  const z0 = Math.min(...zs);
+  const z1 = Math.max(...zs);
 
-  for (let i = 0; i < quay.points.length - 1; i++) {
-    const [x0, z0] = quay.points[i];
-    const [x1, z1] = quay.points[i + 1];
-    const dx = x1 - x0;
-    const dz = z1 - z0;
-    const len = Math.hypot(dx, dz);
-    if (len < 0.01) continue;
+  const segments = Math.max(1, Math.round((z1 - z0) / 6));
+  for (let i = 0; i < segments; i++) {
+    const za = z0 + ((z1 - z0) * i) / segments;
+    const zb = z0 + ((z1 - z0) * (i + 1)) / segments;
+    const xa = westBankX(river, za);
+    const xb = westBankX(river, zb);
+    const x = (xa + xb) / 2;
+    const z = (za + zb) / 2;
+    if (isBlocked(x, z)) continue;
+    const len = Math.hypot(xb - xa, zb - za) + 0.05;
+    const yaw = Math.atan2(xb - xa, zb - za);
 
-    // Embankment wall: a low box running along the quay, its long axis on z.
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.6, len), bankMat);
-    wall.position.set(riverX - 12, 1.0, (z0 + z1) / 2);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(2.2 * scale, 2.45 * scale, len), bankMat);
+    wall.name = 'quay-embankment';
+    wall.position.set(x, 1.225 * scale, z);
+    wall.rotation.y = yaw;
     wall.receiveShadow = true;
-    wall.castShadow = false;
     group.add(wall);
 
-    // Coping stones along the top edge: a repeated rhythm the eye can count,
-    // which is what makes a quay read as built rather than extruded.
-    const coping = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, len), bankMat);
-    coping.position.set(riverX - 12, 2.45, (z0 + z1) / 2);
+    // Coping along the top edge: the course that makes a quay read as built
+    // rather than extruded.
+    const coping = new THREE.Mesh(new THREE.BoxGeometry(2.6 * scale, 0.35 * scale, len), bankMat);
+    coping.name = 'quay-coping';
+    coping.position.set(x, 2.45 * scale, z);
+    coping.rotation.y = yaw;
     coping.castShadow = true;
     group.add(coping);
   }
 
-  // Four sets of steps from the quay down to the water. They are placed at
-  // intervals along the bank, at the same spacing, so they read as a planned
-  // riverfront rather than decoration.
+  // Five flights from the quay street up to the coping, evenly spaced so they
+  // read as a planned riverfront rather than decoration.
   const stepCount = 5;
   for (let s = 0; s < stepCount; s++) {
-    const z = quay.points[0][1] + ((quay.points[quay.points.length - 1][1] - quay.points[0][1]) * (s + 0.5)) / stepCount;
-    const steps = 5;
-    for (let i = 0; i < steps; i++) {
-      const h = 2.2 - i * 0.42;
-      const step = new THREE.Mesh(new THREE.BoxGeometry(1.5, h, 7.5), bankMat);
-      step.position.set(riverX - 13.4 - i * 1.5, h / 2, z);
+    const z = z0 + ((z1 - z0) * (s + 0.5)) / stepCount;
+    const x = westBankX(river, z);
+    if (isBlocked(x, z)) continue;
+    for (let i = 0; i < 5; i++) {
+      const h = (2.2 - i * 0.42) * scale;
+      const step = new THREE.Mesh(new THREE.BoxGeometry(1.5 * scale, h, 7.5 * scale), bankMat);
+      step.name = 'quay-step';
+      step.position.set(x - (1.85 + i * 1.5) * scale, h / 2, z);
       step.receiveShadow = true;
       group.add(step);
     }
@@ -176,12 +200,11 @@ export function buildCourtyards(scene, buildings, materials) {
  * the jitter is deterministic, so the streets look laid out rather than
  * sprinkled. Nothing is placed off-road.
  */
-export function buildStreetFurniture(scene, streets, riverPoints, materials) {
+export function buildStreetFurniture(scene, streets, river, materials, { isBlocked = () => false } = {}) {
   const group = new THREE.Group();
-  group.name = 'street-furniture';
+  group.name = 'furniture';
   const stoneMat = materials.furniture || materials.road;
   const lampMat = materials.lamp || materials.furniture || materials.road;
-  const riverX = riverPoints.reduce((s, p) => s + p.x, 0) / (riverPoints.length || 1);
 
   // Lamp posts along the two main streets, at 22-unit intervals.
   for (const street of streets) {
@@ -203,6 +226,7 @@ export function buildStreetFurniture(scene, streets, riverPoints, materials) {
         const off = (street.width / 2 + 1.2) * side;
         const x = x0 + dx * t + nx * off;
         const z = z0 + dz * t + nz * off;
+        if (isBlocked(x, z)) continue;
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 5.2, 6), lampMat);
         post.position.set(x, 2.6, z);
         post.castShadow = true;
@@ -218,15 +242,17 @@ export function buildStreetFurniture(scene, streets, riverPoints, materials) {
 
   // Bollards along the quay edge, facing the river.
   const quay = streets.find((s) => s.id === 'quay');
-  if (quay) {
+  if (quay && river) {
     const zs = quay.points.map((p) => p[1]);
     const z0 = Math.min(...zs);
     const z1 = Math.max(...zs);
     const count = 16;
     for (let i = 0; i <= count; i++) {
       const z = z0 + ((z1 - z0) * i) / count;
+      const x = westBankX(river, z) - 1.1;
+      if (isBlocked(x, z)) continue;
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 1.3, 6), stoneMat);
-      post.position.set(riverX - 9.4, 0.65, z);
+      post.position.set(x, 0.65, z);
       post.castShadow = true;
       post.name = `quay-bollard-${i}`;
       group.add(post);
@@ -272,30 +298,6 @@ export function buildDistrictPaving(scene, regions, bounds, materials) {
     group.add(tile);
   }
 
-  scene.add(group);
-  return group;
-}
-
-/**
- * A low, non-blocking ground haze band that separates the near monuments from
- * the background silhouettes. Depth cueing only: it sits at ankle height, adds
- * no draw cost worth naming, and does not obscure anything.
- */
-export function buildDepthBand(scene, materials) {
-  const group = new THREE.Group();
-  group.name = 'depth-band';
-  const mat = materials.haze || null;
-  if (!mat) return group;
-  for (let i = 0; i < 3; i++) {
-    const band = new THREE.Mesh(
-      new THREE.PlaneGeometry(760, 26),
-      mat
-    );
-    band.geometry.rotateX(-Math.PI / 2);
-    band.position.set(0, 0.4 + i * 0.35, -300 - i * 40);
-    band.name = `depth-haze-${i}`;
-    group.add(band);
-  }
   scene.add(group);
   return group;
 }

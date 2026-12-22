@@ -1,6 +1,6 @@
 /**
  * vegetation.js — Procedural Mediterranean Vegetation System
- * Aizanoi Analytics unified worlds runtime (originally Athens 450-430 BCE reference implementation)
+ * Aizanoi Analytics unified worlds runtime
  *
  * Implements InstancedMesh rendering for olive trees, cypress, fig trees,
  * and dry Mediterranean shrubs with authentic historical placement
@@ -11,10 +11,10 @@ import * as THREE from '../vendor/three.module.js';
 import { getMaterial } from '../assets/materials.js';
 
 export class VegetationSystem {
-  constructor(scene, isMobile = false) {
+  constructor(scene) {
     this.scene = scene;
-    this.isMobile = isMobile;
-    this.maxInstances = this.isMobile ? 350 : 800;
+    // Room for every tree the budgets below can ask for (six districts of 55).
+    this.maxInstances = 360;
     // Deterministic layout: every page load must grow the same forest, or no
     // arrival framing can ever be verified — a tree that blocks the Temple of
     // Zeus on one load is gone on the next, and screenshots stop being
@@ -26,6 +26,8 @@ export class VegetationSystem {
     // monuments; worlds that do not pass one render exactly as before.
     this.layoutScale = 1;
     this.dummy = new THREE.Object3D();
+    /** Where trees stand, so nobody is set down with one in their face. */
+    this.trees = [];
 
     this.oliveTrunkMesh = null;
     this.oliveLeavesMesh = null;
@@ -139,6 +141,7 @@ export class VegetationSystem {
 
   addOlive(x, z, scale = 1) {
     scale *= this.layoutScale;
+    this.trees.push({ x, z, r: 6 * scale + 2 });
     if (this.oliveTrunkMesh.count >= this.maxInstances) return;
     const count = this.oliveTrunkMesh.count;
 
@@ -155,6 +158,7 @@ export class VegetationSystem {
 
   addCypress(x, z, scale = 1) {
     scale *= this.layoutScale;
+    this.trees.push({ x, z, r: 6 * scale + 2 });
     if (this.cypressMesh.count >= this.maxInstances) return;
     const count = this.cypressMesh.count;
 
@@ -171,6 +175,7 @@ export class VegetationSystem {
 
   addFig(x, z, scale = 1) {
     scale *= this.layoutScale;
+    this.trees.push({ x, z, r: 6 * scale + 2 });
     if (this.figMesh.count >= this.maxInstances) return;
     const count = this.figMesh.count;
 
@@ -199,11 +204,12 @@ export class VegetationSystem {
     this.shrubMesh.count++;
   }
 
-  populateCity(regions = [], buildings = [], streets = [], scale = 1) {
+  populateCity(regions = [], buildings = [], streets = [], scale = 1, isBlocked = () => false) {
     if (Number.isFinite(scale) && scale > 0) this.layoutScale = scale;
     this.init();
 
     const isNearBuilding = (x, z, pad = 8) => {
+      if (isBlocked(x, z)) return true; // in the river, inside a house
       for (const b of (buildings || [])) {
         const halfW = (b.w || 12) / 2 + pad;
         const halfD = (b.d || 12) / 2 + pad;
@@ -220,8 +226,7 @@ export class VegetationSystem {
         const rw = reg.w || 200;
         const rd = reg.d || 200;
         const area = rw * rd;
-        const baseBudget = Math.max(6, Math.min(55, Math.round(area / 3800)));
-        const count = this.isMobile ? Math.max(3, Math.round(baseBudget * 0.5)) : baseBudget;
+        const count = Math.max(6, Math.min(55, Math.round(area / 3800)));
 
         const tag = `${reg.id || ''} ${reg.name || ''} ${reg.note || ''}`.toLowerCase();
         const isWater = tag.includes('river') || tag.includes('quay') || tag.includes('spring') || tag.includes('bath');
@@ -293,7 +298,7 @@ export class VegetationSystem {
       }
     } else {
       // General fallback if no regions provided
-      for (let i = 0; i < (this.isMobile ? 50 : 120); i++) {
+      for (let i = 0; i < 120; i++) {
         const x = (this.rand() - 0.5) * 600;
         const z = (this.rand() - 0.5) * 600;
         if (!isNearBuilding(x, z, 6)) {

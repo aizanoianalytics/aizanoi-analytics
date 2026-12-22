@@ -396,6 +396,7 @@ export const MATERIAL_DEFINITIONS = {
   bronze:          { roughness: 0.26, metalness: 0.88, color: 0xb58234 },
   bronzePatina:    { roughness: 0.52, metalness: 0.58, color: 0x628268 },
   verdigrisBronze: { roughness: 0.65, metalness: 0.38, color: 0x42735d },
+  coal:            { roughness: 0.90, metalness: 0.00, color: 0xff4400, emissive: 0xff2200, emissiveIntensity: 0.9 },
   goldLeaf:        { roughness: 0.16, metalness: 0.94, color: 0xd8aa38 },
 
   // ──── Roman Imperial Palette ────

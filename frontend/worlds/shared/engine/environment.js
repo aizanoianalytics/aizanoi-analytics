@@ -8,7 +8,7 @@
  *  - Orbital sun with directional light + shadow map
  *  - Ambient fill light (sky color)
  *  - Day/night cycle with smooth color transitions
- *  - Torch/lamp emissive points for nighttime
+ *  - A small pool of fire lights for nighttime
  */
 
 import * as THREE from '../vendor/three.module.js';
@@ -154,6 +154,7 @@ export class Environment {
       fogDensityDay: 0.0018, fogDensityNight: 0.003, exposure: 1.1, ambientBoost: 1,
     };
 
+    this._sun = new THREE.Vector3();
     this._setupSky();
     this._setupLighting();
     this._setupFog();
@@ -163,7 +164,9 @@ export class Environment {
       renderer.toneMappingExposure = this.mood.exposure;
     }
 
-    this.torchLights = [];
+    this.fires = [];
+    this.fireLights = [];
+    this._fireClock = 0;
     this.update(0);
   }
 
@@ -238,8 +241,10 @@ export class Environment {
     const angle = (t - 0.25) * Math.PI * 2; // 0.25 = sunrise (angle=0)
     const x = Math.cos(angle * 0.7) * 400;
     const y = Math.max(5, Math.sin(angle) * 400);
-    const z = -Math.sin(angle * 0.7) * 400;
-    return new THREE.Vector3(x, y, z);
+    // +z is south. North of the tropics the sun crosses the southern sky; with
+    // the sign the other way it lit the city from the north all day.
+    const z = Math.sin(angle * 0.7) * 400;
+    return this._sun.set(x, y, z);
   }
 
   /* ── Palette interpolation ────────────────────────────── */
@@ -287,27 +292,40 @@ export class Environment {
     return t * t * (3 - 2 * t);
   }
 
-  /* ── Torch/lamp management ────────────────────────────── */
+  /* ── Fires ────────────────────────────────────────────── */
 
   /**
-   * Add a torch point light at a world position.
-   * These are dimmed during day and brightened at night.
+   * Light the scene from many fires with a few lights. A point light costs every
+   * lit pixel on screen, near or far, day or night, so eight braziers meant
+   * eight lights' work for the whole frame. A small fixed pool moves to the
+   * fires nearest the visitor instead. The pool never changes size: that would
+   * recompile every material in view at dusk.
+   * @param {Array<{x:number,y:number,z:number}>} fires
+   * @param {number} pool lights to keep, 0 for none
    */
-  addTorch(position, color = 0xff8830, intensity = 2.0, distance = 30) {
-    const light = new THREE.PointLight(color, 0, distance);
-    light.position.copy(position);
-    light.castShadow = false;
-    this.scene.add(light);
-    this.torchLights.push({ light, baseIntensity: intensity });
+  setFires(fires, pool = 2) {
+    this.fires = fires;
+    this._firesByDistance = [...fires];
+    this.fireLights = [];
+    for (let i = 0; i < Math.min(pool, fires.length); i++) {
+      const light = new THREE.PointLight(0xff6622, 0, 12);
+      this.scene.add(light);
+      this.fireLights.push(light);
+    }
+  }
 
-    // Visual flame mesh
-    const flameGeo = new THREE.ConeGeometry(0.15, 0.5, 6);
-    const flameMat = new THREE.MeshBasicMaterial({ color: 0xff6620 });
-    const flame = new THREE.Mesh(flameGeo, flameMat);
-    flame.position.copy(position);
-    flame.position.y += 0.3;
-    this.scene.add(flame);
-    return light;
+  _updateFires(playerPos, isNight, dt) {
+    if (!this.fireLights.length) return;
+    this._fireClock -= dt;
+    if (playerPos && this._fireClock <= 0) {
+      this._fireClock = 0.5;
+      const away = (f) => (f.x - playerPos.x) ** 2 + (f.z - playerPos.z) ** 2;
+      this._firesByDistance.sort((a, b) => away(a) - away(b));
+      this.fireLights.forEach((light, i) => light.position.copy(this._firesByDistance[i]));
+    }
+    for (const light of this.fireLights) {
+      light.intensity = isNight ? 1.5 * (0.85 + Math.random() * 0.3) : 0;
+    }
   }
 
   /* ── Update (called every frame) ──────────────────────── */
@@ -376,15 +394,7 @@ export class Environment {
     const isNight = t > 0.78 || t < 0.22;
     this.scene.fog.density = isNight ? m.fogDensityNight : m.fogDensityDay;
 
-    // Torches
-    const torchFactor = isNight ? 1.0 : (t > 0.7 || t < 0.25) ? 0.4 : 0.0;
-    for (const torch of this.torchLights) {
-      torch.light.intensity = torch.baseIntensity * torchFactor;
-      // Subtle flicker
-      if (torchFactor > 0) {
-        torch.light.intensity *= 0.85 + Math.random() * 0.3;
-      }
-    }
+    this._updateFires(playerPos, isNight, dt);
   }
 
   /* ── Time controls ────────────────────────────────────── */
@@ -410,21 +420,5 @@ export class Environment {
 
   get isNight() {
     return this.timeOfDay > 0.78 || this.timeOfDay < 0.22;
-  }
-
-  /* ── Dispose ──────────────────────────────────────────── */
-
-  dispose() {
-    this.skyMesh.geometry.dispose();
-    this.skyMesh.material.dispose();
-    this.scene.remove(this.skyMesh);
-    this.scene.remove(this.sunLight);
-    this.scene.remove(this.sunTarget);
-    this.scene.remove(this.hemiLight);
-    this.scene.remove(this.ambientLight);
-    for (const torch of this.torchLights) {
-      this.scene.remove(torch.light);
-      torch.light.dispose();
-    }
   }
 }

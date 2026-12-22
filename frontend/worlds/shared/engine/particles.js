@@ -17,6 +17,12 @@ export class ParticleSystem {
         this._initLeaves();
         this._initSparks();
         this._initBirds();
+        // Every cloud follows the visitor by moving its vertices, but culling
+        // goes by the bounds of the first frame. Those stay at the world's
+        // origin, so dust, leaves and birds vanished with the wrong heading.
+        for (const points of [this.dustParticles, this.leafParticles, this.sparkParticles, this.birdParticles]) {
+            points.frustumCulled = false;
+        }
     }
 
     _initDust() {

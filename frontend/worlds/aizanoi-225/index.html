@@ -10,13 +10,13 @@
  <link rel="canonical" href="https://aizanoianalytics.com/worlds/aizanoi-225/">
  <meta property="og:type" content="website">
  <meta property="og:site_name" content="Aizanoi Analytics">
- <meta property="og:title" content="Aizanoi · AD 225 — Aizanoi">
+ <meta property="og:title" content="Aizanoi · AD 225 — Aizanoi Analytics">
  <meta property="og:description" content="Explore a source-led, evidence-aware 3D reconstruction of Roman Aizanoi in Phrygia around AD 225.">
  <meta property="og:url" content="https://aizanoianalytics.com/worlds/aizanoi-225/">
  <meta property="og:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
  <meta name="twitter:card" content="summary_large_image">
  <meta name="twitter:site" content="@AizanoiHQ">
- <meta name="twitter:title" content="Aizanoi · AD 225 — Aizanoi">
+ <meta name="twitter:title" content="Aizanoi · AD 225 — Aizanoi Analytics">
  <meta name="twitter:description" content="Explore a source-led, evidence-aware 3D reconstruction of Roman Aizanoi in Phrygia around AD 225.">
  <meta name="twitter:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
  <link rel="manifest" href="/manifest.webmanifest">
@@ -30,7 +30,7 @@
 </head>
 <body class="pre-entry">
  <!-- 3D Viewport -->
- <canvas id="viewport"></canvas>
+ <canvas id="viewport" tabindex="0" role="application" aria-label="Walkable 3D view of Roman Aizanoi. WASD to walk, left and right arrows to turn, E to inspect."></canvas>
 
  <!-- Atmospheric Overlay -->
  <div class="scene-tone"></div>
@@ -39,8 +39,8 @@
  <div id="loading-screen">
  <div class="loading-content">
  <div class="loading-spinner"></div>
- <h2 class="loading-title">Entering Roman Aizanoi...</h2>
- <div class="loading-progress-bar">
+ <h2 class="loading-title" role="status">Entering Roman Aizanoi...</h2>
+ <div class="loading-progress-bar" role="progressbar" aria-label="Loading Aizanoi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
  <div class="loading-progress" id="loading-progress"></div>
  </div>
  </div>
@@ -51,21 +51,17 @@
  <div class="hud-badge">
  <h1>AIZANOI · AD 225</h1>
  </div>
- <nav class="hud-controls">
- <!-- Exit returns to wherever the visitor actually came from: the AizanoiOS
-     window when the world was launched from the shell, and the public landing
-     page when it was opened directly. A single hard-coded href meant a visitor
-     who launched the world from their desktop was dropped onto a marketing
-     page instead of back into the shell they started from. -->
-    <button type="button" id="btn-world-exit" class="hud-btn world-exit" title="Leave Aizanoi" aria-label="Leave Aizanoi and return">←</button>
- <button type="button" id="btn-tour" aria-label="Start guided tour" aria-pressed="false" class="hud-btn" title="Guided Tour">🏛️</button>
+ <nav class="hud-controls" aria-label="World controls">
+ <!-- Leaving returns to where the visitor came from; bootstrap.js knows. -->
+ <button type="button" id="btn-world-exit" class="hud-btn world-exit" title="Leave Aizanoi" aria-label="Leave Aizanoi and return">←</button>
+ <button type="button" id="btn-tour" aria-label="Guided tour" aria-pressed="false" class="hud-btn" title="Guided tour">🏛️</button>
  <button type="button" id="btn-teleport" aria-label="Open fast travel" aria-controls="teleport-menu" aria-expanded="false" class="hud-btn" title="Jump/Teleport">📍</button>
  <button type="button" id="btn-inspect" aria-label="Inspect nearby structure" class="hud-btn" title="Inspect Element">🔍</button>
- <button type="button" id="btn-map" aria-label="Toggle minimap" aria-pressed="true" class="hud-btn" title="Toggle Minimap">🗺️</button>
- <button type="button" id="btn-audio" aria-label="Toggle ambient audio" aria-pressed="false" class="hud-btn" title="Toggle Audio">🔊</button>
- <button type="button" id="btn-evidence" aria-label="Toggle evidence colors" aria-pressed="false" class="hud-btn" title="Toggle Evidence Colors">🎨</button>
+ <button type="button" id="btn-map" aria-label="Show minimap" aria-pressed="true" class="hud-btn" title="Show minimap">🗺️</button>
+ <button type="button" id="btn-audio" aria-label="Mute ambient audio" aria-pressed="false" class="hud-btn" title="Mute ambient audio">🔊</button>
+ <button type="button" id="btn-evidence" aria-label="Show evidence colors" aria-pressed="false" class="hud-btn" title="Show evidence colors">🎨</button>
  <button type="button" id="btn-sources" aria-label="Open sources" class="hud-btn" title="Historical Sources">📚</button>
- <button type="button" id="btn-daynight" aria-label="Toggle day and night" aria-pressed="false" class="hud-btn" title="Toggle Day/Night">🌙</button>
+ <button type="button" id="btn-daynight" aria-label="Night" aria-pressed="false" class="hud-btn" title="Switch to night">🌙</button>
  </nav>
  </header>
 
@@ -73,32 +69,35 @@
  <footer class="hud-bottom">
  <div class="location-info">
  <h2 id="place-name">Zeus Sanctuary</h2>
- <p id="place-detail">Approaching Temple of Zeus</p>
+ <p id="place-detail">Near Temple of Zeus</p>
  </div>
  </footer>
 
  <!-- Minimap -->
  <div id="minimap-wrapper">
  <div id="compass" class="compass-badge">N 0°</div>
- <canvas id="minimap"></canvas>
+ <canvas id="minimap" role="img" aria-label="Map of the surroundings, turned to your heading"></canvas>
  </div>
 
  <!-- Mobile Controls -->
  <div id="mobile-controls">
  <div class="touch-look-area" id="touch-look"></div>
- <div class="touch-look-hint">Drag to Look</div>
+ <div class="touch-look-hint" aria-hidden="true">Drag to look · double-tap to jump</div>
  <div id="movePad" class="joystick-pad">
  <div id="moveKnob" class="joystick-knob"></div>
  </div>
  <div class="action-rail">
- <button type="button" id="btn-mobile-run" aria-label="Run" class="mobile-btn">🏃</button>
+ <button type="button" id="btn-mobile-run" aria-label="Run" aria-pressed="false" class="mobile-btn">🏃</button>
  <button type="button" id="btn-mobile-inspect" aria-label="Inspect nearby structure" class="mobile-btn">🔍</button>
- <button type="button" id="btn-mobile-map" aria-label="Toggle minimap" aria-pressed="true" class="mobile-btn">🗺️</button>
+ <button type="button" id="btn-mobile-map" aria-label="Show minimap" aria-pressed="true" class="mobile-btn">🗺️</button>
  </div>
  </div>
 
  <!-- Crosshair Overlay -->
  <div id="crosshair"></div>
+
+ <!-- Short spoken and shown notices -->
+ <div id="world-toast" class="world-toast" role="status"></div>
 
  <!-- Intro/Splash Modal -->
  <div id="intro-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title">
@@ -107,16 +106,19 @@
  <h2 class="modal-subtitle">Phrygia Epiktetos · Penkalas Valley · Roman Imperial Aizanoi</h2>
  <p class="intro-text">
  Experience the city of Zeus in Roman Phrygia. Walk beneath the majestic pseudodipteral colonnade of the Temple of Zeus,
- descend into the subterranean vault, visit the round Macellum whose walls preserve Diocletian’s AD 301 Price Edict,
- and cross the stone arches of Hadrian over the Penkalas river.
+ visit the round Macellum, on whose walls Diocletian’s Price Edict would be carved in AD 301,
+ and cross the Roman stone bridges over the Penkalas river.
  </p>
  <div class="key-facts">
  <div class="fact"><strong>Period:</strong> Roman Imperial (AD 225)</div>
- <div class="fact"><strong>Scale:</strong> 0.9 km River Valley Grid</div>
+ <div class="fact"><strong>Scale:</strong> Compressed plan, monuments at reduced size</div>
  <div class="fact"><strong>Monuments:</strong> Temple of Zeus, Macellum, Theatre–Stadium</div>
  <div class="fact"><strong>Sources:</strong> DPU Excavations, Tandoğan & Erdoğan (2020)</div>
  </div>
+ <p class="intro-controls">Desktop: WASD to walk, mouse or left/right arrows to look, Shift to run, E to inspect. Phone: left pad to walk, drag to look.</p>
  <button type="button" id="btn-enter" class="btn-primary">Enter the Sanctuary</button>
+ <p id="entry-status" class="entry-status" role="status"></p>
+ <noscript><p class="entry-status">This 3D world needs JavaScript. You can read about the city and its evidence on the <a href="/worlds/">Aizanoi page</a>.</p></noscript>
  </div>
  </div>
 
@@ -131,13 +133,15 @@
  <!-- Evidence Side Panel -->
  <aside id="evidence-panel" class="side-panel hidden" aria-label="Evidence layers">
  <div class="panel-header">
- <h3>Evidence Layers</h3>
+ <h2>Evidence Layers</h2>
  <button type="button" class="btn-close" id="btn-close-evidence" aria-label="Close evidence panel">✖</button>
  </div>
  <div class="evidence-legend">
- <div class="legend-item"><span class="dot arch"></span> Archaeological (Standing)</div>
- <div class="legend-item"><span class="dot doc"></span> Documented (Epigraphical)</div>
- <div class="legend-item"><span class="dot plaus"></span> Plausible (Contextual)</div>
+ <div class="legend-item"><span class="dot arch"></span> Archaeological (excavated or standing remains)</div>
+ <div class="legend-item"><span class="dot doc"></span> Documented (written record)</div>
+ <div class="legend-item"><span class="dot plaus"></span> Plausible (inferred from context)</div>
+ <div class="legend-item"><span class="dot atm"></span> Atmospheric (set dressing)</div>
+ <p class="legend-note">Levels describe the remains on the ground. Every complete form shown here is a reconstruction.</p>
  </div>
  <div class="monuments-list" id="monuments-list"></div>
  </aside>
@@ -146,7 +150,7 @@
  <div id="teleport-menu" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Fast travel">
  <div class="modal-panel">
  <div class="panel-header">
- <h3>Fast Travel</h3>
+ <h2>Fast Travel</h2>
  <button type="button" class="btn-close" id="btn-close-teleport" aria-label="Close fast travel">✖</button>
  </div>
  <label class="sr-only" for="teleport-search">Search fast travel locations</label>
@@ -156,10 +160,10 @@
  </div>
 
  <!-- Info Card for Inspection -->
- <div id="info-card" class="floating-card hidden">
- <h4 class="info-title">Temple of Zeus</h4>
- <div class="info-meta">Pseudodipteral Temple <span class="badge arch">Arch</span></div>
- <p class="info-desc">Standing Temple of Zeus with subterranean vaulted crypt.</p>
+ <div id="info-card" class="floating-card hidden" role="region" aria-label="Inspected structure" aria-live="polite">
+ <h2 class="info-title"></h2>
+ <div class="info-meta"></div>
+ <p class="info-desc"></p>
  <a class="info-link" hidden rel="noopener noreferrer">View Source ➔</a>
  </div>
 

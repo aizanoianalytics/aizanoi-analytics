@@ -6,6 +6,9 @@ const WORKSPACES = {
     promptLabel: 'Grok 4.6 Fast prompt',
     promptUrl: '/js/v3/apps/labs/assets/roman-history-prompt.md',
     videoUrl: '/js/v3/apps/labs/assets/roman-history.mp4',
+    posterUrl: '/js/v3/apps/labs/assets/roman-history-poster.webp',
+    videoLabel: 'The Rise of Rome, animated map film, 57 seconds, no spoken words',
+    fileInfo: 'MP4 · 0:57 · 18.5 MB',
     description: 'A prepared prompt and an accompanying Roman-history video, kept together as one experiment.',
   },
   step5: {
@@ -15,6 +18,9 @@ const WORKSPACES = {
     promptLabel: 'Step 5 Preview prompt',
     promptUrl: '/js/v3/apps/labs/assets/istanbul-fethi-prompt.md',
     videoUrl: '/js/v3/apps/labs/assets/istanbul-fethi-1453.mp4',
+    posterUrl: '/js/v3/apps/labs/assets/istanbul-fethi-1453-poster.webp',
+    videoLabel: 'The Conquest of Istanbul, animated drawing, 50 seconds, silent',
+    fileInfo: 'MP4 · 0:50 · 1.6 MB',
     description: 'A second visual experiment based on the supplied hand-drawn reference videos.',
   },
 };
@@ -44,9 +50,9 @@ function renderWorkspace(workspace, active = false) {
         <p class="az-labs-hint">The final prompt is loaded from this experiment’s provenance file.</p>
       </article>
       <article class="az-labs-panel az-labs-video-panel">
-        <div class="az-labs-panel-heading"><div><p class="az-kicker">ATTACHMENT</p><h2>Reference video</h2></div><span class="az-labs-file-state" role="status">Loading · MP4</span></div>
+        <div class="az-labs-panel-heading"><div><p class="az-kicker">ATTACHMENT</p><h2>Reference video</h2></div><span class="az-labs-file-state" role="status">${workspace.fileInfo}</span></div>
         <div class="az-labs-video-slot" data-video-slot="${workspace.id}">
-          <video data-labs-video="${workspace.id}" src="${workspace.videoUrl}" controls playsinline preload="metadata"></video>
+          <video data-labs-video="${workspace.id}" src="${workspace.videoUrl}" poster="${workspace.posterUrl}" aria-label="${workspace.videoLabel}" controls playsinline preload="none"></video>
           <div class="az-labs-video-empty" hidden><span class="az-labs-video-mark" aria-hidden="true">▶</span><strong>Video unavailable</strong><span>The experiment video could not be loaded.</span><button class="az-button" type="button" data-video-retry="${workspace.id}">Retry video</button></div>
         </div>
         <p class="az-labs-hint">One local video attachment is reserved for this experiment.</p>
@@ -74,28 +80,27 @@ export function createLabsApp({ apps }) {
         const video = panel.querySelector('video');
         const fallback = panel.querySelector('.az-labs-video-empty');
         const fileState = panel.querySelector('.az-labs-file-state');
-        const showLoading = () => {
+        // Nothing of either film is fetched until someone presses play (the
+        // larger one is 18.5 MB), so the size is said up front instead of a
+        // "Loading" that never ended.
+        const showVideo = (state) => {
           fallback.hidden = true;
           video.hidden = false;
-          fileState.textContent = 'Loading · MP4';
+          fileState.textContent = state;
         };
-        const showReady = () => {
-          fallback.hidden = true;
-          video.hidden = false;
-          fileState.textContent = 'Ready · MP4';
-        };
+        const showReady = () => showVideo(workspace.fileInfo);
+        const showLoading = () => showVideo('Loading · MP4');
         const showError = () => {
           video.hidden = true;
           fallback.hidden = false;
           fileState.textContent = 'Unavailable · MP4';
         };
         const retry = panel.querySelector('[data-video-retry]');
-        const retryVideo = () => { showLoading(); video.load(); };
-        const listeners = [['loadstart', showLoading], ['loadeddata', showReady], ['error', showError]];
+        const retryVideo = () => { showLoading(); video.load(); video.play()?.catch?.(() => {}); };
+        const listeners = [['play', () => { if (video.readyState < 2) showLoading(); }], ['loadedmetadata', showReady], ['error', showError]];
         listeners.forEach(([event, handler]) => video.addEventListener(event, handler));
         retry.addEventListener('click', retryVideo);
         if (video.error) showError();
-        else if (video.readyState >= 2) showReady();
         mediaCleanup.push(() => {
           listeners.forEach(([event, handler]) => video.removeEventListener(event, handler));
           retry.removeEventListener('click', retryVideo);
@@ -110,7 +115,7 @@ export function createLabsApp({ apps }) {
           .then((response) => { if (!response.ok) throw new Error(`Prompt request failed: ${response.status}`); return response.text(); })
           .then((prompt) => { promptField.value = prompt; promptStatus.textContent = 'Loaded'; })
           .catch((error) => { if (error.name !== 'AbortError') promptStatus.textContent = 'Unavailable'; });
-        workspace.controller = controller;
+        mediaCleanup.push(() => controller.abort());
       });
 
       function selectWorkspace(id) {
@@ -132,7 +137,6 @@ export function createLabsApp({ apps }) {
       }
       container.addEventListener('click', handleClick);
       return () => {
-        Object.values(WORKSPACES).forEach((workspace) => workspace.controller.abort());
         container.removeEventListener('click', handleClick);
         mediaCleanup.forEach(cleanup => cleanup());
       };

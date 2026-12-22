@@ -3,14 +3,18 @@
  * Keeps teleport views readable across low/wide ruins and tall modern assets.
  */
 
-export function landmarkStandoff(building, { verticalFov = 65 } = {}) {
+export function landmarkStandoff(building, { verticalFov = 65, aspect = 16 / 9 } = {}) {
   const width = Math.max(1, Number(building?.w) || 20);
   const depth = Math.max(1, Number(building?.d) || 20);
   const height = Math.max(1, Number(building?.h) || 10);
   const footprintDistance = Math.hypot(width, depth) * 0.9 + 10;
   const halfFov = Math.max(20, Math.min(80, verticalFov)) * Math.PI / 360;
   const heightDistance = (height / (2 * Math.tan(halfFov))) * 1.35;
-  return Math.ceil(Math.max(36, footprintDistance, heightDistance));
+  // A phone held upright sees only a third of the width a desktop does; step
+  // back until the whole monument fits instead of cropping its ends.
+  const halfWidthFov = Math.atan(Math.tan(halfFov) * Math.max(0.3, aspect));
+  const widthDistance = (Math.max(width, depth) / 2 / Math.tan(halfWidthFov)) * 1.1;
+  return Math.ceil(Math.max(36, footprintDistance, heightDistance, widthDistance));
 }
 
 export function landmarkTargetHeight(building) {
@@ -33,8 +37,8 @@ export function landmarkTargetHeight(building) {
  * small temple and a large one are framed comparably and the geometry, not a
  * constant chosen for one world's largest landmark, decides the distance.
  */
-export function landmarkArrivalDistance(building, { verticalFov = 65, approach = 1.6 } = {}) {
-  return Math.ceil(landmarkStandoff(building, { verticalFov }) * approach);
+export function landmarkArrivalDistance(building, { verticalFov = 65, aspect = 16 / 9, approach = 1.6 } = {}) {
+  return Math.ceil(landmarkStandoff(building, { verticalFov, aspect }) * approach);
 }
 
 export function landmarkYaw(from, target) {
@@ -121,4 +125,65 @@ export function clearViewAzimuth(landmark, buildings, { standoff, cameraY = 1.7,
   }
   // Nothing is clear: keep the authored angle rather than inventing a pose.
   return best ?? (declared ?? 0);
+}
+
+/**
+ * The one arrival pose for a landmark: where to stand and where to look.
+ * Entry, fast travel and every tour stop use it, so they cannot disagree.
+ *
+ * clearViewAzimuth only knows the monuments, so a house could still stand in
+ * front of the camera. Each standing place is therefore tested with sight lines
+ * to the landmark's middle and both flanks; the first place that sees all three
+ * wins, and the one that sees most is kept if none does.
+ *
+ * @param {object} landmark {id,x,z,w,d,h,viewAngle?,arrival?} at its drawn size
+ * @param {Array} landmarks every landmark, as occluders
+ * @param {CollisionSystem} collision
+ * @returns {{x,y,z,target:{x,y,z},azimuth,standoff}} y is the eye height
+ */
+export function arrivalPose(landmark, landmarks, collision, { verticalFov = 65, aspect = 16 / 9, eyeHeight = 1.7 } = {}) {
+  const standoff = landmarkStandoff(landmark, { verticalFov, aspect });
+  const reach = landmarkArrivalDistance(landmark, { verticalFov, aspect });
+  const azimuth = clearViewAzimuth(landmark, landmarks, { standoff, cameraY: eyeHeight, declaredAngle: landmark.viewAngle });
+  const targetY = landmarkTargetHeight(landmark);
+
+  let best = null;
+  if (landmark.arrival) {
+    const { angle, distance } = landmark.arrival;
+    best = collision.standingPlace(landmark.x + Math.sin(angle) * distance, landmark.z + Math.cos(angle) * distance);
+  }
+  let bestScore = best ? 3 : 0;
+  let candidates = 0;
+  for (const place of collision.standingPlaces(landmark.x, landmark.z, reach, Math.min(standoff, reach - 20), azimuth)) {
+    if (bestScore === 3) break;
+    const eye = { x: place.x, y: place.y + eyeHeight, z: place.z };
+    const score = visibleShare(eye, landmark, targetY, collision);
+    if (score > bestScore) { best = place; bestScore = score; }
+    if (++candidates >= 64) break;
+  }
+  const place = best || collision.findSafeSpawn(landmark.x, landmark.z, reach, standoff, azimuth);
+  return {
+    x: place.x, y: place.y + eyeHeight, z: place.z,
+    target: { x: landmark.x, y: targetY, z: landmark.z },
+    azimuth, standoff,
+  };
+}
+
+/** How many of three sight lines (middle, left flank, right flank) are free. */
+function visibleShare(eye, landmark, targetY, collision) {
+  const toX = landmark.x - eye.x;
+  const toZ = landmark.z - eye.z;
+  const flat = Math.hypot(toX, toZ) || 1;
+  const spread = Math.min(Number(landmark.w) || 20, Number(landmark.d) || 20) * 0.35;
+  let free = 0;
+  for (const side of [0, -1, 1]) {
+    const x = toX + (toZ / flat) * spread * side;
+    const z = toZ - (toX / flat) * spread * side;
+    // Aim below the roof line: the ray must meet the monument, not pass over it.
+    const y = Math.min(targetY, (Number(landmark.h) || 10) * 0.5) - eye.y;
+    const length = Math.hypot(x, y, z) || 1;
+    const hit = collision.raycast(eye, { x: x / length, y: y / length, z: z / length }, length);
+    if (!hit || hit.id === landmark.id) free += 1;
+  }
+  return free;
 }
