@@ -10,7 +10,7 @@ Scope: private ingestion and static publication for `/analytics/markets/`.
 
 ## Output
 
-`update_markets.py` writes active runtime JSON under `/var/lib/aizanoi-markets/public/`: manifest, health, compact breadth snapshots, market summary indexes and chunks, leader payloads, per-symbol summary items and lazy close-history shards. Bootstrap is fail-closed in `/var/lib/aizanoi-markets/staging/bootstrap/`; an explicit validated atomic cutover is required before it can replace `public/`. A compatibility `summary.json` remains for older clients, but current frontends do not fetch it. The directory stays outside Git and immutable application releases.
+`update_markets.py` writes active runtime JSON under `/var/lib/aizanoi-markets/public/`: manifest, health, compact breadth snapshots, market summary indexes and chunks (only the fields in `TABLE_FIELDS`: a visitor loads a whole market at once), per-symbol summary items and lazy close-history shards. Bootstrap is fail-closed in `/var/lib/aizanoi-markets/staging/bootstrap/`; an explicit validated atomic cutover is required before it can replace `public/`. A compatibility `summary.json` remains for older clients, but current frontends do not fetch it. The directory stays outside Git and immutable application releases.
 
 ## Modes
 

@@ -545,6 +545,24 @@ def _append_pulse_snapshots(root: Path, completed_at: str, pulses: dict[str, dic
     write_json_atomic(path, {"snapshots": snapshots[-720:]})
 
 
+# What the market table, rankings and picks read. The full row stays in
+# summary/<market>.json and in the per-symbol summary item.
+TABLE_FIELDS = (
+    "market", "ticker", "name", "exchange", "slug", "memberships", "latest", "latestPrice", "previousPrice",
+    "price1w", "price1m", "price3m", "price6m", "price1y", "price2y", "price3y", "price2019",
+    "return1d", "return1w", "return1m", "return3m", "return6m", "return1y", "return2y", "return3y", "returnSince2019",
+)
+
+
+def table_row(row: dict[str, Any]) -> dict[str, Any]:
+    """The row a visitor downloads: every instrument of a market is loaded at once, so it stays small."""
+    def compact(key: str, value: Any) -> Any:
+        if not isinstance(value, float):
+            return value
+        return round(value, 6) if key.startswith("return") else float(f"{value:.9g}")
+    return {key: compact(key, row[key]) for key in TABLE_FIELDS if key in row}
+
+
 def _write_summary_chunks(root: Path, market: str, rows: list[dict[str, Any]], completed_at: str) -> None:
     chunk_count = 16 if market == "us" else 1
     buckets: list[list[dict[str, Any]]] = [[] for _ in range(chunk_count)]
@@ -554,7 +572,7 @@ def _write_summary_chunks(root: Path, market: str, rows: list[dict[str, Any]], c
     chunks = []
     for index, bucket_rows in enumerate(buckets):
         name = f"{index:02d}.json"
-        write_json_atomic(root / "summary" / market / name, {"market": market, "chunk": index, "rows": bucket_rows})
+        write_json_atomic(root / "summary" / market / name, {"market": market, "chunk": index, "rows": [table_row(row) for row in bucket_rows]})
         chunks.append({"path": name, "count": len(bucket_rows)})
     write_json_atomic(root / "summary" / market / "index.json", {
         "market": market, "completedAt": completed_at, "count": len(rows), "chunks": chunks,

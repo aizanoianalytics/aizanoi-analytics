@@ -246,6 +246,20 @@ class MarketsHardeningTests(unittest.TestCase):
         self.assertAlmostEqual(row["return1w"], 170 / 163 - 1)
         self.assertAlmostEqual(row["return7d"], 170 / 163 - 1)
 
+    def test_table_rows_hold_every_field_the_page_reads_and_nothing_else(self):
+        import re
+        page = "".join((SCRIPT.parents[2] / "frontend/analytics/markets" / name).read_text() for name in ("core.js", "dashboard.js"))
+        used = set(re.findall(r"\brow\??\.(\w+)", page)) | set(re.findall(r"key:'((?:price|return|latestPrice|previousPrice)\w*)'", page))
+        used -= {"t", "c", "scrollIntoView", "price"}  # bars, a table element, a filter chip
+        self.assertEqual(used - set(mod.TABLE_FIELDS), set())
+        daily = [{"t": 1_700_000_000 + i * self.DAY, "c": 104_234.56 + i} for i in range(400)]
+        row = mod.summary_row(self.instrument("crypto", "BTC", "BTCUSDT"), daily, "2026-01-01T00:00:00Z")
+        table = mod.table_row(row)
+        self.assertEqual(table["latestPrice"], 104_633.56)
+        self.assertAlmostEqual(table["return1y"], row["return1y"], places=6)
+        self.assertNotIn("spark30", table)
+        self.assertEqual(mod.table_row({"latestPrice": 0.000001234567891})["latestPrice"], 0.00000123456789)
+
     def test_crypto_run_does_not_hide_us_failures(self):
         us, btc = self.instrument("us", "AAPL"), self.instrument("crypto", "BTC", "BTCUSDT")
         broken = {"market": "us", "ticker": "AAPL", "provider": "fintable", "providerSymbol": "AAPL", "error": "boom"}
