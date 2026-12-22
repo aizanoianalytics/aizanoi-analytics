@@ -204,8 +204,9 @@ fi
 # Observations from the report we carry into the PR body and the message.
 refused_block="$(awk '/^Refused:/{f=1;next} /^$/{f=0} f' "${LOG_DIR}/update-${TODAY}.log")"
 check_block="$(awk '/^Please check:/{f=1;next} /^$/{f=0} f' "${LOG_DIR}/update-${TODAY}.log")"
-added="$(grep -oE '\{ added: [0-9]+' "${LOG_DIR}/update-${TODAY}.log" | tail -1 | grep -oE '[0-9]+' || true)"
 stored_lines="$(awk '/^Stored:/{f=1;next} /^$/{f=0} f' "${LOG_DIR}/update-${TODAY}.log")"
+# New matches this run: the sum of the "+N" on the Stored lines ("MEX 2024-25: 340 matches, +239").
+added="$(printf '%s\n' "${stored_lines}" | awk '{ for (i = 1; i <= NF; i++) if ($i ~ /^\+[0-9]+$/) { v = $i; gsub(/\+/, "", v); s += v } } END { print s + 0 }')"
 added="${added:-0}"
 
 # 3 — nothing new: leave silently ────────────────────────────────────────────
@@ -231,7 +232,9 @@ fi
 # 4b — football tests ────────────────────────────────────────────────────────
 say "running the football tests"
 set +e
-node --test tests/analytics-football-*.test.mjs > "${LOG_DIR}/tests-${TODAY}.log" 2>&1
+# One file at a time: the big data test and its neighbours together exceed a
+# small host's memory and v8 aborts (SIGABRT). Same tests, serial.
+node --test --test-concurrency=1 tests/analytics-football-*.test.mjs > "${LOG_DIR}/tests-${TODAY}.log" 2>&1
 tests_rc=$?
 set -e
 tail -n 8 "${LOG_DIR}/tests-${TODAY}.log" | sed 's/^/    /'
@@ -252,7 +255,7 @@ body_file="${LOG_DIR}/pr-body-${TODAY}.md"
   if [ -n "${stored_lines}" ]; then printf -- '\nStored seasons:\n\n```\n%s\n```\n' "${stored_lines}"; fi
   if [ -n "${refused_block}" ]; then printf -- '\nRefused by the updater:\n\n```\n%s\n```\n' "${refused_block}"; fi
   if [ -n "${check_block}" ]; then printf -- '\nNew club names the updater asked us to check:\n\n```\n%s\n```\n' "${check_block}"; fi
-  printf -- '\nLocal tests: exit %s (`node --test tests/analytics-football-*.test.mjs`).\n' "${tests_rc}"
+  printf -- '\nLocal tests: exit %s (`node --test --test-concurrency=1 tests/analytics-football-*.test.mjs`).\n' "${tests_rc}"
 } > "${body_file}"
 
 if [ "${DRY_RUN}" = 1 ]; then
@@ -317,7 +320,7 @@ while :; do
     leave_open "main değişince rebase çakıştı"
   fi
   set +e
-  node --test tests/analytics-football-*.test.mjs > "${LOG_DIR}/tests-${TODAY}-r${rebases}.log" 2>&1
+  node --test --test-concurrency=1 tests/analytics-football-*.test.mjs > "${LOG_DIR}/tests-${TODAY}-r${rebases}.log" 2>&1
   tests_rc=$?
   set -e
   [ "${tests_rc}" = 0 ] || leave_open "rebase sonrası testler kırmızı"
