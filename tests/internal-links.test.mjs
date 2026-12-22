@@ -14,8 +14,8 @@ const serves = (pathname) => {
   return files.has(file === '' || file.endsWith('/') ? `${file}index.html` : file) || files.has(`${file}/index.html`);
 };
 const pages = [...files].filter((file) => file.endsWith('.html')).map((file) => {
-  const html = read(file).replace(/<!--[\s\S]*?-->/g, '');
-  return { file, html, markup: html.replace(/(<script\b[^>]*>)[\s\S]*?(?=<\/script>)/g, '$1'), url: `${origin}/${file.replace(/(^|\/)index\.html$/, '$1')}` };
+  const html = read(file).split('<!--').map((part, index) => index ? part.slice(part.indexOf('-->') + 3) : part).join('');
+  return { file, html, markup: html.replace(/(<script\b[^>]*>)[\s\S]*?(?=<\/script\s*>)/gi, '$1'), url: `${origin}/${file.replace(/(^|\/)index\.html$/, '$1')}` };
 });
 
 test('every internal link, image, script and stylesheet in static HTML exists', () => {
