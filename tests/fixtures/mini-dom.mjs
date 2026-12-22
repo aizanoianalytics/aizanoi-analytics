@@ -22,6 +22,7 @@ class Target {
   }
   listenerCount(type) { return this.#listeners.filter((item) => !type || item.type === type).length; }
   dispatchEvent(event) {
+    if (event instanceof Event) event = makeEvent(event.type, { bubbles:event.bubbles });
     event.target ??= this;
     const path = [];
     for (let node = this; node; node = node.parentNode || (node.documentElement ? node.defaultView : null)) path.push(node);
@@ -189,7 +190,6 @@ export function installDom() {
   Object.assign(globalThis, {
     document, window, HTMLElement:MiniElement, Element:MiniElement, getComputedStyle:() => ({ display:'block' }),
     localStorage:memoryStorage(), sessionStorage:memoryStorage(), requestAnimationFrame:(fn) => setTimeout(fn, 0),
-    Event:class { constructor(type, init) { Object.assign(this, makeEvent(type, { bubbles:false, ...init })); } },
   });
   return { document, window, root, container, created, revoked };
 }

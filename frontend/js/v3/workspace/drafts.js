@@ -51,12 +51,18 @@ export function createDraftKeeper({ key, snapshot }) {
         return draft && typeof draft === 'object' && typeof draft.text === 'string' ? draft : null;
       } catch (_) { return null; }
     },
-    /** The visitor chose to give the unsaved work up (or the editor closed): stop guarding and forget it. */
+    /** The visitor saved or gave up the unsaved work: stop guarding and forget it. */
     release() {
       released = true;
       if (timer !== null) { clearTimeout(timer); timer = null; }
       guard(false);
       forget();
+    },
+    /** The editor goes away. Unsaved work nobody decided about stays available to the next one. */
+    dispose() {
+      flush();
+      released = true;
+      guard(false);
     },
   });
 }
