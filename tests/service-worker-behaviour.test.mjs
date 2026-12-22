@@ -42,8 +42,12 @@ function worker(network) {
   const lifecycle = async (type) => { let work; listeners[type]({ waitUntil: (promise) => { work = promise; } }); await work; };
   const request = async (path, { mode = 'no-cors', method = 'GET' } = {}) => {
     let answer;
-    listeners.fetch({ request: { url: absolute(path), method, mode }, respondWith: (promise) => { answer = promise; } });
-    return answer === undefined ? 'not intercepted' : (await answer).text();
+    const beside = [];
+    listeners.fetch({ request: { url: absolute(path), method, mode }, respondWith: (promise) => { answer = promise; }, waitUntil: (promise) => { beside.push(promise); } });
+    if (answer === undefined) return 'not intercepted';
+    const text = await (await answer).text();
+    await Promise.all(beside); // storing may finish after the visitor has the answer
+    return text;
   };
   return { store, calls, lifecycle, request, current: () => context.AIZANOI_RELEASE.CACHE, setNetwork: (next) => { network = next; } };
 }
