@@ -8,7 +8,7 @@
  "files": [
   {
    "path": "index.html",
-   "sha256": "267e66622fbf1604310f6a577e907e8a6cdb6382fcdb5219b894826026da8db1",
+   "sha256": "fdf4b510b346fbb36ac5363f18a1d1cf7f3c1a452a3087e9cc5609352a8bc8bc",
    "sourceSha256": "8a66820fdb3ba311961dd8506db9ddbaaab3cdc810b7c4b53cccf021d43e7c1c",
    "transformation": "local change 2026-12-22: meta description and canonical link added"
   },
