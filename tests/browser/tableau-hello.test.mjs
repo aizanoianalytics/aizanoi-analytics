@@ -81,7 +81,8 @@ async function withServer(t, script, opts = {}) {
     }
   });
   await new Promise((resolve) => { server.listen(0, '127.0.0.1', () => resolve()); });
-  t.after(() => new Promise((resolve) => { server.close(() => resolve()); }));
+  // The page's idle connection would keep close() waiting for a browser that is only closed afterwards.
+  t.after(() => new Promise((resolve) => { server.close(() => resolve()); server.closeAllConnections(); }));
   const port = server.address().port;
 
   const browser = await chromium.launch();
