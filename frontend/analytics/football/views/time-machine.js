@@ -14,7 +14,8 @@ export const timeMachineHref = (...sides) => `#/time-machine/${sides.map(([slug,
 
 /** Every rated season of one club, across its divisions, oldest first. */
 async function career(slug) {
-  const club = await loadClub(slug);
+  const club = await loadClub(slug).catch((error) => { if (/404/.test(error.message)) return null; throw error; });
+  if (!club) return null;
   const divisions = [...new Set(club.seasons.map(([division]) => division))];
   const eras = await Promise.all(divisions.map((division) => loadLab(`lab/data/era/${division}`)));
   const seasons = eras.flatMap((era) => (era.clubs[slug]?.rows ?? []).map((row) => ({ league: era.league, era, row }))).sort((p, q) => (p.row[E.season] < q.row[E.season] ? -1 : 1));
@@ -51,6 +52,7 @@ function standing(side) {
 export async function timeMachine(...parts) {
   const wanted = parts.length >= 2 ? [[parts[0], parts[1]], parts.length >= 4 ? [parts[2], parts[3]] : DEFAULT[1]] : DEFAULT;
   const [index, top, ...clubs] = await Promise.all([loadIndex(), loadLab('lab/data/era/top'), ...wanted.map(([slug]) => career(slug))]);
+  if (clubs.includes(null)) return null;
   const leagueName = new Map(index.leagues.map((league) => [league.id, league.name]));
   const sides = clubs.map((club, position) => { const found = club.seasons.find(({ row }) => row[E.season] === wanted[position][1]) ?? club.seasons.toSorted((p, q) => q.row[E.margin] - p.row[E.margin])[0]; return found && { club, ...found, name: `${club.name} ${seasonLabel(found.row[E.season])}` }; });
   const go = (position, slug, season) => { const next = sides.map((side, at) => (side ? [side.club.slug, side.row[E.season]] : wanted[at])); next[position] = [slug, season]; location.hash = timeMachineHref(...next); };

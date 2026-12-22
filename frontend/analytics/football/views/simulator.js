@@ -19,7 +19,7 @@ async function sliced(sim, runs, alive, progress) {
   while (done < runs) {
     const stop = performance.now() + 14;
     do { sim.run(Math.min(20, runs - done)); done += 20; } while (done < runs && performance.now() < stop);
-    if (progress) progress(Math.min(done, runs));
+    if (progress && done < runs) progress(done);
     await new Promise((resolve) => { setTimeout(resolve); });
     if (!alive()) return null;
   }
@@ -96,7 +96,9 @@ export async function simulator(wantedLeague, wantedSeason, wantedDay) {
     status.textContent = 'Playing the season…';
     const sim = simulation({ season: file, state: replay(file, start, { until }), until, rule: rules.tie, deductions, seed: until });
     if (!sim.left.length) { status.textContent = 'Every match has been played.'; results.removeAttribute('aria-busy'); return; }
-    const result = await sliced(sim, RUNS, alive);
+    // Slow phones see a first estimate early; it settles as more seasons are played.
+    let shown = 0;
+    const result = await sliced(sim, RUNS, alive, (done) => { if (done < 1000 || shown) return; shown = done; show(sim.result()); status.textContent = 'First estimate. Playing more seasons…'; });
     if (!result) return;
     status.textContent = `${num(sim.left.length)} remaining ${sim.left.length === 1 ? 'match' : 'matches'}, played ${num(RUNS)} times.`;
     show(result);
