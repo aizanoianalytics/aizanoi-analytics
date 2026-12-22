@@ -1669,14 +1669,14 @@
     };
     window.__G = G;
 
-    await setBoot('Initializing Ultra HD engine', 0.10);
+    await setBoot('Starting up', 0.10);
     G.render = await E.createRender(G);
     G.renderer = G.render.renderer;
     G.scene = G.render.scene;
     G.camera = G.render.camera;
     G.viewCamera = G.render.viewCamera;
 
-    await setBoot('Mixing procedural PBR textures', 0.25);
+    await setBoot('Mixing the paints', 0.25);
     G.mats = await E.createMaterials(G);
     G.physics = E.createPhysics(G);
     G.props = E.createProps(G);
@@ -1685,13 +1685,13 @@
     const L = E.createLevelHelper(G);
     const interactives = [];
 
-    await setBoot('Constructing factory hall, kiln, and interior rooms', 0.44);
+    await setBoot('Building the hall, the kiln and the rooms', 0.44);
     const interior = window.AZ_FACTORY_INTERIOR.buildFactoryBuilding(G, L, interactives);
 
-    await setBoot('Building perimeter stone walls, lawns, garage, and gazebo', 0.62);
+    await setBoot('Building the walls, the lawn, the garage and the gazebo', 0.62);
     const exterior = buildExteriorCampus(G, L, interactives);
 
-    await setBoot('Preparing Honda CR-V, Dodge Truck, and Porsche 928S', 0.74);
+    await setBoot('Parking the cars', 0.74);
     // Honda CR-V with stepped climbable colliders (#14)
     const crv = window.AZ_VEHICLES.buildHondaCRV2005(G, G.mats);
     crv.position.set(-3.2, 0.0, -17.5);
@@ -1771,7 +1771,7 @@
       }
     };
 
-    await setBoot('Loading terrain, shadows, and reflections', 0.82);
+    await setBoot('Laying the ground and the shadows', 0.82);
     G.ground = await E.createGround(G);
     if (G.ground && G.ground.apron) {
       G.ground.apron.scale.set(1.6, 1, 1.6);
@@ -1796,7 +1796,7 @@
     G.input.setGameplay(true);
 
     // Aizanoi Wars Combat Modules (Weapon, Combat Hitscan, Gull & Hound + Cyborg Trooper Enemies)
-    await setBoot('Arming PAC-9 rifle, Cyborg Troopers, and combat units', 0.90);
+    await setBoot('Waking the machines', 0.90);
     G.combat = E.createCombat ? E.createCombat(G) : { stats: { shots: 0, hits: 0, kills: 0 }, reset() {} };
     try {
       G.weapon = E.createWeapon ? await E.createWeapon(G) : null;
@@ -2028,7 +2028,7 @@
       dodge.userData.setLightsOn && dodge.userData.setLightsOn(lightsOn);
       porsche.userData.setLightsOn && porsche.userData.setLightsOn(lightsOn);
       if (atmoLabelEl) atmoLabelEl.textContent = a.name;
-      showToast('Atmosphere: ' + a.name);
+      showToast('Light: ' + a.name);
     }
     applyAtmosphere(0);
 
@@ -2209,8 +2209,8 @@
       if (overTitleEl) overTitleEl.textContent = isVictory ? 'Extracted Safely' : 'Unit Offline';
       if (overSubEl) {
         overSubEl.textContent = isVictory
-          ? 'All 3 security terminals overridden and Porsche 928S extraction reached. Outstanding breach!'
-          : 'The cyborgs and machines overran the factory floor. Review your run and redeploy.';
+          ? 'All three terminals are off and you got out through the garage. Well done!'
+          : 'The machines took the factory this time. Look at your numbers and try again.';
       }
       if (overWaveEl) overWaveEl.textContent = `${combatState.terminalsDone} / ${missionTerminals.length}`;
       if (overKillsEl) overKillsEl.textContent = String(stats.kills || 0);
@@ -2270,7 +2270,7 @@
       combatState.nextWaveTimer = 0;
       document.body.classList.remove('mode-combat', 'is-ads');
       if (combatHudEl) combatHudEl.hidden = true;
-      if (brandKickerEl) brandKickerEl.textContent = '3D ARCHITECTURAL SPACE · ULTRA HD';
+      if (brandKickerEl) brandKickerEl.textContent = 'EXPLORE IN 3D';
       if (gameModeLabelEl) gameModeLabelEl.textContent = 'Free Tour';
       if (G.enemies && G.enemies.clear) G.enemies.clear();
       if (G.weapon && G.weapon.setVisible) G.weapon.setVisible(false);
@@ -2286,7 +2286,7 @@
       G.player.enabled = !droneMode;
       backToScene();
       G.audio && G.audio.setIntensity && G.audio.setIntensity(0.15);
-      showToast('Free Tour Mode — Explore freely');
+      showToast('Free Tour: look around as you like');
     }
 
     function enterCombatMode({ requestLock = false } = {}) {
@@ -2368,7 +2368,7 @@
         droneYaw = G.player.yaw;
         dronePitch = G.player.pitch;
         G.player.enabled = false;
-        showToast('Free Flight (Drone) Mode — Use Space / C to ascend and descend');
+        showToast('Drone mode: Space to climb, C to descend');
       } else {
         const gx = Math.max(-90, Math.min(90, dronePos.x));
         const gz = Math.max(-85, Math.min(85, dronePos.z));
@@ -2378,7 +2378,7 @@
         G.player.yaw = droneYaw;
         G.player.pitch = dronePitch;
         G.player.enabled = true;
-        showToast('Walk Mode (FPS)');
+        showToast('Walk Mode');
       }
       if (modeLabelEl) modeLabelEl.textContent = droneMode ? 'Drone Flight' : 'Walk Mode';
       setPressed(btnMode, droneMode);
@@ -2502,7 +2502,7 @@
     window.addEventListener('pointerdown', resumeAudio, { once: true });
     window.addEventListener('keydown', resumeAudio, { once: true });
 
-    await setBoot('Compiling first frame', 0.96);
+    await setBoot('Almost there', 0.96);
     try {
       await G.render.onLevelReady();
     } catch (e) {
@@ -2736,7 +2736,7 @@
               if (G.weapon.state === 'reload') setText(combatWeaponStateEl, 'RELOADING...');
               else if ((G.weapon.ammo ?? 0) === 0 && (G.weapon.reserve ?? 0) === 0) setText(combatWeaponStateEl, G.input.touch ? 'EMPTY · FIND A SUPPLY CRATE' : 'EMPTY · FIND A SUPPLY CRATE [E]');
               else if ((G.weapon.ammo ?? 0) <= 6) setText(combatWeaponStateEl, G.input.touch ? 'LOW AMMO · RELOAD' : 'LOW AMMO · PRESS [R] TO RELOAD');
-              else setText(combatWeaponStateEl, G.input.touch ? 'READY' : 'READY · [R] RELOAD · RMB AIM');
+              else setText(combatWeaponStateEl, G.input.touch ? 'READY' : 'READY · [R] RELOAD · RIGHT MOUSE BUTTON TO AIM');
             }
           }
         }
