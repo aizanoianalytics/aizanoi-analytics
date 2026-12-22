@@ -260,8 +260,16 @@
     }));
   }
 
+  let cardsShown = '';
   function renderCards() {
     const box = $('fb-cards');
+    // Called on every animation frame; rebuild the list only when something on it changed.
+    const content = JSON.stringify(cardData.map(player => [
+      player.id, player.team, player.name, player.lab,
+      player.goals, player.kicks, player.touches, player.ownGoals
+    ]));
+    if (content === cardsShown && box.childElementCount === cardData.length) return;
+    cardsShown = content;
     box.replaceChildren();
     cardData.forEach(player => {
       const card = element('div', `fb-card fb-${player.team}`);
@@ -417,8 +425,7 @@
       run.start(frame => {
         if (my !== token) return;
         snapshot = frame.state;
-        renderer.draw(frame.previous, seats, { alpha: 1 });
-        renderer.draw(frame.state, seats, { alpha: frame.alpha });
+        renderer.draw(frame.state, seats, { alpha: frame.alpha, from: frame.previous });
         drawHud(frame.state);
         updateCards(frame.state, frame.events, frame.result);
         eventTicker(frame.events);
