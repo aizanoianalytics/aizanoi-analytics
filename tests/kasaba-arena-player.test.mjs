@@ -56,7 +56,7 @@ test('a server that answers with an error is retried until it comes back', async
   const real = env.window.fetch;
   env.window.fetch = async () => new Response('', { status: 502 });
   env.wasmArrives(); await settle();
-  assert.match(env.status(), /ulaşılamıyor[\s\S]*HTTP 502/);
+  assert.match(env.status(), /bağlanılamadı[\s\S]*HTTP 502/);
   for (let i = 0; i < 8; i++) { env.clock.advance(15000); await settle(); }
   assert.doesNotMatch(env.status(), /başlatılamadı/, 'two minutes of errors must not end the page');
   env.window.fetch = real; env.connected = true;

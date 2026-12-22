@@ -319,7 +319,7 @@
       setStatus(
         (connected
           ? "Bağlantı koptu; son görüntü duruyor."
-          : "Ortak kasabaya şu an ulaşılamıyor.") +
+          : "Sunucuya bağlanılamadı.") +
         "\nKendiliğinden yeniden denenecek. Ayrıntı: " + message(e),
         true
       );
