@@ -40,6 +40,7 @@ test('football centre pages, search and keyboard use in a real browser', async (
     const page = await context.newPage();
     const errors = [];
     const wide = {};
+    const barriers = {};
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => { if (['error', 'warning'].includes(message.type())) errors.push(message.text()); });
     await page.goto(`${base}/analytics/football/`);
@@ -53,9 +54,10 @@ test('football centre pages, search and keyboard use in a real browser', async (
       if (device === 'tablet') continue;
       await page.addScriptTag({ content: axeCore.source });
       const violations = await page.evaluate(async () => (await globalThis.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.map(({ id, impact, nodes }) => ({ id, impact, nodes: nodes.slice(0, 3).map((node) => node.html.slice(0, 200)) })));
-      assert.deepEqual(violations.filter((item) => ['critical', 'serious'].includes(item.impact)), [], `${device} ${name}`);
+      const serious = violations.filter((item) => ['critical', 'serious'].includes(item.impact));
+      if (serious.length) barriers[name] = serious;
     }
-    assert.deepEqual(wide, {}, `${device}: every page fits the screen`);
+    assert.deepEqual({ wide, barriers }, { wide: {}, barriers: {} }, `${device}: every page fits the screen and passes axe`);
     if (device === 'phone') {
       await page.evaluate(() => { location.hash = '#/trends'; });
       await settled(page, 'League trends');
