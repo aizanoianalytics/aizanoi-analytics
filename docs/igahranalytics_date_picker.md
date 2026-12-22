@@ -1,6 +1,6 @@
 # igahranalytics_date_picker — Product & Engineering Specification
 
-**Status:** Historical engineering handoff. The extension has shipped; the maintained description is [`tableau-extensions/README.md`](tableau-extensions/README.md) and the code lives in `frontend/analytics/tableau/igahranalytics_date_picker/`. Corporate acceptance is still open (`MANUAL_ACCEPTANCE.md` there).
+**Status:** Planned / engineering handoff (not implemented)
 **Priority:** High
 **Product type:** Tableau Dashboard Extension (NOT Viz Extension)
 **Canonical identifier:** igahranalytics_date_picker
