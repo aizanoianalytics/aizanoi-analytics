@@ -84,7 +84,7 @@ test('invalid Workspace backup is rejected before current records are replaced',
   });
 
   assert.deepEqual(result.after, result.before);
-  assert.match(result.message, /not an Aizanoi Workspace backup|Unsupported Workspace backup format/i);
+  assert.match(result.message, /not an Aizanoi Workspace backup|different version of AizanoiOS/i);
 }));
 
 test('Workspace hides destructive item actions for locked system folders and exposes durability controls', async () => withPage(async (page) => {

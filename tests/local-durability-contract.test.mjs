@@ -29,7 +29,7 @@ test('Workspace validates a backup before opening the destructive restore transa
   const clearIndex = backupModule.indexOf('await replaceAllNodes(nodes);');
   assert.ok(validateIndex >= 0, 'restore must validate the archive');
   assert.ok(clearIndex > validateIndex, 'restore must not replace IndexedDB before archive validation completes');
-  assert.match(backupModule, /parent\/child relationship is inconsistent/);
+  assert.match(backupModule, /does not say clearly which folder/);
   assert.match(backupModule, /missing required system folders/);
 });
 

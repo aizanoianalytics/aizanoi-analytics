@@ -76,20 +76,20 @@ async function serializeNode(node, unreadable) {
 
 function validateArchive(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('This is not an Aizanoi Workspace backup.');
-  if (value.schema !== BACKUP_SCHEMA || value.version !== BACKUP_VERSION) throw new Error('Unsupported Workspace backup format.');
-  if (!Array.isArray(value.nodes) || !value.nodes.length) throw new Error('Workspace backup contains no files or folders.');
+  if (value.schema !== BACKUP_SCHEMA || value.version !== BACKUP_VERSION) throw new Error('This backup was made by a different version of AizanoiOS and cannot be read here.');
+  if (!Array.isArray(value.nodes) || !value.nodes.length) throw new Error('This Workspace backup is empty: it holds no files or folders.');
 
   const ids = new Set();
   const rawById = new Map();
   for (const raw of value.nodes) {
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Workspace backup contains an invalid record.');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('This Workspace backup is damaged: one of its records cannot be read.');
     const id = String(raw.id || '');
-    if (!id || ids.has(id)) throw new Error('Workspace backup contains duplicate or missing item identifiers.');
-    if (!['folder', 'file'].includes(raw.kind)) throw new Error(`Workspace backup item ${id} has an invalid type.`);
+    if (!id || ids.has(id)) throw new Error('This Workspace backup is damaged: some files are listed twice or not labelled.');
+    if (!['folder', 'file'].includes(raw.kind)) throw new Error(`This Workspace backup is damaged: item ${id} is neither a file nor a folder.`);
     ids.add(id);
     rawById.set(id, raw);
   }
-  for (const id of REQUIRED_IDS) if (!ids.has(id)) throw new Error('Workspace backup is missing required system folders.');
+  for (const id of REQUIRED_IDS) if (!ids.has(id)) throw new Error('This Workspace backup is incomplete: the main folders are missing.');
 
   const decoded = [];
   for (const [id, raw] of rawById) {
@@ -98,7 +98,7 @@ function validateArchive(value) {
     // Links to missing items (written by older exports) are repaired on restore; contradictory ones mean a damaged file.
     for (const childId of children) {
       if (!ids.has(childId)) continue;
-      if (String(rawById.get(childId)?.parent ?? '') !== id) throw new Error(`Workspace backup parent/child relationship is inconsistent for ${childId}.`);
+      if (String(rawById.get(childId)?.parent ?? '') !== id) throw new Error(`This Workspace backup is damaged: it does not say clearly which folder ${childId} is in.`);
     }
     const node = {
       id,
@@ -115,9 +115,9 @@ function validateArchive(value) {
       const mime = String(raw.mime || blobRecord?.type || 'application/octet-stream');
       let blob = null;
       if (blobRecord != null) {
-        if (!blobRecord || typeof blobRecord !== 'object' || typeof blobRecord.base64 !== 'string') throw new Error(`Workspace backup file ${id} has invalid binary data.`);
+        if (!blobRecord || typeof blobRecord !== 'object' || typeof blobRecord.base64 !== 'string') throw new Error(`This Workspace backup is damaged: the contents of file ${id} are missing.`);
         try { blob = new Blob([base64ToBytes(blobRecord.base64)], { type:String(blobRecord.type || mime) }); }
-        catch { throw new Error(`Workspace backup file ${id} has unreadable binary data.`); }
+        catch { throw new Error(`This Workspace backup is damaged: the contents of file ${id} cannot be read.`); }
       }
       node.mime = mime;
       node.size = blob?.size || 0;
@@ -130,7 +130,7 @@ function validateArchive(value) {
 
   const root = rawById.get(ROOT_ID);
   const recycle = rawById.get(RECYCLE_ID);
-  if (root?.parent != null || recycle?.parent != null) throw new Error('Workspace backup has invalid system-folder roots.');
+  if (root?.parent != null || recycle?.parent != null) throw new Error('This Workspace backup is damaged: its main folders are in the wrong place.');
   return decoded;
 }
 
@@ -163,7 +163,7 @@ export async function importWorkspaceBackup(source) {
   if (source.size > MAX_BACKUP_BYTES + 16 * 1024 * 1024) throw new Error(`This file is ${formatSize(source.size)}, larger than any Workspace backup. Nothing was changed.`);
   let parsed;
   try { parsed = JSON.parse(await source.text()); }
-  catch { throw new Error('Workspace backup is not valid JSON.'); }
+  catch { throw new Error('This file is not a readable Workspace backup. It may be damaged or cut short.'); }
   const nodes = validateArchive(parsed);
   await replaceAllNodes(nodes);
   return { nodeCount:nodes.length, exportedAt:parsed.exportedAt || null };

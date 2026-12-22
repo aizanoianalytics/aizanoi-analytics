@@ -126,7 +126,7 @@ test('an item moves to another folder in one step and a folder never into itself
   assert.equal((await fs.moveNode(file.id, inner.id)).name, 'a (2).txt', 'moving to the same folder changes nothing');
   await assert.rejects(fs.moveNode(outer.id, inner.id), /into itself/);
   await assert.rejects(fs.moveNode(outer.id, outer.id), /into itself/);
-  await assert.rejects(fs.moveNode(fs.DOCUMENTS_ID, outer.id), /System items/);
+  await assert.rejects(fs.moveNode(fs.DOCUMENTS_ID, outer.id), /belongs to AizanoiOS/);
   await fs.trashNode(inner.id);
   await assert.rejects(fs.moveNode(file.id, fs.DOCUMENTS_ID), /not found/, 'an item in the bin is restored, not moved');
   const other = await fs.createFile({ name:'b.txt', blob:text('b') });

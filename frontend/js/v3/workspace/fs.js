@@ -66,7 +66,7 @@ function openDb() {
       db.onclose = () => forgetConnection(connection);
       resolve(db);
     };
-    request.onerror = () => reject(request.error || new Error('Workspace storage unavailable'));
+    request.onerror = () => reject(request.error || new Error('This browser is not letting AizanoiOS store files.'));
   });
   dbPromise = connection;
   // A failed open must stay retryable.
@@ -85,7 +85,7 @@ function runTransaction(db, mode, work) {
       try { transaction.abort(); } catch (_) {}
     };
     transaction.oncomplete = () => resolve(result);
-    transaction.onabort = () => reject(explainStorageError(failure || transaction.error || new Error('Workspace mutation aborted')));
+    transaction.onabort = () => reject(explainStorageError(failure || transaction.error || new Error('The change could not be saved.')));
     try { work(transaction.objectStore(STORE), { fail, done:(value) => { result = value; } }); }
     catch (error) { fail(error); }
   });
@@ -325,7 +325,7 @@ function availableName(map, parentNode, name, { exceptId = null, folder = false 
 
 function targetFolder(map, id) {
   const parentNode = map.get(id);
-  if (!parentNode || parentNode.kind !== 'folder') throw workspaceError('missing', 'Target folder is missing');
+  if (!parentNode || parentNode.kind !== 'folder') throw workspaceError('missing', 'That folder no longer exists.');
   if (isTrashed(map, parentNode)) throw workspaceError('trashed', 'This folder is in the Recycle Bin. Restore it before adding files.');
   return parentNode;
 }
@@ -376,7 +376,7 @@ export async function renameNode(id, name) {
   return mutateNodes((map, ops) => {
     const node = map.get(id);
     if (!node) throw workspaceError('missing', 'Item not found');
-    if (LOCKED_IDS.has(node.id)) throw new Error('System items cannot be renamed');
+    if (LOCKED_IDS.has(node.id)) throw new Error('This folder belongs to AizanoiOS and cannot be renamed.');
     const next = cleanName(name, node.name);
     const parentNode = map.get(node.parent);
     if (parentNode && siblingNamed(map, parentNode, next, node.id)) throw new Error(`An item named "${next}" already exists in this folder.`);
@@ -464,7 +464,7 @@ function detach(map, ops, node) {
 function deleteInsideMutation(map, ops, id) {
   const node = map.get(id);
   if (!node) return false;
-  if (LOCKED_IDS.has(node.id)) throw new Error('System items cannot be deleted');
+  if (LOCKED_IDS.has(node.id)) throw new Error('This folder belongs to AizanoiOS and cannot be deleted.');
   detach(map, ops, node);
   for (const deleteId of collectSubtree(map, id)) ops.delete(deleteId);
   return true;
@@ -475,7 +475,7 @@ export async function moveNode(id, folderId) {
   return mutateNodes((map, ops) => {
     const node = map.get(id);
     if (!node || isTrashed(map, node)) throw workspaceError('missing', 'Item not found');
-    if (LOCKED_IDS.has(node.id)) throw new Error('System items cannot be moved');
+    if (LOCKED_IDS.has(node.id)) throw new Error('This folder belongs to AizanoiOS and cannot be moved.');
     const parentNode = targetFolder(map, folderId);
     if (parentNode.id === node.parent) return node;
     if (parentNode.id === node.id || ancestors(map, parentNode).some((folder) => folder.id === node.id)) throw new Error('A folder cannot be moved into itself.');
@@ -491,10 +491,10 @@ export async function trashNode(id) {
   return mutateNodes((map, ops) => {
     const node = map.get(id);
     if (!node) return false;
-    if (LOCKED_IDS.has(node.id)) throw new Error('System items cannot be deleted');
+    if (LOCKED_IDS.has(node.id)) throw new Error('This folder belongs to AizanoiOS and cannot be deleted.');
     if (node.parent === RECYCLE_ID) return true;
     const bin = map.get(RECYCLE_ID);
-    if (!bin) throw new Error('Recycle Bin is unavailable');
+    if (!bin) throw new Error('The Recycle Bin could not be opened.');
     node.previousParent = node.parent;
     detach(map, ops, node);
     node.parent = RECYCLE_ID;
@@ -523,7 +523,7 @@ export async function restoreNode(id) {
     if (!node || node.parent !== RECYCLE_ID) return false;
     const bin = map.get(RECYCLE_ID);
     const parentNode = usableRestoreParent(map, node.previousParent) || map.get(DOCUMENTS_ID);
-    if (!bin || !parentNode) throw new Error('Workspace folders are unavailable');
+    if (!bin || !parentNode) throw new Error('The Workspace folders could not be opened.');
     bin.children = (bin.children || []).filter((childId) => childId !== node.id);
     bin.updatedAt = Date.now();
     node.name = availableName(map, parentNode, node.name, { folder:node.kind === 'folder' });
