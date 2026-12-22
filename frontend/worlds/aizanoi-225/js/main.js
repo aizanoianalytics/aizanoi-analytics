@@ -88,6 +88,10 @@ const inspectable = new Map();
 // into the sim would make the player drift at fractional speed.
 let simPos, pose, frameMetrics, gameLoop, resolutionGovernor;
 
+// The feet take a step at once, the eyes follow in about a tenth of a second.
+// Without this every tread of a stair is a jolt of the whole picture.
+let eyeLag = 0;
+
 // Per-frame scratch.
 const hudEuler = new THREE.Euler(0, 0, 0, 'YXZ');
 const audioSurroundings = { waters: WATER_POINTS, surface: 'stone' };
@@ -301,7 +305,7 @@ async function init() {
   // the handle below reports ready, and must find the dialog already open.
   bindEvents();
   installWorldDebugHandle();
-  ui.openModal('intro-modal', null, document.getElementById('btn-enter'));
+  ui.openModal('intro-modal', canvas, document.getElementById('btn-enter'));
   if (loadingEl) {
     setTimeout(() => {
       loadingEl.classList.add('fade-out');
@@ -752,6 +756,8 @@ function bindEvents() {
     composeArrivalAt(building);
     window.__WORLD_LAST_TELEPORT__ = building.id; // read by the capture suites
     ui.hideTeleportMenu();
+    // The visitor is in the world again, not on the button that sent them.
+    document.getElementById('viewport').focus({ preventScroll: true });
   };
 }
 
@@ -838,6 +844,7 @@ function composeArrivalAt(building) {
 /** The camera was moved by something other than the simulation; follow it. */
 function adoptCameraPosition() {
   simPos.copy(camera.position);
+  eyeLag = 0;
   pose.snap();
   collision.settle();
 }
@@ -897,7 +904,9 @@ function stepSimulation(dt) {
   const moveVec = controls.getMovementVector(dt);
   const wasAirborne = !collision.onGround;
   const velBefore = collision.playerVelocityY;
+  const heightBefore = simPos.y;
   collision.moveAndSlide(simPos, moveVec, dt);
+  if (!wasAirborne && collision.onGround) eyeLag += simPos.y - heightBefore;
   const jump = controls.getJumpImpulse();
   if (jump > 0 && collision.jump(jump)) audio.jump();
   // Landing thud: airborne -> grounded transition this step
@@ -937,7 +946,9 @@ function drawFrame(frameDt, alpha) {
     adoptCameraPosition();
   } else {
     // Show the simulation one step behind, blended by the fractional remainder.
+    eyeLag *= Math.exp(-14 * frameDt);
     camera.position.copy(pose.sample(alpha));
+    camera.position.y -= eyeLag;
   }
 
   if (birdFlock?.userData?.update) {

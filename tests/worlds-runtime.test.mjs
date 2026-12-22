@@ -50,6 +50,8 @@ test('Enter leads into the flyover, which ends exactly where the visitor stands'
   b.frames(30);
   assert.equal(world.player.controlsEnabled, true);
   assert.ok(Math.max(...heights) > 40, 'it must be a flyover');
+  // Focus used to fall on the first button of the page: the one that leaves.
+  assert.equal(document.activeElement, b.el('viewport'));
   const now = eye();
   assert.ok(Math.hypot(now.x - last.x, now.y - last.y, now.z - last.z) < 0.6, 'the landing must not jump');
   const temple = byId.get('temple');
@@ -198,6 +200,7 @@ test('every step is walked up: temple, bridges, theatre seats', () => {
   const temple = byId.get('temple');
   stand(temple.x, temple.z + temple.d / 2 + 2, 0);
   hold('KeyW', 'w', 12);
+  b.frames(20);
   assert.ok(foot() > 0.6, `the temple steps were not climbed (${foot().toFixed(2)})`);
 
   // Over the bridge, bank to bank, on the deck and never through the water.
@@ -221,6 +224,18 @@ test('every step is walked up: temple, bridges, theatre seats', () => {
     for (let i = 0; i < 60; i++) collision.moveAndSlide(q, new THREE.Vector3(0, 0, 0.2), 1 / 60);
     assert.ok(Math.abs(q.z - bridge.z) < 1.2, `${id}: walked off the bridge through its parapet`);
   }
+});
+
+test('the eyes glide over steps the feet take at once', () => {
+  const temple = byId.get('temple');
+  stand(temple.x, temple.z + temple.d / 2 + 2, 0);
+  let jolt = 0;
+  b.key('keydown', 'KeyW', 'w');
+  for (let i = 0; i < 20; i++) { const y = eye().y; b.frames(1); jolt = Math.max(jolt, Math.abs(eye().y - y)); }
+  b.key('keyup', 'KeyW', 'w');
+  b.frames(40);
+  assert.ok(jolt < 0.2, `the picture jumped ${jolt.toFixed(2)} in one frame`);
+  assert.ok(Math.abs(foot() - 0.78) < 0.02, `ended at ${foot().toFixed(2)}`);
 });
 
 test('the river is waded, not walked on, and can always be left', () => {
