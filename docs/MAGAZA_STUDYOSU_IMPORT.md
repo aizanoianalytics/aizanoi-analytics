@@ -20,3 +20,13 @@ Owner-supplied archive: `magaza-studyosu-2026-12-20.zip` (118,596 bytes, SHA256 
 - HTTP: `/arcade/magaza-studyosu/` 200 `text/html`; `engine/sim.js` and `data/kalibrasyon.js` 200 `application/javascript`; `olmayan.js` 404; CSP header as above.
 - Chromium: 0 console errors, 0 page errors, 0 CSP violations; no horizontal overflow at 1280×800 and 390×844.
 - `nginx -t` clean before reload.
+
+## Local changes after the import
+
+The runtime is no longer byte-identical to the archive. Changed on 2026-12-22 (a default world still advances to the same save, checked over 500 days):
+
+- Closing a store returns goods in transit and customers' baskets to the depot, books that day's sales, and reports the store for its closing month only.
+- One helper (`calismaSaatleri`) bounds the opening hours for the clock, the day length and the rota. Typed amounts are bounded before they enter the model or cost money (`sayiAl` in `engine/rng.js`).
+- Text in a loaded save cannot carry markup. The page opens when browser storage is blocked, and fast forward always lifts its curtain.
+- Keyboard and screen-reader access: named controls, focus kept across live refreshes, chart summaries, a proper help dialog, reduced motion, 44 px touch targets.
+- Behaviour checks: `tests/magaza-studyosu-sim.test.mjs` runs the engine and the interface.

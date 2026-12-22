@@ -26,10 +26,11 @@ export class MiniTarget {
       if (typeof item.fn === 'function') item.fn.call(this, event); else item.fn.handleEvent(event);
       if (event.stoppedNow) return;
     }
+    if (typeof this[`on${event.type}`] === 'function') this[`on${event.type}`](event);
   }
 }
 
-export class MiniText { constructor(data) { this.data = String(data); this.parentNode = null; } get textContent() { return this.data; } }
+export class MiniText { constructor(data) { this.data = String(data); this.parentNode = null; } get textContent() { return this.data; } set textContent(value) { this.data = String(value); } }
 
 function parseSelector(text) {
   return text.split(',').map((group) => {
@@ -60,6 +61,8 @@ export class MiniElement extends MiniTarget {
       set: (_, key, value) => { node.setAttribute(`data-${kebab(String(key))}`, value); return true; },
       deleteProperty: (_, key) => { node.removeAttribute(`data-${kebab(String(key))}`); return true; },
       has: (_, key) => node.hasAttribute(`data-${kebab(String(key))}`),
+      ownKeys: () => [...node.attributes.keys()].filter((name) => name.startsWith('data-')).map((name) => camel(name.slice(5))),
+      getOwnPropertyDescriptor: (_, key) => ({ enumerable: true, configurable: true, value: node.getAttribute(`data-${kebab(String(key))}`) }),
     });
     this.classList = {
       list: () => (node.getAttribute('class') || '').split(/\s+/).filter(Boolean),
@@ -72,6 +75,7 @@ export class MiniElement extends MiniTarget {
   get id() { return this.getAttribute('id') || ''; } set id(value) { this.setAttribute('id', value); }
   get className() { return this.getAttribute('class') || ''; } set className(value) { this.setAttribute('class', value); }
   get type() { return this.getAttribute('type') || ''; } set type(value) { this.setAttribute('type', value); }
+  get name() { return this.getAttribute('name') || ''; } set name(value) { this.setAttribute('name', value); }
   get hidden() { return this.hasAttribute('hidden'); } set hidden(value) { this.toggleAttribute('hidden', Boolean(value)); }
   get disabled() { return this.hasAttribute('disabled'); } set disabled(value) { this.toggleAttribute('disabled', Boolean(value)); }
   get tabIndex() { return Number(this.getAttribute('tabindex') ?? (FOCUSABLE.has(this.localName) ? 0 : -1)); }

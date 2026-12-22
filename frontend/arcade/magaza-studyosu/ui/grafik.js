@@ -27,6 +27,15 @@ export const kisaSayi = (v) => {
   return Math.round(v).toLocaleString('tr-TR');
 };
 
+// Ekran okuyucu için: grafiğin başlığı ve okunabilir özeti (tuval tek başına boş bir kutudur)
+function anlat(cv, parcalar) {
+  let bas = cv.previousElementSibling; while (bas && bas.tagName !== 'H3') bas = bas.previousElementSibling;
+  const ad = (bas?.firstChild?.textContent || '').trim(), ozet = parcalar.filter(Boolean).join(', ');
+  const metin = [ad, ozet || 'veri yok'].filter(Boolean).join(': ');
+  if (cv.getAttribute('aria-label') === metin) return;
+  cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', metin);
+}
+
 const yuvarla = (c, x, y, w, h, r) => { r = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2)); c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
 const saydam = (hex, a) => { if (!hex.startsWith('#') || hex.length !== 7) return hex; const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
@@ -68,6 +77,7 @@ const satir = (ad, renk, deger) => `<div class="s"><i style="--c:${renk}"></i>${
 
 // seriler: [{ad, veri:[sayı], renk}], etiketler: x ekseni metinleri
 export function cizgi(cv, seriler, etiketler = [], { h = 190, yBicim = kisaSayi, alan = false, sifirdan = true } = {}) {
+  anlat(cv, seriler.map((s) => { const v = s.veri.findLast((x) => x != null && isFinite(x)); return v == null ? '' : `${s.ad || 'Değer'} son ${yBicim(v)}`; }));
   const { c, w, h: H, R } = hazirla(cv, h);
   const pad = { l: 48, r: 12, t: 22, b: 22 };
   const tum = seriler.flatMap((s) => s.veri.filter((v) => v != null && isFinite(v)));
@@ -116,6 +126,7 @@ export function cizgi(cv, seriler, etiketler = [], { h = 190, yBicim = kisaSayi,
 }
 
 export function cubuk(cv, degerler, etiketler, { h = 190, renkler = null, yBicim = kisaSayi, yatay = false } = {}) {
+  anlat(cv, yatay ? degerler.map((v, i) => `${etiketler[i]} ${yBicim(v)}`) : degerler.length ? [`${etiketler.at(-1) ?? 'son'} ${yBicim(degerler.at(-1))}`] : []);
   const { c, w, h: H, R } = hazirla(cv, h);
   if (!degerler.length) { c.fillStyle = R.yazi; c.fillText('Veri yok', 10, H / 2); cv._bul = null; return; }
   const rk = (v, i) => (renkler ? renkler[i % renkler.length] : (v < 0 ? R.kirmizi : PALET[0]));
@@ -154,6 +165,7 @@ export function cubuk(cv, degerler, etiketler, { h = 190, renkler = null, yBicim
 }
 
 export function isi(cv, matris, satirlar, sutunlar, { h = 180, bicim = (v) => v.toFixed(0) } = {}) {
+  anlat(cv, satirlar.map((ad, i) => `${ad} en çok ${bicim(Math.max(0, ...matris[i]))}`));
   const { c, w, h: H, R } = hazirla(cv, h);
   const pad = { l: 72, r: 6, t: 4, b: 18 };
   const tum = matris.flat(); const max = Math.max(...tum, 1e-9);
@@ -176,6 +188,7 @@ export function isi(cv, matris, satirlar, sutunlar, { h = 180, bicim = (v) => v.
 
 // Huni: [{ad, deger}]
 export function huni(cv, adimlar, { h = 230 } = {}) {
+  anlat(cv, adimlar.map((a) => `${a.ad} ${kisaSayi(a.deger)}`));
   const { c, w, h: H, R } = hazirla(cv, h);
   const max = Math.max(...adimlar.map((a) => a.deger), 1);
   const bh = (H - 10) / adimlar.length;
