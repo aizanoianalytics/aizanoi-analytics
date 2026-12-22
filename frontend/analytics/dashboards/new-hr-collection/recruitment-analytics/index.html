@@ -2471,7 +2471,7 @@ table thead th {
             <p class="card-subtitle">Açık ve sonuçlanan taleplerin aşama aşama Kanban görünümü</p>
           </div>
         </div>
-        <div class="pipeline-board" id="pipelineBoard">
+        <div class="pipeline-board" id="pipelineBoard" role="group" aria-label="Talep aşamaları" tabindex="0">
           <!-- Injected via JS -->
         </div>
       </article>
@@ -2521,7 +2521,7 @@ table thead th {
           </div>
           <div style="display: flex; gap: 0.5rem; align-items: center;">
             <label style="font-size: 0.75rem; color: var(--slate-600);">Sayfa başına satır:</label>
-            <select class="filter-control" id="recordsPageSize" style="padding: 0.2rem 0.5rem;">
+            <select class="filter-control" id="recordsPageSize" aria-label="Sayfa başına satır" style="padding: 0.2rem 0.5rem;">
               <option value="25">25</option>
               <option value="50" selected="">50</option>
               <option value="100">100</option>
@@ -3533,7 +3533,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const height = opts.height || 170;
       const max = Math.max(1, ...cols.map(c => c.total));
       const legend = opts.legend === false ? "" : vzLegend(segs, vzTotals(cols, segs));
-      return legend + `<div class="vz-cols">${cols.map(c => {
+      return legend + `<div class="vz-cols" role="group" aria-label="Aylara göre sütunlar" tabindex="0">${cols.map(c => {
         const parts = segs.map(s => [s, c.counts[s.key] || 0]).filter(([, n]) => n > 0);
         const tipTotal = `${c.tipLabel || c.label}: toplam ${formatNumber(c.total)}`;
         return `<div class="vz-col"><div class="vz-stack" ${vzSummary(c.tipLabel || c.label, parts)} style="height:${Math.max(c.total ? 3 : 0, c.total / max * height).toFixed(1)}px" data-tip="${escapeHtml(tipTotal)}">${parts.map(([s, n]) => `<span class="vz-seg" style="flex:${n} 1 0;background:${s.color}" data-tip="${escapeHtml(`${c.tipLabel || c.label} · ${s.label}: ${formatNumber(n)}`)}"></span>`).join("")}</div><span class="vz-xlab">${escapeHtml(c.label)}${c.year ? `<b>${escapeHtml(c.year)}</b>` : ""}</span></div>`;
@@ -3544,7 +3544,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       if (!tip) {
         tip = document.createElement("div");
         tip.id = "vzTip";
-        tip.setAttribute("role", "tooltip");
+        tip.setAttribute("aria-hidden", "true"); // each bar already tells its figures in its own label
         document.body.appendChild(tip);
       }
       const place = event => {
@@ -4574,8 +4574,8 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
               <span>${escapeHtml(stage)}</span>
               <span class="pipeline-count">${formatNumber(items.length)}</span>
             </div>
-            <div class="pipeline-stack">
-              ${cards || '<div style="color: var(--slate-400); text-align: center; margin-top: 1rem;">Talep yok</div>'}
+            <div class="pipeline-stack" role="group" aria-label="${escapeHtml(stage)}" tabindex="0">
+              ${cards || '<div style="color: var(--slate-600); text-align: center; margin-top: 1rem;">Talep yok</div>'}
               ${items.length > 35 ? `<div style="font-size: 0.725rem; text-align: center; color: var(--slate-500); padding: 0.5rem;">${formatNumber(items.length)} talebin 35'i gösteriliyor</div>` : ""}
             </div>
           </div>
@@ -7970,6 +7970,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         hint.id = `table-scroll-hint-${index}`;
         hint.textContent = "Diğer sütunları görmek için yana kaydırın.";
         container.parentElement?.insertBefore(hint, container);
+        Object.entries({ tabindex: "0", role: "group", "aria-describedby": hint.id, "aria-label": "Tablo" }).forEach(([name, value]) => { if (!container.hasAttribute(name)) container.setAttribute(name, value); });
       });
     }
   }());
