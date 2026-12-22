@@ -2,9 +2,9 @@
 <html lang="tr" data-theme="momentum"><head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Executive Talent Acquisition &amp; Recruitment Analytics Dashboard">
+  <meta name="description" content="İşe alım talepleri, teklifler, adaylar ve staj süreçleri için pano; uydurma örnek verilerle açılır, Excel dosyaları yalnızca tarayıcınızda okunur.">
   <link rel="canonical" href="https://aizanoianalytics.com/analytics/dashboards/new-hr-collection/recruitment-analytics/">
-  <title>Recruitment Analytics Dashboard</title>
+  <title>İşe Alım Analitiği — Aizanoi Analytics</title>
   <style>
 :root {
   --navy-950: #071426;
@@ -1411,7 +1411,7 @@ table thead th {
     .import-check { display: inline-flex; align-items: center; gap: .5rem; font-size: .78rem; color: var(--t-ink-2); margin-top: .75rem; cursor: pointer; }
     .import-check input { accent-color: var(--t-brand); width: 16px; height: 16px; }
 
-    /* Bottom utility dock (Excel Loader · Veri Sözleşmesi · Ayarlar) */
+    /* Bottom utility dock (Excel Loader · Veri Sözlüğü · Ayarlar) */
     .app-footer { position: sticky; bottom: 0; z-index: 40; background: rgba(255, 255, 255, .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--t-line); padding: .4rem 1.5rem; font-size: .72rem; color: var(--t-muted); }
     .footer-inner { gap: .75rem 1rem; flex-wrap: wrap; }
     .dock { display: flex; align-items: center; gap: .2rem; flex-wrap: wrap; }
@@ -2069,13 +2069,13 @@ table thead th {
         <div class="brand-icon">RA</div>
         <div>
           <h1 class="brand-title">İşe Alım Analitiği Paneli</h1>
-          <p class="brand-subtitle">Talent Acquisition (TA) Operasyonları</p>
+          <p class="brand-subtitle">Talepten teklife, adaydan işe başlamaya</p>
         </div>
       </div>
       <div class="header-meta">
         <div class="status-pill">
           <span class="status-dot"></span>
-          <span id="datasetMeta">ise_alim_dummy_data.xlsx · 5,000 Records</span>
+          <span id="datasetMeta">ise_alim_dummy_data.xlsx · 5.000 kayıt</span>
         </div>
       </div>
       <div class="header-actions">
@@ -2104,7 +2104,7 @@ table thead th {
         <span class="tab-badge">Tablo</span>
       </button>
       <button type="button" class="nav-tab" data-view="pipeline">
-        <span>Talep Pipeline'ı</span>
+        <span>Talep Aşamaları</span>
         <span class="tab-badge" id="pipelineTabBadge">0</span>
       </button>
       <button type="button" class="nav-tab" data-view="candidates">
@@ -2170,9 +2170,9 @@ table thead th {
             </div>
             <span class="uc-file" id="universityState" role="status">Dosya yüklenmedi</span>
           </div>
-          <p id="universityMigration" role="status" hidden>Önceki sürümün analitiği korundu. Ad, iletişim ve ek form alanları saklanmadığı için gösterilemiyor; tam aday kartları için Excel Yükleme Merkezi’nden yeniden yükleyin. Eksik kimlik veya tarih üretilmez.</p>
+          <p id="universityMigration" role="status" hidden>Önceki sürümün analitiği korundu. Ad, iletişim ve ek form alanları saklanmadığı için gösterilemiyor; tam aday kartları için Excel Yükleme Merkezi’nden yeniden yükleyin. Eksik bilgiler tahmin edilmez, boş kalır.</p>
           <div id="universityBody"></div>
-          <p class="uc-foot">Sheet1 · 37 sütun. Dosya hiçbir sunucuya gönderilmez; dışa aktarılan Excel tablo araması ve filtrelere uyan aday bilgilerini içerir, paylaşmadan önce erişim yetkisini kontrol edin. Taşınabilir HTML üniversitenin yerel aday verisini içermez; sentetik demo ile açılır. Aday bilgileri (ad, iletişim, form cevapları) yalnızca bu bilgisayardaki tarayıcıda saklanır. Ortak bilgisayarda kullanıyorsan işin bitince “Yerel üniversite verisini sil” ile temizle.</p>
+          <p class="uc-foot">Sheet1 · 37 sütun. Dosya hiçbir sunucuya gönderilmez; dışa aktarılan Excel tablo araması ve filtrelere uyan aday bilgilerini içerir, paylaşmadan önce erişim yetkisini kontrol edin. Taşınabilir HTML üniversitenin yerel aday verisini içermez; uydurma örnek veriyle açılır. Aday bilgileri (ad, iletişim, form cevapları) yalnızca bu bilgisayardaki tarayıcıda saklanır. Ortak bir bilgisayardaysanız işiniz bitince “Yerel üniversite verisini sil” ile temizleyin.</p>
         </div>
       </div>
     </section>
@@ -2270,7 +2270,7 @@ table thead th {
         <article class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">İşe Alım Pipeline Hunisi</h3>
+              <h3 class="card-title">İşe Alım Hunisi</h3>
               <p class="card-subtitle">Taleplerin 7 standart süreç aşamasına dağılımı</p>
             </div>
           </div>
@@ -2293,8 +2293,8 @@ table thead th {
         <article class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Recruiter İş Yükü &amp; Verimliliği</h3>
-              <p class="card-subtitle">TA uzmanı başına talepler, duruma göre · ortalama teklif süresi</p>
+              <h3 class="card-title">İşe Alım Uzmanlarının İş Yükü</h3>
+              <p class="card-subtitle">Uzman başına talepler, duruma göre · ortalama teklif süresi</p>
             </div>
           </div>
           <div class="bar-list" id="recruiterWorkload"></div>
@@ -2467,8 +2467,8 @@ table thead th {
       <article class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Talep Aşama Pipeline'ı</h3>
-            <p class="card-subtitle">Açık ve sonuçlanan taleplerin aşama aşama Kanban görünümü</p>
+            <h3 class="card-title">Talep Aşamaları</h3>
+            <p class="card-subtitle">Açık ve sonuçlanan talepler, bulundukları aşamaya göre</p>
           </div>
         </div>
         <div class="pipeline-board" id="pipelineBoard" role="group" aria-label="Talep aşamaları" tabindex="0">
@@ -2564,15 +2564,15 @@ table thead th {
       <article class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Veri Sözleşmesi &amp; Metrik Sözlüğü (Data Contract)</h3>
-            <p class="card-subtitle">Verinin panele nasıl alındığını ve KPI'ların nasıl hesaplandığını tanımlayan teknik ve operasyonel kurallar</p>
+            <h3 class="card-title">Veri ve Metrik Sözlüğü</h3>
+            <p class="card-subtitle">Verinin panele nasıl alındığı ve göstergelerin nasıl hesaplandığı</p>
           </div>
         </div>
 
         <!-- Bölüm 1: Genel bakış -->
         <section class="doc-section">
           <h4 class="doc-title">1. Veri Setine Genel Bakış &amp; Teknik Özellikler</h4>
-          <p class="doc-desc">Dashboard, Talent Acquisition (TA) ekibinin işe alım takip çalışma kitabından gelen standart bir veri setiyle çalışır. Her satır bir talebin (PTF) yaşam döngüsünü temsil eder; veri tarayıcıda işlenir ve görselleştirilir.</p>
+          <p class="doc-desc">Pano, işe alım ekibinin takip kitabından gelen standart bir veri setiyle çalışır. Her satır bir talebin (PTF) yaşam döngüsünü temsil eder; veri tarayıcıda işlenir ve görselleştirilir.</p>
           <div class="spec-grid">
             <div class="spec-box">
               <h4>Kullanılan Sayfa</h4>
@@ -2617,7 +2617,7 @@ table thead th {
                 <tr><td><strong>E</strong></td><td><code>status</code></td><td>Talep Durumu</td><td>Metin</td><td>Zorunlu</td><td>Ana durum: <code>Açık</code>, <code>Kapatıldı</code> (doldu), <code>İptal Edildi</code>.</td></tr>
                 <tr><td><strong>F</strong></td><td><code>process_step</code></td><td>Süreç Adımı</td><td>Metin</td><td>Zorunlu</td><td>Güncel işe alım adımı: <code>Teklif Kabul</code>, <code>Ön Eleme</code>, <code>Teklif</code>, <code>Online &amp; Envanter</code>, <code>PSM &amp; Birim</code>.</td></tr>
                 <tr><td><strong>G</strong></td><td><code>hiring_manager</code></td><td>İşe Alım Yöneticisi (Hiring Manager)</td><td>Metin</td><td>Zorunlu</td><td>Rolü talep eden direktör ya da yöneticinin adı.</td></tr>
-                <tr><td><strong>H</strong></td><td><code>responsible</code></td><td>İşe Alım Uzmanı</td><td>Metin</td><td>Zorunlu</td><td>Talebi yürüten Talent Acquisition uzmanı / recruiter.</td></tr>
+                <tr><td><strong>H</strong></td><td><code>responsible</code></td><td>İşe Alım Uzmanı</td><td>Metin</td><td>Zorunlu</td><td>Talebi yürüten işe alım uzmanı.</td></tr>
                 <tr><td><strong>I</strong></td><td><code>comment</code></td><td>Operasyon Notu</td><td>Metin</td><td>İsteğe bağlı</td><td>İşe başlama tarihi, aday ilerlemesi ya da özel proje etiketleri gibi serbest notlar.</td></tr>
                 <tr><td><strong>J</strong></td><td><code>position_start_date</code></td><td>Açılış Tarihi</td><td>Tarih / Seri</td><td>Zorunlu</td><td>PTF'in onaylanıp aday aramaya açıldığı tarih.</td></tr>
                 <tr><td><strong>K</strong></td><td><code>position_level</code></td><td>Pozisyon Seviyesi</td><td>Metin</td><td>Zorunlu</td><td>Kurumsal seviye (ör. <em>Uzman</em>, <em>Uzman Yardımcısı</em>, <em>Sorumlu</em>, <em>Şef</em>).</td></tr>
@@ -2651,13 +2651,13 @@ table thead th {
                   <td><strong>Toplam Talep</strong></td>
                   <td><code>COUNT(records)</code> · aktif filtrelere uyan</td>
                   <td>Adet</td>
-                  <td>TA ekibinin yönettiği toplam işe alım talebini ölçer.</td>
+                  <td>İşe alım ekibinin yönettiği toplam işe alım talebini ölçer.</td>
                 </tr>
                 <tr>
                   <td><strong>Açık Talep</strong></td>
                   <td><code>COUNT(status == "Açık")</code></td>
                   <td>Adet &amp; toplama oranı (%)</td>
-                  <td>Şu an aday aranan ve recruiter takibi gerektiren talepler.</td>
+                  <td>Şu an aday aranan ve işe alım uzmanının takip ettiği talepler.</td>
                 </tr>
                 <tr>
                   <td><strong>Kapanan Talep</strong></td>
@@ -2702,8 +2702,8 @@ table thead th {
 
         <!-- Bölüm 4: Pipeline aşama eşleştirmesi -->
         <section class="doc-section">
-          <h4 class="doc-title">4. Standart Pipeline Hunisi Eşleştirmesi</h4>
-          <p class="doc-desc">Excel'deki Türkçe süreç adımlarının ve durumların 7 standart pipeline aşamasına nasıl eşlendiği:</p>
+          <h4 class="doc-title">4. Standart Huni Eşleştirmesi</h4>
+          <p class="doc-desc">Excel'deki Türkçe süreç adımlarının ve durumların 7 standart aşamaya nasıl eşlendiği:</p>
           <div class="data-table-container">
             <table class="data-table">
               <thead>
@@ -2717,12 +2717,12 @@ table thead th {
                 <tr>
                   <td><span class="pill pill-blue">Yeni &amp; Aday Arama</span></td>
                   <td><code>status == "Açık"</code> ve (<code>process_step == "Aday Arama"</code> ya da henüz aday yok)</td>
-                  <td>Talep onaylandı; recruiter aday havuzunda ve ilan sitelerinde aday arıyor.</td>
+                  <td>Talep onaylandı; işe alım uzmanı aday havuzunda ve ilan sitelerinde aday arıyor.</td>
                 </tr>
                 <tr>
                   <td><span class="pill pill-violet">Ön Eleme</span></td>
                   <td><code>process_step contains "Ön Eleme"</code></td>
-                  <td>Recruiter CV'leri inceliyor ve ilk tanışma görüşmelerini yapıyor.</td>
+                  <td>İşe alım uzmanı CV'leri inceliyor ve ilk tanışma görüşmelerini yapıyor.</td>
                 </tr>
                 <tr>
                   <td><span class="pill pill-violet">Değerlendirme &amp; Test</span></td>
@@ -2762,7 +2762,7 @@ table thead th {
         <div class="card-header settings-header">
           <div>
             <h3 class="card-title">İşe Alım Ayarları</h3>
-            <p class="card-subtitle">Kaynak Excel'i değiştirmeden analiz kapsamını yönetin. Hariç tutulan değerler paneldeki tüm KPI, grafik, pipeline ve tablolara uygulanır ve yalnızca bu tarayıcıda saklanır.</p>
+            <p class="card-subtitle">Kaynak Excel'i değiştirmeden analiz kapsamını yönetin. Hariç tutulan değerler paneldeki tüm gösterge, grafik, aşama ve tablolara uygulanır ve yalnızca bu tarayıcıda saklanır.</p>
           </div>
           <button type="button" class="btn btn-white" id="resetRecruitmentExclusions">Hariç tutmaları sıfırla</button>
         </div>
@@ -2885,14 +2885,14 @@ table thead th {
         <div class="card-header">
           <div>
             <h3 class="card-title">Excel Yükleme Merkezi</h3>
-            <p class="card-subtitle">Recruitment, staj başvuru ve üniversite iş birliği çalışma kitaplarını tek sayfadan yükleyin. Birden fazla Excel dosyasını aynı anda bırakabilirsiniz; her dosya yapısına göre ilgili bölüme işlenir.</p>
+            <p class="card-subtitle">İşe alım, staj başvuru ve üniversite iş birliği çalışma kitaplarını tek sayfadan yükleyin. Birden fazla Excel dosyasını aynı anda bırakabilirsiniz; her dosya yapısına göre ilgili bölüme işlenir.</p>
           </div>
         </div>
 
         <div class="dropzone" id="unifiedExcelDropzone" tabindex="0" role="button" aria-label="Birden fazla Excel dosyasını birlikte yükle">
           <div class="drop-icon">📦</div>
           <div class="drop-title">Birden fazla Excel dosyasını buraya bırakın</div>
-          <p class="drop-sub">veya tıklayıp bilgisayarınızdan seçin (.xlsx, .xlsm, .xls, en fazla 50MB). Dosyalar başlık yapısına göre otomatik ayrılır: işe alım dosyası Recruitment panosuna, staj başvuru dosyası Staj paneline, aday takip dosyası Aday Takip panosuna, 37 sütunlu Sheet1 üniversite dosyası Üniversite İş Birliği panosuna işlenir.</p>
+          <p class="drop-sub">veya tıklayıp bilgisayarınızdan seçin (.xlsx, .xlsm, .xls, en fazla 50MB). Dosyalar başlık yapısına göre otomatik ayrılır: işe alım dosyası İşe Alım panosuna, staj başvuru dosyası Staj paneline, aday takip dosyası Aday Takip panosuna, 37 sütunlu Sheet1 üniversite dosyası Üniversite İş Birliği panosuna işlenir.</p>
           <input type="file" id="unifiedExcelInput" accept=".xlsx,.xlsm,.xls" multiple="" style="display: none;">
         </div>
 
@@ -3057,7 +3057,7 @@ table thead th {
 
         <div class="dashboard-grid-3">
           <article class="card"><div class="card-header"><div><h3 class="card-title">Kaynak Etkinliği</h3><p class="card-subtitle">Kaynağa göre aday ve sonuç</p></div></div><div id="ctSources"></div></article>
-          <article class="card"><div class="card-header"><div><h3 class="card-title">Recruiter Performansı</h3><p class="card-subtitle">Aday hacmi, sonuç ve ortalama işe alım süresi</p></div></div><div id="ctRecruiters"></div></article>
+          <article class="card"><div class="card-header"><div><h3 class="card-title">İşe Alım Uzmanı Performansı</h3><p class="card-subtitle">Aday hacmi, sonuç ve ortalama işe alım süresi</p></div></div><div id="ctRecruiters"></div></article>
           <article class="card"><div class="card-header"><div><h3 class="card-title">Referans Kanalı</h3><p class="card-subtitle">Başvuru, departman ve referans veren kişiler</p></div></div><div id="ctRefs"></div></article>
         </div>
 
@@ -3252,7 +3252,7 @@ table thead th {
   <!-- APP FOOTER -->
   <div id="mrBg" class="mr-bg" hidden=""></div>
   <div id="mrModal" class="mr-modal" role="dialog" aria-modal="true" aria-labelledby="mrTitle" hidden="">
-    <header><div><h3 id="mrTitle">Dönem raporu</h3><p>Seçtiğiniz aylar için tek bir toplu PDF rapor hazırlanır. Dashboard'daki veriler değişmez.</p></div><button type="button" id="mrClose" class="mr-x" aria-label="Kapat">✕</button></header>
+    <header><div><h3 id="mrTitle">Dönem raporu</h3><p>Seçtiğiniz aylar için tek bir toplu PDF rapor hazırlanır. Panodaki veriler değişmez.</p></div><button type="button" id="mrClose" class="mr-x" aria-label="Kapat">✕</button></header>
     <div class="mr-body">
       <label class="mr-f" for="mrPeriod">Rapor dönemi</label>
       <select id="mrPeriod" class="filter-control"><option value="month">Aylık</option><option value="quarter">Çeyreklik</option><option value="year">Yıllık</option></select>
@@ -3274,7 +3274,7 @@ table thead th {
           <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M17 8l-5-5-5 5M12 3v12"></path></svg>Excel Yükleyici
         </button>
         <button type="button" class="dock-btn" data-view="contract" title="Alan sözlüğü ve metrik formülleri">
-          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>Veri Sözleşmesi
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>Veri Sözlüğü
         </button>
         <button type="button" class="dock-btn" data-view="settings" title="Analiz kapsamı ve hariç tutmalar">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>Ayarlar
@@ -3765,6 +3765,10 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       return `${d.getFullYear()}-${month}`;
     }
 
+    // İngilizce kitaplardaki durumlar ekranda Türkçe görünür; veri değişmez.
+    function statusTr(status) {
+      return { open: "Açık", closed: "Kapatıldı", cancelled: "İptal", canceled: "İptal" }[fold(status)] || status;
+    }
     function isOpenStatus(status) {
       const s = fold(status);
       return s === "acik" || s === "open" || s.includes("active");
@@ -3985,7 +3989,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       } else if (selected.length === 0) {
         label.textContent = "Seçim yok";
       } else if (selected.length === 1) {
-        label.textContent = selected[0];
+        label.textContent = field === "status" ? statusTr(selected[0]) : selected[0];
       } else {
         label.textContent = `${selected.length} seçili`;
       }
@@ -4001,14 +4005,14 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const draft = state.filterDrafts[field];
       const search = popover.querySelector("[data-multi-search]");
       const query = fold(search?.value || "");
-      const visible = options.filter(value => !query || fold(value).includes(query));
+      const visible = options.filter(value => !query || fold(value).includes(query) || (field === "status" && fold(statusTr(value)).includes(query)));
       const list = popover.querySelector("[data-multi-options]");
       const count = popover.querySelector("[data-multi-count]");
       if (list) {
         list.innerHTML = visible.length ? visible.map(value => `
           <label class="multi-filter-option">
             <input type="checkbox" data-multi-option value="${escapeHtml(value)}" ${draft.has(value) ? "checked" : ""}>
-            <span>${escapeHtml(value)}</span>
+            <span>${escapeHtml(field === "status" ? statusTr(value) : value)}</span>
           </label>
         `).join("") : '<div class="multi-filter-empty">Eşleşen değer yok.</div>';
       }
@@ -4281,7 +4285,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
             <div class="legend-item">
               <div class="legend-left">
                 <span class="legend-swatch" style="background: ${donutColor(item.label)}"></span>
-                <span>${escapeHtml(item.label)}</span>
+                <span>${escapeHtml(statusTr(item.label))}</span>
               </div>
               <strong>${formatNumber(item.val)} (%${formatNumber(item.val / total * 100, 1)})</strong>
             </div>
@@ -4424,7 +4428,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const items = [
         { label: "Maskeli / Genel PTF (***)", count: missingPTF, note: "Toplu güvenlik ve hizmet alımları" },
         { label: "Birimi Atanmamış", count: missingUnit, note: "Birim bilgisi eksik" },
-        { label: "İşe Alım Uzmanı Atanmamış", count: missingResp, note: "Recruiter alanı boş" },
+        { label: "İşe Alım Uzmanı Atanmamış", count: missingResp, note: "Uzman alanı boş" },
         { label: "Açılış Tarihi Eksik", count: missingDate, note: "Talep onay tarihi yok" },
         { label: "Teklif Tarihi Olmadan Kapanan", count: missingOffer, note: "Teklif süresi hesaplanamıyor" }
       ];
@@ -4632,7 +4636,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
           <td><code>${escapeHtml(text(r.ptf))}</code></td>
           <td>${escapeHtml(text(r.unit))}</td>
           <td><strong>${escapeHtml(text(r.position_name))}</strong></td>
-          <td><span class="pill ${isOpenStatus(r.status) ? "pill-blue" : (isClosedStatus(r.status) ? "pill-green" : "pill-red")}">${escapeHtml(text(r.status))}</span></td>
+          <td><span class="pill ${isOpenStatus(r.status) ? "pill-blue" : (isClosedStatus(r.status) ? "pill-green" : "pill-red")}">${escapeHtml(statusTr(text(r.status)))}</span></td>
           <td>${escapeHtml(text(r.process_step))}</td>
           <td>${escapeHtml(text(r.hiring_manager))}</td>
           <td>${escapeHtml(text(r.responsible))}</td>
@@ -4673,7 +4677,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     function renderAll() {
       renderGlobalFilterBadge();
       const filtered = filteredRecords();
-      const sample = state.sourceFile === "ise_alim_dummy_data.xlsx" ? " · sentetik örnek veri, gerçek kişi yok" : "";
+      const sample = state.sourceFile === "ise_alim_dummy_data.xlsx" ? " · uydurma örnek veri, gerçek kişi yok" : "";
       $("#datasetMeta").textContent = `${state.sourceFile} · ${formatNumber(filtered.length)} / ${formatNumber(state.records.length)} kayıt${sample}`;
       $("#footerDataset").textContent = `${state.sourceFile} · ${formatNumber(state.records.length)} satır yüklendi · Salt okunur tek sayfa uygulama`;
       $("#pipelineTabBadge").textContent = formatNumber(filtered.length);
@@ -4745,7 +4749,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
           ? sheet["!data"][row]?.[col]
           : sheet[XLSX.utils.encode_cell({ r: row, c: col })];
         if (headers.some((h, c) => headerText(cell(0, c)?.v) !== headerText(h))) {
-          throw new Error(`${name} başlık şeması beklenen sütunlarla eşleşmiyor.`);
+          throw new Error(`${name} başlıkları beklenen sütunlarla eşleşmiyor.`);
         }
         // !ref can be A1:V1048561 from formatting alone. Only cells with a name
         // determine the last record; never walk the million-row declared extent.
@@ -5194,7 +5198,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         const count = loadCandidateTracking(detected.candidate, file.name);
         return { file: file.name, kind: "candidate", detail: `${formatNumber(count)} aday · sayfa "${detected.candidate.sheetName}"` };
       }
-      throw new Error(`${file.name} beklenen dört yapıdan birine uymuyor: işe alım A–Q şeması, staj başvuru sütunları, aday takip sütunları ya da Ref Adayları_28.09.2023 sonrası sayfası.`);
+      throw new Error(`${file.name} beklenen dört yapıdan birine uymuyor: işe alım A–Q sütunları, staj başvuru sütunları, aday takip sütunları ya da Ref Adayları_28.09.2023 sonrası sayfası.`);
     }
 
     let unifiedImportRunning = false;
@@ -5344,7 +5348,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         if (!missing.length) return { sheetName, matrix };
         inspected.push(`${sheetName}: ${missing.length} eksik`);
       }
-      throw new Error(`Missing required columns. İncelenen sayfalar: ${inspected.join(", ") || "boş çalışma kitabı"}.`);
+      throw new Error(`Gerekli sütunlar eksik. İncelenen sayfalar: ${inspected.join(", ") || "boş çalışma kitabı"}.`);
     }
 
     async function handleInternRecruitmentFile(file) {

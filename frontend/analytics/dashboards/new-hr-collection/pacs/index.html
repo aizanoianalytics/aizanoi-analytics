@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Personnel Attendance Control System (PACS) dashboard for attendance, scheduling and workforce monitoring from Aizanoi Analytics.">
+<meta name="description" content="Personnel Attendance Control System (PACS) dashboard for attendance and working hours: entry and exit times, leave, remote days and missing swipes, with invented sample data. By Aizanoi Analytics.">
 <link rel="canonical" href="https://aizanoianalytics.com/analytics/dashboards/new-hr-collection/pacs/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aizanoi Analytics">
 <meta property="og:title" content="Personnel Attendance Control System (PACS) — Aizanoi Analytics">
-<meta property="og:description" content="Personnel Attendance Control System (PACS) dashboard for attendance, scheduling and workforce monitoring from Aizanoi Analytics.">
+<meta property="og:description" content="Personnel Attendance Control System (PACS) dashboard for attendance and working hours: entry and exit times, leave, remote days and missing swipes, with invented sample data. By Aizanoi Analytics.">
 <meta property="og:url" content="https://aizanoianalytics.com/analytics/dashboards/new-hr-collection/pacs/">
 <meta property="og:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
 <title>Personnel Attendance Control System (PACS)</title>
@@ -261,14 +261,14 @@ tbody tr.weekend-worked td{background:#dbeafe !important; color:#172554; font-we
 
 <header class="hero">
   <h1>Personnel Attendance Control System (PACS)</h1>
-  <p>Workforce Attendance Tracking, Shift Adherence Analysis & Compliance Intelligence</p>
+  <p>Who came in, when they arrived and left, and how their hours compare with the plan</p>
   <div class="hero-meta">
-    <span id="heroSource">Source: pacs_sample_data.xlsx (synthetic sample, no real people)</span>
-    <span id="heroStats">120 Monitored Staff · 22,080 Records</span>
+    <span id="heroSource">Source: pacs_sample_data.xlsx (invented sample data, no real people)</span>
+    <span id="heroStats">120 Staff · 22,080 Records</span>
     <span id="heroRange">March 2026 – August 2026</span>
     <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; max-width:100%;">
       <button type="button" class="button" onclick="showView('importView')" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);">Import Excel</button>
-      <button type="button" class="button" onclick="downloadPortablePACS()" style="background:var(--blue);">Download Portable HTML</button>
+      <button type="button" class="button" onclick="downloadPortablePACS()" style="background:var(--blue);">Download as one HTML file</button>
       <p class="export-note" id="exportNote">Includes all currently loaded employee records (built-in sample data).</p>
     </div>
   </div>
@@ -281,7 +281,7 @@ tbody tr.weekend-worked td{background:#dbeafe !important; color:#172554; font-we
   <button class="view-tab" data-view="calendarDetailView">Calendar Detail</button>
   <button class="view-tab" data-view="rulesView">Calculation Rules</button>
   <button class="view-tab" data-view="settingsView">Settings</button>
-  <button class="view-tab" data-view="importView" style="background:#eff6ff;color:#1e40af;border-color:#bfdbfe;">Excel Loader</button>
+  <button class="view-tab" data-view="importView" style="background:#eff6ff;color:#1e40af;border-color:#bfdbfe;">Load Excel</button>
   <div class="global-period"><label for="globalPeriod">Period</label><select id="globalPeriod"></select></div>
 </nav>
 
@@ -292,7 +292,7 @@ tbody tr.weekend-worked td{background:#dbeafe !important; color:#172554; font-we
   <div class="toolbar">
     <div class="field"><label for="orgFilter">Organization</label><select id="orgFilter"></select></div>
     <div class="field"><label for="searchFilter">Search Name or Emp. ID</label><input id="searchFilter" type="search" placeholder="e.g. Whitfield or 1001"></div>
-    <div class="fill-mode js-fill-mode" role="group" aria-label="Missing Time Imputation Method">
+    <div class="fill-mode js-fill-mode" role="group" aria-label="How missing times are filled in">
       <button type="button" data-fill-mode="normal">Norm-based (08:00 / 17:30)</button>
       <button type="button" data-fill-mode="estimate">Estimated (Monthly Average)</button>
       <button type="button" data-fill-mode="procedure">Standard Procedure (13:00)</button>
@@ -321,7 +321,7 @@ tbody tr.weekend-worked td{background:#dbeafe !important; color:#172554; font-we
   <div class="toolbar">
     <div class="field"><label for="personSearch">Search Employee</label><input id="personSearch" type="search" placeholder="Name, Emp. ID, organization"></div>
     <div class="field"><label for="personSelect">Employee</label><select id="personSelect"></select></div>
-    <div class="fill-mode js-fill-mode" role="group" aria-label="Missing Time Imputation Method">
+    <div class="fill-mode js-fill-mode" role="group" aria-label="How missing times are filled in">
       <button type="button" data-fill-mode="normal">Norm-based (08:00 / 17:30)</button>
       <button type="button" data-fill-mode="estimate">Estimated (Monthly Average)</button>
       <button type="button" data-fill-mode="procedure">Standard Procedure (13:00)</button>
@@ -339,7 +339,7 @@ tbody tr.weekend-worked td{background:#dbeafe !important; color:#172554; font-we
 <!-- VIEW 3: CALENDAR DETAIL -->
 <section class="view hidden" id="calendarDetailView">
   <div class="toolbar">
-    <div class="fill-mode js-fill-mode" role="group" aria-label="Missing Time Imputation Method">
+    <div class="fill-mode js-fill-mode" role="group" aria-label="How missing times are filled in">
       <button type="button" data-fill-mode="normal">Norm-based (08:00 / 17:30)</button>
       <button type="button" data-fill-mode="estimate">Estimated (Monthly Average)</button>
       <button type="button" data-fill-mode="procedure">Standard Procedure (13:00)</button>
@@ -357,8 +357,8 @@ tbody tr.weekend-worked td{background:#dbeafe !important; color:#172554; font-we
 <!-- VIEW 4: CALCULATION RULES -->
 <section class="view hidden" id="rulesView">
   <div class="panel">
-    <h2>Calculation Rules & Business Logic</h2>
-    <p class="rule-note">This section details the calculation methodology, work shift boundaries, card swipe statuses, and variance logic used across the dashboard and exports.</p>
+    <h2>How the numbers are worked out</h2>
+    <p class="rule-note">Every total on this dashboard and in its exports follows the rules below.</p>
     <div id="rulesContent"></div>
   </div>
 </section>
@@ -377,7 +377,7 @@ tbody tr.weekend-worked td{background:#dbeafe !important; color:#172554; font-we
   </div>
   <div class="settings-card">
     <h3>Calendar & Holiday Rules</h3>
-    <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">Built-in public holidays and half-day rules for 2026. You can add custom rules or remove existing rules. Changes persist via Save Configuration.</p>
+    <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">Built-in public holidays and half-day rules for 2026. You can add custom rules or remove existing rules. Changes persist via Save Settings.</p>
     <h4 style="margin:6px 0 6px; font-size:13px;">Add Custom Rule</h4>
     <div class="settings-form" style="grid-template-columns:1fr 1fr 110px 2fr auto;">
       <label>Date<input id="calNewDate" type="date"></label>
@@ -390,18 +390,18 @@ tbody tr.weekend-worked td{background:#dbeafe !important; color:#172554; font-we
       <label>Description<input id="calNewDesc" type="text" placeholder="e.g. Corporate Half Day"></label>
       <button class="button" id="calAddBtn">+ Add Rule</button>
     </div>
-    <h4 style="margin:18px 0 6px; font-size:13px;">Built-in Official Rules</h4>
+    <h4 style="margin:18px 0 6px; font-size:13px;">Built-in Holidays</h4>
     <div class="matrix-wrap" style="max-height:280px;" id="calBuiltinTable"></div>
-    <h4 style="margin:18px 0 6px; font-size:13px;">User-defined Custom Rules</h4>
+    <h4 style="margin:18px 0 6px; font-size:13px;">Your Own Rules</h4>
     <div class="matrix-wrap" style="max-height:240px;" id="calCustomTable"></div>
     <div class="btn-row" style="margin-top:8px;">
       <button class="button secondary" id="calResetBtn">Clear Custom Rules</button>
     </div>
   </div>
   <div class="settings-card">
-    <h3>Configuration Management</h3>
+    <h3>Save or reset</h3>
     <div class="btn-row">
-      <button class="button" id="saveSettingsBtn">Save Configuration</button>
+      <button class="button" id="saveSettingsBtn">Save Settings</button>
       <button class="button" style="background:#9f1239;" id="resetSettingsBtn">Reset to Defaults</button>
     </div>
   </div>
@@ -410,20 +410,20 @@ tbody tr.weekend-worked td{background:#dbeafe !important; color:#172554; font-we
 <!-- VIEW 6: EXCEL LOADER -->
 <section class="view hidden" id="importView">
   <div class="panel">
-    <h2>Native In-Browser Excel Loader</h2>
-    <p class="subtext">Upload any PDKS attendance workbook. The dashboard computes all working hours, missing card times, and organizational matrices directly in your browser with zero server or Python requirements.</p>
+    <h2>Load your own Excel file</h2>
+    <p class="subtext">Open an attendance workbook exported from your access-control system (called PDKS in Turkish). Hours, missing card times and the organization table are worked out here, in your browser.</p>
     <div class="dropzone" id="pacsDropzone">
       <div style="font-size:2.5rem;margin-bottom:0.5rem;">📊</div>
-      <h3 style="margin:0 0 4px;font-size:16px;font-weight:800;">Drag &amp; drop a PDKS Excel file here</h3>
+      <h3 style="margin:0 0 4px;font-size:16px;font-weight:800;">Drag and drop an attendance Excel file here</h3>
       <p style="margin:0;color:var(--muted);font-size:13px;">or choose a file from your computer (.xlsx / .xlsm)</p>
       <button type="button" class="button" id="pacsChooseBtn">Choose workbook</button>
       <input type="file" id="pacsExcelFileInput" class="visually-hidden-input" accept=".xlsx,.xlsm" tabindex="-1" aria-hidden="true" onchange="if(this.files.length)handlePDKSExcelUpload(this.files[0]);this.value=''">
     </div>
-    <p class="privacy-note" id="pacsPrivacyNote"><b>Your data stays in this browser.</b> The workbook is read and calculated locally on this page; nothing is uploaded. Until you load a workbook the dashboard shows the built-in sample data, which is synthetic: no real person or employer is in it. Loading a workbook replaces the sample for this session only.</p>
+    <p class="privacy-note" id="pacsPrivacyNote"><b>Your data stays in this browser.</b> The workbook is read and calculated locally on this page; nothing is uploaded. Until you load a workbook the dashboard shows built-in sample data, which is invented: no real person or employer is in it. Loading a workbook replaces the sample for this session only.</p>
     <div id="pacsUploadStatus" style="margin-top:1rem;" role="status" aria-live="polite"></div>
     <div style="margin-top:1.5rem;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:1rem;">
       <h4 style="margin:0 0 6px;font-size:13px;font-weight:800;">Expected Workbook Format:</h4>
-      <p style="margin:0 0 8px;font-size:12px;color:var(--muted);">Both Turkish and English column headers are automatically supported:</p>
+      <p style="margin:0 0 8px;font-size:12px;color:var(--muted);">Column headers can be in Turkish or English:</p>
       <div style="font-family:monospace;font-size:11px;background:#fff;padding:0.75rem;border:1px solid #cbd5e1;border-radius:6px;overflow-x:auto;">
         Pers.no. | Full Name | Company | Organization | Position | Job Title | Card Date | Status (OK / NO_INPUT / NO_OUTPUT / NO_INPUT_OUTPUT) | First Entry Time | Last Exit Time | Attendance Notes
       </div>
@@ -438,7 +438,7 @@ tbody tr.weekend-worked td{background:#dbeafe !important; color:#172554; font-we
     <div class="field"><label for="orgSearchInput">Search Organization</label><input id="orgSearchInput" type="search" placeholder="Search organization..."></div>
     <div class="field"><label for="orgSelectDetail">Organization</label><select id="orgSelectDetail"></select></div>
     <div class="field"><label for="orgStaffSelect">Filter Staff in Org</label><select id="orgStaffSelect"></select></div>
-    <div class="fill-mode js-fill-mode" role="group" aria-label="Missing Time Imputation Method">
+    <div class="fill-mode js-fill-mode" role="group" aria-label="How missing times are filled in">
       <button type="button" data-fill-mode="normal">Norm-based (08:00 / 17:30)</button>
       <button type="button" data-fill-mode="estimate">Estimated (Monthly Average)</button>
       <button type="button" data-fill-mode="procedure">Standard Procedure (13:00)</button>
@@ -692,7 +692,7 @@ async function handlePDKSExcelUpload(file) {
   if (!file) return;
   const el = document.getElementById("pacsUploadStatus");
   if (el) { el.setAttribute('aria-busy','true'); el.innerHTML = '<div class="status-box busy">Parsing ' + escapeHtml(file.name) + '...</div>'; }
-  if (!/\.xls[xm]$/i.test(file.name)) { if (el) { el.removeAttribute('aria-busy'); el.innerHTML = '<div class="status-box error" role="alert"><b>Unsupported file</b><br>' + escapeHtml(file.name) + ' is not an .xlsx or .xlsm workbook. Choose an Excel workbook exported from your PDKS system.</div>'; } return; }
+  if (!/\.xls[xm]$/i.test(file.name)) { if (el) { el.removeAttribute('aria-busy'); el.innerHTML = '<div class="status-box error" role="alert"><b>Unsupported file</b><br>' + escapeHtml(file.name) + ' is not an .xlsx or .xlsm workbook. Choose an Excel workbook exported from your attendance system.</div>'; } return; }
   try {
     const buf = await file.arrayBuffer();
     if (typeof XLSX === 'undefined') throw new Error('The Excel reader did not start in this browser.');
@@ -730,7 +730,7 @@ function updateExportNote() {
 }
 
 function downloadPortablePACS() {
-  if (DATA && DATA.meta && DATA.meta.visitor_workbook && !window.confirm('This portable file will embed every employee record from the workbook you loaded (' + DATA.meta.person_count + ' staff, ' + DATA.meta.rows_count + ' records). Anyone who opens it can read them. Continue?')) return;
+  if (DATA && DATA.meta && DATA.meta.visitor_workbook && !window.confirm('The file will contain every employee record from the workbook you loaded (' + DATA.meta.person_count + ' staff, ' + DATA.meta.rows_count + ' records). Anyone who opens it can read them. Continue?')) return;
   try {
     const page = document.documentElement.cloneNode(true);
     page.querySelectorAll('.col-filter-menu').forEach(menu => menu.remove());
@@ -751,8 +751,8 @@ function updateHeroBanner() {
   const hs = document.getElementById('heroSource');
   const hst = document.getElementById('heroStats');
   const hr = document.getElementById('heroRange');
-  if (hs) hs.textContent = 'Source: ' + (DATA.meta.source_file || 'pacs_sample_data.xlsx') + (DATA.meta.visitor_workbook ? '' : ' (synthetic sample, no real people)');
-  if (hst) hst.textContent = DATA.meta.person_count + ' Monitored Staff \u00b7 ' + DATA.meta.rows_count.toLocaleString('en-US') + ' Records';
+  if (hs) hs.textContent = 'Source: ' + (DATA.meta.source_file || 'pacs_sample_data.xlsx') + (DATA.meta.visitor_workbook ? '' : ' (invented sample data, no real people)');
+  if (hst) hst.textContent = DATA.meta.person_count + ' Staff \u00b7 ' + DATA.meta.rows_count.toLocaleString('en-US') + ' Records';
   if (hr && DATA.meta.months && DATA.meta.months.length) {
     const MONTHS_EN = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
     const parts = DATA.meta.months.map(function(m) {
@@ -821,7 +821,8 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
 }[ch]));
 const titleCaseTr = value => String(value ?? '')
   .toLocaleLowerCase('en-US')
-  .replace(/(^|[\s\-/(&])([a-zçğıöşü])/giu, (_match, prefix, letter) => prefix + letter.toLocaleUpperCase('en-US'));
+  .replace(/(^|[\s\-/(&])([a-zçğıöşü])/giu, (_match, prefix, letter) => prefix + letter.toLocaleUpperCase('en-US'))
+  .replace(/\b(vp|it|vip|esg|hr|ceo|cfo|cto|vat)\b/gi, word => word.toUpperCase());
 
 const formatCalendarCategory = cat => {
   if (!cat) return '—';
@@ -944,7 +945,7 @@ function renderGlobalPeriodSelector() {
     const label = titleCaseTr(new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(new Date(year, monthNo - 1, 1)));
     return `<option value="${escapeHtml(month)}" ${STATE.globalPeriod === month ? 'selected' : ''}>${label}</option>`;
   });
-  const yearOptions = availableYears.map(year => `<option value="${escapeHtml(year)}" ${STATE.globalPeriod === year ? 'selected' : ''}>Full Year ${escapeHtml(year)}</option>`);
+  const yearOptions = availableYears.map(year => `<option value="${escapeHtml(year)}" ${STATE.globalPeriod === year ? 'selected' : ''}>All of ${escapeHtml(year)}</option>`);
   $('globalPeriod').innerHTML = [...monthOptions, ...yearOptions].join('');
 }
 
@@ -1441,38 +1442,38 @@ function renderRulesView() {
           <li>With entry and exit: <span class="formula">Exit Time - Entry Time</span></li>
           <li>Overnight shifts: <span class="formula">Exit Time + 24 - Entry Time</span></li>
           <li>Clamped between <span class="formula">0</span> and <span class="formula">24</span> hours per day.</li>
-          <li>Missing swipes are imputed via selected filling mode (Norm-based, Monthly Average, or Standard Procedure).</li>
-          <li>Both Overview and Person Detail aggregate total calculated hours.</li>
+          <li>Missing swipes are filled in by the chosen method (Norm-based, Monthly Average, or Standard Procedure).</li>
+          <li>Overview and Person Detail both add up these hours.</li>
         </ul>
       </div>
       <div class="rule-card">
         <h3>Norm-based Filling</h3>
         <ul>
-          <li><span class="formula">NO_INPUT</span> (missing entry): imputed as <span class="formula">${start}</span>.</li>
-          <li><span class="formula">NO_OUTPUT</span> (missing exit): imputed as <span class="formula">${end}</span>.</li>
-          <li><span class="formula">No Swipe</span> with blank notes: imputed as <span class="formula">${start} - ${end}</span>.</li>
-          <li><span class="formula">No Swipe + Remote</span>: imputed as standard shift <span class="formula">${start} - ${end}</span>.</li>
+          <li><span class="formula">NO_INPUT</span> (missing entry): filled in as <span class="formula">${start}</span>.</li>
+          <li><span class="formula">NO_OUTPUT</span> (missing exit): filled in as <span class="formula">${end}</span>.</li>
+          <li><span class="formula">No Swipe</span> with blank notes: filled in as <span class="formula">${start} - ${end}</span>.</li>
+          <li><span class="formula">No Swipe + Remote</span>: filled in as a standard shift <span class="formula">${start} - ${end}</span>.</li>
           <li>Norm-filled hours display with an amber badge and asterisk (*) indicator.</li>
         </ul>
       </div>
       <div class="rule-card">
         <h3>Estimated (Monthly Average) Filling</h3>
         <ul>
-          <li>Identifies the employee's valid <span class="formula">OK</span> swipes in the same month.</li>
+          <li>Uses the employee's valid <span class="formula">OK</span> swipes in the same month.</li>
           <li>If no valid swipes exist in the month, falls back to <span class="formula">${start} - ${end}</span>.</li>
           <li>Avg Entry: <span class="formula">Sum of valid OK entry hours / Count of OK days</span></li>
           <li>Avg Exit: <span class="formula">Sum of valid OK exit hours / Count of OK days</span></li>
-          <li><span class="formula">NO_INPUT</span>: missing entry imputed via employee's average entry.</li>
-          <li><span class="formula">NO_OUTPUT</span>: missing exit imputed via employee's average exit.</li>
+          <li><span class="formula">NO_INPUT</span>: missing entry filled in with the employee's average entry.</li>
+          <li><span class="formula">NO_OUTPUT</span>: missing exit filled in with the employee's average exit.</li>
           <li>Estimated hours display with a blue badge and asterisk (*) indicator.</li>
         </ul>
       </div>
       <div class="rule-card">
         <h3>Standard Procedure (13:00) Filling</h3>
         <ul>
-          <li>Default baseline operational policy mode.</li>
-          <li><span class="formula">NO_INPUT</span>: missing entry imputed as <span class="formula">13:00</span>.</li>
-          <li><span class="formula">NO_OUTPUT</span>: missing exit imputed as <span class="formula">13:00</span>.</li>
+          <li>The method used unless you pick another.</li>
+          <li><span class="formula">NO_INPUT</span>: missing entry filled in as <span class="formula">13:00</span>.</li>
+          <li><span class="formula">NO_OUTPUT</span>: missing exit filled in as <span class="formula">13:00</span>.</li>
           <li><span class="formula">No Swipe</span> with blank notes: entry and exit both set to <span class="formula">13:00</span> (net duration = <span class="formula">0 hours</span>).</li>
           <li>Procedure-filled hours display with a purple badge and asterisk (*) indicator.</li>
         </ul>
@@ -1487,9 +1488,9 @@ function renderRulesView() {
       <div class="rule-card">
         <h3>Average Swipe Times</h3>
         <ul>
-          <li><b>Avg Entry:</b> Mathematical average of actual physical entry swipes only.</li>
-          <li><b>Avg Exit:</b> Mathematical average of actual physical exit swipes only.</li>
-          <li>Imputed synthetic times are strictly excluded from raw averages.</li>
+          <li><b>Avg Entry:</b> the average of real entry swipes only.</li>
+          <li><b>Avg Exit:</b> the average of real exit swipes only.</li>
+          <li>Filled-in times never count towards these averages.</li>
           <li><b>Processed Entry:</b> Recorded entry is retained if at or before <span class="formula">12:00</span>; otherwise excluded.</li>
           <li><b>Processed Exit:</b> Recorded exit is retained if at or after <span class="formula">16:00</span>; otherwise excluded.</li>
           <li><b>Late Entry Days Count:</b> Days with physical entry recorded after <span class="formula">12:00</span>.</li>
@@ -1499,20 +1500,20 @@ function renderRulesView() {
       <div class="rule-card">
         <h3>Swipe Status Codes</h3>
         <ul>
-          <li><span class="formula">OK</span>: Both entry and exit cards successfully swiped.</li>
+          <li><span class="formula">OK</span>: Card swiped on the way in and out.</li>
           <li><span class="formula">NO_INPUT</span>: Missing entry card; exit card swiped.</li>
           <li><span class="formula">NO_OUTPUT</span>: Entry card swiped; missing exit card.</li>
           <li><span class="formula">NO_INPUT_OUTPUT</span>: No cards swiped on this date.</li>
-          <li><span class="formula">Remote</span>: Remote working tag; scored as working day.</li>
-          <li><span class="formula">Annual Leave</span>, <span class="formula">Business Travel</span>, <span class="formula">Public Holiday</span>: Non-scored days (expected hours = 0).</li>
+          <li><span class="formula">Remote</span>: Working remotely; counts as a working day.</li>
+          <li><span class="formula">Annual Leave</span>, <span class="formula">Business Travel</span>, <span class="formula">Public Holiday</span>: not counted as working days (expected hours = 0).</li>
         </ul>
       </div>
       <div class="rule-card">
-        <h3>Calendar & Holiday Governance</h3>
+        <h3>Calendar & Holidays</h3>
         <ul>
-          <li>Public holidays and half-day rules are managed via the Settings tab.</li>
+          <li>Change public holidays and half days in the Settings tab.</li>
           <li>Official holidays are included in workdays count but excluded from summary Expected Hours.</li>
-          <li>Half-day expected hours default to 4.875 hours as defined in the governance calendar.</li>
+          <li>Half-day expected hours default to 4.875 hours as set in the calendar.</li>
         </ul>
       </div>
       <div class="rule-card">
@@ -1558,7 +1559,7 @@ function renderDashboard() {
     { label: 'Business Travel', value: num(metrics.travel_form, 0), hint: 'Total person-days', filterKey: 'travel_form' },
     { label: 'Remote', value: num(metrics.remote, 0), hint: 'Total person-days', filterKey: 'remote' },
     { label: 'Public Holiday', value: num(metrics.holiday, 0), hint: `${num(metrics.unique_holiday_dates.size, 0)} unique calendar days`, filterKey: 'holiday' },
-    { label: 'No Swipe Days', value: num(metrics.no_card, 0), hint: 'Unexcused weekday person-days', filterKey: 'no_card' },
+    { label: 'No Swipe Days', value: num(metrics.no_card, 0), hint: 'Weekdays with no swipe and no reason', filterKey: 'no_card' },
     { label: 'Weekend Worked Days', value: num(metrics.weekend_worked, 0), hint: 'With card or work record', filterKey: 'weekend_worked' },
   ];
   $('kpiGrid').innerHTML = kpiCards.map(c => c.filterKey
@@ -1655,7 +1656,7 @@ function renderDashboard() {
       const cardBreakdown = computeMatrixCardBreakdown([p]);
       const cardAverages = computeRealCardAverages(days);
       const namesText = `${titleCaseTr(p.ad_soyad)} (${p.pers_no})`;
-      const namesHtml = `<button type="button" class="person-link ${STATE.orgMatrixSelectedPerson === p.pers_no ? 'selected' : ''}" data-person-key="${escapeHtml(p.pers_no)}" aria-pressed="${STATE.orgMatrixSelectedPerson === p.pers_no ? 'true' : 'false'}" title="Click to select, double click or use Details to view person details">${escapeHtml(titleCaseTr(p.ad_soyad))} <small style="color:var(--muted)">(${escapeHtml(p.pers_no)})</small></button><button type="button" class="open-detail" data-open-person="${escapeHtml(p.pers_no)}" aria-label="Open details for ${escapeHtml(titleCaseTr(p.ad_soyad))}">Details</button>`;
+      const namesHtml = `<button type="button" class="person-link ${STATE.orgMatrixSelectedPerson === p.pers_no ? 'selected' : ''}" data-person-key="${escapeHtml(p.pers_no)}" aria-pressed="${STATE.orgMatrixSelectedPerson === p.pers_no ? 'true' : 'false'}" title="Click to select; double-click or press Details to open this person">${escapeHtml(titleCaseTr(p.ad_soyad))} <small style="color:var(--muted)">(${escapeHtml(p.pers_no)})</small></button><button type="button" class="open-detail" data-open-person="${escapeHtml(p.pers_no)}" aria-label="Open details for ${escapeHtml(titleCaseTr(p.ad_soyad))}">Details</button>`;
       return {
         rowKey: p.pers_no,
         pers_no: p.pers_no,
@@ -2755,7 +2756,7 @@ function bindEvents() {
     $('calNewHours').value = '';
     $('calNewDesc').value = '';
     renderCalendarEditor();
-    flashStatus('Calendar rule added. Click Save Configuration to apply.');
+    flashStatus('Calendar rule added. Click Save Settings to apply.');
   });
   $('calResetBtn').addEventListener('click', () => {
     if (!confirm('Remove all custom rules and restore deleted built-in rules?')) return;
@@ -2767,7 +2768,7 @@ function bindEvents() {
 
   $('saveSettingsBtn').addEventListener('click', saveSettings);
   $('resetSettingsBtn').addEventListener('click', () => {
-    if (confirm('Reset all configuration settings to defaults?')) {
+    if (confirm('Reset all settings to their defaults?')) {
       STATE.settings = defaultSettings();
       saveSettings();
       renderSettingsView();

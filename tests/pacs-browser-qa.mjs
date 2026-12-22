@@ -118,7 +118,7 @@ await withPage({ width: 1440, height: 900 }, async (page) => {
   const heroStats = await text(page, '#heroStats');
   check(
     'hero reports the embedded dataset size',
-    heroStats.includes(`${EXPECTED.staffCount} Monitored Staff`),
+    heroStats.includes(`${EXPECTED.staffCount} Staff`),
     heroStats,
   );
 
@@ -355,7 +355,7 @@ await withPage({ width: 1440, height: 900 }, async (page) => {
   const heroAfter = await text(page, '#heroStats');
   check(
     'importing replaces the dashboard dataset',
-    heroAfter.includes(`${EXPECTED.fixture.staff} Monitored Staff`) && heroAfter !== heroBefore,
+    heroAfter.includes(`${EXPECTED.fixture.staff} Staff`) && heroAfter !== heroBefore,
     `"${heroBefore}" -> "${heroAfter}"`,
   );
   const orgOptionsAfter = await page.$$eval('#orgFilter option', (o) => o.map((x) => x.textContent.trim()));

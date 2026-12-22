@@ -41,7 +41,7 @@ try {
     assert.equal(await page.locator('#internPageLock').isVisible(), true);
     const lock = await page.evaluate(() => { const el = document.getElementById('internPageLock'); const s = getComputedStyle(el); const r = el.getBoundingClientRect();return {position:s.position,width:r.width,height:r.height,z:s.zIndex}; });
     assert.equal(lock.position,'fixed'); assert.ok(lock.width >= width); assert.ok(lock.height >= 1000);
-    await open(); await count(72); assert.match(await page.locator('#universityState').textContent(), /Sentetik demo/);
+    await open(); await count(72); assert.match(await page.locator('#universityState').textContent(), /Örnek veri/);
     if (width === 1440) {
       await page.setViewportSize({width:768,height:1000});
       await page.waitForFunction(() => !document.getElementById('universityFilterFold').open,null,{timeout:5000});

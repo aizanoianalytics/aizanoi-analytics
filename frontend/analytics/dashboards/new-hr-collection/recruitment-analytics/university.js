@@ -252,7 +252,7 @@ var UniversityCooperation = (() => {
     renderNav(N);
     if ($('universityBadge')) $('universityBadge').textContent = all.length;
     const state = $('universityState');
-    state.textContent = live ? `Form verisi · ${all.length} kayıt${persisted ? '' : ' · yalnızca bellekte'}` : 'Sentetik demo · gerçek başvuru verisi değildir';
+    state.textContent = live ? `Form verisi · ${all.length} kayıt${persisted ? '' : ' · yalnızca bellekte'}` : 'Örnek veri · gerçek başvuru değildir';
     state.classList.toggle('is-loaded', live);
     $('universityExport').disabled = !N;
     const host = $('universityBody');
@@ -262,7 +262,7 @@ var UniversityCooperation = (() => {
       state.textContent = 'Dosya yüklenmedi'; $('universityCount').textContent = 'İGA Öğrenci İş Birliği formu cevapları tek ekranda';
       host.innerHTML = `<article class="uc-card uc-empty-state"><span class="uc-empty-ic" aria-hidden="true"><svg class="ip-ic" viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></span>
         <h3>Üniversite iş birliği dosyası henüz yüklenmedi</h3>
-        <p>Microsoft Forms’tan indirdiğin “İGA Öğrenci İş Birliği” Excel dosyasını (Sheet1 · 37 sütun) yükle. Veriler yalnızca bu tarayıcıda işlenir, hiçbir yere gönderilmez.</p>
+        <p>Microsoft Forms’tan indirdiğiniz “İGA Öğrenci İş Birliği” Excel dosyasını (Sheet1 · 37 sütun) yükleyin. Veriler yalnızca bu tarayıcıda işlenir, hiçbir yere gönderilmez.</p>
         <div class="uc-empty-act"><button type="button" class="uc-btn" data-go-view="import">Excel Yükleme Merkezi</button></div></article>`;
       return;
     }
@@ -288,7 +288,7 @@ var UniversityCooperation = (() => {
     const xs = i => months.length > 1 ? i * 600 / (months.length - 1) : 300;
     const xy = vals.map((v, i) => [xs(i), 190 - v / vMax * 165]);
     const line = smooth(xy); const anyM = (applied.month || []).length;
-    const flow = months.length ? `${card('uc-flow', `<div class="uc-flow-top"><h3>Başvuru akışı</h3><span>Zirve: ${esc(monthLong(months[peakI]))} · ${vals[peakI]} başvuru</span><span>Son 12 dönem · ${vals.reduce((a, b) => a + b, 0)} / ${N} tarihli başvuru · noktaya tıkla</span></div>
+    const flow = months.length ? `${card('uc-flow', `<div class="uc-flow-top"><h3>Başvuru akışı</h3><span>Zirve: ${esc(monthLong(months[peakI]))} · ${vals[peakI]} başvuru</span><span>Son 12 dönem · ${vals.reduce((a, b) => a + b, 0)} / ${N} tarihli başvuru · noktaya tıklayın</span></div>
       <div class="uc-flow-body"><div class="uc-line"><div class="uc-line-grid" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
       <div class="uc-line-plot"><svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ucArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--t-brand);stop-opacity:.3"/><stop offset="1" style="stop-color:var(--t-brand);stop-opacity:0"/></linearGradient></defs>
       ${months.length > 1 ? `<path d="${line} L600,200 L0,200 Z" fill="url(#ucArea)"/><path d="${line}" fill="none" style="stroke:var(--t-brand)" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` : ''}</svg>
@@ -296,7 +296,7 @@ var UniversityCooperation = (() => {
       </div><div class="uc-xl">${months.map((m, i) => `<span class="${isOn('month', m) ? 'is-on' : ''}" style="left:${xs(i) / 6}%">${esc(monthShort(m))}</span>`).join('')}</div></div></div>`)}` : '';
     const style = 'style="flex:1.7 1 480px"';
     const uc = [...countBy(rows, r => r.university)].sort((a, b) => b[1] - a[1]).slice(0, 5);
-    const tops = card('uc-box', `<div class="uc-bh"><div><h3>En çok başvuru gelen üniversiteler</h3><small>İlk 5 · ${uc.reduce((n, [, c]) => n + c, 0)} / ${N} başvuru</small><small>Satıra tıkla, filtrele</small></div></div><div class="uc-rank">${uc.map(([u, n], i) => {
+    const tops = card('uc-box', `<div class="uc-bh"><div><h3>En çok başvuru gelen üniversiteler</h3><small>İlk 5 · ${uc.reduce((n, [, c]) => n + c, 0)} / ${N} başvuru</small><small>Satıra tıklayarak filtreleyin</small></div></div><div class="uc-rank">${uc.map(([u, n], i) => {
       const t = [...countBy(rows.filter(r => r.university === u), r => r.career)].sort((a, b) => b[1] - a[1])[0];
       return `<button type="button" class="${isOn('university', u) ? 'is-on' : ''}" data-uc-k="university" data-uc-v="${esc(u)}" aria-pressed="${isOn('university', u)}"><span class="uc-av" style="--c:${AVA[i % 7]}">${esc(uniCode(u))}</span><span class="nm"><b>${esc(u)}</b><span>${n} başvuru${t ? ' · en çok ' + esc(t[0]) : ''}</span></span><span class="pc">%${pct(n)}</span></button>`; }).join('')}</div>`);
     const row1 = `<div class="uc-row"><div ${style}>${flow}</div><div style="flex:1 1 320px">${tops}</div></div>`;
@@ -305,10 +305,10 @@ var UniversityCooperation = (() => {
     const acV = [...new Set(all.map(r => r.academic || 'Belirtilmemiş'))]; const acc = countBy(rows, r => r.academic || 'Belirtilmemiş'); const AC = [PUR, ORG, GRN, COR, LAV, BLU];
     let a0 = 0; const parts = []; const gap = 1.2;
     acV.forEach((v, i) => { const sh = (acc.get(v) || 0) * 100 / N; if (!sh) return; const b = a0 + sh; parts.push(`${AC[i % 6]} ${(a0 + gap / 2).toFixed(2)}% ${(b - gap / 2).toFixed(2)}%`, `var(--t-surface) ${(b - gap / 2).toFixed(2)}% ${b.toFixed(2)}%`); a0 = b; });
-    const donut = card('uc-box', `<h3>Akademik durum</h3><small>Current Academic Status</small><div class="uc-donut-wrap" style="margin-top:1rem"><div class="uc-donut" role="img" aria-label="Akademik durum dağılımı" style="background:conic-gradient(var(--t-surface) 0 ${gap / 2}%,${parts.join(',')})"><span><b>${N}</b><em>başvuru</em></span></div>
+    const donut = card('uc-box', `<h3>Akademik durum</h3><div class="uc-donut-wrap" style="margin-top:1rem"><div class="uc-donut" role="img" aria-label="Akademik durum dağılımı" style="background:conic-gradient(var(--t-surface) 0 ${gap / 2}%,${parts.join(',')})"><span><b>${N}</b><em>başvuru</em></span></div>
       <div class="uc-leg">${acV.map((v, i) => `<button type="button" class="${isOn('academic', v) ? 'is-on' : ''}" data-uc-k="academic" data-uc-v="${esc(v)}" aria-pressed="${isOn('academic', v)}"><span class="sw" style="background:${AC[i % 6]}"></span><span class="t">${esc(v)}</span><span class="p">%${pct(acc.get(v) || 0)}</span></button>`).join('')}</div></div>`);
     const cV = distinct('career').slice(0, 9); const cc = countBy(rows, r => r.career); const cMax = Math.max(1, ...cV.map(v => cc.get(v) || 0)); const anyC = (applied.career || []).length;
-    const careers = card('uc-box', `<div class="uc-bh"><div><h3>Tercih edilen kariyer yolu</h3><small>İlk 9 · ${cV.reduce((n, v) => n + (cc.get(v) || 0), 0)} / ${N} başvuru</small><small>Preferred Career Track</small></div><small>Sütuna tıkla, filtrele</small></div>
+    const careers = card('uc-box', `<div class="uc-bh"><div><h3>Tercih edilen kariyer yolu</h3><small>İlk 9 · ${cV.reduce((n, v) => n + (cc.get(v) || 0), 0)} / ${N} başvuru</small></div><small>Sütuna tıklayarak filtreleyin</small></div>
       <div class="uc-cols">${cV.map(v => { const n = cc.get(v) || 0; const hl = anyC ? isOn('career', v) : n === cMax && n > 0; const h = Math.max(4, Math.round(n * 86 / cMax));
         return `<button type="button" class="uc-col${hl ? ' is-hl' : ''}" data-uc-k="career" data-uc-v="${esc(v)}" aria-pressed="${isOn('career', v)}" aria-label="${esc(v)}: ${n}"><span class="uc-tip2" style="bottom:calc(${h}% + 8px)">%${pct(n)}</span><i style="height:${h}%"></i></button>`; }).join('')}</div>
       <div class="uc-cl">${cV.map(v => `<span>${esc(v)}</span>`).join('')}</div>`);
@@ -316,7 +316,7 @@ var UniversityCooperation = (() => {
 
     // İngilizce + GPA + mezuniyet
     const eV = distinct('english'); const ec = countBy(rows, r => r.english); const eMax = Math.max(1, ...eV.map(v => ec.get(v) || 0)); const ET = [BR(22), BR(36), BR(50), BR(66), BR(82), 'var(--t-brand)'];
-    const english = card('uc-box', `<h3>İngilizce seviyesi</h3><small>English Proficiency Level</small><div class="uc-bars" style="margin-top:1rem">${eV.map((v, i) => { const n = ec.get(v) || 0;
+    const english = card('uc-box', `<h3>İngilizce seviyesi</h3><div class="uc-bars" style="margin-top:1rem">${eV.map((v, i) => { const n = ec.get(v) || 0;
       return `<button type="button" data-uc-k="english" data-uc-v="${esc(v)}" aria-pressed="${isOn('english', v)}"><span class="h"><span>${esc(v)}</span><b>%${pct(n)}</b></span><span class="uc-trk"><i style="width:${Math.round(n * 100 / eMax)}%;background:${isOn('english', v) ? 'var(--s2)' : ET[Math.min(ET.length - 1, Math.round(i * (ET.length - 1) / Math.max(1, eV.length - 1)))]}"></i></span></button>`; }).join('')}</div>`);
     const GB = ['3.50–4.00', '3.00–3.49', '2.50–2.99', '2.50 altı']; const GC = ['var(--t-brand)', BR(62), BR(32), 'var(--t-line)'];
     const gb = countBy(rows, gpaBucket); const gN = GB.reduce((n, b) => n + (gb.get(b) || 0), 0);
@@ -325,17 +325,17 @@ var UniversityCooperation = (() => {
     const gpa = card('uc-box', `<h3>GPA dağılımı</h3><small>CGPA / 4.00 · ${gN} sınıflandırılabilir / ${N} yanıt · kesişen aralıklar sınıflandırılmaz</small>${gN ? `<div class="uc-gauge" role="img" aria-label="GPA 3.00 ve üzeri %${g3}"><i style="background:conic-gradient(from -90deg,${gParts.join(',')},transparent ${g0.toFixed(1)}deg 360deg)"></i><s></s><span><b>%${g3}</b><em>3.00 ve üzeri</em></span></div>
       <div class="uc-gleg">${GB.map((b, i) => `<span><i style="background:${GC[i]}"></i><em>${b}</em><b>%${pct(gb.get(b) || 0, gN)}</b></span>`).join('')}</div>` : '<p class="uc-empty">GPA yanıtı yok.</p>'}`);
     const grV = distinct('grad').filter(Boolean).sort(); const grc = countBy(rows, r => r.grad); const grMax = Math.max(1, ...grV.map(v => grc.get(v) || 0)); const SOFT = ['#e9e6fb', '#fff3e0', '#e6f5e7', '#fde8e6', '#ede9fe', '#e3eefd', '#fbe9f3'];
-    const grad = card('uc-box', `<h3>Mezuniyet yılı</h3><small>Graduation / Expected Graduation</small>${grV.length ? `<div class="uc-lolli">${grV.slice(-8).map((v, i) => { const n = grc.get(v) || 0;
+    const grad = card('uc-box', `<h3>Mezuniyet yılı</h3>${grV.length ? `<div class="uc-lolli">${grV.slice(-8).map((v, i) => { const n = grc.get(v) || 0;
       return `<div><b>${n}</b><i style="--c:${PAL[i % 7]}"></i><s style="height:${Math.max(4, Math.round(n * 70 / grMax))}%;background:${PAL[i % 7]}"></s><em>${esc(v)}</em></div>`; }).join('')}</div>` : '<p class="uc-empty">Bu alan önceki yüklemede saklanmadı; dosyayı yeniden yükleyin.</p>'}`);
     const cc2 = new Map(); rows.forEach(r => (r.certs || []).forEach(c => cc2.set(c, (cc2.get(c) || 0) + 1)));
     const cl2 = [...cc2].sort((a, b) => (a[0] === 'Diğer (açıklama)') - (b[0] === 'Diğer (açıklama)') || b[1] - a[1]).slice(0, 8); const cMax2 = Math.max(1, ...cl2.map(x => x[1]));
     const withCert = rows.filter(hasCert).length;
-    const certs = card('uc-box', `<h3>İngilizce sertifikaları</h3><small>İlk 8 belge · çoklu yanıt · ${withCert} aday belge sahibi (%${pct(withCert)}) · tıkla, filtrele</small>${cl2.length ? `<div class="uc-func">${cl2.map(([v, n], i) =>
+    const certs = card('uc-box', `<h3>İngilizce sertifikaları</h3><small>İlk 8 belge · çoklu yanıt · ${withCert} aday belge sahibi (%${pct(withCert)}) · filtrelemek için tıklayın</small>${cl2.length ? `<div class="uc-func">${cl2.map(([v, n], i) =>
       `<button type="button" class="${isOn('certs', v) ? 'is-on' : ''}" data-uc-k="certs" data-uc-v="${esc(v)}" aria-pressed="${isOn('certs', v)}"><span class="uc-func-rk" style="--c:${PAL[i % 7]}">${i + 1}</span><span class="uc-func-b"><span class="uc-func-h"><span class="uc-func-n">${esc(v)}</span><span class="uc-func-v"><b>${n}</b> aday</span></span><span class="uc-trk"><i style="width:${Math.round(n * 100 / cMax2)}%;background:${i === 0 ? 'var(--t-brand)' : PAL[i % 7]}"></i></span></span></button>`).join('')}</div>` : '<p class="uc-empty">Belge belirten aday yok.</p>'}`);
     const row3 = `<div class="uc-grid3">${english}${certs}${gpa}${grad}</div>`;
 
     // Evet oranları
-    const rings = card('uc-box', `<div class="uc-bh"><div><h3>Aday profili · “Evet” oranları</h3><small>Evet/Hayır sorularının özeti · halkaya tıkla, filtrele</small></div></div><div class="uc-rings">${YES.filter(([k]) => k !== 'internship' && k !== 'contactConsent').map(([k, label], i) => { const p = pct(yesN(k));
+    const rings = card('uc-box', `<div class="uc-bh"><div><h3>Aday profili · “Evet” oranları</h3><small>Evet/Hayır sorularının özeti · filtrelemek için halkaya tıklayın</small></div></div><div class="uc-rings">${YES.filter(([k]) => k !== 'internship' && k !== 'contactConsent').map(([k, label], i) => { const p = pct(yesN(k));
       return `<button type="button" class="${isOn('yes', k) ? 'is-on' : ''}" data-uc-k="yes" data-uc-v="${k}" aria-pressed="${isOn('yes', k)}"><span class="uc-ring" role="img" aria-label="${esc(label)} %${p}" style="background:conic-gradient(${PAL[i % 7]} 0 ${p}%,var(--t-line-2) ${p}% 100%)"><span>%${p}</span></span><em>${esc(label)}</em></button>`; }).join('')}</div>`);
 
     // Araçlar + iş alanı + şehir
@@ -343,7 +343,7 @@ var UniversityCooperation = (() => {
     const tl = [...tc].sort((a, b) => b[1] - a[1]).slice(0, 8); const tMax = Math.max(1, ...tl.map(x => x[1]));
     const tools = card('uc-box', `<h3>Araç ve sistemler</h3><small>Çoklu seçim · ilk 8 araç · adayların yetkin olduğu araçlar</small>${tl.length ? `<div class="uc-hbar">${tl.map(([t, n], i) => `<div><span class="l">${esc(t.replace(/^Microsoft /, 'MS '))}</span><span class="uc-trk"><i style="width:${Math.round(n * 100 / tMax)}%;background:${i === 0 ? 'var(--t-brand)' : i < 3 ? BR(62) : BR(34)}"></i></span><b>%${pct(n)}</b></div>`).join('')}</div>` : '<p class="uc-empty">Bu alan önceki yüklemede saklanmadı; dosyayı yeniden yükleyin.</p>'}`);
     const bc = [...countBy(rows, r => r.func)].sort((a, b) => b[1] - a[1]).slice(0, 8); const bMax = Math.max(1, ...bc.map(x => x[1]));
-    const func = card('uc-box', `<h3>En çok ilgi duyulan iş alanı</h3><small>İlk 8 iş alanı · ${bc.reduce((n, [, c]) => n + c, 0)} / ${N} başvuru · çubuğa tıkla, filtrele</small>${bc.length ? `<div class="uc-func">${bc.map(([v, n], i) =>
+    const func = card('uc-box', `<h3>En çok ilgi duyulan iş alanı</h3><small>İlk 8 iş alanı · ${bc.reduce((n, [, c]) => n + c, 0)} / ${N} başvuru · filtrelemek için çubuğa tıklayın</small>${bc.length ? `<div class="uc-func">${bc.map(([v, n], i) =>
       `<button type="button" class="${isOn('func', v) ? 'is-on' : ''}" data-uc-k="func" data-uc-v="${esc(v)}" aria-pressed="${isOn('func', v)}"><span class="uc-func-rk" style="--c:${PAL[i % 7]}">${i + 1}</span><span class="uc-func-b"><span class="uc-func-h"><span class="uc-func-n">${esc(v)}</span><span class="uc-func-v"><b>%${pct(n)}</b> · ${n} aday</span></span><span class="uc-trk"><i style="width:${Math.round(n * 100 / bMax)}%;background:${i === 0 ? 'var(--t-brand)' : PAL[i % 7]}"></i></span></span></button>`).join('')}</div>` : '<p class="uc-empty">Bu alan önceki yüklemede saklanmadı; dosyayı yeniden yükleyin.</p>'}`);
     const ci = [...countBy(rows, r => r.city)].sort((a, b) => b[1] - a[1]).slice(0, 9); const ciMax = Math.max(1, ...ci.map(x => x[1]));
     const city = card('uc-box', `<h3>İkamet şehri</h3><small>İlk 9 şehir · ${ci.reduce((n, [, c]) => n + c, 0)} / ${N} başvuru</small><div class="uc-bub">${ci.map(([v, n]) => { const r = n / ciMax; const size = Math.round(54 + Math.sqrt(r) * 86);
@@ -352,7 +352,7 @@ var UniversityCooperation = (() => {
 
     // Kaynaklar
     const sV = distinct('source').slice(0, 6); const sc = countBy(rows, r => r.source); const SC = [PUR, BLU, ORG, GRN, COR, LAV];
-    const src = `<section class="uc-src" aria-label="Başvuru kaynakları"><div><h3>Başvuru kaynağı</h3><p>İlk 6 kaynak · ${sV.reduce((n, v) => n + (sc.get(v) || 0), 0)} / ${N} başvuru · karta tıkla, filtrele</p></div>${sV.map((v, i) =>
+    const src = `<section class="uc-src" aria-label="Başvuru kaynakları"><div><h3>Başvuru kaynağı</h3><p>İlk 6 kaynak · ${sV.reduce((n, v) => n + (sc.get(v) || 0), 0)} / ${N} başvuru · filtrelemek için karta tıklayın</p></div>${sV.map((v, i) =>
       `<button type="button" data-uc-k="source" data-uc-v="${esc(v)}" aria-pressed="${isOn('source', v)}" style="border-color:${isOn('source', v) ? SC[i] : 'transparent'}"><i style="--c:${SC[i]}">${esc(uniCode(v).slice(0, 3))}</i><em>${esc(v)}</em><b>%${pct(sc.get(v) || 0)}</b></button>`).join('')}</section>`;
 
     const cand = `<section class="uc-card uc-cand" aria-labelledby="ucCandTitle"><div class="uc-cand-head"><div><h3 id="ucCandTitle">Başvuran adaylar</h3><small id="ucCandCount"></small></div>
@@ -402,7 +402,7 @@ var UniversityCooperation = (() => {
       ${grp('Dil', [line('İngilizce', r.english), line('İngilizce sertifikası', '', (r.certs || []).length ? r.certs.map(c => `<span class="uc-tag">${esc(c)}</span>`).join(' ') + (r.certs.includes('Diğer (açıklama)') ? `<em class="uc-t2">“${esc(r.certification)}”</em>` : '') : '<span class="uc-yn is-n">Hayır</span>'), line('İkinci yabancı dil', '', yn(r.secondLanguage) + (r.secondLangName ? ` ${esc(r.secondLangName)}${r.secondLangLevel ? ' · ' + esc(r.secondLangLevel) : ''}` : ''))])}
       ${grp('Deneyim', [line('Staj deneyimi', '', yn(r.internship)), line('Toplam staj süresi', r.experience), line('Araç ve sistemler', '', (r.tools || []).length ? r.tools.map(t => `<span class="uc-tag">${esc(t)}</span>`).join(' ') : '—'), line('Liderlik deneyimi', '', yn(r.leadership)), line('Değişim programı', '', yn(r.exchange))])}
       ${grp('Tercihler', [line('Kariyer yolu', r.career), line('İlgi duyulan iş alanı', r.func), line('Seyahate açık', '', yn(r.travel)), line('Taşınmaya açık', '', yn(r.relocation))])}
-      ${grp('Başvuru ve onaylar', [line('Başvuru kaynağı', r.source), line('Başvuru tarihi', trDate(r.completedDate)), line('Form Id', r.formId || r.record), line('İletişim onayı', '', yn(r.contactConsent)), line('KVKK onayı', '', yn(r.privacyConsent))])}
+      ${grp('Başvuru ve onaylar', [line('Başvuru kaynağı', r.source), line('Başvuru tarihi', trDate(r.completedDate)), line('Form no', r.formId || r.record), line('İletişim onayı', '', yn(r.contactConsent)), line('KVKK onayı', '', yn(r.privacyConsent))])}
       </div></div>`;
     const prev = document.activeElement;
     const panel = $('universityPanel');

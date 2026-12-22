@@ -44,9 +44,9 @@ test('summary cards and tables agree with a separate count of the embedded rows'
   const closed = rows.filter((r) => r[at('status')] === 'Closed').length;
   const cards = app.elements.kpiGrid.innerHTML;
   assert.match(cards, new RegExp(`Kapanan / Dolan[\\s\\S]*?kpi-value">${closed.toLocaleString('tr-TR')}<`));
-  assert.match(app.elements.datasetMeta.textContent, /sentetik örnek veri/);
+  assert.match(app.elements.datasetMeta.textContent, /uydurma örnek veri/);
   app.run('renderRecords()');
-  const firstClosed = app.elements.recordsTableBody.innerHTML.match(/<span class="pill ([\w-]+)">Closed<\/span>/);
+  const firstClosed = app.elements.recordsTableBody.innerHTML.match(/<span class="pill ([\w-]+)">Kapatıldı<\/span>/);
   assert.equal(firstClosed[1], 'pill-green', 'a filled requisition is not shown like a cancelled one');
 });
 
