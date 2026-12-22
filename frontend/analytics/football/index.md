@@ -16,7 +16,7 @@ Scope: the static visitor product at `/analytics/football/`.
 
 - Missing values stay missing: show a dash, never zero.
 - Tables are computed from results and must say so. Incomplete, unfinished and cut-off seasons carry a notice.
-- Elo after 2025-06-01 is the dataset author's continuation and is drawn dashed and labelled provisional.
+- Elo ratings are our own; method and file formats are in [`ELO.md`](../../../analytics/football/ELO.md). Ratings of two countries are compared only through `levelAt` in `data.js`, and always labelled as an estimate.
 - Odds are historical data, never advice. No club or league logos.
 - Names enter the page as text nodes only. No inline styles in markup: the site-wide CSP blocks them.
 

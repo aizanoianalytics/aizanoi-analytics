@@ -300,7 +300,7 @@ const ALLOWED_JSON = [
   /^frontend\/analytics\/football\/data\/(?:index|clubs|trends|odds)\.json$/,
   /^frontend\/analytics\/football\/data\/m\/[A-Z0-9]{2,3}\/\d{4}(?:-\d{2})?\.json$/,
   /^frontend\/analytics\/football\/data\/c\/[a-z0-9-]+\.json$/,
-  /^frontend\/analytics\/football\/data\/elo\/(?:\d{4}|history)\.json$/,
+  /^frontend\/analytics\/football\/data\/elo\/(?:\d{4}|history|scale|current)\.json$/,
   /^frontend\/analytics\/football\/data\/r\/[A-Z0-9]{2,3}\.json$/,
   /\/js\/v3\/apps\/analytics\/manifest\.json$/,
   /\/js\/v3\/apps\/aizanoi\/manifest\.json$/,

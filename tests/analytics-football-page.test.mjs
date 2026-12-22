@@ -18,7 +18,8 @@ test('football centre page works under the strict site CSP', () => {
 });
 
 test('football centre credits the data and states its limits without JavaScript', () => {
-  for (const text of ['Club Football Match Data', 'Adam Gábor', 'MIT', 'Football-Data.co.uk', 'ClubElo', '3 September 2026', 'not betting advice', 'Not affiliated']) assert.ok(html.includes(text), text);
+  for (const text of ['Club Football Match Data', 'Adam Gábor', 'MIT', 'Football-Data.co.uk', 'openfootball', 'Elo ratings are our own', 'not betting advice', 'Not affiliated']) assert.ok(html.includes(text), text);
+  for (const file of [`${DIR}index.html`, ...scripts]) assert.doesNotMatch(readFileSync(file, 'utf8'), /clubelo/i, `${file} must not use another site's ratings`);
   assert.match(html, /<html lang="en">/);
   assert.match(html, /<link rel="canonical" href="https:\/\/aizanoianalytics\.com\/analytics\/football\/">/);
   assert.match(html, /<noscript>/);

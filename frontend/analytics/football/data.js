@@ -19,3 +19,7 @@ export const loadClubs = () => load('clubs');
 export const loadSeason = (league, season) => load(`m/${league}/${season}`);
 export const loadClub = (slug) => load(`c/${slug}`);
 export const loadElo = (year) => load(`elo/${year}`);
+/** Country levels: { from, countries: { code: [[level, error, cup matches, placed], ...] } }, one entry per snapshot. */
+export const loadScale = () => load('elo/scale');
+/** How many points a country's average top club stands above or below the European average, or null when unknown. */
+export const levelAt = (scale, country, snap) => { const item = scale.countries[country]?.[snap - scale.from]; return item?.[3] ? item[0] : null; };
