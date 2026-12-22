@@ -7,7 +7,7 @@ Scope: opens rounds, takes forecasts from files and scores them. It calls no mod
 ## A week
 
 ```bash
-# 1. After updating the match data and running build-lab.mjs, save the upcoming fixtures from
+# 1. After updating the match data, save the upcoming fixtures from
 #    https://www.football-data.co.uk/fixtures.csv and open the round. House entrants forecast now.
 node scripts/football/arena/arena.mjs open --id 2027-w03 --fixtures fixtures.csv --leagues T1,E0,SP1,I1,D1 --title "Week 3, 2027"
 # 2. The same text for every model. Paste it into a chat, or send it through an API.
@@ -21,6 +21,10 @@ node scripts/football/arena/arena.mjs check
 ```
 
 Add a model to `entrants.json` (`"kind": "ai"`) before its first forecast. `replay` makes a round from finished matches for testing; replays are never ranked with live rounds.
+
+## Before the first live round
+
+The fixtures file is Football-Data.co.uk's, for private use and not for data training products that use automated bots, scrapers or AI. Ask its owner before using it here, or write the fixtures by hand in the same columns: `Div,Date,Time,HomeTeam,AwayTeam`, UK time, odds optional.
 
 ## Rules
 

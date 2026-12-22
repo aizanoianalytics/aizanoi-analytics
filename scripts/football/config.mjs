@@ -44,10 +44,13 @@ export const TURNOVER_2020 = {
   P1: '2020-08-15', POL: '2020-08-01', ROM: '2020-08-18', RUS: '2020-08-01', SC0: '2020-07-15', SP1: '2020-08-15', SP2: '2020-08-25', SUI: '2020-09-01', T1: '2020-08-15',
 };
 
+// Leagues that moved from the calendar year to autumn-spring: division -> first day of the new rhythm.
+export const AUTUMN_FROM = { JAP: '2026-07-01' };
+
 // Argentina changed its calendar several times: [first date, season].
 export const ARGENTINA = [
   ['2012-07-01', '2012-13'], ['2013-07-01', '2013-14'], ['2014-07-01', '2014'], ['2015-01-01', '2015'], ['2016-01-01', '2016'], ['2016-07-01', '2016-17'],
-  ['2017-07-01', '2017-18'], ['2018-07-01', '2018-19'], ['2019-07-01', '2019-20'], ['2020-10-01', '2020-21'], ['2021-02-01', '2021'], ['2022-01-01', '2022'], ['2023-01-01', '2023'], ['2024-01-01', '2024'],
+  ['2017-07-01', '2017-18'], ['2018-07-01', '2018-19'], ['2019-07-01', '2019-20'], ['2020-10-01', '2020-21'], ['2021-02-01', '2021'], ['2022-01-01', '2022'], ['2023-01-01', '2023'], ['2024-01-01', '2024'], ['2025-01-01', '2025'], ['2026-01-01', '2026'],
 ];
 
 // Divisions whose regular season is one plain home-and-away round robin.
@@ -55,6 +58,12 @@ export const ARGENTINA = [
 export const ROUND_ROBIN = {
   E0: 1, E1: 1, E2: 1, E3: 1, EC: 1, SP1: 1, SP2: 1, I1: 1, I2: 1, D1: 1, D2: 1, F1: 1, F2: 1, T1: 1, N1: 1, P1: 1, B1: { until: '2022-23' }, G1: { until: '2018-19' },
   BRA: 1, JAP: 1, NOR: 1, SWE: 1, RUS: 1,
+};
+
+// Seasons that were stopped or cut short, almost all by the pandemic. Every match that was played is here.
+export const CURTAILED = {
+  B1: ['2019-20'], E2: ['2019-20'], E3: ['2019-20'], EC: ['2019-20', '2020-21'], F1: ['2019-20'], F2: ['2019-20'], N1: ['2019-20'], SC0: ['2019-20'],
+  SC1: ['2019-20', '2020-21'], SC2: ['2019-20', '2020-21'], SC3: ['2019-20', '2020-21'],
 };
 
 // Why a table computed from every match can differ from the official one.
@@ -97,39 +106,6 @@ export const ALIASES = {
   TUR: { Oftasspor: 'Hacettepespor', Osmanlispor: 'Ankaraspor' },
 };
 
-// ClubElo spellings that differ from the match table: Elo name -> kept match name.
-// Ambiguous pairs (merged, refounded or relocated clubs) are left unlinked on purpose.
-export const ELO_ALIASES = {
-  AUT: { 'Austria Wien': 'Austria Vienna', GAK: 'Grazer AK', Groedig: 'Grodig', Lustenau: 'A. Lustenau', 'Rapid Wien': 'SK Rapid', 'St Poelten': 'St. Polten', Wattens: 'Tirol', 'Wiener Neustadt': 'Neustadt', Wolfsberg: 'Wolfsberger AC' },
-  DEN: { 'FC Kobenhavn': 'FC Copenhagen', Hvidovre: 'Hvidovre IF', Randers: 'Randers FC', SonderjyskE: 'Sonderjyske' },
-  ESP: { Tarragona: 'Gimnastic' },
-  FIN: { 'HJK Helsinki': 'HJK', 'Honka Espoo': 'Honka', 'Ilves Tampere': 'Ilves', Jyvaeskylae: 'JJK Jyvaskyla', Kuopio: 'KuPS', Seinajoki: 'SJK', 'TPS Turku': 'TPS', Vaasa: 'VPS' },
-  FRA: { Gazelec: 'Ajaccio GFCO' },
-  GRE: { Kalithea: 'Kallithea', Volou: 'Olympiakos Volou' },
-  ITA: { Feralpisalo: 'FeralpiSalo' },
-  NOR: { 'Bodoe Glimt': 'Bodo/Glimt', 'Odd Grenland': 'Odd', Sarpsborg: 'Sarpsborg 08' },
-  POL: {
-    Arka: 'Arka Gdynia', Belchatow: 'GKS Belchatow', Gornik: 'Gornik Zabrze', 'Gornik Leczna': 'Leczna', Katowice: 'GKS Katowice', Korona: 'Korona Kielce', LKS: 'LKS Lodz', Lech: 'Lech Poznan', Lechia: 'Lechia Gdansk',
-    Lubin: 'Zaglebie', 'Miedz Legnica': 'Legnica', Nieciecza: 'Termalica B-B.', Plock: 'Wisla Plock', Pogon: 'Pogon Szczecin', 'Puszcza Niepolomice': 'Puszcza', Radomiak: 'Radomiak Radom',
-    'Sandecja Nowy Sacz': 'Sandecja Nowy S.', Slask: 'Slask Wroclaw', Sosnowiec: 'Zaglebie Sosnowiec', Warta: 'Warta Poznan', Widzew: 'Widzew Lodz',
-  },
-  ROM: {
-    'Arges Pitesti': 'FC Arges', Botosani: 'FC Botosani', Brasov: 'FC Brasov', Chiajna: 'Concordia', Clinceni: 'Academica Clinceni', Craiova: 'Univ. Craiova', 'Craiova 1948': 'U Craiova 1948', 'Dinamo Bucuresti': 'Din. Bucuresti',
-    'Dunarea Calarasi': 'Calarasi', 'Gaz Metan': 'Gaz Metan Medias', Hermannstadt: 'FC Hermannstadt', Iasi: 'Poli Iasi', 'Otelul Galati': 'Otelul', 'Petrolul Ploiesti': 'Petrolul', 'Piatra Neamt': 'Ceahlaul',
-    'Rapid Bucuresti': 'FC Rapid Bucuresti', Sepsi: 'Sepsi Sf. Gheorghe', Steaua: 'FCSB', 'Turnu Severin': 'CS Turnu Severin', 'Universitatea Cluj': 'U. Cluj', Voluntari: 'FC Voluntari',
-  },
-  RUS: {
-    'Amkar Perm': 'Amkar', Anzhi: 'FK Anzi Makhackala', 'CSKA Moskva': 'CSKA Moscow', 'Dynamo Moskva': 'Dynamo Moscow', 'FC Khimki': 'Khimki', 'FC Krasnodar': 'Krasnodar', Khabarovsk: 'SKA Khabarovsk', 'Kryliya Sovetov': 'Krylya Sovetov',
-    'Lok Moskva': 'Lokomotiv Moscow', Mordovia: 'M. Saransk', 'Nizhny Novgorod': 'Pari NN', Rostov: 'FK Rostov', 'Rotor Volgograd': 'R. Volgograd', 'Spartak Moskva': 'Spartak Moscow', Sverdlovsk: 'Ural', 'Terek Grozny': 'Akhmat Grozny',
-    'Torpedo Moskva': 'Torpedo Moscow', Tula: 'Arsenal Tula', Volga: 'Volga N. Novgorod', Alanya: 'Vladikavkaz',
-  },
-  SWE: {
-    Atvidaberg: 'Atvidabergs', Eskilstuna: 'AFC Eskilstuna', Goeteborg: 'Goteborg', Haecken: 'Hacken', 'IK Sirius': 'Sirius', Joenkoeping: 'Jonkopings', Malmoe: 'Malmo FF', Mjaellby: 'Mjallby', Norrkoeping: 'Norrkoping', Oerebro: 'Orebro',
-    Oester: 'Osters', Ostersund: 'Ostersunds', Trelleborg: 'Trelleborgs', Vaesteras: 'Vasteras SK', Varbergs: 'Varberg',
-  },
-  TUR: { Ankaraguecue: 'Ankaragucu' },
-};
-
 // Readable names for the source's abbreviations: kept name -> shown name.
 export const DISPLAY = {
   TUR: {
@@ -169,8 +145,3 @@ export const DISPLAY = {
 
 // Values outside these limits are impossible or typing errors and read as missing.
 export const LIMITS = { fouls: 50, red: 5, handicap: 6, sideOdds: [1.01, 20], resultOdds: [1.001, 500], overround: [0.97, 1.25] };
-
-// Ratings after this snapshot are the compiler's continuation, not ClubElo's.
-export const ELO_LAST_ORIGINAL = '2025-06-01';
-// A continued rating needs an original one at least this recent to start from.
-export const ELO_SEED_LIMIT = '2024-06-01';

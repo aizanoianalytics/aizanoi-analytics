@@ -1,6 +1,6 @@
 import { dayToIso, eloPoints, longestRuns } from '../core.js';
-import { loadClub, loadElo, loadIndex } from '../data.js';
-import { a, banner, choice, clubLink, dayDate, empty, formDots, h, num, percent, seasonLabel, section, select, signed, snapDate, splitBar, table, tabs, tile, to } from '../dom.js';
+import { levelAt, loadClub, loadElo, loadIndex, loadScale } from '../data.js';
+import { a, choice, clubLink, dayDate, empty, formDots, h, num, percent, seasonLabel, section, select, signed, snapDate, splitBar, table, tabs, tile, to } from '../dom.js';
 import { lineChart, snapTicks } from '../charts.js';
 
 const TABS = [['overview', 'Overview'], ['matches', 'Matches'], ['rivals', 'Opponents']];
@@ -12,7 +12,8 @@ export const eloSeries = (club, from = 0) => {
   for (const [first, values] of club.elo) { if (out.length) out.push([out.at(-1)[0] + 1, null]); values.forEach((value, offset) => out.push([first + offset, value])); }
   return out.filter(([snap]) => snap >= from);
 };
-export const eloChart = (title, series, index) => lineChart({ title, series, xText: (x, short) => (short ? String(2000 + Math.floor((x + 12) / 24)) : snapDate(x)), yText: (y) => num(Math.round(y)), xTicks: snapTicks, softFrom: index.lastOriginal, softLabel: 'provisional', height: 280 });
+const AVERAGE = { value: 1500, label: 'league average' };
+export const eloChart = (title, series, reference = AVERAGE) => lineChart({ title, series, xText: (x, short) => (short ? String(2000 + Math.floor((x + 12) / 24)) : snapDate(x)), yText: (y) => num(Math.round(y)), xTicks: snapTicks, height: 280, reference });
 
 export async function club(slug, wantedTab) {
   const index = await loadIndex();
@@ -40,26 +41,28 @@ async function overview(data, index) {
   const isCurrent = current?.[0] === index.lastSnap;
   const peak = points.reduce((best, point) => (!best || point[1] > best[1] ? point : best), null);
   let rank = null;
+  let europe = null;
   if (isCurrent) {
-    const elo = await loadElo(Number(index.through.slice(0, 4)));
-    const own = elo.rows[elo.clubs.findIndex(([slug]) => slug === data.slug)].at(-1);
-    rank = elo.rows.filter((row) => row.at(-1) !== null && row.at(-1) > own).length + 1;
+    const [elo, scale] = await Promise.all([loadElo(Number(index.through.slice(0, 4))), loadScale()]);
+    const rows = elo.clubs.map(([slug, , country, spans], row) => ({ slug, country, value: elo.rows[row].at(-1), top: index.leagues.find((item) => item.id === spans.at(-1)[1]).tier === 1 })).filter((item) => item.value !== null);
+    const place = (list, score) => { const own = list.find((item) => item.slug === data.slug); return own ? list.filter((item) => score(item) > score(own)).length + 1 : null; };
+    rank = place(rows.filter((item) => item.country === data.country), (item) => item.value);
+    europe = place(rows.filter((item) => item.top && levelAt(scale, item.country, index.lastSnap) !== null), (item) => item.value + levelAt(scale, item.country, index.lastSnap));
   }
   const played = data.rows.filter((row) => row[M.gf] != null && !row[M.awarded]);
   const lastFive = played.slice(-5).map((row) => (row[M.gf] > row[M.ga] ? 'W' : row[M.gf] < row[M.ga] ? 'L' : 'D'));
   const chart = h('div');
-  const draw = (range) => chart.replaceChildren(eloChart(`${data.name} Elo rating`, [{ name: data.name, points: eloSeries(data, range === 'all' ? 0 : points.at(-1)[0] - Number(range) * 24) }], index));
+  const draw = (range) => chart.replaceChildren(eloChart(`${data.name} Elo rating`, [{ name: data.name, points: eloSeries(data, range === 'all' ? 0 : points.at(-1)[0] - Number(range) * 24) }]));
   if (points.length) draw('all');
   const count = (test) => played.filter(test).length;
   return [
     h('div', { class: 'fc-tiles' },
-      isCurrent ? tile('Elo rating', num(current[1]), `${snapDate(current[0])}, provisional`) : tile('Last Elo rating', current ? num(current[1]) : '–', current ? snapDate(current[0]) : 'not rated by ClubElo'),
-      rank && tile('Rank', `#${rank}`, 'among rated clubs in 11 countries'), peak && tile('Highest rating', num(peak[1]), snapDate(peak[0])), played.length ? tile('Last five matches', formDots(lastFive), `to ${dayDate(played.at(-1)[M.day])}`) : null),
-    points.length ? section('Elo rating over time', 'A rating gains points for beating strong clubs and loses them for losing to weak ones.', choice('Period', RANGES, 'all', draw), chart) : null,
-    data.rows.length ? null : banner('This club has ratings from ClubElo, but none of its matches are in the dataset.'),
+      tile(isCurrent ? 'Elo rating' : 'Last Elo rating', current ? num(current[1]) : '–', current ? snapDate(current[0]) : 'too few matches'),
+      rank && tile(`Rank in ${index.countries[data.country]}`, `#${rank}`, europe ? `#${europe} in Europe, estimated` : 'by Elo rating'), peak && tile('Highest rating', num(peak[1]), snapDate(peak[0])), played.length ? tile('Last five matches', formDots(lastFive), `to ${dayDate(played.at(-1)[M.day])}`) : null),
+    points.length ? section('Elo rating over time', `Our own rating from league results. 1,500 is the average club in ${index.countries[data.country]}’s top division.`, choice('Period', RANGES, 'all', draw), chart) : null,
     data.seasons.length ? section('Season by season', 'Positions come from the computed table. Ratings and positions cover league matches in this dataset only.', table(`${data.name} seasons`, [
       { label: 'Season', class: 'nowrap', get: (row) => a(to.league(row[S.league], row[S.season]), seasonLabel(row[S.season])) }, { label: 'League', get: (row) => index.leagues.find((item) => item.id === row[S.league]).name },
-      { label: 'Pos', title: 'Position', num: true, class: 'strong', get: (row) => (row[S.pos] === null ? 'play-off' : row[S.status] === 'full' ? `${row[S.pos]}/${row[S.teams]}` : `(${row[S.pos]})`) },
+      { label: 'Pos', title: 'Position', num: true, class: 'strong', get: (row) => (row[S.pos] === null ? 'play-off' : row[S.status] === 'full' || row[S.status] === 'short' ? `${row[S.pos]}/${row[S.teams]}` : `(${row[S.pos]})`) },
       { label: 'P', num: true, get: (row) => row[S.p] }, { label: 'W', num: true, wide: true, get: (row) => row[S.w] }, { label: 'D', num: true, wide: true, get: (row) => row[S.d] }, { label: 'L', num: true, wide: true, get: (row) => row[S.l] }, { label: 'GD', num: true, get: (row) => signed(row[S.gf] - row[S.ga]) }, { label: 'Pts', num: true, class: 'strong', get: (row) => row[S.pts] },
     ], data.seasons.toReversed()), h('p', { class: 'fc-note' }, 'A position in brackets is from a season that is incomplete or unfinished in the data.')) : null,
     played.length ? section('All league matches', null, splitBar([{ label: 'Won', value: count((r) => r[M.gf] > r[M.ga]), tone: 'home' }, { label: 'Drawn', value: count((r) => r[M.gf] === r[M.ga]), tone: 'draw' }, { label: 'Lost', value: count((r) => r[M.gf] < r[M.ga]), tone: 'away' }]), records(data, played)) : null,

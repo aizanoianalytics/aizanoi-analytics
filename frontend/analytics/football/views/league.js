@@ -30,6 +30,7 @@ export async function league(id, wantedSeason, wantedTab) {
 
 function status(info, [season, n, expected, , state], data) {
   if (state === 'partial') return banner(h('b', null, 'Incomplete season. '), `The source has ${num(n)} of ${num(expected)} matches for ${seasonLabel(season)}, so this is not the final table.`);
+  if (state === 'short') return banner(`This season was stopped or cut short. All ${num(n)} matches that were played are here, but the official table may use points per match.`);
   const last = data.rows.at(-1);
   if (state === 'open') return banner(`Season in progress. Results run to ${isoDate(dayToIso(last[COL.day]))}, where the source stops.`);
   if (state === 'cut') return banner(`The source stops for this league on ${isoDate(info.to)}, during the season.`);

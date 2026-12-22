@@ -45,7 +45,7 @@ export const surer = (first, second) => normal((first.row[E.margin] - second.row
 
 /** Place of one margin among all complete club seasons of its league. */
 function standing(side) {
-  const all = Object.values(side.era.clubs).flatMap((club) => club.rows).filter((row) => ['full', 'partial'].includes(side.era.seasons[row[E.season]][3]));
+  const all = Object.values(side.era.clubs).flatMap((club) => club.rows).filter((row) => ['full', 'partial', 'short'].includes(side.era.seasons[row[E.season]][3]));
   return [all.filter((row) => row[E.margin] > side.row[E.margin]).length + 1, all.length];
 }
 
@@ -119,7 +119,7 @@ async function leaders(index, top, leagueName, current) {
     if (key === 'ALL') rows = top.rows.slice(0, 25).map(([league, slug, name, ...row]) => ({ league, slug, name, row }));
     else {
       const era = await loadLab(`lab/data/era/${key}`);
-      rows = Object.entries(era.clubs).flatMap(([slug, club]) => club.rows.filter((row) => ['full', 'partial'].includes(era.seasons[row[E.season]][3])).map((row) => ({ league: key, slug, name: club.name, row }))).sort((p, q) => q.row[E.margin] - p.row[E.margin]).slice(0, 25);
+      rows = Object.entries(era.clubs).flatMap(([slug, club]) => club.rows.filter((row) => ['full', 'partial', 'short'].includes(era.seasons[row[E.season]][3])).map((row) => ({ league: key, slug, name: club.name, row }))).sort((p, q) => q.row[E.margin] - p.row[E.margin]).slice(0, 25);
     }
     host.replaceChildren(table('Most dominant club seasons', [
       { label: '#', num: true, class: 'rank', get: (_, position) => position + 1 }, { label: 'Club', get: (side) => clubLink(side.slug, side.name) }, { label: 'Season', class: 'nowrap', get: (side) => a(`#/league/${side.league}/${side.row[E.season]}`, seasonLabel(side.row[E.season])) },

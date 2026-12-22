@@ -8,7 +8,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { COL, implied } from '../../../frontend/analytics/football/core.js';
-import { ELO } from '../../../frontend/analytics/football/lab/elo.js';
 import { FRESH_BASE, MODEL, SPREAD, expected, outcomes, replay } from '../../../frontend/analytics/football/lab/model.js';
 import { SIDES, Tally, happened, logLoss } from '../../../frontend/analytics/football/lab/score.js';
 import { between, simulation, table } from '../../../frontend/analytics/football/lab/simulate.js';
@@ -32,7 +31,7 @@ const gap = { n: 0, sum: 0, squares: 0 }; // log loss of our model minus the odd
 const frequency = new Map(); // running share of home wins, draws and away wins per division
 
 const index = loadIndex();
-const seasons = walk(index, (item, match) => {
+const { seasons } = walk(index, (item, match) => {
   if (match.ignored) return;
   const { row, base, home, away } = match;
   const division = item.league.id;
@@ -41,8 +40,8 @@ const seasons = walk(index, (item, match) => {
   const result = happened(row[COL.fh], row[COL.fa]);
   const odds = implied(row[COL.o1] ?? null, row[COL.ox] ?? null, row[COL.o2] ?? null);
   const period = PERIODS.find(([, from, to]) => startYear(item.season) >= from && startYear(item.season) <= to)?.[0];
-  if (odds && period) {
-    const chances = { odds, goals: outcomes(...expected(base, home, away)), elo: match.elo.chance, average: usual };
+  if (odds && period && match.elo) {
+    const chances = { odds, goals: outcomes(...expected(base, home, away)), elo: match.elo, average: usual };
     for (const who of FORECASTERS) {
       tally(period, who).add(chances[who], result);
       if (period !== 'test') continue;
@@ -123,7 +122,7 @@ for (const { item, rule, zones, order } of playable) for (const stage of seasonT
 }
 
 emit('model', {
-  model: MODEL, elo: ELO, spread: SPREAD, through: index.through,
+  model: MODEL, spread: SPREAD, through: index.through,
   periods: PERIODS.map(([name, from, to]) => ({ name, from, to: Math.min(to, startYear(seasons.reduce((last, item) => (item.season > last ? item.season : last), ''))), scores: summary(name) })),
   gap: { n: gap.n, mean: round(gap.sum / gap.n, 5), error: round(Math.sqrt((gap.squares / gap.n - (gap.sum / gap.n) ** 2) / gap.n), 5) },
   leagues: Object.fromEntries(scopes('league').map((scope) => [scope.split('/')[1], summary(scope)])),

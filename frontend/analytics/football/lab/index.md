@@ -5,7 +5,6 @@ Scope: the match model and the pages built on it, inside the football centre: se
 ## Owners
 
 - `model.js` — goals model: ratings, forecasts, replay of a season. Its settings are frozen; see Rules.
-- `elo.js` — from two Elo ratings to a forecast. Takes ratings from outside, so another Elo can replace ours.
 - `simulate.js` — remaining fixtures, league tables with tie-breaks, seeded season simulation.
 - `score.js`, `arena.js` — scoring rules and arena standings.
 - `load.js`, `parts.js` — JSON loader and shared page parts.

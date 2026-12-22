@@ -14,13 +14,13 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { COL, dayToIso, implied, isoToDay, outcome } from '../../../frontend/analytics/football/core.js';
 import { fault } from '../../../frontend/analytics/football/lab/arena.js';
-import { ELO, fromRatings } from '../../../frontend/analytics/football/lab/elo.js';
 import { MODEL, expected, outcomes } from '../../../frontend/analytics/football/lab/model.js';
 import { SIDES, happened } from '../../../frontend/analytics/football/lab/score.js';
 import { table } from '../../../frontend/analytics/football/lab/simulate.js';
-import { ALIASES, DISPLAY } from '../config.mjs';
+import { DISPLAY } from '../config.mjs';
 import { ROOT, loadIndex, walk } from '../lab/history.mjs';
 import { RULES } from '../lab/rules.mjs';
+import { keptName } from '../matches.mjs';
 import { Store } from './store.mjs';
 
 const ARENA = path.join(ROOT, 'frontend/analytics/football/arena');
@@ -75,7 +75,7 @@ const facts = (file, division, home, away, before) => {
 
 const HOUSE = [
   { entrant: 'aizanoi-goals', model: `${MODEL.id} ${MODEL.version}` },
-  { entrant: 'aizanoi-elo', model: `${ELO.id} ${ELO.version}` },
+  { entrant: 'aizanoi-elo', model: 'aizanoi-elo, see analytics/football/ELO.md' },
   { entrant: 'league-average', model: 'home, draw and away shares of the league so far' },
   { entrant: 'betting-odds', model: 'Bet365 1X2 odds from Football-Data.co.uk, bookmaker margin removed' },
 ];
@@ -84,17 +84,17 @@ const HOUSE = [
 function history() {
   const shares = new Map();
   const before = new Map();
-  const seasons = walk(loadIndex(), (item, match) => {
+  const { seasons, elo: ratings } = walk(loadIndex(), (item, match) => {
     const { row, position, base, home, away, elo, ignored } = match;
     const division = item.league.id;
     if (!shares.has(division)) shares.set(division, { home: 0.45, draw: 0.27, away: 0.28 });
     const share = shares.get(division);
-    before.set(`${division}/${item.season}/${position}`, { 'aizanoi-goals': outcomes(...expected(base, home, away)), 'aizanoi-elo': elo.chance, 'league-average': { ...share } });
+    before.set(`${division}/${item.season}/${position}`, { 'aizanoi-goals': outcomes(...expected(base, home, away)), 'aizanoi-elo': elo, 'league-average': { ...share } });
     if (ignored) return;
     const side = happened(row[COL.fh], row[COL.fa]);
     for (const key of SIDES) share[key] += ((key === side) - share[key]) * 0.002;
   });
-  return { seasons, shares, before };
+  return { seasons, ratings, shares, before };
 }
 
 const saveHouse = (store, round, at, made) => {
@@ -107,14 +107,14 @@ const saveHouse = (store, round, at, made) => {
 export function openRound(store, { id, csv, leagues = null, title = id, now = new Date() }) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error('A round id has lower-case letters, digits and hyphens only.');
   const at = now.toISOString();
-  const { seasons, shares } = history();
+  const { seasons, ratings, shares } = history();
   const latest = new Map(seasons.map((item) => [item.league.id, item]));
   const oddsOf = new Map();
   const matches = readFixtures(csv).filter((row) => (!leagues || leagues.includes(row.division)) && latest.has(row.division)).map((row) => {
     const item = latest.get(row.division);
     const { country } = item.league;
     const find = (raw) => {
-      const kept = ALIASES[country]?.[raw] ?? raw;
+      const kept = keptName(country, raw);
       const name = DISPLAY[country]?.[kept] ?? kept;
       const club = item.file.clubs.findIndex(([, text]) => text === name);
       if (club < 0) throw new Error(`${row.division}: “${raw}” is not in the ${item.season} season file.`);
@@ -136,7 +136,7 @@ export function openRound(store, { id, csv, leagues = null, title = id, now = ne
   saveHouse(store, round, at, (entrant, match) => {
     const { item, home, away, odds } = oddsOf.get(match.id);
     if (entrant === 'aizanoi-goals') return outcomes(...expected(item.end.base, item.end.clubs[home], item.end.clubs[away]));
-    if (entrant === 'aizanoi-elo') return fromRatings(item.elo.base, item.elo.ratings[home], item.elo.ratings[away]).chance;
+    if (entrant === 'aizanoi-elo') return ratings.next(item.league.country, match.home[1], match.away[1]);
     if (entrant === 'league-average') return shares.get(match.league);
     return odds && implied(...odds);
   });

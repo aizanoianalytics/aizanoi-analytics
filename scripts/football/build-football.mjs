@@ -8,132 +8,79 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COL, eloPoints, favourite, fold, implied, isoToDay, isoToSnap, longestRuns, outcome, slugify, snapToIso, standings } from '../../frontend/analytics/football/core.js';
-import { ALIASES, ARGENTINA, CALENDAR, COUNTRIES, DISPLAY, ELO_ALIASES, ELO_LAST_ORIGINAL, ELO_SEED_LIMIT, EXTRA, FORMAT_NOTES, LEAGUES, LIMITS, ROUND_ROBIN, TURNOVER_2020 } from './config.mjs';
+import { COUNTRIES, CURTAILED, EXTRA, FORMAT_NOTES, LEAGUES, ROUND_ROBIN } from './config.mjs';
+import { AVERAGE, CHANCES, countryScale, rateLeagues } from './elo.mjs';
+import { DATA, LEAGUE, byText, parseCsv, readMatches, readSeasons, root, seasonName } from './matches.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const RAW = path.join(root, 'analytics/football/data/raw');
 const OUT = path.join(root, 'frontend/analytics/football/data');
-const source = JSON.parse(readFileSync(path.join(root, 'analytics/football/data/source.json'), 'utf8'));
-
-const LEAGUE = new Map(LEAGUES.map(([id, name, country, tier]) => [id, { id, name, country, tier }]));
-
-const lines = (file) => readFileSync(path.join(RAW, file), 'utf8').split('\n').filter(Boolean);
-const number = (text) => (text === '' || text === undefined ? null : Number(text));
-const inside = (value, [low, high]) => (value !== null && value >= low && value <= high ? value : null);
+const source = JSON.parse(readFileSync(path.join(DATA, 'source.json'), 'utf8'));
 const round = (value, digits = 0) => (value === null ? null : Math.round(value * 10 ** digits) / 10 ** digits);
-const cleanName = (text) => text.trim().replaceAll('\u0092', "'");
-const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
-export function correctDate(division, iso) {
-  if (!EXTRA.has(division)) return iso;
-  const [year, month, day] = iso.split('-');
-  return Number(day) <= 12 ? `${year}-${day}-${month}` : iso;
-}
-
-export function seasonOf(division, iso) {
-  const year = Number(iso.slice(0, 4));
-  if (division === 'ARG') return ARGENTINA.findLast(([from]) => iso >= from)[1];
-  if (CALENDAR[division]) {
-    const late = CALENDAR[division].find(([season, next]) => iso.slice(0, 4) > season && iso < next && Number(season) === year - 1);
-    return late ? late[0] : String(year);
-  }
-  const turnover = (year === 2020 && TURNOVER_2020[division]) || `${year}-07-01`;
-  const start = iso >= turnover ? year : year - 1;
-  return `${start}-${String((start + 1) % 100).padStart(2, '0')}`;
-}
-
-// ---------------------------------------------------------------- read clubs
-const clubs = new Map();
-function clubOf(country, rawName, aliases) {
-  const cleaned = cleanName(rawName);
-  const name = aliases?.[country]?.[cleaned] ?? cleaned;
-  const key = `${country}|${name}`;
-  let club = clubs.get(key);
-  if (!club) {
-    club = { key, country, raw: name, name: DISPLAY[country]?.[name] ?? name, other: new Set(), elo: new Map(), rows: [], seasons: [] };
-    clubs.set(key, club);
-  }
-  if (cleaned !== name) club.other.add(cleaned);
-  if (club.name !== name) club.other.add(name);
-  return club;
-}
-
-// -------------------------------------------------------------- read matches
-const repairs = { swappedDates: 0, noResult: 0, limited: 0, awarded: 0 };
-const [matchHeader, ...matchLines] = lines('Matches.csv');
-const FIELD = Object.fromEntries(matchHeader.trim().split(',').map((name, index) => [name, index]));
-const matches = matchLines.map((line, order) => {
-  const cell = line.split(',');
-  const get = (name) => number(cell[FIELD[name]]);
-  const limited = (value, ok) => { if (value !== null && !ok) { repairs.limited += 1; return null; } return value; };
-  const division = cell[FIELD.Division];
-  const country = LEAGUE.get(division).country;
-  const rawDate = cell[FIELD.MatchDate];
-  const date = correctDate(division, rawDate);
-  if (date !== rawDate) repairs.swappedDates += 1;
-  const fh = get('FTHome');
-  const fa = get('FTAway');
-  if (fh === null || fa === null) repairs.noResult += 1;
-  const trio = (a, b, c) => {
-    const values = [get(a), get(b), get(c)];
-    if (values.some((value) => value === null)) return [null, null, null];
-    const total = values.reduce((sum, value) => sum + 1 / value, 0);
-    const ok = values.every((value) => inside(value, LIMITS.resultOdds) !== null) && (a !== 'OddHome' || inside(total, LIMITS.overround) !== null);
-    if (!ok) { repairs.limited += 1; return [null, null, null]; }
-    return values;
-  };
-  const side = (name) => { const value = get(name); return limited(value, inside(value, LIMITS.sideOdds) !== null); };
-  const upTo = (name, limit) => { const value = get(name); return limited(value, value !== null && value <= limit); };
-  const line_ = get('HandiSize');
-  const time = cell[FIELD.MatchTime];
-  const style = ['C_LTH', 'C_LTA', 'C_VHD', 'C_VAD', 'C_HTB', 'C_PHB'].map((name) => { const value = get(name); return value === null ? null : Math.round(value * 100); });
-  return {
-    order, division, date, season: seasonOf(division, date),
-    home: clubOf(country, cell[FIELD.HomeTeam], ALIASES), away: clubOf(country, cell[FIELD.AwayTeam], ALIASES), fh, fa,
-    time: time ? Number(time.slice(0, 2) + time.slice(3, 5)) : null,
-    values: [
-      get('HTHome'), get('HTAway'), null, null,
-      ...trio('OddHome', 'OddDraw', 'OddAway'), ...trio('MaxHome', 'MaxDraw', 'MaxAway'), side('Over25'), side('Under25'), side('MaxOver25'), side('MaxUnder25'),
-      limited(line_, line_ !== null && Math.abs(line_) <= LIMITS.handicap), side('HandiHome'), side('HandiAway'),
-      get('HomeShots'), get('AwayShots'), get('HomeTarget'), get('AwayTarget'), upTo('HomeFouls', LIMITS.fouls), upTo('AwayFouls', LIMITS.fouls),
-      get('HomeCorners'), get('AwayCorners'), get('HomeYellow'), get('AwayYellow'), upTo('HomeRed', LIMITS.red), upTo('AwayRed', LIMITS.red), ...style,
-    ],
-  };
-});
-matches.sort((a, b) => byText(a.date, b.date) || (a.time ?? 0) - (b.time ?? 0) || a.order - b.order);
+const { matches, clubs, repairs, overlay } = readMatches();
+const grouped = readSeasons(matches);
 const through = matches.at(-1).date;
-
-// ------------------------------------------------------------------ read Elo
-const lastOriginal = isoToSnap(ELO_LAST_ORIGINAL);
-const seedLimit = isoToSnap(ELO_SEED_LIMIT);
-let eloRows = 0;
-for (const line of lines('EloRatings.csv').slice(1)) {
-  const [date, name, country, elo] = line.slice(1, -1).split('","');
-  clubOf(country, name, ELO_ALIASES).elo.set(isoToSnap(date), Number(elo));
-  eloRows += 1;
-}
 const lastSnap = isoToSnap(through);
+for (const match of matches) if (match.awarded) repairs.awarded += 1;
 
-// Continued ratings only mean something for a club that keeps playing league
-// matches here and started from a recent original rating.
+// ---------------------------------------------------------------- our ratings
+// Snapshots are taken on the 1st and 15th of each month, before that day's matches. A club has one while its
+// division is being played: until 200 days after its latest match, until a new season starts without it, or
+// until the data for its division ends.
+const lastOfDivision = new Map();
+for (const match of matches) lastOfDivision.set(match.division, match.day);
+const opened = new Map();
 const lastPlayed = new Map();
-for (const match of matches) for (const club of [match.home, match.away]) lastPlayed.set(club, match);
-let droppedClubs = 0;
-for (const club of clubs.values()) {
-  if (!club.elo.size) continue;
-  const originals = [...club.elo.keys()].filter((snap) => snap <= lastOriginal);
+for (const club of clubs.values()) club.elo = new Map();
+const divisions = new Map();
+const isRated = (club, day) => {
   const last = lastPlayed.get(club);
-  const lastMatchSnap = last ? isoToSnap(last.date) : -1;
-  const ongoing = last && !EXTRA.has(last.division) && last.season === seasonOf(last.division, through);
-  const usable = originals.length > 0 && Math.max(...originals) >= seedLimit && lastMatchSnap > lastOriginal;
-  const end = !usable ? lastOriginal : ongoing ? lastSnap : lastMatchSnap + 1;
-  if (!usable && [...club.elo.keys()].some((snap) => snap > lastOriginal)) droppedClubs += 1;
-  for (const snap of [...club.elo.keys()]) if (snap > end) club.elo.delete(snap);
-}
-for (const [key, club] of clubs) if (!club.elo.size && !lastPlayed.has(club)) clubs.delete(key);
-
-// A rating counts for a match when its snapshot is at most one step old.
-const ratingAt = (club, iso) => { const snap = isoToSnap(iso); return club.elo.get(snap) ?? club.elo.get(snap - 1) ?? null; };
+  const latest = opened.get(last.division);
+  if (day - last.day > 200 || day - lastOfDivision.get(last.division) > 15) return false;
+  if (latest === last.season) return true;
+  // Early in a season some clubs have not played yet, so wait until nearly all of them are known.
+  const [now, before] = [latest, last.season].map((season) => grouped.get(`${last.division}/${season}`).played);
+  return now.has(club) || now.size < before.size * 0.9;
+};
+let nextSnap = 0;
+const takeSnaps = (day, ratings) => {
+  for (; nextSnap <= lastSnap && isoToDay(snapToIso(nextSnap)) <= day; nextSnap += 1) {
+    const at = isoToDay(snapToIso(nextSnap));
+    for (const [club, rating] of ratings) if (lastPlayed.has(club) && isRated(club, at)) {
+      club.elo.set(nextSnap, rating);
+      if (!divisions.has(club)) divisions.set(club, new Map());
+      divisions.get(club).set(nextSnap, lastPlayed.get(club).division);
+    }
+  }
+};
+const cupFile = parseCsv(readFileSync(path.join(DATA, 'raw/europe.csv'), 'utf8'));
+const cups = cupFile.rows.map((cells) => {
+  const row = Object.fromEntries(cupFile.header.map((name, index) => [name, cells[index]]));
+  const pair = [`${row.HomeCountry}|${row.HomeTeam}`, `${row.AwayCountry}|${row.AwayTeam}`].map((key) => clubs.get(key));
+  if (pair.includes(undefined)) throw new Error(`europe.csv: unknown club in ${cells.join(',')}`);
+  const goals = Number(row.Home90) - Number(row.Away90);
+  return { day: isoToDay(row.Date), home: row.HomeCountry, away: row.AwayCountry, neutral: row.Neutral === '1', pair, gap: null, won: goals > 0 ? 1 : goals < 0 ? 0 : 0.5 };
+});
+let nextCup = 0;
+const rateCups = (day, ratings) => {
+  for (; nextCup < cups.length && cups[nextCup].day < day; nextCup += 1) {
+    const [home, away] = cups[nextCup].pair.map((club) => ratings.get(club));
+    if (home !== undefined && away !== undefined) cups[nextCup].gap = home - away;
+  }
+};
+const { ratings, homeAdvantage } = rateLeagues(matches, grouped, (division) => LEAGUE.get(division).tier, undefined, {
+  onDay: (day, live) => { takeSnaps(day, live); rateCups(day, live); },
+  onMatch: (match, home, away) => {
+    match.values[2] = round(home);
+    match.values[3] = round(away);
+    const key = `${match.division}/${match.season}`;
+    opened.set(match.division, match.season);
+    if (!grouped.get(key).visitors.has(match.home)) lastPlayed.set(match.home, match);
+    if (!grouped.get(key).visitors.has(match.away)) lastPlayed.set(match.away, match);
+  },
+});
+takeSnaps(Infinity, ratings);
+rateCups(Infinity, ratings);
+const linked = cups.filter((cup) => cup.gap !== null);
 
 // --------------------------------------------------------------------- slugs
 const taken = new Set();
@@ -151,51 +98,33 @@ const emit = (name, value) => files.set(name, `${JSON.stringify(value)}\n`);
 const trimmed = (row) => { let end = row.length; while (end > 0 && row[end - 1] === null) end -= 1; return row.slice(0, end); };
 const pair = (club) => [club.slug, club.name];
 
-const grouped = new Map();
-for (const match of matches) {
-  const key = `${match.division}/${match.season}`;
-  if (!grouped.has(key)) grouped.set(key, []);
-  grouped.get(key).push(match);
-}
-
-// Seasons that follow each other differ by exactly one; a season missing from the source leaves a hole.
-const orderOf = (division, season) => (division === 'ARG' ? ARGENTINA.findIndex(([, name]) => name === season) : Number(season.slice(0, 4)));
-const seasonName = (division, order) => (CALENDAR[division] ? String(order) : division === 'ARG' ? ARGENTINA[order][1] : `${order}-${String((order + 1) % 100).padStart(2, '0')}`);
 const isPlain = (division, season) => { const rule = ROUND_ROBIN[division]; return rule === 1 || Boolean(rule?.until && season <= rule.until); };
 const seasonsOf = new Map(LEAGUES.map(([id]) => [id, []]));
-for (const [key, list] of grouped) {
-  const [division, season] = key.split('/');
-  const played = new Map();
-  for (const { home, away } of list) for (const club of [home, away]) played.set(club, (played.get(club) ?? 0) + 1);
-  const counts = [...played.values()].sort((a, b) => a - b);
-  const median = counts[Math.floor(counts.length / 2)];
-  const visitors = new Set([...played].filter(([, count]) => count < median * 0.25).map(([club]) => club));
+for (const { division, season, order, list, played, visitors } of grouped.values()) {
   const regular = [...played.keys()].filter((club) => !visitors.has(club));
   const members = [...played.keys()].sort((a, b) => byText(fold(a.name), fold(b.name)));
   const index = new Map(members.map((club, position) => [club, position]));
   const rows = list.map((match) => {
-    const values = [...match.values];
-    values[2] = round(ratingAt(match.home, match.date));
-    values[3] = round(ratingAt(match.away, match.date));
-    return trimmed([isoToDay(match.date), match.time, index.get(match.home), index.get(match.away), match.fh, match.fa, ...values]);
+    return trimmed([match.day, match.time, index.get(match.home), index.get(match.away), match.fh, match.fa, ...match.values]);
   });
   const playoffs = list.flatMap((match, row) => (visitors.has(match.home) || visitors.has(match.away) ? [row] : []));
-  // A win to nil with no half-time score or statistics, in a season where nearly every match has a half-time
-  // score, was awarded or voided: Belgium books 5-0, Süper Lig 3-0, and Reus's 2019 withdrawal 1-0.
-  const halves = rows.filter((row) => row[COL.hh] != null).length;
-  const awarded = rows.flatMap((row, position) => (!EXTRA.has(division) && halves >= rows.length * 0.85 && row[COL.hh] == null && row[COL.sh] == null && row[COL.fh] !== row[COL.fa] && row[COL.fh] * row[COL.fa] === 0 ? [position] : []));
-  for (const position of awarded) { list[position].awarded = true; repairs.awarded += 1; }
-  seasonsOf.get(division).push({ division, season, list, rows, members, index, playoffs, awarded, order: orderOf(division, season), teams: regular.length, n: list.length - playoffs.length });
+  const awarded = list.flatMap((match, row) => (match.awarded ? [row] : []));
+  seasonsOf.get(division).push({ division, season, list, rows, members, index, playoffs, awarded, order, teams: regular.length, n: list.length - playoffs.length });
 }
 
+// A league is current while its latest match is at most four months older than the newest match of all.
+const isCurrent = (item) => matches.at(-1).day - item.list.at(-1).day <= 120;
 for (const [division, seasons] of seasonsOf) {
   const latest = seasons.at(-1);
   const sizes = new Map();
   for (const item of seasons) if (item !== latest) { if (!sizes.has(item.teams)) sizes.set(item.teams, []); sizes.get(item.teams).push(item.n); }
   for (const item of seasons) {
     const peers = (sizes.get(item.teams) ?? []).toSorted((a, b) => a - b);
-    item.expected = isPlain(division, item.season) ? item.teams * (item.teams - 1) : !EXTRA.has(division) && peers.length >= 3 ? peers[Math.floor(peers.length / 2)] : null;
-    item.status = item === latest ? (EXTRA.has(division) ? 'cut' : 'open') : item.expected && item.n < item.expected * 0.995 ? 'partial' : 'full';
+    const short = CURTAILED[division]?.includes(item.season);
+    item.expected = short ? null : isPlain(division, item.season) ? item.teams * (item.teams - 1) : !EXTRA.has(division) && peers.length >= 3 ? peers[Math.floor(peers.length / 2)] : null;
+    const whole = !item.expected || item.n >= item.expected * 0.995;
+    if (item === latest && !(item.expected && whole)) item.status = isCurrent(item) ? 'open' : 'cut';
+    else item.status = !whole ? 'partial' : short ? 'short' : 'full';
     item.table = standings(item.members.length, item.rows, { skip: item.playoffs });
   }
 }
@@ -262,7 +191,7 @@ for (const match of matches) for (const [club, rival, atHome] of [[match.home, m
   if (!known.has(key)) known.set(key, known.size);
   club.rivals ??= new Map();
   if (!club.rivals.has(rival)) club.rivals.set(rival, club.rivals.size);
-  club.rows.push([known.get(key), isoToDay(match.date), club.rivals.get(rival), atHome, atHome ? match.fh : match.fa, atHome ? match.fa : match.fh, round(ratingAt(club, match.date)), round(ratingAt(rival, match.date)), match.awarded ? 1 : null]);
+  club.rows.push([known.get(key), match.day, club.rivals.get(rival), atHome, atHome ? match.fh : match.fa, atHome ? match.fa : match.fh, match.values[atHome ? 2 : 3], match.values[atHome ? 3 : 2], match.awarded ? 1 : null]);
 }
 const segments = (club) => {
   const out = [];
@@ -276,7 +205,7 @@ const segments = (club) => {
 const allClubs = [...clubs.values()].sort((a, b) => byText(a.slug, b.slug));
 for (const club of allClubs) {
   const table = new Map(club.seasons.map((line) => [`${line[0]}/${line[1]}`, line]));
-  const status = new Map([...seasonIndex.get(club).keys()].map((key) => [key, grouped.get(key)]));
+  const status = new Map([...seasonIndex.get(club).keys()].map((key) => [key, true]));
   club.seasonKeys = [...status.keys()];
   club.elos = segments(club);
   emit(`c/${club.slug}.json`, {
@@ -288,30 +217,64 @@ for (const club of allClubs) {
 }
 
 // ----------------------------------------------------------------- Elo files
+// The format is documented in analytics/football/ELO.md; other pages read these files too.
 const eloClubs = allClubs.filter((club) => club.elo.size);
+const spans = (club, snaps) => { const out = []; snaps.forEach((snap, position) => { const division = divisions.get(club)?.get(snap); if (division && out.at(-1)?.[1] !== division) out.push([position, division]); }); return out; };
 for (let year = 2000; year <= Number(through.slice(0, 4)); year += 1) {
   const snaps = Array.from({ length: 24 }, (_, step) => (year - 2000) * 24 - 12 + step).filter((snap) => snap >= 0 && snap <= lastSnap);
   const members = eloClubs.filter((club) => snaps.some((snap) => club.elo.has(snap)));
-  emit(`elo/${year}.json`, { year, snaps, clubs: members.map((club) => [club.slug, club.name, club.country]), rows: members.map((club) => snaps.map((snap) => round(club.elo.get(snap) ?? null, 1))) });
+  emit(`elo/${year}.json`, { year, snaps, clubs: members.map((club) => [club.slug, club.name, club.country, spans(club, snaps)]), rows: members.map((club) => snaps.map((snap) => round(club.elo.get(snap) ?? null, 1))) });
 }
-const rankAt = (snap) => eloClubs.filter((club) => club.elo.has(snap)).sort((a, b) => b.elo.get(snap) - a.elo.get(snap) || byText(a.slug, b.slug));
-const yearly = [];
-const nations = {};
-const leaders = new Map();
+
+// Country levels exist from the first snapshot on which five countries can be placed.
+const levels = [];
 for (let snap = 0; snap <= lastSnap; snap += 1) {
-  const ranked = rankAt(snap);
-  leaders.set(ranked[0], (leaders.get(ranked[0]) ?? 0) + 1);
-  if (snap % 24 !== 0 && snap !== lastSnap) continue;
-  yearly.push([snap, ranked.slice(0, 10).map((club) => [club.slug, club.name, club.country, round(club.elo.get(snap))])]);
-  const perCountry = Map.groupBy(ranked, (club) => club.country);
-  for (const [country, list] of [...perCountry].sort((a, b) => byText(a[0], b[0]))) {
-    if (list.length < 5) continue;
-    (nations[country] ??= []).push([snap, round(list.slice(0, 5).reduce((sum, club) => sum + club.elo.get(snap), 0) / 5)]);
-  }
+  const day = isoToDay(snapToIso(snap));
+  levels.push(linked.length && linked[0].day < day ? countryScale(linked, day) : new Map());
 }
-const peaks = eloClubs.map((club) => { let best = null; for (const [snap, value] of club.elo) if (!best || value > best[1]) best = [snap, value]; return [club.slug, club.name, club.country, round(best[1]), best[0]]; })
-  .sort((a, b) => b[3] - a[3] || byText(a[0], b[0])).slice(0, 50);
-emit('elo/history.json', { lastOriginal, lastSnap, yearly, nations, peaks, leaders: [...leaders].sort((a, b) => b[1] - a[1] || byText(a[0].slug, b[0].slug)).map(([club, count]) => [club.slug, club.name, club.country, count]) });
+const scaleFrom = levels.findIndex((level) => [...level.values()].filter((item) => item.placed).length >= 5);
+const scaled = [...new Set(levels.flatMap((level) => [...level].filter(([, item]) => item.placed).map(([country]) => country)))].sort(byText);
+emit('elo/scale.json', {
+  from: scaleFrom,
+  // One entry per snapshot from `from`: [level, standard error, cup matches in five years, placed 1|0], or null.
+  countries: Object.fromEntries(scaled.map((country) => [country, levels.slice(scaleFrom).map((level) => { const item = level.get(country); return item ? [round(item.level), round(item.error), item.n, item.placed ? 1 : 0] : null; })])),
+});
+
+const isTop = (club, snap) => LEAGUE.get(divisions.get(club).get(snap)).tier === 1;
+const place = (club, snap) => { const item = levels[snap].get(club.country); return item?.placed && isTop(club, snap) ? club.elo.get(snap) + item.level : null; };
+const line = (club, value) => [club.slug, club.name, club.country, round(value)];
+/** Leaders, peaks and yearly top places for one way of reading the ratings. */
+function chronicle(members, valueAt, first, depth) {
+  const leaders = new Map();
+  const peaks = new Map();
+  const yearly = [];
+  for (let snap = first; snap <= lastSnap; snap += 1) {
+    const ranked = members.flatMap((club) => { const value = club.elo.has(snap) ? valueAt(club, snap) : null; return value === null ? [] : [[club, value]]; }).sort((a, b) => b[1] - a[1] || byText(a[0].slug, b[0].slug));
+    if (!ranked.length) continue;
+    leaders.set(ranked[0][0], (leaders.get(ranked[0][0]) ?? 0) + 1);
+    for (const [club, value] of ranked) if (!peaks.has(club) || value > peaks.get(club)[0]) peaks.set(club, [value, snap]);
+    if (snap % 24 === 0 || snap === lastSnap) yearly.push([snap, ranked.slice(0, depth).map(([club, value]) => line(club, value))]);
+  }
+  return {
+    leaders: [...leaders].sort((a, b) => b[1] - a[1] || byText(a[0].slug, b[0].slug)).map(([club, count]) => [club.slug, club.name, club.country, count]),
+    peaks: [...peaks].sort((a, b) => b[1][0] - a[1][0] || byText(a[0].slug, b[0].slug)).slice(0, 25).map(([club, [value, snap]]) => [...line(club, value), snap]), yearly,
+  };
+}
+// Every club starts level, so the first year of a country says nothing about who was best.
+const firstOf = (members) => Math.min(...members.map((club) => club.elo.keys().next().value));
+const byCountry = Map.groupBy(eloClubs, (club) => club.country);
+emit('elo/history.json', {
+  scaleFrom, lastSnap, europe: chronicle(eloClubs, place, scaleFrom, 5),
+  countries: Object.fromEntries([...byCountry].sort((a, b) => byText(a[0], b[0])).map(([country, members]) => [country, chronicle(members, (club, snap) => (isTop(club, snap) ? club.elo.get(snap) : null), firstOf(members) + 24, 5)])),
+});
+// Ratings after every match in the data, for forecasts of what comes next.
+const endDay = matches.at(-1).day;
+const endLevels = countryScale(linked, endDay + 1);
+emit('elo/current.json', {
+  through, average: AVERAGE, chances: CHANCES, homeAdvantage: Object.fromEntries([...homeAdvantage].sort((a, b) => byText(a[0], b[0])).map(([country, value]) => [country, round(value, 1)])),
+  levels: Object.fromEntries([...endLevels].map(([country, item]) => [country, [round(item.level, 1), round(item.error, 1), item.placed ? 1 : 0]])),
+  clubs: allClubs.filter((club) => lastPlayed.has(club) && isRated(club, endDay)).map((club) => [club.slug, club.country, lastPlayed.get(club).division, lastPlayed.get(club).season, round(ratings.get(club), 1)]),
+});
 
 // ------------------------------------------------------------------- records
 const card = (item, row, extra) => { const cells = item.rows[row]; return [item.division, item.season, cells[COL.day], ...pair(item.members[cells[COL.home]]), ...pair(item.members[cells[COL.away]]), cells[COL.fh], cells[COL.fa], extra]; };
@@ -332,7 +295,7 @@ function recordsFor(seasons) {
     eloUpset: top((c) => (c[COL.eh] == null || c[COL.ea] == null || c[COL.fh] === c[COL.fa] ? null : c[COL.fh] > c[COL.fa] ? c[COL.ea] - c[COL.eh] : c[COL.eh] - c[COL.ea])),
     cards: top((c) => (c[COL.yh] == null || c[COL.ya] == null || c[COL.rh] == null || c[COL.ra] == null ? null : c[COL.yh] + c[COL.ya] + c[COL.rh] + c[COL.ra])),
   };
-  const campaigns = seasons.filter((item) => item.status === 'full').flatMap((item) => item.table.filter((line) => line.p >= 20).map((line) => ({ item, line, club: item.members[line.club] })));
+  const campaigns = seasons.filter((item) => item.status === 'full' || item.status === 'short').flatMap((item) => item.table.filter((line) => line.p >= 20).map((line) => ({ item, line, club: item.members[line.club] })));
   const best = (score, digits = 2) => campaigns.map((entry) => [score(entry.line), entry]).sort((a, b) => b[0] - a[0] || byText(b[1].item.season, a[1].item.season) || byText(a[1].club.slug, b[1].club.slug))
     .slice(0, TOP).map(([value, { item, line, club }]) => [item.division, item.season, ...pair(club), line.p, line.w, line.d, line.l, line.gf, line.ga, line.pts, round(Math.abs(value), digits)]);
   out.bestPoints = best((line) => line.pts / line.p);
@@ -368,21 +331,21 @@ emit('r/ALL.json', recordsFor([...seasonsOf.values()].flat()));
 for (const [division, seasons] of seasonsOf) emit(`r/${division}.json`, recordsFor(seasons));
 
 // --------------------------------------------------------------------- index
-const statNames = ['ht', 'elo', 'odds', 'over', 'line', 'shots', 'fouls', 'corners', 'cards'];
-const statColumns = [COL.hh, COL.eh, COL.o1, COL.over, COL.line, COL.sh, COL.foh, COL.ch, COL.yh];
+const statNames = ['ht', 'odds', 'over', 'line', 'shots', 'fouls', 'corners', 'cards'];
+const statColumns = [COL.hh, COL.o1, COL.over, COL.line, COL.sh, COL.foh, COL.ch, COL.yh];
 const coverage = (seasons) => Object.fromEntries(statNames.map((name, position) => {
   let count = 0; let from = null; let to = null;
   for (const item of seasons) for (const cells of item.rows) if (cells[statColumns[position]] != null) { count += 1; from ??= item.season; to = item.season; }
   return [name, [count, from, to]];
 }));
 emit('index.json', {
-  source: { commit: source.commit, date: source.commitDate, retrieved: source.retrieved }, through, lastOriginal, lastSnap,
-  counts: { matches: matches.length, elo: eloRows, clubs: clubs.size, leagues: LEAGUES.length }, repairs: { ...repairs, droppedClubs },
+  source: { commit: source.commit, date: source.commitDate, retrieved: source.retrieved }, through, lastSnap, scaleFrom, updated: overlay.added + overlay.replaced > 0,
+  counts: { matches: matches.length, cups: linked.length, clubs: clubs.size, leagues: LEAGUES.length }, repairs,
   countries: COUNTRIES,
   leagues: LEAGUES.map(([id, name, country, tier]) => {
     const seasons = seasonsOf.get(id);
     return {
-      id, name, country, tier, extra: EXTRA.has(id), note: FORMAT_NOTES[id] ?? null, matches: seasons.reduce((sum, item) => sum + item.rows.length, 0), from: seasons[0].list[0].date, to: seasons.at(-1).list.at(-1).date, coverage: coverage(seasons),
+      id, name, country, tier, extra: EXTRA.has(id), current: isCurrent(seasons.at(-1)), note: FORMAT_NOTES[id] ?? null, matches: seasons.reduce((sum, item) => sum + item.rows.length, 0), from: seasons[0].list[0].date, to: seasons.at(-1).list.at(-1).date, coverage: coverage(seasons),
       missing: Array.from({ length: seasons.at(-1).order - seasons[0].order + 1 }, (_, step) => seasons[0].order + step).filter((order) => !seasons.some((item) => item.order === order)).map((order) => seasonName(id, order)),
       seasons: seasons.map((item) => { const leader = item.members[item.table[0].club]; return [item.season, item.n, item.expected, item.teams, item.status, leader.slug, leader.name]; }),
     };
@@ -421,6 +384,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     rmSync(OUT, { recursive: true, force: true });
     for (const [name, text] of files) { const full = path.join(OUT, name); mkdirSync(path.dirname(full), { recursive: true }); writeFileSync(full, text); }
     const bytes = [...files.values()].reduce((sum, text) => sum + Buffer.byteLength(text), 0);
-    console.log(`Football data: ${files.size} files, ${(bytes / 1e6).toFixed(1)} MB, ${clubs.size} clubs, through ${snapToIso(lastSnap)} / ${through}.`, repairs, { droppedClubs });
+    console.log(`Football data: ${files.size} files, ${(bytes / 1e6).toFixed(1)} MB, ${clubs.size} clubs, through ${snapToIso(lastSnap)} / ${through}.`, repairs, overlay);
   }
 }

@@ -12,7 +12,7 @@ const DERBY = '#/match/T1/2025-26/';
 const PAGES = [
   ['home', '#/', 'Football centre'], ['table', '#/league/T1/2023-24', 'Süper Lig'], ['matches', '#/league/T1/2025-26/matches', 'Süper Lig'], ['stats', '#/league/T1/2025-26/stats', 'Süper Lig'], ['seasons', '#/league/T1/2025-26/history', 'Süper Lig'],
   ['partial', '#/league/T1/2002-03', 'Süper Lig'], ['club', '#/club/galatasaray', 'Galatasaray'], ['rivals', '#/club/galatasaray/rivals', 'Galatasaray'], ['elo', '#/elo', 'Elo ratings'], ['countries', '#/elo/countries', 'Elo ratings'], ['alltime', '#/elo/history', 'Elo ratings'],
-  ['compare', '#/compare/galatasaray/fenerbahce', 'Galatasaray v Fenerbahçe'], ['trends', '#/trends', 'League trends'], ['odds', '#/odds', 'Odds and results'], ['records', '#/records/T1', 'Süper Lig records'], ['data', '#/data', 'About the data'],
+  ['alltime-tr', '#/elo/history/TUR', 'Elo ratings'], ['compare', '#/compare/galatasaray/fenerbahce', 'Galatasaray v Fenerbahçe'], ['cross', '#/compare/galatasaray/real-madrid', 'Galatasaray v Real Madrid'], ['trends', '#/trends', 'League trends'], ['odds', '#/odds', 'Odds and results'], ['records', '#/records/T1', 'Süper Lig records'], ['data', '#/data', 'About the data'],
 ];
 
 const settled = async (page, heading) => {

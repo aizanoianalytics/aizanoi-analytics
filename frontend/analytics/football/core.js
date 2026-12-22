@@ -72,6 +72,20 @@ export function implied(home, draw, away) {
   return { home: 1 / home / total, draw: 1 / draw / total, away: 1 / away / total, margin: total - 1 };
 }
 
+/** Expected score (win 1, draw 0.5) for a rating difference. */
+export const expected = (difference) => 1 / (1 + 10 ** (-difference / 400));
+
+/**
+ * Chances [home win, draw, away win] for a rating difference: home rating minus away rating plus home
+ * advantage. `spread` and `draw` are the fitted values in elo/current.json.
+ */
+export function chances(difference, { spread, draw }) {
+  const x = difference / spread;
+  const home = 1 / (1 + Math.exp(draw - x));
+  const away = 1 / (1 + Math.exp(draw + x));
+  return [home, 1 - home - away, away];
+}
+
 /** Which side the odds make favourite: 'H', 'A' or null when level. */
 export const favourite = (home, away) => (home == null || away == null || home === away ? null : home < away ? 'H' : 'A');
 

@@ -4,7 +4,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { FRESH_BASE, MODEL, expected, forecast, learn, outcomes, replay, scoreGrid } from '../frontend/analytics/football/lab/model.js';
 import { between, rank, remaining, seeded, simulation, table } from '../frontend/analytics/football/lab/simulate.js';
 import { Tally, happened, logLoss, pick, rps } from '../frontend/analytics/football/lab/score.js';
-import { exchange, fromRatings } from '../frontend/analytics/football/lab/elo.js';
 import { normal } from '../frontend/analytics/football/views/time-machine.js';
 import { seasonStrength } from '../scripts/football/lab/strength.mjs';
 
@@ -103,14 +102,6 @@ test('scoring rewards honest chances', () => {
   const tally = new Tally();
   tally.add({ home: 0.5, draw: 0.3, away: 0.2 }, 'home');
   assert.deepEqual(tally.mean, { n: 1, rps: rps({ home: 0.5, draw: 0.3, away: 0.2 }, 'home'), log: Math.log(2), hits: 1 });
-});
-
-test('Elo forecasts follow the gap and points exchanged follow the surprise', () => {
-  const even = fromRatings(FRESH_BASE, 1500, 1500).chance;
-  const strong = fromRatings(FRESH_BASE, 1800, 1500).chance;
-  assert.ok(strong.home > even.home);
-  assert.ok(exchange(strong, 1, 0) < exchange(even, 1, 0) && exchange(strong, 0, 1) < exchange(even, 0, 1));
-  assert.ok(exchange(even, 4, 0) > exchange(even, 1, 0));
 });
 
 test('season strength is centred, and symmetric seasons give equal clubs', () => {
