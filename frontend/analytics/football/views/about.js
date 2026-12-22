@@ -14,7 +14,7 @@ export async function about() {
     nodes: [
       h('header', { class: 'fc-head' }, h('h1', null, 'About the data'), h('p', { class: 'fc-sub' }, `${num(index.counts.matches)} matches and ${num(index.counts.elo)} rating records, as published on ${isoDate(source.date)}.`)),
       section('What each league has', 'Share of matches with a value, and the first season that has one. An empty cell means none. Missing values are never counted as zero.', table('Coverage by league', [
-        { label: 'League', get: (league) => a(to.league(league.id), league.name) }, { label: 'Matches', num: true, get: (league) => num(league.matches), sort: (league) => league.matches }, { label: 'From', get: (league) => isoDate(league.from), sort: (league) => league.from }, { label: 'To', get: (league) => isoDate(league.to), sort: (league) => league.to },
+        { label: 'League', get: (league) => a(to.league(league.id), league.name) }, { label: 'Matches', num: true, get: (league) => num(league.matches), sort: (league) => league.matches }, { label: 'From', class: 'nowrap', get: (league) => isoDate(league.from), sort: (league) => league.from }, { label: 'To', class: 'nowrap', get: (league) => isoDate(league.to), sort: (league) => league.to },
         ...COLUMNS.map(([key, label]) => ({ label, num: true, get: (league) => { const [count, from] = league.coverage[key]; return count ? [percent(count / league.matches), h('small', null, ` ${seasonLabel(from).slice(0, 4)}`)] : ''; }, sort: (league) => league.coverage[key][0] / league.matches })),
       ], index.leagues)),
       section('What we corrected', null, h('ul', { class: 'fc-prose' },

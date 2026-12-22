@@ -109,6 +109,17 @@ test('football centre pages, search and keyboard use in a real browser', async (
   await page.setViewportSize({ width: 360, height: 780 });
   await page.waitForTimeout(200);
   assert.deepEqual(await overflowing(page), [], 'match page fits the phone');
+  const placed = await page.evaluate(() => {
+    const box = (node) => node.getBoundingClientRect();
+    const inOrder = (nodes) => nodes.every((node, index) => !index || (box(node).left >= box(nodes[index - 1]).right - 1 && Math.abs(box(node).top - box(nodes[index - 1]).top) < 12));
+    const names = [...document.querySelectorAll('.fc-score h1 a')];
+    return {
+      names: inOrder(names) && names.every((node) => node.scrollWidth <= node.clientWidth + 1 || getComputedStyle(node).display === 'inline'),
+      sides: inOrder([...document.querySelectorAll('.fc-versus > div')]),
+      rows: [...document.querySelectorAll('.fc-duel-row')].every((row) => inOrder([...row.children].slice(0, 3))),
+    };
+  });
+  assert.deepEqual(placed, { names: true, sides: true, rows: true }, 'the home side is on the left and each label sits between its two numbers');
   await page.screenshot({ path: `${shots}/phone-match.png`, fullPage: true });
 
   await page.goto(`${base}/analytics/football/#/club/does-not-exist`);

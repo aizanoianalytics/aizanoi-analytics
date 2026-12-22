@@ -4,10 +4,10 @@ import { h, s } from './dom.js';
 
 const COLOR = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
 
-function niceTicks(low, high, count = 4) {
+function niceTicks(low, high, count = 4, whole = false) {
   const span = high - low || 1;
   const power = 10 ** Math.floor(Math.log10(span / count));
-  const step = [1, 2, 2.5, 5, 10].map((unit) => unit * power).find((unit) => span / unit <= count) ?? 10 * power;
+  const step = [1, 2, 2.5, 5, 10].map((unit) => unit * power).find((unit) => span / unit <= count && (!whole || Number.isInteger(unit))) ?? 10 * power;
   const ticks = [];
   for (let value = Math.ceil(low / step) * step; value <= high + step / 1e6; value += step) ticks.push(Number(value.toFixed(10)));
   return ticks;
@@ -68,7 +68,7 @@ export function lineChart({ title, series, xText, yText, xTicks, height = 260, s
       }
       return out;
     };
-    const ticks = (xTicks ? xTicks(xLow, xHigh, Math.max(2, Math.floor(width / 82))) : niceTicks(xLow, xHigh, Math.floor(width / 90))).filter((x) => x >= xLow && x <= xHigh);
+    const ticks = (xTicks ? xTicks(xLow, xHigh, Math.max(2, Math.floor(width / 82))) : niceTicks(xLow, xHigh, Math.floor(width / 90), true)).filter((x) => x >= xLow && x <= xHigh);
     const cross = s('g', { class: 'fc-cross', visibility: 'hidden' });
     const svg = s('svg', { width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': `${title ?? 'Chart'}. Use the arrow keys to read values.`, tabindex: '0' },
       niceTicks(yLow, yHigh).map((y) => [s('line', { class: 'grid', x1: box.left, x2: width - box.right, y1: Y(y), y2: Y(y) }), s('text', { class: 'tick', x: box.left - 8, y: Y(y) + 4, 'text-anchor': 'end' }, yText(y))]),
@@ -77,7 +77,7 @@ export function lineChart({ title, series, xText, yText, xTicks, height = 260, s
       softFrom !== null && softFrom > xLow && softFrom < xHigh && [s('line', { class: 'mark', x1: X(softFrom), x2: X(softFrom), y1: box.top, y2: height - box.bottom }), s('text', { class: 'tick', x: X(softFrom) - 6, y: box.top + 10, 'text-anchor': 'end' }, softLabel)],
       shown.map((item) => [
         s('path', { class: 'series', d: path(item.points, (x) => softFrom === null || x <= softFrom), stroke: item.color }),
-        softFrom !== null && s('path', { class: 'series soft', d: path(item.points, (x) => x >= softFrom), stroke: item.color }),
+        softFrom !== null && s('path', { class: 'series soft', d: path(item.points, (x) => x >= (item.points.findLast(([at, y]) => at <= softFrom && y !== null)?.[0] ?? softFrom)), stroke: item.color }),
         item.points.filter(([, y], index) => y !== null && item.points[index - 1]?.[1] == null && item.points[index + 1]?.[1] == null).map(([x, y]) => s('circle', { class: 'dot', cx: X(x), cy: Y(y), r: 4, fill: item.color })),
       ]), cross);
     let at = null;
@@ -143,7 +143,7 @@ export function calibrationChart({ title, bins }) {
     plot.replaceChildren(s('svg', { width, height, viewBox: `0 0 ${width} ${height}`, role: 'group', 'aria-label': title },
       ticks.map((value) => [s('line', { class: 'grid', x1: box.left, x2: width - box.right, y1: Y(value), y2: Y(value) }), s('text', { class: 'tick', x: box.left - 8, y: Y(value) + 4, 'text-anchor': 'end' }, `${value * 100}%`), s('text', { class: 'tick', x: X(value), y: height - 22, 'text-anchor': value === 1 ? 'end' : 'middle' }, `${value * 100}%`)]),
       s('text', { class: 'tick', x: X(0.5), y: height - 4, 'text-anchor': 'middle' }, 'Chance implied by the odds'),
-      s('line', { class: 'ref', x1: X(0), y1: Y(0), x2: X(1), y2: Y(1) }), s('text', { class: 'tick', x: X(0.7), y: Y(0.7) + 24 }, 'perfect forecast'),
+      s('line', { class: 'ref', x1: X(0), y1: Y(0), x2: X(1), y2: Y(1) }), s('text', { class: 'tick', x: X(1), y: Y(0.7) + 24, 'text-anchor': 'end' }, 'perfect forecast'),
       points.map((point) => s('g', { class: 'hit', tabindex: '0', role: 'img', 'aria-label': `Odds said ${pct(point.p)}, happened ${pct(point.share)}`, onpointerenter: () => show(point), onpointerleave: hide, onfocus: () => show(point), onblur: hide }, s('circle', { cx: X(point.p), cy: Y(point.share), r: 13, fill: 'transparent' }), s('circle', { class: 'dot', cx: X(point.p), cy: Y(point.share), r: 5, fill: 'var(--s1)' })))));
   });
   return host;

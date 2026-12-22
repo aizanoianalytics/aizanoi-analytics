@@ -58,9 +58,9 @@ async function overview(data, index) {
     points.length ? section('Elo rating over time', 'A rating gains points for beating strong clubs and loses them for losing to weak ones.', choice('Period', RANGES, 'all', draw), chart) : null,
     data.rows.length ? null : banner('This club has ratings from ClubElo, but none of its matches are in the dataset.'),
     data.seasons.length ? section('Season by season', 'Positions come from the computed table. Ratings and positions cover league matches in this dataset only.', table(`${data.name} seasons`, [
-      { label: 'Season', get: (row) => a(to.league(row[S.league], row[S.season]), seasonLabel(row[S.season])) }, { label: 'League', get: (row) => index.leagues.find((item) => item.id === row[S.league]).name },
+      { label: 'Season', class: 'nowrap', get: (row) => a(to.league(row[S.league], row[S.season]), seasonLabel(row[S.season])) }, { label: 'League', get: (row) => index.leagues.find((item) => item.id === row[S.league]).name },
       { label: 'Pos', title: 'Position', num: true, class: 'strong', get: (row) => (row[S.pos] === null ? 'play-off' : row[S.status] === 'full' ? `${row[S.pos]}/${row[S.teams]}` : `(${row[S.pos]})`) },
-      { label: 'P', num: true, get: (row) => row[S.p] }, { label: 'W', num: true, get: (row) => row[S.w] }, { label: 'D', num: true, get: (row) => row[S.d] }, { label: 'L', num: true, get: (row) => row[S.l] }, { label: 'GD', num: true, get: (row) => signed(row[S.gf] - row[S.ga]) }, { label: 'Pts', num: true, class: 'strong', get: (row) => row[S.pts] },
+      { label: 'P', num: true, get: (row) => row[S.p] }, { label: 'W', num: true, wide: true, get: (row) => row[S.w] }, { label: 'D', num: true, wide: true, get: (row) => row[S.d] }, { label: 'L', num: true, wide: true, get: (row) => row[S.l] }, { label: 'GD', num: true, get: (row) => signed(row[S.gf] - row[S.ga]) }, { label: 'Pts', num: true, class: 'strong', get: (row) => row[S.pts] },
     ], data.seasons.toReversed()), h('p', { class: 'fc-note' }, 'A position in brackets is from a season that is incomplete or unfinished in the data.')) : null,
     played.length ? section('All league matches', null, splitBar([{ label: 'Won', value: count((r) => r[M.gf] > r[M.ga]), tone: 'home' }, { label: 'Drawn', value: count((r) => r[M.gf] === r[M.ga]), tone: 'draw' }, { label: 'Lost', value: count((r) => r[M.gf] < r[M.ga]), tone: 'away' }]), records(data, played)) : null,
   ];
@@ -106,6 +106,6 @@ function rivals(data) {
   if (!lines.length) return empty('No opponents in the data.');
   return section('Record against every opponent', 'League matches in this dataset. Press a heading to sort.', table(`${data.name} by opponent`, [
     { label: 'Opponent', get: (line) => clubLink(line.slug, line.name) }, { label: 'P', title: 'Played', num: true, get: (line) => line.p, sort: (line) => line.p }, { label: 'W', num: true, get: (line) => line.w, sort: (line) => line.w }, { label: 'D', num: true, get: (line) => line.d, sort: (line) => line.d }, { label: 'L', num: true, get: (line) => line.l, sort: (line) => line.l },
-    { label: 'Goals', num: true, wide: true, get: (line) => `${line.gf}–${line.ga}`, sort: (line) => line.gf - line.ga }, { label: 'Won', num: true, get: (line) => percent(rate(line)), sort: rate }, { label: '', get: (line) => a(to.compare(data.slug, line.slug), 'Compare', { 'aria-label': `Compare with ${line.name}` }) },
+    { label: 'Goals', num: true, wide: true, get: (line) => `${line.gf}–${line.ga}`, sort: (line) => line.gf - line.ga }, { label: 'Won', num: true, wide: true, get: (line) => percent(rate(line)), sort: rate }, { label: '', get: (line) => a(to.compare(data.slug, line.slug), 'Compare', { 'aria-label': `Compare with ${line.name}` }) },
   ], lines.sort((p, q) => q.p - p.p || p.name.localeCompare(q.name))));
 }

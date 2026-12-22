@@ -63,8 +63,8 @@
 .fc-button { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; padding: 0 16px; border: 1px solid var(--pitch); border-radius: 10px; background: #fff; color: var(--pitch); font: 650 15px/1 var(--az-font-ui); text-decoration: none; cursor: pointer; }
 .fc-button:hover { background: var(--pitch-wash); }
 
-.fc-tiles { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); overflow: hidden; border: 1px solid var(--rule); border-radius: 14px; background: var(--rule); }
-.fc-tile { display: grid; gap: 2px; align-content: start; padding: 14px 16px; background: #fff; }
+.fc-tiles { display: flex; flex-wrap: wrap; gap: 1px; overflow: hidden; border: 1px solid var(--rule); border-radius: 14px; background: var(--rule); }
+.fc-tile { flex: 1 1 150px; display: grid; gap: 2px; align-content: start; padding: 14px 16px; background: #fff; }
 .fc-tile strong { font-size: 25px; line-height: 1.2; letter-spacing: -.02em; }
 .fc-tile-label, .fc-tile-detail { color: var(--az-text-2); font-size: 13.5px; }
 
@@ -82,6 +82,7 @@
 .fc-choice button[aria-pressed="true"] { border-color: var(--pitch); background: var(--pitch); color: #fff; }
 .fc-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 214px; overflow-y: auto; margin-bottom: 8px; padding: 2px; }
 .fc-chip { --slot: transparent; display: inline-flex; align-items: center; gap: 8px; }
+.fc button.fc-chip { max-width: 100%; text-align: left; white-space: normal; }
 .fc-chip.s1 { --slot: var(--s1); } .fc-chip.s2 { --slot: var(--s2); } .fc-chip.s3 { --slot: var(--s3); } .fc-chip.s4 { --slot: var(--s4); }
 .fc-chip[class*=" s"] { box-shadow: inset 0 -4px var(--slot); border-color: var(--az-text-3); }
 .fc button.fc-chip:disabled { color: var(--az-text-3); background: transparent; cursor: not-allowed; }
@@ -108,6 +109,7 @@ span.fc-chip { min-height: 44px; padding: 0 4px 0 14px; border: 1px solid; borde
 .fc-table .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fc-table .rank { width: 34px; color: var(--az-text-2); }
 .fc-table .strong { font-weight: 750; }
+.fc-table .nowrap { white-space: nowrap; }
 .fc-table tbody tr:hover { background: #f5f9fc; }
 .fc a.fc-club { color: var(--az-text); font-weight: 600; text-decoration-color: transparent; }
 .fc a.fc-club:hover { text-decoration-color: currentColor; }
@@ -154,7 +156,7 @@ span.fc-chip { min-height: 44px; padding: 0 4px 0 14px; border: 1px solid; borde
 
 /* Match page */
 .fc-score { display: grid; gap: 12px; padding: 22px 16px; border: 1px solid var(--rule); border-radius: 14px; background: #fff; text-align: center; justify-items: center; }
-.fc-score h1 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 14px; width: 100%; font-size: clamp(18px, 3.6vw, 30px); overflow-wrap: anywhere; }
+.fc-score h1 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 14px; width: 100%; font-size: clamp(18px, 3.6vw, 30px); overflow-wrap: break-word; }
 .fc-score h1 a:first-child { text-align: right; }
 .fc-score h1 a:last-child { text-align: left; }
 .fc-score .result { padding: 6px 14px; border-radius: 10px; background: var(--pitch); color: #fff; font-size: clamp(24px, 5vw, 40px); white-space: nowrap; }
@@ -228,7 +230,9 @@ span.fc-chip { min-height: 44px; padding: 0 4px 0 14px; border: 1px solid; borde
   .fc-table .w { display: none; }
   .fc-table th, .fc-table td { padding: 10px 5px; }
   .fc-table .rank { width: 24px; }
-  .fc-tiles { grid-template-columns: 1fr 1fr; }
+  .fc-tile { flex-basis: 45%; }
+  .fc-score h1 { grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+  .fc-score .result { grid-area: 1 / 1 / 2 / 3; justify-self: center; }
   .fc-tile strong { font-size: 21px; }
   .fc-line a { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); }
   .fc-line .when { display: none; }

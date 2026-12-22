@@ -133,7 +133,7 @@ async function historyTab({ info }) {
       section(null, null, lineChart({ title: 'Goals per match', series: [{ name: 'Goals', points: line((row) => (row[3] + row[4]) / row[2]) }], xText: text, yText: (y) => y.toFixed(2), xTicks: ticks, height: 220 })),
       section(null, null, lineChart({ title: 'Home wins, share of matches', series: [{ name: 'Home wins', points: line((row) => row[5] / row[2]) }], xText: text, yText: (y) => percent(y), xTicks: ticks, height: 220 }))),
     section('Every season', 'The leader is the club on top of the computed table.', table(`${info.name} seasons`, [
-      { label: 'Season', get: ([season]) => a(to.league(info.id, season, 'table'), seasonLabel(season)) }, { label: 'Leader', get: ([, , , , , slug, name]) => clubLink(slug, name) }, { label: 'Clubs', num: true, get: (row) => row[3] }, { label: 'Matches', num: true, get: (row) => num(row[1]) },
+      { label: 'Season', class: 'nowrap', get: ([season]) => a(to.league(info.id, season, 'table'), seasonLabel(season)) }, { label: 'Leader', get: ([, , , , , slug, name]) => clubLink(slug, name) }, { label: 'Clubs', num: true, wide: true, get: (row) => row[3] }, { label: 'Matches', num: true, get: (row) => num(row[1]) },
       { label: 'Data', get: ([, n, expected, , state]) => (state === 'partial' ? `${percent(n / expected)} of the season` : { full: 'complete', open: 'in progress', cut: 'stops mid-season' }[state]) },
     ], info.seasons.toReversed())),
   ];

@@ -84,7 +84,7 @@ async function countries(index) {
   const file = await load('elo/history');
   const names = Object.keys(file.nations).sort((p, q) => index.countries[p].localeCompare(index.countries[q]));
   const host = h('div');
-  const draw = (chosen) => host.replaceChildren(lineChart({ title: 'Average Elo of each country’s five best clubs, every 1 July and today', series: chosen.map(([key, slot]) => ({ name: index.countries[key], slot, points: file.nations[key] })), xText: (x, short) => (short ? String(2000 + Math.floor((x + 12) / 24)) : snapDate(x)), yText: (y) => num(Math.round(y)), xTicks: snapTicks, softFrom: file.lastOriginal, softLabel: 'provisional' }));
+  const draw = (chosen) => host.replaceChildren(lineChart({ title: 'Average Elo of each country’s five best clubs, every 1 July and on the latest date', series: chosen.map(([key, slot]) => ({ name: index.countries[key], slot, points: file.nations[key] })), xText: (x, short) => (short ? String(2000 + Math.floor((x + 12) / 24)) : snapDate(x)), yText: (y) => num(Math.round(y)), xTicks: snapTicks, softFrom: file.lastOriginal, softLabel: 'provisional' }));
   draw(START_COUNTRIES.map((key, slot) => [key, slot]));
   const latest = names.map((key) => [key, file.nations[key].findLast(([snap]) => snap <= file.lastOriginal)]).filter(([, point]) => point && point[0] >= file.lastOriginal - 24).sort((p, q) => q[1][1] - p[1][1]);
   return [
