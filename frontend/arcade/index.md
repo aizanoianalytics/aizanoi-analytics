@@ -23,3 +23,5 @@ Each arena owns its BOT_API.md contract, roster, engine, runner and page. The pu
 
 - [Test ownership](../../tests/index.md) — routine arcade browser matrix, regression and publication gates.
 - [Private arena CLI](../../scripts/arcade/README.md) — offline tournament tooling; never published as a backend.
+
+`arcade-page.css` styles only the landing page's pictures. `pictures/*.webp` are captures from the running arenas (640×400, under 60 KB); the classic cabinets reuse the launcher covers in `../js/v3/apps/games/assets/covers/`. Retake a picture when its product changes visibly.

@@ -1185,6 +1185,7 @@ body.mode-combat.is-ads #crosshair {
   #touch-dock { display: flex; }
 }
 html.is-touch #touch-dock { display: flex; }
+body.mode-combat #touch-dock { bottom: 122px; }
 /* The hint explains the thumbs once; after the first touch the real buttons are on screen. */
 #ui:has(.touch.on) #touch-dock { display: none; }
 @media (hover: none) and (pointer: coarse) {

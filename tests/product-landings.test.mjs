@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 
 const read = (file) => readFileSync(file, 'utf8');
 const origin = 'https://aizanoianalytics.com';
@@ -139,5 +139,21 @@ test('the Aizanoi world publishes canonical and social discovery metadata', () =
     assert.match(html, new RegExp(`<meta property="og:title" content="[^"]*${name}`, 'i'));
     assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
     assert.match(html, /<meta name="twitter:title"/);
+  }
+});
+
+test('every picture on /arcade/ and /worlds/ is local, small, sized and described', () => {
+  for (const page of ['arcade', 'worlds']) {
+    const html = read(`frontend/${page}/index.html`);
+    const images = html.match(/<img [^>]*>/g).filter((tag) => !tag.includes('aizanoi-logo-mark'));
+    assert.equal(images.length, page === 'arcade' ? 18 : 7, page);
+    for (const tag of images) {
+      assert.match(tag, / width="\d+" height="\d+"/, tag);
+      if (!tag.includes('is-emblem')) assert.match(tag, / alt="[^"]{12,}"/, tag);
+      const src = tag.match(/ src="([^"]+)"/)[1];
+      assert.match(src, /^\/(?!\/)/, 'served from this site');
+      assert.ok(statSync(`frontend${src}`).size < 60 * 1024, `${src} stays under 60 KB`);
+    }
+    assert.ok(images.filter((tag) => tag.includes('loading="lazy"')).length >= images.length - 4, `${page} loads the rest lazily`);
   }
 });

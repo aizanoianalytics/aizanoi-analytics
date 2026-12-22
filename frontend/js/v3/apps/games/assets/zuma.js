@@ -21,6 +21,7 @@
   // Named canvas paint theme: every reusable paint value lives here so the
   // render loop below only references constants (never ad-hoc literals).
   const PAINT = {
+    night: '#081423',
     rim: 'rgba(0,0,0,.45)',
     glint: 'rgba(255,255,255,.75)',
     star: 'rgba(255,255,255,.5)',
@@ -607,7 +608,7 @@
       const track = state.track;
       ctx.save();
       if (state.shake > 0 && !calm?.matches) {
-        ctx.fillStyle = '#081423';
+        ctx.fillStyle = PAINT.night;
         ctx.fillRect(0, 0, W, H);
         ctx.translate((state.random() - 0.5) * state.shake, (state.random() - 0.5) * state.shake);
       }

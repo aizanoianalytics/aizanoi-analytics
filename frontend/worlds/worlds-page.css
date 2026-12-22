@@ -1,0 +1,22 @@
+/* /worlds/ only: pictures taken inside the running world. */
+.world-view { width: min(1120px, 100%); margin: 0 auto clamp(20px, 3vw, 40px); }
+.world-view img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--az-radius-card);
+  box-shadow: var(--az-shadow-float);
+}
+.world-view figcaption { margin-top: 10px; color: var(--az-text-3); font-size: 13.5px; }
+.card.has-shot { --shot-inset: clamp(18px, 2.4vw, 26px); overflow: hidden; }
+.card.has-shot > .shot {
+  display: block;
+  width: calc(100% + 2 * var(--shot-inset));
+  max-width: none;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  margin: calc(-1 * var(--shot-inset)) calc(-1 * var(--shot-inset)) 6px;
+  border-bottom: 1px solid var(--az-border);
+}
+.fam-worlds .grid.is-four { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }

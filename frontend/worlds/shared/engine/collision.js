@@ -376,8 +376,8 @@ export class CollisionSystem {
     if (nearest <= 0 && !this.isBlocked(targetX, targetZ, GROUND_Y)) {
       return { x: targetX, z: targetZ, y: this.getGroundLevel(targetX, targetZ) };
     }
-    for (const place of this.standingPlaces(targetX, targetZ, maxRadius, nearest, preferredAngle)) return place;
-    return { x: targetX, z: targetZ, y: this.getGroundLevel(targetX, targetZ) };
+    const [place] = this.standingPlaces(targetX, targetZ, maxRadius, nearest, preferredAngle);
+    return place || { x: targetX, z: targetZ, y: this.getGroundLevel(targetX, targetZ) };
   }
 }
 

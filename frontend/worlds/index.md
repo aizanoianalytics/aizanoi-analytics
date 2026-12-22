@@ -63,3 +63,5 @@ world's own `assets/` folder, and are loaded exclusively through
 - Aizanoi architecture and security policy → `../../ARCHITECTURE.md`, `../../SECURITY.md`
 - Validation and QA ownership → `../../tests/index.md`
 - Content/sourcing policy → `../../CONTENT_POLICY.md`
+
+`worlds-page.css` and `pictures/` belong to the `/worlds/` landing page only: views captured in the running world at eye level. The caption must keep saying that complete buildings are reconstructions.
