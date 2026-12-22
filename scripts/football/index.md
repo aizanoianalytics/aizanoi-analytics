@@ -7,7 +7,7 @@ Scope: turns the raw CSV files in `analytics/football/data/raw/` into the static
 - `update-football.mjs` — fetches new and missing season files, checks them and rebuilds. See [`UPDATING.md`](../../analytics/football/UPDATING.md).
 - `elo.mjs` — our rating method; `study-elo.mjs` — chooses its settings and measures how well it predicts. See [`ELO.md`](../../analytics/football/ELO.md).
 - `import-europe.mjs`, `europe-names.mjs` — turn openfootball's European cup files into `europe.csv`. [`CENTRE.md`](../../analytics/football/CENTRE.md) lists the source files beside it.
-- `config.mjs` — every reviewed rule: leagues, date swaps, season boundaries, club aliases, shown names, format notes and value limits.
+- `config.mjs` — every reviewed rule: leagues, date swaps, season boundaries, club aliases, shown names, format and season notes and value limits.
 
 ```bash
 node scripts/football/build-football.mjs          # rewrite frontend/analytics/football/data

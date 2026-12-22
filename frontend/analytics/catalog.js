@@ -61,7 +61,7 @@ export const ANALYTICS_SETS = Object.freeze([
     accent:'Centre',
     interfaceLanguage:'English',
     interfaceLanguageCode:'en',
-    summary:'League tables, results, club and match pages, Elo ratings, head-to-head records and long-run trends for 38 football leagues, computed from more than 238,000 matches since 2000.',
+    summary:'League tables, results, club and match pages, Elo ratings, head-to-head records and long-run trends for 38 football leagues, computed from more than 260,000 matches since 2000.',
     description:'Follow a club’s Elo rating over 26 years, open any season’s table, compare rivals and see how goals, home advantage, cards and odds have changed. Historical data, not live scores.',
     landing:'/analytics/football/',
     source:'https://github.com/aizanoianalytics/aizanoi-analytics/tree/main/analytics/football',

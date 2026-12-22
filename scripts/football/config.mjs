@@ -84,6 +84,11 @@ export const FORMAT_NOTES = {
   USA: 'Conference tables and the play-offs are added up into one table here.',
 };
 
+// The same for one season: division/season -> note.
+export const SEASON_NOTES = {
+  'T1/2009-10': 'Ankaraspor were expelled during the season. Their matches are not in the data. The official table gives every other club two 3–0 wins against them, so six points more than here.',
+};
+
 // Spelling variants and documented renames of the same club: source -> kept name.
 export const ALIASES = {
   ARG: { 'Colon Santa FE': 'Colon Santa Fe' },
@@ -96,10 +101,11 @@ export const ALIASES = {
   ESP: { 'U.Las Palmas': 'Las Palmas', Leonesa: 'Cultural Leonesa' },
   GER: { MGladbach: "M'gladbach", 'Preussen Munster': 'Preußen Münster' },
   GRE: { 'Athens Kallithea': 'Kallithea', 'OFI Crete': 'OFI' },
+  MEX: { 'Tigres UANL': 'U.A.N.L.- Tigres', 'UNAM Pumas': 'U.N.A.M.- Pumas' },
   NED: { 'Roda JC': 'Roda', Sparta: 'Sparta Rotterdam' },
   NOR: { HamKam: 'Ham-Kam' },
   POL: { 'Gornik Z.': 'Gornik Zabrze' },
-  ROM: { 'U Craiova': 'Univ. Craiova' },
+  ROM: { 'U Craiova': 'Univ. Craiova', 'Dinamo Bucuresti': 'Din. Bucuresti' },
   RUS: { 'T. Moscow': 'Torpedo Moscow' },
   SCO: { Raith: 'Raith Rvs', 'FC Edinburgh': 'Edinburgh City' },
   SWE: { Oster: 'Osters' },
@@ -132,14 +138,15 @@ export const DISPLAY = {
   POR: { 'Sp Lisbon': 'Sporting CP', 'Sp Braga': 'Braga', Guimaraes: 'Vitória Guimarães', Setubal: 'Vitória Setúbal', Maritimo: 'Marítimo', 'Pacos Ferreira': 'Paços de Ferreira', Famalicao: 'Famalicão', Leiria: 'União de Leiria', Leixoes: 'Leixões', 'Uniao Madeira': 'União da Madeira', 'Est Amadora': 'Estrela da Amadora (to 2009)', Estrela: 'Estrela da Amadora', Academica: 'Académica', 'Academico Viseu': 'Académico de Viseu' },
   NED: { 'Den Haag': 'ADO Den Haag', 'For Sittard': 'Fortuna Sittard', Graafschap: 'De Graafschap', Nijmegen: 'NEC Nijmegen', Roda: 'Roda JC', Waalwijk: 'RKC Waalwijk', Zwolle: 'PEC Zwolle' },
   BEL: { Bergen: 'Mons', 'St Truiden': 'Sint-Truiden', 'St. Gilloise': 'Union Saint-Gilloise', Standard: 'Standard Liège', Waregem: 'Zulte Waregem', Louvieroise: 'La Louvière (to 2009)', 'RAAL La Louviere': 'RAAL La Louvière', Germinal: 'Germinal Beerschot' },
-  GRE: { AEK: 'AEK Athens', Giannina: 'PAS Giannina', 'Olympiakos Volou': 'Olympiacos Volos', Olympiakos: 'Olympiacos', Kalamaria: 'Apollon Kalamarias' },
+  GRE: { AEK: 'AEK Athens', Giannina: 'PAS Giannina', 'Olympiakos Volou': 'Olympiacos Volos', Olympiakos: 'Olympiacos', 'Doxa Dramas': 'Doxa Drama', Kalamaria: 'Apollon Kalamarias' },
   SCO: { 'Airdrie Utd': 'Airdrieonians', Airdrie: 'Airdrieonians (to 2002)', 'Inverness C': 'Inverness Caledonian Thistle', 'Queen of Sth': 'Queen of the South', 'Raith Rvs': 'Raith Rovers', 'Albion Rvs': 'Albion Rovers', 'Queens Park': 'Queen’s Park', Partick: 'Partick Thistle', Morton: 'Greenock Morton', Stirling: 'Stirling Albion', 'East Stirling': 'East Stirlingshire' },
   BRA: { 'America MG': 'América Mineiro', 'Athletico-PR': 'Athletico Paranaense', 'Atletico GO': 'Atlético Goianiense', 'Atletico-MG': 'Atlético Mineiro', Avai: 'Avaí', 'Botafogo RJ': 'Botafogo', Ceara: 'Ceará', 'Chapecoense-SC': 'Chapecoense', Criciuma: 'Criciúma', Cuiaba: 'Cuiabá', 'Flamengo RJ': 'Flamengo', Goias: 'Goiás', Gremio: 'Grêmio', Nautico: 'Náutico', Parana: 'Paraná', 'Sao Paulo': 'São Paulo', Vasco: 'Vasco da Gama', Vitoria: 'Vitória' },
   AUT: { 'SK Rapid': 'Rapid Wien', 'Austria Vienna': 'Austria Wien', 'A. Klagenfurt': 'Austria Klagenfurt', 'A. Lustenau': 'Austria Lustenau', Tirol: 'WSG Tirol', Neustadt: 'Wiener Neustadt', 'St. Polten': 'St. Pölten', Grodig: 'Grödig' },
-  SWE: { Goteborg: 'IFK Göteborg', Hacken: 'Häcken', 'Malmo FF': 'Malmö FF', Mjallby: 'Mjällby', Norrkoping: 'Norrköping', Orebro: 'Örebro', Osters: 'Öster', Ostersunds: 'Östersund', Jonkopings: 'Jönköping', Atvidabergs: 'Åtvidaberg', 'Vasteras SK': 'Västerås SK', Trelleborgs: 'Trelleborg' },
+  ARG: { 'Estudiantes Rio Cuarto': 'Estudiantes de Río Cuarto' },
+  SWE: { Orgryte: 'Örgryte', Goteborg: 'IFK Göteborg', Hacken: 'Häcken', 'Malmo FF': 'Malmö FF', Mjallby: 'Mjällby', Norrkoping: 'Norrköping', Orebro: 'Örebro', Osters: 'Öster', Ostersunds: 'Östersund', Jonkopings: 'Jönköping', Atvidabergs: 'Åtvidaberg', 'Vasteras SK': 'Västerås SK', Trelleborgs: 'Trelleborg' },
   RUS: { 'FK Anzi Makhackala': 'Anzhi Makhachkala', 'M. Saransk': 'Mordovia Saransk', 'R. Volgograd': 'Rotor Volgograd', 'Pari NN': 'Pari Nizhny Novgorod', Vladikavkaz: 'Alania Vladikavkaz' },
-  ROM: { 'Din. Bucuresti': 'Dinamo București', 'FC Rapid Bucuresti': 'Rapid București', 'Univ. Craiova': 'Universitatea Craiova', 'U Craiova 1948': 'FC U Craiova 1948', 'U. Cluj': 'Universitatea Cluj', Ceahlaul: 'Ceahlăul Piatra Neamț', Concordia: 'Concordia Chiajna', Otelul: 'Oțelul Galați' },
-  POL: { 'Termalica B-B.': 'Bruk-Bet Termalica', Zaglebie: 'Zagłębie Lubin', Leczna: 'Górnik Łęczna', Legnica: 'Miedź Legnica', 'Gornik Zabrze': 'Górnik Zabrze', 'Lech Poznan': 'Lech Poznań', 'Sandecja Nowy S.': 'Sandecja Nowy Sącz', Puszcza: 'Puszcza Niepołomice' },
+  ROM: { 'Din. Bucuresti': 'Dinamo București', 'FC Rapid Bucuresti': 'Rapid București', 'Univ. Craiova': 'Universitatea Craiova', 'U Craiova 1948': 'FC U Craiova 1948', 'U. Cluj': 'Universitatea Cluj', Ceahlaul: 'Ceahlăul Piatra Neamț', Concordia: 'Concordia Chiajna', Otelul: 'Oțelul Galați', Corvinul: 'Corvinul Hunedoara' },
+  POL: { 'Termalica B-B.': 'Bruk-Bet Termalica', Zaglebie: 'Zagłębie Lubin', Leczna: 'Górnik Łęczna', Legnica: 'Miedź Legnica', 'Gornik Zabrze': 'Górnik Zabrze', 'Lech Poznan': 'Lech Poznań', 'Sandecja Nowy S.': 'Sandecja Nowy Sącz', Puszcza: 'Puszcza Niepołomice', 'Wieczysta Krakow': 'Wieczysta Kraków' },
   MEX: { 'U.A.N.L.- Tigres': 'Tigres UANL', 'U.N.A.M.- Pumas': 'Pumas UNAM', 'Club America': 'Club América', 'Guadalajara Chivas': 'Guadalajara (Chivas)' },
 };
 

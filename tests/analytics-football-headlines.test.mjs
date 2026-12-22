@@ -38,7 +38,7 @@ test('every published season gets a sentence that its own table supports', () =>
   for (const league of index.leagues) for (const [name, have, expected, , state] of league.seasons) {
     const data = read(`m/${league.id}/${name}`);
     const lines = standings(data.clubs.length, data.rows, { skip: data.playoffs }).map((row) => ({ ...row, name: data.clubs[row.club][1] }));
-    const { title } = seasonLead({ state, have, expected, date: 'D', lines, note: league.note });
+    const { title } = seasonLead({ state, have, expected, date: 'D', lines, note: data.note ?? league.note });
     const where = `${league.id} ${name}: ${title}`;
     assert.doesNotMatch(title, /undefined|NaN|null/, where);
     if (state === 'partial') assert.match(title, /matches are in the data$/, where);

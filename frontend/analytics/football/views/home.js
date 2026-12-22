@@ -27,9 +27,9 @@ export async function home() {
   });
 
   const byCountry = Map.groupBy(index.leagues, (league) => league.country);
-  const group = (current) => [...byCountry].filter(([, list]) => list[0].current === current).sort((p, q) => index.countries[p[0]].localeCompare(index.countries[q[0]]))
+  const running = [...byCountry].filter(([, list]) => list.some((league) => league.current)).sort((p, q) => index.countries[p[0]].localeCompare(index.countries[q[0]]))
     .map(([code, list]) => h('li', null, h('b', null, index.countries[code]), h('span', null, list.map((league) => a(to.league(league.id), league.name)))));
-  const ended = group(false);
+  const ended = index.leagues.filter((league) => !league.current);
 
   return {
     title: 'Football centre',
@@ -40,8 +40,8 @@ export async function home() {
         section('Find a club or a league', `${num(index.counts.leagues)} leagues, ${num(index.counts.clubs)} clubs and ${num(index.counts.matches)} matches since 2000.`, picker({ label: 'Name', placeholder: 'Galatasaray, Serie A, Leeds…', leagues: true, onpick: (option) => { location.hash = option.kind === 'club' ? to.club(option.key) : to.league(option.key); } })),
         section('Strongest in Europe', `Estimated from results on ${snapDate(index.lastSnap)}.`, table('Europe, top clubs by estimated rating', [{ label: '#', num: true, class: 'rank', get: (_, position) => position + 1 }, { label: 'Club', get: ([slug, name]) => clubLink(slug, name) }, { label: 'Country', get: ([, , code]) => index.countries[code] }, { label: 'Rating', num: true, class: 'strong', get: (row) => num(row[3]) }], elo.europe.yearly.at(-1)[1]), h('p', { class: 'fc-more' }, a('#/elo', 'All ratings, any date')))),
       section('Latest results in the data', `This is not a live score service. The results here run to ${isoDate(index.through)}.`, h('div', { class: 'fc-two' }, [0, 1].map((side) => h('div', { class: 'fc-minis' }, latest.filter((_, position) => position % 2 === side))))),
-      section('Choose a league', null, h('ul', { class: 'fc-index' }, group(true))),
-      ended.length ? section('Leagues that stop in 2024', 'These have results and match odds from 2012 to autumn 2024, with no shots, corners or cards.', h('ul', { class: 'fc-index' }, ended)) : null,
+      section('Choose a league', null, h('ul', { class: 'fc-index' }, running)),
+      ended.length ? section('Leagues without recent results', 'The source has stopped sending these.', h('ul', { class: 'fc-index' }, ended.map((league) => h('li', null, h('b', null, index.countries[league.country]), h('span', null, a(to.league(league.id), league.name), ` to ${isoDate(league.to)}`))))) : null,
     ],
   };
 }

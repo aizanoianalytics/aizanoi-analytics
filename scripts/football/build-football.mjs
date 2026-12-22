@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COL, eloPoints, favourite, fold, implied, isoToDay, isoToSnap, longestRuns, outcome, slugify, snapToIso, standings } from '../../frontend/analytics/football/core.js';
-import { COUNTRIES, CURTAILED, EXTRA, FORMAT_NOTES, LEAGUES, ROUND_ROBIN } from './config.mjs';
+import { COUNTRIES, CURTAILED, EXTRA, FORMAT_NOTES, LEAGUES, ROUND_ROBIN, SEASON_NOTES } from './config.mjs';
 import { AVERAGE, CHANCES, countryScale, rateLeagues } from './elo.mjs';
 import { DATA, LEAGUE, byText, parseCsv, readMatches, readSeasons, root, seasonName } from './matches.mjs';
 
@@ -27,7 +27,10 @@ for (const match of matches) if (match.awarded) repairs.awarded += 1;
 // division is being played: until 200 days after its latest match, until a new season starts without it, or
 // until the data for its division ends.
 const lastOfDivision = new Map();
-for (const match of matches) lastOfDivision.set(match.division, match.day);
+for (const match of matches) lastOfDivision.set(match.division, match);
+// A division is current while its latest match is not much older than the newest match of all: at most four
+// months, or the whole winter for a league that plays from spring to autumn.
+const isCurrent = (division) => { const { day, season } = lastOfDivision.get(division); return matches.at(-1).day - day <= (season.includes('-') ? 120 : 200); };
 const opened = new Map();
 const lastPlayed = new Map();
 for (const club of clubs.values()) club.elo = new Map();
@@ -35,11 +38,11 @@ const divisions = new Map();
 const isRated = (club, day) => {
   const last = lastPlayed.get(club);
   const latest = opened.get(last.division);
-  if (day - last.day > 200 || day - lastOfDivision.get(last.division) > 15) return false;
+  if (day - last.day > 200 || (!isCurrent(last.division) && day - lastOfDivision.get(last.division).day > 15)) return false;
   if (latest === last.season) return true;
   // Early in a season some clubs have not played yet, so wait until nearly all of them are known.
-  const [now, before] = [latest, last.season].map((season) => grouped.get(`${last.division}/${season}`).played);
-  return now.has(club) || now.size < before.size * 0.9;
+  const [now, before] = [latest, last.season].map((season) => grouped.get(`${last.division}/${season}`));
+  return now.played.has(club) || now.played.size < (before.played.size - before.visitors.size) * 0.9;
 };
 let nextSnap = 0;
 const takeSnaps = (day, ratings) => {
@@ -112,8 +115,7 @@ for (const { division, season, order, list, played, visitors } of grouped.values
   seasonsOf.get(division).push({ division, season, list, rows, members, index, playoffs, awarded, order, teams: regular.length, n: list.length - playoffs.length });
 }
 
-// A league is current while its latest match is at most four months older than the newest match of all.
-const isCurrent = (item) => matches.at(-1).day - item.list.at(-1).day <= 120;
+const middle = (sorted) => sorted[Math.floor(sorted.length / 2)];
 for (const [division, seasons] of seasonsOf) {
   const latest = seasons.at(-1);
   const sizes = new Map();
@@ -121,9 +123,15 @@ for (const [division, seasons] of seasonsOf) {
   for (const item of seasons) {
     const peers = (sizes.get(item.teams) ?? []).toSorted((a, b) => a - b);
     const short = CURTAILED[division]?.includes(item.season);
-    item.expected = short ? null : isPlain(division, item.season) ? item.teams * (item.teams - 1) : !EXTRA.has(division) && peers.length >= 3 ? peers[Math.floor(peers.length / 2)] : null;
+    const usual = peers.length >= 3 ? middle(peers) : null;
+    item.expected = short ? null : isPlain(division, item.season) ? item.teams * (item.teams - 1) : EXTRA.has(division) ? null : usual;
+    // The extra leagues change their format often, so only a season far below the usual size counts as incomplete.
+    if (EXTRA.has(division) && item !== latest && usual && item.n < usual * 0.4) item.expected = usual;
     const whole = !item.expected || item.n >= item.expected * 0.995;
-    if (item === latest && !(item.expected && whole)) item.status = isCurrent(item) ? 'open' : 'cut';
+    // Without a fixed schedule the latest season is over once it is as long as the one before it.
+    const before = seasons.at(-2);
+    const over = item.expected ? whole : before?.teams === item.teams && item.n >= before.n * 0.995;
+    if (item === latest && !over) item.status = isCurrent(division) ? 'open' : 'cut';
     else item.status = !whole ? 'partial' : short ? 'short' : 'full';
     item.table = standings(item.members.length, item.rows, { skip: item.playoffs });
   }
@@ -177,7 +185,7 @@ emit('odds.json', { binSize: 0.05, leagues: Object.fromEntries([...calibration].
 // ------------------------------------------------------- season & club files
 for (const seasons of seasonsOf.values()) for (const item of seasons) {
   emit(`m/${item.division}/${item.season}.json`, {
-    league: item.division, season: item.season, status: item.status, expected: item.expected, clubs: item.members.map(pair), playoffs: item.playoffs, awarded: item.awarded, rows: item.rows,
+    league: item.division, season: item.season, status: item.status, expected: item.expected, note: SEASON_NOTES[`${item.division}/${item.season}`], clubs: item.members.map(pair), playoffs: item.playoffs, awarded: item.awarded, rows: item.rows,
   });
   item.table.forEach((line, position) => {
     item.members[line.club].seasons.push([item.division, item.season, line.p, line.w, line.d, line.l, line.gf, line.ga, line.pts, position + 1, item.table.length, item.status]);
@@ -345,7 +353,7 @@ emit('index.json', {
   leagues: LEAGUES.map(([id, name, country, tier]) => {
     const seasons = seasonsOf.get(id);
     return {
-      id, name, country, tier, extra: EXTRA.has(id), current: isCurrent(seasons.at(-1)), note: FORMAT_NOTES[id] ?? null, matches: seasons.reduce((sum, item) => sum + item.rows.length, 0), from: seasons[0].list[0].date, to: seasons.at(-1).list.at(-1).date, coverage: coverage(seasons),
+      id, name, country, tier, extra: EXTRA.has(id), current: isCurrent(id), note: FORMAT_NOTES[id] ?? null, matches: seasons.reduce((sum, item) => sum + item.rows.length, 0), from: seasons[0].list[0].date, to: seasons.at(-1).list.at(-1).date, coverage: coverage(seasons),
       missing: Array.from({ length: seasons.at(-1).order - seasons[0].order + 1 }, (_, step) => seasons[0].order + step).filter((order) => !seasons.some((item) => item.order === order)).map((order) => seasonName(id, order)),
       seasons: seasons.map((item) => { const leader = item.members[item.table[0].club]; return [item.season, item.n, item.expected, item.teams, item.status, leader.slug, leader.name]; }),
     };

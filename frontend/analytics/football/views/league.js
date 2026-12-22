@@ -40,7 +40,7 @@ export function seasonStory(info, [, have, expected, , state], data) {
   const lines = standings(data.clubs.length, data.rows, { skip: data.playoffs });
   const named = lines.map((line) => ({ ...line, slug: data.clubs[line.club][0], name: data.clubs[line.club][1] }));
   const last = data.rows.at(-1);
-  return { lines: named, story: seasonLead({ state, have, expected, date: isoDate(dayToIso(last[COL.day])), lines: named, note: info.note }) };
+  return { lines: named, story: seasonLead({ state, have, expected, date: isoDate(dayToIso(last[COL.day])), lines: named, note: data.note ?? info.note }) };
 }
 
 function tableTab({ info, data, summary }) {
@@ -71,7 +71,7 @@ function tableTab({ info, data, summary }) {
     h('div', { class: 'fc-two' },
       opening({ ...story, chart: gaps }),
       section(state === 'full' ? 'The full table' : state === 'partial' ? 'Table of the matches we have' : 'The table so far', null, choice('Which matches count', [['all', 'Overall'], ['home', 'Home'], ['away', 'Away'], ['half', 'At half-time']], venue, (key) => { venue = key; draw(); }), host,
-        h('p', { class: 'fc-note' }, played.size === 1 ? `Every club played ${amount(lines[0]?.p ?? 0, 'match', 'matches')}. ` : '', LEAGUE_NOTE, info.note ? ` ${info.note}` : '', awarded ? ` ${awarded} ${awarded === 1 ? 'result looks' : 'results look'} awarded without being played and ${awarded === 1 ? 'counts' : 'count'} here.` : '', left ? ` ${left} play-off ${left === 1 ? 'match is' : 'matches are'} left out.` : ''))),
+        h('p', { class: 'fc-note' }, played.size === 1 ? `Every club played ${amount(lines[0]?.p ?? 0, 'match', 'matches')}. ` : '', LEAGUE_NOTE, info.note ? ` ${info.note}` : '', data.note ? ` ${data.note}` : '', awarded ? ` ${awarded} ${awarded === 1 ? 'result looks' : 'results look'} awarded without being played and ${awarded === 1 ? 'counts' : 'count'} here.` : '', left ? ` ${left} play-off ${left === 1 ? 'match is' : 'matches are'} left out.` : ''))),
     h('div', { class: 'fc-two' }, race.length > 1 ? section('How the points added up', state === 'partial' ? 'Points after each match we have, for the four clubs with the most.' : 'Points after each match, for the top four.', lineChart({ label: 'Points after each match', series: race, xText: (x, short) => (short ? String(x) : `After ${amount(x, 'match', 'matches')}`), yText: (y) => String(Math.round(y)), zero: true, height: 380 })) : null,
       section('Last five matches', 'The latest one is on the right.', table('Last five matches of every club', [{ label: 'Club', get: (line) => clubLink(line.slug, line.name) }, { label: 'Result', class: 'end', get: (line) => formDots(line.form.slice(-5).map(([result]) => result)) }], lines))),
   ];

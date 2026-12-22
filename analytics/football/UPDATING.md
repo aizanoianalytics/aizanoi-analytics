@@ -35,6 +35,8 @@ A season is stored only when all of this holds; otherwise the old data stays and
 - At most 2% of the matches we already hold for that season are absent from the file.
 - No club appears under a spelling we do not know while its known name is missing. The report then names the line to add to `ALIASES` in `config.mjs`.
 
+A refused file is asked for again on the next run, so after adding an alias run the script with `--only` and that division.
+
 New club names, such as promoted clubs, are accepted but listed for a look.
 
 A match counts as the same one when both clubs agree and the dates are at most ten days apart. The new row replaces the old values; where it is blank, the old value stays. So filling a gap never doubles a match.
@@ -45,4 +47,4 @@ If the site answers 401, 403 or 429, the script stops at once and asks for nothi
 
 - **European cups:** the country levels use `data/raw/europe.csv`. Refresh it once or twice a season with `import-europe.mjs`; see [`ELO.md`](ELO.md).
 - **Argentina** changes its calendar often. Add each new season to `ARGENTINA` in `config.mjs`.
-- **State of the test:** the script was tested against copies of our own data in the site's formats. It has not yet been run against the live site, because the site could not be reached from the machine it was written on. Do the dry run first.
+- **A league that goes quiet:** a season with no new results for four months is shown as stopped, and its clubs leave the current ratings. Nothing needs changing by hand.
