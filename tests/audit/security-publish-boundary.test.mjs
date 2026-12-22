@@ -296,6 +296,17 @@ const ALLOWED_JSON = [
   /\/news\/index\.json$/,
   /\/news\/.+\/index\.json$/,
   /\/analytics\/.+\/data\.json$/,
+  // Generated football-centre shards; scripts/football/build-football.mjs --check pins the exact set and bytes.
+  /^frontend\/analytics\/football\/data\/(?:index|clubs|trends|odds)\.json$/,
+  /^frontend\/analytics\/football\/data\/m\/[A-Z0-9]{2,3}\/\d{4}(?:-\d{2})?\.json$/,
+  /^frontend\/analytics\/football\/data\/c\/[a-z0-9-]+\.json$/,
+  /^frontend\/analytics\/football\/data\/elo\/(?:\d{4}|history|scale|current)\.json$/,
+  /^frontend\/analytics\/football\/data\/r\/[A-Z0-9]{2,3}\.json$/,
+  // Football lab: scripts/football/lab/build-lab.mjs --check pins these.
+  /^frontend\/analytics\/football\/lab\/data\/(?:model|simulator|start\/[A-Z0-9]{2,3}|era\/(?:[A-Z0-9]{2,3}|top))\.json$/,
+  // Prediction arena: public forecasts and results; scripts/football/arena/arena.mjs check guards them.
+  /^frontend\/analytics\/football\/arena\/(?:index|entrants|ledger)\.json$/,
+  /^frontend\/analytics\/football\/arena\/rounds\/[a-z0-9-]+\/(?:round|results|p\/[a-z0-9.-]+)\.json$/,
   /\/js\/v3\/apps\/analytics\/manifest\.json$/,
   /\/js\/v3\/apps\/aizanoi\/manifest\.json$/,
   /\/js\/v3\/apps\/browser\/manifest\.json$/,

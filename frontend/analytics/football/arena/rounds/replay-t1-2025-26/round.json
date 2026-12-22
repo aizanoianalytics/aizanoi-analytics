@@ -1,0 +1,2385 @@
+{
+ "id": "replay-t1-2025-26",
+ "kind": "replay",
+ "title": "Süper Lig 2025–26, last 54 matches",
+ "openedAt": "2026-12-22T08:25:21.920Z",
+ "prompt": "v1",
+ "matches": [
+  {
+   "id": "T1-2026-04-10-besiktas-antalyaspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-10T17:00:00.000Z",
+   "home": [
+    "besiktas",
+    "Beşiktaş"
+   ],
+   "away": [
+    "antalyaspor",
+    "Antalyaspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 4,
+     "played": 28,
+     "points": 52,
+     "scored": 49,
+     "conceded": 32,
+     "lastFive": [
+      "W 1-0 away at Kocaelispor",
+      "L 0-1 home to Galatasaray",
+      "W 2-0 away at Gençlerbirliği",
+      "W 2-1 home to Kasımpaşa",
+      "L 0-1 away at Fenerbahçe"
+     ]
+    },
+    "away": {
+     "place": 13,
+     "played": 28,
+     "points": 28,
+     "scored": 28,
+     "conceded": 43,
+     "lastFive": [
+      "D 2-2 home to Fenerbahçe",
+      "L 0-1 away at Çaykur Rizespor",
+      "L 1-4 home to Gaziantep FK",
+      "D 0-0 away at İstanbul Başakşehir",
+      "W 3-0 home to Eyüpspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-11-istanbul-basaksehir-genclerbirligi",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-11T11:30:00.000Z",
+   "home": [
+    "istanbul-basaksehir",
+    "İstanbul Başakşehir"
+   ],
+   "away": [
+    "genclerbirligi",
+    "Gençlerbirliği"
+   ],
+   "facts": {
+    "home": {
+     "place": 6,
+     "played": 28,
+     "points": 44,
+     "scored": 44,
+     "conceded": 30,
+     "lastFive": [
+      "W 2-0 home to Konyaspor",
+      "W 2-1 home to Göztepe",
+      "L 0-3 away at Galatasaray",
+      "D 0-0 home to Antalyaspor",
+      "D 0-0 away at Kocaelispor"
+     ]
+    },
+    "away": {
+     "place": 15,
+     "played": 28,
+     "points": 25,
+     "scored": 28,
+     "conceded": 39,
+     "lastFive": [
+      "D 0-0 home to Kayserispor",
+      "D 0-0 away at Alanyaspor",
+      "L 0-2 home to Beşiktaş",
+      "L 0-1 away at Konyaspor",
+      "L 0-2 home to Göztepe"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-11-alanyaspor-trabzonspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-11T14:00:00.000Z",
+   "home": [
+    "alanyaspor",
+    "Alanyaspor"
+   ],
+   "away": [
+    "trabzonspor",
+    "Trabzonspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 11,
+     "played": 28,
+     "points": 32,
+     "scored": 34,
+     "conceded": 33,
+     "lastFive": [
+      "L 1-3 away at Galatasaray",
+      "D 0-0 home to Gençlerbirliği",
+      "D 2-2 away at Göztepe",
+      "W 5-0 home to Kocaelispor",
+      "D 1-1 away at Gaziantep FK"
+     ]
+    },
+    "away": {
+     "place": 3,
+     "played": 28,
+     "points": 63,
+     "scored": 55,
+     "conceded": 30,
+     "lastFive": [
+      "W 3-1 home to Fatih Karagümrük",
+      "W 3-1 away at Kayserispor",
+      "W 1-0 home to Çaykur Rizespor",
+      "W 1-0 away at Eyüpspor",
+      "W 2-1 home to Galatasaray"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-11-kayserispor-fenerbahce",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-11T17:00:00.000Z",
+   "home": [
+    "kayserispor",
+    "Kayserispor"
+   ],
+   "away": [
+    "fenerbahce",
+    "Fenerbahçe"
+   ],
+   "facts": {
+    "home": {
+     "place": 16,
+     "played": 28,
+     "points": 23,
+     "scored": 21,
+     "conceded": 50,
+     "lastFive": [
+      "D 0-0 away at Gençlerbirliği",
+      "L 1-3 home to Trabzonspor",
+      "L 1-2 away at Samsunspor",
+      "W 1-0 home to Fatih Karagümrük",
+      "L 0-2 away at Kasımpaşa"
+     ]
+    },
+    "away": {
+     "place": 2,
+     "played": 28,
+     "points": 63,
+     "scored": 62,
+     "conceded": 28,
+     "lastFive": [
+      "D 2-2 away at Antalyaspor",
+      "W 3-2 home to Samsunspor",
+      "L 0-2 away at Fatih Karagümrük",
+      "W 4-1 home to Gaziantep FK",
+      "W 1-0 home to Beşiktaş"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-12-konyaspor-fatih-karagumruk",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-12T11:30:00.000Z",
+   "home": [
+    "konyaspor",
+    "Konyaspor"
+   ],
+   "away": [
+    "fatih-karagumruk",
+    "Fatih Karagümrük"
+   ],
+   "facts": {
+    "home": {
+     "place": 12,
+     "played": 28,
+     "points": 31,
+     "scored": 33,
+     "conceded": 41,
+     "lastFive": [
+      "L 0-2 away at İstanbul Başakşehir",
+      "D 1-1 home to Kasımpaşa",
+      "W 2-1 away at Kocaelispor",
+      "W 1-0 home to Gençlerbirliği",
+      "D 2-2 away at Samsunspor"
+     ]
+    },
+    "away": {
+     "place": 18,
+     "played": 28,
+     "points": 20,
+     "scored": 26,
+     "conceded": 48,
+     "lastFive": [
+      "L 1-3 away at Trabzonspor",
+      "D 1-1 away at Gaziantep FK",
+      "W 2-0 home to Fenerbahçe",
+      "L 0-1 away at Kayserispor",
+      "W 2-1 home to Çaykur Rizespor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-12-goztepe-kasimpasa",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-12T14:00:00.000Z",
+   "home": [
+    "goztepe",
+    "Göztepe"
+   ],
+   "away": [
+    "kasimpasa",
+    "Kasımpaşa"
+   ],
+   "facts": {
+    "home": {
+     "place": 6,
+     "played": 28,
+     "points": 46,
+     "scored": 33,
+     "conceded": 23,
+     "lastFive": [
+      "D 0-0 home to Eyüpspor",
+      "L 1-2 away at İstanbul Başakşehir",
+      "D 2-2 home to Alanyaspor",
+      "W 2-0 away at Gençlerbirliği",
+      "L 1-3 home to Galatasaray"
+     ]
+    },
+    "away": {
+     "place": 14,
+     "played": 28,
+     "points": 27,
+     "scored": 25,
+     "conceded": 38,
+     "lastFive": [
+      "L 0-3 home to Çaykur Rizespor",
+      "D 1-1 away at Konyaspor",
+      "W 1-0 home to Eyüpspor",
+      "L 1-2 away at Beşiktaş",
+      "W 2-0 home to Kayserispor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-12-galatasaray-kocaelispor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-12T17:00:00.000Z",
+   "home": [
+    "galatasaray",
+    "Galatasaray"
+   ],
+   "away": [
+    "kocaelispor",
+    "Kocaelispor"
+   ],
+   "facts": {
+    "home": {
+     "place": 1,
+     "played": 28,
+     "points": 67,
+     "scored": 66,
+     "conceded": 21,
+     "lastFive": [
+      "W 3-1 home to Alanyaspor",
+      "W 1-0 away at Beşiktaş",
+      "W 3-0 home to İstanbul Başakşehir",
+      "L 1-2 away at Trabzonspor",
+      "W 3-1 away at Göztepe"
+     ]
+    },
+    "away": {
+     "place": 8,
+     "played": 28,
+     "points": 34,
+     "scored": 23,
+     "conceded": 32,
+     "lastFive": [
+      "L 0-1 home to Beşiktaş",
+      "W 1-0 away at Eyüpspor",
+      "L 1-2 home to Konyaspor",
+      "L 0-5 away at Alanyaspor",
+      "D 0-0 home to İstanbul Başakşehir"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-13-eyupspor-samsunspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-13T17:00:00.000Z",
+   "home": [
+    "eyupspor",
+    "Eyüpspor"
+   ],
+   "away": [
+    "samsunspor",
+    "Samsunspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 17,
+     "played": 28,
+     "points": 22,
+     "scored": 19,
+     "conceded": 41,
+     "lastFive": [
+      "D 0-0 away at Göztepe",
+      "L 0-1 home to Kocaelispor",
+      "L 0-1 away at Kasımpaşa",
+      "L 0-1 home to Trabzonspor",
+      "L 0-3 away at Antalyaspor"
+     ]
+    },
+    "away": {
+     "place": 7,
+     "played": 28,
+     "points": 36,
+     "scored": 32,
+     "conceded": 37,
+     "lastFive": [
+      "D 0-0 home to Gaziantep FK",
+      "L 2-3 away at Fenerbahçe",
+      "W 2-1 home to Kayserispor",
+      "D 2-2 home to Konyaspor",
+      "L 1-4 away at Çaykur Rizespor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-13-caykur-rizespor-gaziantep-fk",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-13T17:00:00.000Z",
+   "home": [
+    "caykur-rizespor",
+    "Çaykur Rizespor"
+   ],
+   "away": [
+    "gaziantep-fk",
+    "Gaziantep FK"
+   ],
+   "facts": {
+    "home": {
+     "place": 12,
+     "played": 28,
+     "points": 33,
+     "scored": 37,
+     "conceded": 39,
+     "lastFive": [
+      "W 3-0 away at Kasımpaşa",
+      "W 1-0 home to Antalyaspor",
+      "L 0-1 away at Trabzonspor",
+      "L 1-2 away at Fatih Karagümrük",
+      "W 4-1 home to Samsunspor"
+     ]
+    },
+    "away": {
+     "place": 10,
+     "played": 28,
+     "points": 34,
+     "scored": 37,
+     "conceded": 47,
+     "lastFive": [
+      "D 0-0 away at Samsunspor",
+      "D 1-1 home to Fatih Karagümrük",
+      "W 4-1 away at Antalyaspor",
+      "L 1-4 away at Fenerbahçe",
+      "D 1-1 home to Alanyaspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-17-antalyaspor-konyaspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-17T17:00:00.000Z",
+   "home": [
+    "antalyaspor",
+    "Antalyaspor"
+   ],
+   "away": [
+    "konyaspor",
+    "Konyaspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 13,
+     "played": 29,
+     "points": 28,
+     "scored": 30,
+     "conceded": 47,
+     "lastFive": [
+      "L 0-1 away at Çaykur Rizespor",
+      "L 1-4 home to Gaziantep FK",
+      "D 0-0 away at İstanbul Başakşehir",
+      "W 3-0 home to Eyüpspor",
+      "L 2-4 away at Beşiktaş"
+     ]
+    },
+    "away": {
+     "place": 10,
+     "played": 29,
+     "points": 34,
+     "scored": 36,
+     "conceded": 41,
+     "lastFive": [
+      "D 1-1 home to Kasımpaşa",
+      "W 2-1 away at Kocaelispor",
+      "W 1-0 home to Gençlerbirliği",
+      "D 2-2 away at Samsunspor",
+      "W 3-0 home to Fatih Karagümrük"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-17-fenerbahce-caykur-rizespor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-17T17:00:00.000Z",
+   "home": [
+    "fenerbahce",
+    "Fenerbahçe"
+   ],
+   "away": [
+    "caykur-rizespor",
+    "Çaykur Rizespor"
+   ],
+   "facts": {
+    "home": {
+     "place": 2,
+     "played": 29,
+     "points": 66,
+     "scored": 66,
+     "conceded": 28,
+     "lastFive": [
+      "W 3-2 home to Samsunspor",
+      "L 0-2 away at Fatih Karagümrük",
+      "W 4-1 home to Gaziantep FK",
+      "W 1-0 home to Beşiktaş",
+      "W 4-0 away at Kayserispor"
+     ]
+    },
+    "away": {
+     "place": 8,
+     "played": 29,
+     "points": 36,
+     "scored": 39,
+     "conceded": 40,
+     "lastFive": [
+      "W 1-0 home to Antalyaspor",
+      "L 0-1 away at Trabzonspor",
+      "L 1-2 away at Fatih Karagümrük",
+      "W 4-1 home to Samsunspor",
+      "W 2-1 home to Gaziantep FK"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-18-fatih-karagumruk-eyupspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-18T11:30:00.000Z",
+   "home": [
+    "fatih-karagumruk",
+    "Fatih Karagümrük"
+   ],
+   "away": [
+    "eyupspor",
+    "Eyüpspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 18,
+     "played": 29,
+     "points": 20,
+     "scored": 26,
+     "conceded": 51,
+     "lastFive": [
+      "D 1-1 away at Gaziantep FK",
+      "W 2-0 home to Fenerbahçe",
+      "L 0-1 away at Kayserispor",
+      "W 2-1 home to Çaykur Rizespor",
+      "L 0-3 away at Konyaspor"
+     ]
+    },
+    "away": {
+     "place": 17,
+     "played": 29,
+     "points": 22,
+     "scored": 20,
+     "conceded": 43,
+     "lastFive": [
+      "L 0-1 home to Kocaelispor",
+      "L 0-1 away at Kasımpaşa",
+      "L 0-1 home to Trabzonspor",
+      "L 0-3 away at Antalyaspor",
+      "L 1-2 home to Samsunspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-18-kocaelispor-goztepe",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-18T14:00:00.000Z",
+   "home": [
+    "kocaelispor",
+    "Kocaelispor"
+   ],
+   "away": [
+    "goztepe",
+    "Göztepe"
+   ],
+   "facts": {
+    "home": {
+     "place": 10,
+     "played": 29,
+     "points": 35,
+     "scored": 24,
+     "conceded": 33,
+     "lastFive": [
+      "W 1-0 away at Eyüpspor",
+      "L 1-2 home to Konyaspor",
+      "L 0-5 away at Alanyaspor",
+      "D 0-0 home to İstanbul Başakşehir",
+      "D 1-1 away at Galatasaray"
+     ]
+    },
+    "away": {
+     "place": 6,
+     "played": 29,
+     "points": 47,
+     "scored": 36,
+     "conceded": 26,
+     "lastFive": [
+      "L 1-2 away at İstanbul Başakşehir",
+      "D 2-2 home to Alanyaspor",
+      "W 2-0 away at Gençlerbirliği",
+      "L 1-3 home to Galatasaray",
+      "D 3-3 home to Kasımpaşa"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-18-genclerbirligi-galatasaray",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-18T17:00:00.000Z",
+   "home": [
+    "genclerbirligi",
+    "Gençlerbirliği"
+   ],
+   "away": [
+    "galatasaray",
+    "Galatasaray"
+   ],
+   "facts": {
+    "home": {
+     "place": 15,
+     "played": 29,
+     "points": 25,
+     "scored": 28,
+     "conceded": 42,
+     "lastFive": [
+      "D 0-0 away at Alanyaspor",
+      "L 0-2 home to Beşiktaş",
+      "L 0-1 away at Konyaspor",
+      "L 0-2 home to Göztepe",
+      "L 0-3 away at İstanbul Başakşehir"
+     ]
+    },
+    "away": {
+     "place": 1,
+     "played": 29,
+     "points": 68,
+     "scored": 67,
+     "conceded": 22,
+     "lastFive": [
+      "W 1-0 away at Beşiktaş",
+      "W 3-0 home to İstanbul Başakşehir",
+      "L 1-2 away at Trabzonspor",
+      "W 3-1 away at Göztepe",
+      "D 1-1 home to Kocaelispor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-19-kasimpasa-alanyaspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-19T11:30:00.000Z",
+   "home": [
+    "kasimpasa",
+    "Kasımpaşa"
+   ],
+   "away": [
+    "alanyaspor",
+    "Alanyaspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 14,
+     "played": 29,
+     "points": 28,
+     "scored": 28,
+     "conceded": 41,
+     "lastFive": [
+      "D 1-1 away at Konyaspor",
+      "W 1-0 home to Eyüpspor",
+      "L 1-2 away at Beşiktaş",
+      "W 2-0 home to Kayserispor",
+      "D 3-3 away at Göztepe"
+     ]
+    },
+    "away": {
+     "place": 12,
+     "played": 29,
+     "points": 33,
+     "scored": 35,
+     "conceded": 34,
+     "lastFive": [
+      "D 0-0 home to Gençlerbirliği",
+      "D 2-2 away at Göztepe",
+      "W 5-0 home to Kocaelispor",
+      "D 1-1 away at Gaziantep FK",
+      "D 1-1 home to Trabzonspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-19-samsunspor-besiktas",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-19T14:00:00.000Z",
+   "home": [
+    "samsunspor",
+    "Samsunspor"
+   ],
+   "away": [
+    "besiktas",
+    "Beşiktaş"
+   ],
+   "facts": {
+    "home": {
+     "place": 7,
+     "played": 29,
+     "points": 39,
+     "scored": 34,
+     "conceded": 38,
+     "lastFive": [
+      "L 2-3 away at Fenerbahçe",
+      "W 2-1 home to Kayserispor",
+      "D 2-2 home to Konyaspor",
+      "L 1-4 away at Çaykur Rizespor",
+      "W 2-1 away at Eyüpspor"
+     ]
+    },
+    "away": {
+     "place": 4,
+     "played": 29,
+     "points": 55,
+     "scored": 53,
+     "conceded": 34,
+     "lastFive": [
+      "L 0-1 home to Galatasaray",
+      "W 2-0 away at Gençlerbirliği",
+      "W 2-1 home to Kasımpaşa",
+      "L 0-1 away at Fenerbahçe",
+      "W 4-2 home to Antalyaspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-19-trabzonspor-istanbul-basaksehir",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-19T17:00:00.000Z",
+   "home": [
+    "trabzonspor",
+    "Trabzonspor"
+   ],
+   "away": [
+    "istanbul-basaksehir",
+    "İstanbul Başakşehir"
+   ],
+   "facts": {
+    "home": {
+     "place": 3,
+     "played": 29,
+     "points": 64,
+     "scored": 56,
+     "conceded": 31,
+     "lastFive": [
+      "W 3-1 away at Kayserispor",
+      "W 1-0 home to Çaykur Rizespor",
+      "W 1-0 away at Eyüpspor",
+      "W 2-1 home to Galatasaray",
+      "D 1-1 away at Alanyaspor"
+     ]
+    },
+    "away": {
+     "place": 6,
+     "played": 29,
+     "points": 47,
+     "scored": 47,
+     "conceded": 30,
+     "lastFive": [
+      "W 2-1 home to Göztepe",
+      "L 0-3 away at Galatasaray",
+      "D 0-0 home to Antalyaspor",
+      "D 0-0 away at Kocaelispor",
+      "W 3-0 home to Gençlerbirliği"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-20-gaziantep-fk-kayserispor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-20T17:00:00.000Z",
+   "home": [
+    "gaziantep-fk",
+    "Gaziantep FK"
+   ],
+   "away": [
+    "kayserispor",
+    "Kayserispor"
+   ],
+   "facts": {
+    "home": {
+     "place": 11,
+     "played": 29,
+     "points": 34,
+     "scored": 38,
+     "conceded": 49,
+     "lastFive": [
+      "D 1-1 home to Fatih Karagümrük",
+      "W 4-1 away at Antalyaspor",
+      "L 1-4 away at Fenerbahçe",
+      "D 1-1 home to Alanyaspor",
+      "L 1-2 away at Çaykur Rizespor"
+     ]
+    },
+    "away": {
+     "place": 17,
+     "played": 29,
+     "points": 23,
+     "scored": 21,
+     "conceded": 54,
+     "lastFive": [
+      "L 1-3 home to Trabzonspor",
+      "L 1-2 away at Samsunspor",
+      "W 1-0 home to Fatih Karagümrük",
+      "L 0-2 away at Kasımpaşa",
+      "L 0-4 home to Fenerbahçe"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-24-istanbul-basaksehir-kasimpasa",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-24T17:00:00.000Z",
+   "home": [
+    "istanbul-basaksehir",
+    "İstanbul Başakşehir"
+   ],
+   "away": [
+    "kasimpasa",
+    "Kasımpaşa"
+   ],
+   "facts": {
+    "home": {
+     "place": 5,
+     "played": 30,
+     "points": 48,
+     "scored": 48,
+     "conceded": 31,
+     "lastFive": [
+      "L 0-3 away at Galatasaray",
+      "D 0-0 home to Antalyaspor",
+      "D 0-0 away at Kocaelispor",
+      "W 3-0 home to Gençlerbirliği",
+      "D 1-1 away at Trabzonspor"
+     ]
+    },
+    "away": {
+     "place": 13,
+     "played": 30,
+     "points": 31,
+     "scored": 29,
+     "conceded": 41,
+     "lastFive": [
+      "W 1-0 home to Eyüpspor",
+      "L 1-2 away at Beşiktaş",
+      "W 2-0 home to Kayserispor",
+      "D 3-3 away at Göztepe",
+      "W 1-0 home to Alanyaspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-25-eyupspor-gaziantep-fk",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-25T11:30:00.000Z",
+   "home": [
+    "eyupspor",
+    "Eyüpspor"
+   ],
+   "away": [
+    "gaziantep-fk",
+    "Gaziantep FK"
+   ],
+   "facts": {
+    "home": {
+     "place": 16,
+     "played": 30,
+     "points": 25,
+     "scored": 22,
+     "conceded": 44,
+     "lastFive": [
+      "L 0-1 away at Kasımpaşa",
+      "L 0-1 home to Trabzonspor",
+      "L 0-3 away at Antalyaspor",
+      "L 1-2 home to Samsunspor",
+      "W 2-1 away at Fatih Karagümrük"
+     ]
+    },
+    "away": {
+     "place": 10,
+     "played": 30,
+     "points": 37,
+     "scored": 41,
+     "conceded": 49,
+     "lastFive": [
+      "W 4-1 away at Antalyaspor",
+      "L 1-4 away at Fenerbahçe",
+      "D 1-1 home to Alanyaspor",
+      "L 1-2 away at Çaykur Rizespor",
+      "W 3-0 home to Kayserispor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-25-kayserispor-caykur-rizespor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-25T14:00:00.000Z",
+   "home": [
+    "kayserispor",
+    "Kayserispor"
+   ],
+   "away": [
+    "caykur-rizespor",
+    "Çaykur Rizespor"
+   ],
+   "facts": {
+    "home": {
+     "place": 17,
+     "played": 30,
+     "points": 23,
+     "scored": 21,
+     "conceded": 57,
+     "lastFive": [
+      "L 1-2 away at Samsunspor",
+      "W 1-0 home to Fatih Karagümrük",
+      "L 0-2 away at Kasımpaşa",
+      "L 0-4 home to Fenerbahçe",
+      "L 0-3 away at Gaziantep FK"
+     ]
+    },
+    "away": {
+     "place": 9,
+     "played": 30,
+     "points": 37,
+     "scored": 41,
+     "conceded": 42,
+     "lastFive": [
+      "L 0-1 away at Trabzonspor",
+      "L 1-2 away at Fatih Karagümrük",
+      "W 4-1 home to Samsunspor",
+      "W 2-1 home to Gaziantep FK",
+      "D 2-2 away at Fenerbahçe"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-25-goztepe-antalyaspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-25T17:00:00.000Z",
+   "home": [
+    "goztepe",
+    "Göztepe"
+   ],
+   "away": [
+    "antalyaspor",
+    "Antalyaspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 6,
+     "played": 30,
+     "points": 48,
+     "scored": 37,
+     "conceded": 27,
+     "lastFive": [
+      "D 2-2 home to Alanyaspor",
+      "W 2-0 away at Gençlerbirliği",
+      "L 1-3 home to Galatasaray",
+      "D 3-3 home to Kasımpaşa",
+      "D 1-1 away at Kocaelispor"
+     ]
+    },
+    "away": {
+     "place": 14,
+     "played": 30,
+     "points": 28,
+     "scored": 30,
+     "conceded": 49,
+     "lastFive": [
+      "L 1-4 home to Gaziantep FK",
+      "D 0-0 away at İstanbul Başakşehir",
+      "W 3-0 home to Eyüpspor",
+      "L 2-4 away at Beşiktaş",
+      "L 0-2 home to Konyaspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-26-genclerbirligi-kocaelispor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-26T11:30:00.000Z",
+   "home": [
+    "genclerbirligi",
+    "Gençlerbirliği"
+   ],
+   "away": [
+    "kocaelispor",
+    "Kocaelispor"
+   ],
+   "facts": {
+    "home": {
+     "place": 17,
+     "played": 30,
+     "points": 25,
+     "scored": 29,
+     "conceded": 44,
+     "lastFive": [
+      "L 0-2 home to Beşiktaş",
+      "L 0-1 away at Konyaspor",
+      "L 0-2 home to Göztepe",
+      "L 0-3 away at İstanbul Başakşehir",
+      "L 1-2 home to Galatasaray"
+     ]
+    },
+    "away": {
+     "place": 11,
+     "played": 30,
+     "points": 36,
+     "scored": 25,
+     "conceded": 34,
+     "lastFive": [
+      "L 1-2 home to Konyaspor",
+      "L 0-5 away at Alanyaspor",
+      "D 0-0 home to İstanbul Başakşehir",
+      "D 1-1 away at Galatasaray",
+      "D 1-1 home to Göztepe"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-26-galatasaray-fenerbahce",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-26T17:00:00.000Z",
+   "home": [
+    "galatasaray",
+    "Galatasaray"
+   ],
+   "away": [
+    "fenerbahce",
+    "Fenerbahçe"
+   ],
+   "facts": {
+    "home": {
+     "place": 1,
+     "played": 30,
+     "points": 71,
+     "scored": 69,
+     "conceded": 23,
+     "lastFive": [
+      "W 3-0 home to İstanbul Başakşehir",
+      "L 1-2 away at Trabzonspor",
+      "W 3-1 away at Göztepe",
+      "D 1-1 home to Kocaelispor",
+      "W 2-1 away at Gençlerbirliği"
+     ]
+    },
+    "away": {
+     "place": 2,
+     "played": 30,
+     "points": 67,
+     "scored": 68,
+     "conceded": 30,
+     "lastFive": [
+      "L 0-2 away at Fatih Karagümrük",
+      "W 4-1 home to Gaziantep FK",
+      "W 1-0 home to Beşiktaş",
+      "W 4-0 away at Kayserispor",
+      "D 2-2 home to Çaykur Rizespor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-27-alanyaspor-samsunspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-27T14:00:00.000Z",
+   "home": [
+    "alanyaspor",
+    "Alanyaspor"
+   ],
+   "away": [
+    "samsunspor",
+    "Samsunspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 12,
+     "played": 30,
+     "points": 33,
+     "scored": 35,
+     "conceded": 35,
+     "lastFive": [
+      "D 2-2 away at Göztepe",
+      "W 5-0 home to Kocaelispor",
+      "D 1-1 away at Gaziantep FK",
+      "D 1-1 home to Trabzonspor",
+      "L 0-1 away at Kasımpaşa"
+     ]
+    },
+    "away": {
+     "place": 7,
+     "played": 30,
+     "points": 42,
+     "scored": 36,
+     "conceded": 39,
+     "lastFive": [
+      "W 2-1 home to Kayserispor",
+      "D 2-2 home to Konyaspor",
+      "L 1-4 away at Çaykur Rizespor",
+      "W 2-1 away at Eyüpspor",
+      "W 2-1 home to Beşiktaş"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-27-besiktas-fatih-karagumruk",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-27T17:00:00.000Z",
+   "home": [
+    "besiktas",
+    "Beşiktaş"
+   ],
+   "away": [
+    "fatih-karagumruk",
+    "Fatih Karagümrük"
+   ],
+   "facts": {
+    "home": {
+     "place": 4,
+     "played": 30,
+     "points": 55,
+     "scored": 54,
+     "conceded": 36,
+     "lastFive": [
+      "W 2-0 away at Gençlerbirliği",
+      "W 2-1 home to Kasımpaşa",
+      "L 0-1 away at Fenerbahçe",
+      "W 4-2 home to Antalyaspor",
+      "L 1-2 away at Samsunspor"
+     ]
+    },
+    "away": {
+     "place": 18,
+     "played": 30,
+     "points": 20,
+     "scored": 27,
+     "conceded": 53,
+     "lastFive": [
+      "W 2-0 home to Fenerbahçe",
+      "L 0-1 away at Kayserispor",
+      "W 2-1 home to Çaykur Rizespor",
+      "L 0-3 away at Konyaspor",
+      "L 1-2 home to Eyüpspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-04-27-konyaspor-trabzonspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-04-27T17:00:00.000Z",
+   "home": [
+    "konyaspor",
+    "Konyaspor"
+   ],
+   "away": [
+    "trabzonspor",
+    "Trabzonspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 8,
+     "played": 30,
+     "points": 37,
+     "scored": 38,
+     "conceded": 41,
+     "lastFive": [
+      "W 2-1 away at Kocaelispor",
+      "W 1-0 home to Gençlerbirliği",
+      "D 2-2 away at Samsunspor",
+      "W 3-0 home to Fatih Karagümrük",
+      "W 2-0 away at Antalyaspor"
+     ]
+    },
+    "away": {
+     "place": 3,
+     "played": 30,
+     "points": 65,
+     "scored": 57,
+     "conceded": 32,
+     "lastFive": [
+      "W 1-0 home to Çaykur Rizespor",
+      "W 1-0 away at Eyüpspor",
+      "W 2-1 home to Galatasaray",
+      "D 1-1 away at Alanyaspor",
+      "D 1-1 home to İstanbul Başakşehir"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-01-caykur-rizespor-konyaspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-01T14:00:00.000Z",
+   "home": [
+    "caykur-rizespor",
+    "Çaykur Rizespor"
+   ],
+   "away": [
+    "konyaspor",
+    "Konyaspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 9,
+     "played": 31,
+     "points": 37,
+     "scored": 41,
+     "conceded": 44,
+     "lastFive": [
+      "L 1-2 away at Fatih Karagümrük",
+      "W 4-1 home to Samsunspor",
+      "W 2-1 home to Gaziantep FK",
+      "D 2-2 away at Fenerbahçe",
+      "L 0-2 away at Kayserispor"
+     ]
+    },
+    "away": {
+     "place": 8,
+     "played": 31,
+     "points": 40,
+     "scored": 40,
+     "conceded": 42,
+     "lastFive": [
+      "W 1-0 home to Gençlerbirliği",
+      "D 2-2 away at Samsunspor",
+      "W 3-0 home to Fatih Karagümrük",
+      "W 2-0 away at Antalyaspor",
+      "W 2-1 home to Trabzonspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-01-gaziantep-fk-besiktas",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-01T17:00:00.000Z",
+   "home": [
+    "gaziantep-fk",
+    "Gaziantep FK"
+   ],
+   "away": [
+    "besiktas",
+    "Beşiktaş"
+   ],
+   "facts": {
+    "home": {
+     "place": 10,
+     "played": 31,
+     "points": 37,
+     "scored": 41,
+     "conceded": 52,
+     "lastFive": [
+      "L 1-4 away at Fenerbahçe",
+      "D 1-1 home to Alanyaspor",
+      "L 1-2 away at Çaykur Rizespor",
+      "W 3-0 home to Kayserispor",
+      "L 0-3 away at Eyüpspor"
+     ]
+    },
+    "away": {
+     "place": 4,
+     "played": 31,
+     "points": 56,
+     "scored": 54,
+     "conceded": 36,
+     "lastFive": [
+      "W 2-1 home to Kasımpaşa",
+      "L 0-1 away at Fenerbahçe",
+      "W 4-2 home to Antalyaspor",
+      "L 1-2 away at Samsunspor",
+      "D 0-0 home to Fatih Karagümrük"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-02-fenerbahce-istanbul-basaksehir",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-02T17:00:00.000Z",
+   "home": [
+    "fenerbahce",
+    "Fenerbahçe"
+   ],
+   "away": [
+    "istanbul-basaksehir",
+    "İstanbul Başakşehir"
+   ],
+   "facts": {
+    "home": {
+     "place": 2,
+     "played": 31,
+     "points": 67,
+     "scored": 68,
+     "conceded": 33,
+     "lastFive": [
+      "W 4-1 home to Gaziantep FK",
+      "W 1-0 home to Beşiktaş",
+      "W 4-0 away at Kayserispor",
+      "D 2-2 home to Çaykur Rizespor",
+      "L 0-3 away at Galatasaray"
+     ]
+    },
+    "away": {
+     "place": 5,
+     "played": 31,
+     "points": 51,
+     "scored": 52,
+     "conceded": 31,
+     "lastFive": [
+      "D 0-0 home to Antalyaspor",
+      "D 0-0 away at Kocaelispor",
+      "W 3-0 home to Gençlerbirliği",
+      "D 1-1 away at Trabzonspor",
+      "W 4-0 home to Kasımpaşa"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-02-samsunspor-galatasaray",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-02T17:00:00.000Z",
+   "home": [
+    "samsunspor",
+    "Samsunspor"
+   ],
+   "away": [
+    "galatasaray",
+    "Galatasaray"
+   ],
+   "facts": {
+    "home": {
+     "place": 7,
+     "played": 31,
+     "points": 45,
+     "scored": 39,
+     "conceded": 41,
+     "lastFive": [
+      "D 2-2 home to Konyaspor",
+      "L 1-4 away at Çaykur Rizespor",
+      "W 2-1 away at Eyüpspor",
+      "W 2-1 home to Beşiktaş",
+      "W 3-2 away at Alanyaspor"
+     ]
+    },
+    "away": {
+     "place": 1,
+     "played": 31,
+     "points": 74,
+     "scored": 72,
+     "conceded": 23,
+     "lastFive": [
+      "L 1-2 away at Trabzonspor",
+      "W 3-1 away at Göztepe",
+      "D 1-1 home to Kocaelispor",
+      "W 2-1 away at Gençlerbirliği",
+      "W 3-0 home to Fenerbahçe"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-02-trabzonspor-goztepe",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-02T17:00:00.000Z",
+   "home": [
+    "trabzonspor",
+    "Trabzonspor"
+   ],
+   "away": [
+    "goztepe",
+    "Göztepe"
+   ],
+   "facts": {
+    "home": {
+     "place": 3,
+     "played": 31,
+     "points": 65,
+     "scored": 58,
+     "conceded": 34,
+     "lastFive": [
+      "W 1-0 away at Eyüpspor",
+      "W 2-1 home to Galatasaray",
+      "D 1-1 away at Alanyaspor",
+      "D 1-1 home to İstanbul Başakşehir",
+      "L 1-2 away at Konyaspor"
+     ]
+    },
+    "away": {
+     "place": 6,
+     "played": 31,
+     "points": 51,
+     "scored": 39,
+     "conceded": 27,
+     "lastFive": [
+      "W 2-0 away at Gençlerbirliği",
+      "L 1-3 home to Galatasaray",
+      "D 3-3 home to Kasımpaşa",
+      "D 1-1 away at Kocaelispor",
+      "W 2-0 home to Antalyaspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-03-antalyaspor-alanyaspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-03T17:00:00.000Z",
+   "home": [
+    "antalyaspor",
+    "Antalyaspor"
+   ],
+   "away": [
+    "alanyaspor",
+    "Alanyaspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 14,
+     "played": 31,
+     "points": 28,
+     "scored": 30,
+     "conceded": 51,
+     "lastFive": [
+      "D 0-0 away at İstanbul Başakşehir",
+      "W 3-0 home to Eyüpspor",
+      "L 2-4 away at Beşiktaş",
+      "L 0-2 home to Konyaspor",
+      "L 0-2 away at Göztepe"
+     ]
+    },
+    "away": {
+     "place": 12,
+     "played": 31,
+     "points": 33,
+     "scored": 37,
+     "conceded": 38,
+     "lastFive": [
+      "W 5-0 home to Kocaelispor",
+      "D 1-1 away at Gaziantep FK",
+      "D 1-1 home to Trabzonspor",
+      "L 0-1 away at Kasımpaşa",
+      "L 2-3 home to Samsunspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-03-fatih-karagumruk-genclerbirligi",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-03T17:00:00.000Z",
+   "home": [
+    "fatih-karagumruk",
+    "Fatih Karagümrük"
+   ],
+   "away": [
+    "genclerbirligi",
+    "Gençlerbirliği"
+   ],
+   "facts": {
+    "home": {
+     "place": 18,
+     "played": 31,
+     "points": 21,
+     "scored": 27,
+     "conceded": 53,
+     "lastFive": [
+      "L 0-1 away at Kayserispor",
+      "W 2-1 home to Çaykur Rizespor",
+      "L 0-3 away at Konyaspor",
+      "L 1-2 home to Eyüpspor",
+      "D 0-0 away at Beşiktaş"
+     ]
+    },
+    "away": {
+     "place": 15,
+     "played": 31,
+     "points": 28,
+     "scored": 30,
+     "conceded": 44,
+     "lastFive": [
+      "L 0-1 away at Konyaspor",
+      "L 0-2 home to Göztepe",
+      "L 0-3 away at İstanbul Başakşehir",
+      "L 1-2 home to Galatasaray",
+      "W 1-0 home to Kocaelispor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-03-kasimpasa-kocaelispor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-03T17:00:00.000Z",
+   "home": [
+    "kasimpasa",
+    "Kasımpaşa"
+   ],
+   "away": [
+    "kocaelispor",
+    "Kocaelispor"
+   ],
+   "facts": {
+    "home": {
+     "place": 13,
+     "played": 31,
+     "points": 31,
+     "scored": 29,
+     "conceded": 45,
+     "lastFive": [
+      "L 1-2 away at Beşiktaş",
+      "W 2-0 home to Kayserispor",
+      "D 3-3 away at Göztepe",
+      "W 1-0 home to Alanyaspor",
+      "L 0-4 away at İstanbul Başakşehir"
+     ]
+    },
+    "away": {
+     "place": 11,
+     "played": 31,
+     "points": 36,
+     "scored": 25,
+     "conceded": 35,
+     "lastFive": [
+      "L 0-5 away at Alanyaspor",
+      "D 0-0 home to İstanbul Başakşehir",
+      "D 1-1 away at Galatasaray",
+      "D 1-1 home to Göztepe",
+      "L 0-1 away at Gençlerbirliği"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-03-kayserispor-eyupspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-03T17:00:00.000Z",
+   "home": [
+    "kayserispor",
+    "Kayserispor"
+   ],
+   "away": [
+    "eyupspor",
+    "Eyüpspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 17,
+     "played": 31,
+     "points": 26,
+     "scored": 23,
+     "conceded": 57,
+     "lastFive": [
+      "W 1-0 home to Fatih Karagümrük",
+      "L 0-2 away at Kasımpaşa",
+      "L 0-4 home to Fenerbahçe",
+      "L 0-3 away at Gaziantep FK",
+      "W 2-0 home to Çaykur Rizespor"
+     ]
+    },
+    "away": {
+     "place": 16,
+     "played": 31,
+     "points": 28,
+     "scored": 25,
+     "conceded": 44,
+     "lastFive": [
+      "L 0-1 home to Trabzonspor",
+      "L 0-3 away at Antalyaspor",
+      "L 1-2 home to Samsunspor",
+      "W 2-1 away at Fatih Karagümrük",
+      "W 3-0 home to Gaziantep FK"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-09-alanyaspor-kayserispor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-09T17:00:00.000Z",
+   "home": [
+    "alanyaspor",
+    "Alanyaspor"
+   ],
+   "away": [
+    "kayserispor",
+    "Kayserispor"
+   ],
+   "facts": {
+    "home": {
+     "place": 12,
+     "played": 32,
+     "points": 34,
+     "scored": 37,
+     "conceded": 38,
+     "lastFive": [
+      "D 1-1 away at Gaziantep FK",
+      "D 1-1 home to Trabzonspor",
+      "L 0-1 away at Kasımpaşa",
+      "L 2-3 home to Samsunspor",
+      "D 0-0 away at Antalyaspor"
+     ]
+    },
+    "away": {
+     "place": 17,
+     "played": 32,
+     "points": 27,
+     "scored": 24,
+     "conceded": 58,
+     "lastFive": [
+      "L 0-2 away at Kasımpaşa",
+      "L 0-4 home to Fenerbahçe",
+      "L 0-3 away at Gaziantep FK",
+      "W 2-0 home to Çaykur Rizespor",
+      "D 1-1 home to Eyüpspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-09-besiktas-trabzonspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-09T17:00:00.000Z",
+   "home": [
+    "besiktas",
+    "Beşiktaş"
+   ],
+   "away": [
+    "trabzonspor",
+    "Trabzonspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 4,
+     "played": 32,
+     "points": 59,
+     "scored": 56,
+     "conceded": 36,
+     "lastFive": [
+      "L 0-1 away at Fenerbahçe",
+      "W 4-2 home to Antalyaspor",
+      "L 1-2 away at Samsunspor",
+      "D 0-0 home to Fatih Karagümrük",
+      "W 2-0 away at Gaziantep FK"
+     ]
+    },
+    "away": {
+     "place": 3,
+     "played": 32,
+     "points": 66,
+     "scored": 59,
+     "conceded": 35,
+     "lastFive": [
+      "W 2-1 home to Galatasaray",
+      "D 1-1 away at Alanyaspor",
+      "D 1-1 home to İstanbul Başakşehir",
+      "L 1-2 away at Konyaspor",
+      "D 1-1 home to Göztepe"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-09-istanbul-basaksehir-samsunspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-09T17:00:00.000Z",
+   "home": [
+    "istanbul-basaksehir",
+    "İstanbul Başakşehir"
+   ],
+   "away": [
+    "samsunspor",
+    "Samsunspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 6,
+     "played": 32,
+     "points": 51,
+     "scored": 53,
+     "conceded": 34,
+     "lastFive": [
+      "D 0-0 away at Kocaelispor",
+      "W 3-0 home to Gençlerbirliği",
+      "D 1-1 away at Trabzonspor",
+      "W 4-0 home to Kasımpaşa",
+      "L 1-3 away at Fenerbahçe"
+     ]
+    },
+    "away": {
+     "place": 7,
+     "played": 32,
+     "points": 48,
+     "scored": 43,
+     "conceded": 42,
+     "lastFive": [
+      "L 1-4 away at Çaykur Rizespor",
+      "W 2-1 away at Eyüpspor",
+      "W 2-1 home to Beşiktaş",
+      "W 3-2 away at Alanyaspor",
+      "W 4-1 home to Galatasaray"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-09-eyupspor-caykur-rizespor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-09T17:00:00.000Z",
+   "home": [
+    "eyupspor",
+    "Eyüpspor"
+   ],
+   "away": [
+    "caykur-rizespor",
+    "Çaykur Rizespor"
+   ],
+   "facts": {
+    "home": {
+     "place": 15,
+     "played": 32,
+     "points": 29,
+     "scored": 26,
+     "conceded": 45,
+     "lastFive": [
+      "L 0-3 away at Antalyaspor",
+      "L 1-2 home to Samsunspor",
+      "W 2-1 away at Fatih Karagümrük",
+      "W 3-0 home to Gaziantep FK",
+      "D 1-1 away at Kayserispor"
+     ]
+    },
+    "away": {
+     "place": 8,
+     "played": 32,
+     "points": 40,
+     "scored": 44,
+     "conceded": 46,
+     "lastFive": [
+      "W 4-1 home to Samsunspor",
+      "W 2-1 home to Gaziantep FK",
+      "D 2-2 away at Fenerbahçe",
+      "L 0-2 away at Kayserispor",
+      "W 3-2 home to Konyaspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-09-galatasaray-antalyaspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-09T17:00:00.000Z",
+   "home": [
+    "galatasaray",
+    "Galatasaray"
+   ],
+   "away": [
+    "antalyaspor",
+    "Antalyaspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 1,
+     "played": 32,
+     "points": 74,
+     "scored": 73,
+     "conceded": 27,
+     "lastFive": [
+      "W 3-1 away at Göztepe",
+      "D 1-1 home to Kocaelispor",
+      "W 2-1 away at Gençlerbirliği",
+      "W 3-0 home to Fenerbahçe",
+      "L 1-4 away at Samsunspor"
+     ]
+    },
+    "away": {
+     "place": 14,
+     "played": 32,
+     "points": 29,
+     "scored": 30,
+     "conceded": 51,
+     "lastFive": [
+      "W 3-0 home to Eyüpspor",
+      "L 2-4 away at Beşiktaş",
+      "L 0-2 home to Konyaspor",
+      "L 0-2 away at Göztepe",
+      "D 0-0 home to Alanyaspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-09-genclerbirligi-kasimpasa",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-09T17:00:00.000Z",
+   "home": [
+    "genclerbirligi",
+    "Gençlerbirliği"
+   ],
+   "away": [
+    "kasimpasa",
+    "Kasımpaşa"
+   ],
+   "facts": {
+    "home": {
+     "place": 16,
+     "played": 32,
+     "points": 28,
+     "scored": 30,
+     "conceded": 45,
+     "lastFive": [
+      "L 0-2 home to Göztepe",
+      "L 0-3 away at İstanbul Başakşehir",
+      "L 1-2 home to Galatasaray",
+      "W 1-0 home to Kocaelispor",
+      "L 0-1 away at Fatih Karagümrük"
+     ]
+    },
+    "away": {
+     "place": 13,
+     "played": 32,
+     "points": 32,
+     "scored": 30,
+     "conceded": 46,
+     "lastFive": [
+      "W 2-0 home to Kayserispor",
+      "D 3-3 away at Göztepe",
+      "W 1-0 home to Alanyaspor",
+      "L 0-4 away at İstanbul Başakşehir",
+      "D 1-1 home to Kocaelispor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-09-goztepe-gaziantep-fk",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-09T17:00:00.000Z",
+   "home": [
+    "goztepe",
+    "Göztepe"
+   ],
+   "away": [
+    "gaziantep-fk",
+    "Gaziantep FK"
+   ],
+   "facts": {
+    "home": {
+     "place": 5,
+     "played": 32,
+     "points": 52,
+     "scored": 40,
+     "conceded": 28,
+     "lastFive": [
+      "L 1-3 home to Galatasaray",
+      "D 3-3 home to Kasımpaşa",
+      "D 1-1 away at Kocaelispor",
+      "W 2-0 home to Antalyaspor",
+      "D 1-1 away at Trabzonspor"
+     ]
+    },
+    "away": {
+     "place": 11,
+     "played": 32,
+     "points": 37,
+     "scored": 41,
+     "conceded": 54,
+     "lastFive": [
+      "D 1-1 home to Alanyaspor",
+      "L 1-2 away at Çaykur Rizespor",
+      "W 3-0 home to Kayserispor",
+      "L 0-3 away at Eyüpspor",
+      "L 0-2 home to Beşiktaş"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-09-kocaelispor-fatih-karagumruk",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-09T17:00:00.000Z",
+   "home": [
+    "kocaelispor",
+    "Kocaelispor"
+   ],
+   "away": [
+    "fatih-karagumruk",
+    "Fatih Karagümrük"
+   ],
+   "facts": {
+    "home": {
+     "place": 10,
+     "played": 32,
+     "points": 37,
+     "scored": 26,
+     "conceded": 36,
+     "lastFive": [
+      "D 0-0 home to İstanbul Başakşehir",
+      "D 1-1 away at Galatasaray",
+      "D 1-1 home to Göztepe",
+      "L 0-1 away at Gençlerbirliği",
+      "D 1-1 away at Kasımpaşa"
+     ]
+    },
+    "away": {
+     "place": 18,
+     "played": 32,
+     "points": 24,
+     "scored": 28,
+     "conceded": 53,
+     "lastFive": [
+      "W 2-1 home to Çaykur Rizespor",
+      "L 0-3 away at Konyaspor",
+      "L 1-2 home to Eyüpspor",
+      "D 0-0 away at Beşiktaş",
+      "W 1-0 home to Gençlerbirliği"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-09-konyaspor-fenerbahce",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-09T17:00:00.000Z",
+   "home": [
+    "konyaspor",
+    "Konyaspor"
+   ],
+   "away": [
+    "fenerbahce",
+    "Fenerbahçe"
+   ],
+   "facts": {
+    "home": {
+     "place": 9,
+     "played": 32,
+     "points": 40,
+     "scored": 42,
+     "conceded": 45,
+     "lastFive": [
+      "D 2-2 away at Samsunspor",
+      "W 3-0 home to Fatih Karagümrük",
+      "W 2-0 away at Antalyaspor",
+      "W 2-1 home to Trabzonspor",
+      "L 2-3 away at Çaykur Rizespor"
+     ]
+    },
+    "away": {
+     "place": 2,
+     "played": 32,
+     "points": 70,
+     "scored": 71,
+     "conceded": 34,
+     "lastFive": [
+      "W 1-0 home to Beşiktaş",
+      "W 4-0 away at Kayserispor",
+      "D 2-2 home to Çaykur Rizespor",
+      "L 0-3 away at Galatasaray",
+      "W 3-1 home to İstanbul Başakşehir"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-15-caykur-rizespor-besiktas",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-15T17:00:00.000Z",
+   "home": [
+    "caykur-rizespor",
+    "Çaykur Rizespor"
+   ],
+   "away": [
+    "besiktas",
+    "Beşiktaş"
+   ],
+   "facts": {
+    "home": {
+     "place": 8,
+     "played": 33,
+     "points": 40,
+     "scored": 44,
+     "conceded": 50,
+     "lastFive": [
+      "W 2-1 home to Gaziantep FK",
+      "D 2-2 away at Fenerbahçe",
+      "L 0-2 away at Kayserispor",
+      "W 3-2 home to Konyaspor",
+      "L 0-4 away at Eyüpspor"
+     ]
+    },
+    "away": {
+     "place": 4,
+     "played": 33,
+     "points": 59,
+     "scored": 57,
+     "conceded": 38,
+     "lastFive": [
+      "W 4-2 home to Antalyaspor",
+      "L 1-2 away at Samsunspor",
+      "D 0-0 home to Fatih Karagümrük",
+      "W 2-0 away at Gaziantep FK",
+      "L 1-2 home to Trabzonspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-16-fatih-karagumruk-alanyaspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-16T14:00:00.000Z",
+   "home": [
+    "fatih-karagumruk",
+    "Fatih Karagümrük"
+   ],
+   "away": [
+    "alanyaspor",
+    "Alanyaspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 18,
+     "played": 33,
+     "points": 27,
+     "scored": 29,
+     "conceded": 53,
+     "lastFive": [
+      "L 0-3 away at Konyaspor",
+      "L 1-2 home to Eyüpspor",
+      "D 0-0 away at Beşiktaş",
+      "W 1-0 home to Gençlerbirliği",
+      "W 1-0 away at Kocaelispor"
+     ]
+    },
+    "away": {
+     "place": 11,
+     "played": 33,
+     "points": 37,
+     "scored": 40,
+     "conceded": 39,
+     "lastFive": [
+      "D 1-1 home to Trabzonspor",
+      "L 0-1 away at Kasımpaşa",
+      "L 2-3 home to Samsunspor",
+      "D 0-0 away at Antalyaspor",
+      "W 3-1 home to Kayserispor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-16-gaziantep-fk-istanbul-basaksehir",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-16T17:00:00.000Z",
+   "home": [
+    "gaziantep-fk",
+    "Gaziantep FK"
+   ],
+   "away": [
+    "istanbul-basaksehir",
+    "İstanbul Başakşehir"
+   ],
+   "facts": {
+    "home": {
+     "place": 12,
+     "played": 33,
+     "points": 37,
+     "scored": 42,
+     "conceded": 56,
+     "lastFive": [
+      "L 1-2 away at Çaykur Rizespor",
+      "W 3-0 home to Kayserispor",
+      "L 0-3 away at Eyüpspor",
+      "L 0-2 home to Beşiktaş",
+      "L 1-2 away at Göztepe"
+     ]
+    },
+    "away": {
+     "place": 6,
+     "played": 33,
+     "points": 54,
+     "scored": 56,
+     "conceded": 34,
+     "lastFive": [
+      "W 3-0 home to Gençlerbirliği",
+      "D 1-1 away at Trabzonspor",
+      "W 4-0 home to Kasımpaşa",
+      "L 1-3 away at Fenerbahçe",
+      "W 3-0 home to Samsunspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-16-samsunspor-goztepe",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-16T17:00:00.000Z",
+   "home": [
+    "samsunspor",
+    "Samsunspor"
+   ],
+   "away": [
+    "goztepe",
+    "Göztepe"
+   ],
+   "facts": {
+    "home": {
+     "place": 7,
+     "played": 33,
+     "points": 48,
+     "scored": 43,
+     "conceded": 45,
+     "lastFive": [
+      "W 2-1 away at Eyüpspor",
+      "W 2-1 home to Beşiktaş",
+      "W 3-2 away at Alanyaspor",
+      "W 4-1 home to Galatasaray",
+      "L 0-3 away at İstanbul Başakşehir"
+     ]
+    },
+    "away": {
+     "place": 5,
+     "played": 33,
+     "points": 55,
+     "scored": 42,
+     "conceded": 29,
+     "lastFive": [
+      "D 3-3 home to Kasımpaşa",
+      "D 1-1 away at Kocaelispor",
+      "W 2-0 home to Antalyaspor",
+      "D 1-1 away at Trabzonspor",
+      "W 2-1 home to Gaziantep FK"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-17-kayserispor-konyaspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-17T14:00:00.000Z",
+   "home": [
+    "kayserispor",
+    "Kayserispor"
+   ],
+   "away": [
+    "konyaspor",
+    "Konyaspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 18,
+     "played": 33,
+     "points": 27,
+     "scored": 25,
+     "conceded": 61,
+     "lastFive": [
+      "L 0-4 home to Fenerbahçe",
+      "L 0-3 away at Gaziantep FK",
+      "W 2-0 home to Çaykur Rizespor",
+      "D 1-1 home to Eyüpspor",
+      "L 1-3 away at Alanyaspor"
+     ]
+    },
+    "away": {
+     "place": 9,
+     "played": 33,
+     "points": 40,
+     "scored": 42,
+     "conceded": 48,
+     "lastFive": [
+      "W 3-0 home to Fatih Karagümrük",
+      "W 2-0 away at Antalyaspor",
+      "W 2-1 home to Trabzonspor",
+      "L 2-3 away at Çaykur Rizespor",
+      "L 0-3 home to Fenerbahçe"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-17-antalyaspor-kocaelispor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-17T17:00:00.000Z",
+   "home": [
+    "antalyaspor",
+    "Antalyaspor"
+   ],
+   "away": [
+    "kocaelispor",
+    "Kocaelispor"
+   ],
+   "facts": {
+    "home": {
+     "place": 17,
+     "played": 33,
+     "points": 29,
+     "scored": 32,
+     "conceded": 55,
+     "lastFive": [
+      "L 2-4 away at Beşiktaş",
+      "L 0-2 home to Konyaspor",
+      "L 0-2 away at Göztepe",
+      "D 0-0 home to Alanyaspor",
+      "L 2-4 away at Galatasaray"
+     ]
+    },
+    "away": {
+     "place": 10,
+     "played": 33,
+     "points": 37,
+     "scored": 26,
+     "conceded": 37,
+     "lastFive": [
+      "D 1-1 away at Galatasaray",
+      "D 1-1 home to Göztepe",
+      "L 0-1 away at Gençlerbirliği",
+      "D 1-1 away at Kasımpaşa",
+      "L 0-1 home to Fatih Karagümrük"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-17-fenerbahce-eyupspor",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-17T17:00:00.000Z",
+   "home": [
+    "fenerbahce",
+    "Fenerbahçe"
+   ],
+   "away": [
+    "eyupspor",
+    "Eyüpspor"
+   ],
+   "facts": {
+    "home": {
+     "place": 2,
+     "played": 33,
+     "points": 73,
+     "scored": 74,
+     "conceded": 34,
+     "lastFive": [
+      "W 4-0 away at Kayserispor",
+      "D 2-2 home to Çaykur Rizespor",
+      "L 0-3 away at Galatasaray",
+      "W 3-1 home to İstanbul Başakşehir",
+      "W 3-0 away at Konyaspor"
+     ]
+    },
+    "away": {
+     "place": 13,
+     "played": 33,
+     "points": 32,
+     "scored": 30,
+     "conceded": 45,
+     "lastFive": [
+      "L 1-2 home to Samsunspor",
+      "W 2-1 away at Fatih Karagümrük",
+      "W 3-0 home to Gaziantep FK",
+      "D 1-1 away at Kayserispor",
+      "W 4-0 home to Çaykur Rizespor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-17-kasimpasa-galatasaray",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-17T17:00:00.000Z",
+   "home": [
+    "kasimpasa",
+    "Kasımpaşa"
+   ],
+   "away": [
+    "galatasaray",
+    "Galatasaray"
+   ],
+   "facts": {
+    "home": {
+     "place": 14,
+     "played": 33,
+     "points": 32,
+     "scored": 32,
+     "conceded": 49,
+     "lastFive": [
+      "D 3-3 away at Göztepe",
+      "W 1-0 home to Alanyaspor",
+      "L 0-4 away at İstanbul Başakşehir",
+      "D 1-1 home to Kocaelispor",
+      "L 2-3 away at Gençlerbirliği"
+     ]
+    },
+    "away": {
+     "place": 1,
+     "played": 33,
+     "points": 77,
+     "scored": 77,
+     "conceded": 29,
+     "lastFive": [
+      "D 1-1 home to Kocaelispor",
+      "W 2-1 away at Gençlerbirliği",
+      "W 3-0 home to Fenerbahçe",
+      "L 1-4 away at Samsunspor",
+      "W 4-2 home to Antalyaspor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T1-2026-05-17-trabzonspor-genclerbirligi",
+   "league": "T1",
+   "season": "2025-26",
+   "kickoff": "2026-05-17T17:00:00.000Z",
+   "home": [
+    "trabzonspor",
+    "Trabzonspor"
+   ],
+   "away": [
+    "genclerbirligi",
+    "Gençlerbirliği"
+   ],
+   "facts": {
+    "home": {
+     "place": 3,
+     "played": 33,
+     "points": 69,
+     "scored": 61,
+     "conceded": 36,
+     "lastFive": [
+      "D 1-1 away at Alanyaspor",
+      "D 1-1 home to İstanbul Başakşehir",
+      "L 1-2 away at Konyaspor",
+      "D 1-1 home to Göztepe",
+      "W 2-1 away at Beşiktaş"
+     ]
+    },
+    "away": {
+     "place": 15,
+     "played": 33,
+     "points": 31,
+     "scored": 33,
+     "conceded": 47,
+     "lastFive": [
+      "L 0-3 away at İstanbul Başakşehir",
+      "L 1-2 home to Galatasaray",
+      "W 1-0 home to Kocaelispor",
+      "L 0-1 away at Fatih Karagümrük",
+      "W 3-2 home to Kasımpaşa"
+     ]
+    }
+   }
+  }
+ ]
+}

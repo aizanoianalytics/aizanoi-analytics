@@ -165,6 +165,8 @@ Video/series presentation may be cinematic, but companion research/source links 
 ### Analytics
 Data products should prioritize information hierarchy, clarity and usable controls over decorative dashboard density.
 
+The football centre has its own type and palette (Source Serif 4 and Source Sans 3, one accent, light and dark): see [`frontend/analytics/football/index.md`](frontend/analytics/football/index.md).
+
 ### Forge
 Project/source cards should make Launch / Source / Documentation / Version states obvious where applicable.
 

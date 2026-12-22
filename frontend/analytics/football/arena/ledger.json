@@ -1,0 +1,37 @@
+[
+ {
+  "file": "rounds/replay-t1-2025-26/round.json",
+  "sha": "2eef9274395beb11e0c084d95cf8c2a03e77131fb8aaa8c219ef4c08330dc1c5",
+  "at": "2026-12-22T08:25:21.920Z",
+  "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+  "seal": "c5aad45ad48a087538563a40e517383a83ebabcfbc47a0cc0764100e1d9f3361"
+ },
+ {
+  "file": "rounds/replay-t1-2025-26/p/aizanoi-goals.json",
+  "sha": "d9c2adf2c6f59082d930cc6b6b3054d9cb46f553a87aa009c760e69177a72920",
+  "at": "2026-12-22T08:25:21.920Z",
+  "previous": "c5aad45ad48a087538563a40e517383a83ebabcfbc47a0cc0764100e1d9f3361",
+  "seal": "bfa66f59f3650df6bbfe560ba8a99ac3cf94350833518eed9cd9ac987dfbcaac"
+ },
+ {
+  "file": "rounds/replay-t1-2025-26/p/aizanoi-elo.json",
+  "sha": "f56509332a4c7fd8dee0341bb30d2eab0160efdb8306f92a2f0cf4e2aa268535",
+  "at": "2026-12-22T08:25:21.920Z",
+  "previous": "bfa66f59f3650df6bbfe560ba8a99ac3cf94350833518eed9cd9ac987dfbcaac",
+  "seal": "8aa35f0045cf02adce2d2aa6298775c3d18f92beaa01a734cfd4edfd1d3cbc30"
+ },
+ {
+  "file": "rounds/replay-t1-2025-26/p/league-average.json",
+  "sha": "490989142bd7d16299c02c1bb9faa3fe600509e6c33c233e9b169e57909bbc45",
+  "at": "2026-12-22T08:25:21.920Z",
+  "previous": "8aa35f0045cf02adce2d2aa6298775c3d18f92beaa01a734cfd4edfd1d3cbc30",
+  "seal": "6db2d0b0951417f8273209aec44bcbd4beca537873a28bcc6ecd45bf85e02ae5"
+ },
+ {
+  "file": "rounds/replay-t1-2025-26/p/betting-odds.json",
+  "sha": "e3311eea8f2e7767462eb01f571d651d37eb80246c321231cd4c421ad259239b",
+  "at": "2026-12-22T08:25:21.920Z",
+  "previous": "6db2d0b0951417f8273209aec44bcbd4beca537873a28bcc6ecd45bf85e02ae5",
+  "seal": "ca520c845c33836890ec9381e2cf2a4de2874328d51f89d6c9d2bdfbcecca818"
+ }
+]
