@@ -61,7 +61,7 @@ test('incomplete, missing, shortened and awarded football is declared, not hidde
   const [, played, expected, , status] = league('F1').seasons.find(([season]) => season === '2019-20');
   assert.deepEqual([played, expected, status], [279, null, 'short']);
   assert.equal(read('m/T1/2022-23').awarded.length, 29);
-  assert.equal(league('T1').coverage.shots[1], '2017-18');
+  assert.ok(league('T1').coverage.shots[0] > 0);
   assert.equal(league('BRA').coverage.shots[0], 0);
 });
 

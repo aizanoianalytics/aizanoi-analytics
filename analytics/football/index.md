@@ -8,6 +8,8 @@ Scope: the raw club-football dataset kept in this repository, its provenance and
 - `data/raw/LICENSE-club-football-match-data.txt` — the compiler's MIT licence. Keep it beside the CSV files.
 - `data/raw/europe.csv` — 2,567 European cup matches from openfootball (CC0), used only to link the country ratings.
 - [`ELO.md`](ELO.md) — how our ratings work, how well they predict and the format of the published files.
+- `data/updates/<division>/<season>.csv` — season files stored by the updater. They win over `Matches.csv` match by match. The folder appears with the first update.
+- [`UPDATING.md`](UPDATING.md) — how to fetch new results and fill gaps.
 - `data/source.json` — source commit, checksums, row counts and citation.
 - [`DATA_NOTES.md`](DATA_NOTES.md) — column dictionary, coverage by league and the defects a consumer must handle.
 

@@ -47,7 +47,8 @@ export function readUpdates(dir = path.join(DATA, 'updates')) {
     .map((name) => ({ division, season: name.slice(0, -4), ...parseCsv(readFileSync(path.join(dir, division, name), 'utf8')) })));
 }
 
-const NEAR = 10;
+/** Two rows of the same pairing at most this many days apart are the same match. */
+export const NEAR = 10;
 /**
  * Lay season files over the base rows. A match is the same one when both clubs agree and
  * the dates are at most ten days apart. The newer row wins; its blanks keep the older value.
