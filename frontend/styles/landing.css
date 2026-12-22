@@ -78,7 +78,8 @@
 
   /* Chips and status badges */
   .chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border: 1px solid var(--az-border-strong); border-radius: 999px; background: var(--az-surface-2); color: var(--az-text-2); font: 600 12.5px/1 var(--az-font-mono); }
-  .badge { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border-radius: 999px; background: var(--fam-wash); color: var(--fam-ink); font: 800 11.5px/1 var(--az-font-ui); letter-spacing: .08em; text-transform: uppercase; }
+  /* A badge that sets its own --fam also needs its own --fam-ink/--fam-wash: inherited ones were already resolved on <body>. */
+  .badge { --fam-ink: color-mix(in srgb, var(--fam) 68%, #0b1220); --fam-wash: color-mix(in srgb, var(--fam) 10%, transparent); display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border-radius: 999px; background: var(--fam-wash); color: var(--fam-ink); font: 800 11.5px/1 var(--az-font-ui); letter-spacing: .08em; text-transform: uppercase; }
   .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .card > .badge { align-self: flex-start; }
   .badge.is-active { --fam: var(--az-success); }
@@ -98,7 +99,7 @@
   .card .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
   .card.wide { grid-column: 1 / -1; }
   .status { font-weight: 750; color: var(--fam-ink); }
-  .muted { color: var(--az-text-3); }
+  .muted { color: var(--az-text-2); }
   .section-title { margin: clamp(24px, 4vw, 48px) 0 4px; font: 800 clamp(24px, 3vw, 32px)/1.15 var(--az-font-ui); letter-spacing: -.025em; }
   .fam-labs .card.is-concept { border-style: dashed; border-color: color-mix(in srgb, var(--az-teal) 45%, transparent); }
   .fam-arcade .card:hover { transform: translateY(-3px); box-shadow: var(--az-shadow-float); }
