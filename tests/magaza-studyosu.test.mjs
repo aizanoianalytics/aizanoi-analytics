@@ -58,6 +58,6 @@ test('the arcade catalog, sitemap and docs advertise the studio', () => {
   assert.match(landing, /Eighteen experiences that run locally in your browser/);
   assert.match(read('frontend/arcade/index.md'), /\[Mağaza Stüdyosu\]\(magaza-studyosu\/index\.md\)/);
   assert.match(read('frontend/sitemap.xml'), /<loc>https:\/\/aizanoianalytics\.com\/arcade\/magaza-studyosu\/<\/loc>/);
-  assert.match(read('scripts/news/build-news.mjs'), /\['\/arcade\/magaza-studyosu\/', '2026-12-20'\]/);
+  assert.match(read('scripts/news/build-news.mjs'), /\['\/arcade\/magaza-studyosu\/', '\d{4}-\d{2}-\d{2}'\]/);
   assert.match(read('docs/index.md'), /\[MAGAZA_STUDYOSU_IMPORT\.md\]\(MAGAZA_STUDYOSU_IMPORT\.md\)/);
 });

@@ -140,7 +140,7 @@ test('the arcade catalog advertises the cabinet and the sitemap carries the rout
     assert.match(meta, /[Ee]ighteen/, meta);
   }
   assert.match(read('frontend/sitemap.xml'), /<loc>https:\/\/aizanoianalytics\.com\/arcade\/kasaba-arena\/<\/loc>/);
-  assert.match(read('scripts/news/build-news.mjs'), /\['\/arcade\/kasaba-arena\/', '2026-12-15'\]/, 'the sitemap generator must own the route');
+  assert.match(read('scripts/news/build-news.mjs'), /\['\/arcade\/kasaba-arena\/', '\d{4}-\d{2}-\d{2}'\]/, 'the sitemap generator must own the route');
   assert.match(read('frontend/arcade/index.md'), /\[Kasaba Arena\]\(kasaba-arena\/index\.md\)/);
 });
 

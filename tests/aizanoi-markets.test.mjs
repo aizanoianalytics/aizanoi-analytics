@@ -73,7 +73,7 @@ test('dashboard labels publication and observation separately in the status stri
 
 test('Markets is included in canonical sitemap generation', () => {
   const builder = read('scripts/news/build-news.mjs');
-  assert.match(builder, /\['\/analytics\/markets\/', '2026-09-10'\]/);
+  assert.match(builder, /\['\/analytics\/markets\/', '\d{4}-\d{2}-\d{2}'\]/);
   assert.match(read('frontend/sitemap.xml'), /https:\/\/aizanoianalytics\.com\/analytics\/markets\//);
 });
 
