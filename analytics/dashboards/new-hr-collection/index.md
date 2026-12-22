@@ -30,6 +30,19 @@ Delivery contract
 - Registration points: `frontend/analytics/catalog.js` (`new-hr-collection`
   set), `frontend/sitemap.xml`, and `infra/nginx/aizanoianalytics.com.conf.example`.
 
+PACS data and calculation
+
+- The sample is embedded as `#pacsData`, a packed JSON block (`pacs-packed-1`: one
+  short row per person-day). `packData`/`unpackData` in the page are its only
+  reader and writer; the portable export writes the same format. The importer must
+  give exactly this data from `sources/pacs_sample_data.xlsx`
+  (`tests/pacs-engine.test.mjs`, which runs the real page code in Node).
+- A public holiday on a Saturday or Sunday counts as weekend, not as a workday.
+- Headers, notes and searches ignore letter case and Turkish accents (`foldText`).
+  Entry and exit time columns are required; rows without a personnel ID or a
+  readable date, repeated person-days and years without built-in holidays are
+  reported on the page.
+
 Build / canonical ownership
 
 - The Recruitment `index.html` is the hand-authored canonical portable application,
