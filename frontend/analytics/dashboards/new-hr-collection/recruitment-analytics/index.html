@@ -611,6 +611,7 @@ table thead th {
 }
 .data-table th.sortable { cursor: pointer; }
 .data-table th.sortable:hover { background: #e3d9f0; }
+.data-table th.sortable:focus-visible { outline: 2px solid var(--blue-600); outline-offset: -2px; }
 .data-table td {
   padding: 0.6rem 0.875rem;
   border-bottom: 1px solid var(--slate-100);
@@ -2083,7 +2084,7 @@ table thead th {
 
     <!-- NAVIGATION TABS -->
     <nav class="nav-tabs-container" id="navTabs">
-      <button type="button" class="nav-tab is-active" data-view="dashboard">
+      <button type="button" class="nav-tab is-active" data-view="dashboard" aria-current="page">
         <span>Yönetici Özeti</span>
       </button>
       <button type="button" class="nav-tab" data-view="cumulative">
@@ -2427,14 +2428,14 @@ table thead th {
           <table class="data-table" id="cumulativeTable">
             <thead>
               <tr>
-                <th class="sortable" data-cum-sort="dim">Grup ↕</th>
-                <th class="sortable" data-cum-sort="total" style="text-align: right;">Toplam Talep ↕</th>
-                <th class="sortable" data-cum-sort="open" style="text-align: right;">Açık (Adet / %) ↕</th>
-                <th class="sortable" data-cum-sort="closed" style="text-align: right;">Kapanan / Dolan ↕</th>
-                <th class="sortable" data-cum-sort="cancelled" style="text-align: right;">İptal ↕</th>
-                <th class="sortable" data-cum-sort="hired" style="text-align: right;">İşe Alınan ↕</th>
-                <th class="sortable" data-cum-sort="offers" style="text-align: right;">Verilen Teklif ↕</th>
-                <th class="sortable" data-cum-sort="avg_time" style="text-align: right;">Ort. Teklif Süresi ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="dim">Grup ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="total" style="text-align: right;">Toplam Talep ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="open" style="text-align: right;">Açık (Adet / %) ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="closed" style="text-align: right;">Kapanan / Dolan ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="cancelled" style="text-align: right;">İptal ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="hired" style="text-align: right;">İşe Alınan ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="offers" style="text-align: right;">Verilen Teklif ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="avg_time" style="text-align: right;">Ort. Teklif Süresi ↕</th>
                 <th>En Çok Kullanılan Kanal</th>
               </tr>
             </thead>
@@ -2908,8 +2909,8 @@ table thead th {
         <div class="intern-live-frame-wrap">
           <p class="drop-sub" style="margin: 0;">SharePoint gömülü önizlemeye izin vermiyor (X-Frame-Options: SAMEORIGIN). Kitabı SharePoint'te açın ya da indirip aşağıdan yükleyin.</p>
           <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
-            <a id="recruitmentLiveOpen" class="btn btn-white" href="https://igairportaero-my.sharepoint.com/:x:/g/personal/furkan_cakmak_igairport_aero/IQDHYNfzo2bAT7yoJKW6Q9cBARs_TyxhYtNL5vT7AvV4aO8?e=wSB2tT&amp;ovuser=5aa63893-b271-4562-b8b5-ddf329374aca%2Ceda.kartal%40igairport.aero" target="_blank" rel="noopener">🔗 SharePoint'te aç</a>
-            <a id="recruitmentLiveDownload" class="btn btn-white" href="https://igairportaero-my.sharepoint.com/:x:/g/personal/furkan_cakmak_igairport_aero/IQDHYNfzo2bAT7yoJKW6Q9cBARs_TyxhYtNL5vT7AvV4aO8?e=wSB2tT&amp;ovuser=5aa63893-b271-4562-b8b5-ddf329374aca%2Ceda.kartal%40igairport.aero&amp;download=1" rel="noopener">📥 Güncel Excel'i indir</a>
+            <a id="recruitmentLiveOpen" class="btn btn-white" href="https://igairportaero-my.sharepoint.com/:x:/g/personal/furkan_cakmak_igairport_aero/IQDHYNfzo2bAT7yoJKW6Q9cBARs_TyxhYtNL5vT7AvV4aO8?e=wSB2tT" target="_blank" rel="noopener">🔗 SharePoint'te aç</a>
+            <a id="recruitmentLiveDownload" class="btn btn-white" href="https://igairportaero-my.sharepoint.com/:x:/g/personal/furkan_cakmak_igairport_aero/IQDHYNfzo2bAT7yoJKW6Q9cBARs_TyxhYtNL5vT7AvV4aO8?e=wSB2tT&amp;download=1" rel="noopener">📥 Güncel Excel'i indir</a>
           </div>
         </div>
 
@@ -3395,7 +3396,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
 
     function text(val) {
       if (val == null) return "";
-      if (val instanceof Date) return val.toISOString().slice(0, 10);
+      if (val instanceof Date) { const day = parseAnyDate(val); return day ? toIsoDay(day) : ""; }
       return String(val).trim().replace(/\s+/g, " ");
     }
 
@@ -3494,6 +3495,8 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       items.forEach(it => segs.forEach(s => { totals[s.key] = (totals[s.key] || 0) + (it.counts[s.key] || 0); }));
       return totals;
     }
+    // The segments show their figures on hover only; this gives the same text to assistive technology.
+    const vzSummary = (name, parts) => `role="img" aria-label="${escapeHtml(`${name}: ${parts.map(([s, n]) => `${s.label} ${formatNumber(n)}`).join(", ") || "0"}`)}"`;
     function vzStackedRows(items, segs, opts = {}) {
       if (!items.length) return `<div class="vz-empty">${escapeHtml(opts.empty || "Veri yok")}</div>`;
       const max = opts.max || Math.max(1, ...items.map(it => it.total));
@@ -3501,7 +3504,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       return legend + `<div class="vz-rows">${items.map(it => {
         const width = opts.percent ? 100 : (it.total / max * 100);
         const parts = segs.map(s => [s, it.counts[s.key] || 0]).filter(([, n]) => n > 0);
-        return `<div class="vz-row"><span class="vz-row-name" title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</span><span class="vz-row-val">${it.valueHtml != null ? it.valueHtml : formatNumber(it.total)}</span><div class="vz-track"><div class="vz-bar" style="width:${Math.max(0.6, width).toFixed(2)}%">${parts.map(([s, n]) => `<span class="vz-seg" style="flex:${n} 1 0;background:${s.color}" data-tip="${escapeHtml(`${it.name} · ${s.label}: ${formatNumber(n)} (%${formatNumber(n / (it.total || 1) * 100, 1)})`)}"></span>`).join("")}</div></div></div>`;
+        return `<div class="vz-row"><span class="vz-row-name" title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</span><span class="vz-row-val">${it.valueHtml != null ? it.valueHtml : formatNumber(it.total)}</span><div class="vz-track" ${vzSummary(it.name, parts)}><div class="vz-bar" style="width:${Math.max(0.6, width).toFixed(2)}%">${parts.map(([s, n]) => `<span class="vz-seg" style="flex:${n} 1 0;background:${s.color}" data-tip="${escapeHtml(`${it.name} · ${s.label}: ${formatNumber(n)} (%${formatNumber(n / (it.total || 1) * 100, 1)})`)}"></span>`).join("")}</div></div></div>`;
       }).join("")}</div>`;
     }
     function vzStackedCols(cols, segs, opts = {}) {
@@ -3512,7 +3515,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       return legend + `<div class="vz-cols">${cols.map(c => {
         const parts = segs.map(s => [s, c.counts[s.key] || 0]).filter(([, n]) => n > 0);
         const tipTotal = `${c.tipLabel || c.label}: toplam ${formatNumber(c.total)}`;
-        return `<div class="vz-col"><div class="vz-stack" style="height:${Math.max(c.total ? 3 : 0, c.total / max * height).toFixed(1)}px" data-tip="${escapeHtml(tipTotal)}">${parts.map(([s, n]) => `<span class="vz-seg" style="flex:${n} 1 0;background:${s.color}" data-tip="${escapeHtml(`${c.tipLabel || c.label} · ${s.label}: ${formatNumber(n)}`)}"></span>`).join("")}</div><span class="vz-xlab">${escapeHtml(c.label)}</span></div>`;
+        return `<div class="vz-col"><div class="vz-stack" ${vzSummary(c.tipLabel || c.label, parts)} style="height:${Math.max(c.total ? 3 : 0, c.total / max * height).toFixed(1)}px" data-tip="${escapeHtml(tipTotal)}">${parts.map(([s, n]) => `<span class="vz-seg" style="flex:${n} 1 0;background:${s.color}" data-tip="${escapeHtml(`${c.tipLabel || c.label} · ${s.label}: ${formatNumber(n)}`)}"></span>`).join("")}</div><span class="vz-xlab">${escapeHtml(c.label)}</span></div>`;
       }).join("")}</div>`;
     }
     function vzBindTooltip() {
@@ -3609,7 +3612,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       return `<div class="hm-legend">${labels.map((l, i) => `<span><i class="hm-c hm-${i + 1}"></i>${escapeHtml(l)}</span>`).join("")}</div>
         <div class="hm-wrap"><div class="hm" style="grid-template-columns: minmax(110px, 210px) repeat(${cols.length}, minmax(30px, 1fr))">
           <span></span>${cols.map((c, i) => `<span class="hm-col${opts.nowCol === i ? " hm-now" : ""}">${escapeHtml(c)}</span>`).join("")}
-          ${rows.map(r => `<span class="hm-row" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</span>${r.cells.map((n, i) => `<span class="hm-c hm-${level(n)}" data-tip="${escapeHtml(`${r.name} · ${tipCols[i]}: ${formatNumber(n)} ${opts.unit || ""}`.trim())}"></span>`).join("")}`).join("")}
+          ${rows.map(r => `<span class="hm-row" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</span>${r.cells.map((n, i) => { const tip = escapeHtml(`${r.name} · ${tipCols[i]}: ${formatNumber(n)} ${opts.unit || ""}`.trim()); return `<span class="hm-c hm-${level(n)}" role="img" aria-label="${tip}" data-tip="${tip}"></span>`; }).join("")}`).join("")}
         </div></div>${opts.note ? `<p class="vz-note">${opts.note}</p>` : ""}`;
     }
 
@@ -3638,12 +3641,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const records = filteredRecords();
       const open = records.filter(r => isOpenStatus(r.status)).length;
       const pending = records.filter(r => r.offer_pending).length;
-      const now = new Date();
-      const overdue = records.filter(r => {
-        if (!isOpenStatus(r.status)) return false;
-        const start = parseExcelDate(r.position_start_date);
-        return start && (now - start) / 86400000 > 60;
-      }).length;
+      const overdue = records.filter(r => isOpenStatus(r.status) && openAgeDays(r, today) > 60).length;
       const chips = [
         { n: formatNumber(open), l: "açık talep", go: "pipeline" },
         { n: formatNumber(pending), l: "bekleyen teklif", go: "records" },
@@ -3776,6 +3774,12 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       return "Ön Eleme";
     }
 
+    // Whole days a requisition has been open on the given day.
+    function openAgeDays(record, now = istanbulToday()) {
+      const start = parseExcelDate(record.position_start_date);
+      return start ? Math.round((now - start) / 86400000) : null;
+    }
+
     function calculateLeadTimeDays(startDateVal, offerDateVal) {
       const start = parseExcelDate(startDateVal);
       const offer = parseExcelDate(offerDateVal);
@@ -3787,6 +3791,11 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     function average(numbers) {
       const valid = numbers.filter(n => n != null && !isNaN(n));
       return valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
+    }
+
+    // Sortable headers work from the keyboard too (Enter / Space, see initEvents).
+    function setAriaSort(th, active, ascending) {
+      if (active) th.setAttribute("aria-sort", ascending ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
     }
 
     function toast(message, type = "info") {
@@ -4175,14 +4184,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const avgWeeks = avgDays != null ? (avgDays / 7) : null;
 
       // SLA Alert: Open > 60 days
-      const now = new Date();
-      const overdue = records.filter(r => {
-        if (!isOpenStatus(r.status)) return false;
-        const start = parseExcelDate(r.position_start_date);
-        if (!start) return false;
-        const age = (now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
-        return age > 60;
-      }).length;
+      const overdue = records.filter(r => isOpenStatus(r.status) && openAgeDays(r) > 60).length;
 
       const kpiData = [
         { label: "Toplam Talep", val: formatNumber(total), sub: "Aktif filtrelere uyan", badge: "Kapsam", color: "var(--blue-500)" },
@@ -4282,7 +4284,9 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         const avg = average(recs.map(r => r.lead_time_days));
         return `${formatNumber(recs.length)} <small>· ${formatNumber(counts.closed || 0)} kapandı${avg != null ? ` · ort. ${formatNumber(avg / 7, 1)} hf` : ""}</small>`;
       });
-      $("#recruiterWorkload").innerHTML = vzStackedRows(items, STATUS_SEGS, { empty: "Veri yok" });
+      const recruiterCount = new Set(records.map(r => text(r.responsible) || "Atanmamış")).size;
+      $("#recruiterWorkload").innerHTML = vzStackedRows(items, STATUS_SEGS, { empty: "Veri yok" }) +
+        (recruiterCount > items.length ? `<p class="vz-note">${recruiterCount} uzmandan talebi en çok olan ${items.length} kişi gösteriliyor.</p>` : "");
     }
 
     const GENDER_SEGS = [
@@ -4381,7 +4385,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
           <td>${formatNumber(item.total)}</td>
           <td><span class="pill pill-blue">${formatNumber(item.open)}</span></td>
           <td><span class="pill pill-green">${formatNumber(item.hired)}</span></td>
-          <td>${item.avg ? `${formatNumber(item.avg / 7, 1)} hf` : "—"}</td>
+          <td>${item.avg != null ? `${formatNumber(item.avg / 7, 1)} hf` : "—"}</td>
         </tr>
       `).join("") : `<tr><td colspan="5" style="text-align: center; color: var(--slate-400);">Pozisyon kaydı yok</td></tr>`;
     }
@@ -4390,8 +4394,8 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const missingPTF = records.filter(r => !text(r.ptf) || /^\*+$/.test(text(r.ptf))).length;
       const missingUnit = records.filter(r => !text(r.unit)).length;
       const missingResp = records.filter(r => !text(r.responsible)).length;
-      const missingDate = records.filter(r => !text(r.position_start_date)).length;
-      const missingOffer = records.filter(r => isClosedStatus(r.status) && !text(r.offer_date)).length;
+      const missingDate = records.filter(r => !parseExcelDate(r.position_start_date)).length;
+      const missingOffer = records.filter(r => isClosedStatus(r.status) && !r.has_offer).length;
 
       const items = [
         { label: "Maskeli / Genel PTF (***)", count: missingPTF, note: "Toplu güvenlik ve hizmet alımları" },
@@ -4413,27 +4417,13 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     }
 
     // VIEW 2: CUMULATIVE SUMMARY TABLE (PIVOT)
-    function renderCumulativeSummary() {
-      const records = filteredRecords();
+    function cumulativeGroups(records) {
       const dim = state.cumulativeDimension || "unit";
       const q = fold(state.cumulativeSearch);
-
       const groups = new Map();
       records.forEach(r => {
         const key = text(r[dim]) || "Belirtilmemiş";
-        if (!groups.has(key)) {
-          groups.set(key, {
-            key,
-            total: 0,
-            open: 0,
-            closed: 0,
-            cancelled: 0,
-            hired: 0,
-            offers: 0,
-            leadTimes: [],
-            channels: {}
-          });
-        }
+        if (!groups.has(key)) groups.set(key, { key, total: 0, open: 0, closed: 0, cancelled: 0, hired: 0, offers: 0, leadTimes: [], channels: {} });
         const g = groups.get(key);
         g.total += 1;
         if (isOpenStatus(r.status)) g.open += 1;
@@ -4442,40 +4432,31 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         if (hasHiredEmployee(r.hired_employee)) g.hired += 1;
         if (r.has_offer) g.offers += 1;
         if (r.lead_time_days != null) g.leadTimes.push(r.lead_time_days);
-
         const ch = text(r.resource) || "Belirtilmemiş";
         g.channels[ch] = (g.channels[ch] || 0) + 1;
       });
+      const list = Array.from(groups.values()).map(g => ({
+        ...g,
+        avgDays: average(g.leadTimes),
+        topChannel: Object.entries(g.channels).sort((a, b) => b[1] - a[1])[0]?.[0] || "—"
+      })).filter(g => !q || fold(g.key).includes(q) || fold(g.topChannel).includes(q));
 
-      let list = Array.from(groups.values()).map(g => {
-        let topChannel = "—";
-        let topChanCount = 0;
-        Object.entries(g.channels).forEach(([ch, count]) => {
-          if (count > topChanCount) { topChannel = ch; topChanCount = count; }
-        });
-        return {
-          ...g,
-          avgDays: average(g.leadTimes),
-          topChannel
-        };
+      const column = state.cumulativeSortCol || "total";
+      const sortKey = column === "dim" ? "key" : column === "avg_time" ? "avgDays" : column;
+      const direction = state.cumulativeSortAsc ? 1 : -1;
+      return list.sort((a, b) => {
+        const va = a[sortKey], vb = b[sortKey];
+        if (typeof va === "string") return va.localeCompare(vb, "tr") * direction;
+        // Groups without a value stay last in either direction.
+        if (va == null || vb == null) return (va == null) - (vb == null);
+        return (va - vb) * direction;
       });
+    }
 
-      if (q) {
-        list = list.filter(g => fold(g.key).includes(q) || fold(g.topChannel).includes(q));
-      }
-
-      // Sorting
-      const sortKey = state.cumulativeSortCol || "total";
-      const isAsc = state.cumulativeSortAsc;
-      list.sort((a, b) => {
-        let va = a[sortKey];
-        let vb = b[sortKey];
-        if (sortKey === "dim") { va = a.key; vb = b.key; }
-        if (typeof va === "string") return isAsc ? va.localeCompare(vb, "tr") : vb.localeCompare(va, "tr");
-        va = va == null ? -999999 : va;
-        vb = vb == null ? -999999 : vb;
-        return isAsc ? va - vb : vb - va;
-      });
+    function renderCumulativeSummary() {
+      const records = filteredRecords();
+      const list = cumulativeGroups(records);
+      $$("[data-cum-sort]").forEach(th => setAriaSort(th, th.dataset.cumSort === (state.cumulativeSortCol || "total"), state.cumulativeSortAsc));
 
       // Grand Totals
       const grandTotal = records.length;
@@ -4516,39 +4497,25 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       `;
     }
 
+    // Semicolon separated: what Excel opens as columns in Türkiye. Text that a spreadsheet
+    // would run as a formula gets a leading apostrophe.
+    function csvCell(value) {
+      if (typeof value === "number") return String(value).replace(".", ",");
+      let cell = String(value ?? "");
+      if (/^[=+\-@\t\r]/.test(cell)) cell = "'" + cell;
+      return /[;"\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell;
+    }
+
     function exportCumulativeCSV() {
-      const records = filteredRecords();
-      const dim = state.cumulativeDimension || "unit";
-      const groups = new Map();
-      records.forEach(r => {
-        const key = text(r[dim]) || "Belirtilmemiş";
-        if (!groups.has(key)) groups.set(key, { key, total: 0, open: 0, closed: 0, cancelled: 0, hired: 0, offers: 0, days: [] });
-        const g = groups.get(key);
-        g.total += 1;
-        if (isOpenStatus(r.status)) g.open += 1;
-        if (isClosedStatus(r.status)) g.closed += 1;
-        if (isCancelledStatus(r.status)) g.cancelled += 1;
-        if (hasHiredEmployee(r.hired_employee)) g.hired += 1;
-        if (r.has_offer) g.offers += 1;
-        if (r.lead_time_days != null) g.days.push(r.lead_time_days);
-      });
-
       const headers = ["Grup", "Toplam_Talep", "Acik_Talep", "Kapanan_Talep", "Iptal_Talep", "Ise_Alinan", "Verilen_Teklif", "Ort_Teklif_Suresi_Gun"];
-      const rows = Array.from(groups.values()).map(g => {
-        const avg = average(g.days);
-        return [
-          `"${g.key.replace(/"/g, '""')}"`,
-          g.total, g.open, g.closed, g.cancelled, g.hired, g.offers,
-          avg != null ? Math.round(avg) : ""
-        ].join(",");
-      });
-
-      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const rows = cumulativeGroups(filteredRecords()).map(g =>
+        [g.key, g.total, g.open, g.closed, g.cancelled, g.hired, g.offers, g.avgDays != null ? Math.round(g.avgDays) : ""]);
+      const csvContent = "\uFEFF" + [headers, ...rows].map(row => row.map(csvCell).join(";")).join("\r\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `IseAlim_Ozet_${dim}_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `IseAlim_Ozet_${state.cumulativeDimension || "unit"}_${toIsoDay(istanbulToday())}.csv`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -4617,7 +4584,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         </tr>
       `).join("") : `<tr><td colspan="8" style="text-align: center; color: var(--slate-400); padding: 2rem;">Aktif filtrelerde işe alınan aday yok</td></tr>`;
 
-      $("#candidatesPageInfo").textContent = `${formatNumber(records.length)} işe alımdan ${start + 1}–${Math.min(start + size, records.length)} gösteriliyor`;
+      $("#candidatesPageInfo").textContent = `${formatNumber(records.length)} işe alımdan ${records.length ? start + 1 : 0}–${Math.min(start + size, records.length)} gösteriliyor`;
       renderPagination("#candidatesPagination", state.candidatePage, pages, p => {
         state.candidatePage = p;
         renderCandidates();
@@ -4641,7 +4608,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
           <td><code>${escapeHtml(text(r.ptf))}</code></td>
           <td>${escapeHtml(text(r.unit))}</td>
           <td><strong>${escapeHtml(text(r.position_name))}</strong></td>
-          <td><span class="pill ${isOpenStatus(r.status) ? "pill-blue" : (fold(r.status).includes("kapat") ? "pill-green" : "pill-red")}">${escapeHtml(text(r.status))}</span></td>
+          <td><span class="pill ${isOpenStatus(r.status) ? "pill-blue" : (isClosedStatus(r.status) ? "pill-green" : "pill-red")}">${escapeHtml(text(r.status))}</span></td>
           <td>${escapeHtml(text(r.process_step))}</td>
           <td>${escapeHtml(text(r.hiring_manager))}</td>
           <td>${escapeHtml(text(r.responsible))}</td>
@@ -4654,7 +4621,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         </tr>
       `).join("") : `<tr><td colspan="14" style="text-align: center; color: var(--slate-400); padding: 2rem;">Eşleşen kayıt yok</td></tr>`;
 
-      $("#recordsPageInfo").textContent = `${formatNumber(records.length)} kayıttan ${start + 1}–${Math.min(start + size, records.length)} gösteriliyor`;
+      $("#recordsPageInfo").textContent = `${formatNumber(records.length)} kayıttan ${records.length ? start + 1 : 0}–${Math.min(start + size, records.length)} gösteriliyor`;
       renderPagination("#recordsPagination", state.recordPage, pages, p => {
         state.recordPage = p;
         renderRecords();
@@ -4682,7 +4649,8 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     function renderAll() {
       renderGlobalFilterBadge();
       const filtered = filteredRecords();
-      $("#datasetMeta").textContent = `${state.sourceFile} · ${formatNumber(filtered.length)} / ${formatNumber(state.records.length)} kayıt`;
+      const sample = state.sourceFile === "ise_alim_dummy_data.xlsx" ? " · sentetik örnek veri, gerçek kişi yok" : "";
+      $("#datasetMeta").textContent = `${state.sourceFile} · ${formatNumber(filtered.length)} / ${formatNumber(state.records.length)} kayıt${sample}`;
       $("#footerDataset").textContent = `${state.sourceFile} · ${formatNumber(state.records.length)} satır yüklendi · Salt okunur tek sayfa uygulama`;
       $("#pipelineTabBadge").textContent = formatNumber(filtered.length);
 
@@ -4726,7 +4694,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         const blob = new Blob([output], { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+        const stamp = toIsoDay(istanbulToday()).replace(/-/g, "");
         link.href = url;
         link.download = `Recruitment_Dashboard_Portable_${stamp}.html`;
         document.body.appendChild(link);
@@ -5013,7 +4981,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       for (const [id, field] of [["#referencedInterviewChart", "MÜLAKAT SONUCU"], ["#referencedFinalChart", "FİNAL"], ["#referencedMmpiChart", "MMPI"], ["#referencedWallChart", "WALL STREET"], ["#referencedContractChart", "SÖZLEŞME TÜRÜ"], ["#referencedCallbackChart", "GERİ DÖNÜŞ"]]) {
         chart(id, filtered.map(row => ({ value: row.cells[field]?.trim() || "" })), field, shown);
       }
-      const quality = analyzeReferencedQuality(filtered, { today: new Date().toISOString().slice(0, 10) });
+      const quality = analyzeReferencedQuality(filtered, { today: toIsoDay(istanbulToday()) });
       const summary = $("#referencedQualitySummary"); summary.replaceChildren();
       [[`Filtreli aday: ${formatNumber(shown)}`], [`Sorunlu kayıt: ${formatNumber(quality.counts.withIssues)}`], [`Eksik tarih: ${formatNumber(quality.counts.missing)}`], [`Geçersiz tarih: ${formatNumber(quality.counts.invalid)}`], [`Sıra dışı kronoloji: ${formatNumber(quality.counts.reversed)}`], [`Gelecek tarih: ${formatNumber(quality.counts.future)}`]].forEach(([text]) => {
         const chip = document.createElement("span"); chip.className = "ref-quality-chip"; chip.textContent = text; summary.append(chip);
@@ -5119,7 +5087,9 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         sourceFile: sourceName,
         sheetName: targetSheet,
         headers: matrix[0] || [],
-        rows: matrix.slice(1)
+        // Date cells become plain days. As Date objects the portable export would write them
+        // as UTC instants, which in Türkiye fall on the day before.
+        rows: matrix.slice(1).map(row => row.map(value => value instanceof Date ? text(value) : value))
       };
 
       applyPayload(payload);
@@ -5173,7 +5143,10 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         $("#referencedDropzone").classList.add("is-loaded");
         $("#referencedDropzone .drop-title").textContent = "Başka Excel yükle";
         $("#referenceRecentBadge").textContent = formatNumber(parsed[referencedName].rows.length);
-        $("#referencedSearch").value = "";
+        // A filter value of the previous file may not exist in this one.
+        referencedFilters = { position: "", result: "", year: "", ref: "" };
+        referencedQualityQuery = "";
+        ["#referencedSearch", "#referencedSearchTop", "#referencedQualitySearch"].forEach(id => { $(id).value = ""; });
         renderReferencedSheet();
         navigate("reference-recent");
         return { file: file.name, kind: "referenced", detail: Object.entries(parsed).map(([name, data]) => `${name}: ${formatNumber(data.rows.length)} aday`).join(" · ") };
@@ -5271,7 +5244,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         if (internLoaded) {
           const internCard = $("#internImportResult");
           if (internCard && target !== internCard) {
-            internCard.innerHTML = `<div class="import-result-line import-result-ok">✅ Staj paneli güncellendi (${formatNumber(internState.rows.length)} aday). Detay için Intern Recruitment sekmesine bakın.</div>`;
+            internCard.innerHTML = `<div class="import-result-line import-result-ok">✅ Staj paneli güncellendi (${formatNumber(internState.rows.length)} aday). Detay için Staj Yönetimi sekmesine bakın.</div>`;
           }
         }
         if (candidateLoaded) {
@@ -5507,7 +5480,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
 
     function parseWorkdays(value) {
       const days = new Set();
-      String(value ?? "").split(";").forEach(part => {
+      String(value ?? "").split(/[;,\n]/).forEach(part => {
         const key = part.trim().toLocaleLowerCase("tr");
         if (key in TR_WEEKDAYS) days.add(TR_WEEKDAYS[key]);
       });
@@ -6580,12 +6553,13 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     }
     function ctMoney(value) {
       if (typeof value === "number") return Number.isFinite(value) && value > 0 ? value : null;
+      const thousands = /^\D*\d{1,3}([.,]\d+)?\s*(k|bin)\b/i.test(String(value ?? "")) ? 1000 : 1; // "60k", "45 bin"
       let t = String(value ?? "").replace(/[\s₺TLtl]/g, "").replace(/[^\d.,-]/g, "");
       if (!t) return null;
       if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
-      else if (/^\d+,\d+$/.test(t)) t = t.replace(",", ".");
       else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, "");
-      const num = Number(t);
+      else if (/^\d+,\d+$/.test(t)) t = t.replace(",", ".");
+      const num = Number(t) * thousands;
       return Number.isFinite(num) && num > 0 ? num : null;
     }
     function ctResultKey(value) {
@@ -6654,9 +6628,11 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         const stageIdx = ctStageIndex(stageRaw);
         let reached = result === "hired" ? 6 : Math.max(0, stageIdx);
         if (result !== "hired" && stageIdx < 0 && fold(reason).includes("teklif")) reached = 4;
-        const declined = result !== "hired" && reached === 4 && /(ret|red|reddet|kabul etmedi)/.test(fold(`${stageRaw} ${reason}`));
+        // The offer stage ends in an acceptance only for candidates who went on from it:
+        // a candidate who dropped out there declined or lost the offer, whatever the reason text says.
         const offered = reached >= 4;
-        const pending = result === "active" && reached === 4;
+        const declined = result === "rejected" && reached === 4;
+        const pending = reached === 4 && !declined;
         const firstDate = parseAnyDate(get(row, "İlk Görüşme Tarihi"));
         const startDate = parseAnyDate(get(row, "İş Başı Tarihi"));
         const tth = firstDate && startDate ? Math.round((startDate - firstDate) / 86400000) : null;
@@ -6986,7 +6962,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       ct.page = Math.min(ct.page, pages);
       const start = (ct.page - 1) * ct.pageSize;
       const slice = sorted.slice(start, start + ct.pageSize);
-      $("#ctTableHead").innerHTML = `<tr>${CT_TABLE_COLS.map(([k, label]) => `<th class="sortable" data-ct-sort="${k}">${label}${ct.sortKey === k ? (ct.sortAsc ? " ▲" : " ▼") : ""}</th>`).join("")}</tr>`;
+      $("#ctTableHead").innerHTML = `<tr>${CT_TABLE_COLS.map(([k, label]) => `<th class="sortable" tabindex="0" data-ct-sort="${k}"${ct.sortKey === k ? ` aria-sort="${ct.sortAsc ? "ascending" : "descending"}"` : ""}>${label}${ct.sortKey === k ? (ct.sortAsc ? " ▲" : " ▼") : ""}</th>`).join("")}</tr>`;
       const pill = r => `<span class="pill ${r.result === "hired" ? "pill-green" : r.result === "active" ? "pill-blue" : r.result === "rejected" ? "pill-red" : "pill-slate"}">${escapeHtml(r.resultRaw)}</span>`;
       $("#ctTableBody").innerHTML = slice.map(r => `<tr>
         <td><strong>${escapeHtml(r.name)}</strong></td><td>${escapeHtml(r.position)}</td><td>${escapeHtml(r.recruiter)}</td><td>${escapeHtml(r.source)}</td>
@@ -7041,7 +7017,9 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         if (sort) {
           const key = sort.dataset.ctSort;
           if (ct.sortKey === key) ct.sortAsc = !ct.sortAsc; else { ct.sortKey = key; ct.sortAsc = true; }
+          const hadFocus = document.activeElement === sort;
           renderCtTable(ctFiltered());
+          if (hadFocus) $(`[data-ct-sort="${key}"]`)?.focus();
           return;
         }
         if (event.target.closest("#ctReset")) {
@@ -7060,7 +7038,10 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     function navigate(view) {
       currentView = view;
       $$("[data-view-panel]").forEach(panel => panel.classList.toggle("is-active", panel.dataset.viewPanel === view));
-      $$("[data-view]").forEach(button => button.classList.toggle("is-active", button.dataset.view === view));
+      $$("[data-view]").forEach(button => {
+        button.classList.toggle("is-active", button.dataset.view === view);
+        if (button.dataset.view === view) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
+      });
       const showFilterBar = FILTER_VIEWS.has(view);
       $("#globalFilterBar").hidden = !showFilterBar;
       $("#globalFilterCollapseBar").hidden = !showFilterBar;
@@ -7246,7 +7227,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     // ---- Bölüm hesapları ----
     function mrRecruitment(key, useFilters) {
       const recs = useFilters ? filteredRecords() : state.records.filter(r => !recordExcluded(r));
-      const [m0, m1] = mrBounds(key);
+      const m1 = mrBounds(key)[1];
       const inM = (v, k) => mrInPeriod(parseExcelDate(v), Array.isArray(k) ? k : [k]);
       const calc = k => {
         const opened = recs.filter(r => inM(r.position_start_date, k));
@@ -7256,8 +7237,14 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         return { opened, offers, hired, accepted, lead: mrAvg(offers.map(r => r.lead_time_days)) };
       };
       const cur = calc(key), prev = calc(mrPreviousMonths(Array.isArray(key) ? key : [key]));
-      const openAtEnd = recs.filter(r => { const s = parseExcelDate(r.position_start_date); return isOpenStatus(r.status) && s && s <= m1; });
-      const sla = openAtEnd.filter(r => (m1 - parseExcelDate(r.position_start_date)) / 864e5 > 60);
+      // Backlog on the last selected month-end (today, for a month still running): what is open
+      // now plus what was filled only after that day. A cancellation carries no date to go by.
+      const asOf = new Date(Math.min(m1, Date.now()));
+      const openAtEnd = recs.filter(r => {
+        const s = parseExcelDate(r.position_start_date), offer = parseExcelDate(r.offer_date);
+        return s && s <= asOf && (isOpenStatus(r.status) || (offer && offer > asOf));
+      });
+      const sla = openAtEnd.filter(r => Math.floor((asOf - parseExcelDate(r.position_start_date)) / 864e5) > 60);
       const trend = []; for (let i = 11; i >= 0; i--) { const k = mrShift(key, -i); const c = calc(k); trend.push({ key: k, a: c.opened.length, b: c.hired.length }); }
       const byUnit = mrCount(cur.opened, r => text(r.unit) || "Birim belirtilmemiş");
       const chan = r => { const v = text(r.resource); const f = fold(v); if (!v) return "Belirtilmemiş"; if (f.includes("linked")) return "LinkedIn"; if (f.includes("kariyer")) return "Kariyer.net"; return v; };
@@ -7288,7 +7275,6 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     }
     function mrInterns(key) {
       if (!internState.rows || !internState.rows.length) return null;
-      const [m0, m1] = mrBounds(key);
       const rows = internState.rows.map((_, i) => i).filter(i => !internRowCancelled(i)).map(i => ({ i, c: internRowComputedSafe(i) }));
       const active = rows.filter(x => x.c.start && x.c.end && key.some(k => { const [start, end] = mrBounds(k); return x.c.start <= end && x.c.end >= start; }));
       const started = rows.filter(x => x.c.start && mrInPeriod(x.c.start, key));
@@ -7617,7 +7603,12 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         if (!event.target.closest(".multi-filter")) closeAllMultiFilters();
       });
       document.addEventListener("keydown", event => {
-        if (event.key === "Escape") closeAllMultiFilters();
+        if (event.key === "Escape") {
+          const open = document.activeElement?.closest?.(".multi-filter")?.querySelector("[data-multi-trigger]");
+          closeAllMultiFilters();
+          open?.focus();
+        }
+        if ((event.key === "Enter" || event.key === " ") && event.target.matches?.("th.sortable")) { event.preventDefault(); event.target.click(); }
       });
 
       $("#clearGlobalFilters").addEventListener("click", () => {
@@ -7763,10 +7754,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         referencedFilters = { position: "", result: "", year: "", ref: "" };
         referencedQualityQuery = "";
         referencedPage = 0;
-        referencedFilters = { position: "", result: "", year: "", ref: "" };
-        referencedQualityQuery = "";
         $("#referencedSearch").value = "";
-        $("#referencedQualitySearch").value = "";
         $("#referencedQualitySearch").value = "";
         renderReferencedSheet();
       });

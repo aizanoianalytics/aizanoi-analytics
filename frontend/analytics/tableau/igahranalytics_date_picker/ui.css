@@ -196,7 +196,7 @@ summary:focus-visible, a:focus-visible {
 
 .dp-primary { background: var(--accent); border: 1px solid var(--accent); color: #fff; }
 
-.dp-primary[disabled] { opacity: 0.55; cursor: wait; }
+.dp-primary[disabled], .dp-ghost[disabled] { opacity: 0.55; cursor: not-allowed; }
 
 .dp-ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
 

@@ -720,6 +720,26 @@ class BaseContractTests(unittest.TestCase):
         self._sleep_patcher.stop()
 
     # ------------------------------------------------------------------ 18
+    def test_final_answers_are_not_asked_again(self) -> None:
+        """An unknown symbol or a ban is one request; a Retry-After is capped."""
+        from markets.providers import base, binance, fintable
+
+        def http_error(code: int, body: bytes = b"{}"):
+            return urllib.error.HTTPError("https://example.test", code, "x", {}, io.BytesIO(body))
+
+        for provider, module, error in (
+            (fintable.FintableProvider(), fintable, http_error(404, b'{"error":{"type":"not_found"}}')),
+            (fintable.FintableProvider(), fintable, http_error(403)),
+            (binance.BinanceProvider(), binance, http_error(418)),
+        ):
+            with mock.patch.object(module.urllib.request, "urlopen", side_effect=error) as opened, mock.patch.object(base.time, "sleep") as slept:
+                with self.assertRaises(Exception):
+                    provider._request_json("/x")
+                self.assertEqual(opened.call_count, 1)
+                slept.assert_not_called()
+        self.assertEqual(base.retry_after_seconds("86400", 5.0), base.MAX_RETRY_AFTER_SECONDS)
+        self.assertEqual(base.retry_after_seconds("Wed, 21 Oct 2026 07:28:00 GMT", 5.0), 5.0)
+
     def test_retry_with_backoff_respects_retry_after(self) -> None:
         """On 429, the provider sleeps for Retry-After before retrying."""
         retry_after_value = 2.5

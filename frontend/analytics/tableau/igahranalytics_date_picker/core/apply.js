@@ -10,27 +10,31 @@
  * - Verification re-reads the resulting filter metadata: a matching caption
  *   with matching day bounds is `applied-verified`; unreadable metadata is
  *   `applied-unverified`; a missing caption or mismatched bounds is
- *   `mismatch`; a rejected apply is `failed`.
+ *   `mismatch`; a rejected apply is `failed`. Tableau returns bounds as
+ *   DataValue objects holding text such as "2025-03-31 00:00:00".
  * - createLatestQueue serializes Apply presses so overlapping requests cannot
  *   interleave: the running request finishes, superseded pending requests
  *   resolve `{ superseded: true }`, and only the latest committed range runs.
  */
 
-import { parseCivilDate, toTableauRange } from './dates.js';
+import { civilToString, parseCivilDate, toTableauRange } from './dates.js';
 import { resolveWorksheet } from './settings.js';
 
 export const MAX_CONCURRENCY = 3;
 export const NULL_OPTION = 'NON_NULL_VALUES';
 
-function sameDay(value, civil) {
-  return (
-    value instanceof Date &&
-    !Number.isNaN(value.getTime()) &&
-    value.getFullYear() === civil.year &&
-    value.getMonth() === civil.month - 1 &&
-    value.getDate() === civil.day
-  );
+/** Civil day of a filter bound, or null when it cannot be read with certainty. */
+function boundDay(bound) {
+  const isObject = bound !== null && typeof bound === 'object' && !(bound instanceof Date);
+  for (const value of isObject ? [bound.nativeValue, bound.value] : [bound]) {
+    if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10);
+    const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]|$)/.exec(typeof value === 'string' ? value.trim() : '');
+    if (iso) return civilToString({ year: Number(iso[1]), month: Number(iso[2]), day: Number(iso[3]) });
+  }
+  return null; // locale text such as 1/2/2025 is ambiguous
 }
+
+const targetKey = (target) => target.worksheetId || target.worksheetName;
 
 function errorMessage(error) {
   return error instanceof Error ? error.message : String(error);
@@ -43,19 +47,23 @@ async function verifyApplied(sheet, caption, start, end) {
   } catch {
     return { status: 'applied-unverified', detail: 'filter metadata unavailable after apply' };
   }
-  const match = (Array.isArray(filters) ? filters : []).find(
+  const matches = (Array.isArray(filters) ? filters : []).filter(
     (filter) => String(filter.fieldName) === caption,
   );
-  if (!match) {
+  if (matches.length === 0) {
     return { status: 'mismatch', detail: `no resulting filter named ${JSON.stringify(caption)}` };
   }
-  if (match.minValue !== undefined && match.maxValue !== undefined) {
-    if (sameDay(match.minValue, start) && sameDay(match.maxValue, end)) {
-      return { status: 'applied-verified' };
-    }
-    return { status: 'mismatch', detail: 'resulting filter bounds differ from the applied range' };
+  // The same caption can also carry a month or year filter without bounds.
+  const ranges = matches
+    .map((filter) => [boundDay(filter.minValue), boundDay(filter.maxValue)])
+    .filter(([min, max]) => min && max);
+  if (ranges.length === 0) {
+    return { status: 'applied-unverified', detail: 'Tableau did not return readable filter bounds' };
   }
-  return { status: 'applied-verified' };
+  if (ranges.some(([min, max]) => min === civilToString(start) && max === civilToString(end))) {
+    return { status: 'applied-verified' };
+  }
+  return { status: 'mismatch', detail: 'resulting filter bounds differ from the applied range' };
 }
 
 async function runWithLimit(tasks, limit) {
@@ -89,7 +97,7 @@ export async function applyMappings({
   const sheets = Array.isArray(worksheets) ? worksheets : [];
   const selected = (Array.isArray(targets) ? targets : []).filter(
     (target) => target.enabled !== false
-      && (!onlyWorksheetIds || onlyWorksheetIds.has(target.worksheetId)),
+      && (!onlyWorksheetIds || onlyWorksheetIds.has(targetKey(target))),
   );
   const tasks = selected.map((target) => async () => {
     const sheet = resolveWorksheet(target, sheets);
@@ -144,10 +152,11 @@ export async function applyMappings({
  * Clear only mapped targets that opted into Reset. Unrelated filters and
  * reset-disabled mappings are never touched.
  */
-export async function clearMappings({ worksheets, targets } = {}) {
+export async function clearMappings({ worksheets, targets, onlyWorksheetIds = null } = {}) {
   const sheets = Array.isArray(worksheets) ? worksheets : [];
   const selected = (Array.isArray(targets) ? targets : []).filter(
-    (target) => target.enabled !== false && target.resetEnabled !== false,
+    (target) => target.enabled !== false && target.resetEnabled !== false
+      && (!onlyWorksheetIds || onlyWorksheetIds.has(targetKey(target))),
   );
   const tasks = selected.map((target) => async () => {
     const sheet = resolveWorksheet(target, sheets);

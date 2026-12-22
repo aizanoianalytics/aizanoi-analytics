@@ -30,7 +30,7 @@ synthetic data before trusting any number.
   calculations in the workbook where needed, and keep the extension on
   the date fields those calculations consume.
 - DATETIME sources rely on the inclusive end-of-day bound
-  (`23:59:59.999` local). If a mapping cannot preserve it, add a
+  (`23:59:59`). If a mapping cannot preserve it, add a
   calculated DATE-truncated field and map that instead.
 
 ## Required filters and discovery diagnostics

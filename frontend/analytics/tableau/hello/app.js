@@ -13,6 +13,7 @@
   var message = document.getElementById('state-message');
   var actions = document.getElementById('actions');
   var retry = document.getElementById('retry-button');
+  var NO_HOST = /not running inside an iframe, desktop, or popup window/i;
   var modeFact = document.getElementById('fact-mode');
 
   function setState(state, badgeText, bodyText, showRetry) {
@@ -51,7 +52,13 @@
         'dashboard, worksheet or data source information.',
         false
       );
-    }).catch(function () {
+    }).catch(function (error) {
+      // The SDK is always loaded, so a plain browser is recognised by the
+      // SDK's own "no host" answer, not by a missing `tableau` object.
+      if (NO_HOST.test(String((error && error.message) || error))) {
+        markDemo();
+        return;
+      }
       // Never surface the raw SDK error: it can include workbook, proxy or
       // policy details. The fixed message is actionable without disclosure.
       setState(
@@ -66,11 +73,8 @@
   }
 
   retry.addEventListener('click', function () {
-    if (typeof tableau === 'undefined') {
-      markDemo();
-      return;
-    }
-    initializeTableau();
+    // The SDK remembers a failed handshake; only a fresh page tries again.
+    window.location.reload();
   });
 
   if (typeof tableau === 'undefined' || !tableau.extensions || !tableau.extensions.initializeAsync) {

@@ -1,6 +1,8 @@
 # igahranalytics_date_picker — Product & Engineering Specification
 
-**Status:** Planned / engineering handoff (not implemented)
+**Status:** Implemented; manual acceptance on corporate Tableau Desktop pending
+(`frontend/analytics/tableau/igahranalytics_date_picker/MANUAL_ACCEPTANCE.md`).
+This file is the original brief and keeps its wording.
 **Priority:** High
 **Product type:** Tableau Dashboard Extension (NOT Viz Extension)
 **Canonical identifier:** igahranalytics_date_picker

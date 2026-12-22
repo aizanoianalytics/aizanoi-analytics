@@ -33,7 +33,9 @@ excluded. Use fabricated dates only — no real employee records.
   dialog booted without the Tableau handshake and Save will not persist.
 - [ ] E. Apply `01.01.2025–31.03.2025`: all three mapped filters change,
   the excluded worksheet does not, unrelated (organization etc.) filters
-  persist. Details list per-sheet `applied-verified`.
+  persist. Details say “uygulandı ve doğrulandı” /
+  “applied and verified” per sheet. Open one filter in Tableau and read its
+  bounds: they must be exactly 01.01.2025 and 31.03.2025, not a day earlier.
 - [ ] F. Boundary `2025-12-31 → 2026-01-01`; an end-of-day timestamp record
   (e.g. `2026-01-01 17:45`) stays inside an inclusive DATETIME range;
   change an organization filter and re-apply (no interference); **Reset**
