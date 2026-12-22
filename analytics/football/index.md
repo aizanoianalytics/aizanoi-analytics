@@ -4,8 +4,7 @@ Scope: the raw club-football dataset kept in this repository, its provenance and
 
 ## Files
 
-- `data/raw/Matches.csv` — 238,858 league matches in 38 divisions, 48 columns, byte-identical to the source.
-- `data/raw/EloRatings.csv` — 273,972 club Elo snapshots (1st and 15th of each month), byte-identical to the source.
+- `data/raw/Matches.csv` — 238,858 league matches in 38 divisions, 42 columns. Third-party ratings were removed; see `DATA_NOTES.md`.
 - `data/raw/LICENSE-club-football-match-data.txt` — the compiler's MIT licence. Keep it beside the CSV files.
 - `data/source.json` — source commit, checksums, row counts and citation.
 - [`DATA_NOTES.md`](DATA_NOTES.md) — column dictionary, coverage by league and the defects a consumer must handle.
@@ -16,4 +15,4 @@ The CSV files live outside `frontend/`, so `scripts/deploy-public.sh` never publ
 
 ## Updating
 
-Copy both CSV files from a newer source commit, then update `data/source.json` in the same change. `tests/analytics-football-raw.test.mjs` fails until the checksums, sizes and row counts agree.
+Copy `Matches.csv` from a newer source commit, cut the columns named in `data/source.json`, then update `data/source.json` in the same change. `tests/analytics-football-raw.test.mjs` fails until the checksums, sizes and row counts agree.
