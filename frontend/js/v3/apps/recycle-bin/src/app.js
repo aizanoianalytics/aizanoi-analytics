@@ -31,6 +31,9 @@ export async function mountRecycleBin({ container, capabilities }) {
     const seq = ++refreshSeq;
     const items = await filesystem.childrenOf(filesystem.recycleId);
     if (closed || seq !== refreshSeq) return;
+    const rowOf = (element) => [...listEl.querySelectorAll('.az-recycle-row')].findIndex((row) => row.contains(element));
+    const focusedRow = rowOf(document.activeElement);
+    const focusedAttr = document.activeElement?.dataset?.binDelete ? 'data-bin-delete' : 'data-bin-restore';
     emptyButton.disabled = items.length === 0;
     countEl.textContent = `${items.length} item${items.length === 1 ? '' : 's'}`;
     listEl.innerHTML = items.length
@@ -38,13 +41,20 @@ export async function mountRecycleBin({ container, capabilities }) {
         <div class="az-recycle-row" role="listitem">
           <span class="az-recycle-kind">${node.kind === 'folder' ? 'Folder' : 'File'}</span>
           <strong>${esc(node.name)}</strong>
-          <small>${node.kind === 'file' ? filesystem.formatSize(node.size) : `${(node.children || []).length} items`} · deleted ${node.updatedAt ? new Date(node.updatedAt).toLocaleDateString('en-GB') : ''}</small>
+          <small>${node.kind === 'file' ? filesystem.formatSize(node.size) : `${(node.children || []).length} item${(node.children || []).length === 1 ? '' : 's'}`} · deleted ${node.updatedAt ? new Date(node.updatedAt).toLocaleDateString('en-GB') : ''}</small>
           <span class="az-system-spacer"></span>
           <button class="az-button" type="button" data-bin-restore="${esc(node.id)}" aria-label="Restore ${esc(node.name)}">Restore</button>
           <button class="az-button" type="button" data-bin-delete="${esc(node.id)}" aria-label="Permanently delete ${esc(node.name)}">Delete</button>
         </div>`).join('')
       : '<div class="az-empty-state" role="listitem"><div><h3>Recycle Bin is empty</h3><p>Items you move to the Recycle Bin from Workspace land here first, so you can restore them.</p></div></div>';
+    // A change made in another window redraws the list; keyboard focus stays on the same row.
+    if (focusedRow >= 0) focusSuccessor(focusedAttr, focusedRow);
   }
+  let changeTimer = null;
+  const stopListening = filesystem.onChange(() => {
+    clearTimeout(changeTimer);
+    changeTimer = setTimeout(() => { refresh().catch(() => {}); }, 80);
+  });
 
   /** After a mutation, keep keyboard focus on the next logical row (or the heading when none is left). */
   function focusSuccessor(attr, index) {
@@ -78,10 +88,12 @@ export async function mountRecycleBin({ container, capabilities }) {
     if (restoreId) {
       const node = await filesystem.getNode(restoreId);
       const index = [...listEl.querySelectorAll('[data-bin-restore]')].findIndex((b) => b.dataset.binRestore === restoreId);
-      await filesystem.restoreNode(restoreId);
-      sound.play('notification');
+      const restored = await filesystem.restoreNode(restoreId);
+      const location = restored ? await filesystem.locateNode(restoreId) : null;
+      if (restored) sound.play('notification');
       await refresh();
-      announce(`${node?.name || 'Item'} restored to Workspace.`);
+      if (location) announce(`${location.node.name} restored to ${location.folders.map((folder) => folder.name).join(' / ')}.`);
+      else notifications.notify('Recycle Bin', `${node?.name || 'That item'} is no longer in the Recycle Bin.`, 'error');
       return focusSuccessor('data-bin-restore', index);
     }
     const deleteId = event.target.closest('[data-bin-delete]')?.dataset.binDelete;
@@ -114,6 +126,8 @@ export async function mountRecycleBin({ container, capabilities }) {
   return {
     cleanup() {
       closed = true;
+      stopListening();
+      clearTimeout(changeTimer);
       container.removeEventListener('click', handleClick);
     },
   };

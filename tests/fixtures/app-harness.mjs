@@ -7,6 +7,8 @@ export async function openPage({ fake = createFakeIndexedDB(), storage = null } 
   const page = installDom();
   if (storage) globalThis.sessionStorage = storage;
   globalThis.indexedDB = fake.indexedDB;
+  // Each page here is its own world; cross-tab messages are covered by workspace-storage.test.mjs.
+  globalThis.BroadcastChannel = undefined;
   runs += 1;
   const fs = await import(`../../frontend/js/v3/workspace/fs.js?harness=${runs}`);
   const { aizanoiDialog, aizanoiPrompt } = await import('../../frontend/js/v3/workspace/dialog.js');

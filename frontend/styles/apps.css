@@ -539,6 +539,8 @@
   .az-winamp .az-button:disabled { opacity:.45; }
   @media (pointer:coarse) {
     .az-calc-key { min-height:52px; }
+    .az-workspace-item { grid-template-columns:minmax(0,1fr) 46px; }
+    .az-workspace-more { min-width:44px;min-height:44px; }
     .az-winamp-row-actions button { min-width:44px; min-height:44px; }
   }
   @media (prefers-reduced-motion:reduce) { .az-camera-stage[data-flash="on"]::after { animation:none; opacity:0; } }
