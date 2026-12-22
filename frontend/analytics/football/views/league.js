@@ -138,4 +138,3 @@ async function historyTab({ info }) {
     ], info.seasons.toReversed())),
   ];
 }
-

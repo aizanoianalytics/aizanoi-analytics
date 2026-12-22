@@ -45,4 +45,3 @@ export function matchLine(season, row) {
   return h('li', { class: 'fc-line' }, h('a', { href: to.match(season.league, season.season, row[COL.day], homeSlug, awaySlug) },
     h('span', { class: 'when' }, dayDate(row[COL.day])), h('span', { class: 'home' }, homeName), h('b', null, row[COL.fh] == null ? 'void' : `${row[COL.fh]}–${row[COL.fa]}`), h('span', { class: 'away' }, awayName)));
 }
-
