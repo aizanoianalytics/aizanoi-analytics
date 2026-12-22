@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-20-nvidia-cascade-3-open-coding-model",
+  "title": "Nvidia releases Cascade-3, a 30B open model tuned for agentic coding",
+  "summary": "Nvidia published Nemotron-Labs Cascade-3-30B-A3B on Hugging Face, an open mixture-of-experts model with about 3 billion active parameters and a 1-million-token context window. The company reports Terminal-Bench 2.1 at 85.3 and SWE Verified at 75.7, though the scores are self-reported and a full technical report was still to come. Nvidia says the model was post-trained on nearly 1 million environments and tasks. The bf16 checkpoint is about 63GB and was tested on H100, H200 and GB200 systems.",
+  "category": "ai",
+  "priority": 66,
+  "sources": [
+    {
+      "publisher": "AI.info",
+      "url": "https://ai.info/daily/2026-12-20",
+      "publishedAt": "2026-12-20T00:30:00Z"
+    },
+    {
+      "publisher": "Hugging Face (Nvidia)",
+      "url": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+      "publishedAt": "2026-12-18T12:00:00Z"
+    }
+  ],
+  "tags": [
+    "nvidia",
+    "open-weights",
+    "coding-models",
+    "mixture-of-experts"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-20T05:00:00Z",
+  "updatedAt": "2026-12-20T05:05:00Z",
+  "retrievedAt": "2026-12-20T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

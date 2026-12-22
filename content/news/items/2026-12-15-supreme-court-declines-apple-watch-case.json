@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-supreme-court-declines-apple-watch-case",
+  "title": "Supreme Court leaves Apple Watch import-ban ruling in place",
+  "summary": "The US Supreme Court declined on Monday to hear Apple's challenge to the International Trade Commission's patent ruling that briefly blocked imports of Apple Watch Series 9 and Ultra 2 in 2023. Apple had asked whether Masimo, now owned by Danaher, had a domestic industry in blood-oxygen sensing. Apple said the decision does not affect US availability of its blood-oxygen feature; a $634 million jury verdict remains on appeal.",
+  "category": "technology",
+  "priority": 58,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "apple",
+    "supreme-court",
+    "patents"
+  ],
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/world/us-supreme-court-turns-down-apple-watch-import-ban-case-2026-12-14/",
+      "publishedAt": "2026-12-14T16:00:00Z"
+    },
+    {
+      "publisher": "WHBL",
+      "url": "https://whbl.com/2026/12/14/us-supreme-court-turns-down-apple-watch-import-ban-case",
+      "publishedAt": "2026-12-14T08:48:00Z"
+    }
+  ]
+}

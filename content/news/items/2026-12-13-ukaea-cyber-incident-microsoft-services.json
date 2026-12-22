@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-13-ukaea-cyber-incident-microsoft-services",
+  "title": "UK Atomic Energy Authority restricts Microsoft services after a cyber incident",
+  "summary": "The UK Atomic Energy Authority said a cyber incident that began on Wednesday led it to close some Microsoft services as a precaution, while all operational sites and activity remain safe and secure. The Financial Times reported on 12 December that staff still could not reach Microsoft email and Teams, and the authority said recovery work was under way as part of a phased return. Britain's National Cyber Security Centre separately urged organisations to patch a critical .NET Framework flaw, warning last month that AI-powered attacks on critical infrastructure should be anticipated.",
+  "category": "technology",
+  "priority": 52,
+  "sources": [
+    {
+      "publisher": "Reuters (via Yahoo)",
+      "url": "https://yahoo.com/news/articles/uk-atomic-energy-authority-hit-140221510.html",
+      "publishedAt": "2026-12-12T14:02:00Z"
+    }
+  ],
+  "tags": [
+    "cybersecurity",
+    "ukaea",
+    "critical-infrastructure",
+    "ai-risk"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-13T05:00:00Z",
+  "updatedAt": "2026-12-13T05:00:00Z",
+  "retrievedAt": "2026-12-13T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

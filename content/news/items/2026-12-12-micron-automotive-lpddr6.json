@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-12-micron-automotive-lpddr6",
+  "title": "Micron ships the first automotive-grade LPDDR6 samples",
+  "summary": "Micron said on December 10 that it is the first memory maker to ship qualified samples of automotive-grade LPDDR6, which it says delivers about 80% more bandwidth than a comparable LPDDR5X configuration and more than 2 TB/s of system memory bandwidth across 15 packages. Samples went to Qualcomm, Mobileye, MediaTek and other partners for platform evaluation rather than mass production. Micron reports quarterly results on December 17.",
+  "category": "technology",
+  "priority": 52,
+  "sources": [
+    {
+      "publisher": "Micron Technology",
+      "url": "https://investors.micron.com/news/press-release/2026/Micron-First-to-Ship-Automotive-Grade-LPDDR6-Accelerating-AI-at-the-Intelligent-Edge",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    },
+    {
+      "publisher": "Morningstar (GlobeNewswire)",
+      "url": "https://morningstar.com/news/globe-newswire/9893974/micron-first-to-ship-automotive-grade-lpddr6-accelerating-ai-at-the-intelligent-edge",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "micron",
+    "memory",
+    "automotive",
+    "lpddr6",
+    "physical-ai"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-12T05:00:00Z",
+  "updatedAt": "2026-12-12T05:00:00Z",
+  "retrievedAt": "2026-12-12T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

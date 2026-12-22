@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-17-anthropic-arm-model-hardware-standard",
+  "title": "Anthropic names Arm leading co-developer of device standard for AI agents",
+  "summary": "Anthropic confirmed Arm as a leading co-developer of its Model Hardware Standard, a specification that lets AI agents operate physical equipment under device-level safety limits, and said the partners plan to open-source it. Arm contributed networking features that extend the standard from single laboratory instruments to large fleets and to low-power chips such as a temperature sensor's processor. Anthropic said Infineon, NXP, Universal Robots, AWS and Oracle are building on the research preview.",
+  "category": "ai",
+  "priority": 56,
+  "sources": [
+    {
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/news/model-hardware-standard-arm",
+      "publishedAt": "2026-12-16T17:00:00Z"
+    },
+    {
+      "publisher": "Arm",
+      "url": "https://newsroom.arm.com/news/arm-anthropic-model-hardware-standard",
+      "publishedAt": "2026-12-16T17:00:00Z"
+    }
+  ],
+  "tags": [
+    "anthropic",
+    "arm",
+    "robotics",
+    "standards"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-17T05:00:00Z",
+  "updatedAt": "2026-12-17T05:05:00Z",
+  "retrievedAt": "2026-12-17T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

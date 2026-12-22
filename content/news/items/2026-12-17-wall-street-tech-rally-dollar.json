@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-17-wall-street-tech-rally-dollar",
+  "title": "Tech rally lifts Wall Street as dollar hits 21-month high",
+  "summary": "US stocks closed higher on Wednesday, led by semiconductors, as the S&P 500 gained 1.17% to 6,974.07 and the Nasdaq Composite added 1.48% to 23,448.50. Micron rose 7.9% after signing an $8.5 billion agreement to supply Apple with US-made memory chips, and the PHLX semiconductor index jumped 6%. The dollar climbed to its highest since March 2025, while futures implied an 82.7% chance of a Federal Reserve rate increase in January.",
+  "category": "economy-markets",
+  "priority": 66,
+  "sources": [
+    {
+      "publisher": "Reuters via Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-rise-ai-110731765.html",
+      "publishedAt": "2026-12-16T21:24:00Z"
+    },
+    {
+      "publisher": "Reuters via Investing.com",
+      "url": "https://www.investing.com/news/economy-news/trading-day-stocks-bounce-back-dollar-surges-5091150",
+      "publishedAt": "2026-12-16T22:06:00Z"
+    }
+  ],
+  "tags": [
+    "wall-street",
+    "dollar",
+    "fed",
+    "semiconductors"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-17T05:00:00Z",
+  "updatedAt": "2026-12-17T05:05:00Z",
+  "retrievedAt": "2026-12-17T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

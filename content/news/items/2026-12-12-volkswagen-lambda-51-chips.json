@@ -1,0 +1,33 @@
+{
+  "id": "2026-12-12-volkswagen-lambda-51-chips",
+  "title": "Volkswagen to co-design its own car chips at Dresden's Transparent Factory",
+  "summary": "Volkswagen Group said on December 11 that it will co-develop a family of automotive systems-on-chip called Lambda 51 with unnamed international technology partners, designing silicon around its own vehicle platforms rather than adapting software to standard parts. Research will be centred at the Transparent Factory in Dresden, which becomes the group's semiconductor innovation hub, while manufacturing stays with chipmakers. The first vehicles using the chips are targeted for the first half of the 2030s.",
+  "category": "technology",
+  "priority": 58,
+  "sources": [
+    {
+      "publisher": "Volkswagen Group",
+      "url": "https://www.volkswagen-group.com/en/press-releases/volkswagen-group-plans-to-develop-tailor-made-chips-for-next-generation-vehicles-with-technology-partners-20911",
+      "publishedAt": "2026-12-11T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "volkswagen",
+    "semiconductors",
+    "automotive",
+    "dresden",
+    "software-defined-vehicles"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-12T05:00:00Z",
+  "updatedAt": "2026-12-12T05:00:00Z",
+  "retrievedAt": "2026-12-12T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

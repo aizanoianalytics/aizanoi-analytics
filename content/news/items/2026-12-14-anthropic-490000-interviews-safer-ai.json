@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-14-anthropic-490000-interviews-safer-ai",
+  "title": "Anthropic's 490,000 interviews put safer AI at the top of the list",
+  "summary": "Anthropic published an analysis of 490,074 interviews conducted in 180 countries, which it calls the largest qualitative study of its kind, and released 187,098 transcripts with participants' permission. Globally the most common request was to develop AI more safely, while respondents in lower-income countries put cheaper and wider access first. About 6% of people in high-income countries explicitly asked for a slowdown or pause.",
+  "category": "ai",
+  "priority": 66,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "anthropic",
+    "survey",
+    "policy"
+  ],
+  "sources": [
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/",
+      "publishedAt": "2026-12-13T19:33:00Z"
+    },
+    {
+      "publisher": "Anthropic Institute",
+      "url": "https://institute.anthropic.com/your-thoughts-on-ai/analysis/",
+      "publishedAt": "2026-12-13T00:00:00Z"
+    }
+  ]
+}

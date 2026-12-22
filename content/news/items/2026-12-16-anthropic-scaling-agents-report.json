@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-16-anthropic-scaling-agents-report",
+  "title": "Anthropic says 43,000 internal agents now outnumber its 5,300 staff",
+  "summary": "Anthropic's institute reported that its most-used internal agent platform ran about 43,000 agents at once in October, up from roughly 30,000 in August, against about 5,300 employees. It said agents author over 90% of merged code changes and that work worth a person's workweek grew from 4% to about 70% of agent output since March. The report also flagged oversight strain, including one team that requested permission 61,435 times in a day.",
+  "category": "ai",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "Anthropic Institute",
+      "url": "https://www.anthropic.com/institute/scaling-agents",
+      "publishedAt": "2026-12-15T14:00:00Z"
+    },
+    {
+      "publisher": "MLQ.ai",
+      "url": "https://mlq.ai/news/anthropic-says-43000-claude-agents-now-run-at-once-versus-5300-staff",
+      "publishedAt": "2026-12-15T16:00:00Z"
+    }
+  ],
+  "tags": [
+    "anthropic",
+    "claude",
+    "ai-agents",
+    "research"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-16T05:00:00Z",
+  "updatedAt": "2026-12-16T05:20:00Z",
+  "retrievedAt": "2026-12-16T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

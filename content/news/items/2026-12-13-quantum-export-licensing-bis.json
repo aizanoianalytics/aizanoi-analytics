@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-13-quantum-export-licensing-bis",
+  "title": "Washington puts quantum cooling and chip-design software under worldwide licences",
+  "summary": "A Federal Register notice published on 11 December puts large helium refrigeration systems, cryogenic electronic computer design automation software, ultra-stable resonator cavities and backside power delivery technology under worldwide export licensing, Reuters reported. The Bureau of Industry and Security said the refrigeration systems uniquely meet the cooling needs of cryptographically relevant quantum computers. Quantum machines are not publicly known to threaten encryption today, but attention has grown as AI models find weaknesses in widely used cryptography.",
+  "category": "technology",
+  "priority": 60,
+  "sources": [
+    {
+      "publisher": "Reuters (via The Star)",
+      "url": "https://thestar.com.my/tech/tech-news/2026/12/12/us-to-require-export-licenses-for-quantum-related-tech-amid-encryption-fears",
+      "publishedAt": "2026-12-12T02:25:00Z"
+    }
+  ],
+  "tags": [
+    "quantum-computing",
+    "export-controls",
+    "semiconductors",
+    "policy"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-13T05:00:00Z",
+  "updatedAt": "2026-12-13T05:00:00Z",
+  "retrievedAt": "2026-12-13T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

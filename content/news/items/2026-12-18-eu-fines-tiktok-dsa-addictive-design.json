@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-18-eu-fines-tiktok-dsa-addictive-design",
+  "title": "EU fines TikTok €1.91bn and orders changes to addictive design",
+  "summary": "The European Commission fined TikTok €1.91 billion under the Digital Services Act for failing to assess and mitigate the risks of its addictive design, its largest penalty yet under the law. Brussels cited infinite scroll, autoplay and highly personalised feeds, and ordered the platform to disable key features, add effective screen-time breaks and prevent night-time use by minors. TikTok, which has 189 million EU users, said it will appeal. It has three months to pay and until the end of May 2027 to submit a compliance plan.",
+  "category": "technology",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "European Commission",
+      "url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2854",
+      "publishedAt": "2026-12-17T11:30:00Z"
+    },
+    {
+      "publisher": "Euronews",
+      "url": "https://www.euronews.com/2026/12/17/eu-fines-tiktok-191-billion-and-orders-overhaul-of-addictive-features",
+      "publishedAt": "2026-12-17T12:30:00Z"
+    }
+  ],
+  "tags": [
+    "tiktok",
+    "eu",
+    "dsa",
+    "regulation"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-18T05:00:00Z",
+  "updatedAt": "2026-12-18T05:05:00Z",
+  "retrievedAt": "2026-12-18T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

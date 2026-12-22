@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-19-us-stocks-third-straight-gain",
+  "title": "S&P 500 closes above 7,300 as Wall Street posts a third straight gain",
+  "summary": "US stocks finished the week higher on Friday, with the S&P 500 rising 1.46% to 7,301.33 for a 3.33% weekly gain and the Nasdaq Composite adding 1.92% to 24,888.18. The Dow Jones Industrial Average gained 1.23% to 49,574.63 and the Russell 2000 0.72% to 2,687.17. All 11 S&P 500 sectors advanced, the VIX fell 14.67% to 17.39 and the 10-year Treasury yield slipped 1 basis point to 4.98%. Micron dropped 6.22% the day after reporting record results.",
+  "category": "economy-markets",
+  "priority": 82,
+  "sources": [
+    {
+      "publisher": "CEO Economy",
+      "url": "https://ceoeconomy.com/article/nyse-market-close-2026-12-18",
+      "publishedAt": "2026-12-18T22:30:00Z"
+    },
+    {
+      "publisher": "MarketsOnDeck",
+      "url": "https://marketsondeck.net/market-tape/2026-12-18/",
+      "publishedAt": "2026-12-18T22:45:00Z"
+    }
+  ],
+  "tags": [
+    "wall-street",
+    "stocks",
+    "s-p-500",
+    "nasdaq"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-19T05:00:00Z",
+  "updatedAt": "2026-12-19T05:05:00Z",
+  "retrievedAt": "2026-12-19T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

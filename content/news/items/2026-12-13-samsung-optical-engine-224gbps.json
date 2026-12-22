@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-13-samsung-optical-engine-224gbps",
+  "title": "Samsung puts a 224 Gbps optical engine beside a 4nm logic die",
+  "summary": "Samsung Electronics and its Advanced Institute of Technology will present a co-packaged optical engine at IEDM in San Francisco on 14 December, after bonding a photonic chip made on a 300mm wafer to an electronic chip built on Samsung's 4nm process using heat and pressure. Seven of eight channels carried data at a combined 224 Gbps, and the team demonstrated a 32 Gbps link at an estimated 3.85 picojoules per bit including an external laser. Samsung targets optical engines in 2027 and a turnkey co-packaged optics service in 2029.",
+  "category": "technology",
+  "priority": 62,
+  "sources": [
+    {
+      "publisher": "The Korea Herald",
+      "url": "https://www.koreaherald.com/article/10967037",
+      "publishedAt": "2026-12-11T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "samsung",
+    "silicon-photonics",
+    "co-packaged-optics",
+    "semiconductors"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-13T05:00:00Z",
+  "updatedAt": "2026-12-13T05:00:00Z",
+  "retrievedAt": "2026-12-13T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

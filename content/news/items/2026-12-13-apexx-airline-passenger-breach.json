@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-13-apexx-airline-passenger-breach",
+  "title": "A payment processor breach exposed data on more than 575,000 airline passengers",
+  "summary": "Ryanair, Jet2 and Wizz Air reported cyberattacks on 12 December centred on APEXX, a London-headquartered payment processor. Ryanair said about 500,000 passengers had names, contact details and booking references exposed but no payment information, and that the incident did not affect its own systems. Jet2 put its figure at about 75,000 customers, including 23 whose payment details were accessed, and Virgin Atlantic later said about 100 of its customers were affected. LOT's parent group reported a separate breach at a claims provider.",
+  "category": "technology",
+  "priority": 56,
+  "sources": [
+    {
+      "publisher": "Reuters (via Yahoo Finance)",
+      "url": "https://finance.yahoo.com/news/data-breaches-hit-european-budget-155055970.html",
+      "publishedAt": "2026-12-12T15:50:00Z"
+    }
+  ],
+  "tags": [
+    "cybersecurity",
+    "data-breach",
+    "airlines",
+    "payments"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-13T05:00:00Z",
+  "updatedAt": "2026-12-13T05:00:00Z",
+  "retrievedAt": "2026-12-13T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
