@@ -1,11 +1,13 @@
 import { COL, dayToIso, outcome, standings } from '../core.js';
 import { load, loadIndex, loadSeason } from '../data.js';
-import { a, banner, choice, clock, clubLink, dayLong, fixed, formDots, h, isoDate, monthName, num, percent, seasonLabel, section, select, signed, splitBar, table, tabs, tile, to } from '../dom.js';
-import { lineChart } from '../charts.js';
+import { a, ask, banner, choice, clock, clubLink, dayLong, fixed, formDots, h, isoDate, monthName, num, opening, percent, ruler, seasonLabel, section, select, signed, splitBar, table, tabs, tick, tile, to, word } from '../dom.js';
+import { columnChart, dotGrid, gapChart, lineChart } from '../charts.js';
+import { amount, names, seasonLead, the } from '../headlines.js';
+import { shirtOf } from '../colours.js';
 
 const TABS = [['table', 'Table'], ['matches', 'Matches'], ['stats', 'Statistics'], ['history', 'All seasons']];
 
-export async function league(id, wantedSeason, wantedTab) {
+export async function league(id = 'T1', wantedSeason, wantedTab) {
   const index = await loadIndex();
   const info = index.leagues.find((item) => item.id === id);
   if (!info) return null;
@@ -13,52 +15,60 @@ export async function league(id, wantedSeason, wantedTab) {
   const season = summary[0];
   const tab = TABS.some(([key]) => key === wantedTab) ? wantedTab : 'table';
   const data = await loadSeason(id, season);
-  const at = info.seasons.indexOf(summary);
-  const step = (offset, text, label) => { const other = info.seasons[at + offset]; return other ? a(to.league(id, other[0], tab), text, { class: 'fc-step', 'aria-label': `${label}, ${seasonLabel(other[0])}` }) : h('span', { class: 'fc-step off', 'aria-hidden': 'true' }, text); };
   const view = { table: tableTab, matches: matchesTab, stats: statsTab, history: historyTab }[tab];
+  const leagues = index.leagues.map((item) => [item.id, `${index.countries[item.country]}: ${item.name}`]);
+  const name = (key) => index.leagues.find((item) => item.id === key).name;
+  const years = info.seasons.map(([key, , , , state]) => ({ href: to.league(id, key, tab === 'table' ? null : tab), label: seasonLabel(key), short: `’${(key.split('-')[1] ?? key).slice(-2)}`, open: state === 'partial' }));
   return {
     title: `${info.name} ${seasonLabel(season)}`,
     nodes: [
-      h('header', { class: 'fc-head' }, h('p', { class: 'fc-kicker' }, index.countries[info.country]), h('h1', null, info.name),
-        h('div', { class: 'fc-bar' }, step(-1, '‹', 'Previous season'), select('Season', info.seasons.toReversed().map(([key]) => [key, seasonLabel(key)]), season, (key) => { location.hash = to.league(id, key, tab); }), step(1, '›', 'Next season'))),
+      ask('League and season', the(info.name) === info.name ? '' : 'The ', word('League', leagues, id, (key) => { location.hash = to.league(key); }, name), ' in ', word('Season', info.seasons.toReversed().map(([key]) => [key, seasonLabel(key)]), season, (key) => { location.hash = to.league(id, key, tab === 'table' ? null : tab); })),
+      ruler('Season', years, info.seasons.indexOf(summary)),
       tabs('League pages', TABS.map(([key, text]) => [to.league(id, season, key), text, key]), tab),
-      tab === 'history' ? null : status(info, summary, data),
       await view({ index, info, data, season, summary }),
     ],
   };
 }
 
-function status(info, [season, n, expected, , state], data) {
-  if (state === 'partial') return banner(h('b', null, 'Incomplete season. '), `The source has ${num(n)} of ${num(expected)} matches for ${seasonLabel(season)}, so this is not the final table.`);
-  if (state === 'short') return banner(`This season was stopped or cut short. All ${num(n)} matches that were played are here, but the official table may use points per match.`);
+const LEAGUE_NOTE = 'Three points for a win, then goal difference and goals scored. Points deductions and head-to-head tie-breaks are not applied, so it can differ from the official table.';
+
+/** The computed table with names, and the sentence its rows allow. */
+export function seasonStory(info, [, have, expected, , state], data) {
+  const lines = standings(data.clubs.length, data.rows, { skip: data.playoffs });
+  const named = lines.map((line) => ({ ...line, slug: data.clubs[line.club][0], name: data.clubs[line.club][1] }));
   const last = data.rows.at(-1);
-  if (state === 'open') return banner(`Season in progress. Results run to ${isoDate(dayToIso(last[COL.day]))}, where the source stops.`);
-  if (state === 'cut') return banner(`The source stops for this league on ${isoDate(info.to)}, during the season.`);
-  return null;
+  return { lines: named, story: seasonLead({ state, have, expected, date: isoDate(dayToIso(last[COL.day])), lines: named, note: info.note }) };
 }
 
-function tableTab({ info, data }) {
+function tableTab({ info, data, summary }) {
+  const state = summary[4];
+  const { lines, story } = seasonStory(info, summary, data);
+  const marks = data.clubs.some(([slug]) => shirtOf(slug));
   const host = h('div');
   let venue = 'all';
   const draw = () => {
-    const lines = standings(data.clubs.length, data.rows, { venue: venue === 'half' ? 'all' : venue, half: venue === 'half', skip: data.playoffs });
+    const rows = standings(data.clubs.length, data.rows, { venue: venue === 'half' ? 'all' : venue, half: venue === 'half', skip: data.playoffs });
     host.replaceChildren(table(`${info.name} ${seasonLabel(data.season)} table`, [
       { label: '#', num: true, class: 'rank', get: (_, position) => position + 1 },
-      { label: 'Club', get: (line) => clubLink(...data.clubs[line.club]) },
-      { label: 'P', title: 'Played', num: true, get: (line) => line.p }, { label: 'W', title: 'Won', num: true, get: (line) => line.w }, { label: 'D', title: 'Drawn', num: true, get: (line) => line.d }, { label: 'L', title: 'Lost', num: true, get: (line) => line.l },
+      { label: 'Club', get: (line) => { const [slug, name] = data.clubs[line.club]; return [marks && tick(slug, true), clubLink(slug, name)]; } },
+      { label: 'P', title: 'Played', num: true, wide: true, get: (line) => line.p }, { label: 'W', title: 'Won', num: true, get: (line) => line.w }, { label: 'D', title: 'Drawn', num: true, get: (line) => line.d }, { label: 'L', title: 'Lost', num: true, get: (line) => line.l },
       { label: 'GF', title: 'Goals for', num: true, wide: true, get: (line) => line.gf }, { label: 'GA', title: 'Goals against', num: true, wide: true, get: (line) => line.ga }, { label: 'GD', title: 'Goal difference', num: true, get: (line) => signed(line.gf - line.ga) },
       { label: 'Pts', title: 'Points', num: true, class: 'strong', get: (line) => line.pts },
-      { label: 'Last five', wide: true, get: (line) => formDots(line.form.slice(-5).map(([result]) => result)) },
-    ], lines));
+    ], rows, { rowProps: (_, position) => (position || state === 'partial' ? null : { class: 'sub' }) }));
   };
   draw();
-  const order = standings(data.clubs.length, data.rows, { skip: data.playoffs }).slice(0, 4);
-  const race = order.map((line) => { let points = 0; return { name: data.clubs[line.club][1], points: [[0, 0], ...line.form.map(([result], game) => [game + 1, points += result === 'W' ? 3 : result === 'D' ? 1 : 0])] }; });
+  const race = lines.slice(0, 4).map((line) => { let sum = 0; return { name: line.name, points: [[0, 0], ...line.form.map(([result], game) => [game + 1, sum += result === 'W' ? 3 : result === 'D' ? 1 : 0])] }; });
+  const played = new Set(lines.map((line) => line.p));
   const awarded = data.awarded.length;
+  const left = data.playoffs.length;
+  const gaps = lines.length > 1 && gapChart({ label: `Clubs placed at their points, from ${lines[0].pts} down to ${lines.at(-1).pts}. The table holds the same numbers.`, rows: lines.map((line, position) => ({ label: line.name, value: line.pts, slot: state === 'partial' || position > 1 ? undefined : position })), open: state === 'partial' });
   return [
-    section(null, null, choice('Which matches count', [['all', 'Overall'], ['home', 'Home'], ['away', 'Away'], ['half', 'At half-time']], venue, (key) => { venue = key; draw(); }), host,
-      h('p', { class: 'fc-note' }, 'Computed from the results: three points for a win, then goal difference and goals scored. Points deductions and head-to-head tie-breaks are not applied, so it can differ from the official table. ', info.note, ' ', awarded ? `${awarded} ${awarded === 1 ? 'result was' : 'results were'} awarded without being played and ${awarded === 1 ? 'counts' : 'count'} here.` : '', data.playoffs.length ? ` ${data.playoffs.length} play-off ${data.playoffs.length === 1 ? 'match is' : 'matches are'} left out.` : '')),
-    section('Points race', 'Points after each match for the top four.', lineChart({ title: 'Points after each match', series: race, xText: (x, short) => (short ? String(x) : `After ${x} ${x === 1 ? 'match' : 'matches'}`), yText: (y) => String(Math.round(y)), zero: true })),
+    h('div', { class: 'fc-two' },
+      opening({ ...story, chart: gaps }),
+      section(state === 'full' ? 'The full table' : state === 'partial' ? 'Table of the matches we have' : 'The table so far', null, choice('Which matches count', [['all', 'Overall'], ['home', 'Home'], ['away', 'Away'], ['half', 'At half-time']], venue, (key) => { venue = key; draw(); }), host,
+        h('p', { class: 'fc-note' }, played.size === 1 ? `Every club played ${amount(lines[0]?.p ?? 0, 'match', 'matches')}. ` : '', LEAGUE_NOTE, info.note ? ` ${info.note}` : '', awarded ? ` ${awarded} ${awarded === 1 ? 'result looks' : 'results look'} awarded without being played and ${awarded === 1 ? 'counts' : 'count'} here.` : '', left ? ` ${left} play-off ${left === 1 ? 'match is' : 'matches are'} left out.` : ''))),
+    h('div', { class: 'fc-two' }, race.length > 1 ? section('How the points added up', state === 'partial' ? 'Points after each match we have, for the four clubs with the most.' : 'Points after each match, for the top four.', lineChart({ label: 'Points after each match', series: race, xText: (x, short) => (short ? String(x) : `After ${amount(x, 'match', 'matches')}`), yText: (y) => String(Math.round(y)), zero: true, height: 380 })) : null,
+      section('Last five matches', 'The latest one is on the right.', table('Last five matches of every club', [{ label: 'Club', get: (line) => clubLink(line.slug, line.name) }, { label: 'Result', class: 'end', get: (line) => formDots(line.form.slice(-5).map(([result]) => result)) }], lines))),
   ];
 }
 
@@ -74,7 +84,12 @@ function matchesTab({ data }) {
     host.replaceChildren(...[...Map.groupBy(rows.reverse(), ([row]) => row[COL.day])].map(([day, list]) => h('section', null, h('h3', null, dayLong(day)), h('ul', null, list.toSorted((p, q) => p[1] - q[1]).map(([row, position]) => fixture(data, row, position))))));
   };
   draw();
-  return section(null, null, h('div', { class: 'fc-bar' }, monthPick, select('Club', [['', 'All clubs'], ...data.clubs.map(([, name], position) => [String(position), name])], '', (key) => { club = key; draw(); })), h('p', { class: 'fc-note' }, 'Kick-off times are as the source gives them, which fits UK time. Smaller scores are half-time.'), host);
+  const scored = data.rows.filter((row) => row[COL.fh] != null);
+  const goals = (rows) => rows.reduce((sum, row) => sum + row[COL.fh] + row[COL.fa], 0);
+  const perMonth = months.map((key) => [key, scored.filter((row) => dayToIso(row[COL.day]).startsWith(key))]).filter(([, rows]) => rows.length);
+  return [opening({ title: `${amount(goals(scored), 'goal')} in ${amount(scored.length, 'match', 'matches')}`, say: [`That is ${fixed(goals(scored) / (scored.length || 1))} per match in ${seasonLabel(data.season)}. The columns show the average of each month.`, scored.length < data.expected && data.status === 'partial' ? ` The source has only ${num(data.rows.length)} of ${num(data.expected)} matches.` : ''],
+    chart: perMonth.length > 1 ? columnChart({ label: 'Goals per match by month', head: 'Goals per match', items: perMonth.map(([key, rows]) => ({ label: monthName(key), short: monthName(key).slice(0, 3), value: goals(rows) / rows.length, detail: `per match, ${amount(rows.length, 'match', 'matches')}`, open: rows.length < 10 })), text: (value) => value.toFixed(2) }) : null, after: perMonth.some(([, rows]) => rows.length < 10) && perMonth.length > 1 ? h('p', { class: 'fc-note' }, 'Hollow columns are months with fewer than ten matches.') : null }),
+  section(null, null, h('div', { class: 'fc-bar' }, monthPick, select('Club', [['', 'All clubs'], ...data.clubs.map(([, name], position) => [String(position), name])], '', (key) => { club = key; draw(); })), h('p', { class: 'fc-note' }, 'Kick-off times are as the source gives them, which fits UK time. Smaller scores are half-time.'), host)];
 }
 
 export function fixture(data, row, position) {
@@ -82,7 +97,7 @@ export function fixture(data, row, position) {
   const [awaySlug, awayName] = data.clubs[row[COL.away]];
   const result = outcome(row[COL.fh], row[COL.fa]);
   const tag = data.awarded.includes(position) ? 'awarded' : data.playoffs.includes(position) ? 'play-off' : row[COL.hh] == null ? '' : `${row[COL.hh]}–${row[COL.ha]}`;
-  return h('li', { class: 'fc-fixture' }, h('a', { href: to.match(data.league, data.season, row[COL.day], homeSlug, awaySlug) }, h('span', { class: 'when' }, clock(row[COL.time])), h('span', { class: result === 'H' ? 'home win' : 'home' }, homeName), h('b', null, result ? `${row[COL.fh]}–${row[COL.fa]}` : 'no result'), h('span', { class: result === 'A' ? 'away win' : 'away' }, awayName), h('small', null, tag)));
+  return h('li', { class: 'fc-fixture' }, h('a', { href: to.match(data.league, data.season, row[COL.day], homeSlug, awaySlug) }, h('span', { class: 'when' }, clock(row[COL.time])), h('span', { class: result === 'H' ? 'home win' : 'home' }, homeName), h('b', { class: result ? null : 'none' }, result ? `${row[COL.fh]}–${row[COL.fa]}` : 'no result'), h('span', { class: result === 'A' ? 'away win' : 'away' }, awayName), h('small', null, tag)));
 }
 
 const PER_CLUB = [['sh', 'Shots'], ['th', 'On target'], ['ch', 'Corners'], ['foh', 'Fouls'], ['yh', 'Yellow'], ['rh', 'Red']];
@@ -109,7 +124,15 @@ function statsTab({ info, data }) {
   const average = (line, key) => (line.stats[key][1] ? line.stats[key][0] / line.stats[key][1] : null);
   const has = PER_CLUB.filter(([key]) => clubs.some((line) => line.stats[key][1]));
   const shots = info.coverage.shots;
+  if (!rows.length) return section('No results yet', 'The source has no result for this season.');
+  const [homeShare, awayShare] = [count('H') / rows.length, count('A') / rows.length];
+  const totals = rows.map((row) => row[COL.fh] + row[COL.fa]);
+  const spreadOf = Array.from({ length: 8 }, (_, total) => totals.filter((value) => (total === 7 ? value >= 7 : value === total)).length);
+  const common = spreadOf.indexOf(Math.max(...spreadOf));
   return [
+    opening({ title: percent(homeShare) === percent(awayShare) ? `Home and away sides each won ${percent(homeShare)} of matches` : homeShare > awayShare ? `Home sides won ${percent(homeShare)} of matches, visitors ${percent(awayShare)}` : `Visitors won ${percent(awayShare)} of matches, home sides ${percent(homeShare)}`,
+      say: [`From ${amount(rows.length, 'match', 'matches')} with a result in ${seasonLabel(data.season)}. The columns count matches by their total number of goals.`],
+      chart: columnChart({ label: 'Matches by total goals', head: 'Matches', items: spreadOf.map((value, total) => ({ label: total === 7 ? 'Seven goals or more' : amount(total, 'goal'), short: total === 7 ? '7+' : String(total), value, tone: total === common ? 'hot' : null, detail: `matches, ${percent(value / rows.length)}` })), text: (value) => num(value) }) }),
     h('div', { class: 'fc-tiles' }, tile('Goals per match', fixed(goals / rows.length), `${num(goals)} in ${num(rows.length)} matches`), tile('Both teams scored', percent(total((row) => row[COL.fh] > 0 && row[COL.fa] > 0) / rows.length)), tile('Three goals or more', percent(total((row) => row[COL.fh] + row[COL.fa] > 2) / rows.length)),
       [['sh', 'Shots'], ['ch', 'Corners'], ['foh', 'Fouls'], ['yh', 'Yellow cards'], ['rh', 'Red cards']].map(([key, text]) => { const entry = mean(key); return entry && tile(text, fixed(entry[0], key === 'rh' ? 2 : 1), detail(entry)); })),
     section('Results', null, splitBar([{ label: 'Home wins', value: count('H'), tone: 'home' }, { label: 'Draws', value: count('D'), tone: 'draw' }, { label: 'Away wins', value: count('A'), tone: 'away' }])),
@@ -128,11 +151,19 @@ async function historyTab({ info }) {
   const ticks = (low, high, count) => info.seasons.map((_, position) => position).filter((position) => (high - position) % Math.max(1, Math.ceil((high - low + 1) / count)) === 0);
   const line = (value) => trends.map((row) => [order.get(row[1]), row[2] ? value(row) : null]);
   const missing = info.missing.length ? banner('The source has no matches at all for ', info.missing.map(seasonLabel).join(', '), '.') : null;
+  const complete = info.seasons.filter(([, , , , state]) => state === 'full' || state === 'short');
+  const firsts = [...Map.groupBy(complete, (row) => row[5])].map(([slug, rows]) => ({ slug, name: rows[0][6], seasons: rows.map(([season]) => season) })).sort((p, q) => q.seasons.length - p.seasons.length || p.name.localeCompare(q.name));
+  const [best, next] = firsts;
+  const did = info.note ? 'had the most points' : 'came first';
+  const title = !best ? `${info.name}, season by season` : best.seasons.length === 1 ? `No club ${did} twice in ${amount(complete.length, 'complete season')}` : next?.seasons.length === best.seasons.length ? `${names(firsts.filter((item) => item.seasons.length === best.seasons.length).map((item) => item.name))} ${did} ${best.seasons.length} times each` : `${best.name} ${did} in ${best.seasons.length} of ${amount(complete.length, 'complete season')}`;
+  const others = firsts.length - 12;
   return [
+    opening({ title, say: ['Each mark is a season on top of the computed table. Points deductions are not applied, and incomplete seasons are left out.', others > 0 ? ` ${amount(others, 'more club')} did it too.` : ''],
+      chart: best ? dotGrid({ label: `Clubs on top of the ${info.name} table, by season`, columns: info.seasons.map(([season]) => seasonLabel(season)), rows: firsts.slice(0, 12).map((item, position) => ({ label: item.name, hot: position === 0, at: item.seasons.map((season) => order.get(season)) })) }) : null }),
     missing,
     h('div', { class: 'fc-two' },
-      section(null, null, lineChart({ title: 'Goals per match', series: [{ name: 'Goals', points: line((row) => (row[3] + row[4]) / row[2]) }], xText: text, yText: (y) => y.toFixed(2), xTicks: ticks, height: 220 })),
-      section(null, null, lineChart({ title: 'Home wins, share of matches', series: [{ name: 'Home wins', points: line((row) => row[5] / row[2]) }], xText: text, yText: (y) => percent(y), xTicks: ticks, height: 220 }))),
+      section('Goals per match', null, lineChart({ label: 'Goals per match', series: [{ name: 'Goals', points: line((row) => (row[3] + row[4]) / row[2]) }], xText: text, yText: (y) => y.toFixed(2), xTicks: ticks, height: 240 })),
+      section('Home wins', 'Share of matches.', lineChart({ label: 'Home wins, share of matches', series: [{ name: 'Home wins', points: line((row) => row[5] / row[2]) }], xText: text, yText: (y) => percent(y), xTicks: ticks, height: 240 }))),
     section('Every season', 'The leader is the club on top of the computed table.', table(`${info.name} seasons`, [
       { label: 'Season', class: 'nowrap', get: ([season]) => a(to.league(info.id, season, 'table'), seasonLabel(season)) }, { label: 'Leader', get: ([, , , , , slug, name]) => clubLink(slug, name) }, { label: 'Clubs', num: true, wide: true, get: (row) => row[3] }, { label: 'Matches', num: true, get: (row) => num(row[1]) },
       { label: 'Data', get: ([, n, expected, , state]) => (state === 'partial' ? `${percent(n / expected)} of the season` : { full: 'complete', open: 'in progress', cut: 'stops mid-season' }[state]) },

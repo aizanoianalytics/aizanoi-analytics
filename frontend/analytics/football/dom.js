@@ -1,4 +1,5 @@
 // DOM and text helpers. Names come from data files, so every child is a text node.
+import { shirtOf } from './colours.js';
 import { dayToIso, seasonLabel, snapToIso } from './core.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -46,7 +47,45 @@ export const to = {
 export const a = (href, text, props) => h('a', { href, ...props }, text);
 export const clubLink = (slug, name) => a(to.club(slug), name, { class: 'fc-club' });
 
+/** Two shirt colours as a small mark. `keep` holds its place when the colours are unknown. */
+export function tick(slug, keep = false) {
+  const shirt = shirtOf(slug);
+  if (!shirt) return keep ? h('i', { class: 'fc-tick none', 'aria-hidden': 'true' }) : null;
+  return h('i', { class: 'fc-tick', 'aria-hidden': 'true', vars: { '--a': shirt[0], '--b': shirt[1] } });
+}
+
 export const section = (title, intro, ...kids) => h('section', { class: 'fc-card' }, title && h('h2', null, title), intro && h('p', { class: 'fc-note' }, intro), kids);
+
+/** Running text with marked names: strings, { hot } for the subject of the chart, { own } for its rival. */
+export const marked = (parts) => [parts].flat().map((part) => (typeof part === 'string' ? part : h('span', { class: part.hot ? 'fc-hot' : 'fc-own' }, part.hot ?? part.own)));
+
+/** The top of every page: one sentence that is true for the data shown, then one large chart. */
+export const opening = ({ title, say, chart, after }) => h('section', { class: 'fc-lead' }, h('h1', null, title), say && h('p', { class: 'fc-say' }, marked(say)), chart, after);
+
+/** The page's subject as a sentence whose underlined parts can be changed. */
+export const ask = (label, ...parts) => h('div', { class: 'fc-ask', role: 'group', 'aria-label': label }, parts);
+
+/** An underlined word that opens the device's own list. `text` is what the sentence shows. */
+export function word(label, options, value, onchange, text = (key, name) => name) {
+  const shown = h('span', { 'aria-hidden': 'true' });
+  const control = h('select', { 'aria-label': label, onchange: () => { say(); onchange(control.value); } }, options.map(([key, name]) => h('option', { value: key }, name)));
+  const say = () => { shown.textContent = text(control.value, options.find(([key]) => String(key) === control.value)?.[1] ?? ''); };
+  control.value = value;
+  say();
+  return h('span', { class: 'fc-word' }, shown, control);
+}
+
+/** An underlined word that opens a search field below the sentence: returns [button, field]. */
+export function wordSearch(text, label, field) {
+  const box = h('div', { class: 'fc-drawer', hidden: true }, field);
+  const button = h('button', { type: 'button', class: 'fc-word', 'aria-expanded': 'false', 'aria-label': `${text}, ${label}`, onclick: () => { box.hidden = !box.hidden; button.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) box.querySelector('input')?.focus(); } }, text);
+  return [button, box];
+}
+
+/** Every season as a mark on one ruler. Items: { href, label, short, open }; the current one is `at`. The router scrolls to it. */
+export function ruler(label, items, at) {
+  return h('nav', { class: 'fc-ruler', 'aria-label': label }, items.map((item, index) => a(item.href, index === at ? item.label : item.short, { 'aria-label': item.label, 'aria-current': index === at ? 'page' : null, class: item.open ? 'open' : null, title: item.open ? `${item.label}: incomplete` : null })));
+}
 export const tile = (label, value, detail) => h('div', { class: 'fc-tile' }, h('span', { class: 'fc-tile-label' }, label), h('strong', null, value), detail && h('span', { class: 'fc-tile-detail' }, detail));
 export const banner = (...kids) => h('p', { class: 'fc-banner' }, kids);
 export const empty = (text) => h('p', { class: 'fc-empty' }, text);

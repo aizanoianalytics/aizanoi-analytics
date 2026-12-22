@@ -20,7 +20,7 @@ let shown = null;
 
 const parse = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map((part) => { try { return decodeURIComponent(part); } catch { return part; } });
 
-const notice = (title, text, action) => ({ title, nodes: [h('header', { class: 'fc-head' }, h('h1', null, title), h('p', { class: 'fc-sub' }, text)), action] });
+const notice = (title, text, action) => ({ title, nodes: [h('header', { class: 'fc-lead' }, h('h1', null, title), h('p', { class: 'fc-say' }, text), action)] });
 
 async function route() {
   const mine = ++turn;
@@ -38,6 +38,8 @@ async function route() {
   if (mine !== turn) return;
   root.replaceChildren(...page.nodes.flat(Infinity).filter(Boolean));
   root.removeAttribute('aria-busy');
+  const mark = root.querySelector('.fc-ruler [aria-current]');
+  if (mark) mark.parentElement.scrollLeft = mark.offsetLeft - mark.parentElement.offsetLeft - (mark.parentElement.clientWidth - mark.offsetWidth) / 2;
   document.title = name ? `${page.title} · Football centre` : baseTitle;
   // A tab or season change inside one page keeps the reader's place; a new page starts at the top.
   const key = `${name}/${name === 'league' || name === 'club' ? args[0] : name === 'match' ? args.join('/') : ''}`;

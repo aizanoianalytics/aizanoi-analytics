@@ -6,10 +6,11 @@
 <title>Football centre — Aizanoi Analytics</title>
 <meta name="description" content="League tables, results, club pages, Elo ratings, records and trends for 38 football leagues since 2000.">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#f8fbff">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f161d" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://aizanoianalytics.com/analytics/football/">
 <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/styles/tokens.css">
 <link rel="stylesheet" href="/analytics/football/football.css">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aizanoi Analytics">
@@ -27,11 +28,12 @@
 <body class="fc">
 <a class="fc-skip" href="#fc-main" data-football-skip>Skip to content</a>
 <header class="fc-top">
-  <a class="fc-brand" href="/analytics/"><img src="/assets/branding/aizanoi-logo-mark.svg" alt="" width="28" height="28"><span>Aizanoi Analytics</span></a>
+  <a class="fc-brand" href="/analytics/"><img src="/assets/branding/aizanoi-logo-mark.svg" alt="" width="22" height="22"><span>Aizanoi Analytics</span></a>
   <nav class="fc-nav" aria-label="Football centre" data-football-nav>
     <a href="#/" data-view="">Football</a>
-    <a href="#/elo" data-view="elo">Elo</a>
-    <a href="#/compare" data-view="compare">Compare</a>
+    <a href="#/league/T1" data-view="league">Leagues</a>
+    <a href="#/elo" data-view="elo">Ratings</a>
+    <a href="#/compare" data-view="compare">Head to head</a>
     <a href="#/trends" data-view="trends">Trends</a>
     <a href="#/odds" data-view="odds">Odds</a>
     <a href="#/records" data-view="records">Records</a>
@@ -39,10 +41,9 @@
   </nav>
 </header>
 <main id="fc-main" tabindex="-1" data-football>
-  <header class="fc-hero">
-    <p class="fc-kicker">Aizanoi Analytics</p>
+  <header class="fc-lead">
     <h1>Football centre</h1>
-    <p class="fc-lede">League matches, tables and our own club ratings since 2000, in 38 leagues.</p>
+    <p class="fc-say">League matches, tables and our own club ratings since 2000, in 38 leagues.</p>
   </header>
   <noscript><p class="fc-banner">The tables and charts need JavaScript. The raw files are in our <a href="https://github.com/aizanoianalytics/aizanoi-analytics/tree/main/analytics/football">public repository</a>.</p></noscript>
 </main>
