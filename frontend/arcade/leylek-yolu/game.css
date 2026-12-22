@@ -40,7 +40,7 @@ button{cursor:pointer}
 .title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:max(24px,env(safe-area-inset-top)) max(clamp(20px,5vw,72px),env(safe-area-inset-left)) max(26px,env(safe-area-inset-bottom));background:linear-gradient(78deg,rgba(24,42,86,.72) 0%,rgba(24,42,86,.42) 34%,rgba(24,42,86,0) 62%);overflow-y:auto}
 .title-head{margin-top:auto}
 .logo{font:400 clamp(58px,10.5vw,134px)/.92 var(--display);color:#fff6df;letter-spacing:-.01em;text-shadow:0 2px 0 rgba(20,34,72,.5),0 10px 44px rgba(20,34,72,.4)}
-.saying{max-width:34ch;margin-top:12px;color:#fdf0d2;font-size:clamp(17px,1.6vw,21px);text-shadow:0 1px 8px rgba(16,28,64,.7)}
+.saying{padding-top:.75em;max-width:34ch;margin-top:12px;color:#fdf0d2;font-size:clamp(17px,1.6vw,21px);text-shadow:0 1px 8px rgba(16,28,64,.7)}
 #screens .menu{display:grid;gap:9px;width:min(370px,100%)}
 #screens .menu button{display:grid;text-align:left;padding:11px 18px 12px;background:rgba(251,243,223,.95);box-shadow:inset 0 0 0 1.5px var(--line)}
 #screens .menu button.primary{background:var(--cobalt)}
