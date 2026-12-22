@@ -62,7 +62,7 @@ server {
     # Arcade bundles (Trade Arena UI, bot strategies, workers, roster/league JSON) are unversioned:
     # without an explicit policy browsers apply heuristic caching and can mix an old app.js with a new roster.
     # nginx knows no type for .md: without the default the linked BOT_API.md pages download instead of opening.
-    location ^~ /arcade/ { default_type "text/plain; charset=utf-8"; try_files $uri $uri/ =404; expires -1; }
+    location ^~ /arcade/ { default_type text/plain; charset utf-8; try_files $uri $uri/ =404; expires -1; }
     # Kasaba Arena is an owner-supplied Rust/WebAssembly cabinet. Its own snippet
     # is the only place WebAssembly compilation is permitted; the shared arcade
     # policy above stays `script-src 'self'`. A trailing slash is required so the
