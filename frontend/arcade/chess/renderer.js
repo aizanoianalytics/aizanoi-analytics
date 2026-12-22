@@ -6,7 +6,9 @@
   const FONT = '"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",serif';
 
   function create(canvas, options = {}) {
-    const context = canvas.getContext('2d');
+    // Painted by the CPU: the board changes once a move, and a page that waits for a
+    // busy graphics driver cannot receive a bot's answer, so the bot lost on time.
+    const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) throw new Error('Canvas rendering is unavailable');
 
     let destroyed = false;
