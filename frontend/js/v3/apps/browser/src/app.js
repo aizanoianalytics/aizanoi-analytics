@@ -30,6 +30,15 @@ function isBlockedHere(url) {
   return globalThis.location?.protocol === 'https:' && new URL(url).protocol === 'http:';
 }
 
+const HTTP_BLOCKED = 'This address uses http, which cannot be shown inside this secure page.';
+const OWN_SITE = 'Aizanoi pages keep their styles and scripts to themselves, so they open in a tab of their own.';
+
+/** Destinations run without this site's origin, so its own pages would appear here unstyled and broken. */
+function cannotShow(url) {
+  if (isBlockedHere(url)) return HTTP_BLOCKED;
+  return [globalThis.location?.origin, 'https://aizanoianalytics.com'].includes(new URL(url).origin) ? OWN_SITE : '';
+}
+
 export function resolveBrowserInput(value) {
   const raw = String(value || '').trim();
   if (!raw) return null;
@@ -92,6 +101,11 @@ export function mountBrowser({ container }) {
               <button class="az-button" type="button" data-browser-site-home>Open Aizanoi Analytics</button>
             </div>
           </section>
+          <section class="az-browser-home" data-browser-refused hidden>
+            <h2>Open this page in a tab</h2>
+            <p data-browser-refused-text></p>
+            <div class="az-browser-home-actions"><button class="az-button az-hr-primary" type="button" data-browser-external>Open external</button></div>
+          </section>
           <iframe class="az-browser-frame" data-browser-frame title="Browser page" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-scripts" referrerpolicy="no-referrer" hidden></iframe>
         </div>
       </section>
@@ -99,6 +113,7 @@ export function mountBrowser({ container }) {
 
   const frame = container.querySelector('[data-browser-frame]');
   const homePanel = container.querySelector('[data-browser-home-panel]');
+  const refused = container.querySelector('[data-browser-refused]');
   const form = container.querySelector('[data-browser-form]');
   const address = container.querySelector('[data-browser-address]');
   const backButton = container.querySelector('[data-browser-back]');
@@ -123,6 +138,7 @@ export function mountBrowser({ container }) {
     address.value = '';
     frame.hidden = true;
     frame.removeAttribute('src');
+    refused.hidden = true;
     homePanel.hidden = false;
     status.textContent = 'Ready';
     updateNavigationButtons();
@@ -130,9 +146,13 @@ export function mountBrowser({ container }) {
 
   function loadFrame(url, message) {
     lock.textContent = url.startsWith('https:') ? '🔒' : '⚠';
-    if (isBlockedHere(url)) {
+    const reason = cannotShow(url);
+    refused.hidden = !reason;
+    frame.hidden = Boolean(reason);
+    if (reason) {
       frame.removeAttribute('src');
-      status.textContent = 'This address uses http, which cannot be shown inside this secure page. Use Open external.';
+      container.querySelector('[data-browser-refused-text]').textContent = reason;
+      status.textContent = `${reason} Use Open external.`;
       return;
     }
     status.textContent = message;
@@ -143,7 +163,6 @@ export function mountBrowser({ container }) {
     currentUrl = url;
     address.value = url;
     homePanel.hidden = true;
-    frame.hidden = false;
     loadFrame(url, 'Loading…');
     updateNavigationButtons();
   }

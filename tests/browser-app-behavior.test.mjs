@@ -44,3 +44,15 @@ test('an http address explains itself instead of showing a blank frame, and open
   assert.equal(page.container.listenerCount() + page.frame.listenerCount() + page.find('address').listenerCount(), 0);
   assert.equal(document.querySelector('link[data-az-browser-css]'), null);
 });
+
+test('pages of this site are offered in a tab, because without their origin they would appear unstyled', () => {
+  const page = open(); page.go('aizanoianalytics.com/tv/');
+  assert.equal(page.frame.hasAttribute('src'), false); assert.equal(page.frame.hidden, true);
+  assert.equal(page.find('refused').hidden, false); assert.match(page.find('refused-text').textContent, /tab of their own/);
+  page.find('refused').querySelector('[data-browser-external]').click();
+  assert.equal(page.opened[0].url, 'https://aizanoianalytics.com/tv/');
+  page.go('example.com'); assert.equal(page.find('refused').hidden, true); assert.equal(page.frame.hidden, false);
+  page.go('http://old.example/'); assert.equal(page.find('refused').hidden, false);
+  page.find('home').click(); assert.equal(page.find('refused').hidden, true, 'home does not show two panels');
+  page.app.cleanup();
+});

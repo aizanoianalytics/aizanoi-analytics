@@ -170,6 +170,7 @@ export async function mountWebEditor({container,options,capabilities}){
 
   function renderState(message=''){
     drafts.changed();
+    statusEl.classList.toggle('is-error',/^Preview (?:error|unavailable)/.test(message));
     if(message){statusEl.textContent=message;return;}
     if(revision.dirty){statusEl.textContent=`${fileName} · unsaved changes`;return;}
     if(fileId){
@@ -181,7 +182,8 @@ export async function mountWebEditor({container,options,capabilities}){
   function clearPreviewTimer(){
     if(previewTimer!==null){clearTimeout(previewTimer);previewTimer=null;}
   }
-  function showPreviewState(message){
+  function showPreviewState(message,kind='wait'){
+    previewState.dataset.kind=kind; // an error is a strip under the page: what was drawn before it stays readable
     previewState.textContent=message;
     previewState.hidden=false;
   }
@@ -252,7 +254,7 @@ export async function mountWebEditor({container,options,capabilities}){
     if(event.data.type===MESSAGE_ERROR){
       clearPreviewTimer();
       const message=String(event.data.message||'Runtime error').split('\n')[0].slice(0,180);
-      showPreviewState(`Preview error: ${message}`);
+      showPreviewState(`Preview error: ${message}`,'error');
       renderState('Preview error');
     }
   }
