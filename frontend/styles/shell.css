@@ -483,6 +483,11 @@
     color:#fff;
   }
 
+  @media (max-width:599px), (max-height:500px) and (max-width:899px) {
+    /* Start below the floating menu and close buttons. */
+    .az-window[data-app-id="calculator"] .az-calculator-shell { place-items:start center; padding:70px 14px 18px; }
+  }
+
   /* Camera startup/privacy state. */
   .az-window[data-app-id="camera"] .az-camera-privacy {
     display:flex;

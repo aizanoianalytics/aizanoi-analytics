@@ -234,8 +234,8 @@
   }
   .az-news-empty .az-kicker { color:#9a3f27; }
   .az-news-empty { display:grid;place-content:center;text-align:center; }
-  .az-news-empty h3 { margin:5px 0;font:700 clamp(28px,5vw,48px)/1 Georgia,serif; }
-  .az-news-empty p:not(.az-kicker) { max-width:560px;color:#615747;font:16px/1.6 Georgia,serif; }
+  .az-news-empty h3 { margin:5px 0;font:700 clamp(28px,5vw,48px)/1 var(--az-font-display); }
+  .az-news-empty p:not(.az-kicker) { max-width:560px;color:#615747;font:16px/1.6 var(--az-font-display); }
   .az-news-empty .az-button { justify-self:center; }
 
   .az-game-stage { margin-top:12px; }
@@ -299,7 +299,7 @@
 /* Final app surfaces keep the AizanoiOS title bar, but avoid a second fake window inside it. */
   .az-window .az-utility-shell {
     min-height:100%;
-    background:linear-gradient(145deg,rgb(var(--az-tint-rgb) / .98),rgb(var(--az-tint-rgb) / .94));
+    background:var(--az-surface-solid);
   }
   .az-window[data-app-id="forge"] .az-app-shell { height:100%;min-height:0;overflow:hidden; }
   .az-window[data-app-id="forge"] .az-simple-grid { flex:1;min-height:0;overflow:auto;align-content:start; }
@@ -342,11 +342,11 @@
   /* News is an archive/library rather than another generic app-card surface. */
   .az-news-app { min-height:100%;height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;background:#e8dfcf;color:#211d18;scrollbar-width:thin;scrollbar-color:#a58e72 transparent; }
   .az-news-loading { min-height:100%;display:grid;place-items:center;padding:40px;background:linear-gradient(145deg,#eee7da,#ddd0bc);text-align:center; }
-  .az-news-loading h3 { margin:5px 0 8px;font:650 28px/1.05 Georgia,serif; }
+  .az-news-loading h3 { margin:5px 0 8px;font:650 28px/1.05 var(--az-font-display); }
   .az-news-loading p:last-child { margin:0;color:#6f6457;font-size:12px; }
   .az-news-library { min-height:100%;padding:clamp(18px,3vw,34px);background:linear-gradient(180deg,#eee8dc 0,#e6ddce 52%,#ddd0bc 100%); }
   .az-news-library-head { display:flex;align-items:flex-end;justify-content:space-between;gap:22px;padding:4px 2px 20px;border-bottom:1px solid rgba(66,50,34,.25); }
-  .az-news-library-head h2 { margin:2px 0 7px;font:700 clamp(30px,4vw,48px)/.95 Georgia,serif;letter-spacing:-.045em;color:#241d16; }
+  .az-news-library-head h2 { margin:2px 0 7px;font:700 clamp(30px,4vw,48px)/.95 var(--az-font-display);letter-spacing:-.045em;color:#241d16; }
   .az-news-library-head p:last-child { max-width:620px;margin:0;color:#716557;font:13px/1.6 var(--az-font-ui); }
   .az-news-library .az-kicker { color:#8d462d;letter-spacing:.13em; }
   .az-news-feature-shelf { position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px;padding:30px 24px 36px;margin:22px 0 28px;border-radius:22px;background:linear-gradient(145deg,#493426,#2a211c 72%);box-shadow:inset 0 -14px 0 #1c1511,0 18px 42px rgba(56,40,27,.16); }
@@ -357,16 +357,15 @@
   .az-news-volume-edge { position:absolute;inset:0 auto 0 0;width:15px;background:linear-gradient(90deg,#8f6843,#d6bd91 60%,#9f7b55);border-right:1px solid rgba(49,37,25,.28); }
   .az-news-volume-copy { min-height:310px;display:flex;flex-direction:column;padding:30px 28px 25px 36px; }
   .az-news-volume-label { margin:0 0 24px;font:750 10px/1.3 var(--az-font-ui);letter-spacing:.14em;text-transform:uppercase;opacity:.7; }
-  .az-news-volume h3 { margin:0;font:750 clamp(34px,4.7vw,58px)/.84 Georgia,serif;letter-spacing:-.06em; }
+  .az-news-volume h3 { margin:0;font:750 clamp(34px,4.7vw,58px)/.84 var(--az-font-display);letter-spacing:-.06em; }
   .az-news-volume-deck { max-width:520px;margin:20px 0;color:inherit;font:13px/1.45 var(--az-font-ui);opacity:.78; }
   .az-news-volume-meta { display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:auto;font:700 10px var(--az-font-ui);letter-spacing:.06em;text-transform:uppercase;opacity:.64; }
   .az-news-volume-open { min-height:44px;display:inline-flex;align-items:center;justify-content:space-between;gap:18px;margin-top:13px;padding-top:12px;border-top:1px solid currentColor;color:inherit;font:750 12px var(--az-font-ui);text-decoration:none; }
-  .az-news-weekly-mark { position:absolute;right:-27px;top:29px;width:150px;padding:7px 12px;transform:rotate(35deg);background:#d6a84c;color:#1b2130;text-align:center;font:900 10px var(--az-font-ui);letter-spacing:.16em;box-shadow:0 4px 14px rgba(0,0,0,.2); }
   .az-news-weekly-topics { display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px; }
   .az-news-weekly-topics span { padding:5px 7px;border:1px solid rgba(255,255,255,.24);border-radius:999px;font:700 9px var(--az-font-ui);letter-spacing:.06em;text-transform:uppercase; }
   .az-news-shelf { margin:0 0 26px; }
   .az-news-shelf > header,.az-news-reading-list > header { display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:10px; }
-  .az-news-shelf h3,.az-news-reading-list h3 { margin:2px 0 0;color:#2c241c;font:700 23px/1 Georgia,serif;letter-spacing:-.025em; }
+  .az-news-shelf h3,.az-news-reading-list h3 { margin:2px 0 0;color:#2c241c;font:700 23px/1 var(--az-font-display);letter-spacing:-.025em; }
   .az-news-shelf > header > span { color:#746859;font:11px var(--az-font-ui); }
   .az-news-shelf-board { min-height:132px;display:flex;align-items:flex-end;gap:7px;padding:14px 16px 19px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#5a402f,#3a2a21);box-shadow:inset 0 -10px #271c16,0 8px 18px rgba(68,48,33,.14);overflow-x:auto; }
   .az-news-spine { min-width:58px;height:103px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:9px 7px;border:1px solid rgba(63,39,24,.32);border-radius:4px 7px 3px 3px;background:linear-gradient(90deg,#b95d43,#d58a68 22%,#b95d43);box-shadow:2px 3px 7px rgba(0,0,0,.24);color:#fff8e9;text-decoration:none;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--az-font-ui); }
@@ -381,11 +380,18 @@
   .az-news-reading-list > header a { min-height:44px;display:inline-flex;align-items:center;color:#633c2d;font:700 11px var(--az-font-ui);text-underline-offset:4px; }
   .az-news-library-stories { border-top:1px solid rgba(66,50,34,.3); }
   .az-news-library-story { display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,.34fr);gap:20px;padding:15px 2px;border-bottom:1px solid rgba(66,50,34,.18); }
-  .az-news-library-story h4 { margin:3px 0;color:#292118;font:700 18px/1.08 Georgia,serif; }
+  .az-news-library-story h4 { margin:3px 0;color:#292118;font:700 18px/1.08 var(--az-font-display); }
   .az-news-library-story h4 a { color:inherit;text-decoration-color:rgba(66,50,34,.3); }
   .az-news-library-story.is-lead h4 { font-size:clamp(24px,3vw,34px); }
   .az-news-library-story > div > p:last-child { max-width:750px;margin:9px 0 0;color:#655a4d;font:12px/1.55 var(--az-font-ui); }
   .az-news-library-story footer { display:flex;flex-direction:column;justify-content:flex-end;gap:6px;color:#796c5e;font:10px/1.45 var(--az-font-ui); }
+  /* The reading room by lamplight. */
+  :root[data-theme="dark"] :is(.az-news-app,.az-news-library) { background:#1c1713;color:#efe6d8;scrollbar-color:#6b5846 transparent; }
+  :root[data-theme="dark"] .az-news-app :is(.az-news-library-head h2,.az-news-shelf h3,.az-news-reading-list h3,.az-news-library-story h4,.az-news-library-story h4 a) { color:#f3ead9; }
+  :root[data-theme="dark"] .az-news-app :is(.az-news-library-head p,.az-news-library-story p,.az-news-shelf header span,.az-news-reading-list header span) { color:#c3b5a2; }
+  :root[data-theme="dark"] .az-news-library .az-kicker { color:#e9a184; }
+  :root[data-theme="dark"] .az-news-reading-list > header a { color:#efb99f; }
+  :root[data-theme="dark"] .az-news-library-story > div > p:last-child,:root[data-theme="dark"] .az-news-library-story footer { color:#c3b5a2; }
   .az-news-story-sources a { color:#704533;font-weight:700; }
   .az-news-story-sources span { margin:0 3px; }
 
@@ -493,7 +499,7 @@
 }
 
 .az-tv-app{height:100%;max-height:100%}
-.az-tv-media{display:flex;flex-direction:column;gap:6px;background:#f1f5fb;padding:10px 10px 6px}
+.az-tv-media{display:flex;flex-direction:column;gap:6px;background:var(--az-surface-solid);padding:10px 10px 6px}
 .az-tv-stage{padding:clamp(12px,1.5vw,16px);border-radius:20px;background:radial-gradient(circle at 94% 4%,rgba(102,140,207,.22),transparent 40%),linear-gradient(145deg,#111e35,#111926 76%);color:#edf3fb;box-shadow:0 18px 48px rgba(19,39,72,.12)}
 .az-tv-stage-head{display:flex;justify-content:space-between;gap:15px;margin-bottom:10px}
 .az-tv-overline,.az-tv-stage-side>span{color:#aac8ed;font:700 11px/1.4 var(--az-font-ui);letter-spacing:.16em}
@@ -503,7 +509,7 @@
 .az-tv-stage-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.85fr);gap:clamp(10px,1.5vw,16px)}
 .az-tv-player{min-width:0}
 .az-tv-frame{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:#0f1526;box-shadow:0 13px 30px rgba(0,0,0,.27)}
-.az-tv-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.az-tv-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;color-scheme:light}
 .az-tv-player p{margin:4px 0 0;color:#c6d5e5;font-size:12px;line-height:1.5}
 .az-tv-player p a{color:#fff;text-underline-offset:3px}
 .az-tv-stage-side{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -515,7 +521,7 @@
 .az-tv-stage-side a:first-of-type:hover{background:#fff}
 .az-tv-stage-side a:focus-visible,.az-tv-player p a:focus-visible{outline:3px solid #83bfff;outline-offset:3px}
 .az-tv-related{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:2px 4px 4px;flex:none}
-.az-tv-related>span{margin-right:auto;color:#4b5c75;font:700 12px var(--az-font-ui)}
+.az-tv-related>span{margin-right:auto;color:var(--az-text-2);font:700 12px var(--az-font-ui)}
 @media(max-width:750px){.az-tv-media{padding:12px}.az-tv-stage-grid{grid-template-columns:1fr}.az-tv-stage-side{padding:4px 0}.az-tv-stage-side a:first-of-type{margin-top:0}}
 @media(max-width:520px){.az-tv-stage{padding:15px;border-radius:14px}.az-tv-stage-mark{width:38px;height:38px;font-size:19px}.az-tv-frame{border-radius:9px}.az-tv-related>span{flex:0 0 100%}}
 

@@ -29,4 +29,9 @@
   device.addEventListener('change', apply);
   window.addEventListener('storage', function (event) { if (event.key === KEY || event.key === null) apply(); });
   apply();
+  // On phones the section menu is one swipeable row: start it with the current section in view.
+  window.addEventListener('load', function () {
+    var here = document.querySelector('header nav a[aria-current="page"]'), row = here && here.parentElement;
+    if (row && row.scrollWidth > row.clientWidth) row.scrollLeft = here.offsetLeft - row.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
+  });
 })();

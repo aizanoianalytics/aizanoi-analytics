@@ -219,7 +219,7 @@
   .az-launchpad-item small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--az-text-3); font-size: 11px; }
 
   .az-window-menu-grid { grid-template-columns: 1fr 1fr; }
-  .az-settings-grid { grid-template-columns: 1fr; }
+  .az-simple-grid.az-settings-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
   .az-setting-row { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--az-text); font-size: 12px; }
   .az-setting-row input { width: 18px; height: 18px; accent-color: var(--az-accent); }
   .az-settings-wide { grid-column: 1 / -1; min-height: 0; }
@@ -228,7 +228,7 @@
   .az-appearance label { position: relative; cursor: pointer; }
   .az-appearance input { position: absolute; inset: 0; opacity: 0; }
   .az-appearance span { min-height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--az-text-2); font-size: 12.5px; font-weight: 650; }
-  .az-appearance input:checked + span { background: var(--az-raise); color: var(--az-text); box-shadow: 0 2px 8px rgba(20, 30, 50, .14); }
+  .az-appearance input:checked + span { background: rgb(var(--az-glass-rgb)); outline: 1px solid var(--az-border-strong); color: var(--az-text); box-shadow: 0 2px 8px rgba(20, 30, 50, .14); }
   .az-appearance input:focus-visible + span { outline: 3px solid var(--az-focus); outline-offset: 1px; }
   @media (pointer: coarse) { .az-appearance span { min-height: 44px; } }
   .az-wallpaper-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
