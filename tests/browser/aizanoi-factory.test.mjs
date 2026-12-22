@@ -21,7 +21,7 @@ test('Factory standalone boots, shows Free Tour / Battle Mode selector, renders 
     });
     await page.goto(`${base}/arcade/factory/`, { waitUntil: 'domcontentloaded', timeout: 20000 });
     try {
-      await page.waitForFunction(() => window.__ready === true || window.__fatal, null, { timeout: 300000 });
+      await page.waitForFunction(() => window.__ready === true || window.__fatal, null, { timeout: 100000 });
     } catch (error) {
       const state = await page.evaluate(() => ({ boot: document.querySelector('#boot-msg')?.textContent, fatal: window.__fatal, frames: window.__frames })).catch(() => null);
       throw new Error(`Factory boot did not finish: ${JSON.stringify({ state, errors, failed })}`, { cause: error });
