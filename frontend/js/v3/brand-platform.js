@@ -19,17 +19,19 @@ function ensurePlatformStyles(){
   link.dataset.azPlatformPolish='true';
   document.head.appendChild(link);
 }
+// The name voice control hears has to contain the label people read (Workspace is shown as "Files").
+const openName=(app)=>`Open ${app.label}${app.label.toLowerCase().includes(String(app.short||'').toLowerCase())?'':` (${app.short})`}`;
 function appButton(id,className='az-desktop-shortcut'){
   const app=appById(id);if(!app)return '';
-  return `<button class="${className}" type="button" data-app="${esc(app.id)}" aria-label="Open ${esc(app.label)}"><span class="az-desktop-icon"><img src="${esc(app.icon)}" alt=""></span><span class="az-desktop-label">${esc(app.short||app.label)}</span></button>`;
+  return `<button class="${className}" type="button" data-app="${esc(app.id)}" aria-label="${esc(openName(app))}"><span class="az-desktop-icon"><img src="${esc(app.icon)}" alt=""></span><span class="az-desktop-label">${esc(app.short||app.label)}</span></button>`;
 }
 function deviceAppButton(id,className){
   const app=appById(id);if(!app)return '';
-  return `<button class="az-device-app ${className}" type="button" data-app="${esc(app.id)}" aria-label="Open ${esc(app.label)}"><span class="az-device-app-icon"><img src="${esc(app.icon)}" alt=""></span><span class="az-device-app-label">${esc(app.short||app.label)}</span></button>`;
+  return `<button class="az-device-app ${className}" type="button" data-app="${esc(app.id)}" aria-label="${esc(openName(app))}"><span class="az-device-app-icon"><img src="${esc(app.icon)}" alt=""></span><span class="az-device-app-label">${esc(app.short||app.label)}</span></button>`;
 }
 function dockButton(id){
   const app=appById(id);if(!app)return '';
-  return `<button class="az-shelf-button az-shelf-app" type="button" data-app="${esc(app.id)}" data-dock-app="${esc(app.id)}" aria-label="Open ${esc(app.label)}"><img src="${esc(app.icon)}" alt=""><span class="az-dock-tooltip">${esc(app.short||app.label)}</span></button>`;
+  return `<button class="az-shelf-button az-shelf-app" type="button" data-app="${esc(app.id)}" data-dock-app="${esc(app.id)}" aria-label="${esc(openName(app))}"><img src="${esc(app.icon)}" alt=""><span class="az-dock-tooltip">${esc(app.short||app.label)}</span></button>`;
 }
 function runningButton(id){
   const app=appById(id);if(!app)return '';
@@ -106,7 +108,7 @@ function renderTabletHome(){
     <section class="az-tablet-main" aria-label="Aizanoi Analytics tablet applications">
       <header class="az-tablet-section-head">
         <div><span class="az-device-kicker">AIZANOIOS</span><h2>Your apps</h2><p>Focused products and public experiences, arranged for a larger touch screen.</p></div>
-        <button class="az-tablet-apps-button" type="button" data-shell-action="switcher" data-os-launcher aria-label="Open Applications">All apps</button>
+        <button class="az-tablet-apps-button" type="button" data-shell-action="switcher" data-os-launcher>All apps</button>
       </header>
       <section class="az-tablet-app-grid" aria-label="Aizanoi Analytics applications">
         ${PUBLIC_APPS.map((id)=>deviceAppButton(id,'az-tablet-app')).join('')}
