@@ -50,7 +50,7 @@ export async function mount({ container }) {
 
   const note = document.createElement('p');
   note.className = 'ms-app-note';
-  note.textContent = 'Turkish-language retail store studio. Three shops, stock, pricing, staff and customers; everything saves in this browser and nothing leaves the device.';
+  note.textContent = 'Run three shops, in Turkish: stock, prices, staff and customers. Your game is saved in this browser and never leaves your device.';
 
   root.append(head, frame, note);
   container.append(root);

@@ -173,7 +173,7 @@
     function updateHud() {
       utils.setText(scoreEl, Math.floor(score));
       utils.setText(linesEl, lines);
-      const text = over ? `Game over. Final score ${Math.floor(score)}.` : paused ? 'Paused. Press P or Resume to continue.' : 'Stack the forms and clear full lines.';
+      const text = over ? `Game over. Final score ${Math.floor(score)}.` : paused ? 'Paused. Press P or Resume to continue.' : 'Stack the blocks and clear full lines.';
       if (statusEl.dataset.text !== text) { statusEl.dataset.text = text; statusEl.textContent = text; }
     }
     function restart() {

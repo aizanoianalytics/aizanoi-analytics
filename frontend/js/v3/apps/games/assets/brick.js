@@ -174,7 +174,7 @@
       }
       utils.setText(scoreEl, String(score).padStart(4, '0'));
       utils.setText(livesEl, lives);
-      const text = paused ? 'Paused. Press P or Resume to continue.' : over ? (won ? `Stage clear. Final score ${score}.` : `Round over. Final score ${score}.`) : 'Bounce the signal off the paddle and clear every block.';
+      const text = paused ? 'Paused. Press P or Resume to continue.' : over ? (won ? `Stage clear. Final score ${score}.` : `Round over. Final score ${score}.`) : 'Bounce the ball off the paddle and clear every brick.';
       if (statusEl.dataset.text !== text) { statusEl.dataset.text = text; statusEl.textContent = text; }
     }
 

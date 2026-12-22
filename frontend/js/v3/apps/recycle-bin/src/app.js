@@ -9,7 +9,7 @@ export async function mountRecycleBin({ container, capabilities }) {
   <div class="az-app-shell az-utility-shell az-recycle-shell">
   <div class="az-recycle">
     <div class="az-recycle-actions">
-      <strong tabindex="-1" data-bin-title>Deleted Workspace items</strong>
+      <strong tabindex="-1" data-bin-title>Deleted items</strong>
       <button class="az-button" type="button" data-bin-refresh>Refresh</button>
       <button class="az-button" type="button" data-bin-empty disabled>Empty Recycle Bin</button>
       <span class="az-system-spacer"></span>
@@ -48,7 +48,7 @@ export async function mountRecycleBin({ container, capabilities }) {
           <button class="az-button" type="button" data-bin-restore="${esc(node.id)}" aria-label="Restore ${esc(node.name)}">Restore</button>
           <button class="az-button" type="button" data-bin-delete="${esc(node.id)}" aria-label="Permanently delete ${esc(node.name)}">Delete</button>
         </div>`).join('')
-      : '<div class="az-empty-state" role="listitem"><div><h3>Recycle Bin is empty</h3><p>Items you move to the Recycle Bin from Workspace land here first, so you can restore them.</p></div></div>';
+      : '<div class="az-empty-state" role="listitem"><div><h3>Recycle Bin is empty</h3><p>Files you delete in Workspace wait here, so you can bring them back.</p></div></div>';
     // A change made in another window redraws the list; keyboard focus stays on the same row.
     if (focusedRow >= 0) focusSuccessor(focusedAttr, focusedRow);
   }

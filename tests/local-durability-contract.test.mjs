@@ -21,7 +21,7 @@ test('Workspace exposes versioned backup, restore, quota and persistence control
   assert.match(workspaceApp, /data-ws-export/);
   assert.match(workspaceApp, /data-ws-restore/);
   assert.match(workspaceApp, /data-ws-persist/);
-  assert.match(workspaceApp, /Origin storage/);
+  assert.match(workspaceApp, /used of \$\{quota\}/);
 });
 
 test('Workspace validates a backup before opening the destructive restore transaction', () => {
@@ -42,7 +42,7 @@ test('Workspace omits action menus for locked system folders', () => {
 test('Camera photo flow cannot request microphone access', () => {
   assert.match(cameraApp, /getUserMedia\(\{video:\{facingMode:'user'\},audio:false\}\)/);
   assert.doesNotMatch(cameraApp, /audio:true|microphoneActive|requestOptionalMicrophone/);
-  assert.match(cameraApp, /Audio is not requested, recorded or uploaded/);
+  assert.match(cameraApp, /No sound is recorded, and nothing is uploaded/);
 });
 
 test('Workspace HTML escaping keeps complete entities for attribute-safe labels', () => {

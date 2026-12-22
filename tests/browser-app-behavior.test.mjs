@@ -36,7 +36,7 @@ test('history: back, forward, a new branch, home and reload', () => {
 });
 
 test('an http address explains itself instead of showing a blank frame, and opens externally', () => {
-  const page = open(); page.go('http://old.example/'); assert.equal(page.frame.hasAttribute('src'), false); assert.match(page.status(), /Open external/); assert.notEqual(page.container.querySelector('.az-browser-lock').textContent, '🔒');
+  const page = open(); page.go('http://old.example/'); assert.equal(page.frame.hasAttribute('src'), false); assert.match(page.status(), /open in a tab/i); assert.notEqual(page.container.querySelector('.az-browser-lock').textContent, '🔒');
   page.find('external').click(); assert.deepEqual(page.opened, [{ url:'http://old.example/', features:'noopener,noreferrer' }]);
   page.window.location.protocol = 'http:'; page.go('localhost:4173'); assert.equal(page.frame.src, 'http://localhost:4173/', 'local development keeps working');
   page.find('address').value = 'typed.example'; page.find('external').click(); assert.equal(page.opened[1].url, 'https://typed.example/');

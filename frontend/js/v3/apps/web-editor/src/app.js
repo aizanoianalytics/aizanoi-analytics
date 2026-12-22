@@ -129,7 +129,7 @@ export async function mountWebEditor({container,options,capabilities}){
         <p class="az-sr-only" role="status" data-web-tab-live></p>
       </section>
       <section class="az-web-editor-preview" aria-label="Preview">
-        <span class="az-web-editor-security">sandboxed preview</span>
+        <span class="az-web-editor-security">Preview · runs apart from this site</span>
         <iframe class="az-web-editor-frame" data-web-preview title="Web project preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
         <div class="az-web-editor-preview-state" data-web-preview-state hidden></div>
         <section class="az-web-editor-console" aria-label="Preview console">
@@ -177,7 +177,7 @@ export async function mountWebEditor({container,options,capabilities}){
       statusEl.textContent=lastSavedAt?`${fileName} · saved ${lastSavedAt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:`${fileName} · saved in Editor`;
       return;
     }
-    statusEl.textContent=`${fileName} · local draft`;
+    statusEl.textContent=`${fileName} · not saved yet`;
   }
   function clearPreviewTimer(){
     if(previewTimer!==null){clearTimeout(previewTimer);previewTimer=null;}
@@ -224,8 +224,8 @@ export async function mountWebEditor({container,options,capabilities}){
     previewTimer=setTimeout(()=>{
       previewTimer=null;
       if(!pendingPreview||pendingPreview.runId!==runId)return;
-      showPreviewState('Preview could not start. The server preview policy may be missing or blocked.');
-      renderState('Preview unavailable · check server preview policy');
+      showPreviewState('The preview could not start. Reload the page and try again.');
+      renderState('Preview unavailable');
     },2200);
     sound.play('click');
   }
@@ -278,7 +278,7 @@ export async function mountWebEditor({container,options,capabilities}){
     if(!target){
       const requested=await dialog.prompt({
         title:asNew?'Save HTML as':'Save Web Editor file',
-        message:'The complete page is stored locally as one HTML file in Workspace / Editor.',
+        message:'The whole page is kept as one HTML file in Workspace / Editor, in this browser.',
         label:'File name',
         defaultValue:fileName==='Untitled.html'?'My Web Page.html':fileName,
         confirmLabel:'Save'
@@ -370,7 +370,7 @@ export async function mountWebEditor({container,options,capabilities}){
     fileName=validHtmlName(folder.name)||'Imported project.html';
     revision.baseline();revision.markDirty();
     lastSavedAt=null;
-    renderState(`${folder.name} · legacy project loaded · save to convert`);
+    renderState(`${folder.name} · older project with three files · save to turn it into one`);
     runPreview();
     return true;
   }
@@ -401,7 +401,7 @@ export async function mountWebEditor({container,options,capabilities}){
     fileName=validHtmlName(file.name)||'Imported.html';
     revision.baseline();
     lastSavedAt=file.updatedAt?new Date(file.updatedAt):null;
-    renderState(fileId?'':'Opened outside Editor · Save will copy this file to Editor');
+    renderState(fileId?'':'This file is outside the Editor folder · Save makes a copy there');
     runPreview();
     return true;
   }
@@ -416,7 +416,7 @@ export async function mountWebEditor({container,options,capabilities}){
     }).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
     projectList.innerHTML=entries.length?entries.map((node)=>{
       const legacy=node.kind==='folder';
-      return `<button class="az-web-editor-project" type="button" data-web-open-id="${esc(node.id)}" data-web-open-kind="${legacy?'legacy':'file'}"><span><strong>${esc(node.name)}</strong><small>${legacy?'Legacy 3-file project · opens as one HTML file':'Single HTML file'}</small></span><b>Open</b></button>`;
+      return `<button class="az-web-editor-project" type="button" data-web-open-id="${esc(node.id)}" data-web-open-kind="${legacy?'legacy':'file'}"><span><strong>${esc(node.name)}</strong><small>${legacy?'Older project with three files · opens as one':'HTML file'}</small></span><b>Open</b></button>`;
     }).join(''):'<p class="az-web-editor-empty">No saved HTML files yet.</p><button class="az-button az-button-primary az-web-editor-empty-action" type="button" data-web-action="save">Save this page as the first one</button>';
   }
   async function newFile(){

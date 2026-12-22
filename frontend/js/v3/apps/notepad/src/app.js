@@ -48,11 +48,11 @@ export async function mountNotepad({container,options,capabilities}){
 
   /** Ask for a name; returns the file to write into (an existing one after "Replace") or null when cancelled. */
   async function chooseTarget(asNew,reason){
-    const name=await dialog.prompt({title:asNew?'Save as':'Save document',message:`${reason}Save this text document to Workspace · Text.`,label:'Document name',defaultValue:fileName,confirmLabel:'Save'});
+    const name=await dialog.prompt({title:asNew?'Save as':'Save document',message:`${reason}It will be kept in Workspace · Text.`,label:'Document name',defaultValue:fileName,confirmLabel:'Save'});
     if(!name)return null;
     const same=(await filesystem.childrenOf(filesystem.documentsId)).find((node)=>node.kind==='file'&&node.name.toLowerCase()===name.trim().toLowerCase());
     if(!same)return{name};
-    const choice=await dialog.confirm({title:'File already exists',message:`Documents already has "${same.name}". Replace its content, or keep both files?`,kind:'warn',confirmLabel:'Replace',secondaryLabel:'Keep both',cancelLabel:'Cancel'});
+    const choice=await dialog.confirm({title:'File already exists',message:`There is already a file called "${same.name}". Replace it, or keep both?`,kind:'warn',confirmLabel:'Replace',secondaryLabel:'Keep both',cancelLabel:'Cancel'});
     if(choice==='ok')return{name:same.name,node:same};
     return choice==='secondary'?{name}:null;
   }
@@ -64,7 +64,7 @@ export async function mountNotepad({container,options,capabilities}){
     if(file&&!asNew){
       const location=await filesystem.locateNode(file.id);
       if(location&&!location.trashed)target={name:location.node.name,node:location.node,expectedVersion:file.version};
-      else target=await chooseTarget(false,location?`"${fileName}" is in the Recycle Bin. `:`"${fileName}" was deleted from Workspace. `);
+      else target=await chooseTarget(false,location?`"${fileName}" is in the Recycle Bin, so choose a name for a new copy. `:`"${fileName}" was deleted, so choose a name for a new copy. `);
     }else target=await chooseTarget(asNew,'');
     if(!target||stale())return false;
 

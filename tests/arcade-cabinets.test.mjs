@@ -181,7 +181,7 @@ test('Blockfall: holding Space drops one piece, and does not restart a finished 
   env.key(' ', { repeat: true }); env.clock.frame();
   assert.match(env.text('[data-bf-status]'), /Game over/);
   env.key(' '); env.clock.frame();
-  assert.match(env.text('[data-bf-status]'), /Stack the forms/);
+  assert.match(env.text('[data-bf-status]'), /Stack the blocks/);
   env.dispose();
 });
 

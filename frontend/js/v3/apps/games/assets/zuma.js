@@ -264,7 +264,7 @@
       state.shots = [];
     } else {
       resetChain(state);
-      state.banner = { text: `A serpent slipped through — ${state.lives} guard${state.lives === 1 ? '' : 's'} left`, age: 0, life: 2.2 };
+      state.banner = { text: `A serpent slipped through · ${state.lives} guard${state.lives === 1 ? '' : 's'} left`, age: 0, life: 2.2 };
     }
     return true;
   }
@@ -283,15 +283,15 @@
     state.colors = config.colors;
     state.spawnEvery = config.spawnEvery;
     resetChain(state);
-    state.banner = { text: `Chamber ${state.level} — the coil quickens`, age: 0, life: 2.4 };
+    state.banner = { text: `Chamber ${state.level} · the serpent speeds up`, age: 0, life: 2.4 };
     return true;
   }
 
   function statusText(state) {
-    if (state.over === 'win') return `Sanctum cleansed! Final score ${state.score} in ${state.fired} shots. Start a new run to play again.`;
-    if (state.over === 'lose') return `The serpent reached the sanctum. Score ${state.score}. Start a new run to try again.`;
+    if (state.over === 'win') return `The temple is safe! Final score ${state.score} in ${state.fired} shots. Start a new run to play again.`;
+    if (state.over === 'lose') return `The serpent reached the temple. Score ${state.score}. Start a new run to try again.`;
     const left = state.total - state.spawned + state.balls.length;
-    return `Chamber ${state.level} of ${MAX_LEVEL} — ${left} orbs remain. Score ${state.score}, ${state.lives} guards.`;
+    return `Chamber ${state.level} of ${MAX_LEVEL}: ${left} marbles left. Score ${state.score}, ${state.lives} guards.`;
   }
 
   function mount(host) {
@@ -315,7 +315,7 @@
       '<div class="ag-stat"><span>Combo</span><output data-zm-combo aria-live="off">×0</output></div>',
       '</div>',
       '<div class="ag-screen"><canvas data-zm-canvas width="480" height="640" tabindex="0" aria-label="Marble Serpent playfield. Aim with the pointer or the left and right arrow keys, fire with a tap, a click or Space."></canvas></div>',
-      '<div class="ag-toolbar"><span class="ag-best">Orbs <b data-zm-shots>0</b></span><span class="ag-spacer"></span>',
+      '<div class="ag-toolbar"><span class="ag-best">Marbles left <b data-zm-shots>0</b></span><span class="ag-spacer"></span>',
       '<button class="ag-btn" type="button" data-zm-pause>Pause</button>',
       '<button class="ag-btn" type="button" data-zm-new>New run</button></div>',
       '<p class="ag-status" data-zm-status></p>',
@@ -740,7 +740,7 @@
         ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = PAINT.gold;
         ctx.font = TYPE.titleWin;
-        ctx.fillText('Sanctum cleansed!', W / 2, H / 2 - 12);
+        ctx.fillText('The temple is safe!', W / 2, H / 2 - 12);
         ctx.fillStyle = PAINT.ink;
         ctx.font = TYPE.body;
         ctx.fillText(`Score ${state.score} · ${state.fired} shots`, W / 2, H / 2 + 20);

@@ -102,5 +102,5 @@ test('Workspace hides destructive item actions for locked system folders and exp
   assert.equal(await page.locator('.az-window[data-app-id="workspace"] [data-ws-export]').count(), 1);
   assert.equal(await page.locator('.az-window[data-app-id="workspace"] [data-ws-restore]').count(), 1);
   assert.equal(await page.locator('.az-window[data-app-id="workspace"] [data-ws-persist]').count(), 1);
-  assert.match(await page.locator('.az-window[data-app-id="workspace"] [data-ws-storage]').innerText(), /Origin storage|Browser storage status unavailable/);
+  assert.match(await page.locator('.az-window[data-app-id="workspace"] [data-ws-storage]').innerText(), /used of|does not say how much space unavailable/);
 }));

@@ -37,7 +37,7 @@ test('legacy three-file projects remain readable and convert into a single HTML 
   assert.match(app,/function mergeLegacySources/);
   assert.match(app,/byName\.get\('style\.css'\)/);
   assert.match(app,/byName\.get\('script\.js'\)/);
-  assert.match(app,/legacy project loaded · save to convert/);
+  assert.match(app,/older project with three files · save to turn it into one/);
 });
 
 test('Workspace routes only HTML documents to Web Editor while standalone CSS and JavaScript stay editable in Notepad',()=>{
@@ -50,7 +50,7 @@ test('preview transport never runs authored code in the AizanoiOS shell and repo
   assert.match(app,/sandbox="allow-scripts"/);
   assert.doesNotMatch(app,/srcdoc|allow-same-origin|allow-top-navigation|allow-popups|allow-forms/);
   assert.match(app,/postMessage\(\{type:MESSAGE_RUN/);
-  assert.match(app,/Preview could not start\. The server preview policy may be missing or blocked\./);
+  assert.match(app,/The preview could not start\. Reload the page and try again\./);
   assert.match(runner,/event\.source!==parent/);
   assert.match(runner,/window\.origin==='null'/);
   assert.match(runner,/document\.write\(html\)/);

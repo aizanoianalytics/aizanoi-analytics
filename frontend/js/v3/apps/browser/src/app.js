@@ -31,7 +31,7 @@ function isBlockedHere(url) {
 }
 
 const HTTP_BLOCKED = 'This address uses http, which cannot be shown inside this secure page.';
-const OWN_SITE = 'Aizanoi pages keep their styles and scripts to themselves, so they open in a tab of their own.';
+const OWN_SITE = 'Pages of this site open in a tab of their own.';
 
 /** Destinations run without this site's origin, so its own pages would appear here unstyled and broken. */
 function cannotShow(url) {
@@ -84,18 +84,18 @@ export function mountBrowser({ container }) {
             <input class="az-browser-address" data-browser-address type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Search or enter address" placeholder="Search or enter address">
             <button class="az-browser-go" type="submit">Go</button>
           </form>
-          <button class="az-browser-external" type="button" data-browser-external aria-label="Open external" title="Open external">Open external</button>
+          <button class="az-browser-external" type="button" data-browser-external aria-label="Open in a tab" title="Open in a tab">Open in a tab</button>
         </div>
         <div class="az-browser-info">
           <span data-browser-status role="status" aria-live="polite">Ready</span>
-          <span>Direct browser connection · no Aizanoi proxy · some sites block embedded viewing</span>
+          <span>Pages come straight from each site, not through us; we do not see where you go</span>
         </div>
         <div class="az-browser-viewport">
           <section class="az-browser-home" data-browser-home-panel>
             <div class="az-browser-home-mark" aria-hidden="true">◎</div>
             <p class="az-browser-kicker">AIZANOIOS</p>
             <h2>Browser</h2>
-            <p>Search the web or enter an address above. Pages are requested directly by your browser; Aizanoi Analytics does not proxy or relay them. HTTPS is used by default for normal host names, while an explicitly entered protocol is preserved. If a website refuses to appear here, use <strong>Open external</strong>.</p>
+            <p>Search the web or type an address above. Pages come straight from each site, not through us. Some sites refuse to appear inside another page; <strong>Open in a tab</strong> always works.</p>
             <div class="az-browser-home-actions">
               <button class="az-button az-hr-primary" type="button" data-browser-search-home>Open Google</button>
               <button class="az-button" type="button" data-browser-site-home>Open Aizanoi Analytics</button>
@@ -104,7 +104,7 @@ export function mountBrowser({ container }) {
           <section class="az-browser-home" data-browser-refused hidden>
             <h2>Open this page in a tab</h2>
             <p data-browser-refused-text></p>
-            <div class="az-browser-home-actions"><button class="az-button az-hr-primary" type="button" data-browser-external>Open external</button></div>
+            <div class="az-browser-home-actions"><button class="az-button az-hr-primary" type="button" data-browser-external>Open in a tab</button></div>
           </section>
           <iframe class="az-browser-frame" data-browser-frame title="Browser page" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-scripts" referrerpolicy="no-referrer" hidden></iframe>
         </div>
@@ -152,7 +152,7 @@ export function mountBrowser({ container }) {
     if (reason) {
       frame.removeAttribute('src');
       container.querySelector('[data-browser-refused-text]').textContent = reason;
-      status.textContent = `${reason} Use Open external.`;
+      status.textContent = `${reason} Use Open in a tab.`;
       return;
     }
     status.textContent = message;
@@ -230,7 +230,7 @@ export function mountBrowser({ container }) {
 
   function handleFrameLoad() {
     if (!frame.hasAttribute('src')) return; // emptying the frame also fires a load event
-    status.textContent = 'Loaded · blank page? The destination may block embedded viewing.';
+    status.textContent = 'Loaded. If the page stays blank, use Open in a tab.';
   }
 
   function handleKeydown(event) {

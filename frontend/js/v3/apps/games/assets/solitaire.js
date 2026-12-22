@@ -502,7 +502,7 @@
         const index = Number(target.getAttribute('data-sol-index'));
         const pile = game.tableau[col];
         if (index === -1 || !pile.length) {
-          if (selected && !tryMoveToTableau(col)) status.textContent = 'Only a king (or a red-black descending stack from a king) fits there. ' + statusText(game);
+          if (selected && !tryMoveToTableau(col)) status.textContent = 'That card does not fit there. An empty column takes only a king. ' + statusText(game);
           return;
         }
         const item = pile[index];
