@@ -1,4 +1,5 @@
 // Page parts shared by the simulator, the time machine, the arena and the model page.
+import { gapChart } from '../charts.js';
 import { h, s, table } from '../dom.js';
 
 /** A chance as text. Zero means that it never happened in the simulation. */
@@ -29,7 +30,7 @@ export function calibration({ title, series, least = 50 }) {
   const shown = series.map((item, slot) => ({ ...item, color: COLOR[slot], points: item.bins.filter(([n]) => n >= least).map(([n, p, hits]) => ({ n, p, share: hits / n })) }));
   const ticks = [0, 0.25, 0.5, 0.75, 1];
   return h('figure', { class: 'fc-figure' }, h('figcaption', null, title),
-    shown.length > 1 ? h('ul', { class: 'fc-legend' }, shown.map((item) => h('li', null, h('i', { vars: { background: item.color } }), item.name))) : null,
+    shown.length > 1 ? h('ul', { class: 'fc-legend' }, shown.map((item) => h('li', null, h('i', { class: 'round', vars: { '--tone': item.color } }), item.name))) : null,
     h('div', { class: 'fl-square fc-plot' }, s('svg', { viewBox: `0 0 ${size} ${size}`, role: 'img', 'aria-label': `${title}. The same numbers are in the table below.` },
       ticks.map((value) => [s('line', { class: 'grid', x1: box.left, x2: size - box.right, y1: Y(value), y2: Y(value) }), s('text', { class: 'tick', x: box.left - 6, y: Y(value) + 4, 'text-anchor': 'end' }, `${value * 100}%`), s('text', { class: 'tick', x: X(value), y: size - 22, 'text-anchor': value === 1 ? 'end' : 'middle' }, `${value * 100}%`)]),
       s('text', { class: 'tick', x: X(0.5), y: size - 5, 'text-anchor': 'middle' }, 'Forecast chance'),
@@ -38,6 +39,15 @@ export function calibration({ title, series, least = 50 }) {
     h('details', { class: 'fc-twin' }, h('summary', null, 'Show as table'), table(title, [
       ...(shown.length > 1 ? [{ label: 'Forecaster', get: (row) => row.name }] : []), { label: 'Forecast', num: true, get: (row) => `${(row.p * 100).toFixed(1)}%` }, { label: 'Happened', num: true, get: (row) => `${(row.share * 100).toFixed(1)}%` }, { label: 'Cases', num: true, get: (row) => row.n.toLocaleString('en-GB') },
     ], shown.flatMap((item) => item.points.map((point) => ({ ...point, name: item.name }))))));
+}
+
+/** Share of the league average's error that is removed, in percent. */
+export const skillText = (value) => (value == null ? '–' : `${plus(value * 100, 1)}%`);
+
+/** Forecasters at their true skill on one upright axis; the best is the subject. rows: [{ name, skill }]. */
+export function skillChart(label, rows) {
+  const list = rows.toSorted((p, q) => q.skill - p.skill);
+  return gapChart({ label: `${label}: ${list.map((row) => `${row.name} ${skillText(row.skill)}`).join(', ')}`, rows: list.map((row, position) => ({ label: row.name, value: Number((row.skill * 100).toFixed(1)), slot: position < 2 ? position : undefined })), text: (value) => `${plus(value, 1)}%` });
 }
 
 /** Data credit repeated on every lab page. */

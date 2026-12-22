@@ -1,17 +1,21 @@
 // The match model behind the simulator and the arena, and how good it is.
 import { loadIndex } from '../data.js';
-import { a, fixed, h, num, percent, section, select, table } from '../dom.js';
+import { a, fixed, h, num, opening, percent, section, select, table } from '../dom.js';
 import { loadLab } from '../lab/load.js';
-import { calibration, credit } from '../lab/parts.js';
+import { modelLead } from '../lab/headlines.js';
+import { calibration, credit, skillChart, skillText } from '../lab/parts.js';
 
 const WHO = [['odds', 'Betting odds'], ['goals', 'Our goals model'], ['elo', 'Our Elo'], ['average', 'League average']];
+
+/** The four forecasters with their skill, from one set of scores. */
+export const skills = (scores) => WHO.map(([key, name]) => ({ name, skill: 1 - scores[key][1] / scores.average[1] }));
 
 export const scoreTable = (caption, scores) => table(caption, [
   { label: 'Forecaster', get: ([, name]) => name },
   { label: 'RPS', title: 'Ranked probability score, lower is better', num: true, class: 'strong', get: ([key]) => fixed(scores[key][1], 4) },
   { label: 'Log loss', title: 'Lower is better', num: true, get: ([key]) => fixed(scores[key][2], 4) },
   { label: 'Right pick', title: 'Matches where the likeliest result happened', num: true, get: ([key]) => percent(scores[key][3], 1) },
-  { label: 'Skill', title: 'Share of the league average’s RPS that is removed', num: true, get: ([key]) => percent(1 - scores[key][1] / scores.average[1], 1) },
+  { label: 'Skill', title: 'Share of the league average’s RPS that is removed', num: true, get: ([key]) => skillText(1 - scores[key][1] / scores.average[1]) },
 ], WHO);
 
 export async function model() {
@@ -25,9 +29,9 @@ export async function model() {
   return {
     title: 'The match model',
     nodes: [
-      h('header', { class: 'fc-head' }, h('h1', null, 'The match model'), h('p', { class: 'fc-sub' }, 'What drives the season simulator and our entries in the arena, and how good it really is.')),
-      section('It is worse than the betting odds', `On ${num(odds[0])} matches since 2020–21 that it was not fitted to, the model removes ${percent(1 - goals[1] / average[1], 1)} of the league average’s error. The odds remove ${percent(1 - odds[1] / average[1], 1)}. So it gets ${percent(share)} of the way from knowing only the league to knowing what the market knows.`,
-        scoreTable('Scores on seasons since 2020–21', test.scores),
+      opening({ title: modelLead({ ours: 1 - goals[1] / average[1], odds: 1 - odds[1] / average[1] }), say: ['This model drives the season simulator and one entry in the arena. The scale is the share of the league average’s error that a forecaster removes. ', `On ${num(odds[0])} matches since 2020–21 that it was not fitted to, our model gets ${percent(share)} of the way from knowing only the league to knowing what the market knows.`],
+        chart: skillChart('Skill since 2020–21', skills(test.scores)) }),
+      section('The scores', null, scoreTable('Scores on seasons since 2020–21', test.scores),
         h('p', { class: 'fc-note' }, 'RPS and log loss punish confident mistakes; lower is better. The odds include team news, injuries and money, which this model never sees.')),
       section('Do its chances come true?', 'Each dot groups home wins, draws and away wins by the chance they were given. On the dashed line, chances came true exactly as often as forecast.', calibration({ title: 'Forecast and outcome since 2020–21', series: [{ name: 'Our goals model', bins: data.bins.goals }, { name: 'Betting odds', bins: data.bins.odds }] })),
       section('By league', null, h('div', { class: 'fc-bar' }, select('League', index.leagues.filter((league) => data.leagues[league.id]).map((league) => [league.id, `${index.countries[league.country]} · ${league.name}`]), 'T1', draw)), host),

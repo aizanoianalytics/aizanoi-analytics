@@ -1,6 +1,7 @@
 import { TREND as T } from '../core.js';
 import { load, loadIndex } from '../data.js';
-import { a, chips, fixed, h, leagueOptions, num, percent, seasonLabel, section, select, table, to } from '../dom.js';
+import { a, ask, chips, fixed, h, leagueOptions, num, opening, percent, seasonLabel, section, table, to, word } from '../dom.js';
+import { the, trendLead } from '../headlines.js';
 import { calibrationChart, lineChart } from '../charts.js';
 
 const mean = (total, count) => (row) => (row[T[count]] ? row[T[total]] / row[T[count]] : null);
@@ -21,11 +22,12 @@ export async function trends(wanted) {
   const [, label, get, text] = metric;
   const states = new Map(index.leagues.flatMap((league) => league.seasons.map((row) => [`${league.id}/${row[0]}`, row[4]])));
   const name = new Map(index.leagues.map((league) => [league.id, league]));
-  const chart = h('div');
-  const draw = (chosen) => chart.replaceChildren(lineChart({
-    title: label, series: chosen.map(([id, slot]) => ({ name: name.get(id).name, slot, points: fill(file.rows.filter((row) => row[T.league] === id && states.get(`${id}/${row[T.season]}`) !== 'open').map((row) => [startYear(row[T.season]), get(row)])) })),
-    xText: (x, short) => (short ? String(x) : `Season starting ${x}`), yText: (y) => text(y),
-  }));
+  const lead = h('div');
+  const draw = (chosen) => {
+    const series = chosen.map(([id, slot]) => ({ name: name.get(id).name, slot, points: fill(file.rows.filter((row) => row[T.league] === id && !['open', 'cut'].includes(states.get(`${id}/${row[T.season]}`))).map((row) => [startYear(row[T.season]), get(row)])) }));
+    lead.replaceChildren(opening({ title: trendLead({ label, series, text }), say: ['Years are the ones in which a season started. A gap means that the source has nothing for that season. Unfinished seasons are left out.'],
+      chart: lineChart({ label, series, xText: (x, short) => (short ? String(x) : `Season starting ${x}`), yText: (y) => text(y), height: (width) => (width > 700 ? 440 : 320) }) }));
+  };
   draw(START.map((id, slot) => [id, slot]));
   const years = [...new Set(file.rows.map((row) => startYear(row[T.season])))].sort((p, q) => q - p);
   const host = h('div');
@@ -34,12 +36,14 @@ export async function trends(wanted) {
     host.replaceChildren(table(`${label}, seasons starting in ${year}`, [{ label: '#', num: true, class: 'rank', get: (_, position) => position + 1 }, { label: 'League', get: (row) => a(to.league(row[T.league], row[T.season], 'stats'), `${name.get(row[T.league]).name}`) }, { label: 'Season', wide: true, get: (row) => seasonLabel(row[T.season]) }, { label: 'Matches', num: true, get: (row) => num(row[T.n]) }, { label, num: true, class: 'strong', get: (row) => text(get(row)) }], rows));
   };
   rank(years[1]);
+  const ranking = section('Every league', null, ask('Season', 'In seasons that started in ', word('Season starting in', years.map((year) => [String(year), String(year)]), String(years[1]), rank)), host);
   return {
     title: 'League trends',
     nodes: [
-      h('header', { class: 'fc-head' }, h('h1', null, 'League trends'), h('p', { class: 'fc-sub' }, 'How the game has changed since 2000, league by league.'), h('div', { class: 'fc-bar' }, select('Measure', METRICS.map(([key, title]) => [key, title]), metric[0], (key) => { location.hash = `#/trends/${key}`; }))),
-      section(label, 'A gap means the source has no data for that season. Seasons still in progress are left out.', chips('Leagues', leagueOptions(index).map(([id, title]) => [id, title]), START, 4, draw), chart),
-      section('League ranking', null, h('div', { class: 'fc-bar' }, select('Season starting in', years.map((year) => [String(year), String(year)]), String(years[1]), rank)), host),
+      ask('Measure', 'How ', word('Measure', METRICS.map(([key, title]) => [key, title]), metric[0], (key) => { location.hash = `#/trends/${key}`; }, (_, title) => title.toLowerCase()), ' changed'),
+      lead,
+      section('Change the leagues', null, chips('Leagues', leagueOptions(index), START, 4, draw)),
+      ranking,
     ],
   };
 }
@@ -54,12 +58,12 @@ export async function odds(wanted) {
   const total = (year, key) => rows.filter((row) => startYear(row[T.season]) === year).reduce((sum, row) => sum + row[T[key]], 0);
   const weighted = (year) => { const list = rows.filter((row) => startYear(row[T.season]) === year); return list.reduce((sum, row) => sum + row[T.margin] * row[T.oddsN], 0) / list.reduce((sum, row) => sum + row[T.oddsN], 0); };
   const all = rows.reduce((sum, row) => [sum[0] + row[T.favWins], sum[1] + row[T.oddsN]], [0, 0]);
-  const chart = (title, value, text) => section(null, null, lineChart({ title, series: [{ name: title, points: fill(years.map((year) => [year, value(year)])) }], xText: (x, short) => (short ? String(x) : `Season starting ${x}`), yText: text, height: 220 }));
+  const chart = (title, value, text) => section(title, null, lineChart({ label: title, series: [{ name: title, points: fill(years.map((year) => [year, value(year)])) }], xText: (x, short) => (short ? String(x) : `Season starting ${x}`), yText: text, height: 240 }));
   return {
     title: 'Odds and results',
     nodes: [
-      h('header', { class: 'fc-head' }, h('h1', null, 'Odds and results'), h('p', { class: 'fc-sub' }, 'How well did pre-match prices describe what happened? These are historical statistics, not betting advice.'), h('div', { class: 'fc-bar' }, select('League', [['ALL', 'All 38 leagues'], ...leagueOptions(index)], scope, (key) => { location.hash = `#/odds/${key}`; }))),
-      section('Forecast against outcome', `Each dot groups home wins, draws and away wins by the chance their odds implied. On the diagonal, the odds were exactly right. The shortest-priced side won ${percent(all[0] / all[1], 1)} of ${num(all[1])} matches.`, calibrationChart({ title: 'Implied chance and how often it happened', bins: bins.leagues[scope] })),
+      ask('League', 'How good were the odds in ', word('League', [['ALL', 'All 38 leagues'], ...leagueOptions(index)], scope, (key) => { location.hash = `#/odds/${key}`; }, (key) => (key === 'ALL' ? 'all leagues' : the(index.leagues.find((league) => league.id === key).name))), '?'),
+      opening({ title: all[1] ? `The favourite won ${percent(all[0] / all[1], 1)} of matches` : 'No odds for this league', say: [`${num(all[1])} matches with odds and a favourite. Each dot groups home wins, draws and away wins by the chance their odds implied. On the dotted line, the odds were exactly right. These are historical statistics, not betting advice.`], chart: calibrationChart({ title: null, label: 'Implied chance and how often it happened', bins: bins.leagues[scope] }) }),
       h('div', { class: 'fc-two' }, chart('Matches won by the favourite', (year) => total(year, 'favWins') / total(year, 'oddsN'), (y) => percent(y, 1)), chart('Average bookmaker margin', weighted, (y) => percent(y, 1))),
       h('p', { class: 'fc-note' }, 'Implied chances have the margin removed in proportion. Dots with fewer than 50 outcomes are left out. A match with equal home and away odds has no favourite.'),
     ],

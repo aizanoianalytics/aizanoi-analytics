@@ -1,8 +1,10 @@
 // Season simulator: play the rest of a league season many times, from any day.
 import { COL, dayToIso, isoToDay } from '../core.js';
 import { loadIndex, loadSeason } from '../data.js';
-import { a, banner, clubLink, dayDate, h, num, seasonLabel, section, select, signed, table } from '../dom.js';
-import { barList, lineChart } from '../charts.js';
+import { a, ask, banner, clubLink, dayDate, h, marked, num, ruler, seasonLabel, section, signed, table, word } from '../dom.js';
+import { columnChart, lineChart } from '../charts.js';
+import { the } from '../headlines.js';
+import { simulatorLead } from '../lab/headlines.js';
 import { loadLab } from '../lab/load.js';
 import { replay } from '../lab/model.js';
 import { calibration, chance, credit, shade } from '../lab/parts.js';
@@ -55,7 +57,11 @@ export async function simulator(wantedLeague, wantedSeason, wantedDay) {
   const status = h('p', { class: 'fc-note', role: 'status' });
   const results = h('div', { class: 'fl-stack' });
   const places = h('div', { class: 'fl-stack' });
-  const race = h('div', { 'aria-busy': 'true' });
+  const race = h('div', { class: 'fl-race', 'aria-busy': 'true' }, h('p', { class: 'fc-empty' }, 'Playing the season…'));
+  const heading = h('h1', null, `${info.name} ${seasonLabel(season)}, played ${num(RUNS)} times`);
+  const story = h('p', { class: 'fc-say' });
+  let lines = null;
+  let latest = null;
 
   const describe = () => {
     const day = stops[slider.value];
@@ -68,14 +74,34 @@ export async function simulator(wantedLeague, wantedSeason, wantedDay) {
     club ??= result.order[0];
     const [, name] = file.clubs[club];
     const chances = result.positions[club];
-    const rows = chances.map((value, place) => ({ label: `${place + 1}${finished?.get(club) === place + 1 ? ' (finished here)' : ''}`, value })).filter((row) => row.value >= 0.001);
+    const mark = finished ? finished.get(club) - 1 : chances.indexOf(Math.max(...chances));
     places.replaceChildren(
-      h('div', { class: 'fc-bar' }, select('Club', file.clubs.map(([, text], position) => [String(position), text]).sort((p, q) => p[1].localeCompare(q[1])), String(club), (key) => { club = Number(key); showPlaces(result); places.querySelector('select').focus(); })),
-      barList({ title: `Final place of ${name}`, rows, text: chance }));
+      ask('Club', 'Where could ', word('Club', file.clubs.map(([, text], position) => [String(position), text]).sort((p, q) => p[1].localeCompare(q[1])), String(club), (key) => { club = Number(key); showPlaces(result); places.querySelector('select').focus(); }), ' finish?'),
+      columnChart({ label: `Chance of every final place of ${name}`, head: 'Chance', items: chances.map((value, place) => ({ label: `Place ${place + 1}`, short: String(place + 1), value: value * 100, tone: place === mark ? 'hot' : null, detail: finished && place === mark ? 'finished here' : '' })), text: (value) => chance(value / 100) }),
+      h('p', { class: 'fc-note' }, `Chance of each final place, in percent. The red column is ${finished ? `where ${name} really finished` : 'the likeliest place'}.`));
   };
 
-  const show = (result) => {
+  /** The sentence and the chart at the top, for the chosen day. */
+  const tell = () => {
+    const by = latest.result.positions.map(([value], position) => ({ position, name: file.clubs[position][1], chance: value })).sort((p, q) => q.chance - p.chance);
+    const [first, second] = by;
+    const x = playedBy(latest.until);
+    heading.textContent = simulatorLead({ first, second, winner: final ? file.clubs[final.order[0]][1] : null, runs: latest.result.runs });
+    const share = (item) => chance(item.chance).replace('–', '0%');
+    story.replaceChildren(...marked([`${x ? `From ${dayDate(latest.until)}, with ${num(x)} of ${num(total)} matches played,` : 'From before the first match,'} we played the rest ${num(latest.result.runs)} times. `, { hot: first.name }, ` finished first in ${share(first)} of the runs and `, { own: second.name }, ` in ${share(second)}.${over ? ' The shaded part of the chart was still to come.' : ''}`]));
+    if (!lines) return;
+    const others = lines.map((points, position) => ({ position, best: Math.max(...points.map(([, y]) => y)) })).sort((p, q) => q.best - p.best).map(({ position }) => position).filter((position) => position !== first.position && position !== second.position);
+    const points = (position) => [...lines[position].filter(([at]) => at !== x), [x, latest.result.positions[position][0]]].sort((p, q) => p[0] - q[0]);
+    race.replaceChildren(lineChart({ label: 'Chance of first place through the season', series: [first.position, second.position, ...others.slice(0, 2)].map((position) => ({ name: file.clubs[position][1], points: points(position) })), xText: (at, short) => (short ? String(at) : `${at} of ${total} matches played`), yText: (y) => `${Math.round(Math.max(0, y) * 100)}%`, zero: true, height: (width) => (width > 700 ? 440 : 320),
+      bands: over ? [[x, total]] : [], callouts: [{ x, y: first.chance, title: share(first), detail: x ? dayDate(latest.until) : 'before the season' }] }));
+    race.removeAttribute('aria-busy');
+  };
+
+  const show = (result, until) => {
+    latest = { result, until };
+    tell();
     const order = result.positions.map((_, position) => position).sort((p, q) => result.mean[q] - result.mean[p] || result.positions[q][0] - result.positions[p][0]);
+    const subject = result.positions.reduce((best, [value], position) => (value > result.positions[best][0] ? position : best), 0);
     results.replaceChildren(table(`${info.name} ${seasonLabel(season)}, simulated from ${say.textContent}`, [
       { label: '#', title: 'Place by average points', num: true, class: 'rank', get: (_, position) => position + 1 },
       { label: 'Club', get: (row) => clubLink(...file.clubs[row]) },
@@ -83,7 +109,7 @@ export async function simulator(wantedLeague, wantedSeason, wantedDay) {
       { label: 'Expected', title: 'Average final points', num: true, class: 'strong', get: (row) => Math.round(result.mean[row]) },
       ...columns.map(([key, label, from, to]) => ({ label, title: from === to ? `Chance of finishing ${from === 1 ? 'first' : `in place ${from}`}` : `Chance of finishing in places ${from} to ${to}`, num: true, class: `z-${key}`, get: (row) => shade(between(result.positions[row], from, to)) })),
       ...(finished ? [{ label: 'Finished', title: 'Final place and points, from the results', num: true, get: (row) => `${finished.get(row)} (${final.points[row]})` }] : []),
-    ], order));
+    ], order, { rowProps: (row) => ({ class: row === subject ? 'sub' : null }) }));
     showPlaces(result);
   };
 
@@ -98,10 +124,10 @@ export async function simulator(wantedLeague, wantedSeason, wantedDay) {
     if (!sim.left.length) { status.textContent = 'Every match has been played.'; results.removeAttribute('aria-busy'); return; }
     // Slow phones see a first estimate early; it settles as more seasons are played.
     let shown = 0;
-    const result = await sliced(sim, RUNS, alive, (done) => { if (done < 1000 || shown) return; shown = done; show(sim.result()); status.textContent = 'First estimate. Playing more seasons…'; });
+    const result = await sliced(sim, RUNS, alive, (done) => { if (done < 1000 || shown) return; shown = done; show(sim.result(), until); status.textContent = 'First estimate. Playing more seasons…'; });
     if (!result) return;
     status.textContent = `${num(sim.left.length)} remaining ${sim.left.length === 1 ? 'match' : 'matches'}, played ${num(RUNS)} times.`;
-    show(result);
+    show(result, until);
     results.removeAttribute('aria-busy');
   };
 
@@ -112,18 +138,17 @@ export async function simulator(wantedLeague, wantedSeason, wantedDay) {
   const drawRace = async () => {
     const last = stops.length - 1;
     const picks = [...new Set(Array.from({ length: RACE_STOPS + 1 }, (_, step) => Math.round((step / RACE_STOPS) * last)))];
-    const lines = file.clubs.map(() => []);
+    const found = file.clubs.map(() => []);
     for (const pick of picks) {
       const until = stops[pick];
       const sim = simulation({ season: file, state: replay(file, start, { until }), until, rule: rules.tie, deductions, seed: 1 });
       const result = await sliced(sim, RACE_RUNS, () => race.isConnected);
       if (!result) return;
-      result.positions.forEach((row, position) => lines[position].push([playedBy(until), row[0]]));
+      result.positions.forEach((row, position) => found[position].push([playedBy(until), row[0]]));
     }
-    if (final) lines.forEach((line, position) => line.push([total, Number(final.order[0] === position)]));
-    const top = lines.map((points, position) => ({ position, points, best: Math.max(...points.map(([, y]) => y)) })).sort((p, q) => q.best - p.best).slice(0, 4);
-    race.replaceChildren(lineChart({ title: 'Chance of the title through the season', series: top.map(({ position, points }) => ({ name: file.clubs[position][1], points })), xText: (x, short) => (short ? String(x) : `${x} of ${total} matches played`), yText: (y) => `${Math.round(Math.max(0, y) * 100)}%`, zero: true }));
-    race.removeAttribute('aria-busy');
+    if (final) found.forEach((line, position) => line.push([total, Number(final.order[0] === position)]));
+    lines = found;
+    tell();
   };
 
   describe();
@@ -134,21 +159,22 @@ export async function simulator(wantedLeague, wantedSeason, wantedDay) {
   return {
     title: `Season simulator: ${info.name} ${seasonLabel(season)}`,
     nodes: [
-      h('header', { class: 'fc-head' }, h('p', { class: 'fc-kicker' }, index.countries[info.country]), h('h1', null, 'Season simulator'), h('p', { class: 'fc-sub' }, `${info.name} ${seasonLabel(season)}. Pick a day and play the rest of the season ${num(RUNS)} times.`)),
-      section(null, null,
-        h('div', { class: 'fc-bar' }, select('League', menu.leagues.map(([id]) => { const item = index.leagues.find((entry) => entry.id === id); return [id, `${index.countries[item.country]} · ${item.name}`]; }), league, (key) => { location.hash = simulatorHref(key); }), select('Season', list.toReversed().map((key) => [key, seasonLabel(key)]), season, (key) => { location.hash = simulatorHref(league, key); })),
-        h('div', { class: 'fl-day' }, h('label', { for: 'fl-day' }, 'Start from'), slider, say),
+      ask('League and season', the(info.name) === info.name ? 'Play out ' : 'Play out the ', word('League', menu.leagues.map(([id]) => { const item = index.leagues.find((entry) => entry.id === id); return [id, `${index.countries[item.country]} · ${item.name}`]; }), league, (key) => { location.hash = simulatorHref(key); }, (key) => index.leagues.find((item) => item.id === key).name), ' in ', word('Season', list.toReversed().map((key) => [key, seasonLabel(key)]), season, (key) => { location.hash = simulatorHref(league, key); })),
+      ruler('Season', list.map((key) => ({ href: simulatorHref(league, key), label: seasonLabel(key), short: `’${key.slice(-2)}` })), list.indexOf(season)),
+      h('section', { class: 'fc-lead' }, heading, story, race,
+        h('div', { class: 'fl-day' }, h('label', { for: 'fl-day' }, 'Move the day'), slider, say),
         h('div', { class: 'fc-bar' }, jump('Before the season', 0), halfway > 0 ? jump('Halfway', halfway) : null, jump(over ? 'Last day but one' : 'Latest results', stops.length - 1)),
         note ? banner(note) : null,
         over ? null : banner(`Season in progress. Results run to ${dayDate(days.at(-1))}.`)),
       section('Where every club ends up', null, status, results,
         h('p', { class: 'fc-note' }, 'A dash means that it never happened in the simulation. ', over ? 'The last column shows what really happened, from the results alone: older points deductions are not applied. ' : 'Places follow the league position alone; cup winners and extra UEFA places can move them. ', cut.length ? `Points deductions counted: ${cut.join(', ')}. ` : '', `Level clubs are separated by ${menu.ties[rules.tie]}.`)),
-      h('div', { class: 'fc-two' }, section('One club, every place', null, places), section('The title race', `Each point is ${num(RACE_RUNS)} simulated seasons from that day.`, race)),
+      section('One club, every place', null, places),
       section('How it works, and how far to trust it', null,
         h('ul', { class: 'fc-prose' },
           h('li', null, 'In these leagues every club hosts every other club once, so the matches that are left follow from the ones already played.'),
           h('li', null, 'Each remaining match is drawn from our ', a('#/model', 'match model'), ', which only knows results up to the chosen day.'),
           h('li', null, 'Every run first shifts each club’s strength a little, because ratings are estimates and clubs change during a season.'),
+          h('li', null, `The chosen day is played ${num(RUNS)} times. Every other point of the line at the top is ${num(RACE_RUNS)} runs from that day.`),
           h('li', null, 'It knows nothing about injuries, transfers, suspensions or European fixtures.')),
         calibration({ title: `Forecasts at halfway in ${half.seasons} finished seasons since 2020–21`, series: [{ name: 'Simulator', bins: half.bins }], least: 20 }),
         h('p', { class: 'fc-note' }, 'Title, top and bottom places together. On the dashed line, a 60% chance came true 60% of the time.')),

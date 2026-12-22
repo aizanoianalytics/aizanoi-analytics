@@ -1,11 +1,12 @@
 // Time machine: two club seasons from any years, each judged against its own league.
 import { loadClub, loadIndex } from '../data.js';
-import { a, banner, clubLink, empty, fixed, h, num, percent, seasonLabel, section, select, splitBar, table } from '../dom.js';
-import { lineChart } from '../charts.js';
+import { a, ask, clubLink, fixed, h, num, opening, percent, seasonLabel, section, select, splitBar, table, tick, word, wordSearch } from '../dom.js';
+import { lineChart, rangeChart } from '../charts.js';
 import { picker } from '../picker.js';
+import { eraLead } from '../lab/headlines.js';
 import { loadLab } from '../lab/load.js';
 import { MODEL, outcomes, scoreGrid } from '../lab/model.js';
-import { credit, plus } from '../lab/parts.js';
+import { chance as shown, credit, plus } from '../lab/parts.js';
 
 /** Columns of a club-season row in lab/data/era. */
 export const E = Object.freeze({ season: 0, place: 1, clubs: 2, p: 3, w: 4, d: 5, l: 6, gf: 7, ga: 8, attack: 9, defence: 10, margin: 11, error: 12, spread: 13 });
@@ -56,16 +57,16 @@ export async function timeMachine(...parts) {
   const leagueName = new Map(index.leagues.map((league) => [league.id, league.name]));
   const sides = clubs.map((club, position) => { const found = club.seasons.find(({ row }) => row[E.season] === wanted[position][1]) ?? club.seasons.toSorted((p, q) => q.row[E.margin] - p.row[E.margin])[0]; return found && { club, ...found, name: `${club.name} ${seasonLabel(found.row[E.season])}` }; });
   const go = (position, slug, season) => { const next = sides.map((side, at) => (side ? [side.club.slug, side.row[E.season]] : wanted[at])); next[position] = [slug, season]; location.hash = timeMachineHref(...next); };
-  const chooser = (club, position) => section(position ? 'Second side' : 'First side', null,
-    h('p', null, clubLink(club.slug, club.name), ` · ${index.countries[club.country]}`),
-    club.seasons.length ? select('Season', club.seasons.toReversed().map(({ league, row }) => [row[E.season], `${seasonLabel(row[E.season])} · ${leagueName.get(league)}`]), sides[position].row[E.season], (key) => go(position, club.slug, key)) : empty('This club has no season with enough matches.'),
-    picker({ label: 'Another club', placeholder: 'Club name', onpick: (option) => go(position, option.key, 'best') }));
-  const nodes = [
-    h('header', { class: 'fc-head' }, h('h1', null, 'Time machine'), h('p', { class: 'fc-sub' }, 'Which side ruled its league more? Pick two club seasons from any years and leagues.')),
-    h('div', { class: 'fc-two' }, clubs.map(chooser)),
-  ];
+  const drawers = [];
+  const chooser = (club, position) => {
+    const [button, box] = wordSearch(club.name, 'choose another club', picker({ label: `Instead of ${club.name}`, placeholder: 'Club name', onpick: (option) => go(position, option.key, 'best') }));
+    drawers.push(box);
+    return [h('span', { class: 'fl-side' }, tick(club.slug), button), sides[position] && [' in ', word(`Season of ${club.name}`, club.seasons.toReversed().map(({ league, row }) => [row[E.season], `${seasonLabel(row[E.season])} · ${leagueName.get(league)}`]), sides[position].row[E.season], (key) => go(position, club.slug, key), (key) => seasonLabel(key))]];
+  };
+  const nodes = [ask('Two club seasons', chooser(clubs[0], 0), ' against ', chooser(clubs[1], 1)), drawers];
   if (sides.every(Boolean)) nodes.push(...compare(sides, leagueName));
-  nodes.push(await leaders(index, top, leagueName, sides[0]?.league ?? 'T1'),
+  else nodes.push(opening({ title: 'Which side ruled its league more?', say: [`${clubs.filter((_, position) => !sides[position]).map((club) => club.name).join(' and ')}: no season here has enough matches. Choose another club.`] }));
+  nodes.push(await leaders(index, top, leagueName, sides[0]?.league ?? 'T1', sides),
     section('What this compares', null, h('ul', { class: 'fc-prose' },
       h('li', null, 'Each side is measured only against its own league in its own season: how many goals per match it was better than that league’s average club, with the strength of every opponent counted.'),
       h('li', null, 'It does not say who would win if a time machine existed. Football changes, and leagues differ in strength: the average Süper Lig club and the average Premier League club are not equals.'),
@@ -78,11 +79,10 @@ export async function timeMachine(...parts) {
 
 function compare(sides, leagueName) {
   const [first, second] = sides;
-  const same = first.club.slug === second.club.slug && first.row[E.season] === second.row[E.season];
-  if (same) return [banner('Both sides are the same season. Pick another one to compare.')];
+  const one = first.club.slug === second.club.slug;
+  if (one && first.row[E.season] === second.row[E.season]) return [opening({ title: first.name, say: ['Both sides are the same season. Choose another one to compare.'] })];
   const sure = surer(first, second);
-  const [ahead, behind, level] = sure >= 0.5 ? [first, second, sure] : [second, first, 1 - sure];
-  const verdict = level < 0.6 ? 'Too close to call' : `${ahead.name} ruled its league more`;
+  const level = Math.max(sure, 1 - sure);
   const { goals, chance, best, score } = meeting(first, second);
   const facts = [
     ['League', (side) => leagueName.get(side.league)],
@@ -98,21 +98,28 @@ function compare(sides, leagueName) {
     ['Rank in its league’s data', (side) => { const [place, all] = standing(side); return `${num(place)} of ${num(all)}`; }],
   ];
   const span = (side) => side.club.seasons.map(({ row }) => [Number(row[E.season].slice(0, 4)), row[E.margin]]);
-  const lines = first.club.slug === second.club.slug ? [{ name: first.club.name, points: gaps(span(first)) }] : sides.map((side) => ({ name: side.club.name, points: gaps(span(side)) }));
+  const lines = one ? [{ name: first.club.name, points: gaps(span(first)) }] : sides.map((side) => ({ name: side.club.name, points: gaps(span(side)) }));
+  const year = (side) => Number(side.row[E.season].slice(0, 4));
+  const near = one && Math.abs(year(first) - year(second)) < 5 && Math.abs(first.row[E.margin] - second.row[E.margin]) < 0.35;
+  const callouts = (near ? [first] : sides).map((side, slot) => ({ x: year(side), y: side.row[E.margin], title: plus(side.row[E.margin]), detail: seasonLabel(side.row[E.season]), slot }));
+  const title = eraLead({ first: { club: first.club.name, season: seasonLabel(first.row[E.season]) }, second: { club: second.club.name, season: seasonLabel(second.row[E.season]) }, sure });
   return [
-    section(verdict, level < 0.6 ? `The two margins differ by less than a season can show: ${percent(level)} to ${percent(1 - level)}.` : `${percent(level)} sure, given how much luck one season holds. Margin: ${plus(ahead.row[E.margin])} goals per match against ${plus(behind.row[E.margin])}.`,
-      h('div', { class: 'fl-versus' }, table('Side by side', [{ label: '', get: (row) => row[0] }, ...sides.map((side) => ({ label: side.name, num: true, get: (row) => row[1](side) }))], facts))),
+    // A season label must not break at its dash.
+    opening({ title: title.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2'), say: ['Goals per match better than the average club of the same league and season: ', { hot: first.name }, ` ${plus(first.row[E.margin])} and `, { own: second.name }, ` ${plus(second.row[E.margin])}. `, level < 0.6 ? 'One season holds more luck than that gap.' : `Counting the luck in one season, we are ${shown(level)} sure of the order.`],
+      chart: lineChart({ label: 'Margin over the average club, season by season', series: lines, xText: (x, short) => (short ? String(x) : `Season starting ${x}`), yText: (y) => plus(y, 1), reference: { value: 0, label: 'average club' }, height: (width) => (width > 700 ? 440 : 320), callouts }) }),
     h('div', { class: 'fc-two' },
+      section('How sure is that?', 'The dot is our estimate. The true margin lies on the line about 19 times in 20.', rangeChart({ label: `Margins with their uncertainty: ${sides.map((side) => `${side.name} ${plus(side.row[E.margin])}, give or take ${fixed(1.96 * side.row[E.error])}`).join('; ')}`, rows: sides.map((side, slot) => ({ label: one ? seasonLabel(side.row[E.season]) : side.club.name.length > 19 ? `${side.club.name.slice(0, 18)}…` : side.club.name, value: side.row[E.margin], low: side.row[E.margin] - 1.96 * side.row[E.error], high: side.row[E.margin] + 1.96 * side.row[E.error], slot })), text: (value) => plus(value, 1) })),
       section('If they met', 'One match on neutral ground, with both leagues’ average clubs taken as equals.',
         splitBar([{ label: first.name, value: Math.round(chance.home * 1000), tone: 'home' }, { label: 'Draw', value: Math.round(chance.draw * 1000), tone: 'draw' }, { label: second.name, value: Math.round(chance.away * 1000), tone: 'away' }].map((part) => ({ ...part, value: part.value / 10 }))),
-        h('p', null, `Expected goals ${fixed(goals[0], 1)}–${fixed(goals[1], 1)}. The likeliest score is ${best.join('–')}, at ${percent(score)}.`)),
-      section('Season by season', 'Margin over the average club of the league the club was in.', lineChart({ title: 'Margin, goals per match', series: lines, xText: (x, short) => (short ? String(x) : `Season starting ${x}`), yText: (y) => plus(y, 1), reference: { value: 0, label: 'average club' } }))),
+        h('p', null, `Expected goals ${fixed(goals[0], 1)}–${fixed(goals[1], 1)}. The likeliest score is ${best.join('–')}, at ${percent(score)}.`))),
+    section('Side by side', null, h('div', { class: 'fl-versus' }, table('Side by side', [{ label: '', get: (row) => row[0] }, ...sides.map((side) => ({ label: side.name, num: true, get: (row) => row[1](side) }))], facts)),
+      h('p', null, 'Club pages: ', clubLink(first.club.slug, first.club.name), one ? '.' : [', ', clubLink(second.club.slug, second.club.name), '.'])),
   ];
 }
 
 const gaps = (points) => { const out = []; for (const point of points) { while (out.length && point[0] - out.at(-1)[0] > 1) out.push([out.at(-1)[0] + 1, null]); if (out.at(-1)?.[0] !== point[0]) out.push(point); } return out; };
 
-async function leaders(index, top, leagueName, current) {
+async function leaders(index, top, leagueName, current, sides) {
   const host = h('div');
   const draw = async (key) => {
     let rows;
@@ -125,7 +132,7 @@ async function leaders(index, top, leagueName, current) {
       { label: '#', num: true, class: 'rank', get: (_, position) => position + 1 }, { label: 'Club', get: (side) => clubLink(side.slug, side.name) }, { label: 'Season', class: 'nowrap', get: (side) => a(`#/league/${side.league}/${side.row[E.season]}`, seasonLabel(side.row[E.season])) },
       ...(key === 'ALL' ? [{ label: 'League', wide: true, get: (side) => leagueName.get(side.league) }] : []), { label: 'Place', num: true, get: (side) => side.row[E.place] }, { label: 'Points per match', num: true, wide: true, get: ({ row }) => fixed((3 * row[E.w] + row[E.d]) / row[E.p]) },
       { label: 'Margin', title: 'Goals per match better than the average club', num: true, class: 'strong', get: (side) => plus(side.row[E.margin]) }, { label: '±', title: 'Standard error', num: true, get: (side) => fixed(side.row[E.error]) },
-    ], rows));
+    ], rows, { rowProps: (item) => ({ class: sides.some((side) => side && side.club.slug === item.slug && side.row[E.season] === item.row[E.season]) ? 'sub' : null }) }));
   };
   await draw(current);
   return section('Most dominant seasons', `Goals per match better than the league’s average club. The “all” list covers ${num(top.count)} complete top-flight club seasons.`,

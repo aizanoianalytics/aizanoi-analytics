@@ -1,9 +1,15 @@
-/* Season simulator, time machine, arena and model pages. Layout only: colours and type come from football.css. */
+/* Season simulator, time machine, arena and model pages. Layout only: colours, type and controls come from football.css. */
+.fc a.fc-word { text-decoration: none; }
+.fc .fl-side { display: inline-flex; align-items: center; max-width: 100%; }
 .fc .fl-stack { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
-.fc .fl-day { display: grid; gap: 4px; font-weight: 600; }
-.fc .fl-day input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--pitch); }
-.fc .fl-when { font-variant-numeric: tabular-nums; }
-.fc .fl-shade { --share: 0; display: inline-block; min-width: 46px; padding: 2px 6px; border-radius: 5px; background: color-mix(in srgb, var(--s1) calc(var(--share) * 55%), transparent); }
+.fc .fl-race { display: grid; min-height: 366px; }
+.fc .fl-race > .fc-empty { align-self: center; justify-self: center; }
+.fc .fl-day { display: grid; gap: 0; margin-top: 6px; }
+.fc .fl-day label { color: var(--mute); font-size: 15px; }
+.fc .fl-day input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--hot); }
+.fc .fl-when { font: 600 21px/1.3 var(--serif); font-variant-numeric: tabular-nums; }
+.fc .fl-shade { --share: 0; display: inline-block; min-width: 46px; padding: 2px 6px; background: color-mix(in srgb, var(--ghost) calc(var(--share) * 60%), transparent); }
+.fc .sub .fl-shade { color: var(--ink); }
 .fc .fl-trio { display: inline-grid; grid-template-columns: repeat(3, 2.2em); gap: 2px; text-align: right; }
 .fc .fl-square { max-width: 440px; }
 .fc .fl-square svg { width: 100%; height: auto; }
@@ -12,4 +18,5 @@
 .fc .fl-versus :is(th, td).n { white-space: normal; }
 .fc .fl-versus tr > * { width: 32%; }
 .fc .fl-versus tr > :first-child { width: 36%; }
-.fc .fl-text { max-height: 420px; margin: 0; padding: 12px; overflow: auto; border: 1px solid var(--rule); border-radius: 10px; font: 13.5px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fc .fl-text { max-height: 420px; margin: 0; padding: 12px 0; overflow: auto; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); font: 14px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 740px) { .fc .fl-race { min-height: 486px; } }

@@ -1,18 +1,34 @@
 import { loadIndex } from '../data.js';
-import { a, h, isoDate, num, percent, seasonLabel, section, snapDate, table, to } from '../dom.js';
+import { a, h, isoDate, num, opening, percent, seasonLabel, section, snapDate, table, to } from '../dom.js';
 
 const COLUMNS = [['ht', 'Half-time'], ['odds', '1X2 odds'], ['over', 'Goals odds'], ['line', 'Handicap'], ['shots', 'Shots'], ['corners', 'Corners'], ['fouls', 'Fouls'], ['cards', 'Cards']];
 const out = (href, text) => a(href, text, { target: '_blank', rel: 'noopener noreferrer' });
+
+/** One row of season marks per league, from 2000 to the latest season. */
+function cover(index) {
+  const start = (season) => Number(season.slice(0, 4));
+  const last = Math.max(...index.leagues.flatMap((league) => league.seasons.map(([season]) => start(season))));
+  const years = Array.from({ length: last - 1999 }, (_, step) => 2000 + step);
+  const words = { full: 'complete', short: 'cut short', partial: 'matches missing', open: 'in progress', cut: 'stops mid-season', missing: 'no match in the source' };
+  return h('ul', { class: 'fc-cover', vars: { '--count': String(years.length) } }, index.leagues.map((league) => {
+    const state = new Map([...league.seasons.map(([season, , , , kind]) => [start(season), kind]), ...league.missing.map((season) => [start(season), 'missing'])]);
+    const broken = [...league.seasons.filter((row) => row[4] === 'partial').map(([season]) => season), ...league.missing].sort();
+    const kinds = { full: 'full', short: 'full', partial: 'partial', open: 'running', cut: 'running', missing: 'missing' };
+    return h('li', null, a(to.league(league.id, null, null), league.name), h('span', { class: 'cells', role: 'img', 'aria-label': broken.length ? `Incomplete or missing: ${broken.map(seasonLabel).join(', ')}` : 'No gap' }, years.map((year) => h('i', { class: kinds[state.get(year)] ?? 'none', title: state.has(year) ? `${year}: ${words[state.get(year)]}` : null }))));
+  }));
+}
 
 export async function about() {
   const index = await loadIndex();
   const { repairs, source } = index;
   const gaps = index.leagues.filter((league) => league.missing.length);
   const partial = index.leagues.flatMap((league) => league.seasons.filter((row) => row[4] === 'partial').map((row) => [league, row]));
+  const lost = partial.reduce((sum, [, row]) => sum + row[2] - row[1], 0);
   return {
     title: 'About the data',
     nodes: [
-      h('header', { class: 'fc-head' }, h('h1', null, 'About the data'), h('p', { class: 'fc-sub' }, `${num(index.counts.matches)} league matches up to ${isoDate(index.through)}, and our own Elo ratings computed from them.`)),
+      opening({ title: `${num(index.counts.matches)} matches are here, and at least ${num(lost)} are not`, say: [`Each row is a league and each mark a season. Red marks are seasons with matches missing or no match at all. Results run to ${isoDate(index.through)}, and every rating is computed from them.`],
+        chart: [h('ul', { class: 'fc-legend' }, [['full', 'complete or cut short'], ['partial', 'matches missing'], ['missing', 'no match in the source'], ['running', 'not finished in the data']].map(([key, text]) => h('li', null, h('i', { class: key }), text))), cover(index)] }),
       section('What each league has', 'Share of matches with a value, and the first season that has one. An empty cell means none. Missing values are never counted as zero.', table('Coverage by league', [
         { label: 'League', get: (league) => a(to.league(league.id), league.name) }, { label: 'Matches', num: true, get: (league) => num(league.matches), sort: (league) => league.matches }, { label: 'From', class: 'nowrap', get: (league) => isoDate(league.from), sort: (league) => league.from }, { label: 'To', class: 'nowrap', get: (league) => isoDate(league.to), sort: (league) => league.to },
         ...COLUMNS.map(([key, label]) => ({ label, num: true, get: (league) => { const [count, from] = league.coverage[key]; return count ? [percent(count / league.matches), h('small', null, ` ${seasonLabel(from).slice(0, 4)}`)] : ''; }, sort: (league) => league.coverage[key][0] / league.matches })),
