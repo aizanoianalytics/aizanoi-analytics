@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { STATIC_SEARCH_ENTRIES } from '../frontend/js/v3/search-index.generated.js';
 import { checkSearchIndex, SEARCH_INDEX_SOURCE } from '../scripts/search/build-search-index.mjs';
 
@@ -47,4 +48,24 @@ test('existing Cmd/Ctrl+K palette consumes static content without introducing a 
   assert.match(shell,/event\.ctrlKey\|\|event\.metaKey/);
   assert.match(shell,/event\.key\.toLowerCase\(\)==='k'/);
   assert.equal((shell.match(/id="az-command-overlay"/g)||[]).length,1,'global search should continue using exactly one command overlay');
+});
+
+test('every search result opens an existing page, weekly stories included',()=>{
+  const weekly=readdirSync('content/news/items').filter((name)=>name.endsWith('.json')).map((name)=>JSON.parse(readFileSync(`content/news/items/${name}`,'utf8'))).filter((item)=>item.kind==='weekly');
+  const byId=new Map(STATIC_SEARCH_ENTRIES.map((entry)=>[entry.id,entry]));
+  assert.ok(weekly.length>0);
+  for(const item of weekly)assert.match(byId.get(`news:${item.id}`).href,/^\/news\/weekly\//,item.id);
+  for(const entry of STATIC_SEARCH_ENTRIES){
+    const {origin,pathname}=new URL(entry.href,'https://aizanoianalytics.com');
+    if(origin!=='https://aizanoianalytics.com')continue;
+    assert.ok(existsSync(path.join('frontend',pathname,pathname.endsWith('/')?'index.html':'')),`${entry.id} leads to a missing page: ${entry.href}`);
+    assert.ok(existsSync(path.join('frontend',entry.icon)),entry.icon);
+  }
+});
+
+test('opening search downloads a compact index, not every full summary',()=>{
+  const news=STATIC_SEARCH_ENTRIES.filter((entry)=>entry.kind==='News');
+  assert.ok(news.every((entry)=>entry.description.length<=100));
+  const perStory=gzipSync(readFileSync('frontend/js/v3/search-index.generated.js'),{level:6}).length/news.length;
+  assert.ok(perStory<160,`${perStory.toFixed(0)} compressed bytes per story`);
 });
