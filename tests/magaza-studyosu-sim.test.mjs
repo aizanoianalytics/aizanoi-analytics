@@ -99,7 +99,7 @@ async function openStudio({ blocked = false, reducedMotion = false } = {}) {
   const restore = () => { for (const [n, d] of old) if (d) Object.defineProperty(globalThis, n, d); else delete globalThis[n]; };
   try { const { app } = await import(`${new URL('ui/app.js', ROOT)}?t=${++turn}`); return { ...web, app, restore }; } catch (error) { restore(); throw error; }
 }
-const nextTurn = () => new Promise((resolve) => setImmediate(resolve));
+const nextTurn = () => new Promise((resolve) => { setImmediate(resolve); });
 
 test('the studio opens and saves fail softly when the browser blocks storage', async () => {
   const page = await openStudio({ blocked: true });

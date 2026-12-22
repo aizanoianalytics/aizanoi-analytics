@@ -39,7 +39,7 @@ async function boot({ query = '', reducedMotion = false } = {}) {
     createEnemies: () => ({ list: [], clear() {}, update() {}, aliveCount: () => 0, spawn() {} }),
   };
   load('factory.js');
-  for (let i = 0; !loop && i < 200; i++) { clock.advance(1); await new Promise((resolve) => setImmediate(resolve)); }
+  for (let i = 0; !loop && i < 200; i++) { clock.advance(1); await new Promise((resolve) => { setImmediate(resolve); }); }
   assert.equal(window.__fatal, null); assert.ok(loop);
   const run = (seconds = 1 / 60) => { for (let i = Math.max(1, Math.round(seconds * 60)); i > 0; i--) { clock.advance(1000 / 60); loop(); } };
   const $ = (selector) => document.querySelector(selector);
