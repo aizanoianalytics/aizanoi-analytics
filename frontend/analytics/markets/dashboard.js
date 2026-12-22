@@ -1,4 +1,5 @@
 import {
+  membershipLabel,
   CHANGE_COLUMNS,
   COMPACT_CHANGE_COLUMNS,
   COMPACT_PRICE_COLUMNS,
@@ -63,7 +64,7 @@ function pickRanking(rows, key, descending, limit = 5) {
 function renderRankingCard(title, key, descending) {
   const rows = pickRanking(this.currentRows(), key, descending, 5);
   if (!rows.length) {
-    return `<article class="market-ranking" data-ranking><h3>${esc(title)}</h3><p class="market-ranking-empty">Not enough observations yet.</p></article>`;
+    return `<article class="market-ranking" data-ranking><h3>${esc(title)}</h3><p class="market-ranking-empty">Not enough prices yet.</p></article>`;
   }
   return `<article class="market-ranking" data-ranking><h3>${esc(title)}</h3><ol class="market-ranking-list">${rows.map(row => `
     <li>
@@ -89,7 +90,7 @@ function renderStatusStrip({ manifest, health, market }) {
   return `<div class="market-status-strip" data-status-strip>
     <span><strong>${formatNumber(observations)}</strong> instruments</span>
     <span>As of close <strong>${esc(observationLabel)}</strong></span>
-    <span>Snapshot published <strong>${esc(publishedLabel)}</strong></span>
+    <span>Published <strong>${esc(publishedLabel)}</strong></span>
     <span>Source <strong>${esc(provider)}</strong></span>
     <span>${esc(cadence)}</span>
     <span>Prices in <strong>${market === 'crypto' ? 'USDT' : 'USD'}</strong></span>
@@ -167,10 +168,10 @@ function renderTableFilters(state, rows, columnCount) {
   const isCrypto = state.market === 'crypto';
   return `<tr id="raw-data-filters" class="market-table-filter-row" data-table-filter-row${state.filtersOpen ? '' : ' hidden'}>
     <th colspan="${columnCount + 2}">
-      <form class="market-table-filter-form" data-filter-form role="search" aria-label="Filter raw data">
+      <form class="market-table-filter-form" data-filter-form role="search" aria-label="Filter the list">
         <label class="market-table-filter-search"><span>Search</span><input data-search type="search" placeholder="Ticker or company" value="${esc(state.query)}" autocomplete="off"></label>
         ${isCrypto ? '' : `<label><span>Exchange</span><select data-exchange><option value="">All exchanges</option>${exchanges.map(value => `<option value="${esc(value)}"${state.exchange === value ? ' selected' : ''}>${esc(value)}</option>`).join('')}</select></label>`}
-        ${isCrypto ? '' : `<label><span>Membership</span><select data-membership><option value="">All memberships</option>${memberships.map(value => `<option value="${esc(value)}"${state.membership === value ? ' selected' : ''}>${esc(value)}</option>`).join('')}</select></label>`}
+        ${isCrypto ? '' : `<label><span>Index</span><select data-membership><option value="">All indexes</option>${memberships.map(value => `<option value="${esc(value)}"${state.membership === value ? ' selected' : ''}>${esc(membershipLabel(value))}</option>`).join('')}</select></label>`}
         <label><span>Price range</span><span class="market-table-filter-pair"><input type="number" inputmode="decimal" aria-label="Lowest price" data-min-price min="0" placeholder="Min" value="${Number.isFinite(state.minPrice) ? esc(state.minPrice) : ''}"><input type="number" inputmode="decimal" aria-label="Highest price" data-max-price min="0" placeholder="Max" value="${Number.isFinite(state.maxPrice) ? esc(state.maxPrice) : ''}"></span></label>
         <fieldset class="market-table-filter-performance"><legend>Performance</legend><span class="market-table-filter-performance-row"><select aria-label="Performance period" data-performance-horizon><option value="">Any period</option>${PICK_HORIZONS.map(key => `<option value="${esc(key)}"${state.performance?.horizon === key ? ' selected' : ''}>${esc(PICK_HORIZON_LABELS[key])}</option>`).join('')}</select><select aria-label="Performance comparison" data-performance-op><option value="gt"${state.performance?.op === 'gt' ? ' selected' : ''}>&gt;</option><option value="lt"${state.performance?.op === 'lt' ? ' selected' : ''}>&lt;</option><option value="between"${state.performance?.op === 'between' ? ' selected' : ''}>between</option></select><input type="number" inputmode="decimal" step="any" aria-label="Performance limit in percent" data-performance-min placeholder="e.g. 5 = +5%" value="${Number.isFinite(state.performance?.min) ? esc(asPercent(state.performance.min)) : ''}"><input type="number" inputmode="decimal" step="any" aria-label="Upper performance limit in percent" data-performance-max placeholder="Max %" ${state.performance?.op === 'between' ? '' : 'disabled '}value="${Number.isFinite(state.performance?.max) ? esc(asPercent(state.performance.max)) : ''}"></span></fieldset>
         <button type="button" class="market-table-filter-reset" data-filter-reset>Clear filters</button>
@@ -201,9 +202,9 @@ function renderPreviewDrawer(state, rows) {
       <button type="button" class="market-drawer-close" data-drawer-close aria-label="Close preview">×</button>
     </header>
     <p class="market-drawer-price">${formatPrice(row.latestPrice ?? row.latest, state.market)} <span class="market-ranking-change market-ranking-change--${horizonSign(row.return1d).modifier}">${formatPercent(row.return1d)}</span></p>
-    <p class="market-drawer-meta">1W ${formatPercent(row.return1w)} · 1Y ${formatPercent(row.return1y)} · ${esc(eligibility.eligibility === 'strong' ? `${eligibility.positiveCount}/9 strong` : eligibility.eligibility === 'weak' ? `${eligibility.negativeCount}/9 weak` : 'Picks ineligible')}</p>
+    <p class="market-drawer-meta">1W ${formatPercent(row.return1w)} · 1Y ${formatPercent(row.return1y)} · ${esc(eligibility.eligibility === 'strong' ? `${eligibility.positiveCount}/9 strong` : eligibility.eligibility === 'weak' ? `${eligibility.negativeCount}/9 weak` : 'not on the Picks list')}</p>
     <p class="market-picks-signline" role="img" aria-label="Signs from one day to 2019: ${esc(horizonSignLine(row))}">${signCells(row)}</p>
-    <a class="market-table-open-link" href="${detailUrl(state.market, row.slug)}">Open workspace →</a>
+    <a class="market-table-open-link" href="${detailUrl(state.market, row.slug)}">Open chart →</a>
   </aside>`;
 }
 
@@ -220,14 +221,14 @@ function renderRawData(state) {
       <tbody data-raw-table-body>
         ${pageState.rows.length
           ? pageState.rows.map(row => renderTableRow(row, columns, state)).join('')
-          : `<tr><td colspan="${columns.length + 2}" class="market-table-empty">No instruments match these filters. <button type="button" class="market-table-filter-reset" data-filter-reset>Clear filters</button></td></tr>`}
+          : `<tr><td colspan="${columns.length + 2}" class="market-table-empty">Nothing matches these filters. <button type="button" class="market-table-filter-reset" data-filter-reset>Clear filters</button></td></tr>`}
       </tbody>
     </table>
   </div>`;
   return `<section class="market-raw" data-raw-section>
     <header class="market-raw-header">
-      <h2>All instruments</h2>
-      <div class="market-raw-actions"><button type="button" class="market-table-filter-toggle" data-table-filter-toggle aria-expanded="${state.filtersOpen}" aria-controls="raw-data-filters"><span aria-hidden="true">≡</span> Filters${activeFilterChips(state).length ? ` (${activeFilterChips(state).length})` : ''}</button><div class="market-raw-mode" role="group" aria-label="Raw data mode"><button type="button" class="market-raw-mode-button${state.priceMode === 'price' ? ' is-active' : ''}" data-price-mode="price" aria-pressed="${state.priceMode === 'price'}">Price</button><button type="button" class="market-raw-mode-button${state.priceMode === 'change' ? ' is-active' : ''}" data-price-mode="change" aria-pressed="${state.priceMode === 'change'}">Change</button><button type="button" class="market-raw-mode-button${state.columnsExpanded ? ' is-active' : ''}" data-columns-expanded aria-pressed="${state.columnsExpanded}">More columns</button></div><button type="button" class="market-export-button" data-export-csv>Export CSV</button><span class="market-export-status" data-export-status role="status"></span></div>
+      <h2>Everything in the list</h2>
+      <div class="market-raw-actions"><button type="button" class="market-table-filter-toggle" data-table-filter-toggle aria-expanded="${state.filtersOpen}" aria-controls="raw-data-filters"><span aria-hidden="true">≡</span> Filters${activeFilterChips(state).length ? ` (${activeFilterChips(state).length})` : ''}</button><div class="market-raw-mode" role="group" aria-label="Show prices or changes"><button type="button" class="market-raw-mode-button${state.priceMode === 'price' ? ' is-active' : ''}" data-price-mode="price" aria-pressed="${state.priceMode === 'price'}">Price</button><button type="button" class="market-raw-mode-button${state.priceMode === 'change' ? ' is-active' : ''}" data-price-mode="change" aria-pressed="${state.priceMode === 'change'}">Change</button><button type="button" class="market-raw-mode-button${state.columnsExpanded ? ' is-active' : ''}" data-columns-expanded aria-pressed="${state.columnsExpanded}">More columns</button></div><button type="button" class="market-export-button" data-export-csv>Export CSV</button><span class="market-export-status" data-export-status role="status"></span></div>
     </header>
     ${chips}
     ${table}
@@ -248,7 +249,7 @@ function renderPicks(state) {
   const weak = pickMomentumRows(this.currentRows()).filter(row => evaluateMomentumEligibility(row).eligibility === 'weak');
   const card = (title, rows, sign) => {
     if (!rows.length) {
-      return `<article class="market-picks-card"><h3>${esc(title)}</h3><p class="market-picks-empty">No instruments currently meet the 8-of-9 ${sign === 'positive' ? 'Strong' : 'Weak'} Momentum rule.</p></article>`;
+      return `<article class="market-picks-card"><h3>${esc(title)}</h3><p class="market-picks-empty">Nothing meets the ${sign === 'positive' ? 'Strong' : 'Weak'} Momentum rule today.</p></article>`;
     }
     return `<article class="market-picks-card">
       <h3>${esc(title)}</h3>
@@ -270,7 +271,7 @@ function renderPicks(state) {
   };
   return `<section class="market-picks" data-picks-section>
     <header><h2>Aizanoi Picks</h2>
-    <p>Deterministic momentum shortlist built from the canonical nine-horizon return set.</p></header>
+    <p>Names that have kept moving in one direction: at least 8 of 9 returns, from one day to since 2019, point the same way. A fixed rule, not a recommendation.</p></header>
     <div class="market-picks-grid">
       ${card('Strong Momentum', strong, 'positive')}
       ${card('Weak Momentum', weak, 'negative')}
@@ -393,7 +394,7 @@ export function createMarketsDashboard(container, options = {}) {
     </div>
     <header class="market-product-bar">
       <div class="market-brand-row"><span class="eyebrow">AIZANOI MARKETS</span><span class="market-brand-title">${esc(marketSessionState(state.market).label)}</span></div>
-      <div class="market-switch" role="group" aria-label="Market universe">
+      <div class="market-switch" role="group" aria-label="Market">
         <button type="button" data-market="us" aria-pressed="${state.market === 'us'}">US</button>
         <button type="button" data-market="crypto" aria-pressed="${state.market === 'crypto'}">Crypto</button>
       </div>
@@ -465,7 +466,7 @@ export function createMarketsDashboard(container, options = {}) {
       target.innerHTML = renderMain(state, context);
       const total = filterRows(context.currentRows(), state).length;
       if (total !== lastAnnouncedTotal) {
-        if (lastAnnouncedTotal !== null) announce(total ? `${formatNumber(total)} instruments match.` : 'No instruments match these filters.');
+        if (lastAnnouncedTotal !== null) announce(total ? `${formatNumber(total)} names match.` : 'Nothing matches these filters.');
         lastAnnouncedTotal = total;
       }
     }
@@ -508,7 +509,7 @@ export function createMarketsDashboard(container, options = {}) {
     const rows = filterRows(context.currentRows(), state);
     const status = query('[data-export-status]');
     if (!rows.length) {
-      const message = 'No instruments match the current filters — nothing to export.';
+      const message = 'Nothing matches the current filters, so there is nothing to export.';
       if (status) status.textContent = message;
       else showError(new Error(message));
       return;
@@ -558,10 +559,10 @@ export function createMarketsDashboard(container, options = {}) {
   function errorCause(error) {
     const message = String(error?.message || '');
     const status = /\((\d{3})\)/.exec(message)?.[1];
-    if (status === '404') return 'The published market snapshot was not found on this server. Data is generated when the site is built, so it can be missing in a local or partial deployment.';
-    if (status) return `The server answered with an error (HTTP ${status}) while loading the snapshot.`;
-    if (error instanceof SyntaxError) return 'The snapshot file was not valid data. It may be mid-publish.';
-    return 'The snapshot could not be reached. Check your connection and try again.';
+    if (status === '404') return 'The price files are not on the server right now. Please try again later.';
+    if (status) return `The server answered with an error (HTTP ${status}) while loading the prices.`;
+    if (error instanceof SyntaxError) return 'The price file was incomplete; it may be updating at this moment. Try again in a minute.';
+    return 'The prices could not be reached. Check your connection and try again.';
   }
 
   function showError(error) {
@@ -573,7 +574,7 @@ export function createMarketsDashboard(container, options = {}) {
     target.hidden = false;
     if (message) message.textContent = errorCause(error);
     const views = query('[data-views]');
-    if (views && !context.currentRows().length) views.innerHTML = '<section class="market-empty-state" data-load-failed><h2>No market data to show</h2><p>The controls above still work. Use Try again once the snapshot is available.</p></section>';
+    if (views && !context.currentRows().length) views.innerHTML = '<section class="market-empty-state" data-load-failed><h2>No prices to show</h2><p>Use Try again in a moment.</p></section>';
   }
 
   // One entry point for initial load, market switches and retries; stale answers are dropped.
@@ -589,7 +590,7 @@ export function createMarketsDashboard(container, options = {}) {
       if (token !== loadToken) return;
       setLoading(false);
       renderAll();
-      announce(`${market === 'crypto' ? 'Crypto' : 'US'} market loaded, ${formatNumber(context.currentRows().length)} instruments.`);
+      announce(`${market === 'crypto' ? 'Crypto' : 'US'} market loaded, ${formatNumber(context.currentRows().length)} names.`);
     }).catch(error => {
       if (token === loadToken) showError(error);
     });

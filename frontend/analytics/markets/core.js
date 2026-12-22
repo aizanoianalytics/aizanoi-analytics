@@ -163,6 +163,10 @@ export function indicatorSeries(candles) {
 }
 
 export const PICK_HORIZONS = ['return1d', 'return1w', 'return1m', 'return3m', 'return6m', 'return1y', 'return2y', 'return3y', 'returnSince2019'];
+/** The published data names an index by its id; a reader sees its name. */
+const MEMBERSHIP_LABELS = { sp500:'S&P 500', nasdaq100:'Nasdaq-100', nyse_us100:'NYSE U.S. 100', djia:'Dow Jones', extra:'Other well-known names' };
+export const membershipLabel = (id) => MEMBERSHIP_LABELS[id] || id;
+
 export const PICK_HORIZON_LABELS = { return1d:'1D', return1w:'1W', return1m:'1M', return3m:'3M', return6m:'6M', return1y:'1Y', return2y:'2Y', return3y:'3Y', returnSince2019:'Since 2019' };
 
 export function evaluateMomentumEligibility(row) {
@@ -292,7 +296,7 @@ export function activeFilterChips(state) {
   const chips = [];
   if (state.query) chips.push({ key:'q', label:`Search "${state.query}"`, value:state.query });
   if (state.exchange) chips.push({ key:'exchange', label:`Exchange ${state.exchange}`, value:state.exchange });
-  if (state.membership) chips.push({ key:'membership', label:`Membership ${state.membership}`, value:state.membership });
+  if (state.membership) chips.push({ key:'membership', label:`Index ${membershipLabel(state.membership)}`, value:state.membership });
   if (finite(state.minPrice) || finite(state.maxPrice)) {
     const lo = finite(state.minPrice) ? intFormat.format(state.minPrice) : '0';
     const hi = finite(state.maxPrice) ? intFormat.format(state.maxPrice) : '\u221e';
@@ -365,8 +369,8 @@ export function marketSessionState(market, date = new Date()) {
     return {
       open:true,
       live:false,
-      label:'Crypto \u00b7 last published close (not a live tape)',
-      session:'24h venue \u00b7 product shows published close / 4H bars',
+      label:'Crypto \u00b7 last closing price, not live',
+      session:'Trades around the clock \u00b7 closing and 4-hour prices shown here',
     };
   }
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', weekday:'short', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(date).map(part => [part.type, part.value]));
@@ -378,8 +382,8 @@ export function marketSessionState(market, date = new Date()) {
     open,
     live:false,
     label: open
-      ? 'US regular hours \u00b7 showing last close, not live quotes'
-      : 'US closed \u00b7 showing last published close',
+      ? 'US market open \u00b7 last closing price shown, not live'
+      : 'US market closed \u00b7 last closing price shown',
     session: holiday === 'closed' ? 'US market holiday' : holiday === 'early' ? 'Early close \u00b7 09:30\u201313:00 ET' : open ? 'Regular session 09:30\u201316:00 ET' : 'Outside 09:30\u201316:00 ET',
   };
 }
@@ -429,8 +433,8 @@ export function dataNotice(health, market, now = Date.now()) {
   const status = own?.status ?? health?.status;
   if (status && status !== 'complete') {
     const missing = own?.failedCurrentRefresh?.length || 0;
-    return missing ? `The last refresh missed ${missing} of ${own.expected ?? own.published} instruments; they show their previous close.`
-      : `Pipeline degraded \u2014 showing the last published snapshot (${formatShortDate(health.completedAt)}).`;
+    return missing ? `The last refresh missed ${missing} of ${own.expected ?? own.published} names; they show their previous close.`
+      : `The last update had problems, so these are the prices from the update before (${formatShortDate(health.completedAt)}).`;
   }
   return '';
 }

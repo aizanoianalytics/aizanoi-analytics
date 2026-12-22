@@ -28,7 +28,7 @@ test('Markets landing exposes simplified Markets and Aizanoi Picks navigation', 
   assert.match(html, /data-markets-root/);
   assert.match(html + dashboard, /data-nav="\$\{view\}"/);
   assert.match(dashboard, /\['main', 'picks'\]\.map/);
-  assert.match(html, /Close-price intelligence/);
+  assert.match(html, /closing prices for the companies in the major US indexes/);
   assert.match(html, /name="twitter:site" content="@AizanoiHQ"/);
   assert.match(html, /application\/ld\+json/);
   assert.match(html, /not investment advice/i);
@@ -67,7 +67,7 @@ test('dashboard labels publication and observation separately in the status stri
   // Compact close-price framing labels observation as "As of close" alongside
   // the published snapshot timestamp.
   assert.match(dashboard, /As of close/);
-  assert.match(dashboard, /Snapshot published/);
+  assert.match(dashboard, /<span>Published <strong>/);
   assert.match(dashboard, /Source/);
 });
 

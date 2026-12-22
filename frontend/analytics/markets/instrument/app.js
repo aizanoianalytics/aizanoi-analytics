@@ -197,14 +197,14 @@ function renderChart() {
   const H = box.height;
   const OH = OSCILLATOR_HEIGHT;
   const source = state.frequency === '4h' ? state.payload.fourHour : state.payload.daily;
-  if (!source) return '<p class="market-no-data">This timeframe is not available from the source.</p>';
+  if (!source) return '<p class="market-no-data">There are no prices for this period.</p>';
   if (state.timeframe === 'CUSTOM' && state.chartDateFrom && state.chartDateTo && state.chartDateFrom > state.chartDateTo) {
     return '<p class="market-no-data market-validation-error">Invalid date range: "From" date must be earlier than "To" date.</p>';
   }
   const selected = state.timeframe === 'CUSTOM'
     ? source.filter(row => (!state.chartDateFrom || row.t * 1000 >= Date.parse(`${state.chartDateFrom}T00:00:00Z`)) && (!state.chartDateTo || row.t * 1000 <= Date.parse(`${state.chartDateTo}T23:59:59Z`)))
     : sliceTimeframe(source, state.timeframe);
-  if (selected.length < 2) return '<p class="market-no-data">This timeframe is not available from the source.</p>';
+  if (selected.length < 2) return '<p class="market-no-data">There are no prices for this period.</p>';
 
   const allIndicators = indicatorSeries(source);
   const offset = source.findIndex(row => row.t === selected[0].t);
@@ -248,8 +248,8 @@ function renderChart() {
   const lastLabel = `<rect class="chart-last" x="${W + 2}" y="${y(last) - 9}" width="${box.width - W - 2}" height="18" rx="5"/><text class="chart-last-label" x="${W + 8}" y="${y(last) + 4}">${esc(axisPrice(last))}</text>`;
 
   const svg = `<figure class="instrument-chart" data-chart>
-    <figcaption data-chart-summary>Close-price history for ${esc(shortName(state.payload.name))} from ${esc(start)} to ${esc(end)}. Range ${esc(ticks[0])} – ${esc(ticks[2])}. Selected value: ${tooltipPoint ? `${esc(tooltipPoint.date)} · Close ${formatPrice(tooltipPoint.close, market)}` : 'move pointer or tap to inspect'}.</figcaption>
-    <svg class="price-chart" viewBox="0 0 ${box.width} ${H + 38}" role="img" aria-label="Close-price chart with selected overlays" tabindex="0" data-chart-svg>
+    <figcaption data-chart-summary>Closing prices of ${esc(shortName(state.payload.name))} from ${esc(start)} to ${esc(end)}. Range ${esc(ticks[0])} – ${esc(ticks[2])}. Selected value: ${tooltipPoint ? `${esc(tooltipPoint.date)} · Close ${formatPrice(tooltipPoint.close, market)}` : 'move pointer or tap to inspect'}.</figcaption>
+    <svg class="price-chart" viewBox="0 0 ${box.width} ${H + 38}" role="img" aria-label="Closing-price chart" tabindex="0" data-chart-svg>
       <g transform="translate(0 10)">${dateGrid}${priceGrid}<polygon class="chart-area" points="0,${H} ${pricePoints} ${W},${H}"/>${overlayLines}${polyline(closes, 'i-price', W, H, low, spread)}${marker}${markerDot}<line class="chart-cursor" data-chart-cursor x1="0" y1="0" x2="0" y2="${H}" hidden/>${lastLabel}${dateLabels}</g>
       <rect class="chart-hit-area" x="0" y="0" width="${W}" height="${H}" fill="transparent" data-chart-hit/>
     </svg>
@@ -337,7 +337,7 @@ function renderHorizonCards(row) {
 
 function renderHistory(state) {
   const rows = (state.frequency === '4h' ? state.payload.fourHour : state.payload.daily) || [];
-  if (!rows.length) return '<p class="market-no-data">No historical observations yet.</p>';
+  if (!rows.length) return '<p class="market-no-data">No past prices yet.</p>';
   const rangeInvalid = Boolean(state.historyDateFrom && state.historyDateTo && state.historyDateFrom > state.historyDateTo);
   // Newest first: the last close is what a visitor looks for; the changes still use the previous bar.
   const filtered = rangeInvalid
@@ -359,7 +359,7 @@ function renderHistory(state) {
   }).join('');
   const emptyMessage = rangeInvalid
     ? 'Invalid date range: “From” date must be earlier than “To” date.'
-    : 'No matching history rows.';
+    : 'No prices match this search.';
   return `<section class="instrument-history" data-history><header><h2>Historical prices <small>${state.frequency === '4h' ? '4 hour' : 'daily'}</small></h2>
     <form data-history-filter><label>Search date<input type="search" data-history-search placeholder="YYYY-MM-DD" value="${esc(state.historySearch)}"></label>
     <label>From<input type="date" data-history-from value="${esc(state.historyDateFrom)}"></label>
@@ -391,12 +391,12 @@ function renderHeader() {
   const exchangeLabel = market === 'crypto' ? 'Crypto · USDT' : state.payload.exchange;
   return `<header class="instrument-header">
     <div>
-      <p class="eyebrow">INSTRUMENT WORKSPACE</p>
+      <p class="eyebrow">PRICE CHART</p>
       <h1 class="instrument-title">${esc(state.payload.ticker)} <small>${esc(shortName(state.payload.name))}</small></h1>
       <p class="instrument-quote"><strong>${formatPrice(latest, market)}</strong> <span class="${day > 0 ? 'is-positive' : day < 0 ? 'is-negative' : ''}">${formatSignedReturn(day)} on the day</span></p>
       <p class="instrument-meta">${esc(exchangeLabel)} · ${esc(basisText)} · As of ${esc(formatTradingDay(state.payload.daily?.at(-1)?.t ?? null))}</p>
     </div>
-    <form data-instrument-search><label>Find another instrument<input type="search" data-symbol-search placeholder="Ticker or company" autocomplete="off"></label><div data-search-results></div></form>
+    <form data-instrument-search><label>Find another stock or coin<input type="search" data-symbol-search placeholder="Ticker or company" autocomplete="off"></label><div data-search-results></div></form>
   </header>`;
 }
 
@@ -536,7 +536,7 @@ function searchResults(value) {
     return `${ticker} ${name}`.includes(needle) ? 3 : 9;
   };
   const matches = state.universe.map(row => [rank(row), row]).filter(([order]) => order < 9).sort((a, b) => a[0] - b[0]).slice(0, 8).map(([, row]) => row);
-  target.innerHTML = matches.map(row => `<a href="${detailUrl(row.market || market, row.slug)}"><strong>${esc(row.ticker)}</strong> <span>${esc(shortName(row.name))}</span></a>`).join('') || '<p role="status">No instrument has this ticker or name.</p>';
+  target.innerHTML = matches.map(row => `<a href="${detailUrl(row.market || market, row.slug)}"><strong>${esc(row.ticker)}</strong> <span>${esc(shortName(row.name))}</span></a>`).join('') || '<p role="status">Nothing here has this ticker or name.</p>';
 }
 
 document.addEventListener('change', event => {
@@ -699,7 +699,7 @@ document.addEventListener('submit', event => {
 
 if (!symbol) {
   const root = document.querySelector('[data-instrument-root]');
-  if (root) root.innerHTML = '<h1>Instrument workspace</h1><p class="market-no-data">No instrument was chosen. Pick one in the <a href="/analytics/markets/">Markets overview</a>.</p>';
+  if (root) root.innerHTML = '<h1>Price chart</h1><p class="market-no-data">Nothing was chosen. Pick a stock or coin in the <a href="/analytics/markets/">Markets overview</a>.</p>';
 } else {
   Promise.all([
     json(`${DATA_ROOT}/history/${market}/${encodeURIComponent(symbol)}.json`),
@@ -708,7 +708,7 @@ if (!symbol) {
     state.payload = payload;
     state.summary = summary;
     state.universe = [summary];
-    document.title = `${payload.ticker || symbol} · ${payload.name || 'Instrument'} — Aizanoi Markets`;
+    document.title = `${payload.ticker || symbol} · ${payload.name || 'Price chart'} — Aizanoi Markets`;
     // Honor URL state only when the requested values are supported by this payload.
     const has4H = Array.isArray(payload?.fourHour) && payload.fourHour.length > 1;
     state.frequency = market === 'crypto' && requestedFrequency === '4h' && has4H ? '4h' : '1d';
@@ -717,6 +717,6 @@ if (!symbol) {
     render();
   }).catch(error => {
     const root = document.querySelector('[data-instrument-root]');
-    if (root) root.innerHTML = `<h1>${esc(symbol.toUpperCase())}</h1><p class="market-no-data">${/\(404\)/.test(error.message) ? 'There is no published history for this symbol.' : 'The price history could not be loaded. Try again in a moment.'} <a href="/analytics/markets/?market=${market}">Back to the Markets overview</a></p>`;
+    if (root) root.innerHTML = `<h1>${esc(symbol.toUpperCase())}</h1><p class="market-no-data">${/\(404\)/.test(error.message) ? 'There is no price history for this symbol.' : 'The price history could not be loaded. Try again in a moment.'} <a href="/analytics/markets/?market=${market}">Back to the Markets overview</a></p>`;
   });
 }

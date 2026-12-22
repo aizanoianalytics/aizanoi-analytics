@@ -125,7 +125,7 @@ test('Markets shows a specific error with Try again and keeps its chrome usable'
     const error = win.locator('[data-error]');
     await error.waitFor({ state:'visible', timeout:15000 });
     assert.match(await error.innerText(), /could not be loaded/i);
-    assert.match(await error.innerText(), /not found|HTTP|reached/i);
+    assert.match(await error.innerText(), /not on the server|HTTP|reached/i);
     assert.equal(await win.locator('[data-market-retry]').isVisible(), true);
     assert.equal(await win.locator('[data-market="crypto"]').isEnabled(), true);
     // Recovery: data appears, Try again loads it and the error disappears.

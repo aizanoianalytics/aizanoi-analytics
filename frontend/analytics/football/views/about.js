@@ -43,7 +43,7 @@ export async function about() {
         h('li', null, h('b', null, 'How good is it? '), 'On 139,796 matches from 2015 on that were kept out of the tuning, the likeliest result came true 49.1% of the time, against 50.4% for the bookmaker’s odds and 43.9% for simply using each league’s past shares.'),
         h('li', null, h('b', null, 'What it cannot see: '), 'transfers, injuries and domestic cups. Missing seasons make the ratings after them less certain.'))),
       section('What we corrected', null, h('ul', { class: 'fc-prose' },
-        h('li', null, h('b', null, 'Swapped dates. '), `In the 16 leagues that start in 2012 the first version of the data swaps day and month when the day is 12 or lower. We swapped ${num(repairs.swappedDates)} dates back.`),
+        h('li', null, h('b', null, 'Swapped dates. '), `In the 16 leagues that start in 2012 or later the first version of the data swaps day and month when the day is 12 or lower. We swapped ${num(repairs.swappedDates)} dates back.`),
         h('li', null, h('b', null, 'Club names. '), 'Spelling variants and documented renames are merged. Clubs that were refounded or merged stay separate.'),
         h('li', null, h('b', null, 'Impossible values. '), `${num(repairs.limited)} values, such as 145 fouls by one side, are treated as missing.`),
         h('li', null, h('b', null, 'Awarded results. '), `${num(repairs.awarded)} results that look awarded or voided count in tables but not in records, averages or runs. We recognise them by a missing half-time score and statistics.`))),

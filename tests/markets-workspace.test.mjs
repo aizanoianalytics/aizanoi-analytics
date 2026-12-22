@@ -21,7 +21,7 @@ test('US holidays and early closes follow the exchange calendar', () => {
   }
   assert.deepEqual(found, { closed, early });
   assert.equal(core.usHolidayState('2027-12-31'), '', 'a Saturday New Year is not moved into the old year');
-  assert.match(core.marketSessionState('us', new Date('2026-12-25T16:00:00Z')).label, /^US closed/);
+  assert.match(core.marketSessionState('us', new Date('2026-12-25T16:00:00Z')).label, /^US market closed/);
   assert.equal(core.marketSessionState('us', new Date('2026-12-24T17:30:00Z')).open, true);
   assert.equal(core.marketSessionState('us', new Date('2026-12-24T18:30:00Z')).open, false);
 });
@@ -45,12 +45,17 @@ test('Bollinger bands use the population deviation; a missing close is not a zer
   assert.equal(gap.sma20[20], null);
 });
 
+test('an index filter shows the name of the index, not the id in the data', () => {
+  assert.deepEqual(['sp500', 'nyse_us100', 'djia', 'extra', 'New Index'].map(core.membershipLabel), ['S&P 500', 'NYSE U.S. 100', 'Dow Jones', 'Other well-known names', 'New Index']);
+  assert.equal(core.activeFilterChips({ membership: 'nasdaq100' })[0].label, 'Index Nasdaq-100');
+});
+
 test('the notice tells old data and missed instruments, per market', () => {
   const now = Date.parse('2026-12-22T12:00:00Z');
   const health = { status: 'partial', completedAt: '2026-12-22T11:00:00Z',
     us: { status: 'partial', expected: 506, failedCurrentRefresh: ['X', 'Y'], latestObservationAt: '2026-12-21T05:00:00Z' },
     crypto: { status: 'complete', latestObservationAt: '2026-12-21T00:00:00Z' } };
-  assert.equal(core.dataNotice(health, 'us', now), 'The last refresh missed 2 of 506 instruments; they show their previous close.');
+  assert.equal(core.dataNotice(health, 'us', now), 'The last refresh missed 2 of 506 names; they show their previous close.');
   assert.equal(core.dataNotice(health, 'crypto', now), '', 'a US problem is not shown on the crypto page');
   assert.match(core.dataNotice(health, 'crypto', now + 10 * 86400000), /^These figures are 11 days old: .* Dec 21, 2026\.$/);
   assert.equal(core.dataNotice(null, 'us', now), '');
