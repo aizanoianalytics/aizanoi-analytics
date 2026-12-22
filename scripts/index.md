@@ -5,6 +5,7 @@ Scope: build-time, publishing and repository automation. These scripts are not a
 ## Route by task
 
 - Aizanoi News validation/build/publishing helpers → `news/`
+- Global search index (reads `content/news/items/` and the Analytics catalog, writes `frontend/js/v3/search-index.generated.js`; `--check` in CI) → `search/build-search-index.mjs`
 - AizanoiOS manifest validation and generated module wiring → [`modules/index.md`](modules/index.md)
 - Aizanoi Markets universe discovery, multi-provider ingestion and static shards → [`markets/index.md`](markets/index.md)
 - Football centre data build → [`football/index.md`](football/index.md)

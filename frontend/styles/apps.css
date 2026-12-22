@@ -384,6 +384,7 @@
   .az-news-library-stories { border-top:1px solid rgba(66,50,34,.3); }
   .az-news-library-story { display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,.34fr);gap:20px;padding:15px 2px;border-bottom:1px solid rgba(66,50,34,.18); }
   .az-news-library-story h4 { margin:3px 0;color:#292118;font:700 18px/1.08 Georgia,serif; }
+  .az-news-library-story h4 a { color:inherit;text-decoration-color:rgba(66,50,34,.3); }
   .az-news-library-story.is-lead h4 { font-size:clamp(24px,3vw,34px); }
   .az-news-library-story > div > p:last-child { max-width:750px;margin:9px 0 0;color:#655a4d;font:12px/1.55 var(--az-font-ui); }
   .az-news-library-story footer { display:flex;flex-direction:column;justify-content:flex-end;gap:6px;color:#796c5e;font:10px/1.45 var(--az-font-ui); }

@@ -23,11 +23,21 @@ Daily items use `kind: "daily"` (default if omitted). The daily edition is the c
 Weekly items add `"kind": "weekly"` and a `"week": "YYYY-Www"` label that must match the ISO week of their publication date. They generate a separate permanent page at `news/weekly/YYYY-MM-DD/` and a corresponding permanent article. The `index.json` feed exposes a parallel `weeklyEditions` array. Weekly summaries must be at least 240 characters to qualify as analysis paragraphs rather than headline rewrites.
 
 The compiler writes:
-- the edition feed at `frontend/news/index.json`;
+- the visitor feed at `frontend/news/index.json`: all edition dates, but only the stories of the current daily and weekly edition, because every visitor's service worker downloads it (the archive's source of truth is this directory);
 - the current landing at `/news/`;
 - immutable daily paths at `/news/YYYY-MM-DD/`;
-- section archives at `/news/category/<category>/`;
-- RSS at `/news/rss.xml`.
+- section pages at `/news/category/<category>/` with the 30 latest stories, and one complete page per month at `/news/category/<category>/YYYY-MM/`;
+- the list of weekly editions at `/news/weekly/`;
+- RSS at `/news/rss.xml` with the 100 latest stories;
+- `/news/sitemap.xml` and the root `/sitemap.xml`, where `lastmod` follows each story's `updatedAt`.
+
+Publishing one day rewrites 14 existing files: the previous daily page, News home, feeds, sitemaps and the current section/month pages. A new weekly edition also refreshes the "Latest weekly" link of every earlier weekly page. Finished months, daily editions and articles do not change.
+
+Inside an edition the highest `priority` leads; publication time only breaks ties. A dated `id` must carry the UTC date of `publishedAt`.
+
+The compiler prints `Aizanoi News warning:` lines for publishable records that deserve a second look (a headline used before, a source dated after the story). They do not stop the build.
+
+After the compiler, run `node scripts/search/build-search-index.mjs`: it reads the same item files and refreshes the global search index.
 
 Build time is deterministic: `SOURCE_DATE_EPOCH` wins when set; otherwise it is derived from the newest item retrieval time (or Unix epoch for an empty collection).
 

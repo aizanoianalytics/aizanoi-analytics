@@ -355,3 +355,133 @@ test('weekly item must not pretend to a week that does not contain its publicati
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /week must match the ISO week of publishedAt/);
 });
+
+const variant = (changes) => ({ ...structuredClone(fixture), corrections: [], ...changes });
+const at = (value) => ({ publishedAt: value, updatedAt: value, retrievedAt: value, sources: [{ publisher: 'Example Research Lab', url: 'https://example.org/a', publishedAt: value }] });
+
+test('desk priority picks the lead even when another story carries a later timestamp', async () => {
+  const dir = await projectWith([
+    variant({ id: '2026-08-22-minor', title: 'A minor story stamped last', priority: 40, ...at('2026-08-22T11:00:00Z') }),
+    variant({ id: '2026-08-22-major', title: 'The story the desk put first', priority: 90, ...at('2026-08-22T08:00:00Z') }),
+    variant({ id: '2026-08-21-yesterday', title: 'Yesterday was a bigger day', priority: 100, ...at('2026-08-21T08:00:00Z') })
+  ]);
+  assert.equal(build(dir).status, 0);
+  const lead = (html) => html.match(/class="story lead"[\s\S]*?<h2><a[^>]*>([^<]+)</)[1];
+  assert.equal(lead(await read(dir, 'frontend/news/index.html')), 'The story the desk put first');
+  const feed = JSON.parse(await read(dir, 'frontend/news/index.json'));
+  assert.equal(feed.items[0].id, '2026-08-22-major', 'AizanoiOS shows the first feed item as the lead');
+  const major = await read(dir, 'frontend/news/2026-08-22/major/index.html');
+  assert.match(major, /rel="next" href="\/news\/2026-08-22\/minor\/"/, 'reading on from the lead goes to the second story');
+  assert.doesNotMatch(major, /rel="prev"/);
+  const rss = await read(dir, 'frontend/news/rss.xml');
+  assert.ok(rss.indexOf('/minor/') < rss.indexOf('/major/'), 'RSS stays in publication order');
+});
+
+test('the visitor feed and RSS stay small while every story keeps its page, month archive and sitemap entry', async () => {
+  const items = Array.from({ length: 130 }, (_, index) => {
+    const day = new Date(Date.UTC(2026, 6, 1 + Math.floor(index / 2), 8, index % 2)).toISOString();
+    return variant({ id: `${day.slice(0, 10)}-story-${index}`, title: `Numbered story ${index}`, ...at(day) });
+  });
+  const dir = await projectWith(items);
+  const result = build(dir);
+  assert.equal(result.status, 0, result.stderr);
+  const feed = JSON.parse(await read(dir, 'frontend/news/index.json'));
+  assert.equal(feed.totalItems, 130);
+  assert.equal(feed.editions.length, 65);
+  assert.deepEqual(feed.items.map((item) => item.id).sort(), items.slice(-2).map((item) => item.id).sort(), 'only the current edition ships to visitors');
+  assert.equal((await read(dir, 'frontend/news/rss.xml')).match(/<item>/g).length, 100);
+  assert.equal((await read(dir, 'frontend/news/category/ai/index.html')).match(/<article /g).length, 30);
+  const months = ['2026-07', '2026-08', '2026-09'];
+  let archived = 0;
+  for (const month of months) archived += (await read(dir, `frontend/news/category/ai/${month}/index.html`)).match(/<article /g).length;
+  assert.equal(archived, 130, 'monthly archives together hold every story');
+  const landing = await read(dir, 'frontend/news/category/ai/index.html');
+  const sitemap = await read(dir, 'frontend/sitemap.xml');
+  for (const month of months) {
+    assert.ok(landing.includes(`href="/news/category/ai/${month}/"`));
+    assert.ok(sitemap.includes(`/news/category/ai/${month}/</loc>`));
+  }
+});
+
+test('hostile text and links in a record stay inert in HTML, JSON-LD, RSS and both sitemaps', async () => {
+  const title = `</script><script>alert(1)</script> "Q&A" isn't <b>bold</b> ]]> &amp;`;
+  const dir = await projectWith([variant({ title, tags: ['<img src=x onerror=alert(1)>'], sources: [{ publisher: '"><svg onload=alert(1)>', url: 'https://example.org/?a=1&b="><script>', publishedAt: '2026-08-22T08:45:00Z' }] })]);
+  assert.equal(build(dir).status, 0);
+  for (const file of ['index.html', '2026-08-22/index.html', '2026-08-22/model-release/index.html', 'category/ai/index.html', 'category/ai/2026-08/index.html']) {
+    const html = await read(dir, `frontend/news/${file}`);
+    assert.equal(html.match(/<script/g).length, 1, `${file}: only the JSON-LD block may open a script element`);
+    assert.doesNotMatch(html, /<(?:b|svg|img src=x)[ >]/, file);
+    assert.doesNotThrow(() => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]), file);
+  }
+  const article = await read(dir, 'frontend/news/2026-08-22/model-release/index.html');
+  assert.equal(JSON.parse(article.match(/ld\+json">([\s\S]*?)<\/script>/)[1]).headline, title.replace(/\s+/g, ' '));
+  for (const file of ['news/rss.xml', 'news/sitemap.xml', 'sitemap.xml']) {
+    const xml = await read(dir, `frontend/${file}`);
+    assert.doesNotMatch(xml.replace(/&(?:amp|lt|gt|quot|#39);/g, ''), /&/, `${file}: bare ampersand`);
+    assert.doesNotMatch(xml, /<script|<svg|<b>/, file);
+  }
+});
+
+test('validation names the file for broken JSON, script URLs, control characters and misfiled dates', async () => {
+  for (const [changes, message] of [
+    [{ sources: [{ publisher: 'X', url: 'javascript:alert(1)', publishedAt: '2026-08-22T08:45:00Z' }] }, /item-0\.json: sources\[0\]\.url must be a public http/],
+    [{ title: 'A bell \u0007 breaks every XML reader' }, /item-0\.json: title contains control/],
+    [{ title: 'Half an emoji \ud83d' }, /item-0\.json: title contains control/],
+    [{ id: '2025-08-22-model-release' }, /item-0\.json: id date 2025-08-22 does not match publishedAt 2026-08-22/]
+  ]) {
+    const result = build(await projectWith([variant(changes)]));
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, message);
+  }
+  const dir = await projectWith([fixture]);
+  await writeFile(path.join(dir, 'content/news/items/item-0.json'), '{"id": ');
+  assert.match(build(dir).stderr, /item-0\.json: invalid JSON/);
+});
+
+test('days and ISO weeks follow UTC, also for an offset timestamp and around New Year', async () => {
+  const week = (date, value, time = 'T06:00:00Z') => ({ ...structuredClone(weeklyFixture), id: `${date}-week`, week: value, ...at(`${date}${time}`), sources: weeklyFixture.sources });
+  for (const [date, value] of [['2026-12-28', '2026-W53'], ['2027-01-03', '2026-W53'], ['2027-01-04', '2027-W01'], ['2029-12-31', '2030-W01'], ['2028-01-02', '2027-W52']]) {
+    const result = build(await projectWith([week(date, value)]));
+    assert.equal(result.status, 0, `${date} is in ${value}: ${result.stderr}`);
+  }
+  // 01:30 on Monday in Istanbul is still Sunday, and still the previous week, in UTC.
+  const offset = { ...week('2026-08-31', '2026-W35'), id: '2026-08-30-week', publishedAt: '2026-08-31T01:30:00+03:00' };
+  const dir = await projectWith([offset]);
+  const result = build(dir);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(await read(dir, 'frontend/news/weekly/2026-08-30/index.html'), /2026-W35/);
+});
+
+test('a correction moves lastmod, and publishing a day leaves finished months untouched', async () => {
+  const july = variant({ id: '2026-07-10-july', title: 'A story from July', ...at('2026-07-10T08:00:00Z') });
+  const june = variant({ id: '2026-06-10-june', title: 'A story from June', ...at('2026-06-10T08:00:00Z') });
+  const dir = await projectWith([june, july]);
+  assert.equal(build(dir).status, 0);
+  const files = ['news/category/ai/2026-06/index.html', 'news/2026-06-10/index.html', 'news/2026-06-10/june/index.html', 'news/2026-07-10/july/index.html'];
+  const before = await Promise.all(files.map((file) => read(dir, `frontend/${file}`)));
+  await writeFile(path.join(dir, 'content/news/items/new.json'), JSON.stringify(variant({ id: '2026-07-11-new', title: 'The next day', ...at('2026-07-11T08:00:00Z') })));
+  assert.equal(build(dir).status, 0);
+  assert.deepEqual(await Promise.all(files.map((file) => read(dir, `frontend/${file}`))), before);
+  await writeFile(path.join(dir, 'content/news/items/item-0.json'), JSON.stringify({ ...june, updatedAt: '2026-07-12T09:00:00Z', corrections: [{ note: 'Corrected a figure.', correctedAt: '2026-07-12T09:00:00Z' }] }));
+  assert.equal(build(dir).status, 0);
+  const sitemap = await read(dir, 'frontend/sitemap.xml');
+  assert.match(sitemap, /2026-06-10\/june\/<\/loc>\s*<lastmod>2026-07-12</);
+  assert.match(sitemap, /2026-07-10\/july\/<\/loc>\s*<lastmod>2026-07-10</);
+});
+
+test('short texts end at a sentence, never inside "U.S." or in the middle of a word', async () => {
+  const summary = 'The agency published its long-awaited review of data-centre power demand on Tuesday, and the finding that matters is about timing, because grid operators across the southern and western U.S. Federal districts now expect approvals to slip. Developers called the delay manageable. The review also lists sites that can connect before the end of next year without new lines.';
+  const dir = await projectWith([variant({ summary })]);
+  assert.equal(build(dir).status, 0);
+  const card = (await read(dir, 'frontend/news/2026-08-22/index.html')).match(/<p class="summary">([^<]+)</)[1];
+  assert.match(card, /approvals to slip\.$/);
+  const description = (await read(dir, 'frontend/news/2026-08-22/model-release/index.html')).match(/<meta name="description" content="([^"]+)"/)[1];
+  assert.ok(description.length <= 200);
+  assert.ok(description.endsWith('…') && summary.startsWith(`${description.slice(0, -1)} `), description);
+});
+
+test('News app headlines open the permanent daily or weekly article', async () => {
+  const { renderNewsFeed } = await import(newsAppUrl);
+  const html = renderNewsFeed({ editions: [{ date: '2026-08-22', path: '/news/2026-08-22/', itemCount: 1 }], items: [fixture] });
+  assert.match(html, /<h4><a href="\/news\/2026-08-22\/model-release\/">A new model release/);
+});
