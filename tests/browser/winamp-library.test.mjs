@@ -71,7 +71,7 @@ test('existing Workspace playlist merges library once, persists removal/reorder 
   await page.click('[data-wa-load-library]');await count(page,61);
   await page.click('[data-wa-load-library]');await page.waitForFunction(()=>!document.querySelector('[data-wa-load-library]').disabled);await count(page,61);
   await page.click('[data-wa-move-up="2"]');
-  assert.match(await page.locator('[data-wa-item="1"]').innerText(),/enter the east/);
+  assert.match(await page.locator('[data-wa-item="1"]').innerText(),/Enter the East/);
   await page.click('[data-wa-remove="2"]');await count(page,60);
   await page.locator('.az-window[data-app-id="winamp"] [data-action="close"]').click();
   await open(page);await count(page,60);
