@@ -4,11 +4,12 @@ import { prepareMarket } from '../engine/market.js';
 import { runRace, benchmarks, stats, DEFAULT_RULES, noiseDraw, raceFailure } from '../engine/sim.js';
 import { to4h } from '../engine/bars.js';
 import { UNIVERSE, requireSeries, requireFunding } from '../engine/universe.js';
+import { recentLoader } from '../engine/recent.js';
 import { liveLoader } from './live.js';
 
 const BASE = new URL('../', import.meta.url);
 const cache = new Map();
-async function get(url) {
+async function download(url) {
   if (!cache.has(url)) cache.set(url, fetch(new URL(url, BASE)).then(r => { if (!r.ok) throw new Error(`Required historical file ${url}: HTTP ${r.status}`); return r.json(); }).catch(error => { cache.delete(url); throw error; }));
   return cache.get(url);
 }
@@ -41,6 +42,8 @@ self.onmessage = async ({ data: { cfg, bots, rules: rulesIn, live = null, advice
     const post = (type, body) => self.postMessage({ type, ...body });
     post('status', { text: 'Loading market data…', progress: 0 });
     const progress = p => post('status', { text: 'Loading market data…', progress: p });
+    // Races after the cutoff read short copies of the archive; the bars they use are the same.
+    const get = recentLoader(download, cfg.start);
     let data, liveUsed = !!live;
     try { data = await loadUniverse(cfg.market, cfg.tf, progress, liveLoader(BASE, live, get), cfg.usdAssetsOnly); }
     catch (err) {

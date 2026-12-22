@@ -40,7 +40,9 @@ export class RaceChart {
     this.benches.forEach(b => scan(b.curve, K + 1));
     const span = Math.max(0.04, hi - lo); lo -= span * 0.12; hi += span * 0.12;
     if (!this.y || snap) this.y = { lo, hi };
+    else if (Math.abs(lo - this.y.lo) + Math.abs(hi - this.y.hi) < (hi - lo) * 0.001) this.y = { lo, hi };
     else { this.y.lo += (lo - this.y.lo) * 0.18; this.y.hi += (hi - this.y.hi) * 0.18; }
+    this.settled = this.y.lo === lo && this.y.hi === hi;
     const Y = v => pad.t + (1 - (v - this.y.lo) / (this.y.hi - this.y.lo)) * (h - pad.t - pad.b);
     ctx.clearRect(0, 0, w, h);
 

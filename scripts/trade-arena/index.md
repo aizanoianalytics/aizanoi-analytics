@@ -41,6 +41,12 @@ python3 scripts/trade-arena/update_live.py --out ... --no-yahoo                 
 Schedule with `infra/systemd/aizanoi-trade-arena-live.{service,timer}.example` (hourly at :12).
 Python 3.10+ standard library only.
 
+## Short archive copies
+
+`build-recent.mjs` writes `frontend/arcade/trade-arena/data/recent/` from `data/raw/` (which it only reads):
+the bars a race after the bots' cutoff can use, so a visitor downloads megabytes instead of the whole archive.
+Run it after changing `data/raw/` or `engine/recent.js`; `--check` reports stale copies.
+
 ## Historical FX artifact
 
 `update_fx.py` derives `frontend/arcade/trade-arena/data/fx-usdtry.json` from the official

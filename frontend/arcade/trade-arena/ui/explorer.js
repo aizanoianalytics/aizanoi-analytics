@@ -1,5 +1,5 @@
 // Market data explorer: every series in data/raw with candles, overlays, oscillators and all computed features.
-import { $, $$, esc, html, pct, price, compact, cls, sparkline, fmtDate, ok, BASE } from './util.js';
+import { $, $$, esc, html, pct, price, compact, cls, sparkline, fmtDate, ok, BASE, fundingByBar } from './util.js';
 import { computeFeatures, FEATURE_GROUPS, FEATURE_NAMES } from '../engine/features.js';
 import { to4h } from '../engine/bars.js';
 import { css } from './theme.js';
@@ -32,7 +32,7 @@ export function renderData(view, catalog) {
   <div class="explorer">
     <aside class="panel alist">
       <div class="tools">
-        <div class="seg" id="mk">${['crypto', 'stocks', 'bist', 'context'].map(m => `<button data-v="${m}" class="${S.market === m ? 'on' : ''}">${m === 'context' ? 'macro' : m === 'bist' ? 'BIST' : m}</button>`).join('')}</div>
+        <div class="seg" id="mk" role="group" aria-label="Market">${['crypto', 'stocks', 'bist', 'context'].map(m => `<button type="button" data-v="${m}" aria-pressed="${S.market === m}">${m === 'context' ? 'macro' : m === 'bist' ? 'BIST' : m}</button>`).join('')}</div>
         <label for="q" class="sr-only">Search assets</label><input type="search" id="q" placeholder="Search symbol or name" value="${esc(S.q)}" aria-describedby="q-count">
         <span class="count" id="q-count" role="status"></span>
       </div>
@@ -48,8 +48,8 @@ export function renderData(view, catalog) {
         <div class="kpis" id="kpis"></div>
       </div>
       <div class="panel"><div class="panel-h"><h3>All signals at <span id="fat" class="num" data-layout="ta-s10"></span></h3>
-        <div data-layout="ta-s36"><button type="button" class="btn" id="dl-ohlcv">⤓ OHLCV CSV</button><button class="btn" id="dl-feat">⤓ Features CSV</button></div></div>
-        <div class="ftabs seg" id="ftabs" data-layout="ta-s37">${Object.keys(FEATURE_GROUPS).map(g => `<button data-g="${esc(g)}" class="${S.group === g ? 'on' : ''}">${esc(g)}</button>`).join('')}</div>
+        <div data-layout="ta-s36"><button type="button" class="btn" id="dl-ohlcv">⤓ OHLCV CSV</button><button type="button" class="btn" id="dl-feat">⤓ Features CSV</button></div></div>
+        <div class="ftabs seg" id="ftabs" role="group" aria-label="Signal group" data-layout="ta-s37">${Object.keys(FEATURE_GROUPS).map(g => `<button type="button" data-g="${esc(g)}" aria-pressed="${S.group === g}">${esc(g)}</button>`).join('')}</div>
         <div class="fgrid" id="fgrid"></div>
       </div>
     </section>
@@ -66,12 +66,12 @@ export function renderData(view, catalog) {
     $('#q-count').textContent = S.q ? `${rows.length} of ${catalog[S.market].length} shown` : `${rows.length} assets`;
     $('#q-clear')?.addEventListener('click', () => { S.q = ''; $('#q').value = ''; list(); $('#q').focus(); });
   };
-  $('#mk').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.market = b.dataset.v; S.sym = catalog[S.market][0].symbol; S.tf = '1d'; $$('#mk button').forEach(x => x.classList.toggle('on', x === b)); list(); load(); };
+  $('#mk').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.market = b.dataset.v; S.sym = catalog[S.market][0].symbol; S.tf = '1d'; $$('#mk button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); list(); load(); };
   $('#q').oninput = e => { S.q = e.target.value; list(); };
   $('#alist').onclick = e => { const btn = e.target.closest('button[data-s]'); if (!btn) return; S.sym = btn.dataset.s; $$('#alist button[data-s]').forEach(x => x.setAttribute('aria-current', String(x === btn))); load(); };
   $('#ovl').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; S.overlays.has(k) ? S.overlays.delete(k) : S.overlays.add(k); b.setAttribute('aria-pressed', String(S.overlays.has(k))); draw(); };
   $('#osc').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.osc = b.dataset.k; $$('#osc button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); };
-  $('#ftabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.group = b.dataset.g; $$('#ftabs button').forEach(x => x.classList.toggle('on', x === b)); showFeatures(S.at); };
+  $('#ftabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.group = b.dataset.g; $$('#ftabs button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); showFeatures(S.at); };
   $('#dl-ohlcv').onclick = () => download('ohlcv');
   $('#dl-feat').onclick = () => download('features');
   list();
@@ -157,7 +157,7 @@ export function renderData(view, catalog) {
     else if (o === 'takerBuyRatio20') { const s = line(oc, F.takerBuyRatio20, '#22d39b'); s.createPriceLine(lvl(0.5)); }
     else if (o === 'funding') {
       const f = D.funding;
-      if (f) { const h = oc.addHistogramSeries({ priceLineVisible: false, priceFormat: { type: 'percent', precision: 3 } }); h.setData(f.t.map((x, i) => ({ time: Math.floor(x / 1000), value: f.rate[i] * 100, color: f.rate[i] >= 0 ? 'rgba(34,211,155,.6)' : 'rgba(255,84,112,.6)' }))); }
+      if (f) { const h = oc.addHistogramSeries({ priceLineVisible: false, priceFormat: { type: 'percent', precision: 3 } }); h.setData(fundingByBar(raw.t, f).map((v, i) => (ok(v) ? { time: t[i], value: v * 100, color: v >= 0 ? 'rgba(34,211,155,.6)' : 'rgba(255,84,112,.6)' } : { time: t[i] }))); }
     }
     // sync crosshair & range between panes
     let syncing = false;

@@ -4,6 +4,8 @@ import { $, $$, esc, html, pct, compact, price, cls, fmtDate, avatar, ok, BASE }
 import { RaceChart } from './race-chart.js';
 import { monteCarlo, summarise, renderMonteCarlo } from './monte-carlo.js';
 import { css, reducedMotion } from './theme.js';
+import { parse, cleanHistory } from './saved.js';
+import { recentLoader } from '../engine/recent.js';
 
 const SPEEDS = [[1, '1'], [4, '4'], [12, '12'], [40, '40'], [150, '150'], [Infinity, 'Max']]; // bars per second
 const CASH = 100000;
@@ -103,7 +105,7 @@ export function renderRace(view) {
   </div>
   <div class="progress-note"><span id="calc-note">Preparing…</span><span>Speed in bars per second · ← → one bar · Page Up/Down ten percent · Home/End · Space play/pause</span></div>
   <div class="race-grid">
-    <div class="panel chart-panel"><canvas id="racecv"></canvas><div class="loading-veil" id="veil"><div class="loader" role="status"><div class="ring" id="vring"></div><div id="vtext">Starting…</div><div class="pbar" id="vpbar"><i id="vbar" data-layout="ta-s22"></i></div><div class="err-actions" id="verr" hidden><button type="button" class="btn primary" id="retry">Try again</button><a class="btn" href="#/">Back to the Arena</a></div></div></div></div>
+    <div class="panel chart-panel"><canvas id="racecv" role="img" aria-label="Line chart of every contestant’s return up to the current bar. The standings list the same values."></canvas><div class="loading-veil" id="veil"><div class="loader" role="status"><div class="ring" id="vring"></div><div id="vtext">Starting…</div><div class="pbar" id="vpbar"><i id="vbar" data-layout="ta-s22"></i></div><div class="err-actions" id="verr" hidden><button type="button" class="btn primary" id="retry">Try again</button><a class="btn" href="#/">Back to the Arena</a></div></div></div></div>
     <section class="panel board" aria-labelledby="h-stand"><div class="panel-h"><h2 id="h-stand">Standings</h2><span class="muted num">portfolio value</span></div><div id="rows"></div><p class="board-note">Ranked by total portfolio value at this bar. Dashed avatars are buy-and-hold benchmarks: they enter with the bots and pay the same costs.</p></section>
   </div>
   <div class="lower">
@@ -187,6 +189,7 @@ function onMeta(rebuild = false) {
     benches: Object.entries(meta.bench).map(([n, curve]) => ({ name: n, color: benchColors[n] || '#888', curve })),
   });
   R.chart.curves = R.bots.map((_, j) => R.frames.map(f => f.acc[j].e));
+  R.uiShown = null;
   $('#veil').hidden = true;
   if (!R.asset || !R.assetsById[R.asset]) {
     const pref = meta.assets.find(a => a.symbol === 'BTC') || meta.assets.find(a => a.symbol === 'NVDA') || meta.assets[0];
@@ -223,7 +226,7 @@ async function buildAssetChart() {
   const tfFile = a.market === 'stocks' && R.cfg.tf === '4h' ? '1h' : R.cfg.tf;
   try {
     const archiveMarket = a.exchange === 'BIST' ? 'bist' : a.market;
-    const raw = a.fx ? { t:[], o:[], h:[], l:[], c:[] } : await fetch(new URL(`data/raw/${archiveMarket}/${tfFile}/${a.symbol}.json`, BASE)).then(r => r.json());
+    const raw = a.fx ? { t:[], o:[], h:[], l:[], c:[] } : await recentLoader(url => fetch(new URL(url, BASE)).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }), Date.parse(R.cfg.start))(`data/raw/${archiveMarket}/${tfFile}/${a.symbol}.json`);
     if (R !== mine || R.ac !== ac) return;
     const t0 = R.meta.timeline[0], pre = [];
     const tfStep = { '1d': 86400000, '4h': 14400000, '1h': 3600000 }[R.cfg.tf];
@@ -282,7 +285,7 @@ function standings() {
   const k = Math.min(R.k, R.frames.length - 1);
   const f = R.frames[k];
   const rows = R.bots.map((b, j) => ({ key: b.id, b, e: f?.acc[j].e ?? CASH, prev: R.frames[Math.max(0, k - 1)]?.acc[j].e ?? CASH, dd: f?.acc[j].dd ?? 0, retired: f?.acc[j].retired, x: f?.acc[j].x ?? 0 }));
-  for (const [n, curve] of Object.entries(R.meta.bench)) rows.push({ key: 'b:' + n, b: { name: n, short: n, color: R.roster.benchmarks[n] || '#888', initials: n === 'BTC hold' ? '₿' : n === 'S&P 500 hold' ? 'SPX' : 'EW' }, bench: true, e: curve[k], prev: curve[Math.max(0, k - 1)], dd: 0 });
+  for (const [n, curve] of Object.entries(R.meta.bench)) rows.push({ key: 'b:' + n, b: { name: n, short: n, color: R.roster.benchmarks[n] || '#888', initials: { 'BTC hold': '₿', 'S&P 500 hold': 'SPX', 'BIST 100 hold': 'XU' }[n] || 'EW' }, bench: true, e: curve[k], prev: curve[Math.max(0, k - 1)], dd: 0 });
   return rows.sort((a, b) => b.e - a.e);
 }
 
@@ -397,9 +400,13 @@ function loop() {
       if (R.seeked) { R.seeked = false; R.k = Math.min(k, avail); R.feed = []; $('#feed').innerHTML = ''; R.leader = null; R.milestones = R.bots.map(() => new Set()); for (let j = Math.max(0, R.k - 3); j <= R.k; j++) frameEvents(j); syncAssetChart(true); }
       while (R.k < k) { R.k++; frameEvents(R.k); }
       R.chart.curves = R.bots.map((_, j) => { const cv = R.chart.curves[j]; for (let i = cv.length; i < R.frames.length; i++) cv.push(R.frames[i].acc[j].e); return cv; });
-      R.chart.set(R.k, R.speed === Infinity ? 0 : R.pos - Math.floor(R.pos));
-      if (now - R.lastUi > 110) {
-        R.lastUi = now;
+      const frac = R.speed === Infinity ? 0 : R.pos - Math.floor(R.pos);
+      // Paused or finished: nothing moves, so draw only until the axis has settled and then rest.
+      const drawable = Math.min(R.frames.length, R.k + 2); // the chart reads up to the bar after the current one
+      if (R.chart.k !== R.k || R.chart.frac !== frac || R.chart.drawable !== drawable || !R.chart.settled) { R.chart.drawable = drawable; R.chart.set(R.k, frac); }
+      const shown = `${R.k}/${R.frames.length}/${!!R.done}`;
+      if (now - R.lastUi > 110 && (R.playing || R.uiShown !== shown)) {
+        R.lastUi = now; R.uiShown = shown;
         renderBoard(); renderHoldings(); syncAssetChart();
         if (now - (R.lastTape || 0) > 2000) { R.lastTape = now; renderTape(); }
         const N = R.meta.timeline.length;
@@ -504,7 +511,7 @@ function confetti(color) {
 
 function saveHistory() {
   try {
-    const hist = JSON.parse(localStorage.getItem('trade-arena:history') || '[]');
+    const hist = cleanHistory(parse(localStorage.getItem('trade-arena:history')));
     hist.unshift({ identityVersion: 2, at: Date.now(), cfg: R.cfg, stats: R.done.stats.map((s, j) => ({ id: R.bots[j].id, final: s.final, totalReturn: s.totalReturn, sharpe: s.sharpe, maxDrawdown: s.maxDrawdown })) });
     localStorage.setItem('trade-arena:history', JSON.stringify(hist.slice(0, 200)));
   } catch { /* storage unavailable */ }
