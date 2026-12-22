@@ -155,7 +155,7 @@ try {
   assert.equal(storageSnapshot.source, true, 'fixture should be visible only in the live DOM');
 
   await uploadWorkbook({ fileName: 'bozuk.xlsx', sheetName: 'Başka', matrix: [['uyumsuz'], [activeMarker]] });
-  await page.waitForFunction(() => /beklenen üç yapıdan birine uymuyor/.test(document.querySelector('#internImportResult')?.textContent || ''));
+  await page.waitForFunction(() => /beklenen dört yapıdan birine uymuyor/.test(document.querySelector('#internImportResult')?.textContent || ''));
   assert.equal(await page.locator('#internRecruitmentTableBody tr').count(), 0);
   assert.equal(await page.locator('#internRecruitmentTableWrap').evaluate((element) => element.style.display), 'none');
   assert.equal(await page.locator('#internHrPanel').evaluate((element) => element.hidden), true);
@@ -208,7 +208,7 @@ try {
     Object.defineProperty(input, 'files', { value: transfer.files, configurable: true });
     input.dispatchEvent(new Event('change', { bubbles: true }));
   }, activeMarker);
-  await page.waitForFunction(() => (document.querySelector('#unifiedImportResult')?.textContent || '').includes('beklenen üç yapıdan birine uymuyor'));
+  await page.waitForFunction(() => (document.querySelector('#unifiedImportResult')?.textContent || '').includes('beklenen dört yapıdan birine uymuyor'));
   assert.deepEqual(errors, []);
   console.log('Recruitment intern browser QA: schema import, privacy, stale reset, cancellation, a11y, mobile, Excel typing, live card and unified import passed.');
 } finally {

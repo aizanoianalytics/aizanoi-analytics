@@ -525,6 +525,8 @@ a { color: var(--blue-600); text-decoration: none; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.15rem 0.75rem;
+  flex-wrap: wrap;
   font-size: 0.8125rem;
 }
 .legend-left { display: flex; align-items: center; gap: 0.5rem; }
@@ -1253,9 +1255,18 @@ table thead th {
       .brand-group, .header-meta, .header-actions { width: 100%; min-width: 0; }
       .header-meta { justify-content: flex-start; }
       .status-pill { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+      .status-dot { flex: none; }
       #datasetMeta { min-width: 0; overflow-wrap: anywhere; }
+      .status-pill > #datasetMeta { flex: 1 1 0; }
       .header-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .header-actions .btn { width: 100%; min-width: 0; max-width: 100%; white-space: normal; }
+      .header-actions .btn-primary { grid-column: 1 / -1; }
+      .pivot-dims { width: 100%; }
+      .pivot-dims .btn { flex: 1 1 0; min-width: 0; justify-content: center; }
+      #cumulativeSearch { width: 100% !important; }
+      #cumulativeTable td:first-child { min-width: 190px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .6rem; }
+      .kpi-grid .kpi-card { padding: .8rem .85rem; min-width: 0; }
       .settings-transfer-grid { grid-template-columns: minmax(0, 1fr); min-width: 0; }
       .settings-transfer-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; min-width: 0; }
       .settings-transfer-actions .btn { width: auto; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
@@ -1432,7 +1443,8 @@ table thead th {
     .vz-stack { width: 100%; max-width: 36px; display: flex; flex-direction: column-reverse; gap: 2px; }
     .vz-stack .vz-seg { width: 100%; height: auto; }
     .vz-stack .vz-seg:last-child { border-radius: 4px 4px 0 0; }
-    .vz-xlab { font-size: .62rem; color: var(--t-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .vz-xlab { font-size: .69rem; color: var(--t-muted); white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
+    .vz-xlab b { display: block; font-weight: 650; }
     .vz-note { font-size: .72rem; color: var(--t-muted); margin-top: .6rem; }
     .vz-empty { color: var(--t-muted); font-size: .8rem; text-align: center; padding: 1.5rem 0; }
     #vzTip { position: fixed; z-index: 1000; pointer-events: none; background: #15133a; color: #fff; font-size: .74rem; line-height: 1.35; padding: .4rem .6rem; border-radius: 8px; box-shadow: 0 10px 24px rgba(0, 0, 0, .25); max-width: 320px; opacity: 0; transition: opacity .08s; }
@@ -2409,9 +2421,9 @@ table thead th {
 
         <!-- Dimension Controls & Quick Search -->
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; background: var(--slate-50); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--slate-200);">
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-width: 0; max-width: 100%;">
             <span style="font-size: 0.8125rem; font-weight: 600; color: var(--slate-700);">Gruplama:</span>
-            <div style="display: inline-flex; border: 1px solid var(--slate-300); border-radius: var(--radius-sm); overflow: hidden; background: #fff;">
+            <div class="pivot-dims" style="display: inline-flex; max-width: 100%; border: 1px solid var(--slate-300); border-radius: var(--radius-sm); overflow: hidden; background: #fff;">
               <button type="button" class="btn btn-white is-active" data-pivot-dim="unit" style="border: none; border-radius: 0; padding: 0.35rem 0.75rem;">Birim</button>
               <button type="button" class="btn btn-white" data-pivot-dim="responsible" style="border: none; border-radius: 0; border-left: 1px solid var(--slate-200); padding: 0.35rem 0.75rem;">İşe Alım Uzmanı</button>
               <button type="button" class="btn btn-white" data-pivot-dim="level_category" style="border: none; border-radius: 0; border-left: 1px solid var(--slate-200); padding: 0.35rem 0.75rem;">Seviye Kategorisi</button>
@@ -3384,14 +3396,22 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         .replaceAll("'", "&#039;");
     }
 
+    // Filters, charts and counts fold the same few hundred status, unit and channel names again and again.
+    const FOLDED = new Map();
     function fold(val) {
-      return String(val == null ? "" : val)
+      const raw = String(val == null ? "" : val);
+      let folded = FOLDED.get(raw);
+      if (folded !== undefined) return folded;
+      folded = raw
         .trim()
         .toLocaleLowerCase("tr-TR")
         .replaceAll("ı", "i")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/\s+/g, " ");
+      if (FOLDED.size > 20000) FOLDED.clear();
+      FOLDED.set(raw, folded);
+      return folded;
     }
 
     function text(val) {
@@ -3400,10 +3420,11 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       return String(val).trim().replace(/\s+/g, " ");
     }
 
+    const NUMBER_FORMATS = {};
     function formatNumber(val, digits = 0) {
       const num = Number(val);
       if (!Number.isFinite(num)) return "—";
-      return new Intl.NumberFormat("tr-TR", { maximumFractionDigits: digits }).format(num);
+      return (NUMBER_FORMATS[digits] ||= new Intl.NumberFormat("tr-TR", { maximumFractionDigits: digits })).format(num);
     }
 
     // ---- ORTAK TARİH AYRIŞTIRICI ----
@@ -3515,7 +3536,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       return legend + `<div class="vz-cols">${cols.map(c => {
         const parts = segs.map(s => [s, c.counts[s.key] || 0]).filter(([, n]) => n > 0);
         const tipTotal = `${c.tipLabel || c.label}: toplam ${formatNumber(c.total)}`;
-        return `<div class="vz-col"><div class="vz-stack" ${vzSummary(c.tipLabel || c.label, parts)} style="height:${Math.max(c.total ? 3 : 0, c.total / max * height).toFixed(1)}px" data-tip="${escapeHtml(tipTotal)}">${parts.map(([s, n]) => `<span class="vz-seg" style="flex:${n} 1 0;background:${s.color}" data-tip="${escapeHtml(`${c.tipLabel || c.label} · ${s.label}: ${formatNumber(n)}`)}"></span>`).join("")}</div><span class="vz-xlab">${escapeHtml(c.label)}</span></div>`;
+        return `<div class="vz-col"><div class="vz-stack" ${vzSummary(c.tipLabel || c.label, parts)} style="height:${Math.max(c.total ? 3 : 0, c.total / max * height).toFixed(1)}px" data-tip="${escapeHtml(tipTotal)}">${parts.map(([s, n]) => `<span class="vz-seg" style="flex:${n} 1 0;background:${s.color}" data-tip="${escapeHtml(`${c.tipLabel || c.label} · ${s.label}: ${formatNumber(n)}`)}"></span>`).join("")}</div><span class="vz-xlab">${escapeHtml(c.label)}${c.year ? `<b>${escapeHtml(c.year)}</b>` : ""}</span></div>`;
       }).join("")}</div>`;
     }
     function vzBindTooltip() {
@@ -3863,7 +3884,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       };
     }
 
-    function applyPayload(payload) {
+    function applyPayload(payload, { render = true } = {}) {
       const normalized = normalizePayload(payload);
       state.headers = normalized.headers;
       state.records = normalized.records;
@@ -3875,7 +3896,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
 
       populateFilterOptions();
       renderSettings();
-      renderAll();
+      if (render) renderAll();
     }
 
     function uniqueValues(field, records = state.records) {
@@ -4193,7 +4214,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         { label: "İşe Alınanlar", val: formatNumber(hired), sub: `${formatNumber(hired)} aday işe başladı`, badge: "Yetenek", color: "var(--green-600)" },
         { label: "İptal / Düşen", val: formatNumber(cancelled), sub: `%${formatNumber(total ? cancelled/total*100 : 0, 1)} kayıp oranı`, badge: "İptal", color: "var(--red-500)" },
         { label: "Teklif Kabul Oranı", val: `%${formatNumber(acceptRate, 1)}`, sub: `${formatNumber(acceptedOffers)} kabul / ${formatNumber(offers)} teklif · ${formatNumber(pendingOffers)} bekliyor`, badge: "Dönüşüm", color: "var(--violet-500)" },
-        { label: "Ort. Teklif Süresi (Time-to-Offer)", val: avgDays != null ? `${Math.round(avgDays)} gün` : "—", sub: avgWeeks != null ? `≈ ${formatNumber(avgWeeks, 1)} hafta · PTF onayı → teklif` : "PTF onayı → teklif", badge: "Süre", color: "var(--amber-500)" },
+        { label: "Ort. Teklif Süresi", val: avgDays != null ? `${Math.round(avgDays)} gün` : "—", sub: avgWeeks != null ? `≈ ${formatNumber(avgWeeks, 1)} hafta · PTF onayı → teklif` : "PTF onayı → teklif", badge: "Süre", color: "var(--amber-500)" },
         { label: "SLA Aşımı (&gt;60 gün)", val: formatNumber(overdue), sub: "2 aydan uzun süredir açık talepler", badge: "SLA Riski", color: overdue > 0 ? "var(--red-600)" : "var(--slate-400)" }
       ];
 
@@ -4328,10 +4349,13 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const cols = keys.map(key => {
         const [y, m] = key.split("-").map(Number);
         const counts = map.get(key);
-        return { label: `${MONTH_SHORT_EN[m - 1]} ${String(y).slice(2)}`, tipLabel: `${MONTH_SHORT_EN[m - 1]} ${y}`, counts, total: Object.values(counts).reduce((a, b) => a + b, 0) };
+        return { label: MONTH_SHORT_EN[m - 1], year: m === 1 || key === keys[0] ? String(y) : "\u00a0", tipLabel: `${MONTH_SHORT_EN[m - 1]} ${y}`, counts, total: Object.values(counts).reduce((a, b) => a + b, 0) };
       });
-      $("#monthlyTrend").innerHTML = vzStackedCols(cols, STATUS_SEGS, { empty: "Tarih bilgisi yok" }) +
+      $("#monthlyTrend").innerHTML = vzStackedCols(cols, STATUS_SEGS, { empty: "Tarih bilgisi yok", height: 240 }) +
         (map.size > 18 ? `<p class="vz-note">${map.size} ayın son 18 ayı gösteriliyor.</p>` : "");
+      // A phone shows ten of the months at once: start with the newest.
+      const months = $("#monthlyTrend .vz-cols");
+      if (months) months.scrollLeft = months.scrollWidth;
     }
 
     function renderLevelOutcome(records) {
@@ -5509,10 +5533,12 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       throw new RangeError("Staj bitiş tarihi hesaplanamadı.");
     }
 
+    let istanbulDay = null;
     function istanbulToday(now = new Date()) {
-      const parts = new Intl.DateTimeFormat("en-CA", {
+      istanbulDay ||= new Intl.DateTimeFormat("en-CA", {
         timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit"
-      }).formatToParts(now);
+      });
+      const parts = istanbulDay.formatToParts(now);
       const value = Object.fromEntries(parts.map(part => [part.type, part.value]));
       return new Date(Number(value.year), Number(value.month) - 1, Number(value.day));
     }
@@ -7917,7 +7943,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       injectTableScrollHints();
       try {
         const payload = readEmbeddedPayload();
-        if (payload) applyPayload(payload);
+        if (payload) applyPayload(payload, { render: false }); // drawn once, below, with theme and saved dates in place
       } catch (err) {
         toast(`Gömülü veri okunamadı: ${err.message}`, "error");
       }
