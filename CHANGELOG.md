@@ -2,6 +2,15 @@
 
 Aizanoi Analytics is developed as a continuous open-source project. This file records major public milestones rather than every internal commit.
 
+## 2026-12 — Football Centre, shared Kasaba town and new studios
+
+- **Football Centre** (`/analytics/football/`): league tables, club and match pages, own Elo ratings and trends for 38 leagues, season simulator, time machine and prediction arena; the data refreshes on Monday and Thursday mornings through tests, a pull request and an exact-commit deployment;
+- **Kasaba Arena** became one shared town that every visitor watches: the first and only server-side exception, a loopback API below `/arcade/kasaba-arena/api/`;
+- **Mağaza Stüdyosu**, a browser-local retail studio, joined the Arcade;
+- university cooperation analytics in Recruitment Analytics, working on the visitor's own workbook without uploading it;
+- Aizanoi Wars retired; Aizanoi Factory stays;
+- operations: only tracked files are published, `/release.txt` names the live commit, data jobs report their failures, and the weekly browser suite no longer fails silently.
+
 ## Unreleased — 2026-11 UX and quality pass
 
 ### Shell and brand

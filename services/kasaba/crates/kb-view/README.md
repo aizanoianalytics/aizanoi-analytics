@@ -23,7 +23,7 @@ Bayraklar: `--day N`, `--minute 0..1439`, `--zoom 1..6`,
 `--center x,y`, `--person ID` / `--follow ID`, `--stats`,
 `--screenshot DOSYA.png`, `--director` (otomatik kamera).
 `KB_RECORD=klasör;kare;tik_adımı` ile PNG
-dizisi kaydedilir (bk. [VIDEO.md](../../docs/VIDEO.md)).
+dizisi kaydedilir (bk. VIDEO.md (tedarikçi deposunda)).
 Hızlar simülasyon tikini yönetir (1× = 6 tik/sn; 4×, 16×, 64×; duraklat):
 hız sonucu değiştirmez, kare hızından bağımsız sabit tik adımı işler.
 
@@ -31,7 +31,7 @@ hız sonucu değiştirmez, kare hızından bağımsız sabit tik adımı işler.
   tıklanabilir), `C` tam kroniği açar, `S` istatistik panelini açar.
 - Otomatik kayıt her oyun günü `saves/<tohum>/auto.ckpt.gz` altındadır;
   kapanışta son görülen tik işaretlenir, açılışta "sen yokken" özeti çıkar.
-- Gerçek simülasyon kareleri: [shots](../../docs/shots/README.md).
+- Gerçek simülasyon kareleri: shots (tedarikçi deposunda).
 
 ## Windows GNU / MinGW
 
@@ -49,6 +49,6 @@ cargo build --locked -p kb-view
 cargo test --locked -p kb-view
 ```
 
-Atlas: `python -B art/gen_assets.py` (Pillow gerekir). Görsel doğrulama ve çekim bayrakları: [docs/shots](../../docs/shots/README.md).
+Atlas: `python -B art/gen_assets.py` (Pillow gerekir). Görsel doğrulama ve çekim bayrakları: docs/shots (tedarikçi deposunda).
 
 `S` istatistik panelini açar; `--stats` ekran görüntüsü için de kullanılabilir. Kişi ayrıntılarında tekerlek paneli kaydırır; imleç panel dışında olduğunda haritayı yakınlaştırır. Ayrıntılar ve istatistik serileri `--demo` dışında gerçek veridir.

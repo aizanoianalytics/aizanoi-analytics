@@ -35,7 +35,7 @@ Historical `/api/chat` remains failed closed. Other `/api/*` paths remain unavai
 ### Brand/device adapter
 
 `frontend/js/v3/brand-platform.js` owns the current Aizanoi Analytics composition:
-- five core desktop shortcuts/dock apps;
+- five core dock apps and the curated desktop shortcuts, core apps first;
 - desktop contextual widget;
 - phone home app grid/widgets;
 - tablet two-pane home;

@@ -9,7 +9,7 @@
 Public product families: **Aizanoi News**, **Aizanoi TV**, **Aizanoi Journal**, **Analytics**, **Aizanoi Forge**, **Aizanoi**, **Aizanoi Labs** and **Aizanoi Arcade**. See [`PRODUCT.md`](PRODUCT.md) for the canonical contract.
 
 ## AizanoiOS
-- **Desktop:** wallpaper-first home, seven focused shortcuts, freeform windows and centered dock.
+- **Desktop:** wallpaper-first home, curated app shortcuts, freeform windows and centered dock.
 - **Tablet:** touch-first two-pane home, larger app grid and focused large windows.
 - **Mobile:** phone-like home, glanceable widgets, public app grid, compact dock and fullscreen app surfaces.
 

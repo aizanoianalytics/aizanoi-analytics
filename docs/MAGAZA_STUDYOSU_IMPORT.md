@@ -6,7 +6,7 @@ Owner-supplied archive: `magaza-studyosu-2026-12-20.zip` (118,596 bytes, SHA256 
 
 - Route `/arcade/magaza-studyosu/`, static files copied from the archive into `frontend/arcade/magaza-studyosu/` (19 files; the supplier manifest itself is not published).
 - Files that arrived with CRLF (`index.html`, `ui/app.js`, `ui/cizim.js`, `engine/bordro.js`) were normalized to LF on copy; no content changed.
-- Supplier notes `README-IMPORT.md` and `VERIFICATION.md` ship verbatim next to the runtime files.
+- Supplier notes `README-IMPORT.md` and `VERIFICATION.md` are kept verbatim next to the runtime files in Git; the deployment leaves them out of the public site.
 
 ## Server and policy
 

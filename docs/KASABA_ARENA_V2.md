@@ -57,7 +57,8 @@ location ^~ /arcade/kasaba-arena/api/ {
 - The v2 world is seed `7843282` at 16× realtime, as instructed by the supplier; do not switch seeds or hand-edit world files. A second writer must never open the same world directory.
 - Rollback: restore the previous static route files and drop the `location ^~ /arcade/kasaba-arena/api/` block, `nginx -t`, reload; stop `kasaba-api`/`kasaba-world`. Do not delete `/srv/kasaba/world` — keep the record for later inspection.
 - The admin password must be chosen over a non-echoing prompt (`python3 /srv/kasaba/ops/kasaba/service.py hash-password /etc/kasaba/admin.pass`, which reads stdin and writes a 0600/0640 digest) and never in a shell argument, commit, log or chat.
-- Disk watch: `world/` grows slowly today; check `auto.ckpt.gz` (< 64 MB bound enforced by the API) and `chronicle-*.jsonl` growth before considering retention.
+- Disk watch: `world/` grows without a limit. A game year lasts 15 minutes at 16×, so the runner writes 96 `year_NNNN.ckpt.gz` files a day (about 15–20 MB a day at the first measured size, more as the checkpoint grows). Nothing reads them back; keeping two weeks is enough for a rollback: `find /srv/kasaba/world -name 'year_*.ckpt.gz' -mtime +14 -delete`.
+- Size watch: the runner keeps every chronicle line of the town inside `auto.ckpt.gz`, and every open game page downloads that file each time it changes (about every 15 s). It started at 146–204 KB and only grows; the API refuses it above 64 MB. Look at its size monthly (`ls -l /srv/kasaba/world/auto.ckpt.gz`). Trimming the list needs a change in `Timeline` for both the runner and `kb-view.wasm`.
 - The supplier's own notes (`services/kasaba/KURULUM.md`, `VERIFICATION.md`) describe limits measured on the author's machine (Windows); this host's figures are the ones above.
 
 

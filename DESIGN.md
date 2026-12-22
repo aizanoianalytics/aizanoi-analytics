@@ -48,7 +48,7 @@ Analytics uses `/analytics/` as its stable public route and `analytics` as its i
 On `>=1200px`:
 1. compact top system bar;
 2. wallpaper desktop;
-3. seven focused shortcuts — the five core destinations plus Arcade and Recycle Bin;
+3. curated shortcuts, the five core destinations first (the list lives in `frontend/js/v3/brand-platform.js`);
 4. one small contextual widget;
 5. freeform windows;
 6. centered translucent dock;
@@ -74,7 +74,7 @@ Mobile is a **phone-like AizanoiOS home screen**.
 
 On `<600px`:
 - show a clear Aizanoi Analytics header and real local date;
-- provide two small glanceable widgets with direct actions;
+- provide one small glanceable News widget with a direct action;
 - expose every public app in a four-column icon grid when space allows;
 - keep a compact bottom dock for Home + the most important destinations + Applications;
 - hide nonessential running-app clutter from the dock;

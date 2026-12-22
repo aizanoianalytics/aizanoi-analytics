@@ -16,7 +16,7 @@ Everything else in this directory is private module implementation.
 - `notifications` — user-facing import/error/status messages
 - `sound` — local UI feedback
 
-The IndexedDB filesystem implementation remains owned by `../../../workspace/fs.js`; this UI module must never import it directly.
+The IndexedDB filesystem implementation remains owned by `../../workspace/fs.js`; this UI module must never import it directly.
 
 ## Ownership
 

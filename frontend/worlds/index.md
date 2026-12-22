@@ -53,5 +53,5 @@ world's own `assets/` folder, and are loaded exclusively through
 - Blender asset-kit tooling and its licensing/sourcing rules → [`tools/blender/README.md`](tools/blender/README.md) and `tools/blender/ASSET_SOURCES.md`
 - AizanoiOS launcher behavior → `../js/v3/apps/aizanoi/index.md`
 - Aizanoi architecture and security policy → `../../ARCHITECTURE.md`, `../../SECURITY.md`
-- Validation and QA ownership → `../../../tests/index.md`
+- Validation and QA ownership → `../../tests/index.md`
 - Content/sourcing policy → `../../CONTENT_POLICY.md`
