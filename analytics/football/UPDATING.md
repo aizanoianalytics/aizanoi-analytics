@@ -2,7 +2,44 @@
 
 `scripts/football/update-football.mjs` fetches season files from Football-Data.co.uk, checks them, stores them in `data/updates/`, recomputes every rating and rebuilds the published files, the simulator's and the time machine's included. It needs Node 22 and nothing else.
 
-**Before the first run:** the site offers its files to private individuals, not for commercial use and not for "data training products using automated bots/scrapers/AI". Ask its owner for permission to fetch the files automatically and to show them. Nothing in this repository schedules the script.
+**Permission:** the site offers its files to private individuals, not for commercial use and not for "data training products using automated bots/scrapers/AI". Its owner gave permission on 22 December 2026 to fetch the files automatically and to show them here. The terms otherwise stand: do not resell the data or train on it, credit both sources wherever the data is shown, and ask again if the kind of fetching changes. `DATA_NOTES.md` records the provenance.
+
+## Scheduled refresh
+
+`scripts/football/scheduled-update.sh` does one run end to end without a person or a model in the loop, and `infra/systemd/aizanoi-football-update.service.example` with `.timer.example` runs it on **Monday and Thursday at 07:00 Europe/Istanbul** (`Persistent=true`, so a missed run catches up after boot). Nothing is enabled until the units are installed on the host:
+
+```bash
+sudo cp infra/systemd/aizanoi-football-update.service.example /etc/systemd/system/aizanoi-football-update.service
+sudo cp infra/systemd/aizanoi-football-update.timer.example   /etc/systemd/system/aizanoi-football-update.timer
+sudo systemctl daemon-reload
+sudo systemctl enable --now aizanoi-football-update.timer
+```
+
+The service is a oneshot bounded by `TimeoutStartSec=5400` (90 minutes), `MemoryMax=3G`, `Nice=10` and `IOSchedulingClass=idle`.
+
+**One run**
+
+1. Its own clean clone at `/var/lib/aizanoi-football/checkout` takes `origin/main` and opens `data/football-YYYY-MM-DD`.
+2. `update-football.mjs` runs for this season; on the first run of a month it runs with `--fill-gaps`, so every incomplete season is asked for too.
+3. No new match → it stops there: no commit, no PR, no deploy, no message.
+4. With new data: the football tests run (`node --test tests/analytics-football-*.test.mjs`), and the change must sit inside `analytics/football/data/updates/`, `frontend/analytics/football/data/` and `frontend/analytics/football/lab/data/` only.
+5. A PR opens; every GitHub check must pass; the PR is squash merged and the merged commit is deployed by its exact SHA. `/`, `/analytics/` and `/analytics/football/` must answer 200, otherwise the previous release is put back.
+6. The owner gets one line: new match count and the commit. Problems come with the reason.
+
+**It leaves the PR open, merges nothing and deploys nothing** when a test or a check is red, the change leaves those three folders, the updater lists club names under "Please check", `main` carries unpublished work outside football, or a file is refused (the others still go through, and the refusal is reported). If the site answers 401, 403 or 429 the run stops at once and does not ask again that day.
+
+**State, logs, lock:** `/var/lib/aizanoi-football/` holds the clone, `update.lock` (a second copy leaves at once), `fill-gaps-month`, `site-refused-day` and `logs/`. The journal keeps the same output: `journalctl -u aizanoi-football-update`.
+
+**Stop it, or run it by hand**
+
+```bash
+sudo systemctl disable --now aizanoi-football-update.timer   # stop the schedule, the unit stays installed
+sudo systemctl start aizanoi-football-update.service         # one run now
+bash scripts/football/scheduled-update.sh --dry-run          # fetch, check, test and say what it would do
+bash scripts/football/scheduled-update.sh                    # a real run by hand
+```
+
+A run already in progress is finished (or stopped with `systemctl stop aizanoi-football-update.service`); a merged PR stays merged, so the webroot can be put back with the release directory named by the deploy script. Credentials for `gh` and for the deployment live on the host, never in this repository, and a notification never quotes them.
 
 ## Commands
 

@@ -5,6 +5,7 @@ Scope: turns the raw CSV files in `analytics/football/data/raw/` into the static
 - `build-football.mjs` — rates the clubs and splits the data. Deterministic, offline, no dependencies, about ten seconds.
 - `matches.mjs` — reads the raw file, lays the updater's season files over it and applies the corrections.
 - `update-football.mjs` — fetches new and missing season files, checks them and rebuilds. See [`UPDATING.md`](../../analytics/football/UPDATING.md).
+- `scheduled-update.sh` — the scheduled run end to end (branch, fetch, tests, PR, exact-SHA deploy); systemd units live in `infra/systemd/aizanoi-football-update.*.example`. Same notes.
 - `elo.mjs` — our rating method; `study-elo.mjs` — chooses its settings and measures how well it predicts. See [`ELO.md`](../../analytics/football/ELO.md).
 - `import-europe.mjs`, `europe-names.mjs` — turn openfootball's European cup files into `europe.csv`. [`CENTRE.md`](../../analytics/football/CENTRE.md) lists the source files beside it.
 - [`lab/index.md`](lab/index.md) — match model, simulator and time-machine data. Run after `build-football.mjs`.
