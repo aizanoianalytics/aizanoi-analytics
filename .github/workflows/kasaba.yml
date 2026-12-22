@@ -1,0 +1,41 @@
+name: Kasaba Arena service
+
+# The shared-world runner is built by hand on the server, so nothing else tells
+# whether the committed Rust source still compiles and passes. Not a required
+# check; runs only when that source changes.
+on:
+  pull_request:
+    paths: ['services/kasaba/crates/**', 'services/kasaba/Cargo.*', '.github/workflows/kasaba.yml']
+  push:
+    branches: [main]
+    paths: ['services/kasaba/crates/**', 'services/kasaba/Cargo.*', '.github/workflows/kasaba.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aizanoi-kasaba-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: services/kasaba
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry
+            services/kasaba/target
+          key: kasaba-v1-${{ runner.os }}-${{ hashFiles('services/kasaba/Cargo.lock', 'services/kasaba/crates/**') }}
+          restore-keys: kasaba-v1-${{ runner.os }}-
+      - name: Build the runner exactly as the server does
+        run: cargo build --locked --release -p kb-run
+      # kb-view needs a window system and kb-exp repeats kb-core at length.
+      - name: Simulation, runner and bot sandbox tests
+        run: cargo test --locked --release -p kb-core -p kb-run -p kb-bot
