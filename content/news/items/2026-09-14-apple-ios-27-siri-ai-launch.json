@@ -1,16 +1,21 @@
 {
   "id": "2026-09-14-apple-ios-27-siri-ai-launch",
   "title": "Apple ships iOS 27 with Gemini-backed Siri AI; Messages Suggestions and Passwords alerts held back",
-  "summary": "Apple's iOS 27 update begins rolling out on 14 September with the long-delayed Siri AI assistant launching in English beta on iPhone 15 Pro and newer, with five more languages promised for October. The model stack is built with Google's Gemini family under Apple's previously disclosed partnership, marking the public debut of the 'Liquid Glass' redesign with a new opacity slider. Apple has confirmed two promised features — Messages Suggestions and Passwords security alerts — will ship 'in a future software update', while iPadOS 27, macOS 27, watchOS 27 and visionOS 27 also land today.",
+  "summary": "Apple's iOS 27 update begins rolling out on 14 September with the long-delayed Siri AI assistant launching in English beta on iPhone 15 Pro and newer, with five more languages promised for October. The model stack is built with Google's Gemini family under Apple's previously disclosed partnership, and the update adds an opacity slider to the 'Liquid Glass' design introduced with iOS 26. Apple has confirmed two promised features — Messages Suggestions and Passwords security alerts — will ship 'in a future software update', while iPadOS 27, macOS 27, watchOS 27 and visionOS 27 land that day.",
   "category": "technology",
   "priority": 75,
   "publishedAt": "2026-09-14T05:30:00Z",
-  "updatedAt": "2026-09-14T05:30:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-14T05:00:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version called this the public debut of the Liquid Glass design; it arrived with iOS 26 in 2025, and iOS 27 adds a slider to adjust it.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Apple", "iOS 27", "Siri AI", "iPhone 18", "Gemini", "macOS"],
   "sources": [
     {

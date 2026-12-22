@@ -1,16 +1,21 @@
 {
   "id": "2026-08-28-apple-september-9-event",
-  "title": "Apple confirms September 9 launch event for the iPhone 18 Pro and iPhone Ultra",
-  "summary": "Apple is widely expected to hold its annual fall event at 10:00 a.m. Pacific on 9 September at the Steve Jobs Theater, with invitations expected to land on 26 August. Reports point to the iPhone 18 Pro with an A20 Pro chip on a 2nm process, a slimmer Dynamic Island and a variable-aperture wide camera, plus the long-rumoured iPhone Ultra and a first foldable iPhone, with prices tipped to climb $200–$300 across the lineup.",
+  "title": "Apple confirms September 9 launch event, with iPhone 18 Pro and first foldable iPhone expected",
+  "summary": "Apple will hold its annual fall event at 10:00 a.m. Pacific on 9 September at Apple Park, having sent invitations on 26 August under the tagline 'Surprise and shine'. Reports point to the iPhone 18 Pro with an A20 Pro chip on a 2nm process, a slimmer Dynamic Island and a variable-aperture wide camera, plus the company's first foldable iPhone, which the reports call iPhone Ultra, with prices tipped to climb $200–$300 across the lineup.",
   "category": "technology",
   "priority": 56,
   "publishedAt": "2026-08-28T05:00:00Z",
-  "updatedAt": "2026-08-28T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-08-28T04:55:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said the event and its invitations were still only expected, although Apple had sent them on 26 August, and counted the iPhone Ultra and the first foldable iPhone as two devices.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Apple", "iPhone 18 Pro", "iPhone Ultra", "product launch"],
   "sources": [
     {
@@ -22,6 +27,11 @@
       "publisher": "MacRumors",
       "url": "https://www.macrumors.com/2026/08/13/apple-september-announcement-rumors",
       "publishedAt": "2026-08-13T00:00:00Z"
+    },
+    {
+      "publisher": "MacRumors",
+      "url": "https://www.macrumors.com/2026/08/26/apple-iphone-event-2026/",
+      "publishedAt": "2026-08-26T00:00:00Z"
     }
   ]
 }

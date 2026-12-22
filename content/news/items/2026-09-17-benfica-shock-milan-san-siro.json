@@ -1,16 +1,21 @@
 {
   "id": "2026-09-17-benfica-shock-milan-san-siro",
   "title": "Benfica stun AC Milan 2-0 at San Siro in Europa League opener",
-  "summary": "AC Milan fell to a shock 2-0 home defeat against Benfica in their Europa League league-phase opener on Wednesday, with Dodi Lukebakio drilling in the 16th-minute opener after Milan's defence failed to handle a slick Portuguese move. The result compounds a difficult start to the season for the Rossoneri and handed Benfica an early statement win in Group E. Elsewhere in Wednesday's 12-fixture card, Sparta Praha thrashed Ararat-Armenia 4-1, Bayer Leverkusen beat Celje 2-0 and AC Milan's city rivals Inter and Napoli continue their own campaigns later in the week.",
+  "summary": "AC Milan fell to a shock 2-0 home defeat against Benfica in their Europa League league-phase opener on Wednesday, with Dodi Lukebakio drilling in the 16th-minute opener after Milan's defence failed to handle a slick Portuguese move. The result compounds a difficult start to the season for the Rossoneri and handed Benfica an early statement win, sealed by Jakub Kaminski early in the second half. Elsewhere on Wednesday, Sparta Praha won 4-1 at Ararat-Armenia and Bayer Leverkusen beat Celje 2-0.",
   "category": "football",
   "priority": 60,
   "publishedAt": "2026-09-17T05:15:00Z",
-  "updatedAt": "2026-09-17T05:15:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-17T04:35:00Z",
   "author": { "name": "News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version placed the match in a Group E and listed Inter and Napoli in the same competition; the Europa League league phase has no groups, and both clubs play in the Champions League.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["ac-milan", "benfica", "europa-league", "serie-a"],
   "sources": [
     {

@@ -2,11 +2,11 @@
   "id": "2026-10-05-weekly-compute-supply-squeeze",
   "kind": "weekly",
   "title": "Compute is the constraint: fabs, memory and a $7 billion chip lease",
-  "summary": "This week's AI story was less about models than the machinery behind them. TSMC weighed a Texas campus and confirmed talks with Musk's Terafab; Micron said memory shortages will run into 2028 with no line of sight to balance; and Tencent reportedly agreed to lease 100,000 advanced chips from Oracle in south-east Asia for about $7 billion, using a gap between U.S. export rules and overseas cloud access. Nvidia began moving RTX Spark PCs that run agents locally. The common thread is scarcity: capacity, memory and access are the binding limits, and each deal buys certainty years ahead.",
+  "summary": "This week's AI story was less about models than the machinery behind them. TSMC weighed a Texas campus and Elon Musk confirmed talks with it over Terafab; Micron said memory shortages will run into 2028 with no line of sight to balance; and Tencent reportedly agreed to lease 100,000 advanced chips from Oracle in south-east Asia for about $7 billion, using a gap between U.S. export rules and overseas cloud access. Nvidia began moving RTX Spark PCs that run agents locally. The common thread is scarcity: capacity, memory and access are the binding limits, and each deal buys certainty years ahead.",
   "category": "technology",
   "priority": 74,
   "publishedAt": "2026-10-05T05:20:00Z",
-  "updatedAt": "2026-10-05T05:20:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-10-05T05:00:00Z",
   "author": {
     "name": "News Desk"
@@ -15,7 +15,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item said TSMC had confirmed talks with Terafab. The confirmation came from Elon Musk.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "analysis",
     "semiconductors",

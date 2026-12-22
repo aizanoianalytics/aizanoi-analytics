@@ -1,11 +1,11 @@
 {
   "id": "2026-09-18-barcelona-racing-santander-7-2",
   "title": "Raphinha hat-trick powers Barcelona to 7-2 rout of Racing Santander",
-  "summary": "Barcelona extended their perfect La Liga start to six wins from six matches with a 7-2 victory over Racing Santander at the Spotify Camp Nou on Wednesday, opening up a three-point lead over Real Madrid at the top of the table. Raphinha scored a hat-trick, with Joao Cancelo adding a brace, an Asier Villalibre own goal and late strikes from Gabriel Jesus and Lamine Yamal completing the rout, while Maguette Gueye and Yassir Zabiri replied for the visitors.",
+  "summary": "Barcelona extended their perfect La Liga start to six wins from six matches with a 7-2 victory over Racing Santander at the Spotify Camp Nou on Wednesday, opening up a three-point lead over Real Madrid at the top of the table. Raphinha scored a hat-trick, with Joao Cancelo opening the scoring, Asier Villalibre turning a second Cancelo effort into his own net and Gabriel Jesus and Lamine Yamal completing the rout, while Maguette Gueye and Yassir Zabiri replied for the visitors.",
   "category": "football",
   "priority": 70,
   "publishedAt": "2026-09-18T09:00:00Z",
-  "updatedAt": "2026-09-18T09:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-18T06:20:00Z",
   "author": {
     "name": "News Desk"
@@ -14,7 +14,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item credited Joao Cancelo with two goals, which would have made eight. He scored one; his second effort was recorded as an Asier Villalibre own goal.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "la-liga",
     "barcelona",

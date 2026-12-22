@@ -1,17 +1,22 @@
 {
   "id": "2026-09-06-ecb-hold-pause-next-meeting-september-9",
   "kind": "daily",
-  "title": "ECB holds next rate decision for 9 September with markets pricing 25bp hike to 2.50%",
-  "summary": "The European Central Bank's next monetary policy meeting is scheduled for 9 September, with ECB Watch Tool showing markets imply a 100% probability of a 25bp hike that would lift the deposit facility rate from the current 2.25% to 2.50%. The 11 June decision raised the deposit rate by 25bp to 2.25% and the main refinancing rate to 2.40%, citing Middle East-driven energy inflation, while new staff projections pointed to headline HICP of 3.0% in 2026, 2.3% in 2027 and 2.0% in 2028 with growth lowered to 0.8%, 1.2% and 1.5% respectively.",
+  "title": "ECB rate decision due on 10 September with markets pricing 25bp hike to 2.50%",
+  "summary": "The European Central Bank's next monetary policy meeting runs on 9-10 September, with the decision due on the 10th and ECB Watch Tool showing markets imply a 100% probability of a 25bp hike that would lift the deposit facility rate from the current 2.25% to 2.50%. The 11 June decision raised the deposit rate by 25bp to 2.25% and the main refinancing rate to 2.40%, citing Middle East-driven energy inflation, while the June staff projections pointed to headline HICP of 3.0% in 2026, 2.3% in 2027 and 2.0% in 2028 with growth lowered to 0.8%, 1.2% and 1.5% respectively.",
   "category": "economy-markets",
   "priority": 80,
   "publishedAt": "2026-09-06T07:45:00Z",
-  "updatedAt": "2026-09-06T07:45:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-06T07:30:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version dated the rate decision to 9 September; the two-day meeting announces it on 10 September.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["ECB", "interest rates", "deposit facility", "inflation", "euro area"],
   "sources": [
     {

@@ -1,7 +1,7 @@
 {
   "id": "2026-12-09-doj-megaspeed-nvidia-chip-indictment",
   "title": "US charges a Chinese executive over servers with Nvidia chips sent to Megaspeed",
-  "summary": "A superseding indictment unsealed in Manhattan on Tuesday charges Shuwei \"Sam\" Shao with conspiring to buy servers built around Nvidia technology and divert them to China on behalf of Megaspeed and its customers, some of which prosecutors link to the Chinese military. Two co-defendants, Yih-Shyan \"Wally\" Liaw and Ruei-Tsang \"Steven\" Chang, were charged in March and remain at large. The Justice Department describes a multibillion-dollar scheme run around export controls; all three are presumed innocent.",
+  "summary": "A superseding indictment unsealed in Manhattan on Tuesday charges Shuwei \"Sam\" Shao with conspiring to buy servers built around Nvidia technology and divert them to China on behalf of Megaspeed and its customers, some of which prosecutors link to the Chinese military. Two co-defendants, Yih-Shyan \"Wally\" Liaw and Ruei-Tsang \"Steven\" Chang, were charged in March; Liaw is awaiting trial, while Chang and Shao remain fugitives. The Justice Department describes a multibillion-dollar scheme run around export controls; all three are presumed innocent.",
   "category": "technology",
   "priority": 78,
   "sources": [
@@ -24,7 +24,7 @@
   ],
   "kind": "daily",
   "publishedAt": "2026-12-09T05:00:00Z",
-  "updatedAt": "2026-12-09T05:12:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-12-09T05:12:00Z",
   "author": {
     "name": "News Desk"
@@ -33,5 +33,10 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": []
+  "corrections": [
+    {
+      "note": "An earlier version said both co-defendants charged in March remain at large. Liaw is awaiting trial; the fugitives are Chang and Shao.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ]
 }

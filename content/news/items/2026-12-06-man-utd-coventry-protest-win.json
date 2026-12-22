@@ -1,7 +1,7 @@
 {
   "id": "2026-12-06-man-utd-coventry-protest-win",
   "title": "United end 11-game winless run after protest delays kick-off",
-  "summary": "Manchester United beat Coventry 3-1 for their first Premier League win since August, after protests outside the training ground delayed kick-off by 95 minutes. Matheus Cunha scored twice inside the first 10 minutes from Bruno Fernandes assists and Fernandes added the third. Jack Rudoni replied with a penalty. The win ended an 11-game winless run and gave Mauricio Pochettino his first victory as head coach. United stay 18th, a point above Sunderland and still in the relegation zone.",
+  "summary": "Manchester United beat Coventry 3-1 for their first Premier League win since August, after protests outside the training ground delayed kick-off by 95 minutes. Matheus Cunha scored twice inside the first 10 minutes from Bruno Fernandes assists and Fernandes added the third. Jack Rudoni replied with a penalty. The win ended an 11-game winless run and gave Mauricio Pochettino his first victory as head coach. United climb to 18th, a point above Sunderland but still in the relegation zone.",
   "category": "football",
   "priority": 78,
   "sources": [
@@ -23,7 +23,7 @@
   ],
   "kind": "daily",
   "publishedAt": "2026-12-06T05:40:00Z",
-  "updatedAt": "2026-12-06T05:40:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-12-06T05:50:00Z",
   "author": {
     "name": "News Desk"
@@ -32,5 +32,10 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": []
+  "corrections": [
+    {
+      "note": "An earlier version said United stayed 18th. The win lifted them to 18th from 19th.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ]
 }

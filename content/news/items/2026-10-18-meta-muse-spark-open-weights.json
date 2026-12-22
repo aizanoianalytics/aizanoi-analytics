@@ -1,7 +1,7 @@
 {
   "id": "2026-10-18-meta-muse-spark-open-weights",
   "title": "Meta releases Muse Spark Open weights for researchers and developers",
-  "summary": "Meta AI Research has released the weights for Muse Spark Open, describing it as the company’s most capable US open-weight model to date. The release keeps the open-weight contest focused on what developers can inspect, adapt and run rather than only on hosted model access.",
+  "summary": "Meta AI Research has released the weights for Muse Spark Open, describing it as the most capable US open-weight model to date, a claim Meta makes for itself with a full evaluation report still to come. The release keeps the open-weight contest focused on what developers can inspect, adapt and run rather than only on hosted model access.",
   "category": "ai",
   "priority": 75,
   "publishedAt": "2026-10-18T05:01:03Z",
@@ -9,10 +9,10 @@
     {
       "publisher": "Meta AI Research",
       "url": "https://research.meta.ai/blog/muse-spark-open",
-      "publishedAt": "2026-10-18T00:00:00Z"
+      "publishedAt": "2026-10-15T00:00:00Z"
     }
   ],
-  "updatedAt": "2026-10-18T05:01:03Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-10-18T05:01:03Z",
   "author": {
     "name": "Aizanoi News Desk"
@@ -21,6 +21,11 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said Meta called Muse Spark Open the company's most capable US open-weight model. Meta's claim is broader: the most capable US open-weight model to date.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": []
 }

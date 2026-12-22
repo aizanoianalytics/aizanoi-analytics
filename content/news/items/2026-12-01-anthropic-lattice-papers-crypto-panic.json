@@ -1,7 +1,7 @@
 {
   "id": "2026-12-01-anthropic-lattice-papers-crypto-panic",
   "title": "Anthropic's lattice papers land: a real result, not the encryption break",
-  "summary": "Four papers published Monday describe a quantum, quasi-polynomial-time attack on module-lattice problems behind NIST's ML-KEM and ML-DSA standards, found by an internal research version of Claude and formalised in Lean 4. The Cryptography Incident Review Group, whose 21 cryptographers saw the results on 16 November, put the cost on the smallest parameter sets far above 2^1000 quantum operations and called the scale galactic: asymptotic significance, no practical threat today. It urged the post-quantum migration to continue.",
+  "summary": "Four papers published Monday describe a quantum, quasi-polynomial-time attack on module-lattice problems behind NIST's ML-KEM and ML-DSA standards, found by an internal research version of Claude and formalised in Lean 4. The Cryptography Incident Review Group, several of whose members saw the results on 16 November, put the cost on the smallest parameter sets far above 2^1000 quantum operations and called the scale galactic: asymptotic significance, no practical threat today. It urged the post-quantum migration to continue.",
   "category": "ai",
   "priority": 86,
   "sources": [
@@ -18,7 +18,7 @@
   ],
   "kind": "daily",
   "publishedAt": "2026-12-01T05:00:00Z",
-  "updatedAt": "2026-12-01T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-12-01T05:20:00Z",
   "author": {
     "name": "News Desk"
@@ -27,6 +27,11 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said all 21 cryptographers in the review group saw the results on 16 November. The group says Anthropic shared them with several of its members.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": []
 }

@@ -1,7 +1,7 @@
 {
   "id": "2026-12-01-wall-street-worst-november-since-2008",
   "title": "Wall Street closes its worst November since 2008 with an AI rebound",
-  "summary": "The S&P 500 rose 0.6% and the Nasdaq 1.5% on Monday while the Dow added 0.1%, capping a month in which all three closed lower and the S&P and Nasdaq had their worst November since 2008. Anthropic jumped nearly 16% after Amodei's pretraining delay, back above its $83 IPO price having fallen below $74 last week; Nvidia gained 1.37% before Huang's congressional appearances. Memory makers and Broadcom led chip gains, with Nvidia left off Morgan Stanley's top pick.",
+  "summary": "The S&P 500 rose 0.6% and the Nasdaq 1.5% on Monday while the Dow added 0.1%, capping a month in which all three closed lower and the S&P and Nasdaq had their worst November since 2008. Anthropic jumped nearly 16% to $106.45 after Amodei's pretraining delay, further above its $83 IPO price after falling below $74 last week; Nvidia gained 1.37% before Huang's congressional appearances. Memory makers and Broadcom led chip gains, with Nvidia left off Morgan Stanley's top pick.",
   "category": "economy-markets",
   "priority": 82,
   "sources": [
@@ -23,7 +23,7 @@
   ],
   "kind": "daily",
   "publishedAt": "2026-12-01T05:00:00Z",
-  "updatedAt": "2026-12-01T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-12-01T05:20:00Z",
   "author": {
     "name": "News Desk"
@@ -32,6 +32,11 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said Monday's jump took Anthropic back above its $83 IPO price. The stock had already closed above it, at $91.88, on 27 November.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": []
 }

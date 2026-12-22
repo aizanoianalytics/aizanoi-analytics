@@ -3,7 +3,7 @@
   "title": "S&P puts Nvidia's AA rating on negative watch over governance and key-man risk",
   "category": "economy-markets",
   "priority": 64,
-  "summary": "S&P Global Ratings placed Nvidia's AA issuer rating on CreditWatch negative on 25 November, citing rising management and governance risk after Jensen Huang's removal and reinstatement as chief executive. The agency said it could cut the rating by one notch to AA- within 90 days, pointing to weak executive oversight, absent succession planning and key-man risk. Nvidia would stay investment grade, but a cut could raise borrowing costs for the neoclouds whose debt it backstops, including under a $500bn financing plan announced in August.",
+  "summary": "S&P Global Ratings placed Nvidia's AA issuer rating on CreditWatch negative on 25 November, citing rising management and governance risk after Jensen Huang's resignation and reinstatement as chief executive. The agency said it could cut the rating by one notch to AA- within 90 days, pointing to weak executive oversight, absent succession planning and key-man risk. Nvidia would stay investment grade, but a cut could raise borrowing costs for the neoclouds whose debt it backstops, including under a $500bn financing plan announced in August.",
   "tags": [
     "nvidia",
     "credit-rating",
@@ -24,7 +24,7 @@
   ],
   "kind": "daily",
   "publishedAt": "2026-11-27T05:00:00Z",
-  "updatedAt": "2026-11-27T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-11-27T05:00:00Z",
   "author": {
     "name": "Aizanoi News Desk"
@@ -33,5 +33,10 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": []
+  "corrections": [
+    {
+      "note": "The item said Jensen Huang had been removed; he resigned on 12 November and was reinstated on 23 November.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ]
 }

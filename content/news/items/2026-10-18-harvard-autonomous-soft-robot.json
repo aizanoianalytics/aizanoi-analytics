@@ -1,7 +1,7 @@
 {
   "id": "2026-10-18-harvard-autonomous-soft-robot",
-  "title": "Harvard demonstrates an autonomous robot built entirely from soft parts",
-  "summary": "Harvard researchers describe an untethered, autonomous soft robot made with 3D-printed components, pneumatic actuation and a chemical power source. The octobot does not solve general robotics, but it demonstrates how power, control and movement can be integrated without conventional rigid electronics.",
+  "title": "Harvard's 2016 octobot: an autonomous robot built entirely from soft parts",
+  "summary": "In work first published in Nature in August 2016, Harvard researchers built an untethered, autonomous soft robot with 3D-printed components, pneumatic actuation and a chemical power source. The octobot did not solve general robotics, but it demonstrated how power, control and movement can be integrated without conventional rigid electronics.",
   "category": "technology",
   "priority": 80,
   "publishedAt": "2026-10-18T05:01:03Z",
@@ -9,10 +9,10 @@
     {
       "publisher": "Harvard CNS",
       "url": "https://cns1.rc.fas.harvard.edu/the-first-autonomous-entirely-soft-robot/",
-      "publishedAt": "2026-10-18T00:00:00Z"
+      "publishedAt": "2016-08-24T00:00:00Z"
     }
   ],
-  "updatedAt": "2026-10-18T05:01:03Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-10-18T05:01:03Z",
   "author": {
     "name": "Aizanoi News Desk"
@@ -21,6 +21,11 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version presented the octobot as new research. Harvard announced it, with a paper in Nature, in August 2016.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": []
 }

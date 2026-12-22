@@ -1,22 +1,27 @@
 {
   "id": "2026-09-23-musiala-bayern-return-ucl",
-  "title": "Bayern Munich confirm Jamal Musiala's first squad selection in six months ahead of Champions League matchday two",
-  "summary": "Bayern Munich have placed Jamal Musiala in their matchday squad for the first time since a long-term injury, with the German international expected to feature on Wednesday in the UEFA Champions League league-phase fixture against Atalanta at the Allianz Arena. Musiala has not played since the spring after a six-month absence and his return adds to Vincent Kompany's options alongside Harry Kane. Bayern opened the league phase with a 5-0 win at Bodø/Glimt on 10 September and sit third in the Bundesliga on goal difference behind Borussia Dortmund.",
+  "title": "Jamal Musiala back in Bayern Munich's team and among the goals in their Champions League opener",
+  "summary": "Jamal Musiala returned to Bayern Munich's starting line-up on 10 September after missing two matches and scored in the 5-0 Champions League win over Bodø/Glimt in Munich. Michael Olise scored twice, with Harry Kane and Alphonso Davies also on target, as Bayern opened the league phase five days after a goalless draw at Schalke.",
   "category": "football",
   "priority": 64,
   "publishedAt": "2026-09-23T04:20:00Z",
-  "updatedAt": "2026-09-23T04:20:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-23T04:05:00Z",
   "author": { "name": "News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
-  "tags": ["Bayern Munich", "Musiala", "Champions League", "Atalanta", "Bundesliga"],
+  "corrections": [
+    {
+      "note": "The item was based on an article from January and described a Champions League match against Atalanta that was not on the schedule. Musiala had already returned on 10 September, scoring in the 5-0 home win over Bodø/Glimt.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
+  "tags": ["Bayern Munich", "Musiala", "Champions League", "Bodø/Glimt", "Bundesliga"],
   "sources": [
     {
-      "publisher": "Dhaka Tribune",
-      "url": "https://www.dhakatribune.com/sport/football/401140/jamal-musiala-set-for-bayern-return-after",
-      "publishedAt": "2026-09-23T00:00:00Z"
+      "publisher": "theScore",
+      "url": "https://www.thescore.com/news/3596590/pure-happiness-musiala-returns-to-help-bayern-crush-bodo-glimt-in-ucl",
+      "publishedAt": "2026-09-10T00:00:00Z"
     }
   ]
 }

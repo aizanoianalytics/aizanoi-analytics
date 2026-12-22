@@ -1,11 +1,11 @@
 {
   "id": "2026-12-14-openai-math-proofs-schanuel-riemann",
-  "title": "OpenAI publishes twelve math manuscripts, including a claimed extension of the Riemann hypothesis",
+  "title": "OpenAI publishes twelve math manuscripts, including a claimed proof of the extended Riemann hypothesis",
   "summary": "OpenAI released twelve manuscripts on Saturday, among them a proposed proof of the extended Riemann hypothesis and of Schanuel's conjecture, days after an Anthropic mathematician listed overlapping claims without publishing proofs. MIT's Andrew Sutherland reported that the Lean formalisation of the Riemann statement passed every check he ran, while warning that a passing check shows the encoded statement verifies, not that it matches the paper. Mathematicians also found fixable bugs in some of the other proofs.",
   "category": "ai",
   "priority": 88,
   "publishedAt": "2026-12-14T05:00:00Z",
-  "updatedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-12-14T05:05:00Z",
   "author": {
     "name": "News Desk"
@@ -14,7 +14,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier headline referred to a claimed extension of the Riemann hypothesis. The manuscript claims a proof of the extended Riemann hypothesis.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "mathematics",
     "openai",

@@ -1,11 +1,11 @@
 {
   "id": "2026-11-16-weekly-england-madrid-window",
   "title": "England's night in Madrid reframes what the November window is for",
-  "summary": "Three goals in 57 minutes in Madrid, then half an hour of defending a one-goal lead with ten men after Elliot Anderson's red card: England's 3-2 win over Spain did more for Thomas Tuchel than the autumn friendlies before it. Spain had lost only one of 40 home matches in all competitions since 2018 and had been beaten once in 43 games before this decider. The same window produced Denmark's 4-1 win in Braga in Portugal's first match after retiring Ronaldo's number 7.",
+  "summary": "Three goals in 57 minutes in Madrid, then half an hour with ten men after Elliot Anderson's red card as a 3-0 lead shrank to one: England's 3-2 win over Spain did more for Thomas Tuchel than the autumn matches before it. Spain had arrived on a 43-match unbeaten run, the longest by any European nation, and had not lost an international in Madrid for 39 years. The same window produced Denmark's 4-1 win in Braga in Portugal's first match after retiring Ronaldo's number 7.",
   "category": "football",
   "priority": 62,
   "publishedAt": "2026-11-16T05:00:00Z",
-  "updatedAt": "2026-11-16T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-11-16T05:35:00Z",
   "author": {
     "name": "News Desk"
@@ -14,7 +14,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item said Spain had been beaten once in their previous 43 games and that England defended a one-goal lead from the red card; Spain were unbeaten in 43, and England led 3-0 when Anderson was sent off.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "weekly",
     "england",

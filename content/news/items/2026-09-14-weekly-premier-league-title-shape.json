@@ -3,16 +3,21 @@
   "kind": "weekly",
   "week": "2026-W38",
   "title": "Weekly Football: Arsenal's nine in a row sit atop the Premier League, Man City hold the derby, Spurs stay goalless",
-  "summary": "Three Premier League rounds are in and the early title shape is becoming legible: defending champions Arsenal beat Sunderland 2-0 on Saturday for a ninth straight league win — a streak last matched by the club in March 2004 — and Guimaraes and Saka's stoppage-time penalty put Mikel Arteta's side three points clear. Manchester City kept the chase alive by winning the Manchester derby 1-0 at Old Trafford through Erling Haaland after Phil Foden's red card. Tottenham drew 0-0 at home to Everton to extend a run of more than six hours without a Premier League goal despite a summer rebuild.",
+  "summary": "Four Premier League rounds are in and the early title shape is becoming legible: defending champions Arsenal beat Sunderland 2-0 on Saturday for a ninth straight league win — a streak last matched by the club in March 2004 — and Guimaraes and Saka's stoppage-time penalty put Mikel Arteta's side three points clear overnight. Manchester City drew level on 12 points by winning the derby 1-0 at Old Trafford through Erling Haaland after Phil Foden's red card. Tottenham drew 0-0 at home to Everton to extend a run of more than six hours without a Premier League goal despite a summer rebuild.",
   "category": "football",
   "priority": 55,
   "publishedAt": "2026-09-14T07:15:00Z",
-  "updatedAt": "2026-09-14T07:15:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-14T05:00:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said three rounds had been played and left Arsenal three points clear; it was the fourth round, and Manchester City drew level on 12 points on Sunday.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Arsenal", "Manchester City", "Tottenham", "Premier League", "Manchester derby"],
   "sources": [
     {

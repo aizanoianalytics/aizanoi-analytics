@@ -1,16 +1,21 @@
 {
   "id": "2026-09-22-trump-xi-summit-preview",
   "title": "Trump and Xi prepare for a Thursday White House summit framed as a low-expectations truce-management exercise",
-  "summary": "President Donald Trump will personally greet President Xi Jinping at Joint Base Andrews on Tuesday evening ahead of Thursday's White House summit and a state dinner that Nvidia chief Jensen Huang is expected to attend. Officials and analysts are publicly framing the meeting as a high-stakes but low-deliverable encounter focused on extending the November 10 trade truce, easing AI and rare-earth tensions, and managing the war in Iran. CSIS will host a Friday morning State of Play webcast to assess the outcomes.",
+  "summary": "President Donald Trump will personally greet President Xi Jinping at Joint Base Andrews on Wednesday ahead of Thursday's White House summit and a state dinner that Nvidia chief Jensen Huang is expected to attend. Officials and analysts are publicly framing the meeting as a high-stakes but low-deliverable encounter focused on extending the November 10 trade truce, easing AI and rare-earth tensions, and managing the war in Iran. CSIS will host a Friday morning State of Play webcast to assess the outcomes.",
   "category": "economy-markets",
   "priority": 80,
   "publishedAt": "2026-09-22T05:05:00Z",
-  "updatedAt": "2026-09-22T05:05:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-22T04:50:00Z",
   "author": { "name": "News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item gave Tuesday for Xi Jinping's arrival in Washington. He arrived on Wednesday 23 September.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Trump", "Xi Jinping", "trade truce", "rare earths", "tariffs", "White House"],
   "sources": [
     {

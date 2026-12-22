@@ -1,7 +1,7 @@
 {
   "id": "2026-12-11-tsmc-november-record-revenue",
-  "title": "TSMC's November revenue jumps 63.5% to a monthly record",
-  "summary": "TSMC reported November revenue of NT$561.91 billion, up 63.5% from a year earlier and down 4.3% from October, a record for the month. Revenue for January through November reached NT$5.05 trillion, up 45.3% year on year and already above the NT$3.81 trillion booked in all of 2025. The company has said its 2-nanometre node accounted for 8% of third-quarter wafer revenue and would ramp quickly in the fourth quarter.",
+  "title": "TSMC's revenue jumps 63.5% to its highest for any November",
+  "summary": "TSMC reported November revenue of NT$561.91 billion, up 63.5% from a year earlier and down 4.3% from October, its highest for any November. Revenue for January through November reached NT$5.05 trillion, up 45.3% year on year and already above the NT$3.81 trillion booked in all of 2025. The company has said its 2-nanometre node accounted for 8% of third-quarter wafer revenue and would ramp quickly in the fourth quarter.",
   "category": "technology",
   "priority": 80,
   "sources": [
@@ -24,7 +24,7 @@
   ],
   "kind": "daily",
   "publishedAt": "2026-12-11T05:00:00Z",
-  "updatedAt": "2026-12-11T05:20:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-12-11T05:20:00Z",
   "author": {
     "name": "News Desk"
@@ -33,5 +33,10 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": []
+  "corrections": [
+    {
+      "note": "An earlier headline called November's revenue a monthly record. October's was higher; the figure is a record for the month of November.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ]
 }

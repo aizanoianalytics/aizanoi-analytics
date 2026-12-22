@@ -3,16 +3,21 @@
   "kind": "weekly",
   "week": "2026-W37",
   "title": "Weekly Football: Premier League title race takes early shape as Arsenal's depth outlasts Chelsea's GBP 350m rebuild",
-  "summary": "Three weeks into the Premier League season the table has separated into legible bands. Manchester City lead on nine points, with Hull City and Arsenal on six and Chelsea on six after their first loss. Arsenal 2-1 Chelsea on Sunday, decided by Kai Havertz and Martin Odegaard, was the first real stress test of the new-look London rivals and vindicated Mikel Arteta over Chelsea 350 million summer rebuild. Everton drew Manchester United 2-2 with Ainsley Maitland-Niles scoring a 95th-minute equaliser on his debut. Tuesdays Ballon dOr nominee announcement sets up the Champions League run-up.",
+  "summary": "Three weeks into the Premier League season the table has separated into legible bands. Manchester City and Arsenal lead on nine points, with Hull City on seven and Chelsea on six after their first loss. Arsenal 2-1 Chelsea on Sunday, decided by Kai Havertz and Martin Odegaard, was the first real stress test of the new-look London rivals and vindicated Mikel Arteta over Chelsea's summer rebuild. Everton drew Manchester United 2-2 with Ainsley Maitland-Niles scoring a 95th-minute equaliser on his debut. Tuesday's Ballon d'Or nominee announcement sets up the Champions League run-up.",
   "category": "football",
   "priority": 60,
   "publishedAt": "2026-09-07T07:35:00Z",
-  "updatedAt": "2026-09-07T07:35:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-07T07:25:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version put Arsenal and Hull City on six points; Arsenal had nine after three wins and Hull had seven.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Premier League", "Arsenal", "Chelsea", "Ballon d'Or", "Champions League"],
   "sources": [
     {

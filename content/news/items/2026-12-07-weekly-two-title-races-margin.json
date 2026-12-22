@@ -1,7 +1,7 @@
 {
   "id": "2026-12-07-weekly-two-title-races-margin",
   "title": "Two title races are being decided by the same margin",
-  "summary": "Arsenal have drawn five games in a row in all competitions and still lead the Premier League by four points, because Manchester City, Liverpool and Brighton also dropped points on Saturday. In Germany, only five points separate Dortmund from fifth-placed Leipzig after 12 matchdays, the tightest top five at this stage since the three-point rule began. The common thread is that the leading teams are accumulating points without convincing performances. That keeps both races open, but it also means the next injury or fixture pile-up can move the table faster than form suggests.",
+  "summary": "Arsenal have drawn five games in a row in all competitions and still lead the Premier League by four points, because Manchester City, Liverpool and Brighton also dropped points on Saturday. In Germany, only five points separate Dortmund from fifth-placed Leipzig after 12 matchdays; a round earlier the gap was two, the smallest after 11 matchdays since the three-point rule began. The common thread is that the leading teams are accumulating points without convincing performances. That keeps both races open, but it also means the next injury or fixture pile-up can move the table faster than form suggests.",
   "category": "football",
   "priority": 72,
   "sources": [
@@ -24,7 +24,7 @@
   ],
   "kind": "weekly",
   "publishedAt": "2026-12-07T05:00:00Z",
-  "updatedAt": "2026-12-07T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-12-07T05:45:00Z",
   "author": {
     "name": "News Desk"
@@ -33,6 +33,11 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version called the five-point gap after 12 matchdays the tightest top five of the three-point era. That record was the two-point gap after 11 matchdays.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "week": "2026-W50"
 }
