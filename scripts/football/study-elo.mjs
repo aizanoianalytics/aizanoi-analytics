@@ -139,7 +139,7 @@ const scoreScale = (scale, from, to = '2100-07-01') => {
 };
 if (process.argv.includes('--tune') || process.argv.includes('--tune-scale')) {
   let best = { ...SCALE };
-  const cost = (scale) => logLoss(scoreScale(scale, '2013-07-01', '2020-09-01'), map); 
+  const cost = (scale) => logLoss(scoreScale(scale, '2013-07-01', '2020-09-01'), map);
   let value = cost(best);
   for (const [name, options] of Object.entries({ halfLife: [365, 730, 1095, 1825, 3650], prior: [100, 150, 200, 300, 400], home: [30, 45, 60, 75] })) for (const option of options) {
     const trial = cost({ ...best, [name]: option }); if (trial < value) { value = trial; best = { ...best, [name]: option }; }
