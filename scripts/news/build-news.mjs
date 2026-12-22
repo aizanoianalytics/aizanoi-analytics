@@ -44,6 +44,7 @@ const staticSitemapEntries = Object.freeze([
   ['/arcade/trade-arena/', '2026-10-31'],
   ['/arcade/kasaba-arena/', '2026-12-15'],
   ['/arcade/magaza-studyosu/', '2026-12-20'],
+  ['/arcade/leylek-yolu/', '2026-12-23'],
   ['/worlds/aizanoi-225/', '2026-09-07']
 ]);
 

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leylek Yolu — Aizanoi Arcade</title>
+<meta name="description" content="Leylek Yolu: lead a flock of white storks from Lake Uluabat to the Nile in a hand-painted sky. Read the clouds, ride the warm air, race the sunset. Free, in your browser.">
+<meta name="theme-color" content="#1c4f8f">
+<link rel="canonical" href="https://aizanoianalytics.com/arcade/leylek-yolu/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aizanoi Analytics">
+<meta property="og:title" content="Leylek Yolu — Aizanoi Arcade">
+<meta property="og:description" content="Lead a flock of white storks from Anatolia to the Nile. Read the clouds, ride the warm air, race the sunset.">
+<meta property="og:url" content="https://aizanoianalytics.com/arcade/leylek-yolu/">
+<meta property="og:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-pwa-512.png">
+<link rel="icon" href="/assets/icons/aizanoi-leylek-yolu.svg" type="image/svg+xml">
+<link rel="stylesheet" href="game.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<main id="game" data-screen="boot">
+  <h1 class="sr">Leylek Yolu</h1>
+  <canvas id="sky" tabindex="-1" aria-hidden="true"></canvas>
+  <div id="hud" hidden></div>
+  <div id="stick" aria-hidden="true" hidden><i></i></div>
+  <div id="screens"></div>
+  <div id="veil" role="status"><div class="veil-in"><canvas id="veil-art" width="260" height="160" aria-hidden="true"></canvas><p id="veil-text">Leylek Yolu</p><i class="veil-bar"><b id="veil-bar"></b></i></div></div>
+  <p id="say" class="sr" role="status" aria-live="polite"></p>
+  <noscript><p class="noscript">Leylek Yolu JavaScript ister. This game needs JavaScript.</p></noscript>
+</main>
+</body>
+</html>
