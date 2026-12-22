@@ -320,12 +320,13 @@ function installDesktopContextMenu(api) {
  hide();
  if(action==='apps')document.querySelector('[data-os-launcher]')?.click();
  if(action==='search')document.querySelector('[data-shell-action="search"]')?.click();
- if(action==='aizanoi')api.window.location.href='/worlds/aizanoi-225/';
+ if(action==='aizanoi')api.openApp('aizanoi');
  });
  document.addEventListener('pointerdown',(event)=>{if(!menu.contains(event.target))hide();},true);
  document.addEventListener('keydown',(event)=>{
  if(!menu.classList.contains('is-open'))return;
- if(event.key==='Escape'){hide();return;}
+ if(event.key==='Escape'){event.preventDefault();hide();desktop.tabIndex=-1;desktop.focus({preventScroll:true});return;}
+ if(event.key==='Tab'){hide();return;}
  if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
  const items=menuItems(); if(!items.length)return;
  event.preventDefault();
@@ -337,7 +338,7 @@ function installDesktopContextMenu(api) {
 
 function installPointerGlow(store) {
  if(matchMedia('(pointer:coarse)').matches)return;
- const selector='.az-mission-card,.az-simple-card,.az-analytics-dashboard-card,.az-markets-detail,.az-arcade-tile,.az-launchpad-item';
+ const selector='.az-simple-card,.az-analytics-dashboard-card,.az-markets-detail,.az-arcade-tile,.az-launchpad-item';
  let frame=0, pending=null, active=null;
  const clear=()=>{
  pending=null;

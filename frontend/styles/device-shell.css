@@ -442,6 +442,9 @@
   @media (max-width:350px) {
     .az-phone-home { padding-inline:10px; }
     .az-phone-widgets { grid-template-columns:1fr; }
+    /* 23 apps are six rows here: keep them tight enough that the Aizo card starts within two screens. */
+    .az-phone-apps { gap:5px 3px; }
+    .az-phone-app { min-height:84px;gap:4px;padding-block:3px; }
     .az-phone-app .az-device-app-icon { width:57px;height:57px;border-radius:17px; }
     .az-phone-app .az-device-app-icon img { width:35px;height:35px; }
   }
