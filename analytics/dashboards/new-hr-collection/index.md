@@ -57,9 +57,11 @@ Build / canonical ownership
   remain byte-equivalent to the committed synthetic workbook (the parity test).
 - Reports aggregate the union of selected calendar months (including gaps and
   full quarters/years), not the enclosing date range. The comparison shifts the
-  same month pattern backward by its calendar span. Requisition backlog uses the
-  last selected month-end; internship activity counts unique rows overlapping any
+  same month pattern backward by its calendar span. Requisition backlog is what was
+  open on the last selected month-end (today, for a running month): open now, or
+  filled only after that day; internship activity counts unique rows overlapping any
   selected month. Existing report previews and PDF printing use the same aggregate.
+- `tests/recruitment-engine.test.mjs` runs the page's own code (figures, dates, imports).
 - Both specialist labels are `İşe Alım Uzmanı`: requisitions use `responsible`
   in global filter state; candidate tracking uses its workbook's `Recruiter`
   column, normalized as `recruiter`, in separate candidate filter state.

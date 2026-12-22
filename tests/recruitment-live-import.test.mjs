@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const dashboardPath = 'frontend/analytics/dashboards/new-hr-collection/recruitment-analytics/index.html';
 const html = readFileSync(dashboardPath, 'utf8');
-const SHAREPOINT = 'https://igairportaero-my.sharepoint.com/:x:/g/personal/furkan_cakmak_igairport_aero/IQDHYNfzo2bAT7yoJKW6Q9cBARs_TyxhYtNL5vT7AvV4aO8?e=wSB2tT&ovuser=5aa63893-b271-4562-b8b5-ddf329374aca%2Ceda.kartal%40igairport.aero';
+const SHAREPOINT = 'https://igairportaero-my.sharepoint.com/:x:/g/personal/furkan_cakmak_igairport_aero/IQDHYNfzo2bAT7yoJKW6Q9cBARs_TyxhYtNL5vT7AvV4aO8?e=wSB2tT';
 const DOWNLOAD = `${SHAREPOINT}&download=1`;
 
 test('Excel Import Center hosts both workbooks with their approved SharePoint actions', () => {
