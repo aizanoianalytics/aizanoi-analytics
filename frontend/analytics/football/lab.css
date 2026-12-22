@@ -22,6 +22,7 @@
 .fc .fl-chances { grid-column: 1 / -1; display: flex; gap: 2px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .fc .fl-chances > span { flex: 1 1 0; min-width: 22px; padding-top: 3px; border-top: 6px solid var(--ghost); text-align: center; }
 .fc .fl-chances > .hit { border-color: var(--hot); color: var(--hot); font-weight: 700; }
+.fc .fl-wrap { overflow-wrap: anywhere; }
 .fc .fl-dot { fill: var(--ghost); fill-opacity: .55; }
 .fc .fl-reach { stroke-width: 2; }
 .fc .fl-stem { stroke: var(--ghost); }

@@ -108,7 +108,7 @@ async function roundPage(id, names) {
         h('div', null,
           rows.length ? section('Scores', null, board('Scores in this round', rows, names)) : null,
           section('Who sent what, and when', 'Times are in UTC.', table('Entries', [
-            { label: 'Forecaster', get: (entry) => title(entry.entrant) }, { label: 'Model', get: (entry) => h('small', null, entry.model, entry.prompt === null ? '' : `, prompt ${entry.prompt}, web search ${entry.web ? 'on' : 'off'}`) }, { label: 'Recorded', num: true, get: (entry) => [isoDate(entry.recordedAt.slice(0, 10)), h('small', null, entry.recordedAt.slice(11, 16))] },
+            { label: 'Forecaster', get: (entry) => title(entry.entrant) }, { label: 'Model', get: (entry) => h('small', { class: 'fl-wrap' }, entry.model, entry.prompt === null ? '' : `, prompt ${entry.prompt}, web search ${entry.web ? 'on' : 'off'}`) }, { label: 'Recorded', num: true, get: (entry) => [isoDate(entry.recordedAt.slice(0, 10)), h('small', null, entry.recordedAt.slice(11, 16))] },
           ], sheets))),
         start ? section('Every forecast', `Home win, draw and away win in percent.${done ? ' What happened is in red.' : ''}`, ask('Forecaster', 'Forecasts by ', word('Forecaster', sheets.map((entry) => [entry.entrant, title(entry.entrant)]), start, show)), sheet) : null),
       section('What the AI models are asked', 'Every model gets exactly this text, once, in its own chat.', asked(promptText(info, (league) => leagues.get(league)))),
