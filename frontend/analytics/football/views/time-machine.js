@@ -91,17 +91,17 @@ function compare(sides, leagueName) {
     ['Points per match', ({ row }) => fixed((3 * row[E.w] + row[E.d]) / row[E.p])],
     ['Goals per match', ({ row }) => fixed(row[E.gf] / row[E.p])],
     ['Conceded per match', ({ row }) => fixed(row[E.ga] / row[E.p])],
-    ['Attack against the league average', ({ row }) => `${plus((Math.exp(row[E.attack]) - 1) * 100, 0)}%`],
+    ['Attack against average', ({ row }) => `${plus((Math.exp(row[E.attack]) - 1) * 100, 0)}%`],
     ['Goals allowed against the average', ({ row }) => `${plus((Math.exp(-row[E.defence]) - 1) * 100, 0)}%`],
     ['Margin over an average club', ({ row }) => `${plus(row[E.margin])} ± ${fixed(row[E.error])}`],
     ['Margin in league spreads', ({ row }) => `${plus(row[E.spread], 1)}`],
-    ['Rank among its league’s club seasons', (side) => { const [place, all] = standing(side); return `${num(place)} of ${num(all)}`; }],
+    ['Rank in its league’s data', (side) => { const [place, all] = standing(side); return `${num(place)} of ${num(all)}`; }],
   ];
   const span = (side) => side.club.seasons.map(({ row }) => [Number(row[E.season].slice(0, 4)), row[E.margin]]);
   const lines = first.club.slug === second.club.slug ? [{ name: first.club.name, points: gaps(span(first)) }] : sides.map((side) => ({ name: side.club.name, points: gaps(span(side)) }));
   return [
     section(verdict, level < 0.6 ? `The two margins differ by less than a season can show: ${percent(level)} to ${percent(1 - level)}.` : `${percent(level)} sure, given how much luck one season holds. Margin: ${plus(ahead.row[E.margin])} goals per match against ${plus(behind.row[E.margin])}.`,
-      table('Side by side', [{ label: '', get: (row) => row[0] }, ...sides.map((side) => ({ label: side.name, num: true, get: (row) => row[1](side) }))], facts)),
+      h('div', { class: 'fl-versus' }, table('Side by side', [{ label: '', get: (row) => row[0] }, ...sides.map((side) => ({ label: side.name, num: true, get: (row) => row[1](side) }))], facts))),
     h('div', { class: 'fc-two' },
       section('If they met', 'One match on neutral ground, with both leagues’ average clubs taken as equals.',
         splitBar([{ label: first.name, value: Math.round(chance.home * 1000), tone: 'home' }, { label: 'Draw', value: Math.round(chance.draw * 1000), tone: 'draw' }, { label: second.name, value: Math.round(chance.away * 1000), tone: 'away' }].map((part) => ({ ...part, value: part.value / 10 }))),

@@ -9,3 +9,6 @@
 .fc .fl-square svg { width: 100%; height: auto; }
 .fc [aria-busy="true"] { opacity: .6; }
 .fc .fc-index .fl-round { align-items: center; }
+.fc .fl-versus :is(th, td).n { white-space: normal; }
+.fc .fl-versus tr > * { width: 32%; }
+.fc .fl-versus tr > :first-child { width: 36%; }
