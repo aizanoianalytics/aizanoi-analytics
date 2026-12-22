@@ -115,7 +115,7 @@ export const TERRAIN = {
     vec3 crop = n == 0 ? vec3(0.9, 0.74, 0.36) : n == 1 ? vec3(0.76, 0.78, 0.4) : n == 2 ? vec3(0.55, 0.69, 0.4) : n == 3 ? vec3(0.8, 0.55, 0.36) : n == 4 ? vec3(0.89, 0.68, 0.32) : n == 5 ? vec3(0.66, 0.74, 0.5) : n == 6 ? vec3(0.84, 0.75, 0.55) : n == 7 ? vec3(0.75, 0.4, 0.33) : n == 8 ? vec3(0.62, 0.68, 0.36) : vec3(0.93, 0.84, 0.62);
     if (delta > 0.5) crop = mix(crop, n % 2 == 0 ? vec3(0.47, 0.66, 0.4) : vec3(0.62, 0.74, 0.42), 0.72);
     crop *= 0.94 + h2 * 0.1; crop *= crop;
-    float px = max(fwidth(p.x), fwidth(p.y)); 
+    float px = max(fwidth(p.x), fwidth(p.y));
     float u = (h2 < 0.5 ? cf.x * 92.0 : cf.y * 58.0) + sin((h2 < 0.5 ? cf.y * 58.0 : cf.x * 92.0) * 0.09) * 0.9; float fr = abs(fract(u / 5.2) - 0.5) * 5.2;
     float vis = (1.0 - smoothstep(0.45, 1.5, px)) * uDetail;
     if (h2 < 0.82) crop = mix(crop, crop * 0.7, (1.0 - smoothstep(0.4, 0.9 + px, fr)) * vis);
