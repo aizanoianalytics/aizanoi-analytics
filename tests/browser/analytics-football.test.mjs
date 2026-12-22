@@ -20,6 +20,14 @@ const settled = async (page, heading) => {
   await page.waitForTimeout(150);
 };
 
+// Names the elements that push the page wider than the screen, so a failure says what to fix.
+const overflowing = (page) => page.evaluate(() => {
+  const limit = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth <= limit) return [];
+  return [...document.querySelectorAll('main *')].filter((node) => node.getBoundingClientRect().right > limit + 0.5 && !node.parentElement.closest('.fc-scroll, .fc-tabs, .fc-choice'))
+    .slice(0, 6).map((node) => `${node.tagName.toLowerCase()}.${node.getAttribute('class') ?? ''} ends at ${Math.round(node.getBoundingClientRect().right)} of ${limit}`).concat(`scroll width ${document.documentElement.scrollWidth}`);
+});
+
 test('football centre pages, search and keyboard use in a real browser', async (t) => {
   mkdirSync(shots, { recursive: true });
   const browser = await chromium.launch({ headless: true });
@@ -28,21 +36,30 @@ test('football centre pages, search and keyboard use in a real browser', async (
     const context = await browser.newContext({ viewport, serviceWorkers: 'block', hasTouch: device !== 'desktop', bypassCSP: true });
     const page = await context.newPage();
     const errors = [];
+    const wide = {};
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => { if (['error', 'warning'].includes(message.type())) errors.push(message.text()); });
     await page.goto(`${base}/analytics/football/`);
     for (const [name, hash, heading] of PAGES) {
       await page.evaluate((next) => { location.hash = next; }, hash);
       await settled(page, heading);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      assert.ok(overflow <= 0, `${device} ${name} overflows by ${overflow}px`);
+      const found = await overflowing(page);
+      if (found.length) wide[name] = found;
       await page.screenshot({ path: `${shots}/${device}-${name}.png`, fullPage: ['home', 'club', 'compare', 'stats'].includes(name) });
       if (device === 'tablet') continue;
       await page.addScriptTag({ content: axeCore.source });
       const violations = await page.evaluate(async () => (await globalThis.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.map(({ id, impact, nodes }) => ({ id, impact, nodes: nodes.slice(0, 3).map((node) => node.html.slice(0, 200)) })));
       assert.deepEqual(violations.filter((item) => ['critical', 'serious'].includes(item.impact)), [], `${device} ${name}`);
     }
+    assert.deepEqual(wide, {}, `${device}: every page fits the screen`);
     if (device === 'phone') {
+      await page.evaluate(() => { location.hash = '#/trends'; });
+      await settled(page, 'League trends');
+      await page.locator('.fc-twin summary').first().click();
+      await page.locator('.fc-twin .fc-table').first().waitFor();
+      assert.deepEqual(await overflowing(page), [], 'an open chart table scrolls inside its card');
+      await page.evaluate(() => { location.hash = '#/data'; });
+      await settled(page, 'About the data');
       const small = await page.evaluate(() => [...document.querySelectorAll('.fc-nav a, .fc-tabs a, .fc-choice button, select')].filter((node) => node.offsetParent && node.getBoundingClientRect().height < 44).length);
       assert.equal(small, 0, 'navigation and controls keep a 44px touch height');
     }
@@ -91,7 +108,7 @@ test('football centre pages, search and keyboard use in a real browser', async (
   await page.screenshot({ path: `${shots}/desktop-match.png`, fullPage: true });
   await page.setViewportSize({ width: 360, height: 780 });
   await page.waitForTimeout(200);
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'match page fits the phone');
+  assert.deepEqual(await overflowing(page), [], 'match page fits the phone');
   await page.screenshot({ path: `${shots}/phone-match.png`, fullPage: true });
 
   await page.goto(`${base}/analytics/football/#/club/does-not-exist`);
