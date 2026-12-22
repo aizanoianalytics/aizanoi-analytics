@@ -19,14 +19,18 @@ The service is a oneshot bounded by `TimeoutStartSec=5400` (90 minutes), `Memory
 
 **One run**
 
-1. Its own clean clone at `/var/lib/aizanoi-football/checkout` takes `origin/main` and opens `data/football-YYYY-MM-DD`.
+1. Its own clean clone at `/var/lib/aizanoi-football/checkout` takes `origin/main` and opens `data/football-YYYY-MM-DD`. Before the data site is asked for anything it checks `gh auth status` and a `git push --dry-run`; if either fails it stops there and says so.
 2. `update-football.mjs` runs for this season; on the first run of a month it runs with `--fill-gaps`, so every incomplete season is asked for too.
 3. No new match → it stops there: no commit, no PR, no deploy, no message.
 4. With new data: the football tests run (`node --test --test-concurrency=1 tests/analytics-football-*.test.mjs` with `--max-old-space-size=2560`: one file at a time, because on a small host the data test and its neighbours together run v8 out of heap and it aborts), and the change must sit inside `analytics/football/data/updates/`, `frontend/analytics/football/data/` and `frontend/analytics/football/lab/data/` only.
-5. A PR opens; every GitHub check must pass; the PR is squash merged and the merged commit is deployed by its exact SHA. `/`, `/analytics/` and `/analytics/football/` must answer 200, otherwise the previous release is put back.
+5. A PR opens; `validate`, `browser-smoke` and `lighthouse` must all be listed and green (`browser-smoke` appears only once the others finish); the PR is squash merged on the head that was checked (`--match-head-commit`) and the merged commit is deployed by its exact SHA. `/`, `/analytics/` and `/analytics/football/` must answer 200, otherwise the previous release is put back.
 6. The owner gets one line: new match count and the commit. Problems come with the reason.
 
 **It leaves the PR open, merges nothing and deploys nothing** when a test or a check is red, the change leaves those three folders, the updater lists club names under "Please check", `main` carries unpublished work outside football, or a file is refused (the others still go through, and the refusal is reported). If the site answers 401, 403 or 429 the run stops at once and does not ask again that day.
+
+**An updater error is never read as "nothing new":** a `Not fetched` file or `The rebuild failed` stops the run before any commit and says why; refused files alone do not stop it; a non-zero exit with no report at all is reported too. A GitHub check answer that is unreadable or empty is asked for again and is never counted as green.
+
+**One message per bad run:** the script's exit trap and the unit's `ExecStopPost` (`scripts/football/service-stop-notify.sh`) both speak only once — whoever spoke first leaves `run-notified` behind so a run stopped by the unit's timeout or memory ceiling still gets exactly one line.
 
 **State, logs, lock:** `/var/lib/aizanoi-football/` holds the clone, `update.lock` (a second copy leaves at once), `fill-gaps-month`, `site-refused-day` and `logs/`. The journal keeps the same output: `journalctl -u aizanoi-football-update`.
 
