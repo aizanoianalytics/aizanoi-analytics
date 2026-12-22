@@ -6,8 +6,8 @@ Standalone route `/arcade/leylek-yolu/`. A soaring game: the visitor leads a flo
 
 Storks hardly flap; they climb in rising air and glide to the next. So the game is about reading a sky: flat-bottomed clouds, circling birds, slopes facing the wind, dark ground that heats and salt or water that does not. Height is the only currency and the sun is the only clock.
 
-- **Flight** (`sim/flight.js`): energy model with a sink polar, bank, speed-for-height exchange and limited flapping.
-- **Flock**: company is both score and life. Fast dives, storms and eagles strain or scatter it; circling storks join; the bill clatter gathers it, lights up lift and scares eagles.
+- **Flight** (`sim/flight.js`): energy model with a sink polar, bank, speed-for-height exchange and limited flapping. Breath returns slowly in still air, so flapping rescues and warm air carries. Balance is checked in the unit tests with a simulated first-timer.
+- **Flock**: company is both score and life. Landings, fast dives, storms and eagles thin it; an empty flock ends the flight. Circling storks join a bird that turns with them; the bill clatter gathers it, lights up lift and scares eagles.
 - **Modes**: the eight-leg journey (three feathers and three hidden tiles a leg, one of three perks between legs), a daily endless sky seeded by the local date, and free flight.
 
 The world is stylised after sixteenth-century Ottoman topographic miniatures and Kütahya tiles; it is a game, not a map or a historical claim. In particular, storks nesting on the Temple of Zeus are invention.
@@ -24,7 +24,9 @@ The world is stylised after sixteenth-century Ottoman topographic miniatures and
 
 - Storage: one `localStorage` key, `leylek-yolu:v1`, validated by `save.js`; the game works without storage.
 - The site-wide CSP is enough: no inline script or style, no `eval`, no WebAssembly, no remote origin.
-- Rendering and sound stop when the document is hidden, the frame is off screen or zero-sized, and an unattended menu goes still after 75 seconds. Picture quality steps down by itself on slow devices.
+- Rendering and sound stop when the document is hidden, the frame is off screen or zero-sized, and an unattended menu goes still after 75 seconds. Picture quality steps down by itself on slow devices, and comes back if a step down did not help.
 - `?debug` exposes the app object as `window.leylek` for tests; `?auto` lets the autopilot fly.
 
 In-shell entry: [`leylek-yolu`](../../js/v3/apps/leylek-yolu/index.md). Tests: `tests/leylek-yolu.test.mjs`, `tests/browser/leylek-yolu.test.mjs`.
+
+`share.jpg` is the link preview, a capture of the running game.

@@ -87,8 +87,55 @@ const PHRASES = [
     [3, 1],
     [2, 2],
   ],
+  [
+    [0, 0.5],
+    [1, 0.5],
+    [2, 1],
+    [4, 1.5],
+    [3, 0.5],
+    [2, 1],
+    [3, 1],
+    [2, 2],
+  ],
+  [
+    [4, 3],
+    [null, 1],
+    [5, 0.5],
+    [4, 0.5],
+    [2, 1],
+    [3, 2],
+  ],
+  [
+    [6, 0.75],
+    [5, 0.25],
+    [4, 1],
+    [5, 0.75],
+    [4, 0.25],
+    [2, 1],
+    [3, 0.5],
+    [2, 0.5],
+    [1, 1],
+    [0, 2],
+  ],
+  [
+    [0, 2],
+    [null, 1],
+    [1, 0.5],
+    [2, 0.5],
+    [4, 1],
+    [2, 1],
+    [4, 2],
+  ],
 ];
-const FORM = [null, 0, 1, null, 2, 3, 4, null, 0, 1, 5, 4];
+// A round is twelve bars: an opening low in the scale, a climb to its height and
+// a way home. Every round draws its own phrases, so an hour does not loop.
+const ROUNDS = [
+  [null, 'open', 'open', null, 'high', 'high', 'home', null, 'open', 'long', 'high', 'home'],
+  [null, 'long', null, 'open', 'home', null, 'high', 'open', 'home', null, null, null],
+  ['open', 'home', null, 'long', 'high', 'home', null, null, 'open', 'high', 'high', 'home'],
+  [null, null, 'long', 'open', null, 'high', 'home', null, 'long', null, 'home', null],
+];
+const PART = { open: [0, 1, 6, 9], high: [2, 3, 5], home: [4, 8, 0], long: [7, 9, 1] };
 const PLUCK = [
   [0, 4, 7, 4, 2, 4, 7, 9],
   [0, 3, 7, 5, 4, 3, 2, 4],
@@ -153,10 +200,10 @@ export class Sound {
     this.fxSend = g(0.3, conv);
     this.musicBus.connect(this.musicSend);
     this.fxBus.connect(this.fxSend);
-    this.noise = this.#noise(2);
+    this.noise = this.#noise(7);
     this.string = this.#string();
     this.applyVolume();
-    // Wind: two filtered layers steered by speed.
+    // Wind: two filtered layers steered by speed, on two tapes out of step so no gust repeats.
     const src = c.createBufferSource();
     src.buffer = this.noise;
     src.loop = true;
@@ -171,9 +218,16 @@ export class Sound {
     this.windHigh.frequency.value = 900;
     this.windHigh.Q.value = 1.4;
     this.whistle = g(0, this.fxBus);
-    src.connect(this.windHigh);
+    const src2 = c.createBufferSource();
+    src2.buffer = this.noise;
+    src2.loop = true;
+    src2.playbackRate.value = 0.83;
+    src2.connect(this.windHigh);
     this.windHigh.connect(this.whistle);
+    const slow = g(0.6, this.windLow);
+    src2.connect(slow);
     src.start();
+    src2.start();
     // Drone: tonic and fifth, breathing slowly.
     this.drone = g(0, this.musicBus);
     this.droneTone = c.createBiquadFilter();
@@ -275,7 +329,7 @@ export class Sound {
       const k = i % p,
         a = ring[k],
         e = ring[(k + 1) % p];
-      d[i] = a * Math.min(1, (n - i) / (sr * 0.4));
+      d[i] = a * Math.min(1, (n - i) / (sr * 0.4), i / (sr * 0.0015));
       ring[k] = (a * 0.56 + e * 0.44) * 0.9972;
     }
     return b;
@@ -363,13 +417,29 @@ export class Sound {
       f.type = 'bandpass';
       f.frequency.value = kind === 't' ? 1700 : 2900;
       f.Q.value = 1.6;
-      g.gain.setValueAtTime(vol * 0.55, t);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol * 0.55, t + 0.003);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
       n.connect(f);
       f.connect(g);
       n.start(t, Math.random());
       n.stop(t + 0.1);
     }
+  }
+
+  /** One of the phrases that fit this part, not the last one heard, freely ornamented. */
+  #phrase(part) {
+    const fits = PART[part].filter((n) => n !== this.lastPhrase);
+    const n = (this.lastPhrase = fits[Math.floor(Math.random() * fits.length)]);
+    const out = [];
+    for (const [deg, len] of PHRASES[n]) {
+      const turn = Math.random();
+      if (deg !== null && len === 1 && turn < 0.22) out.push([deg, 0.5], [deg + 1, 0.25], [deg, 0.25]);
+      else if (deg !== null && len >= 1.5 && turn < 0.3) out.push([deg + 1, 0.25], [deg, len - 0.25]);
+      else if (deg !== null && len === 0.5 && turn < 0.12) out.push([null, len]);
+      else out.push([deg, len]);
+    }
+    return out;
   }
 
   #schedule() {
@@ -384,12 +454,16 @@ export class Sound {
         i = this.step % 16,
         bar = Math.floor(this.step / 16);
       if (i === 0) {
-        const form = FORM[bar % FORM.length];
-        this.pattern = PLUCK[(bar * 5 + 1) % PLUCK.length];
-        if (form !== null) {
+        const at12 = bar % 12;
+        if (at12 === 0) {
+          const others = ROUNDS.filter((x) => x !== this.round);
+          this.round = others[Math.floor(Math.random() * others.length)];
+        }
+        this.pattern = PLUCK[(bar * 5 + Math.floor(bar / 12)) % PLUCK.length];
+        if (this.round[at12]) {
           let at = 0,
             prev = 0;
-          for (const [deg, len] of PHRASES[form]) {
+          for (const [deg, len] of this.#phrase(this.round[at12])) {
             if (deg !== null) {
               const hz = this.hz(deg + 7);
               if (len >= 1.5 && deg > 0) this.ney(this.hz(deg + 8), t + at * beat - 0.0, 0.09, 0.05);

@@ -40,7 +40,8 @@ export const TEXT = {
     f3: 'Yere inmeden, gün kararmadan',
     arrived: 'Vardınız',
     nightTitle: 'Gün battı',
-    nightText: 'Leylekler karanlıkta uçmaz; sıcak hava da güneşle birlikte diner. Yarın aynı gökte yeniden denersin; gün de biraz daha uzun sürer.',
+    nightText:
+      'Leylekler karanlıkta uçmaz; sıcak hava da güneşle birlikte diner. Yarın aynı gökte yeniden denersin; gün de biraz daha uzun sürer.',
     scatterTitle: 'Sürü dağıldı',
     scatterText:
       'Arkanda kimse kalmadı. Her konuşta geride kalan olur; sıcak havada yükselirsen inmen gerekmez. Leylekler seni aynı yuvada bekliyor.',
@@ -224,7 +225,8 @@ export const TEXT = {
     f3: 'Never landed, beat the dusk',
     arrived: 'Arrived',
     nightTitle: 'The sun has set',
-    nightText: 'Storks do not fly in the dark, and the warm air dies with the sun. The same sky is waiting tomorrow, with a little more daylight.',
+    nightText:
+      'Storks do not fly in the dark, and the warm air dies with the sun. The same sky is waiting tomorrow, with a little more daylight.',
     scatterTitle: 'The flock has scattered',
     scatterText:
       'Nobody is left behind you. Every landing leaves someone; climb in warm air and you never need to land. The storks are waiting for you at the same nest.',

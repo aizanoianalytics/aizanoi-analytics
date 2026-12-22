@@ -54,6 +54,95 @@ test('gliding straight without using lift does not finish a leg untouched', () =
   }
 });
 
+/** A first-timer: sees a spiral ahead, flies in, holds the turn, leaves near the top. Slow, uneven hands. */
+function firstTimer(seed) {
+  const r = rng(seed),
+    done = new Set();
+  let spiral = null,
+    side = 0,
+    lean = 0,
+    poor = 0;
+  const toward = (f, x, z) => {
+    const e = Math.atan2(x - f.x, -(z - f.z)) - f.yaw,
+      a = Math.atan2(Math.sin(e), Math.cos(e));
+    return Math.max(-1, Math.min(1, a * 1.5 + (r() - 0.5) * 0.3));
+  };
+  return (f) => {
+    const g = f.world.goal,
+      out = { x: toward(f, g.x, g.z), y: 0, flap: f.air.agl < 42 && !f.winded };
+    if (f.air.storm) {
+      spiral = null;
+      out.x = f.x > f.air.storm.x ? 0.5 : -0.5;
+      return out;
+    }
+    if (!spiral && f.y < f.terrain.floor(g.x, g.z) + Math.hypot(g.x - f.x, g.z - f.z) / 9 + 60) {
+      const near = f.world.thermals
+        .filter((t) => !done.has(t.id) && t.z < f.z && Math.hypot(t.x - f.x, t.z - f.z) < 900)
+        .sort((a, b) => Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z));
+      spiral = near[0] || null;
+      side = 0;
+      poor = 0;
+    }
+    if (!spiral) return out;
+    out.x = toward(f, spiral.x, spiral.z);
+    const d = Math.hypot(spiral.x - f.x, spiral.z - f.z);
+    if (!side && d < spiral.r * 0.8) {
+      side = r() < 0.5 ? -1 : 1;
+      lean = 0.55 + r() * 0.35;
+    }
+    if (side) {
+      out.x = side * lean;
+      poor = f.climbing > 0.3 ? 0 : poor + 1 / 30;
+    }
+    if (f.y > spiral.top - 60 || poor > 8 || spiral.z > f.z + 300) {
+      done.add(spiral.id);
+      spiral = null;
+    }
+    return out;
+  };
+}
+const play = (leg, hand, flock) => {
+  const f = new Flight(leg, { flock });
+  for (let i = 0; i < 30 * 900 && f.mode !== 'arrived' && f.mode !== 'night'; i++) f.step(1 / 30, hand(f));
+  return f;
+};
+
+test('somebody who only knows the hints can finish every leg, and flapping straight ahead is the poorer way', () => {
+  for (const [i, leg] of LEGS.entries()) {
+    const flock = Math.max(leg.flock, 6 + i * 4);
+    let arrived = 0,
+      met = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      const f = play(leg, firstTimer(seed * 13 + i), flock);
+      if (f.mode === 'arrived') arrived++;
+      met += f.met;
+    }
+    assert.ok(arrived >= 5, `${leg.id}: a first-timer arrived ${arrived} times in 6`);
+    assert.ok(met > 0, `${leg.id}: turning with circling storks must win company`);
+    const straight = play(
+      leg,
+      (f) => {
+        const g = f.world.goal,
+          e = Math.atan2(g.x - f.x, -(g.z - f.z)) - f.yaw;
+        return { x: Math.atan2(Math.sin(e), Math.cos(e)) * 1.5, y: 0, flap: true };
+      },
+      flock,
+    );
+    assert.ok(straight.met === 0 && straight.grade(flock) < 3, `${leg.id}: flapping past everybody earns no company`);
+  }
+});
+
+test('a flock that has all been left behind ends the flight, and wandering forgives it', () => {
+  const dive = (leg) => play(leg, () => ({ x: 0, y: -1 }), 4);
+  const lost = dive(LEGS[0]);
+  assert.ok(lost.mode === 'night' && lost.scattered && lost.time < lost.daylight);
+  const free = new Flight(endlessLeg(5, { zen: true }), { flock: 1 });
+  for (let i = 0; i < 30 * 200; i++) free.step(1 / 30, { x: 0, y: -1 });
+  assert.notEqual(free.mode, 'night');
+  assert.equal(new Flight(LEGS[0], { extra: 40 }).daylight, LEGS[0].daylight + 40, 'a retry can have more light');
+  for (const leg of LEGS) assert.ok(leg.flock >= 4, `${leg.id} never starts alone`);
+});
+
 test('flight physics trades speed, bank and height the right way round', () => {
   assert.ok(sinkRate(44, 0) > sinkRate(26, 0) && sinkRate(26, 0.9) > sinkRate(26, 0));
   const run = (input, seconds) => {
@@ -194,7 +283,9 @@ test('the standalone page is self-contained under the site-wide policy', () => {
     for (const [url] of src.matchAll(/https?:\/\/[^\s"'`)]+/g))
       assert.match(url, /^https:\/\/aizanoianalytics\.com\/|^http:\/\/www\.w3\.org\/2000\/svg$/, `${file}: ${url}`);
   }
-  assert.ok(bytes < 420 * 1024, `the whole game stays small (${bytes})`);
+  const share = statSync(path.join(ROOT, 'share.jpg')).size; // only link previews ask for it
+  assert.ok(share < 200 * 1024, `the share picture stays light (${share})`);
+  assert.ok(bytes - share < 420 * 1024, `the whole game stays small (${bytes - share})`);
   assert.match(read(`${ROOT}/fonts/OFL-fondamento.txt`), /SIL Open Font License, Version 1\.1/);
   assert.equal(
     (read(`${ROOT}/save.js`) + read(`${ROOT}/main.js`)).match(/'leylek-yolu:v1'/g).length,

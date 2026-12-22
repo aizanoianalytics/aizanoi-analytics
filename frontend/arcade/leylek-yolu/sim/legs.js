@@ -109,7 +109,7 @@ export const LEGS = Object.freeze([
     ],
     wind: [6, -4],
     start: [0, 0, 190],
-    thermals: { gap: 900, strength: 10.5, radius: 78, top: 390, wide: 440 },
+    thermals: { gap: 900, strength: 11.5, radius: 84, top: 390, wide: 440 },
     groups: 0.8,
     eagles: 3,
     ribbons: 1,

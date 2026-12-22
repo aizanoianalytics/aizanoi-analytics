@@ -34,7 +34,6 @@ class App {
     this.paused = false;
     this.running = false;
     this.tries = {};
-    this.slow = 0;
     this.tierDrop = matchMedia('(pointer: coarse)').matches ? 1 : 0;
     this.screens = new Screens($('screens'), this);
     document.documentElement.lang = this.lang;
@@ -288,6 +287,8 @@ class App {
     this.nag = 0;
     this.tipT = 0;
     this.hurryT = 60;
+    this.paceDone = false;
+    this.pacing = null;
     this.ended = 0;
     this.hud.target = null;
     this.#hudTiles();
@@ -476,17 +477,30 @@ class App {
     });
     this.sound.update(this.mode === 'fly' && !still ? f : null);
   }
-  /** Trades resolution for smoothness when the picture setting is automatic. */
+  /**
+   * Trades resolution for smoothness when the picture setting is automatic.
+   * A step down has to earn its keep: where frames are late for another reason,
+   * such as a phone that caps itself at 30 a second, the finer picture comes back.
+   */
   #pace(raw) {
-    if (this.state.settings.quality !== 'auto' || raw > 0.25 || this.paused) return;
-    if (raw > 0.0225) {
-      this.slow += raw > 0.034 ? 2 : 1;
-    } else this.slow = Math.max(0, this.slow - 0.5);
-    if (this.slow > 70 && this.tierDrop < 3) {
+    if (this.state.settings.quality !== 'auto' || raw > 0.25 || this.paused || this.paceDone) return;
+    const p = (this.pacing ||= { n: -20, sum: 0, before: 0 });
+    if (p.n++ < 0) return;
+    p.sum += raw;
+    if (p.n < 90) return;
+    const mean = p.sum / p.n;
+    Object.assign(p, { n: -20, sum: 0 });
+    if (p.before && mean > p.before * 0.92) {
+      this.tierDrop--;
+      this.paceDone = true;
+    } else if (mean > 0.0215 && this.tierDrop < 3) {
+      p.before = mean;
       this.tierDrop++;
-      this.slow = 0;
-      this.#quality();
+    } else {
+      p.before = 0;
+      return;
     }
+    this.#quality();
   }
 
   #event(e) {

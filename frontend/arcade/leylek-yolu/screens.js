@@ -570,10 +570,10 @@ export class Screens {
     } else if (r.win) {
       title = app.lang === 'tr' ? `${name}: ${t.reached}` : `${name} ${t.reached}`;
       const rows = [
-          [t.f1, true],
-          [t.f2, r.grew],
-          [t.f3, r.clean],
-        ];
+        [t.f1, true],
+        [t.f2, r.grew],
+        [t.f3, r.clean],
+      ];
       body = [
         h(
           'div',
