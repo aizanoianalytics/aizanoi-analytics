@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-16-google-gemini-consumer-agent",
+  "title": "Google turns Gemini into a proactive consumer agent in four countries",
+  "summary": "Google introduced a rebuilt Gemini agent that works across mobile, web, macOS and Windows in one continuous conversation, whether users type or speak. Available first in the US, Canada, Australia and South Korea, it can run background tasks, offer morning briefs and connect to Gmail and Calendar, asking for approval before sending messages or making payments. Google also brought agentic features to Gemini Live globally at no charge.",
+  "category": "ai",
+  "priority": 80,
+  "sources": [
+    {
+      "publisher": "Google",
+      "url": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/",
+      "publishedAt": "2026-12-14T16:00:00Z"
+    },
+    {
+      "publisher": "The Independent (via Yahoo Finance)",
+      "url": "https://finance.yahoo.com/news/google-unveils-answer-openai-dots-102425874.html",
+      "publishedAt": "2026-12-15T10:24:00Z"
+    }
+  ],
+  "tags": [
+    "google",
+    "gemini",
+    "ai-agents",
+    "consumer-ai"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-16T05:00:00Z",
+  "updatedAt": "2026-12-16T05:20:00Z",
+  "retrievedAt": "2026-12-16T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

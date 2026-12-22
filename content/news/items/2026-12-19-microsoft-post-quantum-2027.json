@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-19-microsoft-post-quantum-2027",
+  "title": "Microsoft brings post-quantum cryptography target forward to end of 2027",
+  "summary": "Microsoft moved its deadline for migrating critical products and services to hybrid post-quantum cryptography from 2029 to the end of 2027, citing frontier AI discoveries that it said show machine learning can find new attacks on the mathematics behind today's encryption. Azure chief technology officer Mark Russinovich announced the change and said a detailed roadmap would follow in late January 2027. Microsoft also joined the Linux Foundation's Post-Quantum Cryptography Alliance and a nine-company statement backing faster adoption.",
+  "category": "technology",
+  "priority": 82,
+  "sources": [
+    {
+      "publisher": "Microsoft",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/",
+      "publishedAt": "2026-12-18T14:00:00Z"
+    },
+    {
+      "publisher": "CyberScoop",
+      "url": "https://cyberscoop.com/microsoft-accelerates-post-quantum-cryptography-2027-linux-foundation",
+      "publishedAt": "2026-12-18T20:00:00Z"
+    }
+  ],
+  "tags": [
+    "microsoft",
+    "cryptography",
+    "post-quantum",
+    "security"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-19T05:00:00Z",
+  "updatedAt": "2026-12-19T05:05:00Z",
+  "retrievedAt": "2026-12-19T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

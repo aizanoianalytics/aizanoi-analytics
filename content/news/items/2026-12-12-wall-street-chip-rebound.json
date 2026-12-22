@@ -1,0 +1,39 @@
+{
+  "id": "2026-12-12-wall-street-chip-rebound",
+  "title": "Chips lead a partial Wall Street rebound but all three indexes lose the week",
+  "summary": "US stocks closed mixed on December 11 as chipmakers recovered from the previous session's AI-led rout. The Nasdaq Composite rose 1.09% to 23,587.96 and the S&P 500 added 0.28% to 7,066.17, while the Dow fell 154.71 points, or 0.31%, to 48,993.88. Broadcom gained 8.7% after strong quarterly results and guidance, and Nvidia ended up 1.4% after touching a 52-week low. For the week the S&P 500 lost about 3.2% and the Nasdaq 2.5%.",
+  "category": "economy-markets",
+  "priority": 68,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.newsbreak.com/reuters-555486/5062437504700-wall-st-bounces-back-as-oil-price-slump-powers-ai-recovery",
+      "publishedAt": "2026-12-11T21:00:00Z"
+    },
+    {
+      "publisher": "Trading Economics",
+      "url": "https://tradingeconomics.com/united-states/stock-market/news/609255",
+      "publishedAt": "2026-12-11T18:48:00Z"
+    }
+  ],
+  "tags": [
+    "wall-street",
+    "nasdaq",
+    "broadcom",
+    "nvidia",
+    "semiconductors",
+    "markets"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-12T05:00:00Z",
+  "updatedAt": "2026-12-12T05:00:00Z",
+  "retrievedAt": "2026-12-12T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

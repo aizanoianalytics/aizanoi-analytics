@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-18-mistral-5-nano-flash-open-weights",
+  "title": "Mistral releases open-weight Mistral 5 Nano and Flash previews with Nvidia",
+  "summary": "Mistral AI has published preview weights for two open mixture-of-experts models built with Nvidia's Nemotron Coalition: Mistral 5 Nano, with 95 billion total and 7 billion active parameters, and Mistral 5 Flash, with 422 billion total and 24 billion active. Nano is designed to run on a single Hopper GPU, while Flash claims a score of 40.4 on the Artificial Analysis Intelligence Index. Both carry a 1-million-token context, accept text and image inputs, and use a modified MIT licence requiring separate terms for model hosters and companies earning more than $1 billion a year.",
+  "category": "ai",
+  "priority": 66,
+  "sources": [
+    {
+      "publisher": "Mistral AI",
+      "url": "https://mistral.ai/news/mistral-5/",
+      "publishedAt": "2026-12-17T15:27:00Z"
+    },
+    {
+      "publisher": "SiliconANGLE",
+      "url": "https://siliconangle.com/2026/12/17/mistral-announces-nano-and-flash-the-first-two-mistral-5-ai-family-models",
+      "publishedAt": "2026-12-17T18:00:00Z"
+    }
+  ],
+  "tags": [
+    "mistral",
+    "open-weights",
+    "nvidia",
+    "models"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-18T05:00:00Z",
+  "updatedAt": "2026-12-18T05:05:00Z",
+  "retrievedAt": "2026-12-18T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

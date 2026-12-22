@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-cma-orders-meta-whatsapp-ai-agents",
+  "title": "UK regulator orders Meta to keep rival AI agents on WhatsApp",
+  "summary": "The UK Competition and Markets Authority imposed interim measures on Monday requiring Meta to let rival AI agents operate on WhatsApp on the terms in place before the investigation opened on 9 December, while it examines whether Meta abused a dominant position by favouring its own Muse agent. The order landed as Meta began cutting third-party assistants off the WhatsApp Business API in most markets.",
+  "category": "ai",
+  "priority": 66,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "meta",
+    "whatsapp",
+    "regulation"
+  ],
+  "sources": [
+    {
+      "publisher": "Competition and Markets Authority",
+      "url": "https://www.gov.uk/government/news/cma-orders-meta-to-allow-rival-ai-agents-access-to-whatsapp",
+      "publishedAt": "2026-12-14T18:11:24Z"
+    },
+    {
+      "publisher": "The Next Web",
+      "url": "https://thenextweb.com/news/cma-orders-meta-whatsapp-rival-ai-agents-interim-measures",
+      "publishedAt": "2026-12-14T20:13:00Z"
+    }
+  ]
+}

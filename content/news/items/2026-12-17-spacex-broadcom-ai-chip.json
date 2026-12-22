@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-17-spacex-broadcom-ai-chip",
+  "title": "SpaceX developing in-house AI chip with Broadcom, sources say",
+  "summary": "SpaceX is developing its own AI processor with Broadcom, two people briefed on the plans told Reuters, a step that could reduce its reliance on Nvidia and would be fabricated by TSMC. Production could begin as early as mid-2028, though design may not be ready for fabrication until 2029, the sources said, and the chip would be used in Earth-based data centres. Elon Musk replied on X that the report was 'not true' without elaborating.",
+  "category": "technology",
+  "priority": 52,
+  "sources": [
+    {
+      "publisher": "Reuters via Euronext",
+      "url": "https://live.euronext.com/en/financial-news/exclusive-spacex-developing-house-ai-chip-broadcom-sources-say",
+      "publishedAt": "2026-12-16T22:05:00Z"
+    },
+    {
+      "publisher": "The Business Times",
+      "url": "https://www.businesstimes.com.sg/companies-markets/spacex-developing-house-ai-chip-broadcom-potentially-reducing-reliance-nvidia-sources",
+      "publishedAt": "2026-12-16T22:56:00Z"
+    }
+  ],
+  "tags": [
+    "spacex",
+    "broadcom",
+    "chips",
+    "ai-infrastructure"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-17T05:00:00Z",
+  "updatedAt": "2026-12-17T05:05:00Z",
+  "retrievedAt": "2026-12-17T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

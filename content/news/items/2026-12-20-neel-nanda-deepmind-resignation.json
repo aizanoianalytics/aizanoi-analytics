@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-20-neel-nanda-deepmind-resignation",
+  "title": "Neel Nanda leaves Google DeepMind, warning AI safety work is falling behind",
+  "summary": "Neel Nanda, who led Google DeepMind's mechanistic interpretability team for three years, said he resigned on Friday because he does not believe safety research can keep pace with advancing models. In a Guardian op-ed and posts on X, he warned the industry risks an \"AI Chernobyl\" and called on governments to slow development while speeding up safety work. He is joining METR to work on embedded alignment evaluations. Google did not comment in the published reports.",
+  "category": "ai",
+  "priority": 82,
+  "sources": [
+    {
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/technology/2026/dec/18/google-ai-researcher-resigns-slowdown",
+      "publishedAt": "2026-12-18T19:37:00Z"
+    },
+    {
+      "publisher": "AP News",
+      "url": "https://apnews.com/article/google-engineer-resigns-neel-nanda-jeff-klingner-fd1a6e106b8c44c65e6a79ed0a0fbab1",
+      "publishedAt": "2026-12-18T22:00:00Z"
+    }
+  ],
+  "tags": [
+    "ai-safety",
+    "google-deepmind",
+    "interpretability",
+    "metr"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-20T05:00:00Z",
+  "updatedAt": "2026-12-20T05:05:00Z",
+  "retrievedAt": "2026-12-20T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

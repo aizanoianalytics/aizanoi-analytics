@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-13-hdcp-2x-keys-monitor-firmware",
+  "title": "An AI agent pulled 12 HDCP keys out of public monitor firmware",
+  "summary": "Xusheng Li of Vector 35 reported that an AI agent he directed scanned 814 public firmware images covering 303 monitor models from 31 brands and recovered 12 HDCP 2.x receiver identities with their private keys. The agent rooted a used OnePlus 7 Pro in about 5.5 hours to obtain the shared 16-byte LC128 secret, then built an HDCP receiver on an AMD/Xilinx ZCU104 board over more than 24 hours. All 12 keys decrypted protected 4K HDMI video, and revoking them could affect owners of up to 303 models.",
+  "category": "ai",
+  "priority": 64,
+  "sources": [
+    {
+      "publisher": "Binary Ninja (Xusheng Li)",
+      "url": "https://binary.ninja/2026/12/10/breaking-hdcp-2x-keys-in-the-firmware.html",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    },
+    {
+      "publisher": "Tom's Hardware",
+      "url": "https://www.tomshardware.com/tech-industry/cyber-security/ai-agent-cracks-hdmi-video-encryption-with-private-keys-pulled-from-monitor-firmwares-intercepts-and-records-4k-netflix-video-keys-decrypt-hdcp-2-x-protected-hdmi-video-revoking-them-could-cut-off-owners-of-up-to-303-models",
+      "publishedAt": "2026-12-12T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "ai-agents",
+    "security",
+    "hdcp",
+    "firmware"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-13T05:00:00Z",
+  "updatedAt": "2026-12-13T05:00:00Z",
+  "retrievedAt": "2026-12-13T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

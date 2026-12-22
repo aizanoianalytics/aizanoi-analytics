@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-18-us-stocks-chip-rally-nvidia",
+  "title": "Nvidia leads Wall Street rebound as Nasdaq jumps 4.1%",
+  "summary": "US stocks posted their strongest session in weeks on Thursday as a two-day rebound in chip shares lifted every S&P 500 sector. The Nasdaq Composite rose 4.14% to 24,420.18, the S&P 500 gained 3.19% to 7,196.60 and the Dow added 2.21% to 48,973.79. Nvidia jumped 11.9% and the Philadelphia semiconductor index gained 8.7%, its best two-day run since 2002. The rally came as Commerce Secretary Howard Lutnick defended chip export controls in the Senate and Treasury Secretary Scott Bessent ruled out selling China AI chips more advanced than Nvidia's H200.",
+  "category": "economy-markets",
+  "priority": 82,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.fidelity.com/news/article/top-news/202612170518RTRSNEWSCOMBINED_KCN3XM169-OUSBS_1",
+      "publishedAt": "2026-12-17T21:43:00Z"
+    },
+    {
+      "publisher": "Bellwize",
+      "url": "https://bellwize.com/markets/2026-12-17-market-recap/",
+      "publishedAt": "2026-12-17T23:30:00Z"
+    }
+  ],
+  "tags": [
+    "wall-street",
+    "nvidia",
+    "chips",
+    "stocks"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-18T05:00:00Z",
+  "updatedAt": "2026-12-18T05:05:00Z",
+  "retrievedAt": "2026-12-18T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

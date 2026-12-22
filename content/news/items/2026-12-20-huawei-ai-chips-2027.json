@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-20-huawei-ai-chips-2027",
+  "title": "Huawei targets more than 2 million AI chips in 2027 as memory shortage bites",
+  "summary": "Huawei has told suppliers it aims to more than double AI chip shipments to over 2 million units in 2027, according to Reuters, but high-bandwidth memory constraints threaten the plan. The company has asked some customers to secure their own HBM and warned that older HBM2 or HBM2E memory may be required for some products. CXMT began mass-producing HBM3E in November with yields near 40%, and Morgan Stanley estimates domestic HBM3E supply could support only about 800,000 accelerators in 2027.",
+  "category": "technology",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/world/china/huawei-targets-over-2-million-ai-chips-2027-memory-shortage-threatens-goal-2026-12-18/",
+      "publishedAt": "2026-12-18T05:31:00Z"
+    },
+    {
+      "publisher": "Channel NewsAsia",
+      "url": "https://channelnewsasia.com/east-asia/huawei-targets-ai-chips-2027-memory-shortage-6725011",
+      "publishedAt": "2026-12-18T06:00:00Z"
+    }
+  ],
+  "tags": [
+    "huawei",
+    "ai-chips",
+    "hbm",
+    "export-controls"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-20T05:00:00Z",
+  "updatedAt": "2026-12-20T05:05:00Z",
+  "retrievedAt": "2026-12-20T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

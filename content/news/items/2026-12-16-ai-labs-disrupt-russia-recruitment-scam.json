@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-16-ai-labs-disrupt-russia-recruitment-scam",
+  "title": "OpenAI, Anthropic and Meta jointly expose AI-powered Russian recruitment scam",
+  "summary": "Anthropic, OpenAI and Meta said they separately disrupted a Moscow-based operation that used AI tools and social platforms to lure job-seekers from Africa, Asia and South America into Russia's military with false civilian job offers. Anthropic attributed the network to Skala Technologies and said about 190 people entered its pipeline in September, with at least 15 recorded in Russia. OpenAI said the operators claimed 70,000 leads but appeared to have recruited only about 70 people since 2025.",
+  "category": "ai",
+  "priority": 76,
+  "sources": [
+    {
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/news/disrupting-deceptive-recruitment-russia",
+      "publishedAt": "2026-12-15T14:00:00Z"
+    },
+    {
+      "publisher": "AFP (via Yahoo News)",
+      "url": "https://news.yahoo.com/ai-labs-down-russian-military-175501413.html",
+      "publishedAt": "2026-12-15T17:55:00Z"
+    }
+  ],
+  "tags": [
+    "ai-safety",
+    "disinformation",
+    "anthropic",
+    "openai",
+    "meta"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-16T05:00:00Z",
+  "updatedAt": "2026-12-16T05:20:00Z",
+  "retrievedAt": "2026-12-16T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-22-palo-alto-clutch-security",
+  "title": "Palo Alto Networks to acquire Clutch Security for AI agent identity",
+  "summary": "Palo Alto Networks said it agreed to acquire Clutch Security, an Israeli startup that discovers AI agents and maps the non-human identities, keys, tokens and permissions they use. Clutch will be integrated into Prisma AIRS for agent discovery, risk assessment and remediation, with a planned integration into Palo Alto's Idira identity product. Palo Alto did not disclose terms; SecurityWeek reported the deal followed talks at about $500 million. The acquisition is expected to close in Palo Alto's fiscal third quarter of 2027.",
+  "category": "technology",
+  "priority": 60,
+  "sources": [
+    {
+      "publisher": "Palo Alto Networks",
+      "url": "https://www.paloaltonetworks.com/blog/ai-security/prisma-airs-clutch-security",
+      "publishedAt": "2026-12-17T00:00:00Z"
+    },
+    {
+      "publisher": "SecurityWeek",
+      "url": "https://www.securityweek.com/palo-alto-networks-confirms-clutch-security-deal-following-reported-500m-talks/",
+      "publishedAt": "2026-12-18T12:20:00Z"
+    }
+  ],
+  "tags": [
+    "palo-alto-networks",
+    "clutch-security",
+    "ai-agents",
+    "acquisition"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-22T05:00:00Z",
+  "updatedAt": "2026-12-22T05:30:00Z",
+  "retrievedAt": "2026-12-22T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

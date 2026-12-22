@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-22-earendil-pi-roam-agentic-os",
+  "title": "Earendil launches Pi Roam, an open source platform for shared AI agents",
+  "summary": "Earendil released Pi Roam, an open source platform that lets multiple users build, share and run long-running AI agents in shared workspaces. The Vienna startup also announced a $25 million seed round led by USV, Accel and Balderton. Earendil CEO Colin Daymond Hanna told TechCrunch that Pi Durable is downloaded 2.4 million times a week. Co-founder Armin Ronacher described agents spinning up temporary software, such as a glyph editor or a small game, for a team to use together, then winding it down.",
+  "category": "technology",
+  "priority": 64,
+  "sources": [
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/21/earendil-releases-pi-roam-an-open-source-agentic-operating-system",
+      "publishedAt": "2026-12-21T17:00:00Z"
+    }
+  ],
+  "tags": [
+    "earendil",
+    "pi-roam",
+    "open-source",
+    "ai-agents"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-22T05:00:00Z",
+  "updatedAt": "2026-12-22T05:30:00Z",
+  "retrievedAt": "2026-12-22T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

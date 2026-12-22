@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-17-tsmc-texas-22-billion-fab",
+  "title": "TSMC confirms $22.6 billion chip plant in Texas",
+  "summary": "TSMC confirmed a new $22.6 billion chipmaking plant in Texas, adding to a run of US capacity announcements this week that also included Micron's $8.5 billion memory supply agreement with Apple and Samsung's expanded Texas spending. CNBC reported that Texas Governor Greg Abbott has cast the TSMC buildout as a centrepiece of the state's semiconductor ambitions. TSMC is the main foundry for Nvidia, Apple and Broadcom chip designs.",
+  "category": "technology",
+  "priority": 58,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/world/asia-pacific/tsmc-confirms-new-226-billion-factory-texas-2026-12-16/",
+      "publishedAt": "2026-12-16T18:00:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/16/abbott-cements-legacy-with-tsmcs-22-billion-texas-expansion-plan.html",
+      "publishedAt": "2026-12-16T19:00:00Z"
+    }
+  ],
+  "tags": [
+    "tsmc",
+    "semiconductors",
+    "texas",
+    "fabs"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-17T05:00:00Z",
+  "updatedAt": "2026-12-17T05:05:00Z",
+  "retrievedAt": "2026-12-17T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

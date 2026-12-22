@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-18-cohere-north-code-enterprise-coding",
+  "title": "Cohere launches North Code for governed enterprise AI coding",
+  "summary": "Cohere has launched North Code, an enterprise coding platform that combines coding agents, optional security review on pull requests and central governance over models, tools and spending. The platform runs on dedicated Cohere infrastructure today, with deployments in customers' own cloud accounts and on-premises planned for 2027. Cohere says agents can write, review and maintain code while administrators cap budgets and restrict which MCP servers and commands are allowed. It says internal engineers used the tool more than three times as much as their previous coding assistant within weeks.",
+  "category": "technology",
+  "priority": 54,
+  "sources": [
+    {
+      "publisher": "Cohere",
+      "url": "https://cohere.com/blog/introducing-north-code",
+      "publishedAt": "2026-12-17T14:00:00Z"
+    },
+    {
+      "publisher": "Unite.AI",
+      "url": "https://www.unite.ai/cohere-launches-north-code-for-governed-enterprise-ai-coding/",
+      "publishedAt": "2026-12-17T16:00:00Z"
+    }
+  ],
+  "tags": [
+    "cohere",
+    "coding-agents",
+    "enterprise"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-18T05:00:00Z",
+  "updatedAt": "2026-12-18T05:05:00Z",
+  "retrievedAt": "2026-12-18T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-17-gemini-live-duplex-1",
+  "title": "Google adds full-duplex voice model Gemini Live Duplex 1",
+  "summary": "Google released Gemini Live 1 and Gemini Live Duplex 1, splitting its real-time voice line into a production model for voice agents and an experimental full-duplex system that sees, listens and speaks at once instead of waiting its turn. Both are available in Google AI Studio and through the Live Interactions API, while Live 1 is rolling out in the Gemini app on mobile with support for more than 70 languages. Google said Duplex 1 ranked first on Artificial Analysis' speech-to-speech index.",
+  "category": "ai",
+  "priority": 62,
+  "sources": [
+    {
+      "publisher": "Google",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1",
+      "publishedAt": "2026-12-16T20:05:00Z"
+    },
+    {
+      "publisher": "9to5Google",
+      "url": "https://9to5google.com/2026/12/16/gemini-live-duplex-1",
+      "publishedAt": "2026-12-16T21:00:00Z"
+    }
+  ],
+  "tags": [
+    "google",
+    "gemini-live",
+    "voice",
+    "model-launch"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-17T05:00:00Z",
+  "updatedAt": "2026-12-17T05:05:00Z",
+  "retrievedAt": "2026-12-17T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
