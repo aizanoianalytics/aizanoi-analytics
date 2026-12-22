@@ -1,0 +1,8 @@
+{
+ "entrants": [
+  { "id": "betting-odds", "name": "Betting odds", "kind": "market", "note": "Bet365 prices with the bookmaker margin taken out. Hard to beat: they hold team news and money." },
+  { "id": "aizanoi-goals", "name": "Aizanoi goals model", "kind": "house", "note": "Attack and defence ratings from goals and shots on target." },
+  { "id": "aizanoi-elo", "name": "Aizanoi Elo", "kind": "house", "note": "One rating per club, from results and goal margins." },
+  { "id": "league-average", "name": "League average", "kind": "baseline", "note": "The league’s usual share of home wins, draws and away wins, the same for every match. Scores are measured against this." }
+ ]
+}

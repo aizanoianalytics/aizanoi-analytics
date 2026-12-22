@@ -1,0 +1,11 @@
+/* Season simulator, time machine, arena and model pages. Layout only: colours and type come from football.css. */
+.fc .fl-stack { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.fc .fl-day { display: grid; gap: 4px; font-weight: 600; }
+.fc .fl-day input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--pitch); }
+.fc .fl-when { font-variant-numeric: tabular-nums; }
+.fc .fl-shade { --share: 0; display: inline-block; min-width: 46px; padding: 2px 6px; border-radius: 5px; background: color-mix(in srgb, var(--s1) calc(var(--share) * 55%), transparent); }
+.fc .fl-trio { display: inline-grid; grid-template-columns: repeat(3, 2.2em); gap: 2px; text-align: right; }
+.fc .fl-square { max-width: 440px; }
+.fc .fl-square svg { width: 100%; height: auto; }
+.fc [aria-busy="true"] { opacity: .6; }
+.fc .fc-index .fl-round { align-items: center; }

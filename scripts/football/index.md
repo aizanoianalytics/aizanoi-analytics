@@ -3,6 +3,8 @@
 Scope: turns the raw CSV files in `analytics/football/data/raw/` into the static JSON read by `/analytics/football/`.
 
 - `build-football.mjs` — reads, corrects and splits the data. Deterministic, offline, no dependencies, about ten seconds.
+- [`lab/index.md`](lab/index.md) — match model, simulator and time-machine data. Run after `build-football.mjs`.
+- [`arena/index.md`](arena/index.md) — weekly prediction arena.
 - `config.mjs` — every reviewed rule: leagues, date swaps, season boundaries, club aliases, shown names, format notes and value limits.
 
 ```bash

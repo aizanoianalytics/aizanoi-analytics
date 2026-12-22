@@ -9,8 +9,12 @@ import { compare } from './views/compare.js';
 import { odds, trends } from './views/trends.js';
 import { records } from './views/records.js';
 import { about } from './views/about.js';
+import { simulator } from './views/simulator.js';
+import { timeMachine } from './views/time-machine.js';
+import { arena } from './views/arena.js';
+import { model } from './views/model.js';
 
-const VIEWS = { '': home, league, club, match, elo, compare, trends, odds, records, data: about };
+const VIEWS = { '': home, league, club, match, elo, compare, trends, odds, records, data: about, simulator, 'time-machine': timeMachine, arena, model };
 const root = document.querySelector('[data-football]');
 const nav = document.querySelector('[data-football-nav]');
 const said = document.querySelector('[data-football-status]');
@@ -40,7 +44,7 @@ async function route() {
   root.removeAttribute('aria-busy');
   document.title = name ? `${page.title} · Football centre` : baseTitle;
   // A tab or season change inside one page keeps the reader's place; a new page starts at the top.
-  const key = `${name}/${name === 'league' || name === 'club' ? args[0] : name === 'match' ? args.join('/') : ''}`;
+  const key = `${name}/${['league', 'club', 'arena'].includes(name) ? args[0] ?? '' : name === 'match' ? args.join('/') : ''}`;
   if (shown !== null) {
     said.textContent = page.title;
     if (key !== shown) {

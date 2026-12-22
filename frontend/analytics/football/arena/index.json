@@ -1,0 +1,63 @@
+{
+ "rounds": [
+  {
+   "id": "replay-t1-2025-26",
+   "kind": "replay",
+   "title": "Süper Lig 2025–26, last 54 matches",
+   "from": "2026-04-10T17:00:00.000Z",
+   "to": "2026-05-17T17:00:00.000Z",
+   "matches": 54,
+   "played": 54,
+   "void": 0,
+   "entrants": [
+    "aizanoi-elo",
+    "aizanoi-goals",
+    "betting-odds",
+    "league-average"
+   ]
+  }
+ ],
+ "live": [],
+ "replay": [
+  {
+   "entrant": "betting-odds",
+   "n": 54,
+   "rounds": 1,
+   "missed": 0,
+   "rps": 0.2004,
+   "log": 0.9812,
+   "hits": 0.537,
+   "skill": 0.0777
+  },
+  {
+   "entrant": "league-average",
+   "n": 54,
+   "rounds": 1,
+   "missed": 0,
+   "rps": 0.2173,
+   "log": 1.0305,
+   "hits": 0.537,
+   "skill": 0
+  },
+  {
+   "entrant": "aizanoi-goals",
+   "n": 54,
+   "rounds": 1,
+   "missed": 0,
+   "rps": 0.2208,
+   "log": 1.0447,
+   "hits": 0.5185,
+   "skill": -0.0161
+  },
+  {
+   "entrant": "aizanoi-elo",
+   "n": 54,
+   "rounds": 1,
+   "missed": 0,
+   "rps": 0.2304,
+   "log": 1.0893,
+   "hits": 0.5,
+   "skill": -0.0599
+  }
+ ]
+}
