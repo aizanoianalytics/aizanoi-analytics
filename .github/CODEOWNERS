@@ -6,6 +6,9 @@
 /frontend/service-worker.js @aizanoianalytics
 /frontend/.well-known/ @aizanoianalytics
 /infra/ @aizanoianalytics
+/scripts/deploy-public.sh @aizanoianalytics
+/scripts/ops/ @aizanoianalytics
+/services/ @aizanoianalytics
 /SECURITY.md @aizanoianalytics
 
 # Canonical AizanoiOS architecture
@@ -16,4 +19,3 @@
 /frontend/worlds/ @aizanoianalytics
 /frontend/ancient-cities/ @aizanoianalytics
 /frontend/historic-world/ @aizanoianalytics
-/research/ @aizanoianalytics
