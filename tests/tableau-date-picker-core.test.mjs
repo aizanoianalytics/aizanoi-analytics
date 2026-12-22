@@ -34,15 +34,12 @@ test('date formatting supports Turkish and English without UTC conversion', () =
   assert.equal(formatCivilDate(civil(2026, 10, 16), 'en-US'), '10/16/2026');
 });
 
-test('Tableau DATETIME range includes the entire final local civil day', () => {
+test('Tableau DATETIME range includes the entire final civil day', () => {
   const range = toTableauRange('2026-10-01', '2026-10-16', 'DATETIME');
-  assert.equal(range.min.getFullYear(), 2026);
-  assert.equal(range.min.getMonth(), 9);
-  assert.equal(range.min.getDate(), 1);
-  assert.deepEqual(
-    [range.max.getFullYear(), range.max.getMonth(), range.max.getDate(), range.max.getHours(), range.max.getMinutes(), range.max.getSeconds(), range.max.getMilliseconds()],
-    [2026, 9, 16, 23, 59, 59, 999],
-  );
+  // The SDK writes a Date with getUTC*(); see tests/tableau-date-picker-host.test.mjs.
+  assert.equal(range.min.toISOString(), '2026-10-01T00:00:00.000Z');
+  assert.equal(range.max.toISOString(), '2026-10-16T23:59:59.999Z');
+  assert.equal(toTableauRange('2026-10-01', '2026-10-16', 'DATE').max.toISOString(), '2026-10-16T00:00:00.000Z');
   assert.throws(() => toTableauRange('2026-10-17', '2026-10-16', 'DATE'), /start/i);
 });
 
@@ -177,7 +174,7 @@ function fixture({ fail = new Set(), verify = true } = {}) {
     async getFiltersAsync() {
       if (!verify) throw new Error('metadata unavailable');
       return [{ fieldName: id === 'b' ? 'wrong' : ({ a: 'processing_time', b: 'report_date', c: 'exit_date' }[id]),
-        minValue: new Date(2025, 0, 1), maxValue: new Date(2025, 2, 31, 23, 59, 59, 999) }];
+        minValue: { value: '2025-01-01 00:00:00' }, maxValue: { value: '2025-03-31 23:59:59' } }];
     },
   }));
   const targets = [
@@ -222,4 +219,17 @@ test('latest-wins queue serializes operations and drops superseded pending reque
   assert.deepEqual(await second, { superseded: true });
   assert.equal(await latest, 'latest');
   assert.deepEqual(events, ['start:first', 'end:first', 'start:latest', 'end:latest']);
+});
+
+test('verification claims nothing it cannot read, and looks past a month filter of the same field', async () => {
+  const run = (filters) => applyMappings({
+    worksheets: [{ name: 'a', async applyRangeFilterAsync() {}, async getFiltersAsync() { return filters; } }],
+    targets: [{ worksheetName: 'a', fieldCaption: 'd', fieldType: 'DATE' }], start: '2025-01-02', end: '2025-02-01',
+  }).then(([result]) => result.status);
+  const month = { fieldName: 'd', filterType: 'categorical' };
+  const range = (min, max) => ({ fieldName: 'd', minValue: { value: min }, maxValue: { value: max } });
+  assert.equal(await run([month, range('2025-01-02', '2025-02-01')]), 'applied-verified');
+  assert.equal(await run([month]), 'applied-unverified');
+  assert.equal(await run([range('1/2/2025', '2/1/2025')]), 'applied-unverified', 'locale text is ambiguous');
+  assert.equal(await run([range('2025-01-01 21:00:00', '2025-01-31 21:00:00')]), 'mismatch');
 });

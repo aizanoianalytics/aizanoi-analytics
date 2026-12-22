@@ -16,7 +16,7 @@ import {
 } from './core/dates.js';
 import { parseSettings, resolveWorksheet } from './core/settings.js';
 import { applyMappings, clearMappings, createLatestQueue, NULL_OPTION } from './core/apply.js';
-import { discoverWorksheets } from './core/discovery.js';
+import { connect } from './core/host.js';
 
 const APP_URL = 'https://aizanoianalytics.com/analytics/tableau/igahranalytics_date_picker/';
 const SETTINGS_KEY = 'igahranalytics_date_picker';
@@ -45,7 +45,18 @@ const STRINGS = {
     },
     start: 'Başlangıç tarihi', end: 'Bitiş tarihi', apply: 'Uygula', reset: 'Temizle',
     retry: 'Başarısızları yeniden dene', details: 'Ayrıntılar',
-    connected: 'Tableau bağlı', mock: 'Standalone mock', applying: 'Uygulanıyor…',
+    connected: 'Tableau bağlı', mock: 'Standalone mock', applying: 'Uygulanıyor…', connecting: 'Bağlanıyor…',
+    slow: 'Tableau henüz yanıt vermedi; bağlantı bekleniyor. Uzun sürerse uzantı bölgesini yeniden yükleyin.',
+    handshakeFailed: `Tableau uzantı bağlantısını tamamlamadı. Uzantı adresine erişilebildiğini ve manifestin ${APP_URL} adresini gösterdiğini denetleyin.`,
+    noResetTargets: 'Temizlenecek hedef yok: hiçbir eşleştirmede “Temizle düğmesinden etkilensin” seçili değil.',
+    missing: 'sayfa bulunamadı',
+    settingsSummary: 'Yapılandırma özeti', openCalendar: 'Takvimi aç', prevMonth: 'Önceki ay', nextMonth: 'Sonraki ay',
+    presetGroup: 'Hazır tarih aralıkları',
+    status: {
+      'applied-verified': 'uygulandı ve doğrulandı', 'applied-unverified': 'uygulandı (Tableau aralığı geri bildirmedi)',
+      mismatch: 'Tableau farklı bir filtre durumu bildirdi', failed: 'başarısız', skipped: 'atlandı, sayfa bulunamadı',
+      cleared: 'temizlendi',
+    },
     applied: 'Uygulandı', partial: 'Kısmi başarı', failed: 'Başarısız',
     cleared: 'Temizlendi', idle: 'Hazır', notConfigured: 'Yapılandırılmadı',
     configTitle: 'Yapılandırma özeti', openConfig: 'Yapılandırma penceresini aç',
@@ -68,7 +79,18 @@ const STRINGS = {
     },
     start: 'Start date', end: 'End date', apply: 'Apply', reset: 'Reset',
     retry: 'Retry failed', details: 'Details',
-    connected: 'Tableau connected', mock: 'Standalone mock', applying: 'Applying…',
+    connected: 'Tableau connected', mock: 'Standalone mock', applying: 'Applying…', connecting: 'Connecting…',
+    slow: 'Tableau has not answered yet; still waiting. If this takes long, reload the extension zone.',
+    handshakeFailed: `Tableau did not complete the extension handshake. Check that the extension URL is reachable and the manifest points to ${APP_URL}`,
+    noResetTargets: 'Nothing to clear: no mapping has “Affected by Reset” selected.',
+    missing: 'worksheet not found',
+    settingsSummary: 'Settings summary', openCalendar: 'Open calendar', prevMonth: 'Previous month', nextMonth: 'Next month',
+    presetGroup: 'Date presets',
+    status: {
+      'applied-verified': 'applied and verified', 'applied-unverified': 'applied (Tableau did not report the range back)',
+      mismatch: 'Tableau reported a different filter state', failed: 'failed', skipped: 'skipped, worksheet not found',
+      cleared: 'cleared',
+    },
     applied: 'Applied', partial: 'Partial success', failed: 'Failed',
     cleared: 'Cleared', idle: 'Ready', notConfigured: 'Not configured',
     configTitle: 'Configuration summary', openConfig: 'Open configuration dialog',
@@ -143,6 +165,8 @@ const state = {
   draft: { start: '', end: '', preset: 'last-30-days' },
   applied: null,
   lastResults: [],
+  lastOperation: null,
+  badge: { status: 'booting', text: (s) => s.connecting, message: null },
   tableauApi: null,
   calView: null,
   calAnchor: null,
@@ -160,9 +184,17 @@ function nullOptionValue() {
   return NULL_OPTION;
 }
 
-function setBadge(status, text) {
+/** Text is given as a function of the strings, so a language switch redraws it. */
+function setBadge(status, text, message = null) {
+  state.badge = { status, text, message };
+  renderBadge();
+}
+
+function renderBadge() {
+  const { status, text, message } = state.badge;
   els.badge.dataset.state = status;
-  els.badge.textContent = text;
+  els.badge.textContent = text(t());
+  els.message.textContent = message ? message(t()) : '';
 }
 
 function showError(text) {
@@ -191,26 +223,40 @@ function renderStatic() {
   els.applyButton.textContent = s.apply;
   els.resetButton.textContent = s.reset;
   els.retryButton.textContent = s.retry;
-  els.resultSummary.textContent = s.details;
+  els.presetRow.setAttribute('aria-label', s.presetGroup);
+  els.gear.setAttribute('aria-label', s.settingsSummary);
+  els.gear.title = s.settingsSummary;
+  els.calendarBtn.setAttribute('aria-label', s.openCalendar);
+  els.calPrev.setAttribute('aria-label', s.prevMonth);
+  els.calNext.setAttribute('aria-label', s.nextMonth);
+  els.modeLine.textContent = state.mode === 'mock' ? s.modeMock : s.modeTableau;
+  const connected = Boolean(state.dashboard);
+  for (const button of [els.applyButton, els.resetButton, els.retryButton]) button.disabled = !connected;
   els.privacy.textContent = s.privacy;
   els.localeTr.setAttribute('aria-pressed', String(state.locale !== 'en-US'));
   els.localeEn.setAttribute('aria-pressed', String(state.locale === 'en-US'));
-  els.presetRow.innerHTML = '';
-  for (const id of PRESET_ORDER) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'dp-preset';
-    button.dataset.preset = id;
-    button.textContent = s.presets[id] || id;
-    button.setAttribute('aria-pressed', String(state.draft.preset === id));
-    button.addEventListener('click', () => selectPreset(id));
-    els.presetRow.appendChild(button);
+  if (!els.presetRow.childElementCount) {
+    // Built once: replacing a pressed button would drop keyboard focus.
+    for (const id of PRESET_ORDER) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'dp-preset';
+      button.dataset.preset = id;
+      button.addEventListener('click', () => selectPreset(id));
+      els.presetRow.appendChild(button);
+    }
   }
+  for (const button of els.presetRow.querySelectorAll('.dp-preset')) {
+    button.textContent = s.presets[button.dataset.preset];
+    button.setAttribute('aria-pressed', String(state.draft.preset === button.dataset.preset));
+  }
+  els.mockBanner.hidden = state.mode !== 'mock';
   if (state.mode === 'mock') {
-    els.mockBanner.hidden = false;
     els.mockBanner.textContent = s.mockNote;
   }
   renderConfigSummary();
+  renderBadge();
+  renderResultList();
   renderCalendar();
 }
 
@@ -222,8 +268,7 @@ function renderConfigSummary() {
     els.configSummary.innerHTML = '<ul class="dp-results">' + targets.map((target) => {
       const sheet = state.dashboard ? resolveWorksheet(target, state.dashboard.worksheets) : null;
       const health = sheet ? 'ready' : 'missing';
-      const label = sheet ? `${target.worksheetName} → ${target.fieldCaption}`
-        : `${target.worksheetName} → ${target.fieldCaption} (missing)`;
+      const label = `${target.worksheetName} → ${target.fieldCaption}${sheet ? '' : ` (${t().missing})`}`;
       return `<li><span class="dp-health" data-health="${health}">${escapeHtml(label)}</span></li>`;
     }).join('') + '</ul>';
   }
@@ -270,6 +315,7 @@ function renderDraft() {
 
 function selectPreset(id) {
   state.draft.preset = id;
+  state.calAnchor = null;
   if (id !== 'custom') {
     try {
       const range = presetRange(id, todayCivil());
@@ -279,18 +325,19 @@ function selectPreset(id) {
       // keep current draft; validation surfaces the problem on Apply
     }
   }
+  state.calView = null;
   showError('');
   renderDraft();
-  renderStatic();
 }
 
 function readDraftFromInputs() {
   state.draft.preset = 'custom';
   state.draft.start = els.startInput.value;
   state.draft.end = els.endInput.value;
+  state.calView = null;
+  state.calAnchor = null;
   showError('');
   renderDraft();
-  renderStatic();
 }
 
 function validateDraft() {
@@ -343,6 +390,10 @@ function renderCalendar() {
     const cur = civilToString({ year: view.year, month: view.month, day });
     return civilToString(start) <= cur && cur <= civilToString(end);
   };
+  const focused = els.calGrid.contains(document.activeElement)
+    ? Number(document.activeElement.dataset.day) : 0;
+  const today = civilToString(todayCivil());
+  const isEdge = (iso) => iso === state.draft.start || iso === state.draft.end;
   els.calGrid.innerHTML = '';
   for (let i = 0; i < blanks; i += 1) {
     const pad = document.createElement('span');
@@ -356,9 +407,28 @@ function renderCalendar() {
     button.className = 'dp-calday' + (inRange(day) ? ' in-range' : '');
     button.textContent = String(day);
     button.dataset.day = String(day);
+    const iso = civilToString({ year: view.year, month: view.month, day });
     button.setAttribute('aria-label', `${day} ${months[view.month - 1]} ${view.year}`);
+    button.setAttribute('aria-pressed', String(isEdge(iso)));
+    if (iso === today) button.setAttribute('aria-current', 'date');
     button.addEventListener('click', () => pickCalendarDay(day));
     els.calGrid.appendChild(button);
+  }
+  // One tab stop for the whole month; the arrow keys move inside it.
+  const days = [...els.calGrid.querySelectorAll('.dp-calday')];
+  const stop = days[focused - 1]
+    || days.find((el) => el.getAttribute('aria-pressed') === 'true')
+    || days.find((el) => el.getAttribute('aria-current'))
+    || days[0];
+  for (const el of days) el.tabIndex = el === stop ? 0 : -1;
+  if (focused) stop.focus();
+}
+
+function focusCalendarDay(day) {
+  for (const el of els.calGrid.querySelectorAll('.dp-calday')) {
+    const active = Number(el.dataset.day) === day;
+    el.tabIndex = active ? 0 : -1;
+    if (active) el.focus();
   }
 }
 
@@ -378,82 +448,84 @@ function pickCalendarDay(day) {
   state.draft.preset = 'custom';
   showError('');
   renderDraft();
-  renderStatic();
 }
 
 function shiftCalendarMonth(delta) {
   const view = calViewCivil();
   const probe = new Date(view.year, view.month - 1 + delta, 1, 12, 0, 0, 0);
+  if (probe.getFullYear() < 1900 || probe.getFullYear() > 2100) return false;
   state.calView = { year: probe.getFullYear(), month: probe.getMonth() + 1 };
   renderCalendar();
+  return true;
 }
 
-function toggleCalendar(open) {
+function toggleCalendar(open, { restoreFocus = true } = {}) {
   const willOpen = open ?? els.calendar.hidden;
   els.calendar.hidden = !willOpen;
   els.calendarBtn.setAttribute('aria-expanded', String(willOpen));
   if (willOpen) {
+    state.calView = null;
     renderCalendar();
-    const focusDay = els.calGrid.querySelector('.dp-calday');
-    if (focusDay) focusDay.focus();
-  } else {
+    els.calGrid.querySelector('.dp-calday[tabindex="0"]').focus();
+  } else if (restoreFocus) {
     els.calendarBtn.focus();
   }
 }
 
-function renderResults(results) {
-  state.lastResults = results;
+const resultKey = (item) => `${item.worksheetId || item.worksheetName}\u0000${item.fieldCaption}`;
+const RETRYABLE = new Set(['failed', 'mismatch']);
+const SUCCESSFUL = new Set(['applied-verified', 'applied-unverified', 'cleared']);
+
+function renderResultList() {
+  const results = state.lastResults;
   const s = t();
-  const okStatuses = new Set(['applied-verified', 'applied-unverified', 'cleared']);
-  const ok = results.filter((r) => okStatuses.has(r.status)).length;
-  const failed = results.filter((r) => r.status === 'failed');
-  const cleared = results.filter((r) => r.status === 'cleared').length;
-  if (results.length === 0) {
-    els.details.hidden = true;
-    els.retryButton.hidden = true;
-    return;
-  }
-  els.details.hidden = false;
+  const ok = results.filter((r) => SUCCESSFUL.has(r.status)).length;
+  els.details.hidden = results.length === 0;
+  els.retryButton.hidden = !results.some((r) => RETRYABLE.has(r.status));
   els.resultSummary.textContent = `${s.details} — ${s.summaryLine(ok, results.length)}`;
   els.resultList.innerHTML = results.map((r) => {
-    const cls = r.status === 'failed' || r.status === 'mismatch' ? 'st-fail'
-      : (r.status === 'mismatch' ? 'st-warn' : 'st-ok');
-    const extra = r.reason || r.detail ? ` — ${r.reason || r.detail}` : '';
-    return `<li><span class="${cls}">${escapeHtml(`${r.worksheetName} → ${r.fieldCaption}: ${r.status}`)}${escapeHtml(extra)}</span></li>`;
+    const cls = SUCCESSFUL.has(r.status) ? 'st-ok' : (r.status === 'skipped' ? 'st-warn' : 'st-fail');
+    const extra = r.status === 'failed' && r.detail ? ` — ${r.detail}` : '';
+    return `<li><span class="${cls}">${escapeHtml(`${r.worksheetName} → ${r.fieldCaption}: ${s.status[r.status]}${extra}`)}</span></li>`;
   }).join('');
-  els.retryButton.hidden = failed.length === 0;
-  if (failed.length === 0 && cleared === results.length) {
-    setBadge('cleared', `${s.cleared} — ${results.length}`);
-    els.message.textContent = '';
-  } else if (failed.length === 0 && ok === results.length) {
-    setBadge('applied', `${s.applied} — ${s.summaryLine(ok, results.length)}`);
-    els.message.textContent = '';
+}
+
+function renderResults(results, operation) {
+  // A retry reports only the sheets it touched; keep the others' last result.
+  const fresh = new Map(results.map((r) => [resultKey(r), r]));
+  state.lastResults = operation.retryOf
+    ? state.lastResults.map((r) => fresh.get(resultKey(r)) || r) : results;
+  state.lastOperation = operation;
+  const all = state.lastResults;
+  const ok = all.filter((r) => SUCCESSFUL.has(r.status)).length;
+  renderResultList();
+  if (all.length === 0) {
+    setBadge('idle', (s) => s.idle, (s) => s.noResetTargets);
+  } else if (ok === all.length && operation.kind === 'clear') {
+    setBadge('cleared', (s) => `${s.cleared} — ${all.length}`);
+  } else if (ok === all.length) {
+    setBadge('applied', (s) => `${s.applied} — ${s.summaryLine(ok, all.length)}`);
   } else if (ok > 0) {
-    setBadge('partial', `${s.partial} — ${s.summaryLine(ok, results.length)}`);
-    els.message.textContent = '';
+    setBadge('partial', (s) => `${s.partial} — ${s.summaryLine(ok, all.length)}`);
   } else {
-    setBadge('failed', s.failed);
-    els.message.textContent = '';
+    setBadge('failed', (s) => s.failed);
   }
 }
 
 // The single serialized worker behind Apply/Reset: overlapping presses
 // collapse so only the latest committed range reaches Tableau.
 const queue = createLatestQueue(async (operation) => {
-  if (operation.kind === 'clear') return doClear();
+  if (operation.kind === 'clear') return doClear(operation);
   return doApply(operation);
 });
 
 async function doApply(operation) {
-  const s = t();
   const targets = enabledTargets();
   if (targets.length === 0) {
-    setBadge('not-configured', s.notConfigured);
-    els.message.textContent = s.noTargets;
+    setBadge('not-configured', (s) => s.notConfigured, (s) => s.noTargets);
     return [];
   }
-  setBadge('applying', s.applying);
-  els.message.textContent = '';
+  setBadge('applying', (s) => s.applying);
   els.retryButton.hidden = true;
   const results = await applyMappings({
     worksheets: state.dashboard.worksheets,
@@ -468,22 +540,25 @@ async function doApply(operation) {
   }
   renderDraft();
   renderConfigSummary();
-  renderResults(results);
+  renderResults(results, operation);
   return results;
 }
 
-async function doClear() {
-  const s = t();
-  setBadge('applying', s.applying);
+async function doClear(operation) {
+  if (enabledTargets().length === 0) {
+    setBadge('not-configured', (s) => s.notConfigured, (s) => s.noTargets);
+    return [];
+  }
+  setBadge('applying', (s) => s.applying);
   const results = await clearMappings({
     worksheets: state.dashboard.worksheets,
     targets: enabledTargets(),
+    onlyWorksheetIds: operation.retryOf ? new Set(operation.retryOf) : null,
   });
-  const failed = results.filter((r) => r.status === 'failed');
-  state.applied = null;
+  if (results.some((r) => r.status === 'cleared')) state.applied = null;
   renderDraft();
   renderConfigSummary();
-  renderResults(results);
+  renderResults(results, operation);
   return results;
 }
 
@@ -504,17 +579,14 @@ async function onReset() {
 }
 
 async function onRetry() {
-  const failedIds = state.lastResults
-    .filter((r) => r.status === 'failed')
-    .map((r) => r.worksheetId)
-    .filter(Boolean);
-  if (failedIds.length === 0) return;
-  const valid = validateDraft() || state.applied;
-  if (!valid) {
-    showError(t().invalidRange);
-    return;
-  }
-  await queue.run({ kind: 'apply', start: valid.start, end: valid.end, retryOf: failedIds });
+  const last = state.lastOperation;
+  const retryOf = state.lastResults
+    .filter((r) => RETRYABLE.has(r.status))
+    .map((r) => r.worksheetId || r.worksheetName);
+  if (!last || retryOf.length === 0) return;
+  // Repeat what failed, not what the inputs show now: a draft changed in the
+  // meantime would leave the sheets on two different ranges.
+  await queue.run({ ...last, retryOf });
 }
 
 // Registered as the Tableau extension context-menu Configure handler via
@@ -528,13 +600,16 @@ async function openConfigure() {
     return;
   }
   const url = new URL('./config.html', window.location.href).href;
+  let outcome;
   try {
-    await api.extensions.ui.displayDialogAsync(url, '', { height: 640, width: 560 });
-  } catch {
-    showError(t().configHintTableau);
+    outcome = await api.extensions.ui.displayDialogAsync(url, '', { height: 640, width: 560 });
+  } catch (error) {
+    // Closing the window with X also rejects; that is not a failure.
+    if (!error || error.errorCode !== 'dialog-closed-by-user') showError(t().configHintTableau);
     return;
   }
-  await refreshFromTableau();
+  showError('');
+  if (outcome !== 'cancelled') await refreshFromTableau();
 }
 
 function readStoredSettings() {
@@ -629,31 +704,33 @@ function mockSettings() {
   }));
 }
 
-async function bootTableau() {
+function bootTableau() {
   state.tableauApi = tableau;
-  els.modeLine.textContent = t().modeTableau;
-  setBadge('applying', t().applying);
-  try {
-    await tableau.extensions.initializeAsync({ configure: openConfigure });
-  } catch {
-    setBadge('error', t().failed);
-    els.message.textContent = `Tableau did not complete the extension handshake. Check that the extension URL is reachable and the manifest points to ${APP_URL}`;
-    return;
-  }
+  state.mode = 'tableau';
+  renderStatic();
+  return connect({
+    // Registers the Configure… context-menu handler.
+    handshake: () => tableau.extensions.initializeAsync({ configure: openConfigure }),
+    win: window,
+    onConnected: startTableau,
+    onStandalone: bootMock,
+    onSlow: () => setBadge('booting', (s) => s.connecting, (s) => s.slow),
+    onError: () => setBadge('error', (s) => s.failed, (s) => s.handshakeFailed),
+  });
+}
+
+function startTableau() {
+  state.tableauApi = tableau;
   state.mode = 'tableau';
   state.dashboard = tableau.extensions.dashboardContent.dashboard;
   state.settings = readStoredSettings();
   if (state.settings.locale) state.locale = state.settings.locale;
-  try {
-    await discoverWorksheets(state.dashboard.worksheets);
-  } catch {
-    // discovery is advisory; the last saved mappings still apply
-  }
+  state.applied = null;
+  state.lastResults = [];
+  state.lastOperation = null;
   const range = presetRange('last-30-days', todayCivil());
   state.draft = { start: range.start, end: range.end, preset: 'last-30-days' };
-  setBadge('connected', t().connected);
-  els.message.textContent = '';
-  els.modeLine.textContent = t().modeTableau;
+  setBadge('connected', (s) => s.connected);
   renderStatic();
   renderDraft();
 }
@@ -664,9 +741,7 @@ function bootMock() {
   state.settings = mockSettings();
   const range = presetRange('last-30-days', todayCivil());
   state.draft = { start: range.start, end: range.end, preset: 'last-30-days' };
-  els.modeLine.textContent = t().modeMock;
-  setBadge('mock', t().mock);
-  els.message.textContent = '';
+  setBadge('mock', (s) => s.mock);
   renderStatic();
   renderDraft();
 }
@@ -683,11 +758,6 @@ els.calGrid.addEventListener('keydown', (event) => {
   const current = event.target.closest('.dp-calday');
   if (!current) return;
   const day = Number(current.dataset.day);
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    toggleCalendar(false);
-    return;
-  }
   const view = calViewCivil();
   const total = daysInMonth(view.year, view.month);
   let next = null;
@@ -697,11 +767,22 @@ els.calGrid.addEventListener('keydown', (event) => {
   else if (event.key === 'ArrowDown') next = day + 7;
   else if (event.key === 'Home') next = 1;
   else if (event.key === 'End') next = total;
+  else if (event.key === 'PageUp' || event.key === 'PageDown') {
+    event.preventDefault();
+    if (shiftCalendarMonth(event.key === 'PageUp' ? -1 : 1)) {
+      const { year, month } = state.calView;
+      focusCalendarDay(Math.min(day, daysInMonth(year, month)));
+    }
+    return;
+  }
   if (next === null) return;
   event.preventDefault();
   if (next >= 1 && next <= total) {
-    const el = els.calGrid.querySelector(`[data-day="${next}"]`);
-    if (el) el.focus();
+    focusCalendarDay(next);
+  } else if (next < 1) {
+    if (shiftCalendarMonth(-1)) focusCalendarDay(daysInMonth(state.calView.year, state.calView.month) + next);
+  } else if (shiftCalendarMonth(1)) {
+    focusCalendarDay(next - total);
   }
 });
 document.addEventListener('keydown', (event) => {
@@ -713,8 +794,11 @@ document.addEventListener('keydown', (event) => {
   }
 });
 document.addEventListener('click', (event) => {
-  if (!els.calendar.hidden && !event.target.closest('#calendar-popover') && !event.target.closest('#calendar-btn')) {
-    toggleCalendar(false);
+  // composedPath, not closest(): picking a day replaces the pressed button, so
+  // by now it is no longer inside the calendar.
+  const path = event.composedPath();
+  if (!els.calendar.hidden && !path.includes(els.calendar) && !path.includes(els.calendarBtn)) {
+    toggleCalendar(false, { restoreFocus: false });
   }
 });
 els.gear.addEventListener('click', () => {
