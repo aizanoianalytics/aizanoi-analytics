@@ -5,9 +5,11 @@ Checked against the source commit recorded in `data/source.json`.
 ## Provenance and reuse
 
 - **Compiler:** Adam Gábor (`xgabora`), *Club Football Match Data*, MIT licence. The licence text is kept beside the files and the citation is in `data/source.json`.
-- **Football-Data.co.uk:** results, match statistics and odds. Its data page offers the files to private individuals. It rules out commercial use and "data training products using automated bots/scrapers/AI", and says the files are updated at least twice a week (read 2026-12-22).
+- **Football-Data.co.uk:** results, match statistics and odds. Its data page offers the files to private individuals. It rules out commercial use and "data training products using automated bots/scrapers/AI", and says the files are updated at least twice a week (read 2026-12-22). Its owner granted permission on 22 December 2026 to fetch the files automatically and to show them on this site.
 
-The MIT grant is the compiler's own and cannot by itself license what the origin site may hold. Ask the site's owner before publishing the data or fetching it automatically, credit both wherever the data is shown, and do not use it commercially without permission.
+The MIT grant is the compiler's own and cannot by itself license what the origin site may hold. That permission is what lets this repository fetch the files and show them automatically: the schedule (`scripts/football/scheduled-update.sh` with the systemd timer in `infra/systemd/`) asks for them on Monday and Thursday mornings Europe/Istanbul, sends the changes through a pull request, merges only when every check is green and deploys the merged commit. It stops asking at once if the site answers 401, 403 or 429, and it never retries sooner. How to stop the timer, how to run the script by hand and what it refuses to publish on its own are written down in [`UPDATING.md`](UPDATING.md).
+
+Credit both sources wherever the data is shown, and do not use it commercially without permission.
 
 ## What was removed
 
