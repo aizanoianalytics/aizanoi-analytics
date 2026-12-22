@@ -13,7 +13,7 @@ Everything else in this directory is private module implementation.
 
 - `apps` — open Notepad, Web Editor or Winamp for supported file types
 - `dialog` — name prompts and the restore confirmation
-- `filesystem` — browse/create/import/rename/trash/read local Workspace nodes, backup/restore, and change events from other apps and tabs
+- `filesystem` — browse/create/import/rename/move/trash/read local Workspace nodes, backup/restore, and change events from other apps and tabs
 - `notifications` — user-facing import/error/status messages
 - `sound` — local UI feedback
 
@@ -26,7 +26,9 @@ Workspace UI owns:
 - explorer markup and interactions;
 - action-menu lifecycle;
 - file-input listeners;
-- temporary download object URLs and their timers.
+- temporary download object URLs and their timers;
+- picture thumbnails (object URLs) for the open folder;
+- its stylesheet `src/app.css`, present while a Files window is open.
 
 It does **not** own the filesystem database or special-folder implementation.
 

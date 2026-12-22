@@ -113,6 +113,26 @@ test('restore falls back to Documents when the old folder is itself in the bin o
   assert.deepEqual(await names(fs, fs.DOCUMENTS_ID), ['one.txt', 'two.txt']);
 });
 
+test('an item moves to another folder in one step and a folder never into itself', async () => {
+  const { fs } = await freshTab();
+  const outer = await fs.createFolder({ name:'Outer', parent:fs.ROOT_ID }), inner = await fs.createFolder({ name:'Inner', parent:outer.id });
+  const file = await fs.createFile({ name:'a.txt', blob:text('first') });
+  await fs.createFile({ name:'a.txt', parent:inner.id, blob:text('taken') });
+  const moved = await fs.moveNode(file.id, inner.id);
+  assert.equal(moved.name, 'a (2).txt', 'a taken name is numbered, nothing is overwritten');
+  assert.deepEqual(await names(fs, inner.id), ['a (2).txt', 'a.txt']);
+  assert.deepEqual(await names(fs, fs.DOCUMENTS_ID), []);
+  assert.equal(await (await fs.readFileBlob(file.id)).text(), 'first');
+  assert.equal((await fs.moveNode(file.id, inner.id)).name, 'a (2).txt', 'moving to the same folder changes nothing');
+  await assert.rejects(fs.moveNode(outer.id, inner.id), /into itself/);
+  await assert.rejects(fs.moveNode(outer.id, outer.id), /into itself/);
+  await assert.rejects(fs.moveNode(fs.DOCUMENTS_ID, outer.id), /System items/);
+  await fs.trashNode(inner.id);
+  await assert.rejects(fs.moveNode(file.id, fs.DOCUMENTS_ID), /not found/, 'an item in the bin is restored, not moved');
+  const other = await fs.createFile({ name:'b.txt', blob:text('b') });
+  await assert.rejects(fs.moveNode(other.id, inner.id), /Recycle Bin/);
+});
+
 test('names are bounded single-line labels and stay unique inside a folder', async () => {
   const { fs } = await freshTab();
   assert.equal(fs.cleanName('../../etc/passwd'), '..-..-etc-passwd');

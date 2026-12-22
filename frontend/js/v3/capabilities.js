@@ -16,7 +16,7 @@ async function filesystemCapability() {
  documentsId:fs.DOCUMENTS_ID, picturesId:fs.PICTURES_ID, recycleId:fs.RECYCLE_ID, musicId:fs.MUSIC_ID,
  allNodes:fs.allNodes, getNode:fs.getNode, readFileBlob:fs.readFileBlob, childrenOf:fs.childrenOf,
  readFileText:fs.readFileText, locateNode:fs.locateNode, onChange:fs.onChange, createDraftKeeper:drafts.createDraftKeeper,
- createFile:fs.createFile, createFolder:fs.createFolder, ensureFolder:fs.ensureFolder, renameNode:fs.renameNode, trashNode:fs.trashNode,
+ createFile:fs.createFile, createFolder:fs.createFolder, ensureFolder:fs.ensureFolder, renameNode:fs.renameNode, moveNode:fs.moveNode, trashNode:fs.trashNode,
  updateFileContent:fs.updateFileContent, formatSize:fs.formatSize, emptyRecycleBin:fs.emptyRecycleBin,
  restoreNode:fs.restoreNode, deleteNode:fs.deleteNode,
  exportBackup:backup.exportWorkspaceBackup, importBackup:backup.importWorkspaceBackup,

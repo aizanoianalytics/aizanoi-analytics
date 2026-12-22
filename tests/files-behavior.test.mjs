@@ -86,7 +86,7 @@ test('Recycle Bin shows new items, says where a file went and when it was alread
   await page.fs.trashNode(one.id); const app = await bin(page);
   await page.fs.trashNode(two.id); await until(() => listed(page, 'data-bin-restore').length === 2);
   page.click(`[data-bin-restore="${one.id}"]`);
-  await until(() => page.find('[data-bin-status]').textContent === 'one.txt restored to Workspace / Documents / Trip.');
+  await until(() => page.find('[data-bin-status]').textContent === 'one.txt restored to Workspace / Text / Trip.');
   const button = page.find(`[data-bin-restore="${two.id}"]`);
   await page.fs.deleteNode(two.id); button.click();
   await until(() => page.notices.length); assert.match(page.notices[0].body, /no longer in the Recycle Bin/);
@@ -100,4 +100,21 @@ test('Recycle Bin deletes only after confirmation', async () => {
   assert.ok(await page.fs.getNode(file.id));
   page.click('[data-bin-empty]'); await page.answer('ok');
   await until(async () => !(await page.fs.getNode(file.id)));
+});
+
+test('Files moves an item to a folder picked from every place it may go', async () => {
+  const page = await openPage(); const file = await add(page, 'plan.txt');
+  const trips = await page.fs.createFolder({ name:'Trips', parent:page.fs.ROOT_ID }), rome = await page.fs.createFolder({ name:'Rome', parent:trips.id });
+  await files(page, { folderId:page.fs.DOCUMENTS_ID });
+  page.click(`[data-ws-menu="${file.id}"]`); await until(() => document.querySelector('[data-ws-act="move"]'));
+  document.querySelector('[data-ws-act="move"]').click();
+  await until(() => document.querySelector('[data-ws-target]'));
+  const targets = document.querySelectorAll('[data-ws-target]').map((node) => node.textContent);
+  assert.ok(targets.includes('Workspace') && targets.includes('Trips / Rome'), String(targets));
+  assert.ok(!targets.includes('Text') && !targets.some((name) => /Recycle/.test(name)), 'not where it already is, not the bin');
+  document.querySelector(`[data-ws-target="${rome.id}"]`).click();
+  await until(() => page.notices.length);
+  assert.equal(page.notices[0].body, 'plan.txt moved to Trips / Rome.');
+  assert.deepEqual((await page.fs.childrenOf(rome.id)).map((node) => node.name), ['plan.txt']);
+  await until(() => listed(page, 'data-ws-open').length === 0);
 });

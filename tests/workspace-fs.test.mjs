@@ -24,7 +24,7 @@ test('fs.js guarantees initialization through guarded read helpers and one mutat
     assert.match(exportedBody(helper), /await ensureInitialized\(\)/, `${helper} must guard initialization`);
   }
   assert.doesNotMatch(fsSource, /export async function putNode/, 'no write may bypass the gateway');
-  for (const name of ['createFile', 'ensureFolder', 'createFolder', 'renameNode', 'updateFileContent', 'trashNode', 'deleteNode', 'restoreNode', 'emptyRecycleBin']) {
+  for (const name of ['createFile', 'ensureFolder', 'createFolder', 'renameNode', 'moveNode', 'updateFileContent', 'trashNode', 'deleteNode', 'restoreNode', 'emptyRecycleBin']) {
     assert.match(exportedBody(name), /mutateNodes\(/, `${name} must use the initialized atomic mutation gateway`);
   }
   assert.match(exportedBody('childrenOf'), /await allNodes\(\)/);
