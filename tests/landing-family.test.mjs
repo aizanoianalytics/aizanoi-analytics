@@ -120,7 +120,7 @@ test('TV "Research notes" links open the notes they point to', async () => {
 
 test('each landing status badge keeps its own readable colour', () => {
   const css = read('frontend/styles/landing.css');
-  const tokens = Object.fromEntries([...read('frontend/styles/tokens.css').matchAll(/(--az-[\w-]+):\s*(#[0-9a-f]{6});/g)].map(([, name, value]) => [name, value]));
+  const tokens = Object.fromEntries([...read('frontend/styles/tokens.css').split(':root[data-theme="dark"] {')[0].matchAll(/(--az-[\w-]+):\s*(#[0-9a-f]{6});/g)].map(([, name, value]) => [name, value]));
   const badge = css.match(/\n\s+\.badge \{([^}]*)\}/)[1];
   // Declared on the badge itself, otherwise the colour resolved on <body> is inherited and every status looks alike.
   const share = Number(badge.match(/--fam-ink: color-mix\(in srgb, var\(--fam\) (\d+)%, #0b1220\)/)[1]) / 100;

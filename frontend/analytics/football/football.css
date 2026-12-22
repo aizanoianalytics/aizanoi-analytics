@@ -31,9 +31,8 @@
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
-@media (prefers-color-scheme: dark) {
-  .fc { --bg: #0f161d; --ink: #eef2f5; --mute: #a4b0bb; --ghost: #6f7c89; --line: #2a343e; --hot: #ff7a63; --wash: #38211f; --s3: #93a1ae; color-scheme: dark; }
-}
+/* js/theme.js sets this from the choice in Settings or, by default, from the device. */
+:root[data-theme="dark"] .fc { --bg: #0f161d; --ink: #eef2f5; --mute: #a4b0bb; --ghost: #6f7c89; --line: #2a343e; --hot: #ff7a63; --wash: #38211f; --s3: #93a1ae; color-scheme: dark; }
 .fc *, .fc *::before, .fc *::after { box-sizing: border-box; }
 .fc a { color: inherit; text-decoration-color: var(--hot); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .fc a:hover { color: var(--hot); }
