@@ -13,7 +13,7 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const kpi = (ad, deger, ek = '') => `<div class="kpi"><small>${ad}</small><b>${deger}</b>${ek}</div>`;
 const degisim = (yeni, eski) => {
   if (!eski || !isFinite(yeni / eski)) return '';
-  const p = yeni / eski - 1; return `<i class="${p >= 0 ? 'art' : 'az'}">${p >= 0 ? '▲' : '▼'} ${Math.abs(p * 100).toFixed(1).replace('.', ',')}%</i>`;
+  const p = (yeni - eski) / Math.abs(eski); /* zarardan kâra geçiş artıştır */ return `<i class="${p >= 0 ? 'art' : 'az'}">${p >= 0 ? '▲' : '▼'} ${Math.abs(p * 100).toFixed(1).replace('.', ',')}%</i>`;
 };
 const ayEtiket = (a) => { const [y, m] = a.split('-'); return AY_ADLARI[+m - 1].slice(0, 3) + ' ' + y.slice(2); };
 const barHtml = (v, renk) => `<div class="bar"><i style="width:${Math.max(0, Math.min(1, v)) * 100}%;background:${renk || 'var(--yesil)'}"></i></div>`;
@@ -455,7 +455,7 @@ const analiz = {
     // huni için ay sayaçları yerine gün özetinde olmayan alanlar: yardım/kabin m.ay'dan yaklaşık
     const ham = mags.reduce((a, m) => { for (const k of ['gecen', 'giren', 'yardimIstek', 'yardimAlan', 'kabin', 'islem', 'kayipStok', 'kayipKuyruk', 'kayipFiyat', 'kayipKararsiz', 'yardimKacan', 'kabinKacan']) a[k] = (a[k] || 0) + (m.ay[k] || 0); return a; }, {});
     const olc = (t.giren || 0) / Math.max(1, ham.giren);
-    huni($(el, '#a-huni'), [{ ad: 'Önünden geçen', deger: t.gecen || 0 }, { ad: 'İçeri giren', deger: t.giren || 0 }, { ad: 'Kabinde deneyen*', deger: ham.kabin * olc }, { ad: 'Satın alan', deger: t.islem || 0 }], { h: 230 });
+    huni($(el, '#a-huni'), [{ ad: 'Önünden geçen', deger: t.gecen || 0 }, { ad: 'İçeri giren', deger: t.giren || 0 }, { ad: 'Kabinde deneyen*', deger: ham.giren ? ham.kabin * olc : null }, { ad: 'Satın alan', deger: t.islem || 0 }], { h: 230 });
     $(el, '#a-huni-not').innerHTML = `Yardım isteyen: <b>${b.yuzde(ham.yardimIstek / Math.max(1, ham.giren), 0)}</b> · bunların karşılanan payı: <b>${b.yuzde(ham.yardimAlan / Math.max(1, ham.yardimIstek), 0)}</b> · giriş oranı: <b>${b.yuzde((t.giren || 0) / Math.max(1, t.gecen || 0))}</b> · dönüşüm: <b>${b.yuzde(t.donusum)}</b>. <span class="soluk">* bu ayın sayaçlarından ölçeklendi</span>`;
     const kay = [['Kararsız / beğenmedi', ham.kayipKararsiz], ['Fiyatı pahalı buldu', ham.kayipFiyat], ['Stok yok (raf boş)', ham.kayipStok], ['Kasa kuyruğu uzun', ham.kayipKuyruk], ['Yardım bulamadı*', ham.yardimKacan], ['Kabin sırası*', ham.kabinKacan]];
     cubuk($(el, '#a-kayip'), kay.map((x) => x[1]), kay.map((x) => x[0]), { yatay: true, renkler: ['#8b95a3', '#e86f68', '#f4b860', '#c792ea', '#8fa8ff', '#5ec2b7'], h: 230 });
@@ -528,7 +528,7 @@ function icgoruler(s, n, b) {
 const kronik = {
   id: 'kronik', ad: '📜 Kronik',
   kur(el) {
-    el.innerHTML = `<div class="kart"><h3>Zincirin günlüğü <span class="sag satir"><input id="k-ara" type="search" placeholder="Metinde ara…" aria-label="Günlükte ara" style="width:180px"><select id="k-tur" aria-label="Olay türü"><option value="">Tümü</option><option value="acilis">Açılış</option><option value="kapanis">Kapanış</option><option value="ayrilma">Ayrılma</option><option value="ise_alim">İşe alım</option><option value="terfi">Terfi</option><option value="prim">Prim</option><option value="stok">Stok</option><option value="vm">Vitrin & işler</option><option value="koleksiyon">Koleksiyon</option><option value="kampanya">Kampanya</option><option value="yatirim">Yatırım</option><option value="kira">Kira</option><option value="rakip">Rakip</option><option value="semt">Semt</option><option value="ekonomi">Ekonomi</option><option value="finans">Finans</option><option value="ay">Ay sonu</option></select></span></h3><div class="kronik" id="k-liste" style="max-height:75vh"></div></div>`;
+    el.innerHTML = `<div class="kart"><h3>Zincirin günlüğü <span class="sag satir"><input id="k-ara" class="ara" type="search" placeholder="Metinde ara…" aria-label="Günlükte ara" style="width:180px"><select id="k-tur" aria-label="Olay türü"><option value="">Tümü</option><option value="acilis">Açılış</option><option value="kapanis">Kapanış</option><option value="ayrilma">Ayrılma</option><option value="ise_alim">İşe alım</option><option value="terfi">Terfi</option><option value="prim">Prim</option><option value="stok">Stok</option><option value="vm">Vitrin & işler</option><option value="koleksiyon">Koleksiyon</option><option value="kampanya">Kampanya</option><option value="yatirim">Yatırım</option><option value="kira">Kira</option><option value="rakip">Rakip</option><option value="semt">Semt</option><option value="ekonomi">Ekonomi</option><option value="finans">Finans</option><option value="ay">Ay sonu</option></select></span></h3><div class="kronik" id="k-liste" style="max-height:75vh"></div></div>`;
     $(el, '#k-tur').onchange = () => this.guncelle(el, null, true);
     $(el, '#k-ara').oninput = () => this.guncelle(el, null, true);
   },

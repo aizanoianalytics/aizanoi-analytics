@@ -101,11 +101,19 @@ button, input, select { font: inherit; color: inherit; }
   #sekmeler button.aktif::before { display: none; }
   #icerik { padding: 12px 10px 36px; }
   .form, .form.form-4 { grid-template-columns: 1fr; }
-  canvas.magaza { height: clamp(260px, 50vh, 420px); }
-  canvas.harita { height: clamp(240px, 42vh, 360px); }
   .ust-kpi div { padding: 3px 8px; }
   .ust-kpi b { font-size: 13px; }
   .hiz button { padding: 4px 7px; font-size: 11.5px; }
+  /* Üst bar üç satır: tarih ve araçlar, hız, dört sayı */
+  .saat { flex: 1; }
+  .ust-arac { order: 1; }
+  .hiz { order: 2; flex: 1 0 100%; }
+  .hiz button { flex: 1 1 0; min-width: 0; padding: 4px 0; }
+  .ust-kpi { order: 3; flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .ust-kpi div { align-items: flex-start; }
+  .ust-kpi small { font-size: 9.5px; letter-spacing: .2px; white-space: nowrap; }
+  #sekmeler button.aktif span { display: inline; font-size: 13px; }
+  .kpi-sira { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
 #icerik { grid-area: main; padding: 18px 22px 48px; min-width: 0; animation: belir .25s ease-out; }
 @keyframes belir { from { opacity: 0; transform: translateY(4px); } }
@@ -142,7 +150,7 @@ button, input, select { font: inherit; color: inherit; }
 .btn.kucuk { padding: 3px 9px; font-size: 12px; border-radius: 7px; }
 
 /* form */
-select, input[type=text], input[type=number], input[type=date], input:not([type]), .form input, .form select {
+select, input.ara, input[type=text], input[type=number], input[type=date], input:not([type]), .form input, .form select {
   background: var(--ic); border: 1px solid var(--cizgi2); border-radius: var(--r-k); padding: 6px 10px; color: var(--yazi); outline: none; transition: border-color .15s, box-shadow .15s;
 }
 select:focus, input:focus { border-color: var(--vurgu); box-shadow: 0 0 0 3px var(--vurgu-yumusak); }
@@ -240,7 +248,15 @@ table.sik td, table.sik th { padding: 3px 8px; }
 :where(button, a, summary, input[type="range"], input[type="checkbox"]):focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
 @media (pointer: coarse) {
   .hiz button, .ikon-btn, #tema, #sekmeler button, .btn { min-width: 44px; min-height: 44px; }
-  .hiz { flex-wrap: wrap; }
+  @media (max-width: 720px) { .hiz button { min-width: 0; } }
+}
+@media (max-width: 720px) {
+  /* Yükseklik resmin oranından: sabit yükseklik üstte ve altta boş bant bırakıyordu */
+  canvas.magaza { height: auto; aspect-ratio: 3 / 2; }
+  canvas.harita { height: auto !important; aspect-ratio: 3 / 2; }
+  .kronik div { flex-wrap: wrap; gap: 2px 10px; }
+  .kronik .z { min-width: 0; }
+  .kronik div > :last-child { flex: 1 0 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

@@ -188,20 +188,26 @@ export function isi(cv, matris, satirlar, sutunlar, { h = 180, bicim = (v) => v.
 
 // Huni: [{ad, deger}]
 export function huni(cv, adimlar, { h = 230 } = {}) {
-  anlat(cv, adimlar.map((a) => `${a.ad} ${kisaSayi(a.deger)}`));
+  anlat(cv, adimlar.map((a) => `${a.ad} ${a.deger == null ? 'veri yok' : kisaSayi(a.deger)}`));
   const { c, w, h: H, R } = hazirla(cv, h);
-  const max = Math.max(...adimlar.map((a) => a.deger), 1);
+  const max = Math.max(...adimlar.map((a) => a.deger ?? 0), 1);
   const bh = (H - 10) / adimlar.length;
-  const gen = w - 240;
+  // Yazılara yer ölçülerek ayrılır: dar ekranda sağdaki yüzde kesiliyordu
+  const yazilar = adimlar.map((a, i) => {
+    if (a.deger == null) return '— veri yok';
+    const onceki = adimlar.slice(0, i).findLast((x) => x.deger > 0); // sıfırdan ya da verisiz adımdan yüzde çıkmaz
+    return kisaSayi(a.deger) + (onceki ? `  %${(100 * a.deger / onceki.deger).toFixed(0)}` : '');
+  });
+  const sol = Math.max(...adimlar.map((a) => c.measureText(a.ad).width)) + 16, sag = Math.max(...yazilar.map((y) => c.measureText(y).width)) + 14;
+  const gen = Math.max(40, w - sol - sag);
   adimlar.forEach((a, i) => {
-    const ww = Math.max(6, gen * Math.sqrt(a.deger / max));
-    const x = 150 + (gen - ww) / 2, y = 5 + i * bh;
+    const ww = Math.max(6, gen * Math.sqrt((a.deger ?? 0) / max));
+    const x = sol + (gen - ww) / 2, y = 5 + i * bh;
     const rk = PALET[i % PALET.length];
     const g = c.createLinearGradient(x, 0, x + ww, 0); g.addColorStop(0, saydam(rk, 0.6)); g.addColorStop(0.5, rk); g.addColorStop(1, saydam(rk, 0.6));
     c.fillStyle = g; yuvarla(c, x, y + 4, ww, bh - 8, 8); c.fill();
     c.fillStyle = R.yazi; c.fillText(a.ad, 4, y + bh / 2 + 4);
     c.fillStyle = R.guclu;
-    const oran = i ? `  %${(100 * a.deger / Math.max(1, adimlar[i - 1].deger)).toFixed(0)}` : '';
-    c.fillText(kisaSayi(a.deger) + oran, w - 82, y + bh / 2 + 4);
+    c.fillText(yazilar[i], w - sag + 8, y + bh / 2 + 4);
   });
 }

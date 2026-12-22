@@ -85,6 +85,9 @@ export const app = {
     if (this.sekme === id && !zorla && this.panel) return;
     this.sekme = id;
     document.querySelectorAll('#sekmeler button').forEach((b) => { b.classList.toggle('aktif', b.dataset.sekme === id); if (b.dataset.sekme === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    // Telefonda sekmeler yana kayar: açık olan görünür kalsın, sayfa kımıldamasın
+    const nav = document.getElementById('sekmeler'), acik = nav.querySelector('.aktif');
+    if (acik && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = acik.offsetLeft - (nav.clientWidth - acik.offsetWidth) / 2;
     const el = document.getElementById('icerik');
     this.panel = PANELLER.find((p) => p.id === id);
     el.innerHTML = '';

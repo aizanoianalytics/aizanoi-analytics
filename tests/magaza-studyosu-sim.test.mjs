@@ -185,3 +185,21 @@ test('adding a second experiment step keeps what was typed in the first', async 
     assert.equal(document.querySelector('#l-mud [name="n"]').value, '3');
   } finally { page.restore(); }
 });
+
+test('the city map repaints at the pace of its numbers, and at once when its layer changes', async () => {
+  const { HaritaCizici } = await import('../frontend/arcade/magaza-studyosu/ui/cizim.js');
+  let paints = 0;
+  const context = new Proxy({}, { get: (_, key) => key === 'clearRect' ? () => { paints++; } : key === 'measureText' ? () => ({ width: 10 }) : () => ({ addColorStop() {} }), set: () => true });
+  const canvas = { clientWidth: 400, clientHeight: 260, width: 0, height: 0, getContext: () => context };
+  const before = { document: globalThis.document, window: globalThis.window };
+  globalThis.window = { devicePixelRatio: 1 };
+  globalThis.document = { createElement: () => ({ getContext: () => context }) };
+  try {
+    const map = new HaritaCizici(canvas);
+    const sim = { d: { sehir: { ilceler: [], yerler: [] }, magazalar: [], rakipler: [], marka: { bilinirlik: {} } } };
+    for (let time = 0; time < 900; time += 16) map.ciz(sim, {}, time);
+    assert.equal(paints, 2);
+    map.ciz(sim, { katman: 'bilinirlik' }, 901);
+    assert.equal(paints, 3);
+  } finally { Object.assign(globalThis, before); }
+});

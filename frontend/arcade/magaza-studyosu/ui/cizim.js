@@ -224,7 +224,7 @@ export class MagazaCizici {
     const o = this.c; o.setTransform(1, 0, 0, 1, 0, 0); o.imageSmoothingEnabled = false;
     o.fillStyle = document.documentElement.dataset.tema === 'acik' ? '#dde3ed' : '#151820';
     o.fillRect(0, 0, cv.width, cv.height);
-    const olcek = Math.max(1, Math.floor(Math.min(cv.width / b.width, cv.height / b.height) * 4) / 4);
+    const olcek = Math.max(0.5, Math.floor(Math.min(cv.width / b.width, cv.height / b.height) * 4) / 4);
     const ox = Math.round((cv.width - b.width * olcek) / 2), oy = Math.round((cv.height - b.height * olcek) / 2);
     o.drawImage(b, ox, oy, b.width * olcek, b.height * olcek);
     this.donusum = { ox, oy, olcek, dpr };
@@ -287,7 +287,12 @@ export class HaritaCizici {
     this.taban = b; this.W = W; this.H = H;
   }
 
-  ciz(sim, opts = {}) {
+  // Haritadaki sayılar yavaş değişir: panel yazılarıyla aynı aralıkta çizilir, seçim, katman ve boyut değişince hemen.
+  // (Her karede baştan çizmek zayıf aygıtlarda bütün sayfayı saniyede 3-5 kareye düşürüyordu.)
+  ciz(sim, opts = {}, zaman = performance.now()) {
+    const iz = [opts.katman || '', this.secili, this.cv.clientWidth, this.cv.clientHeight, window.devicePixelRatio || 1].join('|');
+    if (iz === this.iz && zaman - this.sonCizim < 450) return;
+    this.iz = iz; this.sonCizim = zaman;
     const d = sim.d;
     if (!this.taban) this.tabanCiz(d.sehir);
     const cv = this.cv; const dpr = window.devicePixelRatio || 1;
@@ -325,7 +330,8 @@ export class HaritaCizici {
       o.fillStyle = '#e8edf3'; o.fillText(il.ad, x, y - 15 * dpr);
       if (opts.katman === 'bilinirlik') { o.fillStyle = '#f4b860'; o.fillText('%' + Math.round(d.marka.bilinirlik[il.id] * 100), x, y + 22 * dpr); }
     }
-    // yerler
+    // yerler — koyu kontur: açık yazı yeşil zeminde tek başına okunmuyor
+    const yaz = (metin, x, y, renk) => { o.lineJoin = 'round'; o.lineWidth = 3 * dpr; o.strokeStyle = 'rgba(12,18,24,.82)'; o.strokeText(metin, x, y); o.fillStyle = renk; o.fillText(metin, x, y); };
     this.isaretler = [];
     for (const yer of d.sehir.yerler) {
       const [x, y] = P(yer.x, yer.y);
@@ -340,9 +346,9 @@ export class HaritaCizici {
         o.strokeStyle = 'rgba(255,255,255,0.6)'; o.setLineDash([3 * dpr, 2 * dpr]); o.lineWidth = 1.5 * dpr; o.strokeRect(x - r, y - r, r * 2, r * 2); o.setLineDash([]);
       }
       rakip.forEach((rk, i) => { o.fillStyle = '#5b6170'; o.fillRect(x + r + 2 * dpr + i * 8 * dpr, y - r, 6 * dpr, 6 * dpr); });
-      o.font = `${Math.round(9 * dpr)}px Inter, system-ui, sans-serif`; o.fillStyle = biz ? '#ffe3b3' : '#cfd6df';
-      o.fillText(yer.ad, x, y + r + 11 * dpr);
-      if (biz && biz.durum === 'acik' && opts.ciro) { o.fillStyle = '#9ccc65'; o.fillText(opts.ciro(biz), x, y + r + 22 * dpr); }
+      o.font = `600 ${Math.round(11 * dpr)}px Inter, system-ui, sans-serif`;
+      yaz(yer.ad, x, y + r + 13 * dpr, biz ? '#ffe3b3' : '#e6ebf2');
+      if (biz && biz.durum === 'acik' && opts.ciro) yaz(opts.ciro(biz), x, y + r + 26 * dpr, '#c5f08a');
       if (this.secili === yer.id) { o.strokeStyle = '#ffeb3b'; o.lineWidth = 2 * dpr; o.strokeRect(x - r - 3 * dpr, y - r - 3 * dpr, r * 2 + 6 * dpr, r * 2 + 6 * dpr); }
       this.isaretler.push({ id: yer.id, x, y, r: r + 6 * dpr });
     }
