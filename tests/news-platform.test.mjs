@@ -106,7 +106,7 @@ test('build emits deterministic edition, permanent article, methodology, categor
   assert.match(before['frontend/news/2026-08-22/model-release/index.html'], /Example Research Lab/);
   assert.match(before['frontend/news/2026-08-22/model-release/index.html'], /Corrections \(1\)/);
   assert.match(before['frontend/news/about/index.html'], /AI-assisted production/);
-  assert.match(before['frontend/news/about/index.html'], /Rehosts of the same wire report/);
+  assert.match(before['frontend/news/about/index.html'], /same agency report on five sites counts as one source/);
   assert.match(before['frontend/news/category/ai/index.html'], /AI Archive/);
   assert.match(before['frontend/news/rss.xml'], /<atom:link/);
   assert.match(before['frontend/news/rss.xml'], /https:\/\/aizanoianalytics\.com\/news\/2026-08-22\/model-release\//);
