@@ -16,13 +16,16 @@ import * as THREE from '../vendor/three.module.js';
 /* ── Time-of-day palette ──────────────────────────────────── */
 
 const PALETTES = {
-  dawn:    { sky: [0.85, 0.55, 0.35], ambient: [0.45, 0.35, 0.30], sun: [1.0, 0.65, 0.35], fog: [0.75, 0.50, 0.35], intensity: 0.6 },
-  morning: { sky: [0.55, 0.72, 0.92], ambient: [0.50, 0.48, 0.52], sun: [1.0, 0.90, 0.70], fog: [0.65, 0.70, 0.78], intensity: 0.9 },
-  noon:    { sky: [0.40, 0.65, 0.95], ambient: [0.55, 0.55, 0.60], sun: [1.0, 0.97, 0.90], fog: [0.60, 0.68, 0.80], intensity: 1.0 },
-  afternoon: { sky: [0.50, 0.68, 0.90], ambient: [0.52, 0.50, 0.50], sun: [1.0, 0.88, 0.68], fog: [0.62, 0.66, 0.74], intensity: 0.85 },
-  dusk:    { sky: [0.90, 0.45, 0.25], ambient: [0.40, 0.28, 0.25], sun: [1.0, 0.50, 0.20], fog: [0.70, 0.40, 0.28], intensity: 0.5 },
-  night:   { sky: [0.06, 0.09, 0.18], ambient: [0.22, 0.24, 0.35], sun: [0.30, 0.38, 0.55], fog: [0.06, 0.08, 0.15], intensity: 0.35 },
+  dawn:    { sky: [0.85, 0.55, 0.35], zenith: [0.36, 0.46, 0.68], ambient: [0.45, 0.35, 0.30], sun: [1.0, 0.65, 0.35], fog: [0.75, 0.50, 0.35], intensity: 0.6 },
+  morning: { sky: [0.55, 0.72, 0.92], zenith: [0.40, 0.60, 0.90], ambient: [0.50, 0.48, 0.52], sun: [1.0, 0.90, 0.70], fog: [0.65, 0.70, 0.78], intensity: 0.9 },
+  noon:    { sky: [0.40, 0.65, 0.95], zenith: [0.30, 0.55, 0.90], ambient: [0.55, 0.55, 0.60], sun: [1.0, 0.97, 0.90], fog: [0.60, 0.68, 0.80], intensity: 1.0 },
+  afternoon: { sky: [0.50, 0.68, 0.90], zenith: [0.38, 0.58, 0.88], ambient: [0.52, 0.50, 0.50], sun: [1.0, 0.88, 0.68], fog: [0.62, 0.66, 0.74], intensity: 0.85 },
+  dusk:    { sky: [0.90, 0.45, 0.25], zenith: [0.26, 0.30, 0.52], ambient: [0.40, 0.28, 0.25], sun: [1.0, 0.50, 0.20], fog: [0.70, 0.40, 0.28], intensity: 0.5 },
+  night:   { sky: [0.06, 0.09, 0.18], zenith: [0.02, 0.04, 0.11], ambient: [0.22, 0.24, 0.35], sun: [0.30, 0.38, 0.55], fog: [0.06, 0.08, 0.15], intensity: 0.35 },
 };
+
+/* `sky` colours the horizon band and the fill light, `zenith` the dome above it:
+ * with one colour for both, dusk was a flat orange ceiling. */
 
 /*
  * Per-world art direction. Aizanoi gets its own tonal identity
@@ -40,7 +43,7 @@ const WORLD_MOODS = {
     fogTint: [1.08, 1.00, 0.88],
     fogDensityDay: 0.0014,
     fogDensityNight: 0.0026,
-    exposure: 1.04,
+    exposure: 0.92,
     ambientBoost: 1.0,
   },
 };
@@ -72,6 +75,7 @@ const SKY_FRAGMENT = /* glsl */`
   uniform vec3 uSunColor;
   uniform vec3 uSunDir;
   uniform float uTime;
+  uniform float uDaylight;
 
   varying vec3 vWorldPos;
 
@@ -105,7 +109,7 @@ const SKY_FRAGMENT = /* glsl */`
     float y = dir.y;
 
     // Sky gradient
-    float t = smoothstep(-0.02, 0.45, y);
+    float t = pow(smoothstep(-0.02, 0.62, y), 0.72);
     vec3 sky = mix(uSkyHorizon, uSkyTop, t);
 
     // Sun disc
@@ -115,12 +119,19 @@ const SKY_FRAGMENT = /* glsl */`
     float sunHalo = pow(max(0.0, sunDot), 8.0) * 0.15;
     sky += uSunColor * (sunDisc * 2.5 + sunGlow + sunHalo);
 
+    // Stars, where the dome is dark enough to show them
+    if (uDaylight < 0.45 && y > 0.05) {
+      vec3 cell = floor(dir * 190.0);
+      float star = hash(cell.xy + cell.z * 17.3);
+      sky += vec3(0.75, 0.80, 0.95) * smoothstep(0.9965, 1.0, star) * (1.0 - uDaylight / 0.45) * smoothstep(0.05, 0.3, y);
+    }
+
     // Clouds (FBM noise on a spherical UV)
     vec2 cloudUV = dir.xz / (dir.y + 0.15) * 1.5;
     float clouds = fbm(cloudUV + uTime * 0.008);
     clouds = smoothstep(0.42, 0.72, clouds);
     float cloudBrightness = mix(0.7, 1.0, dot(normalize(uSunDir), vec3(0.0, 1.0, 0.0)));
-    vec3 cloudColor = mix(uSkyHorizon * 1.1, vec3(1.0), cloudBrightness);
+    vec3 cloudColor = mix(uSkyHorizon * 1.15, vec3(1.0), cloudBrightness * uDaylight * uDaylight);
     sky = mix(sky, cloudColor, clouds * 0.45 * smoothstep(0.0, 0.15, y));
 
     // Below horizon — ground haze
@@ -183,6 +194,7 @@ export class Environment {
         uSunColor:   { value: new THREE.Color() },
         uSunDir:     { value: new THREE.Vector3(0.4, 0.8, -0.3) },
         uTime:       { value: 0 },
+        uDaylight:   { value: 1 },
       },
       side: THREE.BackSide,
       depthWrite: false,
@@ -240,7 +252,9 @@ export class Environment {
     // t ∈ [0, 1) maps to 24h. Sun rises at ~0.25, sets at ~0.75
     const angle = (t - 0.25) * Math.PI * 2; // 0.25 = sunrise (angle=0)
     const x = Math.cos(angle * 0.7) * 400;
-    const y = Math.max(5, Math.sin(angle) * 400);
+    // Below the horizon the same light is the moon, on its own climb.
+    const height = Math.sin(angle);
+    const y = Math.max(5, height > 0 ? height * 400 : -height * 300);
     // +z is south. North of the tropics the sun crosses the southern sky; with
     // the sign the other way it lit the city from the north all day.
     const z = Math.sin(angle * 0.7) * 400;
@@ -281,6 +295,7 @@ export class Environment {
     const lerp3 = (a3, b3, t) => a3.map((v, i) => v + (b3[i] - v) * t);
     return {
       sky: lerp3(a.sky, b.sky, t),
+      zenith: lerp3(a.zenith, b.zenith, t),
       ambient: lerp3(a.ambient, b.ambient, t),
       sun: lerp3(a.sun, b.sun, t),
       fog: lerp3(a.fog, b.fog, t),
@@ -367,7 +382,10 @@ export class Environment {
     const [lr, lg, lb] = palette.sun;
     const [fr, fg, fb] = palette.fog;
 
-    this.skyUniforms.uSkyTop.value.setRGB(sr * m.skyTint[0], sg * m.skyTint[1], sb * m.skyTint[2]);
+    const [zr, zg, zb] = palette.zenith;
+    this.skyUniforms.uSkyTop.value.setRGB(zr * m.skyTint[0], zg * m.skyTint[1], zb * m.skyTint[2]);
+    // 0.35 is the night palette, 0.5 dusk: full daylight from the morning on.
+    this.skyUniforms.uDaylight.value = Math.min(1, Math.max(0.3, (palette.intensity - 0.2) / 0.55));
     this.skyUniforms.uSkyHorizon.value.setRGB(
       (sr * 0.7 + fr * 0.3) * m.fogTint[0],
       (sg * 0.7 + fg * 0.3) * m.fogTint[1],
@@ -378,12 +396,12 @@ export class Environment {
 
     // Lighting
     this.sunLight.color.setRGB(lr * m.sunTint[0], lg * m.sunTint[1], lb * m.sunTint[2]);
-    this.sunLight.intensity = palette.intensity * 1.8;
+    this.sunLight.intensity = palette.intensity * 3.1;
     this.hemiLight.color.setRGB(sr * 0.8 * m.skyTint[0], sg * 0.8 * m.skyTint[1], sb * 0.8 * m.skyTint[2]);
     this.hemiLight.groundColor.setRGB(ar * 0.6, ag * 0.5, ab * 0.4);
-    this.hemiLight.intensity = palette.intensity * 0.5 * m.ambientBoost;
+    this.hemiLight.intensity = (0.25 + palette.intensity * 0.75) * m.ambientBoost;
     this.ambientLight.color.setRGB(ar, ag, ab);
-    this.ambientLight.intensity = palette.intensity * 0.35 * m.ambientBoost;
+    this.ambientLight.intensity = (0.25 + palette.intensity * 0.2) * m.ambientBoost;
 
     // Fog
     this.scene.fog.color.setRGB(

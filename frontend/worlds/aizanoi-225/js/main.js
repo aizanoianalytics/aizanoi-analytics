@@ -9,7 +9,7 @@ import {
   CITY, SOURCES, TELEPORTS, TOUR_STOPS, DISTRICT_STYLES, HERO_LANDMARK_ID, CONTEXT_LAYERS,
   compactAizanoiLayout,
 } from './city-data.js';
-import { getMaterial, getEvidenceMaterial } from '../../shared/assets/materials.js';
+import { getMaterial, getEvidenceMaterial, MATERIAL_DEFINITIONS } from '../../shared/assets/materials.js';
 import {
   buildGroundRelief,
   buildRiverbank,
@@ -166,7 +166,7 @@ async function init() {
   const kitBase = new URL('../assets/', import.meta.url);
   const kitReady = loadAssetKit(kitBase, KIT_MANIFEST, (frac) => {
     setProgress(20 + Math.round(frac * 30), 'Loading Blender-crafted monuments...');
-  });
+  }, { material: (name) => (MATERIAL_DEFINITIONS[name] ? getMaterial(name, { side: THREE.DoubleSide }) : null) });
   kitReady.catch(() => {}); // reported by the await below, not as unhandled
 
   await setProgress(20, 'Shaping the Penkalas valley...');
@@ -253,6 +253,7 @@ async function init() {
   // 12. Street Dressing & Cultural Props
   const fires = populateAizanoiDressing();
   environment.setFires(fires, profile.tier === 'low' ? 0 : 2);
+  particles.fires = fires;
 
   // 13. Controls
   controls = new Controls(camera, canvas, document.body);
@@ -383,6 +384,8 @@ function buildStreets() {
   return group;
 }
 
+const MONUMENT_LIFT = 0.03;
+
 function stabilizeMonumentMaterials(group) {
   group.traverse((object) => {
     if (!object.isMesh) return;
@@ -394,8 +397,11 @@ function stabilizeMonumentMaterials(group) {
       // source palette while adding a restrained ambient lift and two-sided
       // shading; this fixes readability without turning monuments into glow.
       material.side = THREE.DoubleSide;
+      if (material.emissive.getHex() !== 0) continue; // burning coal keeps its own light
       material.emissive.copy(material.color);
-      material.emissiveIntensity = Math.max(material.emissiveIntensity || 0, 0.03);
+      // Three.js starts every material at intensity 1: the lift has to be set,
+      // not raised to, or the marble shines at full strength by day and night.
+      material.emissiveIntensity = MONUMENT_LIFT;
       material.needsUpdate = true;
     }
   });
@@ -660,6 +666,8 @@ function populateAizanoiDressing() {
   return fires;
 }
 
+const setIcon = (button, name) => button.querySelector('use').setAttribute('href', `#i-${name}`);
+
 /** Keep the sun/moon button honest: night also falls on its own. */
 let shownNight = null;
 function syncDayNightButton() {
@@ -668,7 +676,7 @@ function syncDayNightButton() {
   shownNight = night;
   const b = document.getElementById('btn-daynight');
   if (!b) return;
-  b.textContent = night ? '☀️' : '🌙';
+  setIcon(b, night ? 'sun' : 'moon');
   b.title = night ? 'Switch to day' : 'Switch to night';
   b.setAttribute('aria-pressed', String(night));
 }
@@ -676,7 +684,7 @@ function syncDayNightButton() {
 function syncAudioButton() {
   const b = document.getElementById('btn-audio');
   if (!b) return;
-  b.textContent = audio.muted ? '🔇' : '🔊';
+  setIcon(b, audio.muted ? 'muted' : 'sound');
   b.setAttribute('aria-pressed', String(audio.muted));
   b.title = audio.muted ? 'Unmute ambient audio' : 'Mute ambient audio';
 }
@@ -776,6 +784,7 @@ function installWorldDebugHandle() {
     place(at) { camera.position.copy(at); adoptCameraPosition(); },
     get camera() { return camera; },
     get collision() { return collision; },
+    get environment() { return environment; },
     get evidenceActive() { return Boolean(ui?.evidenceActive); },
     start() {
       if (!controls || !collision) return false;

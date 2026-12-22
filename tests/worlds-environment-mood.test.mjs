@@ -22,6 +22,6 @@ test('Environment constructor accepts a mood option and applies it to exposure',
 
 test('update() multiplies palette through the mood tints', () => {
   assert.match(env, /const m = this\.mood/);
-  assert.match(env, /sr \* m\.skyTint\[0\]/);
+  assert.match(env, /zr \* m\.skyTint\[0\]/);
   assert.match(env, /isNight \? m\.fogDensityNight : m\.fogDensityDay/);
 });

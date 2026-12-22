@@ -8,7 +8,8 @@
  * frame, not the 100k triangles behind them, is what melts the frame rate.
  * Nothing static ever moves, so after placement and collision are done the
  * meshes that share a material are merged into one buffer per map cell. Cells
- * keep frustum culling useful.
+ * keep frustum culling useful. A material with `userData.tile` (metres) also gets
+ * its texture laid out in metres on the way.
  */
 
 import * as THREE from '../vendor/three.module.js';
@@ -33,6 +34,54 @@ function bake(mesh, matrix) {
   geometry.setIndex(index);
   if (!source.attributes.normal) geometry.computeVertexNormals();
   geometry.applyMatrix4(matrix);
+  return geometry;
+}
+
+/**
+ * Lay a texture over a geometry in metres instead of once per face. The models
+ * stretch one tile over every face, whether that face is a step or a 50 m wall,
+ * so stone courses and paving turned into smears. Each triangle takes the plane
+ * it faces most; a corner shared by two planes is split in two.
+ *
+ * @param {THREE.BufferGeometry} geometry indexed, already in its final place
+ * @param {number} tile size of one texture tile in metres
+ */
+export function metricUVs(geometry, tile) {
+  const position = geometry.attributes.position.array;
+  const index = geometry.index.array;
+  const count = position.length / 3;
+  const slot = new Int32Array(count * 3).fill(-1);
+  const origin = [];
+  const uv = [];
+  const remapped = new Array(index.length);
+  for (let i = 0; i < index.length; i += 3) {
+    const a = index[i] * 3, b = index[i + 1] * 3, c = index[i + 2] * 3;
+    const ux = position[b] - position[a], uy = position[b + 1] - position[a + 1], uz = position[b + 2] - position[a + 2];
+    const vx = position[c] - position[a], vy = position[c + 1] - position[a + 1], vz = position[c + 2] - position[a + 2];
+    const nx = Math.abs(uy * vz - uz * vy), ny = Math.abs(uz * vx - ux * vz), nz = Math.abs(ux * vy - uy * vx);
+    const axis = ny >= nx && ny >= nz ? 1 : nx >= nz ? 0 : 2;
+    for (let k = 0; k < 3; k++) {
+      const vertex = index[i + k];
+      const key = vertex * 3 + axis;
+      if (slot[key] < 0) {
+        slot[key] = origin.length;
+        origin.push(vertex);
+        const x = position[vertex * 3], y = position[vertex * 3 + 1], z = position[vertex * 3 + 2];
+        uv.push((axis === 0 ? z : x) / tile, (axis === 1 ? z : y) / tile);
+      }
+      remapped[i + k] = slot[key];
+    }
+  }
+  for (const name of ['position', 'normal']) {
+    const from = geometry.attributes[name].array;
+    const to = new Float32Array(origin.length * 3);
+    origin.forEach((vertex, i) => {
+      to[i * 3] = from[vertex * 3]; to[i * 3 + 1] = from[vertex * 3 + 1]; to[i * 3 + 2] = from[vertex * 3 + 2];
+    });
+    geometry.setAttribute(name, new THREE.BufferAttribute(to, 3));
+  }
+  geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
+  geometry.setIndex(remapped);
   return geometry;
 }
 
@@ -72,8 +121,9 @@ export function batchStatic(root, { cell = 80 } = {}) {
   for (const members of groups.values()) {
     before += members.length;
     after += 1;
-    if (members.length < 2) continue;
-    const baked = members.map(({ object, matrix: m }) => bake(object, m));
+    const { tile } = members[0].object.material.userData;
+    if (members.length < 2 && !tile) continue;
+    const baked = members.map(({ object, matrix: m }) => (tile ? metricUVs(bake(object, m), tile) : bake(object, m)));
     const merged = mergeGeometries(baked, false);
     for (const geometry of baked) geometry.dispose();
     const first = members[0].object;

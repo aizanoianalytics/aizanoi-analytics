@@ -23,11 +23,16 @@ import { GLTFLoader } from '../vendor/GLTFLoader.js';
  * rather than one round trip after another, and a piece that fails gets one more
  * try. A piece that still fails is reported and left out; only a kit with
  * nothing in it is fatal.
+ *
+ * `material(name)` may return the library's material for a kit material of that
+ * name. The kits carry flat colours only; the library adds the texture, and one
+ * material for all pieces is also fewer draw calls once they are batched.
  */
-export async function loadAssetKit(baseUrl, entries, onProgress) {
+export async function loadAssetKit(baseUrl, entries, onProgress, { material } = {}) {
   const loader = new GLTFLoader();
   const cache = new Map();
   const failures = [];
+  const corrected = new Set();
   let done = 0;
 
   await Promise.all(entries.map(async (entry) => {
@@ -38,6 +43,15 @@ export async function loadAssetKit(baseUrl, entries, onProgress) {
         if (!o.isMesh) return;
         o.castShadow = true;
         o.receiveShadow = true;
+        const shared = o.material && material?.(o.material.name);
+        if (shared) { o.material = shared; return; }
+        // The kit palettes were written into the files as display (sRGB) values,
+        // while glTF defines them as linear: read as they stand, brick turns pink
+        // and every pale stone burns out to the same white.
+        if (o.material?.color && !corrected.has(o.material)) {
+          corrected.add(o.material);
+          o.material.color.convertSRGBToLinear();
+        }
       });
       cache.set(entry.id, gltf.scene);
     } catch (error) {

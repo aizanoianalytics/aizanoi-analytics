@@ -71,6 +71,22 @@ export function buildGroundRelief(bounds, waterPoints) {
     pos.setY(i, GROUND_LEVEL + (terrace + undulation) * rise);
   }
   pos.needsUpdate = true;
+  // One soil tile every 22 m, and broad drifts of greener and paler ground over
+  // it: the eye finds the repeat of a bare tile from the first hill.
+  const uv = geo.attributes.uv;
+  const colors = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    uv.setXY(i, x / 22, z / 22);
+    const damp = Math.exp(-(((x - riverX) / 45) ** 2));
+    const drift = 0.5 + 0.25 * Math.sin(x * 0.043 + 1.7 * Math.sin(z * 0.021)) + 0.25 * Math.cos(z * 0.051 - x * 0.017);
+    const green = Math.min(1, damp * 0.4 + drift * 0.3);
+    colors[i * 3] = 1 - green * 0.24;
+    colors[i * 3 + 1] = 1 - green * 0.07;
+    colors[i * 3 + 2] = 1 - green * 0.30;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
   return geo;
 }

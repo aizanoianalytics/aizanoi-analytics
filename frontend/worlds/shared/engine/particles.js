@@ -1,8 +1,26 @@
 import * as THREE from '../vendor/three.module.js';
 
+/** Points are square unless they carry a picture: motes and embers get a soft disc. */
+function softDisc() {
+    if (typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 32;
+    const ctx = canvas.getContext('2d');
+    const glow = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    glow.addColorStop(0, 'rgba(255,255,255,1)');
+    glow.addColorStop(0.35, 'rgba(255,255,255,0.75)');
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 32, 32);
+    return new THREE.CanvasTexture(canvas);
+}
+
 export class ParticleSystem {
     constructor(scene) {
         this.scene = scene;
+        this.disc = softDisc();
+        /** Where embers rise from, set by the world: {x, y, z} of every fire. */
+        this.fires = [];
 
         this.dustParticles = null;
         this.leafParticles = null;
@@ -47,9 +65,10 @@ export class ParticleSystem {
 
         const material = new THREE.PointsMaterial({
             color: 0xe8dcc0,
-            size: 0.08,
+            size: 0.09,
+            map: this.disc,
             transparent: true,
-            opacity: 0.35,
+            opacity: 0.3,
             depthWrite: false
         });
 
@@ -58,7 +77,7 @@ export class ParticleSystem {
     }
 
     _initLeaves() {
-        const count = 100;
+        const count = 60;
         const geometry = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
 
@@ -72,9 +91,11 @@ export class ParticleSystem {
 
         const material = new THREE.PointsMaterial({
             color: 0x6a8a50,
-            size: 0.3,
+            size: 0.16,
+            map: this.disc,
             transparent: true,
-            opacity: 0.8
+            opacity: 0.7,
+            depthWrite: false
         });
 
         this.leafParticles = new THREE.Points(geometry, material);
@@ -99,7 +120,8 @@ export class ParticleSystem {
 
         const material = new THREE.PointsMaterial({
             color: 0xff6600,
-            size: 0.2,
+            size: 0.12,
+            map: this.disc,
             transparent: true,
             opacity: 1,
             blending: THREE.AdditiveBlending,
@@ -187,15 +209,19 @@ export class ParticleSystem {
 
                 for(let i=0; i<lifetimes.length; i++) {
                     lifetimes[i] -= dt * 0.5;
-                    positions[i*3+1] += dt * 3.0;
+                    positions[i*3+1] += dt * 1.6;
                     positions[i*3] += (Math.random() - 0.5) * dt * 2.0;
                     positions[i*3+2] += (Math.random() - 0.5) * dt * 2.0;
 
                     if (lifetimes[i] < 0) {
-                        lifetimes[i] = 1.0;
-                        positions[i*3+1] = 2.0; // Assume torches are around y=2
-                        positions[i*3] = cameraPos.x + (Math.random() - 0.5) * 40;
-                        positions[i*3+2] = cameraPos.z + (Math.random() - 0.5) * 40;
+                        lifetimes[i] = 0.4 + Math.random() * 0.6;
+                        // Embers belong to a fire; they used to rise from bare paving.
+                        const fire = this.fires[Math.floor(Math.random() * this.fires.length)];
+                        positions[i*3+1] = fire ? fire.y : -100;
+                        if (fire) {
+                            positions[i*3] = fire.x + (Math.random() - 0.5) * 0.5;
+                            positions[i*3+2] = fire.z + (Math.random() - 0.5) * 0.5;
+                        }
                     }
                 }
                 this.sparkParticles.geometry.attributes.position.needsUpdate = true;

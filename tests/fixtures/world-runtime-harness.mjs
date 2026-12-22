@@ -196,6 +196,7 @@ function fake2d(canvas) {
       if (k in t) return t[k];
       if (/Gradient$/.test(String(k))) return () => gradient;
       if (k === 'getImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+      if (k === 'createImageData') return (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
       if (k === 'measureText') return () => ({ width: 10 });
       return () => {};
     },

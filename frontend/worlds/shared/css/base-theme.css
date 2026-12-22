@@ -103,7 +103,7 @@ body {
   top: 0; left: 0; right: 0; bottom: 0;
   pointer-events: none;
   z-index: 2;
-  background: radial-gradient(circle at center, transparent 40%, rgba(10,8,5,0.4) 100%);
+  background: radial-gradient(circle at center, transparent 55%, rgba(10,8,5,0.24) 100%);
   mix-blend-mode: multiply;
 }
 /* Optional noise texture pseudo-element could go here */
@@ -159,9 +159,6 @@ body {
   color: var(--text);
   font-size: 1.2rem;
   cursor: pointer;
-  /* Monochrome-tone the emoji glyphs so the HUD matches the antique palette
-     instead of flashing candy-colored system emoji. */
-  filter: grayscale(1) brightness(1.15) sepia(0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -170,6 +167,24 @@ body {
   transition: all 0.2s ease;
   text-decoration: none;
 }
+
+.icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.hud-icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.hud-btn[aria-pressed="true"], .mobile-btn[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+/* Mute is the one toggle whose pressed state means less, not more. */
+#btn-audio[aria-pressed="true"] { border-color: var(--edge); color: var(--text-dim); }
 
 .world-exit {
   font-family: var(--font-sans);
@@ -245,6 +260,7 @@ body {
   border-radius: 10px;
   padding: 2px 8px;
   font-size: 0.72rem;
+  white-space: nowrap;
   font-family: var(--font-mono);
   color: var(--gold);
   pointer-events: none;
@@ -388,11 +404,12 @@ body {
 }
 
 .btn-primary {
-  background: transparent;
-  color: var(--gold);
+  background: var(--gold);
+  color: #17130a;
   border: 1px solid var(--gold);
-  padding: 15px 40px;
-  font-size: 1.2rem;
+  padding: 14px 36px;
+  font-size: 1.1rem;
+  font-weight: 700;
   font-family: var(--font-serif);
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -402,9 +419,8 @@ body {
 }
 
 .btn-primary:hover {
-  background: rgba(211, 166, 90, 0.1);
-  box-shadow: 0 0 20px rgba(211, 166, 90, 0.2);
-  text-shadow: 0 0 8px rgba(211, 166, 90, 0.5);
+  background: #e6c06f;
+  box-shadow: 0 0 20px rgba(211, 166, 90, 0.35);
 }
 
 .intro-controls {
@@ -631,7 +647,7 @@ body {
 }
 
 .info-link {
-  color: var(--accent);
+  color: var(--gold);
   text-decoration: none;
   font-size: 0.9rem;
   display: inline-block;
@@ -658,12 +674,13 @@ body.mobile #mobile-controls {
 
 .touch-look-hint {
   position: fixed;
-  top: 50%; right: 25%;
-  transform: translate(50%, -50%);
+  top: 56%; right: 12px;
+  max-width: 44vw;
+  text-align: right;
+  line-height: 1.4;
   color: rgba(255,255,255,0.85);
   text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-  font-size: 1rem;
-  white-space: nowrap;
+  font-size: 0.95rem;
   pointer-events: none;
   z-index: 20;
   font-family: var(--font-sans);
@@ -937,4 +954,21 @@ body.is-touring .hud-bottom { visibility: hidden; }
   .location-info h2 { font-size: 1.2rem; }
   .hud-bottom { bottom: 8px; }
   .tour-bar { bottom: 8px; max-height: calc(100dvh - 80px); overflow-y: auto; }
+}
+
+/* The way in stays on screen while a long introduction scrolls behind it. */
+#btn-enter { position: sticky; bottom: 0; }
+.modal-panel > .btn-close { align-self: flex-end; min-width: 44px; min-height: 44px; margin: 8px 8px 0 0; }
+
+@media (max-width: 720px), (max-height: 480px) {
+  .intro-content { padding: 18px; }
+  .modal-title { font-size: 1.7rem; margin-bottom: 4px; }
+  .modal-subtitle { font-size: 0.95rem; margin-bottom: 14px; }
+  .intro-text { font-size: 0.98rem; line-height: 1.5; margin-bottom: 14px; }
+  .key-facts { gap: 6px; padding: 12px; margin-bottom: 14px; font-size: 0.88rem; }
+  .intro-controls { margin-bottom: 14px; }
+  /* The tour panel already says what the card would. */
+  body.is-touring #info-card { display: none; }
+  /* Both sit in the thumb rail below; without them the bar is one row. */
+  body.mobile .hud-top :is(#btn-inspect, #btn-map) { display: none; }
 }
