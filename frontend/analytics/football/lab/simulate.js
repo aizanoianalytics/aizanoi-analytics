@@ -32,7 +32,7 @@ export function remaining(season, until) {
 /**
  * Orders clubs by points and the league's tie-break rule.
  *   goals: goal difference, goals scored
- *   direct: points, goal difference and goals in the matches between the level clubs, then goals
+ *   direct: points, goal difference and goals in the matches between the level clubs once all are played, then goals
  *   wins: matches won, goal difference, goals scored
  * `score(home, away)` gives [goals home, goals away] of a played or simulated match.
  */
@@ -49,11 +49,12 @@ export function rank({ points, scored, conceded, wins }, rule, score, chance) {
     while (to < size && points[order[to]] === points[order[from]]) to += 1;
     if (to - from > 1) {
       const level = order.slice(from, to);
+      // During a season the matches between level clubs count only once they have all been played.
+      if (level.some((home) => level.some((away) => home !== away && !score(home, away)))) { from = to; continue; }
       const mini = new Map(level.map((club) => [club, [0, 0, 0]]));
       for (const home of level) for (const away of level) {
-        const result = home === away ? null : score(home, away);
-        if (!result) continue;
-        const [i, j] = result;
+        if (home === away) continue;
+        const [i, j] = score(home, away);
         const [mine, theirs] = [mini.get(home), mini.get(away)];
         mine[0] += i > j ? 3 : i === j ? 1 : 0;
         theirs[0] += j > i ? 3 : i === j ? 1 : 0;

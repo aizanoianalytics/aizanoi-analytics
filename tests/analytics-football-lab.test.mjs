@@ -65,6 +65,8 @@ test('level clubs are split by the rule of their league', () => {
   const score = (home, away) => met.get(`${home}/${away}`);
   assert.deepEqual(rank(line, 'goals', score, () => 0), [1, 0, 2]);
   assert.deepEqual(rank(line, 'direct', score, () => 0), [0, 1, 2]);
+  // One of their two matches is still to come, so goal difference decides, as it does without the rule.
+  assert.deepEqual(rank(line, 'direct', (home, away) => (home === 1 && away === 0 ? undefined : score(home, away)), () => 0), rank(line, 'goals', score, () => 0));
   assert.deepEqual(rank(line, 'wins', score, () => 0), [0, 1, 2]);
 });
 
