@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
 const repo = process.cwd();
@@ -48,7 +49,7 @@ test('the route-scoped snippet keeps scripts self-only and never widens the site
   assert.ok(block, 'example config must own the studio location');
   assert.match(block[0], /include snippets\/aizanoi-magaza-studyosu-security-headers\.conf;/);
   assert.match(block[0], /try_files \$uri \$uri\/ =404;/);
-  assert.match(read('scripts/ci/with-production-nginx.sh'), /aizanoi-magaza-studyosu-security-headers\.conf\.example/);
+  assert.match(execFileSync('bash', ['scripts/ci/with-production-nginx.sh', '--print-config', '4174'], { encoding: 'utf8' }), /aizanoi-magaza-studyosu-security-headers\.conf\.example/);
 });
 
 test('the arcade catalog, sitemap and docs advertise the studio', () => {

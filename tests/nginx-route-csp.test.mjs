@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
 const nginxExample = readFileSync('infra/nginx/aizanoianalytics.com.conf.example', 'utf8');
 const snippet = readFileSync('infra/nginx/snippets/aizanoi-dungeon-markets-security-headers.conf.example', 'utf8');
 const staticSnippet = readFileSync('infra/nginx/snippets/aizanoi-static-security-headers.conf.example', 'utf8');
-const fixture = readFileSync('scripts/ci/with-production-nginx.sh', 'utf8');
+const fixture = execFileSync('bash', ['scripts/ci/with-production-nginx.sh', '--print-config', '4174'], { encoding: 'utf8' });
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -29,7 +30,7 @@ for (const route of ['/analytics/markets/']) {
   });
 
   test(`production nginx fixture mirrors the CSP scope for ${route}`, () => {
-    const block = fixture.match(new RegExp(`location \\^~ ${esc(route)} \\{[\\s\\S]*?\\n    \\}`));
+    const block = fixture.match(new RegExp(`location \\^~ ${esc(route)} \\{[^}]*\\}`));
     assert.ok(block, `no fixture location block for ${route}`);
     assert.match(block[0], /aizanoi-dungeon-markets-security-headers\.conf\.example/);
   });

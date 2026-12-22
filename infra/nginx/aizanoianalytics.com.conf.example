@@ -1,3 +1,12 @@
+# scripts/ci/with-production-nginx.sh runs this very file in CI (only server_name,
+# root and the snippet paths are rewritten), so what the browser gates prove is
+# this configuration and not a second copy of it.
+#
+# TLS is terminated by the live virtual host and is not repeated here. The live
+# 443 block needs, next to the certificate paths:
+#     listen 443 ssl;  listen [::]:443 ssl;  http2 on;      # nginx < 1.25.1: listen 443 ssl http2;
+#     ssl_protocols TLSv1.2 TLSv1.3;  ssl_session_cache shared:SSL:10m;  ssl_session_tickets off;
+# and the port 80 block only answers: return 301 https://$host$request_uri;
 server {
     server_name example.com;
     root /var/www/example.com;
@@ -9,7 +18,7 @@ server {
     gzip_vary on;
     gzip_comp_level 6;
     gzip_min_length 768;
-    gzip_types text/plain text/javascript application/javascript text/css application/json application/manifest+json application/wasm image/svg+xml;
+    gzip_types text/plain text/javascript application/javascript text/css application/json application/manifest+json application/wasm text/xml application/xml application/rss+xml model/gltf-binary image/svg+xml;
 
     error_page 404 /404.html;
     error_page 500 /500.html;
@@ -52,7 +61,8 @@ server {
     location ^~ /assets/ { try_files $uri =404; expires 7d; }
     # Arcade bundles (Trade Arena UI, bot strategies, workers, roster/league JSON) are unversioned:
     # without an explicit policy browsers apply heuristic caching and can mix an old app.js with a new roster.
-    location ^~ /arcade/ { try_files $uri $uri/ =404; expires -1; }
+    # nginx knows no type for .md: without the default the linked BOT_API.md pages download instead of opening.
+    location ^~ /arcade/ { default_type "text/plain; charset=utf-8"; try_files $uri $uri/ =404; expires -1; }
     # Kasaba Arena is an owner-supplied Rust/WebAssembly cabinet. Its own snippet
     # is the only place WebAssembly compilation is permitted; the shared arcade
     # policy above stays `script-src 'self'`. A trailing slash is required so the
@@ -80,10 +90,6 @@ server {
         expires -1;
     }
 
-    # Fly World is static except for one narrow, read-only telemetry stream.
-    # The loopback service owns simulation authority; browsers cannot submit
-    # commands or mutate state. No other application reverse proxy is allowed.
-
     # Mutable market snapshots stay outside immutable application releases.
     # The private updater publishes compact static JSON shards atomically.
     # Markets dashboards: fully static, no inline code.
@@ -102,8 +108,21 @@ server {
 
     location = /worlds { return 301 /worlds/; }
     location = /worlds/ { try_files /worlds/index.html =404; expires -1; }
-    location ^~ /worlds/shared/ { include snippets/aizanoi-world-security-headers.conf; try_files $uri =404; expires 7d; }
-    location ^~ /worlds/aizanoi-225/ { include snippets/aizanoi-world-security-headers.conf; try_files $uri $uri/ =404; expires -1; }
+    # The engine modules carry no version in their name and are imported by the scene next door: a longer
+    # cache here would run last week's engine with today's scene. The .glb kits are text-like geometry
+    # that gzip shrinks to a quarter, but only once they have a type of their own.
+    location ^~ /worlds/shared/ {
+        include snippets/aizanoi-world-security-headers.conf;
+        try_files $uri =404;
+        expires -1;
+        location ~ \.glb$ { types { model/gltf-binary glb; } }
+    }
+    location ^~ /worlds/aizanoi-225/ {
+        include snippets/aizanoi-world-security-headers.conf;
+        try_files $uri $uri/ =404;
+        expires -1;
+        location ~ \.glb$ { types { model/gltf-binary glb; } }
+    }
 
     location = /historic-world { return 301 /worlds/aizanoi-225/; }
     location ^~ /historic-world/ { return 301 /worlds/aizanoi-225/; }

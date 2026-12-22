@@ -53,6 +53,40 @@ test('production-like Nginx permits explicit camera/microphone and blob media wh
   }
 });
 
+test('production-like Nginx sends the documented type, cache, compression and policy for each kind of file', async () => {
+  const get=(path,headers={})=>fetch(`${base}${path}`,{redirect:'manual',headers});
+  const expectations=[
+    ['/',200,/^text\/html/,'no-cache'],
+    ['/js/v3/main.js',200,/javascript/,'no-cache'],
+    ['/news/rss.xml',200,/xml/,'no-cache'],
+    ['/worlds/shared/engine/asset-kit.js',200,/javascript/,'no-cache'],
+    ['/worlds/aizanoi-225/assets/temple_of_zeus.glb',200,/^model\/gltf-binary/,'no-cache'],
+    ['/arcade/kasaba-arena/kb-view.wasm',200,/^application\/wasm/,'no-cache'],
+    ['/arcade/chess/BOT_API.md',200,/^text\/plain/,'no-cache'],
+  ];
+  for(const [path,status,type,cache] of expectations){
+    const response=await get(path,{'accept-encoding':'gzip'});
+    await response.arrayBuffer();
+    assert.equal(response.status,status,path);
+    assert.match(response.headers.get('content-type')||'',type,path);
+    assert.equal(response.headers.get('cache-control'),cache,path);
+    assert.equal(response.headers.get('content-encoding'),'gzip',path);
+  }
+  for(const path of ['/','/js/v3/main.js','/worlds/aizanoi-225/','/arcade/kasaba-arena/','/no-such-page']){
+    const response=await get(path);
+    await response.arrayBuffer();
+    for(const header of ['content-security-policy','x-content-type-options','strict-transport-security','permissions-policy'])assert.ok(response.headers.get(header),`${path} lacks ${header}`);
+  }
+  for(const [path,status] of [['/no-such-page',404],['/worlds/shared/assets/none.glb',404],['/api/chat',410],['/api/x',404],['/games',301],['/arcade/kasaba-arena',301]]){
+    const response=await get(path);
+    await response.arrayBuffer();
+    assert.equal(response.status,status,path);
+  }
+  const range=await get('/js/v3/apps/labs/assets/roman-history.mp4',{range:'bytes=0-99'});
+  assert.equal((await range.arrayBuffer()).byteLength,100);
+  assert.equal(range.status,206,'media must be seekable');
+});
+
 test('route-scoped production policy lets the Web Editor Run action execute sandboxed inline HTML and JavaScript', async () => {
   const root=process.cwd().replaceAll('\\','/');
   const config='/tmp/aizanoi-web-editor-nginx.conf';
