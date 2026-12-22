@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, readdir, writeFile, rm } from 'node:fs/promises';
@@ -8,9 +8,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cli = resolve(root, 'scripts/arcade/arena.mjs');
-const games = [
-  'snake-royale', 'chess', 'maze-chase', 'capture-flag',
-  'holdem', 'football', 'anatolian-pact'
+const games = [ // longest first
+  'anatolian-pact', 'snake-royale', 'football', 'maze-chase',
+  'holdem', 'chess', 'capture-flag'
 ];
 
 async function temporary(t) {
@@ -78,50 +78,53 @@ function validResult(result, game, count = 1) {
   }
 }
 
-for (const game of games) {
-  test(`${game}: sample CLI produces aggregate JSON and replay`, {
-    timeout: 240000
-  }, async t => {
-    const directory = await temporary(t);
-    const out = join(directory, 'result.json');
-    const replays = join(directory, 'replays');
-    const execution = await run([
-      game, '--games', '1', '--quiet', '--out', out, '--replays', replays
-    ]);
-    assert.equal(execution.stdout, '');
-    const result = await json(out);
-    validResult(result, game);
-    const files = await readdir(replays);
-    assert.deepEqual(files, [`${game}-0001.json`]);
-    const replay = await json(join(replays, files[0]));
-    assert.equal(replay.meta.kind, game);
-    assert.equal(replay.meta.seed, 1);
-    assert.equal(replay.meta.field.length, result.seats.length);
-    assert.ok(Array.isArray(replay.frames));
-    assert.ok(replay.frames.length >= 1);
-    assert.ok(replay.names);
-    if (game === 'snake-royale') {
-      assert.ok(replay.opts);
-      assert.ok(Array.isArray(replay.meta.placements));
-      assert.ok(replay.meta.placements.every(item => Number.isInteger(item.errors)));
-      assert.equal(replay.frames[0].turn, 0);
-      for (const frame of replay.frames) {
-        assert.ok(Array.isArray(frame.food));
-        assert.ok(Array.isArray(frame.snakes));
-        assert.ok(Array.isArray(frame.events));
-        for (const snake of frame.snakes) {
-          assert.equal(typeof snake.id, 'string');
-          assert.equal(typeof snake.alive, 'boolean');
-          assert.ok(snake.body.every(cell => Array.isArray(cell) && cell.length === 2));
+// Every game is its own process and most of the time is spent in two of them.
+describe('sample tournaments', { concurrency: 2 }, () => {
+  for (const game of games) {
+    test(`${game}: sample CLI produces aggregate JSON and replay`, {
+      timeout: 240000
+    }, async t => {
+      const directory = await temporary(t);
+      const out = join(directory, 'result.json');
+      const replays = join(directory, 'replays');
+      const execution = await run([
+        game, '--games', '1', '--quiet', '--out', out, '--replays', replays
+      ]);
+      assert.equal(execution.stdout, '');
+      const result = await json(out);
+      validResult(result, game);
+      const files = await readdir(replays);
+      assert.deepEqual(files, [`${game}-0001.json`]);
+      const replay = await json(join(replays, files[0]));
+      assert.equal(replay.meta.kind, game);
+      assert.equal(replay.meta.seed, 1);
+      assert.equal(replay.meta.field.length, result.seats.length);
+      assert.ok(Array.isArray(replay.frames));
+      assert.ok(replay.frames.length >= 1);
+      assert.ok(replay.names);
+      if (game === 'snake-royale') {
+        assert.ok(replay.opts);
+        assert.ok(Array.isArray(replay.meta.placements));
+        assert.ok(replay.meta.placements.every(item => Number.isInteger(item.errors)));
+        assert.equal(replay.frames[0].turn, 0);
+        for (const frame of replay.frames) {
+          assert.ok(Array.isArray(frame.food));
+          assert.ok(Array.isArray(frame.snakes));
+          assert.ok(Array.isArray(frame.events));
+          for (const snake of frame.snakes) {
+            assert.equal(typeof snake.id, 'string');
+            assert.equal(typeof snake.alive, 'boolean');
+            assert.ok(snake.body.every(cell => Array.isArray(cell) && cell.length === 2));
+          }
         }
+      } else {
+        assert.equal(replay.meta.schema, 'aizanoi-arena-replay-v1');
+        assert.ok(Object.hasOwn(replay.frames[0], 'state'));
+        assert.ok(replay.frames[0].views);
       }
-    } else {
-      assert.equal(replay.meta.schema, 'aizanoi-arena-replay-v1');
-      assert.ok(Object.hasOwn(replay.frames[0], 'state'));
-      assert.ok(replay.frames[0].views);
-    }
-  });
-}
+    });
+  }
+});
 
 test('Snake CLI preserves authoritative invalid-decision errors in aggregates and replay placements', {
   timeout: 30000
