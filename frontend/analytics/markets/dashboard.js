@@ -6,6 +6,7 @@ import {
   PRICE_COLUMNS,
   RANKING_PRESETS,
   activeFilterChips,
+  dataNotice,
   defaultState,
   detailUrl,
   evaluateMomentumEligibility,
@@ -14,8 +15,9 @@ import {
   formatPercent,
   formatPrice,
   formatShortDate,
-  formatSignedReturn,
+  formatTradingDay,
   horizonSignLine,
+  isPerformanceActive,
   marketSessionState,
   paginate,
   pickMomentumRows,
@@ -70,17 +72,15 @@ function renderRankingCard(title, key, descending) {
     </li>`).join('')}</ol></article>`;
 }
 
-function renderStaleBanner(health) {
-  const degraded = health?.status && health.status !== 'complete';
-  if (!degraded) return '';
-  const when = formatShortDate(health?.completedAt || health?.publishedAt);
-  return `<div class="market-stale-banner" data-stale-banner role="status">Pipeline degraded — showing the last published snapshot${when !== '—' ? ` (${esc(when)})` : ''}.</div>`;
+function renderStaleBanner(health, market) {
+  const notice = dataNotice(health, market);
+  return notice ? `<div class="market-stale-banner" data-stale-banner role="status">${esc(notice)}</div>` : '';
 }
 
 function renderStatusStrip({ manifest, health, market }) {
   const marketHealth = health?.[market] || {};
   const observations = manifest?.counts?.[market] ?? marketHealth.published ?? null;
-  const observationLabel = formatShortDate(marketHealth.latestObservationAt);
+  const observationLabel = formatTradingDay(marketHealth.latestObservationAt);
   const publishedLabel = formatShortDate(manifest?.completedAt);
   const provider = market === 'crypto' ? 'Binance' : 'Fintable';
   const cadence = market === 'crypto' ? 'Daily close / 4H bars' : 'Daily close';
@@ -156,6 +156,9 @@ function renderPager(page, pageSize, total) {
   </div>`;
 }
 
+// 0.07 * 100 is 7.000000000000001; the field and the address must say 7.
+const asPercent = value => Number((value * 100).toFixed(6));
+
 function renderTableFilters(state, rows, columnCount) {
   const exchanges = [...new Set(rows.map(row => row.exchange).filter(Boolean))].sort();
   const memberships = [...new Set(rows.flatMap(row => Array.isArray(row.memberships) ? row.memberships : []))].sort();
@@ -166,8 +169,8 @@ function renderTableFilters(state, rows, columnCount) {
         <label class="market-table-filter-search"><span>Search</span><input data-search type="search" placeholder="Ticker or company" value="${esc(state.query)}" autocomplete="off"></label>
         ${isCrypto ? '' : `<label><span>Exchange</span><select data-exchange><option value="">All exchanges</option>${exchanges.map(value => `<option value="${esc(value)}"${state.exchange === value ? ' selected' : ''}>${esc(value)}</option>`).join('')}</select></label>`}
         ${isCrypto ? '' : `<label><span>Membership</span><select data-membership><option value="">All memberships</option>${memberships.map(value => `<option value="${esc(value)}"${state.membership === value ? ' selected' : ''}>${esc(value)}</option>`).join('')}</select></label>`}
-        <label><span>Price range</span><span class="market-table-filter-pair"><input type="number" inputmode="decimal" data-min-price min="0" placeholder="Min" value="${Number.isFinite(state.minPrice) ? esc(state.minPrice) : ''}"><input type="number" inputmode="decimal" data-max-price min="0" placeholder="Max" value="${Number.isFinite(state.maxPrice) ? esc(state.maxPrice) : ''}"></span></label>
-        <fieldset class="market-table-filter-performance"><legend>Performance</legend><span class="market-table-filter-performance-row"><select data-performance-horizon><option value="">Any period</option>${PICK_HORIZONS.map(key => `<option value="${esc(key)}"${state.performance?.horizon === key ? ' selected' : ''}>${esc(PICK_HORIZON_LABELS[key])}</option>`).join('')}</select><select data-performance-op><option value="gt"${state.performance?.op === 'gt' ? ' selected' : ''}>&gt;</option><option value="lt"${state.performance?.op === 'lt' ? ' selected' : ''}>&lt;</option><option value="between"${state.performance?.op === 'between' ? ' selected' : ''}>between</option></select><input type="number" inputmode="decimal" step="1" data-performance-min placeholder="e.g. 5 = +5%" value="${Number.isFinite(state.performance?.min) ? esc(state.performance.min * 100) : ''}"><input type="number" inputmode="decimal" step="1" data-performance-max placeholder="Max %" ${state.performance?.op === 'between' ? '' : 'disabled '}value="${Number.isFinite(state.performance?.max) ? esc(state.performance.max * 100) : ''}"></span></fieldset>
+        <label><span>Price range</span><span class="market-table-filter-pair"><input type="number" inputmode="decimal" aria-label="Lowest price" data-min-price min="0" placeholder="Min" value="${Number.isFinite(state.minPrice) ? esc(state.minPrice) : ''}"><input type="number" inputmode="decimal" aria-label="Highest price" data-max-price min="0" placeholder="Max" value="${Number.isFinite(state.maxPrice) ? esc(state.maxPrice) : ''}"></span></label>
+        <fieldset class="market-table-filter-performance"><legend>Performance</legend><span class="market-table-filter-performance-row"><select aria-label="Performance period" data-performance-horizon><option value="">Any period</option>${PICK_HORIZONS.map(key => `<option value="${esc(key)}"${state.performance?.horizon === key ? ' selected' : ''}>${esc(PICK_HORIZON_LABELS[key])}</option>`).join('')}</select><select aria-label="Performance comparison" data-performance-op><option value="gt"${state.performance?.op === 'gt' ? ' selected' : ''}>&gt;</option><option value="lt"${state.performance?.op === 'lt' ? ' selected' : ''}>&lt;</option><option value="between"${state.performance?.op === 'between' ? ' selected' : ''}>between</option></select><input type="number" inputmode="decimal" step="any" aria-label="Performance limit in percent" data-performance-min placeholder="e.g. 5 = +5%" value="${Number.isFinite(state.performance?.min) ? esc(asPercent(state.performance.min)) : ''}"><input type="number" inputmode="decimal" step="any" aria-label="Upper performance limit in percent" data-performance-max placeholder="Max %" ${state.performance?.op === 'between' ? '' : 'disabled '}value="${Number.isFinite(state.performance?.max) ? esc(asPercent(state.performance.max)) : ''}"></span></fieldset>
         <button type="button" class="market-table-filter-reset" data-filter-reset>Clear filters</button>
       </form>
     </th>
@@ -270,7 +273,7 @@ function renderPicks(state) {
 
 function renderMain(state, context) {
   return `<section class="market-main" data-panel="main">
-    ${renderStaleBanner(context.health)}
+    ${renderStaleBanner(context.health, state.market)}
     ${renderStatusStrip({ manifest:context.manifest, health:context.health, market:state.market })}
     ${renderRankingBlock.call(context, state)}
     ${renderRawData.call(context, state)}
@@ -279,6 +282,18 @@ function renderMain(state, context) {
 
 function renderPicksView(state, context) {
   return `<section class="market-picks-view" data-panel="picks">${renderPicks.call(context, state)}</section>`;
+}
+
+const CSV_RETURNS = [['1D%', 'return1d'], ['1W%', 'return1w'], ['1M%', 'return1m'], ['1Y%', 'return1y']];
+
+export function marketCsv(rows) {
+  // Text a spreadsheet would run as a formula gets a leading apostrophe.
+  const text = value => `"${String(value ?? '').replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""')}"`;
+  return '\ufeff' + [
+    ['Ticker', 'Name', 'Exchange', 'Price', ...CSV_RETURNS.map(([label]) => label)].join(','),
+    ...rows.map(row => [text(row.ticker), text(row.name), text(row.exchange), row.latestPrice ?? row.latest ?? '',
+      ...CSV_RETURNS.map(([, key]) => Number.isFinite(row[key]) ? (row[key] * 100).toFixed(2) : '')].join(',')),
+  ].join('\r\n');
 }
 
 const STYLE_FILES = ['/analytics/markets/markets.css', '/analytics/markets/markets-ux.css'];
@@ -362,7 +377,6 @@ export function createMarketsDashboard(container, options = {}) {
     manifest:null,
     health:null,
     rows:{ us:null, crypto:null },
-    pulse:{},
   };
 
   container.innerHTML = `<div class="market-product${compact ? ' is-compact' : ''}" data-markets-product>
@@ -418,7 +432,7 @@ export function createMarketsDashboard(container, options = {}) {
   }
 
   let lastAnnouncedTotal = null;
-  const FOCUS_KEYS = ['data-sort-key', 'data-ranking-preset', 'data-price-mode', 'data-columns-expanded', 'data-table-filter-toggle', 'data-page-action', 'data-chip-key', 'data-export-csv', 'data-exchange', 'data-membership', 'data-min-price', 'data-max-price', 'data-performance-horizon', 'data-performance-op', 'data-performance-min', 'data-performance-max', 'data-ranking-symbol'];
+  const FOCUS_KEYS = ['data-sort-key', 'data-ranking-preset', 'data-price-mode', 'data-columns-expanded', 'data-table-filter-toggle', 'data-page-action', 'data-chip-key', 'data-export-csv', 'data-exchange', 'data-membership', 'data-min-price', 'data-max-price', 'data-performance-horizon', 'data-performance-op', 'data-performance-min', 'data-performance-max', 'data-ranking-symbol', 'data-open-instrument'];
   // The views are re-rendered wholesale, so keep the keyboard user on the control they just used.
   function focusSelector(target) {
     const active = document.activeElement;
@@ -468,11 +482,11 @@ export function createMarketsDashboard(container, options = {}) {
     if (state.priceMode === 'change') next.set('mode', 'change');
     if (state.minPrice != null) next.set('minPrice', String(state.minPrice));
     if (state.maxPrice != null) next.set('maxPrice', String(state.maxPrice));
-    if (state.performance?.horizon) {
+    if (isPerformanceActive(state.performance)) {
       next.set('perfHorizon', state.performance.horizon);
       next.set('perfOp', state.performance.op);
-      next.set('perfMin', String(state.performance.min * 100));
-      if (state.performance.op === 'between') next.set('perfMax', String(state.performance.max * 100));
+      next.set('perfMin', String(asPercent(state.performance.min)));
+      if (state.performance.op === 'between') next.set('perfMax', String(asPercent(state.performance.max)));
     }
     if (state.page > 1) next.set('page', String(state.page));
     if (state.rankingPreset && state.rankingPreset !== '1d-up') next.set('rank', state.rankingPreset);
@@ -492,21 +506,8 @@ export function createMarketsDashboard(container, options = {}) {
       else showError(new Error(message));
       return;
     }
-    const headers = ['Ticker', 'Name', 'Exchange', 'Price', '1D%', '1W%', '1M%', '1Y%'];
-    const lines = [headers.join(',')];
-    for (const r of rows) {
-      lines.push([
-        `"${r.ticker || ''}"`,
-        `"${(r.name || '').replace(/"/g, '""')}"`,
-        `"${r.exchange || ''}"`,
-        r.latestPrice ?? r.latest ?? '',
-        r.return1d != null ? (r.return1d * 100).toFixed(2) : '',
-        r.return1w != null ? (r.return1w * 100).toFixed(2) : '',
-        r.return1m != null ? (r.return1m * 100).toFixed(2) : '',
-        r.return1y != null ? (r.return1y * 100).toFixed(2) : ''
-      ].join(','));
-    }
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const ordered = state.sort?.key ? sortRows(rows, state.sort.key, state.sort.direction) : rows;
+    const blob = new Blob([marketCsv(ordered)], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -532,9 +533,6 @@ export function createMarketsDashboard(container, options = {}) {
       ]);
       context.manifest = manifest;
       context.health = health;
-    }
-    if (!context.pulse[market]) {
-      context.pulse[market] = await getJson(`${DATA_ROOT}/pulse/${market}.json`, controller.signal).catch(() => null);
     }
     await loadRows(market);
   }
@@ -603,7 +601,8 @@ export function createMarketsDashboard(container, options = {}) {
     renderView();
     const row = query(`tr[data-symbol="${CSS.escape(symbol)}"]`);
     if (row && typeof row.scrollIntoView === 'function') {
-      row.scrollIntoView({ behavior:'smooth', block:'center' });
+      const still = document.body.classList.contains('az-reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      row.scrollIntoView({ behavior:still ? 'auto' : 'smooth', block:'center' });
     }
   }
 

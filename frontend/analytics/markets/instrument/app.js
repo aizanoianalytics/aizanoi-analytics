@@ -4,6 +4,7 @@ import {
   formatNumber,
   formatPrice,
   formatSignedReturn,
+  formatTradingDay,
   historyDailyChange,
   indicatorSeries,
   sliceTimeframe,
@@ -137,6 +138,20 @@ function histoBars(values, width, height, vMin, range) {
   return bars.join('');
 }
 
+// Bars carry UTC time stamps: a trading day reads the same in every time zone.
+function pointLabel(row) {
+  const day = formatTradingDay(row.t);
+  return state.frequency === '4h' ? `${day}, ${new Date(row.t * 1000).toISOString().slice(11, 16)} UTC` : day;
+}
+
+// The selection is a day, or the exact time stamp of a four-hour bar.
+function selectedIndexIn(rows) {
+  const exact = rows.findIndex(row => String(row.t) === state.selectedDate);
+  return exact >= 0 ? exact : rows.findIndex(row => toISODate(row.t) === state.selectedDate);
+}
+
+const selectedDay = () => /^\d+$/.test(state.selectedDate) ? toISODate(Number(state.selectedDate)) : state.selectedDate;
+
 function renderChart() {
   const source = state.frequency === '4h' ? state.payload.fourHour : state.payload.daily;
   if (!source) return '<p class="market-no-data">This timeframe is not available from the source.</p>';
@@ -161,14 +176,11 @@ function renderChart() {
   const colors = { sma20:'i-sma20', sma50:'i-sma50', sma200:'i-sma200', ema12:'i-ema12', ema26:'i-ema26', ema50:'i-ema50', bollingerUpper:'i-band', bollingerLower:'i-band' };
   const overlayLines = overlayKeys.map(key => polyline(sliced[key], colors[key], 900, 340, low, spread)).join('');
 
-  const start = new Date(selected[0].t * 1000).toLocaleDateString();
-  const end = new Date(selected.at(-1).t * 1000).toLocaleDateString();
+  const start = pointLabel(selected[0]);
+  const end = pointLabel(selected.at(-1));
   const ticks = [low, low + spread * 0.5, high].map(value => formatPrice(value, market));
 
-  const selectedIndex = state.selectedDate
-    ? selected.findIndex(row => (state.frequency === '4h' ? String(row.t) : new Date(row.t * 1000).toISOString().slice(0, 10)) === state.selectedDate)
-    : (state.selectedPoint ?? -1);
-  const markerIndex = selectedIndex;
+  const markerIndex = state.selectedDate ? selectedIndexIn(selected) : (state.selectedPoint ?? -1);
   const markerX = markerIndex >= 0 ? markerIndex / Math.max(selected.length - 1, 1) * 900 : null;
   const marker = markerX !== null
     ? `<line class="selected-date-marker" x1="${markerX}" y1="0" x2="${markerX}" y2="340" stroke="#c48900" stroke-dasharray="4 4"/>`
@@ -177,7 +189,7 @@ function renderChart() {
 
   const overlayValuesAt = (idx) => overlayKeys.map(key => [key, sliced[key]?.[idx]]).filter(([, v]) => Number.isFinite(v));
   const tooltipPoint = markerIndex >= 0 ? {
-    date: new Date(selected[markerIndex].t * 1000).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }),
+    date: pointLabel(selected[markerIndex]),
     close: closes[markerIndex],
     overlays: overlayValuesAt(markerIndex),
   } : null;
@@ -209,7 +221,7 @@ function renderChart() {
     if (key === 'rsi14') {
       const values = sliced.rsi14 || [];
       if (!values.filter(Number.isFinite).length) return '';
-      return `<figure class="instrument-oscillator"><figcaption>RSI 14 (30/50/70 guides)</figcaption><svg class="oscillator-chart" viewBox="0 0 900 150" role="img" aria-label="RSI oscillator"><g transform="translate(0 10)">${polyline(values, 'i-rsi14', 900, 130, 0, 100)}<line x1="0" y1="130" x2="900" y2="130" stroke="#94a3b8"/><line x1="0" y1="${130 - 0.7 * 130}" x2="900" y2="${130 - 0.7 * 130}" stroke="#c2415b" stroke-dasharray="4 4"/><line x1="0" y1="${130 - 0.3 * 130}" x2="900" y2="${130 - 0.3 * 130}" stroke="#087c62" stroke-dasharray="4 4"/></g></svg></figure>`;
+      return `<figure class="instrument-oscillator"><figcaption>RSI 14 (30/50/70 guides)</figcaption><svg class="oscillator-chart" viewBox="0 0 900 150" role="img" aria-label="RSI oscillator"><g transform="translate(0 10)">${polyline(values, 'i-rsi14', 900, 130, 0, 100)}<line x1="0" y1="65" x2="900" y2="65" stroke="#94a3b8"/><line x1="0" y1="${130 - 0.7 * 130}" x2="900" y2="${130 - 0.7 * 130}" stroke="#c2415b" stroke-dasharray="4 4"/><line x1="0" y1="${130 - 0.3 * 130}" x2="900" y2="${130 - 0.3 * 130}" stroke="#087c62" stroke-dasharray="4 4"/></g></svg></figure>`;
     }
     if (key === 'roc12') {
       const values = sliced.roc12 || [];
@@ -252,7 +264,7 @@ function updateChartTooltip(visibleIndex, visibleSource) {
   const fullIndex = (state.cachedSourceOffset || 0) + visibleIndex;
   const overlayRows = overlayKeys.map(key => [key, indicators[key]?.[fullIndex]]).filter(([, v]) => Number.isFinite(v));
   const overlays = overlayRows.map(([key, value]) => `${key.toUpperCase()}: ${formatPrice(value, market)}`).join(' · ');
-  const date = new Date(point.t * 1000).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
+  const date = pointLabel(point);
   tooltip.innerHTML = `<strong>${date}</strong><span>Close ${formatPrice(point.c, market)}</span>${overlays ? `<span>${esc(overlays)}</span>` : ''}`;
   tooltip.hidden = false;
   tooltip.setAttribute('data-active', '');
@@ -264,7 +276,7 @@ const HORIZON_TO_TIMEFRAME = {
 };
 
 function renderHorizonCards(row) {
-  return `<section class="instrument-horizons" data-horizons><h2>Performance horizons</h2><div class="instrument-horizon-grid">${HORIZONS.map(horizon => `<button type="button" class="instrument-horizon-card" data-horizon-timeframe="${esc(HORIZON_TO_TIMEFRAME[horizon.key])}"><span>${esc(horizon.label)}</span><strong class="${Number.isFinite(row?.[horizon.key]) ? (row[horizon.key] >= 0 ? 'is-positive' : 'is-negative') : ''}">${formatSignedReturn(row?.[horizon.key])}</strong></button>`).join('')}</div></section>`;
+  return `<section class="instrument-horizons" data-horizons><h2>Performance horizons</h2><div class="instrument-horizon-grid">${HORIZONS.map(horizon => `<button type="button" class="instrument-horizon-card" data-horizon-key="${esc(horizon.key)}" data-horizon-timeframe="${esc(HORIZON_TO_TIMEFRAME[horizon.key])}"><span>${esc(horizon.label)}</span><strong class="${Number.isFinite(row?.[horizon.key]) ? (row[horizon.key] >= 0 ? 'is-positive' : 'is-negative') : ''}">${formatSignedReturn(row?.[horizon.key])}</strong></button>`).join('')}</div></section>`;
 }
 
 function renderHistory(state) {
@@ -299,7 +311,7 @@ function renderHistory(state) {
     <div class="market-table-wrap"><table class="market-table" data-history-table><thead><tr><th>Date</th><th>Close</th><th>${state.frequency === '4h' ? 'Period Change %' : 'Daily Change %'}</th></tr></thead><tbody>${tableRows || `<tr><td colspan="3" class="market-table-empty">${emptyMessage}</td></tr>`}</tbody></table></div>
     <div class="market-pager" data-history-pager>
       <button type="button" data-history-page="prev" ${page.page <= 1 ? 'disabled' : ''}>Previous</button>
-      <span>Page ${page.page} of ${page.totalPages} · ${formatNumber(page.start + 1)}–${formatNumber(page.end)} of ${formatNumber(page.total)}</span>
+      <span>Page ${page.page} of ${page.totalPages} · ${formatNumber(page.total ? page.start + 1 : 0)}–${formatNumber(page.end)} of ${formatNumber(page.total)}</span>
       <button type="button" data-history-page="next" ${page.page >= page.totalPages ? 'disabled' : ''}>Next</button>
     </div>
   </section>`;
@@ -322,7 +334,7 @@ function renderHeader() {
     <div>
       <p class="eyebrow">INSTRUMENT WORKSPACE</p>
       <h1>${esc(state.payload.ticker)} · ${esc(state.payload.name)}</h1>
-      <p class="instrument-meta">${esc(exchangeLabel)} · ${esc(basisText)} · Latest ${formatPrice(state.summary?.latestPrice ?? state.summary?.latest, market)} · As of ${esc(new Date((state.payload.daily?.at(-1)?.t || 0) * 1000).toLocaleDateString())}</p>
+      <p class="instrument-meta">${esc(exchangeLabel)} · ${esc(basisText)} · Latest ${formatPrice(state.summary?.latestPrice ?? state.summary?.latest, market)} · As of ${esc(formatTradingDay(state.payload.daily?.at(-1)?.t ?? null))}</p>
     </div>
     <form data-instrument-search><label>Find another instrument<input type="search" data-symbol-search placeholder="Ticker or company" autocomplete="off"></label><div data-search-results></div></form>
   </header>`;
@@ -341,7 +353,7 @@ function renderChartControls() {
         <label>Timeframe<select data-timeframe>${TIMEFRAMES.map(tf => option(tf.key, tf.label)).join('')}</select></label>
         <label class="instrument-control-date">From<input type="date" data-date-from value="${esc(state.chartDateFrom)}"></label>
         <label class="instrument-control-date">To<input type="date" data-date-to value="${esc(state.chartDateTo)}"></label>
-        <label class="instrument-control-date">Selected date<input type="date" data-selected-date value="${esc(state.selectedDate)}"></label>
+        <label class="instrument-control-date">Selected date<input type="date" data-selected-date value="${esc(selectedDay())}"></label>
       </div>
     </div>
     <div class="instrument-control-group" data-control-group="studies" data-indicator-groups>
@@ -360,8 +372,22 @@ function render() {
   document.title = `${state.payload.ticker} — Aizanoi Markets`;
   const main = document.querySelector('[data-instrument-root]');
   if (!main) return;
+  const restore = focusSelector(main);
   main.innerHTML = `${renderHeader()}${renderHorizonCards(summary)}${renderChartControls()}<div class="chart-stage" data-chart-stage aria-live="polite">${renderChart()}</div>${renderHistory(state)}`;
   bindChartInteractivity();
+  if (restore) main.querySelector(restore)?.focus({ preventScroll: true });
+}
+
+// The workspace is drawn again as a whole, so a keyboard user must be put back on the control in use.
+const FOCUS_KEYS = ['data-chart-svg', 'data-frequency', 'data-timeframe', 'data-date-from', 'data-date-to', 'data-selected-date', 'data-indicator', 'data-oscillator', 'data-horizon-key', 'data-history-from', 'data-history-to', 'data-history-page', 'data-timestamp'];
+function focusSelector(root) {
+  const active = document.activeElement;
+  if (!active || active === root || !root.contains(active)) return '';
+  const key = FOCUS_KEYS.find(name => active.hasAttribute(name));
+  if (!key) return '';
+  const own = active.getAttribute(key);
+  const value = key === 'data-indicator' || key === 'data-oscillator' ? `[value="${CSS.escape(active.value)}"]` : '';
+  return `${own ? `[${key}="${CSS.escape(own)}"]` : `[${key}]`}${value}`;
 }
 
 function bindChartInteractivity() {
@@ -397,8 +423,6 @@ function bindChartInteractivity() {
     const date = state.frequency === '4h' ? String(point.t) : new Date(point.t * 1000).toISOString().slice(0, 10);
     state.selectedDate = date;
     state.selectedTimestamp = state.frequency === '4h' ? point.t : null;
-    const dateInput = document.querySelector('[data-selected-date]');
-    if (dateInput) dateInput.value = new Date(point.t * 1000).toISOString().slice(0, 10);
     render();
   }
   svg.addEventListener('mousemove', handleMove);
@@ -427,6 +451,8 @@ document.addEventListener('change', event => {
   if (event.target.matches('[data-frequency]')) {
     // US instruments publish daily bars only; never retain a 4h frequency there.
     state.frequency = (market === 'us' || event.target.value !== '4h') ? '1d' : '4h';
+    state.selectedDate = selectedDay();
+    state.selectedTimestamp = null;
     syncUrl();
     render();
     return;
@@ -444,7 +470,7 @@ document.addEventListener('change', event => {
   }
   if (event.target.matches('[data-date-from]')) { state.chartDateFrom = event.target.value; state.timeframe = 'CUSTOM'; render(); return; }
   if (event.target.matches('[data-date-to]')) { state.chartDateTo = event.target.value; state.timeframe = 'CUSTOM'; render(); return; }
-  if (event.target.matches('[data-selected-date]')) { state.selectedDate = event.target.value; render(); return; }
+  if (event.target.matches('[data-selected-date]')) { state.selectedDate = event.target.value; state.selectedTimestamp = null; render(); return; }
   if (event.target.matches('[data-indicator]')) { event.target.checked ? state.indicators.add(event.target.value) : state.indicators.delete(event.target.value); render(); return; }
   if (event.target.matches('[data-oscillator]')) { event.target.checked ? state.oscillators.add(event.target.value) : state.oscillators.delete(event.target.value); render(); return; }
   if (event.target.matches('[data-history-from]')) { state.historyDateFrom = event.target.value; state.historyPage = 1; render(); return; }
@@ -466,8 +492,6 @@ function selectHistoryDate(date) {
   const inRange = visible.some(row => toISODate(row.t) === date || String(row.t) === String(date));
   if (!inRange) state.timeframe = 'SINCE_2019';
   render();
-  const selectedInput = document.querySelector('[data-selected-date]');
-  if (selectedInput) selectedInput.value = state.selectedTimestamp ? toISODate(state.selectedTimestamp) : date;
 }
 
 document.addEventListener('click', event => {
@@ -504,7 +528,7 @@ document.addEventListener('keydown', event => {
     const visible = chartVisibleSource();
     if (visible && visible.length) {
       const is4h = state.frequency === '4h';
-      let idx = visible.findIndex(r => (is4h ? String(r.t) : toISODate(r.t)) === state.selectedDate);
+      let idx = selectedIndexIn(visible);
       if (idx === -1) idx = visible.length - 1;
       if (event.key === 'ArrowLeft') idx = Math.max(0, idx - 1);
       if (event.key === 'ArrowRight') idx = Math.min(visible.length - 1, idx + 1);

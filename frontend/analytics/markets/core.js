@@ -61,15 +61,19 @@ export function sliceTimeframe(candles, timeframe) {
 }
 
 function rolling(values, size, calculate) {
-  return values.map((_, index) => index + 1 < size ? null : calculate(values.slice(index + 1 - size, index + 1)));
+  return values.map((_, index) => {
+    if (index + 1 < size) return null;
+    const window = values.slice(index + 1 - size, index + 1);
+    return window.every(finite) ? calculate(window) : null; // a missing close is not a zero
+  });
 }
 
 function mean(values) { return values.reduce((sum, value) => sum + value, 0) / values.length; }
 
 function standardDeviation(values) {
-  if (values.length < 2) return 0;
+  // Population form (divide by n), as Bollinger defines his bands.
   const average = mean(values);
-  return Math.sqrt(values.reduce((sum, value) => sum + ((value - average) ** 2), 0) / (values.length - 1));
+  return Math.sqrt(values.reduce((sum, value) => sum + ((value - average) ** 2), 0) / values.length);
 }
 
 function ema(values, size) {
@@ -190,6 +194,11 @@ export function sortRows(rows, key, direction = 'desc') {
   });
 }
 
+/** A performance filter counts only once its limits are filled in; until then it hides nothing. */
+export function isPerformanceActive(performance) {
+  return Boolean(performance?.horizon) && finite(performance.min) && (performance.op !== 'between' || finite(performance.max));
+}
+
 export function filterRows(rows, options = {}) {
   const {
     query = '',
@@ -214,13 +223,13 @@ export function filterRows(rows, options = {}) {
     const priceField = row.latestPrice ?? row.latest;
     if (finite(minPrice) && (!finite(priceField) || priceField < minPrice)) return false;
     if (finite(maxPrice) && (!finite(priceField) || priceField > maxPrice)) return false;
-    if (performance?.horizon) {
+    if (isPerformanceActive(performance)) {
       const value = row[performance.horizon];
       if (!finite(value)) return false;
       const min = performance.min; const max = performance.max;
-      if (performance.op === 'gt' && (!finite(min) || value <= min)) return false;
-      if (performance.op === 'lt' && (!finite(min) || value >= min)) return false;
-      if (performance.op === 'between' && (!finite(min) || !finite(max) || value < min || value > max)) return false;
+      if (performance.op === 'gt' && value <= min) return false;
+      if (performance.op === 'lt' && value >= min) return false;
+      if (performance.op === 'between' && (value < Math.min(min, max) || value > Math.max(min, max))) return false;
     }
     return true;
   });
@@ -269,7 +278,7 @@ export function activeFilterChips(state) {
     const hi = finite(state.maxPrice) ? intFormat.format(state.maxPrice) : '\u221e';
     chips.push({ key:'price', label:`Price ${lo}–${hi}`, value:'price' });
   }
-  if (state.performance?.horizon) {
+  if (isPerformanceActive(state.performance)) {
     const horizonLabel = PICK_HORIZON_LABELS[state.performance.horizon] || state.performance.horizon;
     const op = state.performance.op;
     const min = finite(state.performance.min) ? `${intFormat.format(state.performance.min * 100)}%` : '';
@@ -299,6 +308,38 @@ export function defaultState(overrides = {}) {
   };
 }
 
+const nthWeekday = (year, month, weekday, n) => 1 + (weekday - new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 7) % 7 + (n - 1) * 7;
+
+function goodFriday(year) {
+  // Anonymous Gregorian computus, then two days back from Easter Sunday.
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const easter = Date.UTC(year, Math.floor((h + l - 7 * m + 114) / 31) - 1, (h + l - 7 * m + 114) % 31 + 1);
+  return new Date(easter - 2 * 86400000).toISOString().slice(0, 10);
+}
+
+/** 'closed' on full NYSE/Nasdaq holidays, 'early' on 13:00 ET closes, otherwise ''. `day` is a New York date (YYYY-MM-DD). */
+export function usHolidayState(day) {
+  const [year, month, date] = day.split('-').map(Number);
+  const weekday = new Date(Date.UTC(year, month - 1, date)).getUTCDay();
+  // A holiday on Sunday is kept on Monday, one on Saturday on Friday.
+  const observed = (m, d) => {
+    const own = new Date(Date.UTC(year, m - 1, d));
+    const shift = own.getUTCDay() === 0 ? 1 : own.getUTCDay() === 6 ? -1 : 0;
+    return new Date(own.getTime() + shift * 86400000).toISOString().slice(0, 10) === day;
+  };
+  const monthDay = (m, d) => month === m && date === d;
+  const lastMondayOfMay = nthWeekday(year, 5, 1, 5) > 31 ? nthWeekday(year, 5, 1, 4) : nthWeekday(year, 5, 1, 5);
+  const thanksgiving = nthWeekday(year, 11, 4, 4);
+  if (observed(1, 1) || monthDay(1, nthWeekday(year, 1, 1, 3)) || monthDay(2, nthWeekday(year, 2, 1, 3)) || goodFriday(year) === day
+    || monthDay(5, lastMondayOfMay) || observed(6, 19) || observed(7, 4) || monthDay(9, nthWeekday(year, 9, 1, 1))
+    || monthDay(11, thanksgiving) || observed(12, 25)) return 'closed';
+  if (monthDay(11, thanksgiving + 1) || (weekday >= 1 && weekday <= 4 && (monthDay(12, 24) || monthDay(7, 3)))) return 'early';
+  return '';
+}
+
 export function marketSessionState(market, date = new Date()) {
   if (market === 'crypto') {
     return {
@@ -308,17 +349,18 @@ export function marketSessionState(market, date = new Date()) {
       session:'24h venue \u00b7 product shows published close / 4H bars',
     };
   }
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', weekday:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(date).map(part => [part.type, part.value]));
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', weekday:'short', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(date).map(part => [part.type, part.value]));
   const minutes = Number(parts.hour) * 60 + Number(parts.minute);
   const weekday = !['Sat','Sun'].includes(parts.weekday);
-  const open = weekday && minutes >= 570 && minutes < 960;
+  const holiday = usHolidayState(`${parts.year}-${parts.month}-${parts.day}`);
+  const open = weekday && holiday !== 'closed' && minutes >= 570 && minutes < (holiday === 'early' ? 780 : 960);
   return {
     open,
     live:false,
     label: open
       ? 'US regular hours \u00b7 showing last close, not live quotes'
       : 'US closed \u00b7 showing last published close',
-    session: open ? 'Regular session 09:30\u201316:00 ET' : 'Outside 09:30\u201316:00 ET',
+    session: holiday === 'closed' ? 'US market holiday' : holiday === 'early' ? 'Early close \u00b7 09:30\u201313:00 ET' : open ? 'Regular session 09:30\u201316:00 ET' : 'Outside 09:30\u201316:00 ET',
   };
 }
 
@@ -348,6 +390,29 @@ export function formatShortDate(value) {
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return '\u2014';
   return date.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+
+/** Trading day of a bar: seconds or ISO text, always the UTC date, so it is the same day for every visitor. */
+export function formatTradingDay(value) {
+  const date = typeof value === 'number' ? new Date(value * 1000) : new Date(value || NaN);
+  return Number.isNaN(date.getTime()) ? '\u2014' : date.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric', timeZone:'UTC' });
+}
+
+/** What the visitor must know about the published data of one market, or ''. */
+export function dataNotice(health, market, now = Date.now()) {
+  const own = health?.[market];
+  const latest = Date.parse(own?.latestObservationAt || '');
+  // Normal pauses stay below this: a long US weekend (Thursday's bar until Monday evening), a closed daily crypto bar.
+  const limitDays = market === 'crypto' ? 3 : 6;
+  const age = Number.isFinite(latest) ? Math.floor((now - latest) / 86400000) : 0;
+  if (age > limitDays) return `These figures are ${age} days old: the last published close is from ${formatTradingDay(own.latestObservationAt)}.`;
+  const status = own?.status ?? health?.status;
+  if (status && status !== 'complete') {
+    const missing = own?.failedCurrentRefresh?.length || 0;
+    return missing ? `The last refresh missed ${missing} of ${own.expected ?? own.published} instruments; they show their previous close.`
+      : `Pipeline degraded \u2014 showing the last published snapshot (${formatShortDate(health.completedAt)}).`;
+  }
+  return '';
 }
 
 export function horizonSignLine(row, horizons = PICK_HORIZONS) {
