@@ -615,7 +615,10 @@ class App {
   #coach(dt, f, input) {
     const t = this.t.tips,
       L = this.lesson;
-    if (f.mode !== 'fly') return;
+    if (f.mode !== 'fly') {
+      if (f.mode === 'ground') this.hud.hint('');
+      return;
+    }
     if (f.air.agl < 42 && f.climbing < 1 && !f.winded) this.lowT = 0.8;
     this.lowT = Math.max(0, (this.lowT || 0) - dt);
     if (this.lowT > 0) {
