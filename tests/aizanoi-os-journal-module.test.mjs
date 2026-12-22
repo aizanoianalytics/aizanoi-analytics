@@ -27,8 +27,9 @@ test('canonical registry loads Journal only through its public module entry', as
 });
 
 test('Journal private code owns its long-form desk without shared service coupling', () => {
-  assert.match(privateApp, /Journal desk is ready/);
+  assert.match(privateApp, /No essays yet/);
   assert.match(privateApp, /News reports what happened; Journal explains what it means/);
+  assert.match(privateApp, /href="\/news\/" target="_blank" rel="noopener"/);
   assert.doesNotMatch(privateApp, /api\.|capabilities|AIZANOI_OS|shell\.js|workspace\/fs/);
 });
 
