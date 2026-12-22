@@ -2431,6 +2431,8 @@
     btnMode && btnMode.addEventListener('click', () => toggleDroneMode());
     btnAtmo && btnAtmo.addEventListener('click', () => applyAtmosphere(atmoIdx + 1));
     btnFlash && btnFlash.addEventListener('click', () => setFlash(!flashOn));
+    // Phones start without the plan: there it lies over the view, so it opens on request.
+    if (matchMedia('(max-width: 900px)').matches) { minimapCard.classList.add('hidden'); setPressed(btnMap, false); }
     btnMap && btnMap.addEventListener('click', () => {
       const hidden = minimapCard.classList.toggle('hidden');
       setPressed(btnMap, !hidden);
@@ -2602,7 +2604,7 @@
           if (G.weapon) {
             setText(combatAmmoEl, String(G.weapon.ammo ?? 30));
             setText(combatReserveEl, String(G.weapon.reserve ?? 120));
-            setText(combatWeaponStateEl, 'INBOUND · STEER [WASD] · LOOK AROUND');
+            setText(combatWeaponStateEl, G.input.touch ? 'INBOUND · STEER WITH THE LEFT THUMB' : 'INBOUND · STEER [WASD] · LOOK AROUND');
           }
 
           if (u >= 1) {
@@ -2732,9 +2734,9 @@
             setText(combatReserveEl, String(G.weapon.reserve ?? 0));
             if (combatWeaponStateEl) {
               if (G.weapon.state === 'reload') setText(combatWeaponStateEl, 'RELOADING...');
-              else if ((G.weapon.ammo ?? 0) === 0 && (G.weapon.reserve ?? 0) === 0) setText(combatWeaponStateEl, 'EMPTY · FIND A SUPPLY CRATE [E]');
-              else if ((G.weapon.ammo ?? 0) <= 6) setText(combatWeaponStateEl, 'LOW AMMO · PRESS [R] TO RELOAD');
-              else setText(combatWeaponStateEl, 'READY · [R] RELOAD · RMB AIM');
+              else if ((G.weapon.ammo ?? 0) === 0 && (G.weapon.reserve ?? 0) === 0) setText(combatWeaponStateEl, G.input.touch ? 'EMPTY · FIND A SUPPLY CRATE' : 'EMPTY · FIND A SUPPLY CRATE [E]');
+              else if ((G.weapon.ammo ?? 0) <= 6) setText(combatWeaponStateEl, G.input.touch ? 'LOW AMMO · RELOAD' : 'LOW AMMO · PRESS [R] TO RELOAD');
+              else setText(combatWeaponStateEl, G.input.touch ? 'READY' : 'READY · [R] RELOAD · RMB AIM');
             }
           }
         }

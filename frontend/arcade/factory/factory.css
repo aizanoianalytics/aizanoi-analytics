@@ -1185,10 +1185,26 @@ body.mode-combat.is-ads #crosshair {
   #touch-dock { display: flex; }
 }
 html.is-touch #touch-dock { display: flex; }
+/* The hint explains the thumbs once; after the first touch the real buttons are on screen. */
+#ui:has(.touch.on) #touch-dock { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .lock-hint { display: none; }
+}
 
 @media (max-width: 900px) {
   .minimap-card {
+    left: auto;
+    right: 8px;
+    top: 168px;
+    bottom: auto;
+    padding: 6px;
+  }
+  .minimap-card.hidden {
     display: none;
+  }
+  #minimap {
+    width: 148px;
+    height: 148px;
   }
   .bookmark-bar {
     bottom: 8px;
@@ -1202,19 +1218,20 @@ html.is-touch #touch-dock { display: flex; }
     bottom: 92px;
   }
   .combat-health-card {
-    left: 12px;
+    left: 8px;
     right: auto;
-    width: 150px;
+    width: 132px;
     bottom: 12px;
   }
   .combat-ammo-card {
-    right: 12px;
-    min-width: 158px;
+    right: 8px;
+    min-width: 0;
+    max-width: calc(100vw - 156px);
     bottom: 12px;
   }
 }
 
-/* Phones and small tablets: the action buttons wrap under the title instead of running off the screen. */
+/* Phones and small tablets: the action buttons sit in one row under the title that scrolls sideways. */
 @media (max-width: 900px) {
   .hud-top {
     top: 8px;
@@ -1235,9 +1252,13 @@ html.is-touch #touch-dock { display: flex; }
     font-size: 13px;
   }
   .hud-actions {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: flex-start;
+    max-width: 100%;
     gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
   }
   #btn-help {
     position: relative;
@@ -1251,7 +1272,7 @@ html.is-touch #touch-dock { display: flex; }
     justify-content: center;
   }
   .toast-msg {
-    top: 196px;
+    top: 122px;
     width: max-content;
     max-width: calc(100vw - 24px);
   }
@@ -1269,7 +1290,7 @@ html.is-touch #touch-dock { display: flex; }
     display: none;
   }
   .combat-wave-strip {
-    top: 142px;
+    top: 104px;
     bottom: auto;
     max-width: calc(100vw - 16px);
   }
@@ -1281,7 +1302,7 @@ html.is-touch #touch-dock { display: flex; }
     display: none;
   }
   .combat-objective-bar {
-    top: 108px;
+    top: 62px;
     max-width: calc(100vw - 16px);
   }
   .ob-text {
@@ -1289,8 +1310,10 @@ html.is-touch #touch-dock { display: flex; }
     text-overflow: ellipsis;
   }
   .wave-banner {
+    top: 156px;
     width: max-content;
     max-width: calc(100vw - 24px);
+    font-size: 17px;
     text-align: center;
   }
   .help-modal, .mode-modal {

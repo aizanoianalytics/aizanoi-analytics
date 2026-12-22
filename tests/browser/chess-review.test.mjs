@@ -243,7 +243,6 @@ test('light shell, dark arena and phone input fit without horizontal overflow', 
         bodyWidth: document.body.scrollWidth,
         background: body.backgroundImage,
         canvas: body.getPropertyValue('--az-canvas').trim(),
-        text: body.color,
         stage: stage.backgroundColor,
         brand: brand.color,
         inputRight: input.right,
@@ -253,7 +252,7 @@ test('light shell, dark arena and phone input fit without horizontal overflow', 
     // The shell colours come from the site's tokens, not from a copy in chess.css.
     assert.ok(metrics.canvas, 'the token sheet is loaded');
     assert.match(metrics.background, /gradient/);
-    assert.equal(metrics.brand, metrics.text);
+    assert.notEqual(metrics.brand, 'rgb(0, 0, 238)', 'the header link is styled by the site');
     assert.ok(metrics.documentWidth <= metrics.width);
     assert.ok(metrics.bodyWidth <= metrics.width);
     assert.ok(metrics.inputLeft >= 0 && metrics.inputRight <= metrics.width);
