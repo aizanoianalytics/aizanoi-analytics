@@ -162,6 +162,8 @@
   font: 700 clamp(13px, 2.4vw, 18px)/1.2 system-ui, sans-serif; text-align: center;
   cursor: pointer; touch-action: manipulation;
 }
+/* Covered cards show only their top 22px, so the rank and suit sit at the top edge instead of the centre. */
+.az-arcade .ag-sol-col .ag-card { display: flex; justify-content: center; align-items: flex-start; padding-top: 3px; line-height: 1; }
 .az-arcade .ag-card.is-red { color: #b01e28; }
 .az-arcade .ag-card.is-back { background: repeating-linear-gradient(45deg, #274b73, #274b73 4px, #1b3a5e 4px, #1b3a5e 8px); color: transparent; border-color: #536a89; }
 .az-arcade .ag-card.is-selected { outline: 3px solid var(--ag-accent); outline-offset: -1px; background: #e4f6ea; }
@@ -185,7 +187,7 @@
   background: rgba(255, 255, 255, .04); color: #eef3ff; text-decoration: none; font-family: var(--az-font-ui, system-ui, sans-serif);
 }
 .az-arcade .az-arcade-links a strong { font-size: 14px; }
-.az-arcade .az-arcade-links a strong::after { content: " 97"; color: #7ff0c8; }
+.az-arcade .az-arcade-links a strong::after { content: " \2197"; color: #7ff0c8; }
 .az-arcade .az-arcade-links a span { color: #9aaac6; font-size: 12px; }
 .az-arcade .az-arcade-links a:hover, .az-arcade .az-arcade-links a:focus-visible { border-color: #7ff0c8; outline: none; }
 .az-arcade .az-arcade-links a:focus-visible { box-shadow: 0 0 0 3px rgba(127, 240, 200, .4); }

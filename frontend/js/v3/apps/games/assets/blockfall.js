@@ -16,11 +16,11 @@
     container.innerHTML = `
       <div class="ag-cab" data-game="blockfall">
         <div class="ag-bf">
-          <div class="ag-screen"><canvas data-bf-canvas width="${COLS * CELL}" height="${ROWS * CELL}" tabindex="0" aria-label="Blockfall playfield. On touch screens, tap left or right to move, upper center to rotate, lower center to drop, and double tap for hard drop."></canvas></div>
+          <div class="ag-screen"><canvas data-bf-canvas width="${COLS * CELL}" height="${ROWS * CELL}" tabindex="0" aria-label="Blockfall playfield. On touch screens, tap left or right to move, upper center to rotate, lower center to drop, and double tap the lower center for hard drop."></canvas></div>
           <div class="ag-side">
-            <div class="ag-stat"><span>Score</span><output data-bf-score>0</output></div>
-            <div class="ag-stat"><span>Lines</span><output data-bf-lines>0</output></div>
-            <div class="ag-stat"><span>Best</span><output data-bf-best>—</output></div>
+            <div class="ag-stat"><span>Score</span><output data-bf-score aria-live="off">0</output></div>
+            <div class="ag-stat"><span>Lines</span><output data-bf-lines aria-live="off">0</output></div>
+            <div class="ag-stat"><span>Best</span><output data-bf-best aria-live="off">—</output></div>
             <div class="ag-next"><span>Next</span><canvas data-bf-next width="${4 * CELL}" height="${4 * CELL}" aria-hidden="true"></canvas></div>
             <button class="ag-btn" type="button" data-bf-pause aria-pressed="false">Pause</button>
             <button class="ag-btn" type="button" data-bf-restart>New game</button>
@@ -28,7 +28,7 @@
           </div>
         </div>
         <p class="ag-status" data-bf-status></p>
-        <p class="ag-hint"><kbd>←</kbd><kbd>→</kbd> move · <kbd>↑</kbd> rotate · <kbd>↓</kbd> drop · <kbd>Space</kbd> hard drop · <kbd>P</kbd> pause. On touch, tap the playfield; double tap for hard drop.</p>
+        <p class="ag-hint"><kbd>←</kbd><kbd>→</kbd> move · <kbd>↑</kbd> rotate · <kbd>↓</kbd> drop · <kbd>Space</kbd> hard drop · <kbd>P</kbd> pause. On touch, tap a side to move, the top to rotate, the bottom to drop; double tap the bottom for hard drop.</p>
       </div>`;
 
     const canvas = container.querySelector('[data-bf-canvas]');
@@ -45,7 +45,7 @@
     let paused = false;
 
     let grid, piece, next, dropCounter, dropInterval, score, lines, over = false, raf, disposed = false;
-    let lastTouchAt = 0;
+    let lastDropTapAt = -Infinity;
 
     function emptyGrid() { return Array.from({ length: ROWS }, () => Array(COLS).fill(null)); }
     function spawn() {
@@ -68,9 +68,10 @@
     }
     function rotate() {
       const rotated = piece.cells[0].map((_, i) => piece.cells.map((row) => row[i]).reverse());
-      if (!collide(piece.x, piece.y, rotated)) piece.cells = rotated;
-      else if (!collide(piece.x - 1, piece.y, rotated)) { piece.x -= 1; piece.cells = rotated; }
-      else if (!collide(piece.x + 1, piece.y, rotated)) { piece.x += 1; piece.cells = rotated; }
+      // An upright I piece at the right wall needs three columns to lie down; the others need one.
+      const kicks = rotated[0].length === 4 ? [0, -1, 1, -2, -3] : [0, -1, 1];
+      const kick = kicks.find((dx) => !collide(piece.x + dx, piece.y, rotated));
+      if (kick !== undefined) { piece.x += kick; piece.cells = rotated; }
     }
     function merge() {
       piece.cells.forEach((row, y) => row.forEach((value, x) => {
@@ -139,6 +140,7 @@
       const delta = timestamp - (loop.last || timestamp);
       loop.last = timestamp;
       if (!container.isConnected) { dispose(); return; }
+      if (!over && !paused && !utils.onScreen(container)) togglePause();
       if (!over && !paused) {
         dropCounter += delta;
         if (dropCounter > dropInterval) drop();
@@ -184,15 +186,15 @@
     const keydown = (event) => {
       if (!utils.acceptsKey(container, event, canvas)) return;
       const key = event.key;
-      if (key.toLowerCase() === 'p' && !over) { event.preventDefault(); togglePause(); return; }
-      if ((key === ' ' || key === 'Enter') && over) { event.preventDefault(); restart(); return; }
+      if (key.toLowerCase() === 'p' && !over) { event.preventDefault(); if (!event.repeat) togglePause(); return; }
+      if ((key === ' ' || key === 'Enter') && over) { event.preventDefault(); if (!event.repeat) restart(); return; }
       if (over || paused) return;
       if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', ' '].includes(key)) event.preventDefault();
       if (key === 'ArrowLeft' && !collide(piece.x - 1, piece.y, piece.cells)) piece.x--;
       else if (key === 'ArrowRight' && !collide(piece.x + 1, piece.y, piece.cells)) piece.x++;
       else if (key === 'ArrowDown') drop();
       else if (key === 'ArrowUp') rotate();
-      else if (key === ' ') hardDrop();
+      else if (key === ' ' && !event.repeat) hardDrop();
     };
     const pointerdown = (event) => {
       canvas.focus({ preventScroll: true });
@@ -200,15 +202,13 @@
       event.preventDefault();
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const now = performance.now();
-      if (now - lastTouchAt < 320) {
-        lastTouchAt = 0;
-        hardDrop();
-        return;
-      }
-      lastTouchAt = now;
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
+      // Only a double tap in the drop zone hard-drops; quick taps at the sides are fast moves.
+      const now = performance.now();
+      const inDropZone = x >= .34 && x <= .66 && y >= .52;
+      if (inDropZone && now - lastDropTapAt < 320) { lastDropTapAt = -Infinity; hardDrop(); return; }
+      lastDropTapAt = inDropZone ? now : -Infinity;
       if (x < .34) {
         if (!collide(piece.x - 1, piece.y, piece.cells)) piece.x--;
       } else if (x > .66) {

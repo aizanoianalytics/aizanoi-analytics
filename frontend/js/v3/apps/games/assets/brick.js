@@ -1,20 +1,20 @@
 /** Aizanoi Arcade — Strata Breaker. Explicit mount/dispose factory; styling lives in arcade.css. */
 (function () {
   'use strict';
-  const W = 400, H = 300, PADDLE_W = 76, PADDLE_H = 11, BALL_R = 6;
+  const W = 400, H = 300, PADDLE_W = 76, PADDLE_H = 11, PADDLE_SPEED = 6.5, BALL_R = 6;
   const FRAME_MS = 1000 / 60;
   const FONT = '"Inter", system-ui, "Segoe UI", sans-serif';
 
   function mount(container) {
     const utils = window.AizanoiGames;
     let paddleX, ballX, ballY, ballDX, ballDY, bricks, score, lives, over, won, particles = [], trail = [], paused = false;
-    let rafId = null, lastFrame = 0, accumulator = 0, disposed = false;
+    let rafId = null, lastFrame = 0, accumulator = 0, held = 0, disposed = false;
 
     container.innerHTML = `
       <div class="ag-cab" data-game="brick">
         <div class="ag-hud">
-          <div class="ag-stat"><span>Score</span><output id="brick-score">0000</output></div>
-          <div class="ag-stat"><span>Lives</span><output id="brick-lives" aria-label="Lives left">3</output></div>
+          <div class="ag-stat"><span>Score</span><output id="brick-score" aria-live="off">0000</output></div>
+          <div class="ag-stat"><span>Lives</span><output id="brick-lives" aria-live="off" aria-label="Lives left">3</output></div>
         </div>
         <div class="ag-screen"><canvas id="brick-canvas" width="${W}" height="${H}" tabindex="0" aria-label="Strata Breaker playfield. Move the paddle with the arrow keys, the mouse, or by dragging a finger across the playfield."></canvas></div>
         <p class="ag-status" id="brick-status"></p>
@@ -41,6 +41,7 @@
       if (!lastFrame) lastFrame = now;
       const elapsed = Math.min(80, Math.max(0, now - lastFrame));
       lastFrame = now;
+      if (!paused && !over && !utils.onScreen(container)) togglePause();
       if (!paused && !over) {
         accumulator += elapsed;
         let steps = 0;
@@ -53,7 +54,7 @@
 
     function init() {
       paddleX = (W - PADDLE_W) / 2; ballX = W / 2; ballY = H - 38; ballDX = 3; ballDY = -3;
-      score = 0; lives = 3; over = false; won = false; paused = false; particles = []; trail = [];
+      score = 0; lives = 3; over = false; won = false; paused = false; held = 0; particles = []; trail = [];
       utils.setPauseButton(container, false);
       stopLoop();
       bricks = [];
@@ -66,11 +67,15 @@
 
     function onKey(e) {
       if (!utils.acceptsKey(container, e, canvas)) return;
-      if (e.key === 'ArrowLeft') { e.preventDefault(); paddleX = Math.max(0, paddleX - 22); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); paddleX = Math.min(W - PADDLE_W, paddleX + 22); }
-      else if ((e.key === ' ' || e.key === 'Enter') && over) { e.preventDefault(); init(); }
-      else if (e.key.toLowerCase() === 'p' && !over) { e.preventDefault(); togglePause(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); if (!e.repeat) { held = -1; movePaddle(-22); } }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); if (!e.repeat) { held = 1; movePaddle(22); } }
+      else if ((e.key === ' ' || e.key === 'Enter') && over) { e.preventDefault(); if (!e.repeat) init(); }
+      else if (e.key.toLowerCase() === 'p' && !over) { e.preventDefault(); if (!e.repeat) togglePause(); }
     }
+    function movePaddle(dx) { paddleX = Math.max(0, Math.min(W - PADDLE_W, paddleX + dx)); }
+    // Holding an arrow glides every step, instead of waiting for the system's key-repeat delay.
+    function onKeyUp(e) { if ((e.key === 'ArrowLeft' && held < 0) || (e.key === 'ArrowRight' && held > 0)) held = 0; }
+    function releaseKeys() { held = 0; }
     function onPointer(e) {
       const rect = canvas.getBoundingClientRect();
       if (!rect.width) return;
@@ -88,6 +93,7 @@
     function resetBall() { ballX = W / 2; ballY = H - 38; ballDX = Math.random() > .5 ? 3 : -3; ballDY = -3; paddleX = (W - PADDLE_W) / 2; trail = []; }
 
     function tickStep() {
+      if (held) movePaddle(held * PADDLE_SPEED);
       particles.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += .08; p.life--; });
       particles = particles.filter((p) => p.life > 0);
       trail.push({ x: ballX, y: ballY }); if (trail.length > 7) trail.shift();
@@ -146,7 +152,7 @@
 
     function togglePause() {
       if (over) return;
-      paused = !paused;
+      paused = !paused; held = 0;
       utils.setPauseButton(container, paused);
       say(paused ? 'Paused' : 'Resumed');
       if (!paused && rafId === null) startLoop();
@@ -167,12 +173,16 @@
       stopLoop();
       say.dispose();
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', releaseKeys);
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('pointermove', onPointer);
       canvas.removeEventListener('pointerdown', onPointerDown);
     }
 
     window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', releaseKeys);
     document.addEventListener('visibilitychange', onVisibility);
     canvas.addEventListener('pointermove', onPointer);
     canvas.addEventListener('pointerdown', onPointerDown);

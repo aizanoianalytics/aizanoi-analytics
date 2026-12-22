@@ -170,7 +170,8 @@
       state.spawnTail.push(color);
       if (state.spawnTail.length > 2) state.spawnTail.shift();
       const back = state.balls[state.balls.length - 1];
-      const s = back ? back.s - SPACING : 8;
+      // New orbs always enter at the rim; when the tail was burst they run to catch the chain up.
+      const s = back ? Math.min(8, back.s - SPACING) : 8;
       state.balls.push({ color, s });
       state.spawned += 1;
     }
@@ -293,6 +294,10 @@
   }
 
   function mount(host) {
+    const utils = window.AizanoiGames;
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let aimPointer = null;
+    let told = { level: 1, lives: 3, over: null };
     let state = createState(1, Math.random, buildTrack());
     let paused = false;
     let disposed = false;
@@ -303,17 +308,17 @@
     host.innerHTML = [
       '<div class="ag-cab" data-game="zuma">',
       '<div class="ag-hud">',
-      '<div class="ag-stat"><span>Score</span><output data-zm-score>0</output></div>',
-      '<div class="ag-stat"><span>Chamber</span><output data-zm-level>1/5</output></div>',
-      '<div class="ag-stat"><span>Guards</span><output data-zm-lives>3</output></div>',
-      '<div class="ag-stat"><span>Combo</span><output data-zm-combo>×0</output></div>',
+      '<div class="ag-stat"><span>Score</span><output data-zm-score aria-live="off">0</output></div>',
+      '<div class="ag-stat"><span>Chamber</span><output data-zm-level aria-live="off">1/5</output></div>',
+      '<div class="ag-stat"><span>Guards</span><output data-zm-lives aria-live="off">3</output></div>',
+      '<div class="ag-stat"><span>Combo</span><output data-zm-combo aria-live="off">×0</output></div>',
       '</div>',
-      '<div class="ag-screen"><canvas data-zm-canvas width="480" height="640" tabindex="0" role="img" aria-label="Marble Serpent playfield. Aim with pointer or arrow keys, fire with tap, click or Space."></canvas></div>',
+      '<div class="ag-screen"><canvas data-zm-canvas width="480" height="640" tabindex="0" aria-label="Marble Serpent playfield. Aim with the pointer or the left and right arrow keys, fire with a tap, a click or Space."></canvas></div>',
       '<div class="ag-toolbar"><span class="ag-best">Orbs <b data-zm-shots>0</b></span><span class="ag-spacer"></span>',
       '<button class="ag-btn" type="button" data-zm-pause>Pause</button>',
       '<button class="ag-btn" type="button" data-zm-new>New run</button></div>',
-      '<p class="ag-status" data-zm-status role="status"></p>',
-      '<p class="ag-hint">Aim with mouse, touch-drag or <kbd>←</kbd><kbd>→</kbd> · tap or click to fire · match 3+ to burst · <kbd>Space</kbd> fire · <kbd>P</kbd> pause · <kbd>N</kbd> new run.</p>',
+      '<p class="ag-status" data-zm-status></p>',
+      '<p class="ag-hint">Aim with the mouse or <kbd>←</kbd><kbd>→</kbd> · click to fire · on touch, tap, or drag to aim and lift to fire · match 3+ to burst · <kbd>Space</kbd> fire · <kbd>P</kbd> pause · <kbd>N</kbd> new run.</p>',
       '</div>',
     ].join('');
     const cab = host.querySelector('.ag-cab');
@@ -326,6 +331,7 @@
     const comboEl = host.querySelector('[data-zm-combo]');
     const shotsEl = host.querySelector('[data-zm-shots]');
     const pauseBtn = host.querySelector('[data-zm-pause]');
+    const say = utils.liveRegion(cab);
 
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = W * dpr;
@@ -381,8 +387,28 @@
     function handlePointerDown(event) {
       event.preventDefault();
       canvas.focus({ preventScroll: true });
+      if (event.pointerType !== 'mouse') {
+        // A finger hides what it aims at: it aims while it is down and fires when it lifts.
+        if (aimPointer !== null) return;
+        aimPointer = event.pointerId;
+        canvas.setPointerCapture?.(event.pointerId);
+        handlePointerMove(event);
+        return;
+      }
+      if (event.button > 0) return;
       const point = canvasPoint(event);
       fireTowards(point.x, point.y);
+    }
+
+    function handlePointerUp(event) {
+      if (event.pointerId !== aimPointer) return;
+      aimPointer = null;
+      const point = canvasPoint(event);
+      fireTowards(point.x, point.y);
+    }
+
+    function handlePointerCancel(event) {
+      if (event.pointerId === aimPointer) aimPointer = null;
     }
 
     function handleClick(event) {
@@ -390,6 +416,7 @@
       if (!target || !cab.contains(target)) return;
       if (target.hasAttribute('data-zm-new')) {
         newRun();
+        canvas.focus({ preventScroll: true });
       } else if (target.hasAttribute('data-zm-pause')) {
         togglePause();
         canvas.focus({ preventScroll: true });
@@ -397,7 +424,7 @@
     }
 
     function handleKeydown(event) {
-      if (!cab.contains(document.activeElement) && document.activeElement !== document.body) return;
+      if (!utils.acceptsKey(host, event, canvas)) return;
       const key = event.key;
       if (key === 'ArrowLeft') {
         event.preventDefault();
@@ -413,10 +440,10 @@
         );
       } else if (key === 'p' || key === 'P') {
         event.preventDefault();
-        togglePause();
+        if (!event.repeat) togglePause();
       } else if (key === 'n' || key === 'N') {
         event.preventDefault();
-        newRun();
+        if (!event.repeat) newRun();
       }
     }
 
@@ -424,11 +451,17 @@
       if (state.over) return;
       paused = !paused;
       pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+      say(paused ? 'Paused' : 'Resumed');
       last = performance.now();
+    }
+
+    function handleVisibility() {
+      if (document.hidden && !paused) togglePause();
     }
 
     function newRun() {
       state = createState(1, Math.random, buildTrack());
+      told = { level: 1, lives: 3, over: null };
       paused = false;
       pauseBtn.textContent = 'Pause';
       last = performance.now();
@@ -436,12 +469,19 @@
     }
 
     function syncHud() {
-      scoreEl.textContent = String(state.score);
-      levelEl.textContent = `${state.level}/${MAX_LEVEL}`;
-      livesEl.textContent = String(state.lives);
-      comboEl.textContent = `×${state.combo}`;
-      shotsEl.textContent = String(state.fired);
-      status.textContent = statusText(state);
+      utils.setText(scoreEl, state.score);
+      utils.setText(levelEl, `${state.level}/${MAX_LEVEL}`);
+      utils.setText(livesEl, state.lives);
+      utils.setText(comboEl, `×${state.combo}`);
+      utils.setText(shotsEl, state.fired);
+      utils.setText(status, statusText(state));
+      // The visible line changes with every orb; screen readers only hear the milestones.
+      if (state.over !== told.over || state.level !== told.level || state.lives !== told.lives) {
+        say(state.over ? statusText(state) : state.lives < told.lives
+          ? `A serpent slipped through. ${state.lives} guard${state.lives === 1 ? '' : 's'} left.`
+          : `Chamber ${state.level} of ${MAX_LEVEL}.`);
+        told = { level: state.level, lives: state.lives, over: state.over };
+      }
     }
 
     function update(dt) {
@@ -524,7 +564,7 @@
     function render() {
       const track = state.track;
       ctx.save();
-      if (state.shake > 0) {
+      if (state.shake > 0 && !calm?.matches) {
         ctx.translate((state.random() - 0.5) * state.shake, (state.random() - 0.5) * state.shake);
       }
       const bg = ctx.createLinearGradient(0, 0, 0, H);
@@ -638,7 +678,7 @@
       ctx.strokeStyle = PAINT.brass;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(6, -8, 30, 16, 6);
+      if (ctx.roundRect) ctx.roundRect(6, -8, 30, 16, 6); else ctx.rect(6, -8, 30, 16);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
@@ -696,7 +736,7 @@
         ctx.font = TYPE.body;
         ctx.fillText(`Score ${state.score} · chamber ${state.level}`, W / 2, H / 2 + 20);
       }
-      if (state.flash > 0) {
+      if (state.flash > 0 && !calm?.matches) {
         ctx.fillStyle = `rgba(229,72,77,${state.flash * 0.35})`;
         ctx.fillRect(0, 0, W, H);
       }
@@ -708,6 +748,7 @@
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
       elapsed += dt;
+      if (!paused && !state.over && !utils.onScreen(host)) togglePause();
       if (!paused && !state.over) update(dt);
       else if (state.banner && !state.over) {
         state.banner.age += dt;
@@ -720,6 +761,9 @@
 
     canvas.addEventListener('pointermove', handlePointerMove);
     canvas.addEventListener('pointerdown', handlePointerDown);
+    canvas.addEventListener('pointerup', handlePointerUp);
+    canvas.addEventListener('pointercancel', handlePointerCancel);
+    document.addEventListener('visibilitychange', handleVisibility);
     cab.addEventListener('click', handleClick);
     document.addEventListener('keydown', handleKeydown);
     syncHud();
@@ -732,6 +776,10 @@
       cancelAnimationFrame(raf);
       canvas.removeEventListener('pointermove', handlePointerMove);
       canvas.removeEventListener('pointerdown', handlePointerDown);
+      canvas.removeEventListener('pointerup', handlePointerUp);
+      canvas.removeEventListener('pointercancel', handlePointerCancel);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      say.dispose();
       cab.removeEventListener('click', handleClick);
       document.removeEventListener('keydown', handleKeydown);
     };
