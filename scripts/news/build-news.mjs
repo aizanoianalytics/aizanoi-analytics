@@ -24,6 +24,7 @@ const staticSitemapEntries = Object.freeze([
   ['/tv/', '2026-08-24'],
   ['/analytics/', '2026-08-25'],
   ['/analytics/markets/', '2026-09-10'],
+  ['/analytics/football/', '2026-12-22'],
   ['/analytics/dashboards/new-hr-collection/', '2026-09-03'],
   ['/analytics/dashboards/new-hr-collection/pacs/', '2026-09-03'],
   ['/analytics/dashboards/new-hr-collection/recruitment-analytics/', '2026-09-03'],

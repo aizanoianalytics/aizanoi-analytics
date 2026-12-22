@@ -220,7 +220,7 @@ test('routine browser topology preserves exactly-once coverage and independent r
   const expected = [
     'tests/browser/aizanoi-factory.test.mjs', 'tests/aizanoi-browser-smoke.mjs',
     'tests/browser/aizanoi-os-launch.test.mjs', 'tests/browser/aizanoi-os-kasaba-arena.test.mjs', 'tests/browser/aizanoi-os-snake-royale.test.mjs',
-    'tests/browser/aizanoi-os-videos.test.mjs', 'tests/browser/winamp-library.test.mjs',
+    'tests/browser/aizanoi-os-videos.test.mjs', 'tests/browser/winamp-library.test.mjs', 'tests/browser/analytics-football.test.mjs',
     'tests/browser/nginx-production-policy.test.mjs', 'tests/representative-a11y.mjs',
     'tests/recruitment-university-browser-qa.mjs',
     'tests/cross-browser-critical.mjs', 'tests/cross-device-critical.mjs', 'tests/service-worker-browser.mjs',

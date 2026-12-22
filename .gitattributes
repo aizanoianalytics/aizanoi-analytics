@@ -2,3 +2,5 @@
 frontend/worlds/shared/vendor/*.js -whitespace
 # Byte-identical third-party datasets: never normalise line endings and keep them out of text diffs.
 analytics/football/data/raw/*.csv -text -diff
+# Generated football-centre shards (scripts/football/build-football.mjs).
+frontend/analytics/football/data/** -text -diff linguist-generated=true
