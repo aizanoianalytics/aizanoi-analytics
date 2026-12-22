@@ -80,6 +80,7 @@ export class Store {
         if (!sealed.has(name)) out.push(`${name} is not in the ledger`);
         else if (sealed.get(name) !== sheet.recordedAt) out.push(`${name} and the ledger disagree on the time`);
         if (!entrants.has(sheet.entrant)) out.push(`${sheet.entrant} is not a listed entrant`);
+        if (sheet.prompt !== null && typeof sheet.web !== 'boolean') out.push(`${name} does not say whether web search was on`);
         for (const item of sheet.predictions) {
           if (!known.has(item.match)) out.push(`${name} forecasts an unknown match ${item.match}`);
           const wrong = fault(item);

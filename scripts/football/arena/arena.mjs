@@ -1,32 +1,33 @@
 // Runs the prediction arena from files. It calls no model and needs no key.
 //
-//   open    --id 2027-w02 --fixtures fixtures.csv [--leagues T1,E0] [--title "..."]
-//   replay  --id replay-t1-2025-26 --league T1 --season 2025-26 --last 45
-//   prompt  --id 2027-w02 > prompt.txt
-//   submit  --id 2027-w02 --entrant <id> --model <exact model name> --file answer.json [--method api|chat]
+//   open    --id 2027-w02 --fixtures fixtures.csv --leagues T1 [--until 2027-01-11] [--title "..."]
+//   prompt  --id 2027-w02                        the text to paste into every model's chat
+//   paste   --id 2027-w02 --file answers.txt     read the pasted answers; add --record to seal them
 //   settle  --id 2027-w02
 //   check   [--write]
+//   replay  --id replay-t1-2025-26 --league T1 --season 2025-26 --last 54
 //
 // See index.md in this folder for the weekly routine.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { COL, dayToIso, implied, isoToDay, outcome } from '../../../frontend/analytics/football/core.js';
+import { COL, dayToIso, implied, isoToDay, outcome, slugify } from '../../../frontend/analytics/football/core.js';
 import { fault } from '../../../frontend/analytics/football/lab/arena.js';
 import { MODEL, expected, outcomes } from '../../../frontend/analytics/football/lab/model.js';
+import { PROMPT, promptText, readAnswer, splitAnswers } from '../../../frontend/analytics/football/lab/prompt.js';
 import { SIDES, happened } from '../../../frontend/analytics/football/lab/score.js';
 import { table } from '../../../frontend/analytics/football/lab/simulate.js';
 import { DISPLAY } from '../config.mjs';
-import { ROOT, loadIndex, walk } from '../lab/history.mjs';
+import { ROOT, loadIndex, loadSeason, walk } from '../lab/history.mjs';
 import { RULES } from '../lab/rules.mjs';
 import { keptName } from '../matches.mjs';
 import { Store } from './store.mjs';
 
 const ARENA = path.join(ROOT, 'frontend/analytics/football/arena');
-const PROMPTS = { v1: 'prompt-v1.md' };
-export const PROMPT = 'v1';
 const STALE_DAYS = 21;
+/** One person pastes the answers from a phone, so a round stays about one matchday long. */
+const MOST = 12;
 const DAY = 86400000;
 const round4 = (value) => Math.round(value * 1e4) / 1e4;
 const chances = (chance) => Object.fromEntries(SIDES.map((side) => [side, round4(chance[side])]));
@@ -81,7 +82,9 @@ const HOUSE = [
 ];
 
 /** Every league match with the house forecasts made before it, and the closing state of every season. */
+let past = null;
 function history() {
+  if (past) return past;
   const shares = new Map();
   const before = new Map();
   const { seasons, elo: ratings } = walk(loadIndex(), (item, match) => {
@@ -94,23 +97,24 @@ function history() {
     const side = happened(row[COL.fh], row[COL.fa]);
     for (const key of SIDES) share[key] += ((key === side) - share[key]) * 0.002;
   });
-  return { seasons, ratings, shares, before };
+  past = { seasons, ratings, shares, before };
+  return past;
 }
 
 const saveHouse = (store, round, at, made) => {
   for (const { entrant, model } of HOUSE) {
     const predictions = round.matches.flatMap((match) => { const chance = made(entrant, match); return chance ? [{ match: match.id, ...chances(chance) }] : []; });
-    if (predictions.length) store.seal(`rounds/${round.id}/p/${entrant}.json`, { round: round.id, entrant, model, prompt: null, method: 'house', recordedAt: at, predictions }, at);
+    if (predictions.length) store.seal(`rounds/${round.id}/p/${entrant}.json`, { round: round.id, entrant, model, prompt: null, web: null, recordedAt: at, predictions }, at);
   }
 };
 
-export function openRound(store, { id, csv, leagues = null, title = id, now = new Date() }) {
+export function openRound(store, { id, csv, leagues = null, until = null, title = id, now = new Date() }) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error('A round id has lower-case letters, digits and hyphens only.');
   const at = now.toISOString();
   const { seasons, ratings, shares } = history();
   const latest = new Map(seasons.map((item) => [item.league.id, item]));
   const oddsOf = new Map();
-  const matches = readFixtures(csv).filter((row) => (!leagues || leagues.includes(row.division)) && latest.has(row.division)).map((row) => {
+  const matches = readFixtures(csv).filter((row) => (!leagues || leagues.includes(row.division)) && (!until || row.kickoff.slice(0, 10) <= until) && latest.has(row.division)).map((row) => {
     const item = latest.get(row.division);
     const { country } = item.league;
     const find = (raw) => {
@@ -131,6 +135,7 @@ export function openRound(store, { id, csv, leagues = null, title = id, now = ne
     return match;
   }).sort((a, b) => (a.kickoff < b.kickoff ? -1 : a.kickoff > b.kickoff ? 1 : a.id < b.id ? -1 : 1));
   if (!matches.length) throw new Error('No fixtures are left after filtering.');
+  if (matches.length > MOST) throw new Error(`${matches.length} matches are too many for one round by hand (at most ${MOST}). Choose fewer with --leagues or --until.`);
   const round = { id, kind: 'live', title, openedAt: at, prompt: PROMPT, matches };
   store.seal(`rounds/${id}/round.json`, round, at);
   saveHouse(store, round, at, (entrant, match) => {
@@ -169,39 +174,77 @@ export function replayRound(store, { id, league, season, last, now = new Date() 
   return round;
 }
 
-/** The text every AI entrant gets: the same words and the same facts. */
-export function promptFor(round) {
-  const about = (name, club) => `${name}: ${club.place ? `place ${club.place}, ` : ''}${club.points} points from ${club.played} matches, goals ${club.scored}-${club.conceded}. Last five, oldest first: ${club.lastFive.join('; ') || 'none yet'}.`;
-  const intro = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), PROMPTS[round.prompt]), 'utf8').trim();
-  const names = new Map(loadIndex().leagues.map((league) => [league.id, league.name]));
-  return `${intro}\n\n${round.matches.map((match) => `Match ${match.id}\n${names.get(match.league)} ${match.season}, kick-off ${match.kickoff.slice(0, 16).replace('T', ' ')} UTC\n${match.home[1]} (home) v ${match.away[1]} (away)\n${about(match.home[1], match.facts.home)}\n${about(match.away[1], match.facts.away)}`).join('\n\n')}\n`;
-}
+export const promptFor = (round) => { const names = new Map(loadIndex().leagues.map((league) => [league.id, league.name])); return promptText(round, (id) => names.get(id)); };
 
-export function submit(store, { id, entrant, model, answer, method = 'api', now = new Date() }) {
+/** Seal one entrant's forecasts. Matches that have kicked off are refused. */
+export function submit(store, { id, entrant, model, web, predictions, now = new Date() }) {
   const round = store.read(`rounds/${id}/round.json`);
   const listed = store.read('entrants.json').entrants.find((item) => item.id === entrant);
   if (!listed) throw new Error(`Add ${entrant} to entrants.json first.`);
   if (listed.kind !== 'ai') throw new Error(`${entrant} is a house entrant; its forecasts are made when a round opens.`);
-  if (!model) throw new Error('Give the exact model name with --model.');
-  if (!['api', 'chat'].includes(method)) throw new Error('The method is api or chat.');
+  if (!model) throw new Error('The model name is missing.');
+  if (typeof web !== 'boolean') throw new Error('Say whether web search was on.');
   const known = new Map(round.matches.map((match) => [match.id, match]));
   const seen = new Set();
   const late = [];
-  const predictions = answer.predictions.flatMap((item) => {
-    const match = known.get(item.match);
-    if (!match) throw new Error(`Unknown match ${item.match}.`);
-    if (seen.has(item.match)) throw new Error(`${item.match} is forecast twice.`);
-    seen.add(item.match);
-    const wrong = fault(item);
-    if (wrong) throw new Error(`${item.match}: ${wrong}.`);
-    if (round.kind === 'live' && now.getTime() >= Date.parse(match.kickoff)) { late.push(item.match); return []; }
-    return [{ match: item.match, home: item.home, draw: item.draw, away: item.away }];
+  const kept = predictions.flatMap(({ match: key, home, draw, away }) => {
+    const match = known.get(key);
+    if (!match) throw new Error(`Unknown match ${key}.`);
+    if (seen.has(key)) throw new Error(`${key} is forecast twice.`);
+    seen.add(key);
+    const wrong = fault({ home, draw, away });
+    if (wrong) throw new Error(`${key}: ${wrong}.`);
+    if (round.kind === 'live' && now.getTime() >= Date.parse(match.kickoff)) { late.push(key); return []; }
+    return [{ match: key, home, draw, away }];
   });
-  if (!predictions.length) throw new Error('Every match in this answer has already kicked off.');
+  if (!kept.length) throw new Error('Every match in this answer has already kicked off.');
   const at = now.toISOString();
-  store.seal(`rounds/${id}/p/${entrant}.json`, { round: id, entrant, model, prompt: round.prompt, method, recordedAt: at, predictions }, at);
-  return { recorded: predictions.length, late, missing: round.matches.filter((match) => !seen.has(match.id)).map((match) => match.id) };
+  store.seal(`rounds/${id}/p/${entrant}.json`, { round: id, entrant, model, prompt: round.prompt, web, recordedAt: at, predictions: kept }, at);
+  return { recorded: kept.length, late };
 }
+
+/**
+ * Read a text file of pasted answers. Without `record` nothing is written, so
+ * the report can be checked first. An answer with a missing or unreadable match
+ * is not recorded unless `partial` is set; the gaps then score as thirds.
+ */
+export function paste(store, { id, text, record = false, partial = false, now = new Date() }) {
+  const round = store.read(`rounds/${id}/round.json`);
+  const { blocks, stray } = splitAnswers(text);
+  const seen = new Set();
+  const reports = blocks.map(({ model, web, lines }) => {
+    const { entrants } = store.read('entrants.json');
+    const entrant = slugify(model);
+    const listed = entrants.find((item) => item.id === entrant);
+    const { predictions, missing, wrong } = readAnswer(round, lines);
+    const stops = [];
+    if (!entrant) stops.push('The model name is missing.');
+    if (web === null) stops.push('It does not say whether web search was on or off.');
+    if (listed && listed.kind !== 'ai') stops.push('This name belongs to one of our own entrants.');
+    if (seen.has(entrant)) stops.push('This model appears twice in the text.');
+    if (store.has(`rounds/${id}/p/${entrant}.json`)) stops.push('This model has already answered in this round.');
+    if (!predictions.length) stops.push('No forecast could be read.');
+    else if (!partial) stops.push(...wrong, ...(missing.length ? [`No line for ${missing.length === 1 ? 'match' : 'matches'} ${missing.join(', ')}.`] : []));
+    seen.add(entrant);
+    const late = round.matches.filter((match) => predictions.some((item) => item.match === match.id) && round.kind === 'live' && now.getTime() >= Date.parse(match.kickoff)).length;
+    if (predictions.length && late === predictions.length) stops.push('Every match has already kicked off.');
+    const report = { model, entrant, web, read: predictions.length, late, missing, wrong, stops, isNew: !listed, recorded: false };
+    if (record && !stops.length) {
+      if (!listed) store.write('entrants.json', { entrants: [...entrants, { id: entrant, name: model, kind: 'ai', note: 'Answers the round’s text in its own chat, pasted by hand.' }] });
+      submit(store, { id, entrant, model, web, predictions, now });
+      report.recorded = true;
+    }
+    return report;
+  });
+  return { reports, stray };
+}
+
+const describe = (report, total) => [
+  `${report.model || '(no model name)'}, web search ${report.web === null ? 'not stated' : report.web ? 'on' : 'off'}: ${report.read} of ${total} matches read${report.isNew && report.entrant ? ', new entrant' : ''}`,
+  ...(report.late ? [`  ${report.late} already kicked off and will not count`] : []),
+  ...(report.stops.length ? report.stops.map((text) => `  ${text}`) : [...report.wrong.map((text) => `  ${text}`), ...(report.missing.length ? [`  Left out: ${report.missing.join(', ')}`] : [])]),
+  `  ${report.recorded ? 'RECORDED' : report.stops.length ? 'NOT RECORDED' : 'Ready to record'}`,
+].join('\n');
 
 /** Fill in results from the season files. A match moved by more than three days is void for everyone. */
 export function settle(store, { id, load }) {
@@ -225,16 +268,29 @@ export function settle(store, { id, load }) {
 
 export const refresh = (store) => store.write('index.json', store.index());
 
-async function main() {
-  const { positionals: [command], values } = parseArgs({ allowPositionals: true, options: Object.fromEntries(['id', 'fixtures', 'leagues', 'title', 'league', 'season', 'last', 'entrant', 'model', 'file', 'method', 'write'].map((name) => [name, { type: name === 'write' ? 'boolean' : 'string' }])) });
+const OPTIONS = { id: 'string', fixtures: 'string', leagues: 'string', until: 'string', title: 'string', league: 'string', season: 'string', last: 'string', file: 'string', record: 'boolean', partial: 'boolean', write: 'boolean' };
+
+function main() {
+  const { positionals: [command], values } = parseArgs({ allowPositionals: true, options: Object.fromEntries(Object.entries(OPTIONS).map(([name, type]) => [name, { type }])) });
   const store = new Store(ARENA);
-  if (command === 'open') { const round = openRound(store, { id: values.id, csv: readFileSync(values.fixtures, 'utf8'), leagues: values.leagues?.split(','), title: values.title }); refresh(store); console.log(`Opened ${round.id} with ${round.matches.length} matches. First kick-off ${round.matches[0].kickoff}.`); } else if (command === 'replay') { const round = replayRound(store, { id: values.id, league: values.league, season: values.season, last: Number(values.last) }); refresh(store); console.log(`Made replay ${round.id} with ${round.matches.length} matches.`); } else if (command === 'prompt') console.log(promptFor(store.read(`rounds/${values.id}/round.json`)));
-  else if (command === 'submit') { const done = submit(store, { id: values.id, entrant: values.entrant, model: values.model, method: values.method, answer: JSON.parse(readFileSync(values.file, 'utf8')) }); refresh(store); console.log(`Recorded ${done.recorded} forecasts.${done.late.length ? ` Too late: ${done.late.join(', ')}.` : ''}${done.missing.length ? ` Missing: ${done.missing.join(', ')}.` : ''}`); } else if (command === 'settle') { const { loadSeason } = await import('../lab/history.mjs'); const open = settle(store, { id: values.id, load: loadSeason }); refresh(store); console.log(open.length ? `Still to come: ${open.join(', ')}.` : 'Every match has a result.'); } else if (command === 'check') {
-    if (values.write) refresh(store);
-    const problems = store.problems();
-    if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
-    console.log('The arena record is intact.');
-  } else { console.error('Commands: open, replay, prompt, submit, settle, check. See scripts/football/arena/index.md.'); process.exit(1); }
+  const commands = {
+    open() { const round = openRound(store, { id: values.id, csv: readFileSync(values.fixtures, 'utf8'), leagues: values.leagues?.split(','), until: values.until, title: values.title }); console.log(`Opened ${round.id} with ${round.matches.length} matches. First kick-off ${round.matches[0].kickoff}.`); },
+    replay() { const round = replayRound(store, { id: values.id, league: values.league, season: values.season, last: Number(values.last) }); console.log(`Made replay ${round.id} with ${round.matches.length} matches.`); },
+    prompt() { process.stdout.write(promptFor(store.read(`rounds/${values.id}/round.json`))); },
+    paste() {
+      const { reports, stray } = paste(store, { id: values.id, text: readFileSync(values.file, 'utf8'), record: values.record, partial: values.partial });
+      const total = store.read(`rounds/${values.id}/round.json`).matches.length;
+      if (stray.length) console.log(`Ignored ${stray.length} ${stray.length === 1 ? 'line' : 'lines'} before the first “Model:” line.`);
+      console.log(reports.length ? reports.map((report) => describe(report, total)).join('\n') : 'No answer found. Each one starts with a line like “Model: GPT-6.2 Sol | web: off”.');
+      if (!values.record && reports.some((report) => !report.stops.length)) console.log('Nothing was written. Run it again with --record to seal the ready ones; they cannot be changed afterwards.');
+      if (!reports.length || reports.some((report) => report.stops.length)) process.exitCode = 1;
+    },
+    settle() { const open = settle(store, { id: values.id, load: loadSeason }); console.log(open.length ? `Still to come: ${open.join(', ')}.` : 'Every match has a result.'); },
+    check() { if (values.write) refresh(store); const problems = store.problems(); console.log(problems.length ? problems.join('\n') : 'The arena record is intact.'); if (problems.length) process.exitCode = 1; },
+  };
+  if (!Object.hasOwn(commands, command ?? '')) { console.error(`Commands: ${Object.keys(commands).join(', ')}. See scripts/football/arena/index.md.`); process.exitCode = 1; return; }
+  commands[command]();
+  if (['open', 'replay', 'settle'].includes(command) || values.record) refresh(store);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

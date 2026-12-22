@@ -1,7 +1,7 @@
 // Prediction-arena rules shared by the pages, the runner and the tests.
 import { SIDES, happened, logLoss, pick, rps } from './score.js';
 
-export const LIMIT = Object.freeze({ low: 0.01, high: 0.98, sum: 0.005 });
+export const LIMIT = Object.freeze({ low: 0.01, high: 0.98, sum: 0.011 });
 /** Fewer scored matches than this and a place in the standings is mostly luck. */
 export const SETTLED_AFTER = 100;
 /** The entrant every score is measured against. */

@@ -3,8 +3,8 @@
  "entrant": "aizanoi-elo",
  "model": "aizanoi-elo, see analytics/football/ELO.md",
  "prompt": null,
- "method": "house",
- "recordedAt": "2026-12-22T08:03:41.099Z",
+ "web": null,
+ "recordedAt": "2026-12-22T08:25:21.920Z",
  "predictions": [
   {
    "match": "T1-2026-04-10-besiktas-antalyaspor",

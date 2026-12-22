@@ -3,6 +3,7 @@ import { loadIndex } from '../data.js';
 import { a, banner, clubLink, empty, fixed, h, isoDate, num, percent, section, table } from '../dom.js';
 import { loadLab } from '../lab/load.js';
 import { SETTLED_AFTER, fault, scoreRound } from '../lab/arena.js';
+import { promptText } from '../lab/prompt.js';
 import { chance, credit } from '../lab/parts.js';
 import { pick } from '../lab/score.js';
 import { scoreTable } from './model.js';
@@ -36,7 +37,7 @@ export async function arena(wanted) {
       live.length ? section('Rounds', null, list(live)) : null,
       section('Entrants', null, table('Entrants', [{ label: 'Entrant', get: (row) => row.name }, { label: 'Kind', get: (row) => KIND[row.kind] }, { label: 'About', get: (row) => row.note }], roster.entrants)),
       section('How the scoring works', null, h('ul', { class: 'fc-prose' },
-        h('li', null, 'Every entrant gives the chance of a home win, a draw and an away win. AI models all get the same text: the table and each club’s last five results. They see no odds and no forecasts of ours.'),
+        h('li', null, 'Every entrant gives the chance of a home win, a draw and an away win. AI models all get the same text, pasted by hand into each one’s own chat: the table and each club’s last five results. It holds no odds and no forecasts of ours, and asks them not to search the web. The round page says if web search was on.'),
         h('li', null, 'Forecasts are written to a public file with the time, the exact model name and the prompt version. A forecast after kick-off does not count, and a recorded file is never changed: a chained checksum shows if it was.'),
         h('li', null, 'The main score is the ranked probability score (RPS). It rewards honest chances and punishes confident mistakes. Skill is the share of the league average’s error that an entrant removes: zero is no better than knowing the league, below zero is worse.'),
         h('li', null, 'A match that an entrant leaves out is scored as one third each, so skipping hard matches does not help. Postponed and awarded matches count for nobody.'))),
@@ -45,6 +46,12 @@ export async function arena(wanted) {
       credit(),
     ],
   };
+}
+
+function asked(text) {
+  const said = h('span', { role: 'status' });
+  const copy = async () => { try { await navigator.clipboard.writeText(text); said.textContent = 'Copied.'; } catch { said.textContent = 'Copying is blocked here. Open the text and select it.'; } };
+  return [h('div', { class: 'fc-bar' }, h('button', { type: 'button', class: 'fc-button', onclick: copy }, 'Copy the text'), said), h('details', null, h('summary', null, 'Show the text'), h('pre', { class: 'fl-text', tabindex: '0' }, text))];
 }
 
 async function roundPage(id, names) {
@@ -74,8 +81,9 @@ async function roundPage(id, names) {
         ...sheets.map((sheet) => ({ label: names.get(sheet.entrant)?.name ?? sheet.entrant, num: true, get: (match) => cell(sheet.entrant, match) })),
       ], info.matches)),
       section('Who sent what, and when', null, table('Entries', [
-        { label: 'Entrant', get: (sheet) => names.get(sheet.entrant)?.name ?? sheet.entrant }, { label: 'Model', wide: true, get: (sheet) => sheet.model }, { label: 'Prompt', wide: true, get: (sheet) => sheet.prompt ?? '–' }, { label: 'Recorded', class: 'nowrap', get: (sheet) => stamp(sheet.recordedAt) }, { label: 'Average RPS', num: true, class: 'strong', get: (sheet) => fixed(mean(sheet.entrant), 4) },
+        { label: 'Entrant', get: (sheet) => names.get(sheet.entrant)?.name ?? sheet.entrant }, { label: 'Model', wide: true, get: (sheet) => sheet.model }, { label: 'Prompt', wide: true, get: (sheet) => sheet.prompt ?? '–' }, { label: 'Web search', get: (sheet) => (sheet.prompt === null ? '–' : sheet.web ? 'on' : 'off') }, { label: 'Recorded', class: 'nowrap', get: (sheet) => stamp(sheet.recordedAt) }, { label: 'Average RPS', num: true, class: 'strong', get: (sheet) => fixed(mean(sheet.entrant), 4) },
       ], sheets)),
+      section('What the AI models are asked', 'Every model gets exactly this text, once, in its own chat.', asked(promptText(info, (league) => leagues.get(league)))),
       credit(),
     ],
   };
