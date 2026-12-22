@@ -47,3 +47,9 @@
   .arena { --gutter: max(12px, env(safe-area-inset-left)); }
   .arena > main button { flex: 0 1 auto; }
 }
+/* A phone held sideways is 390 px high: the site header scrolls away and leaves it to the board. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .arena > .site-head { position: static; }
+  .arena > main :is(#mc-canvas, #sr-canvas) { max-width: calc(100dvh - 76px); }
+  .arena > main #cf-canvas { max-width: calc((100dvh - 86px) * 33 / 21); }
+}
