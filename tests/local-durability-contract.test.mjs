@@ -30,7 +30,7 @@ test('Workspace validates a backup before opening the destructive restore transa
   assert.ok(validateIndex >= 0, 'restore must validate the archive');
   assert.ok(clearIndex > validateIndex, 'restore must not replace IndexedDB before archive validation completes');
   assert.match(backupModule, /does not say clearly which folder/);
-  assert.match(backupModule, /missing required system folders/);
+  assert.match(backupModule, /main folders are missing/);
 });
 
 test('Workspace omits action menus for locked system folders', () => {
