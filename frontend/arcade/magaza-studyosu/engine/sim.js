@@ -242,7 +242,7 @@ export class Simulasyon {
   }
 
   yeniMagazaAc({ yer, m2, kabin = 4, kasa = 2, vm = 0.65, sd = 4, pt = 1, kurulumGun = 60, acilisKampanyasi = 3000 }) {
-    if (this.d.magazalar.filter((m) => m.durum !== 'kapali').length >= this.ayar.sim.max_magaza) return { hata: `En fazla ${this.ayar.sim.max_magaza} mağaza (admin: sim.max_magaza).` };
+    if (this.d.magazalar.filter((m) => m.durum !== 'kapali').length >= this.ayar.sim.max_magaza) return { hata: `En fazla ${this.ayar.sim.max_magaza} mağaza açabilirsiniz.` };
     if (this.d.magazalar.some((m) => m.yer === yer && m.durum !== 'kapali')) return { hata: 'Bu yerde zaten mağazamız var.' };
     const y = this.yer(yer); if (!y) return { hata: 'Yer bulunamadı.' };
     const m2Temiz = clamp(Math.round(Number(m2) || 200), 60, 1200);
@@ -401,7 +401,7 @@ export class Simulasyon {
     aday.oryantasyon = ik.oryantasyon_gun ?? 2; // ücretli eğitim, sahada değil
     const isAlim = (ik.ise_alim_ilan ?? 60) * (ik.ise_alim_butcesi ?? 1) + (ik.kiyafet ?? 35);
     this.d.marka.kasa -= isAlim;
-    this.kronikEkle('ise_alim', `${aday.ad} ${m.ad} mağazasına ${ROLLER[aday.rol].ad} (${aday.calisma}) olarak katıldı · işverene aylık ${this.para(this.kisiMaliyet(aday).toplam)}.`, mid, aday.id);
+    this.kronikEkle('ise_alim', `${aday.ad} ${m.ad} mağazasına ${ROLLER[aday.rol].ad} (${aday.calisma === 'PT' ? 'yarı zamanlı' : 'tam zamanlı'}) olarak katıldı · işverene aylık ${this.para(this.kisiMaliyet(aday).toplam)}.`, mid, aday.id);
     this.finansYaz(mid, 'ise_alim', isAlim);
   }
 

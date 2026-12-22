@@ -54,7 +54,7 @@ export function adminKur(el, app) {
   <div class="kart" style="margin-bottom:12px"><h3>Yönetim merkezi <span class="sag soluk">Her değişiklik anında işler · Deney Lab ile önce sınayabilirsiniz</span></h3>
     <div class="satir"><button class="btn" id="a-kaydet">💾 Kaydet</button><button class="btn" id="a-yukle">📂 Yükle</button><button class="btn" id="a-indir">⬇ Kaydı dosyaya indir</button>
     <label class="btn" style="cursor:pointer">⬆ Dosyadan yükle<input type="file" id="a-dosya" accept=".json" hidden></label><button class="btn" id="a-csv">⬇ Aylık rapor CSV</button><button class="btn" id="a-csv-g">⬇ Günlük mağaza CSV</button>
-    <button class="btn tehlike" id="a-sifirla">↺ Yeni oyun</button> Tohum: <input id="a-tohum" value="${A.tohum}" style="width:130px">
+    <button class="btn tehlike" id="a-sifirla">↺ Yeni oyun</button> Dünya adı (aynı ad, aynı dünya): <input id="a-tohum" aria-label="Dünya adı" value="${A.tohum}" style="width:130px">
     İleri sar: <input id="a-ileri-n" type="number" value="90" style="width:70px"> gün <button class="btn" id="a-ileri">⏩</button></div></div>
 
   ${bolum('🏬 Yeni mağaza aç', `${acikMag.length}/${A.sim.max_magaza} mağaza · kasa ${b.para(d.marka.kasa)}`, `
@@ -64,20 +64,20 @@ export function adminKur(el, app) {
       <label>Deneme kabini<input id="y-kabin" type="number" value="4" min="1" max="6"></label>
       <label>Kasa<input id="y-kasa" type="number" value="2" min="1" max="4"></label>
       <label>Vitrin/dekorasyon kalitesi<input id="y-vm" type="range" min="0.3" max="0.95" step="0.05" value="0.65"></label>
-      <label>FT satış danışmanı<input id="y-sd" type="number" value="4" min="1" max="12"></label>
-      <label>PT satış danışmanı<input id="y-pt" type="number" value="1" min="0" max="6"></label>
+      <label>Tam zamanlı satış danışmanı<input id="y-sd" type="number" value="4" min="1" max="12"></label>
+      <label>Yarı zamanlı satış danışmanı<input id="y-pt" type="number" value="1" min="0" max="6"></label>
       <label>Kurulum süresi (gün)<input id="y-kurulum" type="number" value="60" min="20" max="180"></label>
       <label>Açılış kampanyası (${p})<input id="y-kampanya" type="number" value="3000" step="500"></label>
     </div><div><div id="y-ozet" class="kart ic-kart"></div><button class="btn ana" id="y-ac" style="margin-top:10px">🎉 Kira sözleşmesini imzala ve kurulumu başlat</button>
     <p class="ipucu">Yeni mağaza açılışta olgun talebin ~%60'ıyla başlar (müşteri mağazayı tanıyıp alışkanlık edinir, çeşit yerele ayarlanır) ve ~14 ayda olgunlaşır; yakındaki mağazalarımızdan çalınan pay (yamyamlık) ve hâlo etkisi kendiliğinden ortaya çıkar. Literatür: yamyamlık ort. %13, ilk yıl olgun satışın 0,65–0,85'i (küçük zincir).</p></div></div>`, true)}
 
   ${bolum('🏪 Mevcut mağazalar', 'kabin, kasa, vitrin, kadro normu, hedef, kapatma', acikMag.map((m) => `
-    <div class="kart ic-kart" style="margin-bottom:10px"><h3>${m.ad} <span class="etiket">${m.durum}</span> <span class="sag soluk">${m.m2} m² · kira ${b.para(m.kiraAylik)}/ay · vitrin ${Math.round((m.vitrin ?? m.vm) * 100)}% · dekor ${Math.round((m.dekor ?? m.vm) * 100)}%${m.isler?.length ? ` · ${m.isler.length} bekleyen iş` : ''}</span></h3>
+    <div class="kart ic-kart" style="margin-bottom:10px"><h3>${m.ad} <span class="etiket">${m.durum === 'acik' ? 'açık' : 'kurulumda'}</span> <span class="sag soluk">${m.m2} m² · kira ${b.para(m.kiraAylik)}/ay · vitrin %${Math.round((m.vitrin ?? m.vm) * 100)} · dekor %${Math.round((m.dekor ?? m.vm) * 100)}${m.isler?.length ? ` · ${m.isler.length} bekleyen iş` : ''}</span></h3>
       <div class="form form-4">
         <label>Deneme kabini (+£1.800/adet)<input type="number" min="1" max="6" value="${m.kabin}" data-m="${m.id}" data-alan="kabin"></label>
         <label>Kasa (+£2.500/adet)<input type="number" min="1" max="4" value="${m.kasaSayisi}" data-m="${m.id}" data-alan="kasaSayisi"></label>
-        <label>Norm: FT satış danışmanı<input type="number" min="0" max="15" value="${m.norm.SD}" data-m="${m.id}" data-norm="SD"></label>
-        <label>Norm: PT satış danışmanı<input type="number" min="0" max="10" value="${m.norm.PT}" data-m="${m.id}" data-norm="PT"></label>
+        <label>Norm kadro: tam zamanlı satış danışmanı<input type="number" min="0" max="15" value="${m.norm.SD}" data-m="${m.id}" data-norm="SD"></label>
+        <label>Norm kadro: yarı zamanlı satış danışmanı<input type="number" min="0" max="10" value="${m.norm.PT}" data-m="${m.id}" data-norm="PT"></label>
         <label>Norm: kasiyer<input type="number" min="0" max="5" value="${m.norm.KS || 0}" data-m="${m.id}" data-norm="KS"></label>
         <label>Aylık hedef büyümesi<input type="number" step="0.01" value="${m.hedefBuyume}" data-m="${m.id}" data-alan="hedefBuyume"></label>
         <label>Kira (${p}/ay, yeniden müzakere)<input type="number" min="0" step="100" value="${m.kiraAylik}" data-m="${m.id}" data-alan="kiraAylik"></label>
@@ -175,7 +175,7 @@ export function adminKur(el, app) {
 
   ${bolum('🎚 Senaryo (stres testi)', 'zorlu pazar, durgunluk, belirsiz konumlar', `<div class="satir">
     <button class="btn" data-senaryo="zorlu">Zorlu pazar</button><button class="btn" data-senaryo="durgunluk">18 ay durgunluk</button><button class="btn" data-senaryo="belirsiz">Belirsiz konumlar (±%40)</button></div>
-    <p class="ipucu">Varsayılan dünya gerçek veriye kalibre: zincir yılda mağazalarının yalnız ~%0,5'ini kapatıyor, kalıcı zarar nadir. Senaryolar bunu sınamak içindir. <b>Zorlu pazar</b>: kira +%25, ücret +%10, enerji +%40, ortak alan +%30, iki güçlü hızlı moda rakibi. 3 tohum × 2 yıl ölçümde mağaza katkı marjı %24 → %12, mağaza-ayların %14'ü zararda. <b>Belirsiz konumlar</b>: yeni yerin gerçek talebi açılış tahmininden ±%40 sapar. Uygulanan senaryo geri alınmaz; önce Kaydet ya da Deney Lab'da deneyin.</p>`)}
+    <p class="ipucu">Varsayılan dünya gerçek perakende verilerine göre ayarlıdır: zincir yılda mağazalarının yalnız ~%0,5'ini kapatıyor, kalıcı zarar nadir. Senaryolar bunu sınamak içindir. <b>Zorlu pazar</b>: kira +%25, ücret +%10, enerji +%40, ortak alan +%30, iki güçlü hızlı moda rakibi. İkişer yıllık üç denemede mağaza katkı marjı %24 → %12, mağaza-ayların %14'ü zararda. <b>Belirsiz konumlar</b>: yeni yerin gerçek talebi açılış tahmininden ±%40 sapar. Uygulanan senaryo geri alınmaz; önce Kaydet ya da Deney Lab'da deneyin.</p>`)}
 
   ${bolum('🌦 Pazar & çevre', 'hava, ekonomi, rakipler, yeni konumlar', `<div class="form">
     <label>Havayı zorla<select id="c-hava"><option value="">Doğal (mevsime göre)</option>${Object.entries(HAVA_AD).map(([k, a]) => `<option value="${k}" ${A.hava.zorla === k ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
@@ -189,14 +189,14 @@ export function adminKur(el, app) {
   <div class="satir" style="margin-top:8px">Yeni rakip: <input id="r-ad" value="Yeni Moda E" style="width:120px"> konum <select id="r-yer">${d.sehir.yerler.map((y) => `<option value="${y.id}">${y.ad}</option>`).join('')}</select> çekim <input id="r-cekim" type="number" step="0.1" value="1.0" style="width:60px"> fiyat <input id="r-fiyat" type="number" step="0.05" value="0.85" style="width:60px"><button class="btn" id="r-ekle">Rakip aç</button></div>
   <h3 style="margin-top:14px">Yeni aday konum ekle</h3><div class="satir">Ad <input id="l-ad" value="Yeni AVM" style="width:120px"> İlçe <select id="l-ilce">${d.sehir.ilceler.map((i) => `<option value="${i.id}">${i.ad}</option>`).join('')}</select> Tür <select id="l-tur"><option value="avm">AVM</option><option value="cadde">Cadde</option><option value="outlet">Outlet</option></select> Geçen/gün <input id="l-gecen" type="number" value="2400" style="width:80px"> Kira/m² <input id="l-kira" type="number" value="16" style="width:60px"><button class="btn" id="l-ekle">Konumu ekle</button></div>`)}
 
-  ${bolum('🧠 Müşteri davranışı & model (uzman)', 'dönüşüm, yardım, sabır, esneklik, Huff', `<div class="form">
+  ${bolum('🧠 Müşteri davranışı & model (uzman)', 'dönüşüm, yardım, sabır, esneklik, mesafe', `<div class="form">
     ${alan(app, 'musteri.donusum_tabani', 'Taban dönüşüm oranı', 'range', { min: 0.05, max: 0.35, step: 0.01, bicim: yuzde })}
     ${alan(app, 'musteri.yardim_istegi', 'Yardım isteyen müşteri payı', 'range', { min: 0.1, max: 0.8, step: 0.02, bicim: yuzde })}
     ${alan(app, 'musteri.yardim_etkisi', 'Yardımın dönüşüme etkisi', 'range', { min: 0, max: 1.2, step: 0.05, bicim: yuzde })}
     ${alan(app, 'musteri.sabir_kasa_dk', 'Kasa kuyruğu sabrı (dk)')}
     ${alan(app, 'musteri.fiyat_esnekligi', 'Fiyat esnekliği (literatür −1,5…−3,0)', 'number', { step: 0.1, min: -10, max: 0 })}
     ${alan(app, 'musteri.upt_taban', 'Sepet büyüklüğü tabanı (adet)', 'number', { step: 0.05 })}
-    ${alan(app, 'sim.yamyamlik_lambda', 'Huff mesafe üssü λ (yüksek = yerel alışveriş)', 'range', { min: 1, max: 3, step: 0.1, bicim: (v) => Number(v).toFixed(1) })}
+    ${alan(app, 'sim.yamyamlik_lambda', 'Mesafenin etkisi (yüksek = yakındaki mağaza seçilir)', 'range', { min: 1, max: 3, step: 0.1, bicim: (v) => Number(v).toFixed(1) })}
     ${alan(app, 'sim.dis_secenek', 'Dış seçenek ağırlığı (düşük = mağazalar birbirinden daha çok çalar)', 'range', { min: 4, max: 30, step: 1 })}
     ${alan(app, 'sim.konum_belirsizligi', 'Yeni konum talep belirsizliği (1 SD; 0 = tahmin kusursuz)', 'range', { min: 0, max: 0.5, step: 0.02, bicim: yuzde })}
     ${alan(app, 'sim.rampa_ay', 'Yeni mağaza olgunlaşma süresi (ay; açılışta talep %60, ~bu sürede olgunlaşır)', 'number', { step: 1, min: 1 })}
@@ -204,7 +204,7 @@ export function adminKur(el, app) {
     ${alan(app, 'sim.hedefli_katsayi', 'Hedefli ziyaret katsayısı (marka için gelen müşteri; yüksek = yamyamlık ↑)', 'number', { step: 0.0001 })}
     ${alan(app, 'sim.giris_katsayi', 'Vitrinden giriş katsayısı (yoldan geçenin içeri girme tabanı)', 'number', { step: 0.0005 })}
     ${alan(app, 'sim.max_magaza', 'Azami mağaza sayısı', 'number', { min: 1, max: 50, step: 1 })}
-  </div><p class="ipucu">Varsayılanlar: toplu perakende istatistikleri ve akademik literatür kalibrasyonu. Değiştirmek modelin kalibrasyonunu bozar; Deney Lab'da karşılaştırın.</p>`)}
+  </div><p class="ipucu">Varsayılan değerler toplu perakende istatistiklerinden ve akademik çalışmalardan gelir. Değiştirirseniz sonuçlar gerçeğe uzaklaşabilir; farkı Deney Lab'da görün.</p>`)}
   `;
 
   // ---- bağlamalar ----
@@ -226,7 +226,7 @@ export function adminKur(el, app) {
     const f = e.target.files[0]; if (!f) return;
     try {
       const sYuk = Simulasyon.yukle(await f.text());
-      if (!sYuk.d?.magazalar || !sYuk.d?.ayar) throw new Error('Eksik kayıt şeması');
+      if (!sYuk.d?.magazalar || !sYuk.d?.ayar) throw new Error('Kayıt dosyası eksik ya da bozuk');
       app.sim = sYuk;
       app.sonKronikSeq = sYuk.d.kronikSeq || sYuk.d.kronik.length;
       if (!sYuk.magaza(app.seciliMagaza)) app.seciliMagaza = sYuk.aktifMagazalar()[0]?.id || sYuk.d.magazalar[0]?.id || 'M1';
@@ -263,7 +263,7 @@ export function adminKur(el, app) {
     const rakip = d.rakipler.filter((r) => r.aktif && r.yer === y.id);
     $('#y-ozet').innerHTML = `<h3>Yatırım özeti</h3><dl class="kisi-kart"><dt>Dekorasyon & kurulum</dt><dd>${b.para(capex)}</dd><dt>Depozito (3 ay kira)</dt><dd>${b.para(dep)}</dd><dt>Açılış kampanyası</dt><dd>${b.para(Number($('#y-kampanya').value))}</dd><dt><b>Toplam nakit çıkışı</b></dt><dd><b>${b.para(capex + dep + Number($('#y-kampanya').value))}</b></dd>
       <dt>Aylık kira</dt><dd>${b.para(kira)}</dd><dt>Aylık personel (işverene)</dt><dd>${b.para(isverene)} <span class="soluk">net ${b.para(ucret)}</span></dd><dt>Günlük geçen trafik</dt><dd>${s.yerTrafik(y)} kişi${y.semtDurum === "dusus" ? " <span class=\"etiket kirmizi\">gözden düşüyor</span>" : y.semtDurum === "yukselis" ? " <span class=\"etiket\">yükselişte</span>" : ""}</dd><dt>İlçe nüfusu / gelir</dt><dd>${s.ilce(y.ilce).nufus.toLocaleString('tr-TR')} · ×${s.ilce(y.ilce).gelir}</dd>
-      <dt>İlçede bilinirlik</dt><dd>%${Math.round(d.marka.bilinirlik[y.ilce] * 100)}</dd><dt>En yakın mağazamız</dt><dd>${yakin ? `${yakin.m.ad} (${yakin.km.toFixed(1)} km) ${yakin.km < 3 ? '<span class="etiket kirmizi">yamyamlık riski</span>' : ''}` : '—'}</dd><dt>Aynı yerde rakip</dt><dd>${rakip.length ? rakip.map((r) => r.ad).join(', ') : 'yok'}</dd>
+      <dt>İlçede bilinirlik</dt><dd>%${Math.round(d.marka.bilinirlik[y.ilce] * 100)}</dd><dt>En yakın mağazamız</dt><dd>${yakin ? `${yakin.m.ad} (${yakin.km.toFixed(1).replace('.', ',')} km) ${yakin.km < 3 ? '<span class="etiket kirmizi">yamyamlık riski</span>' : ''}` : '—'}</dd><dt>Aynı yerde rakip</dt><dd>${rakip.length ? rakip.map((r) => r.ad).join(', ') : 'yok'}</dd>
       <dt>Tahmin belirsizliği</dt><dd class="soluk">gerçek talep ±%${Math.round((s.ayar.sim.konum_belirsizligi ?? 0.22) * 100)} sapabilir; 6 ay sonra belli olur</dd><dt>Kasa sonrası</dt><dd class="${d.marka.kasa - capex - dep < 0 ? 'az' : ''}">${b.para(d.marka.kasa - capex - dep - Number($('#y-kampanya').value))}</dd></dl>`;
   };
   if ($('#y-yer')) { $('#y-yer').onchange = m2Doldur; ['#y-m2', '#y-vm', '#y-sd', '#y-pt', '#y-kampanya'].forEach((q) => $(q).addEventListener('input', ozet)); m2Doldur(); }
@@ -295,7 +295,7 @@ export function adminKur(el, app) {
   const pozCiz = () => {
     $('#ik-poz').innerHTML = d.acikPozisyonlar.length ? d.acikPozisyonlar.map((pz) => {
       const ad = s.adayListesi(pz.magaza, pz.rol, pz.pt);
-      return `<div class="kart ic-kart" style="margin-bottom:8px"><b>${esc(s.magaza(pz.magaza)?.ad)}</b> · ${ROLLER[pz.rol].ad} (${pz.pt ? 'PT' : 'FT'}) · ${d.gun - pz.acilis} gündür açık · otomatik dolum ${Math.max(0, pz.dolum - d.gun)} gün sonra
+      return `<div class="kart ic-kart" style="margin-bottom:8px"><b>${esc(s.magaza(pz.magaza)?.ad)}</b> · ${ROLLER[pz.rol].ad} (${pz.pt ? 'yarı zamanlı' : 'tam zamanlı'}) · ${d.gun - pz.acilis} gündür açık · otomatik dolum ${Math.max(0, pz.dolum - d.gun)} gün sonra
         <table style="margin-top:6px"><tr><th>Aday</th><th>Yaş</th><th>Deneyim</th><th>Satış</th><th>Liderlik</th><th>Disiplin</th><th>Ücret beklentisi</th><th></th></tr>${ad.map((a) => `<tr><td>${a.ad}</td><td>${a.yas}</td><td>${Math.round(a.rolGun / 30)} ay</td><td>${Math.round(a.satis * 100)}</td><td>${Math.round(a.liderlik * 100)}</td><td>${Math.round(a.disiplin * 100)}</td><td>${b.para(a.ucret)}</td><td><button class="btn kucuk ana" data-al="${pz.magaza}|${pz.rol}|${pz.pt}|${a.id}">İşe al</button></td></tr>`).join('')}</table></div>`;
     }).join('') : '<p class="soluk">Açık pozisyon yok. Mevcut mağazalar bölümünde normu artırıp "Normu doldur" diyebilirsiniz.</p>';
     el.querySelectorAll('[data-al]').forEach((bt) => bt.onclick = () => { const [m, r, pt, id] = bt.dataset.al.split('|'); const x = s.adayIseAl(m, r, pt === 'true', id); app.bildir(x.hata || 'İşe alındı!'); pozCiz(); });

@@ -8,7 +8,7 @@
  "files": [
   {
    "path": "index.html",
-   "sha256": "fdf4b510b346fbb36ac5363f18a1d1cf7f3c1a452a3087e9cc5609352a8bc8bc",
+   "sha256": "506fad23a796f7345edec8354603f27f9349da3128d60d91b9be4ef665cec193",
    "sourceSha256": "8a66820fdb3ba311961dd8506db9ddbaaab3cdc810b7c4b53cccf021d43e7c1c",
    "transformation": "local change 2026-12-22: meta description and canonical link added"
   },
@@ -20,7 +20,7 @@
   },
   {
    "path": "player.js",
-   "sha256": "b04ee26e2a7a71e0908741beedb3f1b8d8aaa8db0e426667ffe6b158b0ab66cd",
+   "sha256": "70ce4238219a881fcf3bbbdb00ad4e0dc7424eafa991ba3e79c698525c37df8b",
    "sourceSha256": "54880faded29603ff2c2597bd2c1f6199bd677643edf8d566568479f207238ac",
    "transformation": "CRLF normalized to LF on copy; local change 2026-12-22: the 30 s connection limit starts after the wasm download and only while the tab is visible, a hidden tab stops polling, and a failing server is retried without a time limit"
   },

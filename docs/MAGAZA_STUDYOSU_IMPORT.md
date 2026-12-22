@@ -30,3 +30,4 @@ The runtime is no longer byte-identical to the archive. Changed on 2026-12-22 (a
 - Text in a loaded save cannot carry markup. The page opens when browser storage is blocked, and fast forward always lifts its curtain.
 - Keyboard and screen-reader access: named controls, focus kept across live refreshes, chart summaries, a proper help dialog, reduced motion, 44 px touch targets.
 - Behaviour checks: `tests/magaza-studyosu-sim.test.mjs` runs the engine and the interface.
+- Texts say what a player needs to know instead of naming the model behind them; shortened role codes have a key. Nobody in the starting staff joined before turning 18, so a new default world differs slightly from earlier ones (old saves load as before).

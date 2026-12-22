@@ -51,7 +51,7 @@ const genel = {
     el.innerHTML = `
       <div class="kpi-sira" id="g-kpi"></div>
       <div class="izgara g21">
-        <div class="kart"><h3>Kotyaion şehri <span class="sag"><select id="g-katman" aria-label="Harita katmanı"><option value="">Mağazalar</option><option value="bilinirlik">Marka bilinirliği</option><option value="cekim">Huff çekim (müşteri akışı)</option></select></span></h3><canvas class="harita" id="g-harita"></canvas>
+        <div class="kart"><h3>Kotyaion şehri <span class="sag"><select id="g-katman" aria-label="Harita katmanı"><option value="">Mağazalar</option><option value="bilinirlik">Marka bilinirliği</option><option value="cekim">Müşteri çekimi</option></select></span></h3><canvas class="harita" id="g-harita"></canvas>
           <div class="legend"><span style="--c:#f4b860">Aizanoi mağazası</span><span style="--c:#8fa8ff">Kurulumda</span><span style="--c:#5b6170">Rakip</span><span style="--c:transparent;border:1px dashed #aaa">Boş aday yer (tıkla → aç)</span></div></div>
         <div class="kart"><h3>Son olaylar</h3><div class="kronik" id="g-kronik" style="max-height:430px"></div></div>
       </div>
@@ -178,7 +178,7 @@ const magaza = {
     const depo = KATEGORILER.reduce((a, k) => a + (m.stok[k.id].depo || 0), 0), raf = KATEGORILER.reduce((a, k) => a + m.stok[k.id].adet, 0);
     $(el, '#mg-isler').innerHTML = `<h3>Mağaza işleri <span class="sag soluk">vitrini ve rafları personel yapar · otomatik yenileme yok</span></h3>
       <dl class="kisi-kart"><dt>Vitrin tazeliği</dt><dd>${barHtml(m.vitrin ?? 0, '#f4b860')} <span class="soluk">${vitrinYas} gün önce değişti · döngü ${op.vitrin_degisim_gun} gün</span></dd>
-      <dt>Dekor / mobilya</dt><dd>${barHtml(m.dekor ?? 0, '#8fa8ff')} <span class="soluk">yenileme Admin'den (yatırım)</span></dd>
+      <dt>Dekor / mobilya</dt><dd>${barHtml(m.dekor ?? 0, '#8fa8ff')} <span class="soluk">yenileme: Yönetim sekmesi (yatırım)</span></dd>
       <dt>Raf / arka depo</dt><dd>${b.sayi(raf)} adet rafta · ${b.sayi(depo)} adet depoda</dd>
       <dt>Bugün</dt><dd>${b.sayi(g.rafaDizilen || 0)} adet rafa dizildi · ${b.sayi((g.isDk || 0) / 60, 1)} iş saati · depodan getirilen ${g.depodanGetir || 0}</dd>
       <dt>Rafta yok kaybı</dt><dd class="${(g.kayipRafBos || 0) > 0 ? 'az' : ''}">${g.kayipRafBos || 0} müşteri <span class="soluk">(ürün depoda vardı, rafta yoktu)</span></dd></dl>
@@ -210,7 +210,7 @@ export function kisiKartHtml(s, k, b) {
   const durum = [(k.izinBitis || 0) > gun && `<span class="etiket vurgu">yıllık izinde (${k.izinBitis - gun} gün)</span>`, (k.raporBitis || 0) > gun && '<span class="etiket kirmizi">raporlu</span>',
     (k.oryantasyon || 0) > 0 && '<span class="etiket">oryantasyonda</span>', deneme && '<span class="etiket">deneme süresinde</span>'].filter(Boolean).join(' ');
   const cik = s.cikisOnizle?.(k.id);
-  return `<dl class="kisi-kart"><dt>Ad</dt><dd><b>${k.ad}</b> <span class="etiket vurgu">${ROLLER[k.rol].ad}</span> <span class="etiket">${k.calisma}</span></dd>
+  return `<dl class="kisi-kart"><dt>Ad</dt><dd><b>${k.ad}</b> <span class="etiket vurgu">${ROLLER[k.rol].ad}</span> <span class="etiket">${k.calisma === 'PT' ? 'yarı zamanlı' : 'tam zamanlı'}</span></dd>
     <dt>Mağaza</dt><dd>${m?.ad || '—'}</dd><dt>Yaş / cinsiyet</dt><dd>${k.yas} · ${k.cinsiyet === 'K' ? 'Kadın' : 'Erkek'} · ${k.ogrenim}</dd>
     <dt>Kıdem</dt><dd>${Math.round(k.kidemGun / 30)} ay (rolde ${Math.round(k.rolGun / 30)} ay) ${durum}</dd><dt>Net ücret</dt><dd>${b.para(k.ucret)}/ay ${k.primAy ? '· son prim ' + b.para(k.primAy) : ''}</dd>
     <dt>İşverene maliyet</dt><dd><b>${b.para(c.toplam)}</b>/ay <span class="soluk">= brüt ${b.para(c.brut)} + SGK ${b.para(c.sgk)} + yan hak ${b.para(c.yanHak)} (net'in ${(c.toplam / Math.max(1, c.net)).toFixed(2).replace('.', ',')} katı)</span></dd>
@@ -228,7 +228,7 @@ const personel = {
   id: 'personel', ad: '👥 Personel',
   kur(el, app) {
     el.innerHTML = `<div class="kpi-sira" id="p-kpi"></div>
-      <div class="izgara g31"><div class="kart"><h3>Kadro <span class="sag"><select id="p-filtre" aria-label="Mağaza süz"><option value="">Tüm mağazalar</option>${app.sim.d.magazalar.filter((m) => m.durum !== 'kapali').map((m) => `<option value="${m.id}">${m.ad}</option>`).join('')}</select></span></h3><div class="tablo-kap" id="p-tablo"></div></div>
+      <div class="izgara g31"><div class="kart"><h3>Kadro <span class="sag"><select id="p-filtre" aria-label="Mağaza süz"><option value="">Tüm mağazalar</option>${app.sim.d.magazalar.filter((m) => m.durum !== 'kapali').map((m) => `<option value="${m.id}">${m.ad}</option>`).join('')}</select></span></h3><div class="tablo-kap" id="p-tablo"></div><p class="ipucu">MM: mağaza müdürü · MY: müdür yardımcısı · SD: satış danışmanı · KS: kasiyer · DP: depo · FT: tam zamanlı · PT: yarı zamanlı</p></div>
       <div><div class="kart" id="p-kart"><h3>Kişi kartı</h3><p class="soluk">Tablodan birini seçin.</p></div><div class="kart" style="margin-top:12px" id="p-islem"></div></div></div>
       <div class="izgara g3" style="margin-top:12px">
         <div class="kart"><h3>Aylık ayrılan kişi (mağaza)</h3><canvas class="grafik" id="p-ayrilma"></canvas></div>
@@ -254,7 +254,7 @@ const personel = {
     const sirali = kisiler.sort((a, x) => (a.magaza + Object.keys(ROLLER).indexOf(a.rol)).localeCompare(x.magaza + Object.keys(ROLLER).indexOf(x.rol)));
     const yokMu = (k) => ((k.izinBitis || 0) > d.gun ? 'yıllık izin' : (k.raporBitis || 0) > d.gun ? 'rapor' : (k.oryantasyon || 0) > 0 ? 'oryantasyon' : k.egitimde ? 'eğitim' : 'izin');
     $(el, '#p-tablo').innerHTML = `<table><tr><th>Ad</th><th>Mağaza</th><th>Rol</th><th>Yaş</th><th>Kıdem</th><th title="net ücret → işverene aylık maliyet">Ücret → işverene</th><th>Satış</th><th>Moral</th><th>Risk/ay</th><th>Bu ay satış</th><th>Vardiya</th></tr>
-      ${sirali.map((k) => `<tr data-k="${k.id}" class="${this.secili === k.id ? 'secili' : ''}"><td><button class="ad-btn" data-kisi="${k.id}" aria-pressed="${this.secili === k.id}">${esc(k.ad)}</button></td><td>${s.magaza(k.magaza)?.ad.split(' ')[0] || ''}</td><td>${k.rol}<span class="soluk">·${k.calisma}</span></td><td>${k.yas}</td><td>${Math.round(k.kidemGun / 30)} ay${k.kidemGun < (s.ayar.insan_kaynaklari.deneme_suresi_gun ?? 60) ? ' <span class="etiket">deneme</span>' : ''}</td><td>${b.para(k.ucret)} <span class="soluk">→ ${b.para(s.kisiMaliyet(k).toplam)}</span></td>
+      ${sirali.map((k) => `<tr data-k="${k.id}" class="${this.secili === k.id ? 'secili' : ''}"><td><button class="ad-btn" data-kisi="${k.id}" aria-pressed="${this.secili === k.id}">${esc(k.ad)}</button></td><td>${s.magaza(k.magaza)?.ad.split(' ')[0] || ''}</td><td title="${ROLLER[k.rol].ad}, ${k.calisma === 'PT' ? 'yarı' : 'tam'} zamanlı">${k.rol}<span class="soluk">·${k.calisma}</span></td><td>${k.yas}</td><td>${Math.round(k.kidemGun / 30)} ay${k.kidemGun < (s.ayar.insan_kaynaklari.deneme_suresi_gun ?? 60) ? ' <span class="etiket">deneme</span>' : ''}</td><td>${b.para(k.ucret)} <span class="soluk">→ ${b.para(s.kisiMaliyet(k).toplam)}</span></td>
       <td title="verim ${b.yuzde(verim(k), 0)}">${barHtml(k.satis)}</td><td>${barHtml(k.moral, k.moral < 0.45 ? '#e86f68' : '#5ec2b7')}</td><td class="${(k.ayrilmaRiski || 0) > 0.08 ? 'az' : ''}">${b.yuzde(k.ayrilmaRiski || 0)}</td><td>${b.para(k.aySatis)}</td><td>${k.vardiya ? k.vardiya.bas + '–' + k.vardiya.bit : yokMu(k)}</td></tr>`).join('')}</table>`;
     el.querySelectorAll('#p-tablo tr[data-k]').forEach((tr) => tr.onclick = () => { this.secili = tr.dataset.k; app.panelGuncelle(true); });
     const sk = s.kisi(this.secili);
@@ -293,8 +293,8 @@ const personel = {
     const seb = {}; for (const e of d.eskiKisiler) { const a = e.tur === 'istifa' && e.grup ? GRUP_AD[e.grup] || 'İstifa' : CIKIS_AD[e.tur] || e.sebep; seb[a] = (seb[a] || 0) + 1; }
     const sebS = Object.entries(seb).sort((a, x) => x[1] - a[1]).slice(0, 9);
     cubuk($(el, '#p-sebep'), sebS.map((x) => x[1]), sebS.map((x) => x[0]), { yatay: true, renkler: PALET });
-    $(el, '#p-acik').innerHTML = d.acikPozisyonlar.length ? `<table><tr><th>Mağaza</th><th>Rol</th><th>Tip</th><th>Açık gün</th><th>Tahmini dolum</th></tr>${d.acikPozisyonlar.map((p) => `<tr><td>${s.magaza(p.magaza)?.ad}</td><td>${p.rol}</td><td>${p.pt ? 'PT' : 'FT'}</td><td>${d.gun - p.acilis}</td><td>${Math.max(0, p.dolum - d.gun)} gün</td></tr>`).join('')}</table>` : '<p class="soluk">Açık pozisyon yok.</p>';
-    $(el, '#p-eski').innerHTML = `<table><tr><th>Ad</th><th>Mağaza</th><th>Rol</th><th>Kıdem</th><th>Tür</th><th>Sebep</th><th>Ödenen (kıdem+ihbar+izin)</th><th>Tarih</th></tr>${d.eskiKisiler.slice(-40).reverse().map((e) => { const od = (e.kidemTaz || 0) + (e.ihbarTaz || 0) + (e.izinUcret || 0); return `<tr><td>${e.ad}</td><td>${s.magaza(e.magaza)?.ad || ''}</td><td>${e.rol}</td><td>${Math.round(e.kidemGun / 30)} ay</td><td>${CIKIS_AD[e.tur] || '—'}${e.istemsiz ? ' <span class="etiket kirmizi">işveren</span>' : ''}</td><td>${e.sebep}</td><td>${od ? b.para(od) : '<span class="soluk">—</span>'}</td><td>${tarihEkle(s.ayar.baslangic, e.gun)}</td></tr>`; }).join('')}</table>`;
+    $(el, '#p-acik').innerHTML = d.acikPozisyonlar.length ? `<table><tr><th>Mağaza</th><th>Rol</th><th>Tip</th><th>Açık gün</th><th>Tahmini dolum</th></tr>${d.acikPozisyonlar.map((p) => `<tr><td>${s.magaza(p.magaza)?.ad}</td><td>${ROLLER[p.rol].ad}</td><td>${p.pt ? 'Yarı zamanlı' : 'Tam zamanlı'}</td><td>${d.gun - p.acilis}</td><td>${Math.max(0, p.dolum - d.gun)} gün</td></tr>`).join('')}</table>` : '<p class="soluk">Açık pozisyon yok.</p>';
+    $(el, '#p-eski').innerHTML = `<table><tr><th>Ad</th><th>Mağaza</th><th>Rol</th><th>Kıdem</th><th>Tür</th><th>Sebep</th><th>Ödenen (kıdem+ihbar+izin)</th><th>Tarih</th></tr>${d.eskiKisiler.slice(-40).reverse().map((e) => { const od = (e.kidemTaz || 0) + (e.ihbarTaz || 0) + (e.izinUcret || 0); return `<tr><td>${e.ad}</td><td>${s.magaza(e.magaza)?.ad || ''}</td><td>${ROLLER[e.rol]?.ad || e.rol}</td><td>${Math.round(e.kidemGun / 30)} ay</td><td>${CIKIS_AD[e.tur] || '—'}${e.istemsiz ? ' <span class="etiket kirmizi">işveren</span>' : ''}</td><td>${e.sebep}</td><td>${od ? b.para(od) : '<span class="soluk">—</span>'}</td><td>${tarihEkle(s.ayar.baslangic, e.gun)}</td></tr>`; }).join('')}</table>`;
   },
 };
 
@@ -341,7 +341,7 @@ const pazarlama = {
     el.innerHTML = `<div class="kpi-sira" id="z-kpi"></div>
       <div class="izgara g2"><div class="kart"><h3>İlçelere göre marka bilinirliği</h3><canvas class="harita" id="z-harita" style="height:360px"></canvas></div>
       <div class="kart"><h3>Bilinirlik ve itibar (zaman)</h3><canvas class="grafik" id="z-bil" style="height:150px"></canvas><h3 style="margin-top:10px">Sadakat üyeleri</h3><canvas class="grafik" id="z-uye" style="height:130px"></canvas></div></div>
-      <div class="izgara g3" style="margin-top:12px"><div class="kart"><h3>Kanal etkisi (adstock birikimi)</h3><canvas class="grafik" id="z-kanal"></canvas><p class="ipucu">Harcama birikir, günde %4 söner; etkinin getirisi azalır (log). Bütçeleri Admin → Pazarlama'dan değiştirin.</p></div>
+      <div class="izgara g3" style="margin-top:12px"><div class="kart"><h3>Kanalların birikmiş etkisi</h3><canvas class="grafik" id="z-kanal"></canvas><p class="ipucu">Harcama birikir, günde %4 söner; etkinin getirisi azalır (log). Bütçeleri Admin → Pazarlama'dan değiştirin.</p></div>
       <div class="kart"><h3>Online kanal (aylık)</h3><canvas class="grafik" id="z-online"></canvas></div>
       <div class="kart"><h3>Müşteri segmentleri (bu ay)</h3><canvas class="grafik" id="z-seg"></canvas></div></div>`;
     this.harita = new HaritaCizici($(el, '#z-harita'));
@@ -424,7 +424,7 @@ const finans = {
     const am = ay.slice(-18);
     const grupAy = (gr) => am.map((a) => d.magazalar.reduce((t, m) => { const r = m.aylik.find((x) => x.ay === a.ay); return t + (r ? gruplar(r.finans)[gr] || 0 : 0); }, 0));
     cizgi($(el, '#f-grup-ay'), GK.map((gr) => ({ ad: GIDER_GRUPLARI[gr], veri: grupAy(gr), renk: GRUP_RENK[gr] })), am.map((a) => ayEtiket(a.ay)));
-    $(el, '#f-zincir').innerHTML = `<table><tr><th>Ay</th><th>Mağaza ciro</th><th>Online</th><th>Merkez gider</th><th>Pazarlama</th><th>Faiz</th><th>Net kâr</th><th>Kasa</th><th>Bilinirlik</th><th>Üye</th><th>Çalışan</th></tr>
+    $(el, '#f-zincir').innerHTML = `<table><tr><th>Ay</th><th>Mağaza cirosu</th><th>Online</th><th>Merkez gideri</th><th>Pazarlama</th><th>Faiz</th><th>Net kâr</th><th>Kasa</th><th>Bilinirlik</th><th>Üye</th><th>Çalışan</th></tr>
       ${ay.slice(-24).reverse().map((a) => `<tr><td>${ayEtiket(a.ay)}</td><td>${b.para(a.ciro)}</td><td>${b.para(a.online)}</td><td>${b.para(a.merkez.merkez || 0)}</td><td>${b.para(a.merkez.pazarlama || 0)}</td><td>${b.para(a.merkez.faiz || 0)}</td><td class="${a.kar < 0 ? 'az' : 'art'}">${b.para(a.kar)}</td><td>${b.para(a.kasa)}</td><td>${b.yuzde(a.bilinirlik, 0)}</td><td>${b.sayi(a.uyeler)}</td><td>${a.personel}</td></tr>`).join('')}</table>`;
   },
 };
@@ -441,7 +441,7 @@ const analiz = {
       <div class="kart" style="margin-top:12px"><h3>Mağaza karşılaştırma (KPI) <span class="sag soluk">başlığa tıkla → sırala</span></h3><div class="tablo-kap" id="a-tablo"></div></div>
       <div class="izgara g2" style="margin-top:12px"><div class="kart"><h3>Ciro değişiminin kaynağı (son ay / önceki ay)</h3><canvas class="grafik" id="a-ayr"></canvas><p class="ipucu">Ciro = Giren müşteri × Dönüşüm × Sepet. Log ayrıştırma ile her bileşenin payı.</p></div>
       <div class="kart"><h3>Saatlik personel kapsaması vs. trafik (bugün)</h3><canvas class="grafik" id="a-kapsama"></canvas></div></div>
-      <div class="kart" style="margin-top:12px"><h3>Huff pazar payları (ilçe → mağaza) <span class="sag soluk">bir ilçedeki alışverişçinin hangi mağazayı seçtiği</span></h3><div class="tablo-kap" id="a-huff"></div></div>`;
+      <div class="kart" style="margin-top:12px"><h3>Pazar payları (ilçe → mağaza) <span class="sag soluk">bir ilçedeki alışverişçinin hangi mağazayı seçtiği</span></h3><div class="tablo-kap" id="a-huff"></div></div>`;
     $(el, '#a-donem').onchange = () => this.guncelle(el, app, true);
     $(el, '#a-mag').onchange = () => this.guncelle(el, app, true);
     this.sirala = 'ciro';
@@ -465,7 +465,7 @@ const analiz = {
       const mud = s.kisi(m.mudur); const ekip = s.personel(m);
       return { id: m.id, ad: m.ad, ciro: x.ciro, m2: x.ciro / m.m2, gecen: x.gecen, giris: x.gecen ? (x.giren) / x.gecen : 0, donusum: x.donusum, atv: x.atv, upt: x.upt, splh: x.splh, yardim: m.ay.yardimIstek ? m.ay.yardimAlan / m.ay.yardimIstek : 1, kayip: x.kayipStokTutar + x.kayipKuyrukTutar, nps: m.nps, moral: ort(ekip, 'moral'), mudur: mud ? (mud.liderlik + mud.disiplin + mud.kocluk) / 3 : 0, kar: a ? a.kar : 0, marj: a ? a.kar / Math.max(1, a.finans.ciro || 0) : 0 };
     });
-    const kol = [['ad', 'Mağaza'], ['ciro', 'Ciro'], ['m2', 'Ciro/m²'], ['gecen', 'Geçen'], ['giris', 'Giriş oranı'], ['donusum', 'Dönüşüm'], ['atv', 'Sepet £'], ['upt', 'UPT'], ['splh', 'Ciro/personel saati'], ['yardim', 'Yardım karşılama'], ['kayip', 'Kayıp satış £'], ['nps', 'NPS'], ['moral', 'Ekip morali'], ['mudur', 'Müdür skoru'], ['kar', 'Son ay katkı'], ['marj', 'Katkı marjı']];
+    const kol = [['ad', 'Mağaza'], ['ciro', 'Ciro'], ['m2', 'Ciro/m²'], ['gecen', 'Geçen'], ['giris', 'Giriş oranı'], ['donusum', 'Dönüşüm'], ['atv', 'Sepet £'], ['upt', 'Sepette ürün'], ['splh', 'Ciro/personel saati'], ['yardim', 'Yardım karşılama'], ['kayip', 'Kayıp satış £'], ['nps', 'NPS'], ['moral', 'Ekip morali'], ['mudur', 'Müdür skoru'], ['kar', 'Son ay katkı'], ['marj', 'Katkı marjı']];
     satirlar.sort((a, x) => (typeof a[this.sirala] === 'string' ? a[this.sirala].localeCompare(x[this.sirala]) : (x[this.sirala] || 0) - (a[this.sirala] || 0)));
     const f = { ciro: b.para, m2: (v) => b.para(v), gecen: (v) => b.sayi(v), giris: (v) => b.yuzde(v, 1), donusum: (v) => b.yuzde(v, 1), atv: (v) => b.para(v), upt: (v) => b.sayi(v, 2), splh: (v) => b.para(v), yardim: (v) => b.yuzde(v, 0), kayip: b.para, nps: (v) => (v == null ? '—' : Math.round(v * 100)), moral: (v) => b.yuzde(v, 0), mudur: (v) => b.yuzde(v, 0), kar: b.para, marj: (v) => b.yuzde(v, 1) };
     $(el, '#a-tablo').innerHTML = `<table><tr>${kol.map(([k, ad]) => `<th aria-sort="${this.sirala !== k ? 'none' : k === 'ad' ? 'ascending' : 'descending'}"><button class="ad-btn" data-s="${k}">${ad}${this.sirala === k ? ' ▾' : ''}</button></th>`).join('')}</tr>${satirlar.map((r) => `<tr>${kol.map(([k]) => `<td>${k === 'ad' ? r.ad : f[k](r[k])}</td>`).join('')}</tr>`).join('')}</table>`;
@@ -499,7 +499,7 @@ function icgoruler(s, n, b) {
   for (const m of mags) {
     const x = topla(sonGun(m, n)); if (!x.giren) continue;
     const yardim = m.ay.yardimIstek ? m.ay.yardimAlan / m.ay.yardimIstek : 1;
-    if (yardim < 0.8) out.push({ tur: 'kotu', metin: `<b>${m.ad}</b>: yardım isteyen müşterilerin yalnız ${b.yuzde(yardim, 0)}'i karşılanıyor. Tepe saatlere PT satış danışmanı eklemek dönüşümü artırabilir (Admin → Mağazalar → norm; Deney Lab ile sınayın). [Mani vd. 2015: tepe saatte eksik kadro kayıp satışın ~%6'sı]` });
+    if (yardim < 0.8) out.push({ tur: 'kotu', metin: `<b>${m.ad}</b>: yardım isteyen müşterilerin yalnız ${b.yuzde(yardim, 0)}'i karşılanıyor. Tepe saatlere yarı zamanlı satış danışmanı eklemek dönüşümü artırabilir (Admin → Mağazalar → norm; Deney Lab ile sınayın). [Mani vd. 2015: tepe saatte eksik kadro kayıp satışın ~%6'sı]` });
     if (x.kayipStokTutar > x.ciro * 0.04) out.push({ tur: 'kotu', metin: `<b>${m.ad}</b>: stoksuzluk yüzünden ${b.para(x.kayipStokTutar)} satış kaçtı (cironun ${b.yuzde(x.kayipStokTutar / x.ciro)}). Kapsama günü hedefini artırın veya sayım sıklığını yükseltin.` });
     if (x.kayipKuyrukTutar > x.ciro * 0.01) out.push({ tur: 'kotu', metin: `<b>${m.ad}</b>: kasa kuyruğundan ${b.para(x.kayipKuyrukTutar)} kaçtı. Kuyruk 7 kişiyi aşınca vazgeçme keskinleşir [Lu vd. 2013]; ek kasa veya kasiyer düşünün.` });
     const ekip = s.personel(m); const mor = ort(ekip, 'moral');
@@ -519,12 +519,13 @@ function icgoruler(s, n, b) {
   const bos = s.d.sehir.yerler.filter((y) => !s.d.magazalar.some((m) => m.yer === y.id && m.durum !== 'kapali'));
   if (bos.length && s.d.magazalar.filter((m) => m.durum !== 'kapali').length < s.ayar.sim.max_magaza && s.d.marka.kasa > 120000) {
     const huff = s.d.huff; const il = s.d.sehir.ilceler.map((i) => ({ i, pay: s.aktifMagazalar().reduce((a, m) => a + (huff?.[i.id]?.[m.id] || 0), 0) })).sort((a, c) => a.pay - c.pay)[0];
-    out.push({ tur: 'iyi', metin: `Kasada ${b.para(s.d.marka.kasa)} var. En zayıf olduğumuz ilçe <b>${il.i.ad}</b> (pazar payı ${b.yuzde(il.pay)}). Yeni mağaza için Deney Lab'da açılışı önce sınayın.` });
+    out.push({ tur: 'iyi', metin: `Kasada ${b.para(s.d.marka.kasa)} var. En zayıf olduğumuz ilçe <b>${il.i.ad}</b> (pazar payı ${b.yuzde(il.pay)}). Yeni mağaza açmadan önce Deney Lab'da sınayın.` });
   }
   return out.slice(0, 9);
 }
 
 // ================= KRONİK =================
+const OLAY_AD = { acilis: 'Açılış', kapanis: 'Kapanış', ayrilma: 'Ayrılma', ise_alim: 'İşe alım', terfi: 'Terfi', prim: 'Prim', stok: 'Stok', vm: 'Vitrin & işler', koleksiyon: 'Koleksiyon', kampanya: 'Kampanya', yatirim: 'Yatırım', kira: 'Kira', rakip: 'Rakip', semt: 'Semt', ekonomi: 'Ekonomi', finans: 'Finans', ay: 'Ay sonu', personel: 'Personel', sistem: 'Genel' };
 const kronik = {
   id: 'kronik', ad: '📜 Kronik',
   kur(el) {
@@ -536,11 +537,11 @@ const kronik = {
     if (!zorla && performance.now() - (this.son || 0) < 1500) return; this.son = performance.now();
     const s = window.app.sim; const tur = $(el, '#k-tur').value; const ara = ($(el, '#k-ara').value || '').trim().toLowerCase();
     const sat = s.d.kronik.filter((k) => (!tur || k.tur === tur) && (!ara || k.metin.toLowerCase().includes(ara))).slice(-400).reverse();
-    $(el, '#k-liste').innerHTML = sat.length ? sat.map((k) => `<div><span class="z">${esc(k.tarih)} ${esc(k.saat)}</span><span class="etiket">${esc(k.tur)}</span><span>${esc(k.metin)}</span></div>`).join('') : '<p class="soluk">Eşleşen kayıt bulunamadı.</p>';
+    $(el, '#k-liste').innerHTML = sat.length ? sat.map((k) => `<div><span class="z">${esc(k.tarih)} ${esc(k.saat)}</span><span class="etiket">${esc(OLAY_AD[k.tur] || k.tur)}</span><span>${esc(k.metin)}</span></div>`).join('') : '<p class="soluk">Eşleşen kayıt bulunamadı.</p>';
   },
 };
 
-const admin = { id: 'admin', ad: '⚙ Admin', kur: (el, app) => adminKur(el, app), guncelle() {}, ileriSonraKur: true };
+const admin = { id: 'admin', ad: '⚙ Yönetim', kur: (el, app) => adminKur(el, app), guncelle() {}, ileriSonraKur: true };
 const lab = { id: 'lab', ad: '🧪 Deney Lab', kur: (el, app) => labKur(el, app), guncelle() {} };
 
 export const PANELLER = [genel, magaza, personel, stok, pazarlama, finans, analiz, lab, admin, kronik];
