@@ -113,7 +113,7 @@ function runnerRealm({ origin = 'null', framed = true } = {}) {
     open() { order.push('open'); for (const type of Object.keys(listeners)) delete listeners[type]; },
     write(html) {
       order.push('write');
-      for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+      for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script\s*>/gi)) {
         try { vm.runInContext(code, context); } catch (error) { for (const fn of listeners.error || []) fn({ target:window, error, message:String(error) }); }
       }
     },
