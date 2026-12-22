@@ -10,6 +10,7 @@ Scope: lazy public application modules used by the canonical AizanoiOS registry.
 - [`calculator/index.md`](calculator/index.md) — Calculator
 - [`camera/index.md`](camera/index.md) — local Camera with explicit media capability
 - [`factory/index.md`](factory/index.md) — free-roam 3D glass-gilding factory and courtyard space
+- [`football-centre/index.md`](football-centre/index.md) — Football centre framed analytics surface
 - [`forge/index.md`](forge/index.md) — Aizanoi Forge
 - [`games/index.md`](games/index.md) — Aizanoi Arcade launcher and games
 - [`journal/index.md`](journal/index.md) — Aizanoi Journal

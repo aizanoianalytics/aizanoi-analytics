@@ -19,6 +19,7 @@ const UTILITY_WINDOW_PREFS=Object.freeze({
     'snake-royale':Object.freeze({width:940,height:740,migrateWidth:1040,migrateHeight:820}),
     'kasaba-arena':Object.freeze({width:1080,height:720,migrateWidth:1120,migrateHeight:780}),
     'magaza-studyosu':Object.freeze({width:1080,height:720,migrateWidth:1120,migrateHeight:780}),
+    'football-centre':Object.freeze({width:1120,height:760,migrateWidth:1200,migrateHeight:860}),
   aizanoi:Object.freeze({width:1120,height:820,migrateWidth:1220,migrateHeight:900})
 });
 
