@@ -312,6 +312,7 @@ body:has(> .market-head) > main { width: min(var(--measure), calc(100% - 2 * var
 .market-table th[data-col="stock"], .market-table td[data-col="stock"] { position: sticky; left: 0; z-index: 1; }
 .market-table thead th { background: var(--surface-head); position: sticky; top: 0; font-size: 12px; letter-spacing: .02em; }
 .market-table td[data-col="stock"] { min-width: 150px; max-width: 420px; }
+@media (max-width: 900px) { .market-table:not(.is-expanded) { min-width: 0; } .market-table:not(.is-expanded) td[data-col="stock"] { max-width: 210px; } }
 .market-table td.is-positive, .market-table td .is-positive { color: var(--up); }
 .market-table td.is-negative, .market-table td .is-negative { color: var(--down); }
 .market-table tbody tr { cursor: pointer; }
