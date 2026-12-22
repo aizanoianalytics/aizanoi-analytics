@@ -8,8 +8,10 @@ import http.client
 import json
 import os
 import shutil
+import socket
 import tempfile
 import threading
+import time
 import unittest
 
 import service
@@ -120,6 +122,20 @@ class TestState(Base):
         status, _, _ = self.api("state")
         self.assertEqual(status, 503)
 
+    def test_truncated_or_foreign_checkpoint_is_a_clean_503(self):
+        whole = make_checkpoint()
+        for name, raw in {
+            "yarım gzip": whole[: len(whole) // 2],
+            "bozuk deflate": whole[:12] + b"\xff" * 8 + whole[20:],
+            "gzip değil": b"plain text",
+            "nesne olmayan JSON": gzip.compress(b"[1, 2]"),
+        }.items():
+            with self.subTest(name):
+                with open(self.checkpoint, "wb") as fh:
+                    fh.write(raw)
+                status, _, _ = self.api("state")
+                self.assertEqual(status, 503)
+
     def test_status_unavailable_by_default(self):
         status, _, _ = self.api("status")
         self.assertEqual(status, 404)
@@ -167,6 +183,40 @@ class TestAuth(Base):
         status, _, raw = self.post_api("admin/login", body={"password": PASS})
         self.assertEqual(status, 429, raw)
 
+    def test_parallel_logins_cannot_pass_the_attempt_limit(self):
+        # Sayım parola hesabından önce yapılmalı: yavaş scrypt süresince gelen
+        # istekler de sınıra takılmalı, hepsi birden belleğe yüklenmemeli.
+        calls, lock = [], threading.Lock()
+        real = service.verify_password
+
+        def slow(password, stored):
+            with lock:
+                calls.append(1)
+            time.sleep(0.3)
+            return False
+
+        service.verify_password = slow
+        self.addCleanup(setattr, service, "verify_password", real)
+        codes = []
+
+        def attempt():
+            code = self.post_api("admin/login", body={"password": "nope"})[0]
+            with lock:
+                codes.append(code)
+
+        threads = [threading.Thread(target=attempt) for _ in range(20)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(len(calls), service.LOGIN_MAX)
+        self.assertEqual(codes.count(401), service.LOGIN_MAX)
+        self.assertEqual(codes.count(429), 20 - service.LOGIN_MAX)
+
+    def test_unencodable_password_is_a_wrong_password(self):
+        status, _, _ = self.post_api("admin/login", body=b'{"password": "\\ud800"}')
+        self.assertEqual(status, 401)
+
     def test_login_sets_httponly_samesite_strict_cookie(self):
         status, hdrs, raw = self.post_api("admin/login", body={"password": PASS})
         self.assertEqual(status, 200, raw)
@@ -211,7 +261,77 @@ class TestCsrfAndBinding(Base):
         self.assertIn(host, ("127.0.0.1", "::1"))
 
 
+class TestWire(Base):
+    """Ham soket: okunmayan gövde bir sonraki istek sayılmamalı."""
+
+    def raw(self, payload):
+        with socket.create_connection(("127.0.0.1", self.port), timeout=5) as conn:
+            conn.sendall(payload)
+            conn.shutdown(socket.SHUT_WR)
+            out = b""
+            while chunk := conn.recv(65536):
+                out += chunk
+        return out
+
+    def test_rejected_body_is_never_parsed_as_a_second_request(self):
+        smuggled = f"GET {service.PREFIX}state HTTP/1.1\r\nHost: x\r\n\r\n".encode()
+        heads = {
+            "yanlış origin": b"Content-Length: %d\r\n" % len(smuggled),
+            "parçalı gövde": b"Transfer-Encoding: chunked\r\n",
+            "geçersiz uzunluk": b"Content-Length: abc\r\n",
+        }
+        for path in ("admin/login", "admin/commands", "nowhere"):
+            for name, head in heads.items():
+                with self.subTest(path=path, body=name):
+                    out = self.raw(
+                        f"POST {service.PREFIX}{path} HTTP/1.1\r\nHost: x\r\n".encode()
+                        + head + b"\r\n" + smuggled)
+                    self.assertEqual(out.count(b"HTTP/1.1 "), 1, out[:200])
+                    self.assertNotIn(b" 200 ", out)
+
+    def test_invalid_content_length_gets_an_answer(self):
+        out = self.raw(
+            f"POST {service.PREFIX}admin/login HTTP/1.1\r\nHost: x\r\n"
+            f"Origin: http://127.0.0.1:{self.port}\r\n"
+            "Content-Type: application/json\r\nContent-Length: abc\r\n\r\n".encode())
+        self.assertIn(b"HTTP/1.1 400 ", out)
+
+    def test_connection_stays_usable_after_a_rejected_body(self):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        self.addCleanup(conn.close)
+        conn.request("POST", service.PREFIX + "admin/login", body=b"x" * 2000)
+        first = conn.getresponse()
+        first.read()
+        self.assertEqual(first.status, 403)
+        conn.request("GET", service.PREFIX + "state")
+        second = conn.getresponse()
+        second.read()
+        self.assertEqual(second.status, 200)
+
+
+class TestCommandStoreRestart(unittest.TestCase):
+    def test_a_damaged_result_file_does_not_stop_the_service(self):
+        with tempfile.TemporaryDirectory() as root:
+            results = os.path.join(root, "results")
+            os.makedirs(results)
+            for name, text in {"a": "[]", "b": '{"seq": null}', "c": "{", "d": '{"seq": 7}'}.items():
+                with open(os.path.join(results, name + ".json"), "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            self.assertEqual(service.CommandStore(root, None)._seq, 7)
+
+
 class TestCommands(Base):
+    def test_largest_accepted_command_still_fits_the_runner_envelope(self):
+        # crates/kb-run/src/admin_bridge.rs: MAX_SIZE = 16 KiB, büyüğü atlanır.
+        hdrs = self.login()
+        hdrs["X-Kasaba-Admin"] = service.CSRF_VALUE
+        body = {"kind": "weather", "pad": ""}
+        body["pad"] = "x" * (service.MAX_COMMAND_BODY - len(json.dumps(body)))
+        status, _, raw = self.post_api("admin/commands", body=body, headers=hdrs)
+        self.assertEqual(status, 202, raw)
+        path = os.path.join(self.serve_dir, "pending", json.loads(raw)["id"] + ".json")
+        self.assertLessEqual(os.path.getsize(path), 16 * 1024)
+
     def test_queue_then_result_flow(self):
         hdrs = self.login()
         hdrs["X-Kasaba-Admin"] = service.CSRF_VALUE

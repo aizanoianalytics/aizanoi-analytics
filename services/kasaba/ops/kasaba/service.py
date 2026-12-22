@@ -32,12 +32,16 @@ import tempfile
 import threading
 import time
 import uuid
+import zlib
 from urllib.parse import urlparse
 
 PREFIX = "/arcade/kasaba-arena/api/"
 MAX_BODY = 32 * 1024            # yönetim/giriş isteği gövdesi sınırı
 MAX_CHECKPOINT_BYTES = 64 * 1024 * 1024  # gzip checkpoint tek dosya üst sınırı
-MAX_COMMAND_BODY = 16 * 1024    # komut gövdesi sınırı
+# Koşucu 16 KiB'tan büyük zarfı sessizce atlar (admin_bridge.rs MAX_SIZE); zarf
+# komuta kimlik, sıra ve jeton ekler. Sınır bu yüzden 1 KiB aşağıda.
+MAX_COMMAND_BODY = 15 * 1024    # komut gövdesi sınırı
+MAX_DISCARD = 128 * 1024        # reddedilen isteğin okunup atılacak azami gövdesi
 SESSION_TTL = 1800              # saniye; sunucu tarafı oturum ömrü
 LOGIN_WINDOW = 60.0             # saniye; giriş denemesi penceresi
 LOGIN_MAX = 5                   # pencere başına azami hatalı deneme
@@ -87,8 +91,13 @@ def verify_password(password: str, stored: str) -> bool:
         return False
     if not expect:
         return False
-    dk = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=n, r=r, p=p,
-                        dklen=len(expect))
+    try:
+        # Yalnız vekil kod noktası içeren parola UTF-8'e çevrilemez; kayıttaki
+        # maliyet de bellek sınırını aşabilir. İkisi de "yanlış parola"dır.
+        dk = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=n, r=r, p=p,
+                            maxmem=132 * n * r * p + (1 << 20), dklen=len(expect))
+    except ValueError:
+        return False
     return hmac.compare_digest(dk, expect)
 
 
@@ -167,8 +176,8 @@ class StateCache:
                 self._key, self._etag, self._body, self._error = key, None, None, "too_large"
                 return
             doc = json.loads(gzip.decompress(raw).decode("utf-8"))
-            version = doc.get("version")
-        except (OSError, ValueError, gzip.BadGzipFile, json.JSONDecodeError):
+            version = doc.get("version") if isinstance(doc, dict) else None
+        except (OSError, EOFError, zlib.error, ValueError):
             self._key, self._etag, self._body, self._error = key, None, None, "corrupt"
             return
         if version != self.expected_version:
@@ -214,8 +223,8 @@ class CommandStore:
                     with open(os.path.join(d, name), encoding="utf-8") as fh:
                         doc = json.load(fh)
                     high = max(high, int(doc.get("seq", 0)))
-                except (OSError, ValueError, json.JSONDecodeError):
-                    continue
+                except (OSError, ValueError, TypeError, AttributeError):
+                    continue  # tek bozuk dosya servisin açılmasını engellemesin
         return high
 
     def _token(self) -> str | None:
@@ -270,7 +279,9 @@ class CommandStore:
             try:
                 with open(result_path, encoding="utf-8") as fh:
                     doc = json.load(fh)
-            except (OSError, json.JSONDecodeError):
+            except (OSError, ValueError):
+                doc = {}
+            if not isinstance(doc, dict):
                 doc = {}
             return {
                 "id": cmd_id,
@@ -317,6 +328,7 @@ class RunnerAck:
 class KasabaHandler(http.server.BaseHTTPRequestHandler):
     server_version = "KasabaArcade/1"
     protocol_version = "HTTP/1.1"
+    timeout = 30  # saniye; yarım kalan istek bir iş parçacığını süresiz tutmasın
 
     # --- yardımcılar -------------------------------------------------------
     @property
@@ -328,11 +340,14 @@ class KasabaHandler(http.server.BaseHTTPRequestHandler):
 
     def _send(self, code: int, body: bytes = b"", content_type: str = "application/json",
               extra: dict | None = None) -> None:
+        self._discard_body()
         self.send_response(code)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        if self._unread_body():
+            self.send_header("Connection", "close")
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         # Asla Access-Control-Allow-Origin gönderilmez (wildcard CORS yok).
@@ -343,15 +358,38 @@ class KasabaHandler(http.server.BaseHTTPRequestHandler):
     def _json(self, code: int, doc: dict, extra: dict | None = None) -> None:
         self._send(code, json.dumps(doc).encode("utf-8"), extra=extra)
 
+    def _content_length(self) -> int:
+        """Gövde uzunluğu; başlık yoksa ya da geçersizse -1."""
+        raw = self.headers.get("Content-Length")
+        if raw is None or not re.fullmatch(r"[0-9]{1,18}", raw.strip()):
+            return -1
+        return int(raw)
+
+    def _unread_body(self) -> bool:
+        if self._body_read:
+            return False
+        return (self.headers.get("Transfer-Encoding") is not None
+                or self.headers.get("Content-Length") not in (None, "0"))
+
+    def _discard_body(self) -> None:
+        """Yanıttan önce okunmamış gövdeyi bitirir.
+
+        HTTP/1.1 bağlantısı açık kalır; okunmamış gövde yoksa bir sonraki istek
+        diye yorumlanırdı (istek kaçırma). Sınırı aşan ya da parçalı gövde
+        okunmaz, bağlantı yanıtla birlikte kapatılır.
+        """
+        if self._unread_body():
+            self._read_body(MAX_DISCARD)
+
     def _read_body(self, limit: int) -> bytes | None:
-        length = self.headers.get("Content-Length")
-        try:
-            n = int(length) if length is not None else -1
-        except ValueError:
+        n = self._content_length()
+        if n < 0 or n > limit or self.headers.get("Transfer-Encoding") is not None:
             return None
-        if n < 0 or n > limit:
+        body = self.rfile.read(n)
+        if len(body) != n:
             return None
-        return self.rfile.read(n)
+        self._body_read = True
+        return body
 
     def _origin_ok(self) -> bool:
         origin = self.headers.get("Origin")
@@ -377,18 +415,21 @@ class KasabaHandler(http.server.BaseHTTPRequestHandler):
                 return False
             return True
 
-    def _login_limited(self) -> bool:
-        now = time.time()
+    def _reserve_login_attempt(self) -> bool:
+        """Denemeyi parola hesabından ÖNCE sayar; pencere doluysa False.
+
+        Sayım ve kontrol tek kilitte: aksi hâlde aynı anda gelen yüzlerce istek
+        sınırı görmeden scrypt'e girer (istek başına 16 MiB bellek ve CPU).
+        """
+        now = time.monotonic()
         with self.server.limits_lock:
             hits = [t for t in self.server.login_attempts.get(
                 self.client_address[0], []) if now - t < LOGIN_WINDOW]
+            allowed = len(hits) < LOGIN_MAX
+            if allowed:
+                hits.append(now)
             self.server.login_attempts[self.client_address[0]] = hits
-            return len(hits) >= LOGIN_MAX
-
-    def _note_login_failure(self) -> None:
-        with self.server.limits_lock:
-            self.server.login_attempts.setdefault(
-                self.client_address[0], []).append(time.time())
+            return allowed
 
     def _password_hash(self) -> str | None:
         if not self.cfg.password_file:
@@ -401,6 +442,7 @@ class KasabaHandler(http.server.BaseHTTPRequestHandler):
 
     # --- yönlendirme ------------------------------------------------------
     def _dispatch(self, method: str) -> None:
+        self._body_read = False
         if not self._client_ok():
             self._json(403, {"error": "forbidden"})
             return
@@ -452,10 +494,13 @@ class KasabaHandler(http.server.BaseHTTPRequestHandler):
         else:
             extra = {"ETag": etag}
             if self.headers.get("If-None-Match") == etag:
+                self._discard_body()
                 self.send_response(304)
                 self.send_header("ETag", etag)
                 self.send_header("Cache-Control", "no-store")
                 self.send_header("Content-Length", "0")
+                if self._unread_body():
+                    self.send_header("Connection", "close")
                 self.end_headers()
                 return
             self._send(200, body, content_type="application/octet-stream", extra=extra)
@@ -470,7 +515,7 @@ class KasabaHandler(http.server.BaseHTTPRequestHandler):
         if not self.cfg.admin_enabled:
             self._json(403, {"error": "admin_disabled"})
             return
-        if not UUID_RE.match(cmd_id):
+        if not UUID_RE.fullmatch(cmd_id):
             self._json(400, {"error": "bad_id"})
             return
         if not self._session_ok():
@@ -489,14 +534,10 @@ class KasabaHandler(http.server.BaseHTTPRequestHandler):
         if not self._origin_ok():
             self._json(403, {"error": "origin"})
             return
-        if self._login_limited():
-            self._json(429, {"error": "rate_limited"})
-            return
         ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip()
         body = self._read_body(MAX_BODY) if ctype == "application/json" else None
         if body is None:
-            if self.headers.get("Content-Length") and \
-                    int(self.headers.get("Content-Length", "0")) > MAX_BODY:
+            if self._content_length() > MAX_BODY:
                 self._json(413, {"error": "too_large"})
             else:
                 self._json(400, {"error": "bad_request"})
@@ -511,13 +552,11 @@ class KasabaHandler(http.server.BaseHTTPRequestHandler):
             # Eksik/yanlış türde alan: kimlik doğrulama hatası değil, bozuk istek.
             self._json(400, {"error": "bad_request"})
             return
-        stored = self._password_hash()
-        if stored is None:
-            self._note_login_failure()
-            self._json(401, {"error": "unauthorized"})
+        if not self._reserve_login_attempt():
+            self._json(429, {"error": "rate_limited"})
             return
-        if not verify_password(password, stored):
-            self._note_login_failure()
+        stored = self._password_hash()
+        if stored is None or not verify_password(password, stored):
             self._json(401, {"error": "unauthorized"})
             return
         token = secrets.token_urlsafe(32)
@@ -553,18 +592,13 @@ class KasabaHandler(http.server.BaseHTTPRequestHandler):
         if ctype != "application/json":
             self._json(415, {"error": "content_type"})
             return
-        raw_len = self.headers.get("Content-Length")
-        try:
-            n = int(raw_len) if raw_len is not None else -1
-        except ValueError:
-            n = -1
-        if n < 0:
-            self._json(400, {"error": "bad_request"})
+        body = self._read_body(MAX_COMMAND_BODY)
+        if body is None:
+            if self._content_length() > MAX_COMMAND_BODY:
+                self._json(413, {"error": "too_large"})
+            else:
+                self._json(400, {"error": "bad_request"})
             return
-        if n > MAX_COMMAND_BODY:
-            self._json(413, {"error": "too_large"})
-            return
-        body = self.rfile.read(n)
         try:
             doc = json.loads(body.decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
