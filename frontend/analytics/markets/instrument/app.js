@@ -1,4 +1,5 @@
 import {
+  axisTicks,
   detailUrl,
   filterHistoryRows,
   formatNumber,
@@ -7,6 +8,7 @@ import {
   formatTradingDay,
   historyDailyChange,
   indicatorSeries,
+  shortName,
   sliceTimeframe,
   slugFromParam,
   toISODate,
@@ -110,6 +112,43 @@ function findExtremes(...arrays) {
   return [low === Infinity ? 0 : low, high === -Infinity ? 1 : high];
 }
 
+const OSCILLATOR_HEIGHT = 96;
+// The drawing uses the width it is shown at, so text and lines keep their size on a phone.
+let chartWidth = 900;
+function chartBox() {
+  const highest = (state.payload.daily || []).reduce((top, row) => Math.max(top, row.c || 0), 0);
+  const right = Math.min(92, 20 + 7 * axisPrice(highest).length);
+  return { width:chartWidth, plot:chartWidth - right, height:chartWidth < 560 ? 240 : 340 };
+}
+function measureChart() {
+  const stage = document.querySelector('[data-chart-stage]');
+  if (!stage?.clientWidth) return false;
+  const style = getComputedStyle(stage);
+  const next = Math.max(240, Math.round(stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)));
+  const changed = Math.abs(next - chartWidth) > 1;
+  chartWidth = next;
+  return changed;
+}
+
+const axisPrice = value => formatPrice(value, market).replace(' USDT', '');
+
+/** Index and label of the first bar of each month, quarter or year, thinned out to what fits. */
+function dateTicks(rows, plot) {
+  const room = Math.max(2, Math.floor(plot / 76));
+  const spanDays = (rows.at(-1).t - rows[0].t) / 86400;
+  const kind = spanDays > 1200 ? 'year' : spanDays > 62 ? 'month' : 'day';
+  const parts = row => { const iso = toISODate(row.t); return kind === 'year' ? iso.slice(0, 4) : kind === 'month' ? iso.slice(0, 7) : iso; };
+  const starts = [];
+  for (let index = 1; index < rows.length; index += 1) if (parts(rows[index]) !== parts(rows[index - 1])) starts.push(index);
+  const step = Math.ceil(starts.length / room) || 1;
+  return starts.filter((_, order) => order % step === 0).map(index => {
+    const date = new Date(rows[index].t * 1000);
+    const label = kind === 'year' ? String(date.getUTCFullYear())
+      : date.toLocaleDateString('en-US', kind === 'month' ? { month:'short', ...(spanDays > 400 ? { year:'2-digit' } : {}), timeZone:'UTC' } : { month:'short', day:'numeric', timeZone:'UTC' });
+    return { index, label };
+  });
+}
+
 function pathPoints(values, width, height, min, spread) {
   return values.map((value, index) => Number.isFinite(value)
     ? `${index / Math.max(values.length - 1, 1) * width},${height - (value - min) / spread * height}`
@@ -153,6 +192,10 @@ function selectedIndexIn(rows) {
 const selectedDay = () => /^\d+$/.test(state.selectedDate) ? toISODate(Number(state.selectedDate)) : state.selectedDate;
 
 function renderChart() {
+  const box = chartBox();
+  const W = box.plot;
+  const H = box.height;
+  const OH = OSCILLATOR_HEIGHT;
   const source = state.frequency === '4h' ? state.payload.fourHour : state.payload.daily;
   if (!source) return '<p class="market-no-data">This timeframe is not available from the source.</p>';
   if (state.timeframe === 'CUSTOM' && state.chartDateFrom && state.chartDateTo && state.chartDateFrom > state.chartDateTo) {
@@ -174,18 +217,18 @@ function renderChart() {
   const [low, high] = findExtremes(closes, overlays);
   const spread = high - low || 1;
   const colors = { sma20:'i-sma20', sma50:'i-sma50', sma200:'i-sma200', ema12:'i-ema12', ema26:'i-ema26', ema50:'i-ema50', bollingerUpper:'i-band', bollingerLower:'i-band' };
-  const overlayLines = overlayKeys.map(key => polyline(sliced[key], colors[key], 900, 340, low, spread)).join('');
+  const overlayLines = overlayKeys.map(key => polyline(sliced[key], colors[key], W, H, low, spread)).join('');
 
   const start = pointLabel(selected[0]);
   const end = pointLabel(selected.at(-1));
   const ticks = [low, low + spread * 0.5, high].map(value => formatPrice(value, market));
 
   const markerIndex = state.selectedDate ? selectedIndexIn(selected) : (state.selectedPoint ?? -1);
-  const markerX = markerIndex >= 0 ? markerIndex / Math.max(selected.length - 1, 1) * 900 : null;
+  const markerX = markerIndex >= 0 ? markerIndex / Math.max(selected.length - 1, 1) * W : null;
   const marker = markerX !== null
-    ? `<line class="selected-date-marker" x1="${markerX}" y1="0" x2="${markerX}" y2="340" stroke="#c48900" stroke-dasharray="4 4"/>`
+    ? `<line class="selected-date-marker" x1="${markerX}" y1="0" x2="${markerX}" y2="${H}"/>`
     : '';
-  const markerDot = markerX !== null ? `<circle class="selected-date-dot" cx="${markerX}" cy="${340 - ((Number.isFinite(closes[markerIndex]) ? closes[markerIndex] : low) - low) / spread * 340}" r="5" fill="#c48900"/>` : '';
+  const markerDot = markerX !== null ? `<circle class="selected-date-dot" cx="${markerX}" cy="${H - ((Number.isFinite(closes[markerIndex]) ? closes[markerIndex] : low) - low) / spread * H}" r="5"/>` : '';
 
   const overlayValuesAt = (idx) => overlayKeys.map(key => [key, sliced[key]?.[idx]]).filter(([, v]) => Number.isFinite(v));
   const tooltipPoint = markerIndex >= 0 ? {
@@ -194,14 +237,25 @@ function renderChart() {
     overlays: overlayValuesAt(markerIndex),
   } : null;
 
+  const y = value => H - (value - low) / spread * H;
+  const x = index => index / Math.max(selected.length - 1, 1) * W;
+  const last = closes.findLast(Number.isFinite);
+  const priceGrid = axisTicks(low, high).map(value => `<line class="chart-grid" x1="0" y1="${y(value)}" x2="${W}" y2="${y(value)}"/>${Math.abs(y(value) - y(last)) < 13 ? '' : `<text class="chart-axis" x="${W + 8}" y="${y(value) + 4}">${esc(axisPrice(value))}</text>`}`).join('');
+  const days = dateTicks(selected, W);
+  const dateGrid = days.map(({ index }) => `<line class="chart-grid" x1="${x(index)}" y1="0" x2="${x(index)}" y2="${H}"/>`).join('');
+  const dateLabels = days.map(({ index, label }) => `<text class="chart-axis" x="${Math.min(W - 20, Math.max(20, x(index)))}" y="${H + 20}" text-anchor="middle">${esc(label)}</text>`).join('');
+  const pricePoints = pathPoints(closes, W, H, low, spread);
+  const lastLabel = `<rect class="chart-last" x="${W + 2}" y="${y(last) - 9}" width="${box.width - W - 2}" height="18" rx="5"/><text class="chart-last-label" x="${W + 8}" y="${y(last) + 4}">${esc(axisPrice(last))}</text>`;
+
   const svg = `<figure class="instrument-chart" data-chart>
-    <figcaption data-chart-summary>Close-price history for ${esc(state.payload.name)} from ${esc(start)} to ${esc(end)}. Range ${esc(ticks[0])} – ${esc(ticks[2])}. Selected value: ${tooltipPoint ? `${esc(tooltipPoint.date)} · Close ${formatPrice(tooltipPoint.close, market)}` : 'move pointer or tap to inspect'}.</figcaption>
-    <svg class="price-chart" viewBox="0 0 900 360" role="img" aria-label="Close-price chart with selected overlays" tabindex="0" data-chart-svg>
-      <g transform="translate(0 10)">${polyline(closes, 'i-price', 900, 340, low, spread)}${overlayLines}${marker}${markerDot}</g>
-      <rect class="chart-hit-area" x="0" y="0" width="900" height="340" fill="transparent" data-chart-hit/>
+    <figcaption data-chart-summary>Close-price history for ${esc(shortName(state.payload.name))} from ${esc(start)} to ${esc(end)}. Range ${esc(ticks[0])} – ${esc(ticks[2])}. Selected value: ${tooltipPoint ? `${esc(tooltipPoint.date)} · Close ${formatPrice(tooltipPoint.close, market)}` : 'move pointer or tap to inspect'}.</figcaption>
+    <svg class="price-chart" viewBox="0 0 ${box.width} ${H + 38}" role="img" aria-label="Close-price chart with selected overlays" tabindex="0" data-chart-svg>
+      <g transform="translate(0 10)">${dateGrid}${priceGrid}<polygon class="chart-area" points="0,${H} ${pricePoints} ${W},${H}"/>${overlayLines}${polyline(closes, 'i-price', W, H, low, spread)}${marker}${markerDot}<line class="chart-cursor" data-chart-cursor x1="0" y1="0" x2="0" y2="${H}" hidden/>${lastLabel}${dateLabels}</g>
+      <rect class="chart-hit-area" x="0" y="0" width="${W}" height="${H}" fill="transparent" data-chart-hit/>
     </svg>
     <div class="chart-tooltip" data-chart-tooltip hidden></div>
   </figure>`;
+  const oscillatorSvg = (caption, label, body, levels) => `<figure class="instrument-oscillator"><figcaption>${caption}</figcaption><svg class="oscillator-chart" viewBox="0 0 ${box.width} ${OH + 12}" role="img" aria-label="${label}"><g transform="translate(0 6)">${body}${levels.map(([at, text]) => `<text class="chart-axis" x="${W + 8}" y="${at + 4}">${esc(text)}</text>`).join('')}</g></svg></figure>`;
 
   const oscillators = [...state.oscillators].map(key => {
     if (key === 'macd') {
@@ -212,26 +266,27 @@ function renderChart() {
       if (!visible.length) return '';
       const [vMin, vMax] = findExtremes(visible);
       const range = (vMax - vMin) || 1;
-      const zeroY = 130 - (0 - vMin) / range * 130;
-      const lines = `${polyline(macdValues, 'i-macd', 900, 130, vMin, range)}${polyline(signalValues, 'i-macd-signal', 900, 130, vMin, range)}`;
-      const histogramBars = histoBars(histogram, 900, 130, vMin, range);
-      const zeroLine = `<line class="macd-zero" x1="0" y1="${zeroY}" x2="900" y2="${zeroY}"/>`;
-      return `<figure class="instrument-oscillator"><figcaption>MACD 12/26/9 · signal EMA 9 · histogram</figcaption><svg class="oscillator-chart" viewBox="0 0 900 150" role="img" aria-label="MACD oscillator"><g transform="translate(0 10)">${zeroLine}${lines}${histogramBars}</g></svg></figure>`;
+      const zeroY = OH + vMin / range * OH;
+      const lines = `${polyline(macdValues, 'i-macd', W, OH, vMin, range)}${polyline(signalValues, 'i-macd-signal', W, OH, vMin, range)}`;
+      const zeroLine = `<line class="macd-zero" x1="0" y1="${zeroY}" x2="${W}" y2="${zeroY}"/>`;
+      return oscillatorSvg('MACD 12/26/9 · signal EMA 9 · histogram', 'MACD oscillator', `${histoBars(histogram, W, OH, vMin, range)}${zeroLine}${lines}`, [[zeroY, '0']]);
     }
     if (key === 'rsi14') {
       const values = sliced.rsi14 || [];
       if (!values.filter(Number.isFinite).length) return '';
-      return `<figure class="instrument-oscillator"><figcaption>RSI 14 (30/50/70 guides)</figcaption><svg class="oscillator-chart" viewBox="0 0 900 150" role="img" aria-label="RSI oscillator"><g transform="translate(0 10)">${polyline(values, 'i-rsi14', 900, 130, 0, 100)}<line x1="0" y1="65" x2="900" y2="65" stroke="#94a3b8"/><line x1="0" y1="${130 - 0.7 * 130}" x2="900" y2="${130 - 0.7 * 130}" stroke="#c2415b" stroke-dasharray="4 4"/><line x1="0" y1="${130 - 0.3 * 130}" x2="900" y2="${130 - 0.3 * 130}" stroke="#087c62" stroke-dasharray="4 4"/></g></svg></figure>`;
+      const level = value => OH - value / 100 * OH;
+      const guide = (value, modifier) => `<line class="chart-guide${modifier}" x1="0" y1="${level(value)}" x2="${W}" y2="${level(value)}"/>`;
+      return oscillatorSvg('RSI 14 (30/50/70 guides)', 'RSI oscillator', `${guide(50, '')}${guide(70, ' chart-guide--high')}${guide(30, ' chart-guide--low')}${polyline(values, 'i-rsi14', W, OH, 0, 100)}`, [[level(70), '70'], [level(30), '30']]);
     }
     if (key === 'roc12') {
       const values = sliced.roc12 || [];
       const visible = values.filter(Number.isFinite);
       if (!visible.length) return '';
       const [vMin, vMax] = findExtremes(visible);
-      const range = (vMax - vMin) || 1;
-      const zeroY = 130 - (0 - vMin) / range * 130;
-      const guides = `<line x1="0" y1="${zeroY}" x2="900" y2="${zeroY}" stroke="#94a3b8"/>`;
-      return `<figure class="instrument-oscillator"><figcaption>ROC 12 (Rate of Change)</figcaption><svg class="oscillator-chart" viewBox="0 0 900 150" role="img" aria-label="ROC 12 oscillator"><g transform="translate(0 10)">${guides}${polyline(values, 'i-roc12', 900, 130, vMin, range)}</g></svg></figure>`;
+      const low0 = Math.min(vMin, 0);
+      const range = (Math.max(vMax, 0) - low0) || 1;
+      const zeroY = OH + low0 / range * OH;
+      return oscillatorSvg('ROC 12 (Rate of Change)', 'ROC 12 oscillator', `<line class="chart-guide" x1="0" y1="${zeroY}" x2="${W}" y2="${zeroY}"/>${polyline(values, 'i-roc12', W, OH, low0, range)}`, [[zeroY, '0%'], ...(vMax > 0 && zeroY > 24 ? [[8, formatSignedReturn(vMax)]] : [])]);
     }
     return '';
   }).filter(Boolean).join('');
@@ -263,12 +318,13 @@ function updateChartTooltip(visibleIndex, visibleSource) {
   const indicators = state.cachedIndicatorKey === cacheKey ? state.cachedIndicators : indicatorSeries(source);
   const fullIndex = (state.cachedSourceOffset || 0) + visibleIndex;
   const overlayRows = overlayKeys.map(key => [key, indicators[key]?.[fullIndex]]).filter(([, v]) => Number.isFinite(v));
-  const overlays = overlayRows.map(([key, value]) => `${key.toUpperCase()}: ${formatPrice(value, market)}`).join(' · ');
   const date = pointLabel(point);
-  tooltip.innerHTML = `<strong>${date}</strong><span>Close ${formatPrice(point.c, market)}</span>${overlays ? `<span>${esc(overlays)}</span>` : ''}`;
+  tooltip.innerHTML = `<strong>${date}</strong><span>Close ${formatPrice(point.c, market)}</span>${overlayRows.map(([key, value]) => `<span class="tooltip-study"><span class="study-swatch study-swatch--${key.startsWith('bollinger') ? 'bollinger' : esc(key)}"></span>${esc(STUDY_NAMES[key] || key)} ${formatPrice(value, market)}</span>`).join('')}`;
   tooltip.hidden = false;
   tooltip.setAttribute('data-active', '');
 }
+
+const STUDY_NAMES = { sma20:'SMA 20', sma50:'SMA 50', sma200:'SMA 200', ema12:'EMA 12', ema26:'EMA 26', ema50:'EMA 50', bollingerUpper:'Upper band', bollingerLower:'Lower band' };
 
 const HORIZON_TO_TIMEFRAME = {
   return1d:'1M', return1w:'1M', return1m:'1M', return3m:'3M', return6m:'6M',
@@ -276,22 +332,23 @@ const HORIZON_TO_TIMEFRAME = {
 };
 
 function renderHorizonCards(row) {
-  return `<section class="instrument-horizons" data-horizons><h2>Performance horizons</h2><div class="instrument-horizon-grid">${HORIZONS.map(horizon => `<button type="button" class="instrument-horizon-card" data-horizon-key="${esc(horizon.key)}" data-horizon-timeframe="${esc(HORIZON_TO_TIMEFRAME[horizon.key])}"><span>${esc(horizon.label)}</span><strong class="${Number.isFinite(row?.[horizon.key]) ? (row[horizon.key] >= 0 ? 'is-positive' : 'is-negative') : ''}">${formatSignedReturn(row?.[horizon.key])}</strong></button>`).join('')}</div></section>`;
+  return `<section class="instrument-horizons" data-horizons><h2 class="visually-hidden">Performance horizons</h2><div class="instrument-horizon-grid">${HORIZONS.map(horizon => `<button type="button" class="instrument-horizon-card" data-horizon-key="${esc(horizon.key)}" data-horizon-timeframe="${esc(HORIZON_TO_TIMEFRAME[horizon.key])}" aria-pressed="${state.timeframe !== '1M' ? HORIZON_TO_TIMEFRAME[horizon.key] === state.timeframe : horizon.key === 'return1m'}"><span>${esc(horizon.label)}</span><strong class="${Number.isFinite(row?.[horizon.key]) ? (row[horizon.key] >= 0 ? 'is-positive' : 'is-negative') : ''}">${formatSignedReturn(row?.[horizon.key])}</strong></button>`).join('')}</div></section>`;
 }
 
 function renderHistory(state) {
   const rows = (state.frequency === '4h' ? state.payload.fourHour : state.payload.daily) || [];
   if (!rows.length) return '<p class="market-no-data">No historical observations yet.</p>';
   const rangeInvalid = Boolean(state.historyDateFrom && state.historyDateTo && state.historyDateFrom > state.historyDateTo);
+  // Newest first: the last close is what a visitor looks for; the changes still use the previous bar.
   const filtered = rangeInvalid
     ? []
-    : filterHistoryRows(rows, { dateFrom: state.historyDateFrom, dateTo: state.historyDateTo, search: state.historySearch });
+    : filterHistoryRows(rows, { dateFrom: state.historyDateFrom, dateTo: state.historyDateTo, search: state.historySearch }).reverse();
   const indexByRow = new Map(rows.map((row, index) => [row, index]));
   const page = paginateFiltered(filtered, state.historyPage, state.historyPageSize);
   const is4h = state.frequency === '4h';
   const tableRows = page.rows.map((row) => {
     const dateStr = is4h
-      ? new Date(row.t * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC'
+      ? new Date(row.t * 1000).toISOString().replace('T', ' ').slice(0, 16)
       : toISODate(row.t);
     const rowId = is4h ? String(row.t) : toISODate(row.t);
     const change = historyDailyChange(row, rows, indexByRow.get(row));
@@ -303,16 +360,16 @@ function renderHistory(state) {
   const emptyMessage = rangeInvalid
     ? 'Invalid date range: “From” date must be earlier than “To” date.'
     : 'No matching history rows.';
-  return `<section class="instrument-history" data-history><header><h2>Historical prices (${state.frequency === '4h' ? '4 hour' : 'Daily'})</h2>
+  return `<section class="instrument-history" data-history><header><h2>Historical prices <small>${state.frequency === '4h' ? '4 hour' : 'daily'}</small></h2>
     <form data-history-filter><label>Search date<input type="search" data-history-search placeholder="YYYY-MM-DD" value="${esc(state.historySearch)}"></label>
     <label>From<input type="date" data-history-from value="${esc(state.historyDateFrom)}"></label>
     <label>To<input type="date" data-history-to value="${esc(state.historyDateTo)}"></label>
     <button type="submit">Apply</button></form></header>
-    <div class="market-table-wrap"><table class="market-table" data-history-table><thead><tr><th>Date</th><th>Close</th><th>${state.frequency === '4h' ? 'Period Change %' : 'Daily Change %'}</th></tr></thead><tbody>${tableRows || `<tr><td colspan="3" class="market-table-empty">${emptyMessage}</td></tr>`}</tbody></table></div>
+    <div class="market-table-wrap"><table class="market-table" data-history-table><thead><tr><th>Date${is4h ? ' (UTC)' : ''}</th><th>Close</th><th>${state.frequency === '4h' ? 'Change over 4 h' : 'Daily change'}</th></tr></thead><tbody>${tableRows || `<tr><td colspan="3" class="market-table-empty">${emptyMessage}</td></tr>`}</tbody></table></div>
     <div class="market-pager" data-history-pager>
-      <button type="button" data-history-page="prev" ${page.page <= 1 ? 'disabled' : ''}>Previous</button>
-      <span>Page ${page.page} of ${page.totalPages} · ${formatNumber(page.total ? page.start + 1 : 0)}–${formatNumber(page.end)} of ${formatNumber(page.total)}</span>
-      <button type="button" data-history-page="next" ${page.page >= page.totalPages ? 'disabled' : ''}>Next</button>
+      <button type="button" class="market-pager-button" data-history-page="prev" ${page.page <= 1 ? 'disabled' : ''}>Previous</button>
+      <span class="market-pager-status">Page ${page.page} of ${page.totalPages} · ${formatNumber(page.total ? page.start + 1 : 0)}–${formatNumber(page.end)} of ${formatNumber(page.total)}</span>
+      <button type="button" class="market-pager-button" data-history-page="next" ${page.page >= page.totalPages ? 'disabled' : ''}>Next</button>
     </div>
   </section>`;
 }
@@ -328,13 +385,16 @@ function paginateFiltered(filtered, page, pageSize) {
 }
 
 function renderHeader() {
+  const latest = state.summary?.latestPrice ?? state.summary?.latest;
+  const day = state.summary?.return1d;
   const basisText = market === 'crypto' ? 'Exchange close' : 'Adjusted close';
   const exchangeLabel = market === 'crypto' ? 'Crypto · USDT' : state.payload.exchange;
   return `<header class="instrument-header">
     <div>
       <p class="eyebrow">INSTRUMENT WORKSPACE</p>
-      <h1>${esc(state.payload.ticker)} · ${esc(state.payload.name)}</h1>
-      <p class="instrument-meta">${esc(exchangeLabel)} · ${esc(basisText)} · Latest ${formatPrice(state.summary?.latestPrice ?? state.summary?.latest, market)} · As of ${esc(formatTradingDay(state.payload.daily?.at(-1)?.t ?? null))}</p>
+      <h1 class="instrument-title">${esc(state.payload.ticker)} <small>${esc(shortName(state.payload.name))}</small></h1>
+      <p class="instrument-quote"><strong>${formatPrice(latest, market)}</strong> <span class="${day > 0 ? 'is-positive' : day < 0 ? 'is-negative' : ''}">${formatSignedReturn(day)} on the day</span></p>
+      <p class="instrument-meta">${esc(exchangeLabel)} · ${esc(basisText)} · As of ${esc(formatTradingDay(state.payload.daily?.at(-1)?.t ?? null))}</p>
     </div>
     <form data-instrument-search><label>Find another instrument<input type="search" data-symbol-search placeholder="Ticker or company" autocomplete="off"></label><div data-search-results></div></form>
   </header>`;
@@ -347,7 +407,7 @@ function renderChartControls() {
   const option = (key, label) => `<option value="${esc(key)}"${state.timeframe === key ? ' selected' : ''}>${esc(label)}</option>`;
   return `<section class="instrument-control-bar" data-chart-control-bar aria-label="Chart controls">
     <div class="instrument-control-group" data-control-group="range">
-      <div class="instrument-control-heading"><span class="eyebrow">CHART RANGE</span><span>Choose the data interval</span></div>
+      <div class="instrument-control-heading"><span class="eyebrow">CHART RANGE</span></div>
       <div class="instrument-control-fields">
         <label>Frequency<select data-frequency><option value="1d"${state.frequency === '1d' ? ' selected' : ''}>Daily</option>${has4H ? `<option value="4h"${state.frequency === '4h' ? ' selected' : ''}>4 hour</option>` : ''}</select></label>
         <label>Timeframe<select data-timeframe>${TIMEFRAMES.map(tf => option(tf.key, tf.label)).join('')}</select></label>
@@ -357,9 +417,9 @@ function renderChartControls() {
       </div>
     </div>
     <div class="instrument-control-group" data-control-group="studies" data-indicator-groups>
-      <div class="instrument-control-heading"><span class="eyebrow">STUDIES</span><span>Layer indicators only when needed</span></div>
+      <div class="instrument-control-heading"><span class="eyebrow">STUDIES</span></div>
       <div class="instrument-study-groups">
-        <fieldset class="instrument-study-picker"><legend>Price overlays</legend>${Object.entries(overlayLabels).map(([key, label]) => `<label><input type="checkbox" value="${esc(key)}" data-indicator${state.indicators.has(key) ? ' checked' : ''}><span>${esc(label)}</span></label>`).join('')}</fieldset>
+        <fieldset class="instrument-study-picker"><legend>Price overlays</legend>${Object.entries(overlayLabels).map(([key, label]) => `<label><input type="checkbox" value="${esc(key)}" data-indicator${state.indicators.has(key) ? ' checked' : ''}><span class="study-swatch study-swatch--${esc(key)}"></span><span>${esc(label)}</span></label>`).join('')}</fieldset>
         <fieldset class="instrument-study-picker"><legend>Oscillators</legend>${Object.entries(oscillatorLabels).map(([key, label]) => `<label><input type="checkbox" value="${esc(key)}" data-oscillator${state.oscillators.has(key) ? ' checked' : ''}><span>${esc(label)}</span></label>`).join('')}</fieldset>
       </div>
     </div>
@@ -374,9 +434,22 @@ function render() {
   if (!main) return;
   const restore = focusSelector(main);
   main.innerHTML = `${renderHeader()}${renderHorizonCards(summary)}${renderChartControls()}<div class="chart-stage" data-chart-stage aria-live="polite">${renderChart()}</div>${renderHistory(state)}`;
-  bindChartInteractivity();
+  if (measureChart()) drawChart(); else bindChartInteractivity();
   if (restore) main.querySelector(restore)?.focus({ preventScroll: true });
 }
+
+function drawChart() {
+  const stage = document.querySelector('[data-chart-stage]');
+  if (!stage) return;
+  stage.innerHTML = renderChart();
+  bindChartInteractivity();
+}
+
+let resizeFrame = 0;
+globalThis.addEventListener?.('resize', () => {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => { if (state.payload && measureChart()) drawChart(); });
+});
 
 // The workspace is drawn again as a whole, so a keyboard user must be put back on the control in use.
 const FOCUS_KEYS = ['data-chart-svg', 'data-frequency', 'data-timeframe', 'data-date-from', 'data-date-to', 'data-selected-date', 'data-indicator', 'data-oscillator', 'data-horizon-key', 'data-history-from', 'data-history-to', 'data-history-page', 'data-timestamp'];
@@ -399,24 +472,34 @@ function bindChartInteractivity() {
     ? source.filter(row => (!state.chartDateFrom || row.t * 1000 >= Date.parse(`${state.chartDateFrom}T00:00:00Z`)) && (!state.chartDateTo || row.t * 1000 <= Date.parse(`${state.chartDateTo}T23:59:59Z`)))
     : sliceTimeframe(source, state.timeframe);
   if (visibleSource.length < 2) return;
+  const { plot, width } = chartBox();
+  const cursor = svg.querySelector('[data-chart-cursor]');
+  const plotShare = plot / width;
   function handleMove(event) {
     const rect = svg.getBoundingClientRect();
     if (!rect.width) return;
-    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / (rect.width * plotShare)));
     const index = Math.round(ratio * (visibleSource.length - 1));
     state.selectedPoint = index;
-    const offsetX = ratio * rect.width;
-    tooltip.style.left = `${Math.min(rect.width - 160, Math.max(0, offsetX + 12))}px`;
-    tooltip.style.top = `${Math.max(0, (event.clientY - rect.top) - 12)}px`;
     updateChartTooltip(index, visibleSource);
+    // Beside the pointer, on the side that has room, and below the caption.
+    const offsetX = ratio * rect.width * plotShare;
+    const left = offsetX + 14 + tooltip.offsetWidth > rect.width ? offsetX - tooltip.offsetWidth - 14 : offsetX + 14;
+    tooltip.style.left = `${Math.max(0, left)}px`;
+    tooltip.style.top = `${rect.top - svg.parentNode.getBoundingClientRect().top + Math.min(rect.height - tooltip.offsetHeight, Math.max(8, event.clientY - rect.top - 12))}px`;
+    const at = index / (visibleSource.length - 1) * plot;
+    cursor?.setAttribute('x1', at);
+    cursor?.setAttribute('x2', at);
+    cursor?.removeAttribute('hidden');
   }
   function handleLeave() {
+    cursor?.setAttribute('hidden', '');
     tooltip.hidden = true;
     state.selectedPoint = null;
   }
   function handleClick(event) {
     const rect = svg.getBoundingClientRect();
-    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / (rect.width * plotShare)));
     const index = Math.round(ratio * (visibleSource.length - 1));
     const point = visibleSource[index];
     if (!point) return;
@@ -443,8 +526,17 @@ function searchResults(value) {
   const target = document.querySelector('[data-search-results]');
   if (!target) return;
   if (!needle) { target.innerHTML = ''; return; }
-  const matches = state.universe.filter(row => `${row.ticker} ${row.name}`.toLowerCase().includes(needle)).slice(0, 8);
-  target.innerHTML = matches.map(row => `<a href="${detailUrl(row.market || market, row.slug)}"><strong>${esc(row.ticker)}</strong> ${esc(row.name)}</a>`).join('');
+  // Tickers that start with the text first, then names with a word that does, then any other match.
+  const rank = row => {
+    const ticker = row.ticker.toLowerCase();
+    const name = row.name.toLowerCase();
+    if (ticker === needle) return 0;
+    if (ticker.startsWith(needle)) return 1;
+    if (` ${name}`.includes(` ${needle}`)) return 2;
+    return `${ticker} ${name}`.includes(needle) ? 3 : 9;
+  };
+  const matches = state.universe.map(row => [rank(row), row]).filter(([order]) => order < 9).sort((a, b) => a[0] - b[0]).slice(0, 8).map(([, row]) => row);
+  target.innerHTML = matches.map(row => `<a href="${detailUrl(row.market || market, row.slug)}"><strong>${esc(row.ticker)}</strong> <span>${esc(shortName(row.name))}</span></a>`).join('') || '<p role="status">No instrument has this ticker or name.</p>';
 }
 
 document.addEventListener('change', event => {
@@ -599,13 +691,15 @@ document.addEventListener('submit', event => {
   if (!event.target.matches('[data-instrument-search]')) return;
   event.preventDefault();
   const needle = document.querySelector('[data-symbol-search]')?.value.trim().toLowerCase() || '';
+  // Enter opens the exact ticker, or else the first suggestion shown.
   const exact = state.universe.find(row => row.ticker.toLowerCase() === needle || row.slug === needle);
   if (exact) location.href = detailUrl(exact.market || market, exact.slug);
+  else document.querySelector('[data-search-results] a')?.click();
 });
 
 if (!symbol) {
   const root = document.querySelector('[data-instrument-root]');
-  if (root) root.innerHTML = '<p class="market-no-data">Choose an instrument from the Markets explorer.</p>';
+  if (root) root.innerHTML = '<h1>Instrument workspace</h1><p class="market-no-data">No instrument was chosen. Pick one in the <a href="/analytics/markets/">Markets overview</a>.</p>';
 } else {
   Promise.all([
     json(`${DATA_ROOT}/history/${market}/${encodeURIComponent(symbol)}.json`),
@@ -623,6 +717,6 @@ if (!symbol) {
     render();
   }).catch(error => {
     const root = document.querySelector('[data-instrument-root]');
-    if (root) root.innerHTML = `<p class="market-no-data">${esc(error.message)}</p>`;
+    if (root) root.innerHTML = `<h1>${esc(symbol.toUpperCase())}</h1><p class="market-no-data">${/\(404\)/.test(error.message) ? 'There is no published history for this symbol.' : 'The price history could not be loaded. Try again in a moment.'} <a href="/analytics/markets/?market=${market}">Back to the Markets overview</a></p>`;
   });
 }

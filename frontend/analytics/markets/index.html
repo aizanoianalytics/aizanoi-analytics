@@ -2,13 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aizanoi Markets — Aizanoi Analytics</title>
 <meta name="description" content="Explore US-listed equities and selected crypto assets with breadth, rankings, raw data, Picks and instrument workspaces.">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#eef4ff">
+<meta name="theme-color" content="#eef4ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101826" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://aizanoianalytics.com/analytics/markets/">
 <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles/tokens.css">
 <link rel="stylesheet" href="/analytics/markets/markets.css">
 <link rel="stylesheet" href="/analytics/markets/markets-ux.css">
 <meta property="og:type" content="website">
@@ -31,26 +33,21 @@
 </header>
 <main>
 <section class="market-hero">
-  <div>
-    <p class="eyebrow">AIZANOI ANALYTICS · MARKET INTELLIGENCE</p>
-    <h1>Aizanoi <span>Markets</span></h1>
-    <p>Close-price intelligence for a focused US equity universe and selected crypto assets. Rankings, raw data and deterministic Aizanoi Picks — not live quotes, not advice.</p>
-  </div>
-  <div class="freshness"><span>AS OF LAST CLOSE</span><strong>Published snapshot</strong><small>The browser never contacts the upstream data source. Figures are delayed descriptive analytics.</small></div>
+  <p class="eyebrow">AIZANOI ANALYTICS · MARKET INTELLIGENCE</p>
+  <h1>Aizanoi <span>Markets</span></h1>
+  <p>Close-price intelligence for a focused US equity universe and selected crypto assets. Rankings, prices and deterministic Aizanoi Picks — not live quotes, not advice.</p>
 </section>
 <div data-markets-root><p class="market-loading">Loading the static market snapshot…</p></div>
 <section class="method" id="methodology">
   <h2>How this is built</h2>
-  <p><strong>Sources.</strong> US equities: Fintable. Crypto: Binance USDT spot pairs.</p>
-  <p><strong>Freshness.</strong> A private updater publishes static JSON shards. The page shows the last complete close snapshot, not a live tape.</p>
-  <p><strong>Picks.</strong> Strong / Weak Momentum requires the same sign on at least 8 of 9 return horizons. The rule is deterministic and is not a recommendation.</p>
-  <p>Market observations are sourced from third-party data providers and processed independently by Aizanoi Analytics.</p>
-  <p>Returns, rankings, technical indicators and Aizanoi Picks are calculated independently by Aizanoi Analytics from source market observations.</p>
-  <p>Market data may be delayed, incomplete, corrected or temporarily unavailable.</p>
-  <p>Aizanoi Markets provides descriptive analytics for informational purposes only; it is not investment advice.</p>
+  <div class="method-grid">
+    <p><strong>Sources</strong> US equities: Fintable. Crypto: Binance USDT spot pairs. The browser never contacts them; it reads files published on this site.</p>
+    <p><strong>Freshness</strong> A private updater publishes the last complete close, not a live tape. Data may be delayed, incomplete, corrected or temporarily unavailable.</p>
+    <p><strong>Aizanoi Picks</strong> Strong and Weak Momentum need the same sign on at least 8 of 9 return horizons. The rule is deterministic and is not a recommendation.</p>
+  </div>
+  <p>Market observations are sourced from third-party data providers. Returns, rankings, technical indicators and Aizanoi Picks are calculated independently by Aizanoi Analytics. Aizanoi Markets provides descriptive analytics for informational purposes only; it is not investment advice.</p>
   <h2 id="contact">Contact</h2>
-  <p>Questions about data, methodology or this product?</p>
-  <p><a href="mailto:aizanoianalytics@protonmail.com">aizanoianalytics@protonmail.com</a></p>
+  <p>Questions about data, methodology or this product? <a href="mailto:aizanoianalytics@protonmail.com">aizanoianalytics@protonmail.com</a></p>
 </section>
 </main>
 <script type="module" src="/analytics/markets/app.js"></script>

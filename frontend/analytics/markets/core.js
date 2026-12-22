@@ -1,5 +1,6 @@
 const finite = Number.isFinite;
 const intFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const percentFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const usdFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
 
 const usdtFractionDigits = (value) => {
@@ -22,7 +23,7 @@ const formatUSDT = (value) => {
 export const formatPercent = (value) => {
   if (!finite(value)) return '—';
   const sign = value > 0 ? '+' : value < 0 ? '\u2212' : '';
-  return `${sign}${intFormat.format(Math.abs(value) * 100)}%`;
+  return `${sign}${percentFormat.format(Math.abs(value) * 100)}%`;
 };
 
 export const formatLevelPercent = (value) => {
@@ -33,7 +34,7 @@ export const formatLevelPercent = (value) => {
 export const formatSignedReturn = (value) => {
   if (!finite(value)) return '—';
   const sign = value > 0 ? '+' : value < 0 ? '\u2212' : '';
-  return `${sign}${intFormat.format(Math.abs(value) * 100)}%`;
+  return `${sign}${percentFormat.format(Math.abs(value) * 100)}%`;
 };
 
 export const formatPrice = (value, market = 'us') => {
@@ -41,6 +42,25 @@ export const formatPrice = (value, market = 'us') => {
   if (market === 'crypto') return formatUSDT(value);
   return usdFormat.format(value);
 };
+
+/** The exchange's listing title without its legal tail: "NVIDIA Corporation - Common Stock" reads "NVIDIA Corporation". */
+export const shortName = (name) => {
+  const full = String(name ?? '').trim();
+  const short = full.replace(/[\s,-]*(?:\b(?:Class [A-Z]|New|Voting))?\s*\b(?:Common Stock|Common Shares|Capital Stock|New York Registry Shares|Ordinary Shares?|American Depositary Shares?)\b.*$/i, '').trim();
+  const shareClass = /\bClass ([A-Z])\b/.exec(full.slice(short.length))?.[1];
+  return short ? `${short}${shareClass ? ` (Class ${shareClass})` : ''}` : full;
+};
+
+/** Three to six round values between low and high, for the price axis. */
+export function axisTicks(low, high, count = 5) {
+  if (!finite(low) || !finite(high) || high <= low) return finite(low) ? [low] : [];
+  const raw = (high - low) / count;
+  const magnitude = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(value => value * magnitude).find(value => value >= raw);
+  const ticks = [];
+  for (let index = Math.ceil(low / step); index * step <= high + step * 1e-9; index += 1) ticks.push(Number((index * step).toPrecision(12)));
+  return ticks;
+}
 
 export const formatNumber = (value) => finite(value) ? intFormat.format(value) : '—';
 
@@ -366,8 +386,8 @@ export function marketSessionState(market, date = new Date()) {
 
 export const COMPACT_PRICE_COLUMNS = [
   { key:'latestPrice', label:'Latest' },
-  { key:'price1w', label:'1W' },
-  { key:'price1y', label:'1Y' },
+  { key:'return1d', label:'1D %' },
+  { key:'price1y', label:'1Y ago' },
 ];
 
 export const COMPACT_CHANGE_COLUMNS = [
@@ -436,6 +456,14 @@ export const PRICE_COLUMNS = [
   { key:'price2y', label:'2Y' },
   { key:'price3y', label:'3Y' },
   { key:'price2019', label:'2019' },
+];
+
+// What the table opens with: the price, what it did today, and where it stood a week and a year ago.
+export const PRICE_VIEW_COLUMNS = [
+  { key:'latestPrice', label:'Latest' },
+  { key:'return1d', label:'1D %' },
+  { key:'price1w', label:'1W ago' },
+  { key:'price1y', label:'1Y ago' },
 ];
 
 export const CHANGE_COLUMNS = [

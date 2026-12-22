@@ -6,11 +6,11 @@ Scope: the static visitor product at `/analytics/markets/` and its shared Aizano
 
 - `index.html` — metadata, product shell, methodology and non-advisory disclosure.
 - `markets.css` — responsive standalone and AizanoiOS presentation.
-- `markets-ux.css` — interaction and density refinements layered on `markets.css`; both are loaded by `index.html` and both are in scope for the CSS contract tests.
+- `markets.css` names every colour once in its first block; `markets-ux.css` holds interaction and density refinements plus the dark palette (`html[data-theme]` wins, else the device setting on standalone pages; embedded Markets follows the attribute only). Both are loaded by both pages.
 - `app.js` — standalone mount entry.
-- `dashboard.js` — shared market overview, signals, explorer, crypto-risk and data-health views.
+- `dashboard.js` — shared market overview (rankings, instrument table, preview) and Aizanoi Picks.
 - `core.js` — pure formatting, filtering, session-calendar, data-notice and technical-indicator helpers.
-- `instrument/` — generic per-instrument chart workspace with frequency, timeframe, overlays and oscillators.
+- `instrument/` — generic per-instrument chart workspace with frequency, timeframe, overlays and oscillators; the chart is drawn at its real width, with price and date axes.
 
 ## Data boundary
 

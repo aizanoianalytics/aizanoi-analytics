@@ -4,6 +4,7 @@ import {
   COMPACT_PRICE_COLUMNS,
   HORIZON_CARDS,
   PRICE_COLUMNS,
+  PRICE_VIEW_COLUMNS,
   RANKING_PRESETS,
   activeFilterChips,
   dataNotice,
@@ -23,6 +24,7 @@ import {
   pickMomentumRows,
   PICK_HORIZONS,
   PICK_HORIZON_LABELS,
+  shortName,
   sortRows,
 } from './core.js';
 
@@ -66,7 +68,7 @@ function renderRankingCard(title, key, descending) {
   return `<article class="market-ranking" data-ranking><h3>${esc(title)}</h3><ol class="market-ranking-list">${rows.map(row => `
     <li>
       <button type="button" class="market-ranking-row" data-ranking-symbol="${esc(row.slug)}">
-        <span class="market-ranking-text"><strong>${esc(row.ticker)}</strong><span class="market-ranking-name">${esc(row.name)}</span></span>
+        <span class="market-ranking-text"><strong>${esc(row.ticker)}</strong><span class="market-ranking-name">${esc(shortName(row.name))}</span></span>
         <span class="market-ranking-numbers"><span class="market-ranking-price">${formatPrice(row.latestPrice ?? row.latest, this.market)}</span><span class="market-ranking-change market-ranking-change--${horizonSign(row[key]).modifier}">${formatPercent(row[key])}</span></span>
       </button>
     </li>`).join('')}</ol></article>`;
@@ -90,6 +92,7 @@ function renderStatusStrip({ manifest, health, market }) {
     <span>Snapshot published <strong>${esc(publishedLabel)}</strong></span>
     <span>Source <strong>${esc(provider)}</strong></span>
     <span>${esc(cadence)}</span>
+    <span>Prices in <strong>${market === 'crypto' ? 'USDT' : 'USD'}</strong></span>
   </div>`;
 }
 
@@ -103,7 +106,7 @@ function renderRankingBlock(state) {
         ${RANKING_PRESETS.map(item => `<button type="button" data-ranking-preset="${esc(item.id)}" aria-pressed="${item.id === preset.id}">${esc(item.label)}</button>`).join('')}
       </div>
     </header>
-    <div class="market-rankings-grid market-rankings-grid--single">${card}</div>
+    ${card}
   </section>`;
 }
 
@@ -115,12 +118,12 @@ function renderFilterChips(chips) {
 function renderTableHead(state, columns) {
   const indicator = state.sort?.key ? `<span class="market-sort-indicator" aria-hidden="true">${state.sort.direction === 'asc' ? '↑' : '↓'}</span>` : '';
   return `<tr>
-    <th scope="col" class="market-table-stock"><button type="button" data-sort-key="ticker" class="market-sort-header">Stock${state.sort?.key === 'ticker' ? indicator : ''}</button></th>
+    <th scope="col" class="market-table-stock" data-col="stock"><button type="button" data-sort-key="ticker" class="market-sort-header">Stock${state.sort?.key === 'ticker' ? indicator : ''}</button></th>
     ${columns.map(col => {
       const active = state.sort?.key === col.key;
       const next = active && state.sort.direction === 'desc' ? 'asc' : 'desc';
       const ariaSort = active ? (state.sort.direction === 'asc' ? 'ascending' : 'descending') : 'none';
-      return `<th scope="col" aria-sort="${ariaSort}"><button type="button" class="market-sort-header" data-sort-key="${esc(col.key)}" data-sort-direction="${esc(next)}">${esc(col.label)}${active ? indicator : ''}</button></th>`;
+      return `<th scope="col" data-col="${esc(col.key)}" aria-sort="${ariaSort}"><button type="button" class="market-sort-header" data-sort-key="${esc(col.key)}" data-sort-direction="${esc(next)}">${esc(col.label)}${active ? indicator : ''}</button></th>`;
     }).join('')}
     <th scope="col" class="market-table-open"><span class="visually-hidden">Open</span></th>
   </tr>`;
@@ -130,7 +133,7 @@ function renderTableRow(row, columns, state) {
   const isSelected = state.selectedSymbol === row.slug;
   const cells = columns.map(col => `<td data-col="${esc(col.key)}">${formatCell(col, row, state.market)}</td>`).join('');
   return `<tr class="market-table-row${isSelected ? ' is-selected' : ''}" data-symbol="${esc(row.slug)}" data-open-instrument="${esc(row.slug)}" tabindex="0">
-    <td data-col="stock"><strong>${esc(row.ticker)}</strong><span class="market-table-name">${esc(row.name)}</span></td>
+    <td data-col="stock"><strong>${esc(row.ticker)}</strong><span class="market-table-name" title="${esc(row.name)}">${esc(shortName(row.name))}</span></td>
     ${cells}
     <td class="market-table-open"><a class="market-table-open-link" href="${detailUrl(state.market, row.slug)}">Open →</a></td>
   </tr>`;
@@ -138,10 +141,9 @@ function renderTableRow(row, columns, state) {
 
 function formatCell(column, row, market) {
   const value = row[column.key];
-  if (column.key === 'latestPrice') return formatPrice(value, market);
-  if (column.key === 'previousPrice') return formatPrice(value, market);
-  if (column.key.startsWith('price')) return formatPrice(value, market);
-  return formatPercent(value);
+  // The status line above names the currency; repeating it in every cell only pushes figures off a phone.
+  if (column.key.endsWith('Price') || column.key.startsWith('price')) return formatPrice(value, market).replace(' USDT', '');
+  return `<span class="${value > 0 ? 'is-positive' : value < 0 ? 'is-negative' : ''}">${formatPercent(value)}</span>`;
 }
 
 function renderPager(page, pageSize, total) {
@@ -181,7 +183,7 @@ function visibleColumns(state, compact) {
   if (state.columnsExpanded) return state.priceMode === 'price' ? PRICE_COLUMNS : CHANGE_COLUMNS;
   if (compact) return state.priceMode === 'price' ? COMPACT_PRICE_COLUMNS : COMPACT_CHANGE_COLUMNS;
   return state.priceMode === 'price'
-    ? PRICE_COLUMNS.filter(col => ['latestPrice', 'previousPrice', 'price1w', 'price1y'].includes(col.key))
+    ? PRICE_VIEW_COLUMNS
     : CHANGE_COLUMNS.filter(col => ['return1d', 'return1w', 'return1m', 'return1y'].includes(col.key));
 }
 
@@ -194,13 +196,13 @@ function renderPreviewDrawer(state, rows) {
       <div>
         <span class="eyebrow">PREVIEW</span>
         <h3>${esc(row.ticker)}</h3>
-        <p>${esc(row.name)}</p>
+        <p>${esc(shortName(row.name))}</p>
       </div>
       <button type="button" class="market-drawer-close" data-drawer-close aria-label="Close preview">×</button>
     </header>
     <p class="market-drawer-price">${formatPrice(row.latestPrice ?? row.latest, state.market)} <span class="market-ranking-change market-ranking-change--${horizonSign(row.return1d).modifier}">${formatPercent(row.return1d)}</span></p>
     <p class="market-drawer-meta">1W ${formatPercent(row.return1w)} · 1Y ${formatPercent(row.return1y)} · ${esc(eligibility.eligibility === 'strong' ? `${eligibility.positiveCount}/9 strong` : eligibility.eligibility === 'weak' ? `${eligibility.negativeCount}/9 weak` : 'Picks ineligible')}</p>
-    <p class="market-picks-signline" aria-label="Nine-horizon signs">${esc(horizonSignLine(row))}</p>
+    <p class="market-picks-signline" role="img" aria-label="Signs from one day to 2019: ${esc(horizonSignLine(row))}">${signCells(row)}</p>
     <a class="market-table-open-link" href="${detailUrl(state.market, row.slug)}">Open workspace →</a>
   </aside>`;
 }
@@ -213,7 +215,7 @@ function renderRawData(state) {
   const pageState = paginate(sorted, state.page, state.pageSize);
   const chips = renderFilterChips(activeFilterChips(state));
   const table = `<div class="market-table-wrap" data-raw-table-wrap>
-    <table class="market-table" data-raw-table>
+    <table class="market-table${state.columnsExpanded ? ' is-expanded' : ''}" data-raw-table>
       <thead>${renderTableHead(state, columns)}${renderTableFilters(state, this.currentRows(), columns.length)}</thead>
       <tbody data-raw-table-body>
         ${pageState.rows.length
@@ -224,7 +226,7 @@ function renderRawData(state) {
   </div>`;
   return `<section class="market-raw" data-raw-section>
     <header class="market-raw-header">
-      <div><span class="eyebrow">RAW DATA</span><h2>Raw Data</h2></div>
+      <h2>All instruments</h2>
       <div class="market-raw-actions"><button type="button" class="market-table-filter-toggle" data-table-filter-toggle aria-expanded="${state.filtersOpen}" aria-controls="raw-data-filters"><span aria-hidden="true">≡</span> Filters${activeFilterChips(state).length ? ` (${activeFilterChips(state).length})` : ''}</button><div class="market-raw-mode" role="group" aria-label="Raw data mode"><button type="button" class="market-raw-mode-button${state.priceMode === 'price' ? ' is-active' : ''}" data-price-mode="price" aria-pressed="${state.priceMode === 'price'}">Price</button><button type="button" class="market-raw-mode-button${state.priceMode === 'change' ? ' is-active' : ''}" data-price-mode="change" aria-pressed="${state.priceMode === 'change'}">Change</button><button type="button" class="market-raw-mode-button${state.columnsExpanded ? ' is-active' : ''}" data-columns-expanded aria-pressed="${state.columnsExpanded}">More columns</button></div><button type="button" class="market-export-button" data-export-csv>Export CSV</button><span class="market-export-status" data-export-status role="status"></span></div>
     </header>
     ${chips}
@@ -234,27 +236,32 @@ function renderRawData(state) {
   </section>`;
 }
 
+function signCells(row) {
+  return PICK_HORIZONS.map(key => {
+    const sign = horizonSign(row[key]);
+    return `<span class="market-picks-sign market-picks-sign--${sign.modifier}" data-horizon="${esc(key === 'returnSince2019' ? '2019' : PICK_HORIZON_LABELS[key])}">${esc(sign.char)}</span>`;
+  }).join('');
+}
+
 function renderPicks(state) {
   const strong = pickMomentumRows(this.currentRows()).filter(row => evaluateMomentumEligibility(row).eligibility === 'strong');
   const weak = pickMomentumRows(this.currentRows()).filter(row => evaluateMomentumEligibility(row).eligibility === 'weak');
   const card = (title, rows, sign) => {
     if (!rows.length) {
-      return `<article class="market-picks-card"><span class="eyebrow">AIZANOI PICKS</span><h3>${esc(title)}</h3><p class="market-picks-empty">No instruments currently meet the 8-of-9 ${sign === 'positive' ? 'Strong' : 'Weak'} Momentum rule.</p></article>`;
+      return `<article class="market-picks-card"><h3>${esc(title)}</h3><p class="market-picks-empty">No instruments currently meet the 8-of-9 ${sign === 'positive' ? 'Strong' : 'Weak'} Momentum rule.</p></article>`;
     }
     return `<article class="market-picks-card">
-      <span class="eyebrow">AIZANOI PICKS</span>
       <h3>${esc(title)}</h3>
       <p class="market-picks-rule">Eligible when at least 8 of 9 horizons are ${sign}.</p>
       <ul class="market-picks-list">
         ${rows.map(row => {
           const eligibility = evaluateMomentumEligibility(row);
-          const line = horizonSignLine(row);
           return `<li class="market-picks-row market-picks-row--${sign}">
             <a class="market-picks-link" href="${detailUrl(state.market, row.slug)}">
-              <span class="market-picks-text"><strong>${esc(row.ticker)}</strong><span class="market-picks-name">${esc(row.name)}</span></span>
+              <span class="market-picks-text"><strong>${esc(row.ticker)}</strong><span class="market-picks-name">${esc(shortName(row.name))}</span></span>
               <span class="market-picks-price">${formatPrice(row.latestPrice ?? row.latest, state.market)}</span>
               <span class="market-picks-count">${sign === 'positive' ? eligibility.positiveCount : eligibility.negativeCount}/9 ${sign === 'positive' ? '+' : '−'}</span>
-              <span class="market-picks-signline" title="1D 1W 1M 3M 6M 1Y 2Y 3Y Since 2019">${esc(line)}</span>
+              <span class="market-picks-signline" title="1D 1W 1M 3M 6M 1Y 2Y 3Y Since 2019">${signCells(row)}</span>
             </a>
           </li>`;
         }).join('')}
@@ -262,7 +269,7 @@ function renderPicks(state) {
     </article>`;
   };
   return `<section class="market-picks" data-picks-section>
-    <header><span class="eyebrow">AIZANOI PICKS</span><h2>Aizanoi Picks</h2>
+    <header><h2>Aizanoi Picks</h2>
     <p>Deterministic momentum shortlist built from the canonical nine-horizon return set.</p></header>
     <div class="market-picks-grid">
       ${card('Strong Momentum', strong, 'positive')}
@@ -652,6 +659,7 @@ export function createMarketsDashboard(container, options = {}) {
     if (navTarget) {
       event.preventDefault();
       state.view = navTarget.dataset.nav;
+      syncControls();
       renderView();
       updateLocation();
       return;
