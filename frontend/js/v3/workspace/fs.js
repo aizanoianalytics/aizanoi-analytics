@@ -470,6 +470,22 @@ function deleteInsideMutation(map, ops, id) {
   return true;
 }
 
+/** Move an item to another folder in one step. A folder never goes into itself; a name already taken there gets a number. */
+export async function moveNode(id, folderId) {
+  return mutateNodes((map, ops) => {
+    const node = map.get(id);
+    if (!node || isTrashed(map, node)) throw workspaceError('missing', 'Item not found');
+    if (LOCKED_IDS.has(node.id)) throw new Error('System items cannot be moved');
+    const parentNode = targetFolder(map, folderId);
+    if (parentNode.id === node.parent) return node;
+    if (parentNode.id === node.id || ancestors(map, parentNode).some((folder) => folder.id === node.id)) throw new Error('A folder cannot be moved into itself.');
+    const name = availableName(map, parentNode, node.name, { folder:node.kind === 'folder' });
+    detach(map, ops, node);
+    Object.assign(node, { name, parent:parentNode.id, updatedAt:Date.now() });
+    return attach(map, ops, parentNode, node);
+  });
+}
+
 /** Move a node into the Recycle Bin. Already there (a stale second window): nothing happens, it is never deleted. */
 export async function trashNode(id) {
   return mutateNodes((map, ops) => {

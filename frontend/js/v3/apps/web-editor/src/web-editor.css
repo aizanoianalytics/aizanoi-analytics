@@ -195,6 +195,9 @@
     pointer-events:none;
   }
   .az-web-editor-preview-state[hidden]{display:none}
+  .az-web-editor-preview-state[data-kind="error"]{inset:auto 0 120px;padding:9px 14px;border-top:1px solid #f0c3c7;background:#fff1f2;color:#9c2f3b;text-align:left;place-items:center start}
+  .az-web-editor-status.is-error{color:#a8323f}
+  .az-web-editor-status.is-error::before{background:#c94a57;box-shadow:0 0 0 3px rgba(201,74,87,.14)}
   .az-web-editor-console{
     grid-row:3;
     min-width:0;
@@ -368,6 +371,8 @@
     white-space:nowrap;
   }
   .az-web-editor-tabbar .az-button{
+    flex:none;
+    white-space:nowrap;
     min-height:26px;
     padding-inline:8px;
     border-color:rgba(255,255,255,.14);
@@ -386,7 +391,9 @@
   .az-web-editor-text:focus-visible{outline-offset:-3px}
   .az-web-editor-actions{flex-wrap:wrap}
   .az-web-editor-project-list .az-button{margin:0 12px 12px}
-  @media (max-width:1100px){.az-web-editor-hint{display:none}}
+  /* The hint shows only when it fits beside the heading; screen readers get it either way (aria-describedby). */
+  .az-web-editor-code{container:az-web-code / inline-size}
+  @container az-web-code (max-width:760px){.az-web-editor-hint{display:none}}
   @media (pointer:coarse){
     .az-web-editor-actions .az-button,
     .az-web-editor-tabbar .az-button,
@@ -397,5 +404,7 @@
     .az-web-editor-code,.az-web-editor-preview{grid-template-rows:48px minmax(0,1fr)}
     .az-web-editor-preview{grid-template-rows:48px minmax(0,1fr) 150px}
     .az-web-editor-tabbar{top:2px}
+    .az-web-editor-preview-state{inset:48px 0 150px}
+    .az-web-editor-preview-state[data-kind="error"]{inset:auto 0 150px}
   }
 }

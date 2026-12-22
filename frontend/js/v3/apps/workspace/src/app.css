@@ -1,0 +1,30 @@
+/* Loaded while Files is open: tiles with a real picture, a name of two full lines and the place you are in. */
+.az-window .az-workspace-where { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 16px; padding:0 2px; }
+.az-window .az-workspace-where strong { min-width:0; overflow-wrap:anywhere; font-size:14px; }
+.az-window .az-workspace-grid { grid-template-columns:repeat(auto-fill, minmax(148px, 1fr)); gap:12px; }
+.az-window .az-workspace-item { display:block; padding:0; background:var(--az-surface-2); }
+.az-window .az-workspace-open { width:100%; height:100%; grid-template-columns:minmax(0, 1fr); grid-template-rows:88px auto auto; align-items:start; justify-items:center; gap:4px; padding:14px 10px 12px; border-radius:14px; text-align:center; }
+.az-window .az-workspace-open .az-workspace-icon { grid-row:auto; width:100%; height:80px; display:grid; place-items:center; }
+.az-window .az-workspace-icon img { max-width:100%; height:80px; object-fit:contain; border-radius:8px; }
+.az-window .az-workspace-open strong { width:100%; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; font-size:13px; line-height:1.3; color:var(--az-text); }
+.az-window .az-workspace-open small { color:var(--az-text-3); font-size:12px; }
+.ws-icon { width:62px; height:62px; }
+.ws-back { fill:var(--az-accent); opacity:.75; }
+.ws-front { fill:var(--az-accent-hi); }
+.ws-page { fill:var(--az-surface-solid); stroke:var(--az-border-strong); stroke-width:1.5; }
+.ws-fold { fill:var(--az-border-strong); }
+.ws-ink { fill:none; stroke:var(--az-text-3); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.ws-dot { fill:var(--az-teal); }
+.ws-icon--audio .ws-dot { fill:var(--az-rust); }
+.ws-icon--audio .ws-ink { stroke:var(--az-rust); }
+/* A small menu beside its button. As a dialog it filled a phone from the button down, so its actions lay below the screen. */
+.az-dialog.az-ws-actionmenu { width:min(280px, calc(100vw - 16px)); height:auto; max-height:min(480px, calc(100dvh - 16px)); overflow:auto; border:1px solid var(--az-border-strong); border-radius:16px; }
+.az-dialog.az-ws-actionmenu .az-dialog-header { min-height:48px; padding-block:4px; }
+.az-ws-actionmenu-body .az-button { min-height:40px; }
+@media (pointer:coarse) { .az-ws-actionmenu-body .az-button { min-height:44px; } }
+@media (max-width:599px) {
+  .az-window .az-workspace-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  /* Two buttons a row instead of a ragged wrap. */
+  .az-window .az-workspace-actions { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .az-window .az-workspace-actions .az-system-spacer { display:none; }
+}

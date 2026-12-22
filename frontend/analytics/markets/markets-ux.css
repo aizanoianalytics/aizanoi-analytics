@@ -1,40 +1,57 @@
 .market-stale-banner {
   padding: 12px 16px;
   border-radius: 14px;
-  background: #fef2f5;
-  border: 1px solid #f3c7d2;
-  color: var(--down);
+  background: var(--notice-surface);
+  border: 1px solid var(--notice-line);
+  color: var(--notice);
+  font-size: 14px;
   font-weight: 600;
 }
-.market-rankings-header { display:grid; gap:10px; }
+.market-rankings { display:grid; gap:12px; }
+.market-rankings > * { min-width:0; }
+.market-rankings-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+.market-rankings-header > * { min-width:0; max-width:100%; }
 .market-ranking-switch { display:flex; flex-wrap:wrap; gap:6px; }
 .market-ranking-switch button {
-  border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 12px; cursor:pointer; font-weight:600;
+  border:1px solid var(--line); background:var(--surface-raised); color:var(--ink); border-radius:999px; padding:7px 12px; cursor:pointer; font-size:14px; font-weight:600;
 }
-.market-ranking-switch button[aria-pressed='true'] { background:var(--blue); color:#fff; border-color:var(--blue); }
-.market-rankings-grid--single { grid-template-columns:minmax(0, 520px); }
+.market-ranking-switch button[aria-pressed='true'] { background:var(--blue); color:var(--on-blue); border-color:var(--blue); }
+@media (max-width: 720px) {
+  /* Six presets in one swipeable line instead of three rows. */
+  .market-ranking-switch { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding:3px; margin:-3px; }
+  .market-ranking-switch button { flex:0 0 auto; }
+}
 .market-export-button {
-  min-height:38px; padding:8px 13px; border:1px solid var(--line); border-radius:10px; background:#fff; cursor:pointer; font-weight:700;
+  min-height:38px; padding:8px 13px; border:1px solid var(--line); border-radius:10px; background:var(--surface-raised); color:var(--ink); cursor:pointer; font-weight:700;
 }
 .market-picks-signline { font:700 13px/1.2 ui-monospace, monospace; letter-spacing:.12em; color:var(--muted); }
+/* In a pick row each sign stands under its own horizon. */
+:is(.market-picks-link, .market-drawer) .market-picks-signline { grid-column:1 / -1; display:grid; grid-template-columns:repeat(9, minmax(0, 1fr)); gap:3px; letter-spacing:0; }
+.market-drawer .market-picks-signline { margin:4px 0; }
+.market-drawer .market-picks-sign { background:var(--surface-head); }
+.market-picks-sign { display:grid; gap:2px; padding:4px 0; border-radius:6px; text-align:center; background:var(--surface-raised); }
+.market-picks-sign::before { content:attr(data-horizon); font:600 10px/1.2 var(--az-font-ui, inherit); color:var(--muted); }
+.market-picks-sign--positive { color:var(--up); }
+.market-picks-sign--negative { color:var(--down); }
 .market-picks-row--positive .market-picks-count { color:var(--up); }
 .market-picks-row--negative .market-picks-count { color:var(--down); }
 .market-picks-link { grid-template-columns:1fr auto auto; }
 .market-drawer {
-  position:sticky; bottom:12px; margin-top:12px; padding:18px; border-radius:18px;
-  background:#fff; border:1px solid var(--line); box-shadow:0 18px 50px #3158c724;
+  position:sticky; bottom:12px; justify-self:end; width:min(440px, 100%); padding:16px 18px; border-radius:18px;
+  background:var(--surface-raised); border:1px solid var(--line); box-shadow:0 18px 50px #0b1a3530;
   display:grid; gap:8px; z-index:8;
 }
 .market-drawer-head { display:flex; justify-content:space-between; gap:12px; }
 .market-drawer-head h3 { margin:0; }
 .market-drawer-head p { margin:0; color:var(--muted); }
-.market-drawer-close { border:0; background:transparent; font-size:22px; cursor:pointer; color:var(--muted); }
+.market-drawer .market-table-open-link { justify-self:start; }
+.market-drawer-close { align-self:start; min-width:36px; min-height:36px; border:0; background:transparent; font-size:22px; cursor:pointer; color:var(--muted); }
 .market-drawer-price { margin:0; font-size:20px; font-weight:700; }
 .market-drawer-meta { margin:0; color:var(--muted); }
 .market-skeleton { display:grid; gap:12px; }
 .market-skeleton[hidden] { display:none !important; }
 .market-skeleton-bar, .market-skeleton-grid span {
-  display:block; min-height:48px; border-radius:14px; background:linear-gradient(90deg,#e7eef9,#f7faff 40%,#e7eef9);
+  display:block; min-height:48px; border-radius:14px; background:linear-gradient(90deg,var(--surface-tint),var(--surface-raised) 40%,var(--surface-tint));
   background-size:200% 100%; animation:marketPulse 1.2s ease-in-out infinite;
 }
 .market-skeleton-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
@@ -42,47 +59,82 @@
 .instrument-horizon-card { width:100%; text-align:left; cursor:pointer; }
 .instrument-horizon-card:hover, .instrument-horizon-card:focus-visible { border-color:var(--blue); }
 
-.market-product.is-compact { gap:12px; }
+.market-product.is-compact { gap:12px; min-height:100%; align-content:start; padding:clamp(10px, 1.6vw, 18px); }
 .market-product.is-compact .market-product-bar { padding:12px 14px; border-radius:16px; }
-.market-product.is-compact .market-rankings-grid--single { grid-template-columns:1fr; }
-.market-product.is-compact .market-table { min-width:520px; }
+.market-product.is-compact .market-table:not(.is-expanded) { min-width:0; }
 .market-product.is-compact h2 { font-size:20px; }
 
-/* Dark theme belongs to the standalone document only. Embedded Markets (AizanoiOS) is light-only like the shell and must never touch :root/html/body. */
-@media (prefers-color-scheme: dark) {
-  html:has(> body > .market-head), html:has(> body > .market-head) .market-product {
+/* Dark palette. The theme chosen in AizanoiOS (html[data-theme]) wins; without a choice the standalone pages follow the device.
+   Embedded Markets only follows the shell's own attribute, so it never turns dark inside a light desktop. */
+html[data-theme="dark"]:has(> body > .market-head), html[data-theme="dark"] .market-product {
     color-scheme: dark;
-    --ink:#e8eef8;
-    --muted:#9aa8be;
-    --line:#31425d;
-    --surface:rgba(16,24,38,.86);
-    --page:#101826;
-    --blue:#7ea0ff;
-    --up:#3dcea8;
-    --down:#f07186;
-    background:#101826;
+  --ink: #e8eef8;
+  --muted: #a3b1c7;
+  --line: #31425d;
+  --hairline: #26364f;
+  --page: #101826;
+  --page-image: radial-gradient(circle at 10% 0, #1a2436 0, transparent 32%), linear-gradient(145deg, #101826, #162033 58%, #101c28);
+  --surface: #182233;
+  --surface-raised: #1c2a3e;
+  --surface-head: #1a283c;
+  --surface-hover: #22324a;
+  --surface-tint: #22324a;
+  --surface-selected: #2f3a55;
+  --head: #101826e6;
+  --blue: #8faaff;
+  --on-blue: #101826;
+  --up: #3dcea8;
+  --down: #ff8d9f;
+  --warm: #e0ac3b;
+  --notice: #f1d18a;
+  --notice-surface: #33290f;
+  --notice-line: #5b4a1e;
+  --error-surface: #3a1d28;
+  --error-line: #6b2e40;
+  --grid: #2a3a54;
+  --s-sma20: #62b0ff;
+  --s-sma50: #e0ac3b;
+  --s-sma200: #b197f5;
+  --s-ema12: #3fc4dd;
+  --s-ema26: #3dcea8;
+  --s-ema50: #ff8d9f;
+  --s-band: #7488a6;
+  --shadow: 0 14px 40px #00000040;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):has(> body > .market-head), html:not([data-theme="light"]):has(> body > .market-head) .market-product {
+      color-scheme: dark;
+    --ink: #e8eef8;
+    --muted: #a3b1c7;
+    --line: #31425d;
+    --hairline: #26364f;
+    --page: #101826;
+    --page-image: radial-gradient(circle at 10% 0, #1a2436 0, transparent 32%), linear-gradient(145deg, #101826, #162033 58%, #101c28);
+    --surface: #182233;
+    --surface-raised: #1c2a3e;
+    --surface-head: #1a283c;
+    --surface-hover: #22324a;
+    --surface-tint: #22324a;
+    --surface-selected: #2f3a55;
+    --head: #101826e6;
+    --blue: #8faaff;
+    --on-blue: #101826;
+    --up: #3dcea8;
+    --down: #ff8d9f;
+    --warm: #e0ac3b;
+    --notice: #f1d18a;
+    --notice-surface: #33290f;
+    --notice-line: #5b4a1e;
+    --error-surface: #3a1d28;
+    --error-line: #6b2e40;
+    --grid: #2a3a54;
+    --s-sma20: #62b0ff;
+    --s-sma50: #e0ac3b;
+    --s-sma200: #b197f5;
+    --s-ema12: #3fc4dd;
+    --s-ema26: #3dcea8;
+    --s-ema50: #ff8d9f;
+    --s-band: #7488a6;
+    --shadow: 0 14px 40px #00000040;
   }
-  html:has(> body > .market-head) .market-product { background:transparent; }
-  html:has(> body > .market-head) body { background: radial-gradient(circle at 10% 0, #1a2436 0, transparent 32%), linear-gradient(145deg, #101826, #162033 58%, #101c28); }
-  html:has(> body > .market-head) .market-head { background:#101826e6; border-bottom-color:#31425d; }
-  html:has(> body > .market-head) .market-product-bar, html:has(> body > .market-head) .market-ranking, html:has(> body > .market-head) .market-status-strip, html:has(> body > .market-head) .market-table-wrap, html:has(> body > .market-head) .market-picks-card, html:has(> body > .market-head) .chart-stage, html:has(> body > .market-head) .freshness, html:has(> body > .market-head) .market-drawer, html:has(> body > .market-head) .market-pager {
-    background:#182233e6; border-color:#31425d;
-  }
-  html:has(> body > .market-head) .market-switch button, html:has(> body > .market-head) .market-nav a, html:has(> body > .market-head) .market-raw-mode, html:has(> body > .market-head) .market-table-filter-toggle, html:has(> body > .market-head) .market-export-button, html:has(> body > .market-head) .market-pager-button, html:has(> body > .market-head) .instrument-study-picker label, html:has(> body > .market-head) .market-ranking-switch button, html:has(> body > .market-head) .market-table-filter-form input, html:has(> body > .market-head) .market-table-filter-form select, html:has(> body > .market-head) .market-table-filter-reset {
-    background:#1c2a3e; color:var(--ink); border-color:#31425d;
-  }
-  html:has(> body > .market-head) .market-switch button[aria-pressed='true'], html:has(> body > .market-head) .market-ranking-switch button[aria-pressed='true'], html:has(> body > .market-head) .market-nav a[aria-current='page'] { background:var(--blue); color:#101826; border-color:var(--blue); }
-  html:has(> body > .market-head) .market-raw-mode-button.is-active, html:has(> body > .market-head) .market-table-open-link { color:#101826; }
-  html:has(> body > .market-head) .market-chip { background:#22324a; color:var(--ink); }
-  html:has(> body > .market-head) .market-ranking-row:hover, html:has(> body > .market-head) .market-ranking-row:focus-visible { background:#22324a; }
-  html:has(> body > .market-head) .market-empty-state { background:#1c2a3e; }
-  html:has(> body > .market-head) .market-skeleton-bar, html:has(> body > .market-head) .market-skeleton-grid span { background-image:linear-gradient(90deg,#1c2a3e,#26364f 40%,#1c2a3e); }
-  html:has(> body > .market-head) .market-table thead th, html:has(> body > .market-head) .market-table th[data-col="stock"], html:has(> body > .market-head) .market-table td[data-col="stock"] { background:#1a283c; }
-  html:has(> body > .market-head) .market-table-filter-row th { background:#17243a !important; }
-  html:has(> body > .market-head) .market-table th, html:has(> body > .market-head) .market-table td { border-bottom-color:#26364f; }
-  html:has(> body > .market-head) .market-table tbody tr:nth-child(even) td { background-color:#1b2940; }
-  html:has(> body > .market-head) .market-table tbody tr:hover td { background:#22324a; }
-  html:has(> body > .market-head) .market-table tbody tr.is-selected td { background:#2a3550; }
-  html:has(> body > .market-head) .market-picks-link, html:has(> body > .market-head) .market-picks-horizon { background:#1c2a3e; }
-  html:has(> body > .market-head) .market-error, html:has(> body > .market-head) .market-stale-banner { background:#3a1d28; border-color:#6b2e40; }
 }

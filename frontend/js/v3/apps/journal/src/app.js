@@ -8,7 +8,7 @@ export function mountJournal(container) {
   container.innerHTML = shell(
     'Aizanoi Journal',
     'Analysis, essays & commentary',
-    '<div class="az-empty-state"><div><h3>Journal desk is ready</h3><p>Long-form AI, technology, markets, cinema, football and research writing will live here. News reports what happened; Journal explains what it means.</p></div></div>',
+    '<div class="az-empty-state"><div><h3>No essays yet</h3><p>Long-form writing on AI, technology, markets, cinema and football will appear here when it is ready. News reports what happened; Journal explains what it means.</p><p><a class="az-button az-hr-primary" href="/news/" target="_blank" rel="noopener">Read Aizanoi News</a></p></div></div>',
   );
   return () => {};
 }

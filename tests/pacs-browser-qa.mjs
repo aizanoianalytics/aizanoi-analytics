@@ -94,7 +94,17 @@ const matrixRows = (page) =>
   page
     .$$eval('#matrixWrap table tbody tr', (n) => n.map((r) => r.textContent.replace(/\s+/g, ' ').trim()))
     .catch(() => []);
-const calRows = (page) => page.$$eval('#calendarDetailTable tbody tr', (n) => n.length).catch(() => 0);
+// The ledger adds rows while it is scrolled, so the count is taken at its real end.
+const calRows = (page) => page.evaluate(async () => {
+  const wrap = document.querySelector('#calendarDetailTable');
+  const count = () => wrap.querySelectorAll('tbody tr').length;
+  for (let before = -1; before !== count();) {
+    before = count();
+    wrap.scrollTop = wrap.scrollHeight;
+    await new Promise((done) => { requestAnimationFrame(() => setTimeout(done, 20)); });
+  }
+  return count();
+}).catch(() => 0);
 
 // ---------------------------------------------------------------- desktop
 await withPage({ width: 1440, height: 900 }, async (page) => {
@@ -246,6 +256,8 @@ await withPage({ width: 1440, height: 900 }, async (page) => {
     `all=${allCount}, annual_leave=${leaveCount}`,
   );
 
+  const firstRows = await page.$$eval('#calendarDetailTable tbody tr', (n) => n.length);
+  check('calendar detail opens with the first rows only, not thousands', firstRows > 50 && firstRows <= 300, `rows=${firstRows}`);
   const rowsAll = await calRows(page);
   check('calendar detail shows the full row set for "All"', rowsAll === allCount, `rows=${rowsAll}, label=${allCount}`);
 

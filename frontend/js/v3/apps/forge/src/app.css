@@ -1,0 +1,10 @@
+/* Loaded while Forge is open. The cards used to touch the window edge and, on a phone, were squeezed until their buttons were cut off. */
+.az-window[data-app-id="forge"] .az-app-shell { overflow:auto; }
+.az-window[data-app-id="forge"] .az-app-toolbar { flex:none; position:sticky; top:0; z-index:2; }
+.az-window[data-app-id="forge"] .az-simple-grid { flex:none; overflow:visible; grid-template-columns:repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap:14px; padding:clamp(14px, 2.4vw, 24px); }
+.az-window[data-app-id="forge"] .az-simple-card { min-height:190px; gap:4px; padding:20px; border-radius:var(--az-radius-card); background:var(--az-surface-2); color:var(--az-text); }
+.az-window[data-app-id="forge"] .az-simple-card h3 { color:var(--az-text); }
+.az-window[data-app-id="forge"] .az-simple-card > p:not(.az-kicker) { margin-bottom:14px; font-size:14px; }
+.az-window[data-app-id="forge"] .az-card-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+@media (pointer:coarse) { .az-window[data-app-id="forge"] .az-card-actions .az-button { min-height:44px; } }
+@media (max-width:599px) { .az-window[data-app-id="forge"] .az-simple-card { min-height:0; } }

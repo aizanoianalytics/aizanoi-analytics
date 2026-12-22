@@ -24,6 +24,8 @@ export async function mountRecycleBin({ container, capabilities }) {
   const emptyButton = container.querySelector('[data-bin-empty]');
   const statusEl = container.querySelector('[data-bin-status]');
   const titleEl = container.querySelector('[data-bin-title]');
+  // Files shows these two system folders under shorter names; say the same ones here.
+  const folderLabel = (folder) => ({ [filesystem.documentsId]:'Text', [filesystem.picturesId]:'Photos' })[folder.id] || folder.name;
   let closed = false;
   let refreshSeq = 0;
 
@@ -92,7 +94,7 @@ export async function mountRecycleBin({ container, capabilities }) {
       const location = restored ? await filesystem.locateNode(restoreId) : null;
       if (restored) sound.play('notification');
       await refresh();
-      if (location) announce(`${location.node.name} restored to ${location.folders.map((folder) => folder.name).join(' / ')}.`);
+      if (location) announce(`${location.node.name} restored to ${location.folders.map(folderLabel).join(' / ')}.`);
       else notifications.notify('Recycle Bin', `${node?.name || 'That item'} is no longer in the Recycle Bin.`, 'error');
       return focusSuccessor('data-bin-restore', index);
     }

@@ -56,6 +56,7 @@ test('filesystem capability exposes the complete shared surface needed by migrat
     'getNode',
     'importBackup',
     'locateNode',
+    'moveNode',
     'musicId',
     'onChange',
     'picturesId',

@@ -48,7 +48,7 @@ export async function mountNotepad({container,options,capabilities}){
 
   /** Ask for a name; returns the file to write into (an existing one after "Replace") or null when cancelled. */
   async function chooseTarget(asNew,reason){
-    const name=await dialog.prompt({title:asNew?'Save as':'Save document',message:`${reason}Save this text document to Workspace · Documents.`,label:'Document name',defaultValue:fileName,confirmLabel:'Save'});
+    const name=await dialog.prompt({title:asNew?'Save as':'Save document',message:`${reason}Save this text document to Workspace · Text.`,label:'Document name',defaultValue:fileName,confirmLabel:'Save'});
     if(!name)return null;
     const same=(await filesystem.childrenOf(filesystem.documentsId)).find((node)=>node.kind==='file'&&node.name.toLowerCase()===name.trim().toLowerCase());
     if(!same)return{name};

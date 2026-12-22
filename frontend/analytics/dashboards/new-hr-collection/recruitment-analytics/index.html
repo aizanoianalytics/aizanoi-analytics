@@ -525,6 +525,8 @@ a { color: var(--blue-600); text-decoration: none; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.15rem 0.75rem;
+  flex-wrap: wrap;
   font-size: 0.8125rem;
 }
 .legend-left { display: flex; align-items: center; gap: 0.5rem; }
@@ -1253,9 +1255,18 @@ table thead th {
       .brand-group, .header-meta, .header-actions { width: 100%; min-width: 0; }
       .header-meta { justify-content: flex-start; }
       .status-pill { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+      .status-dot { flex: none; }
       #datasetMeta { min-width: 0; overflow-wrap: anywhere; }
+      .status-pill > #datasetMeta { flex: 1 1 0; }
       .header-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .header-actions .btn { width: 100%; min-width: 0; max-width: 100%; white-space: normal; }
+      .header-actions .btn-primary { grid-column: 1 / -1; }
+      .pivot-dims { width: 100%; }
+      .pivot-dims .btn { flex: 1 1 0; min-width: 0; justify-content: center; }
+      #cumulativeSearch { width: 100% !important; }
+      #cumulativeTable td:first-child { min-width: 190px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .6rem; }
+      .kpi-grid .kpi-card { padding: .8rem .85rem; min-width: 0; }
       .settings-transfer-grid { grid-template-columns: minmax(0, 1fr); min-width: 0; }
       .settings-transfer-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; min-width: 0; }
       .settings-transfer-actions .btn { width: auto; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
@@ -1432,7 +1443,8 @@ table thead th {
     .vz-stack { width: 100%; max-width: 36px; display: flex; flex-direction: column-reverse; gap: 2px; }
     .vz-stack .vz-seg { width: 100%; height: auto; }
     .vz-stack .vz-seg:last-child { border-radius: 4px 4px 0 0; }
-    .vz-xlab { font-size: .62rem; color: var(--t-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .vz-xlab { font-size: .69rem; color: var(--t-muted); white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
+    .vz-xlab b { display: block; font-weight: 650; }
     .vz-note { font-size: .72rem; color: var(--t-muted); margin-top: .6rem; }
     .vz-empty { color: var(--t-muted); font-size: .8rem; text-align: center; padding: 1.5rem 0; }
     #vzTip { position: fixed; z-index: 1000; pointer-events: none; background: #15133a; color: #fff; font-size: .74rem; line-height: 1.35; padding: .4rem .6rem; border-radius: 8px; box-shadow: 0 10px 24px rgba(0, 0, 0, .25); max-width: 320px; opacity: 0; transition: opacity .08s; }
@@ -2409,9 +2421,9 @@ table thead th {
 
         <!-- Dimension Controls & Quick Search -->
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; background: var(--slate-50); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--slate-200);">
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-width: 0; max-width: 100%;">
             <span style="font-size: 0.8125rem; font-weight: 600; color: var(--slate-700);">Gruplama:</span>
-            <div style="display: inline-flex; border: 1px solid var(--slate-300); border-radius: var(--radius-sm); overflow: hidden; background: #fff;">
+            <div class="pivot-dims" style="display: inline-flex; max-width: 100%; border: 1px solid var(--slate-300); border-radius: var(--radius-sm); overflow: hidden; background: #fff;">
               <button type="button" class="btn btn-white is-active" data-pivot-dim="unit" style="border: none; border-radius: 0; padding: 0.35rem 0.75rem;">Birim</button>
               <button type="button" class="btn btn-white" data-pivot-dim="responsible" style="border: none; border-radius: 0; border-left: 1px solid var(--slate-200); padding: 0.35rem 0.75rem;">İşe Alım Uzmanı</button>
               <button type="button" class="btn btn-white" data-pivot-dim="level_category" style="border: none; border-radius: 0; border-left: 1px solid var(--slate-200); padding: 0.35rem 0.75rem;">Seviye Kategorisi</button>
@@ -2459,7 +2471,7 @@ table thead th {
             <p class="card-subtitle">Açık ve sonuçlanan taleplerin aşama aşama Kanban görünümü</p>
           </div>
         </div>
-        <div class="pipeline-board" id="pipelineBoard">
+        <div class="pipeline-board" id="pipelineBoard" role="group" aria-label="Talep aşamaları" tabindex="0">
           <!-- Injected via JS -->
         </div>
       </article>
@@ -2509,7 +2521,7 @@ table thead th {
           </div>
           <div style="display: flex; gap: 0.5rem; align-items: center;">
             <label style="font-size: 0.75rem; color: var(--slate-600);">Sayfa başına satır:</label>
-            <select class="filter-control" id="recordsPageSize" style="padding: 0.2rem 0.5rem;">
+            <select class="filter-control" id="recordsPageSize" aria-label="Sayfa başına satır" style="padding: 0.2rem 0.5rem;">
               <option value="25">25</option>
               <option value="50" selected="">50</option>
               <option value="100">100</option>
@@ -3384,14 +3396,22 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         .replaceAll("'", "&#039;");
     }
 
+    // Filters, charts and counts fold the same few hundred status, unit and channel names again and again.
+    const FOLDED = new Map();
     function fold(val) {
-      return String(val == null ? "" : val)
+      const raw = String(val == null ? "" : val);
+      let folded = FOLDED.get(raw);
+      if (folded !== undefined) return folded;
+      folded = raw
         .trim()
         .toLocaleLowerCase("tr-TR")
         .replaceAll("ı", "i")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/\s+/g, " ");
+      if (FOLDED.size > 20000) FOLDED.clear();
+      FOLDED.set(raw, folded);
+      return folded;
     }
 
     function text(val) {
@@ -3400,10 +3420,11 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       return String(val).trim().replace(/\s+/g, " ");
     }
 
+    const NUMBER_FORMATS = {};
     function formatNumber(val, digits = 0) {
       const num = Number(val);
       if (!Number.isFinite(num)) return "—";
-      return new Intl.NumberFormat("tr-TR", { maximumFractionDigits: digits }).format(num);
+      return (NUMBER_FORMATS[digits] ||= new Intl.NumberFormat("tr-TR", { maximumFractionDigits: digits })).format(num);
     }
 
     // ---- ORTAK TARİH AYRIŞTIRICI ----
@@ -3512,10 +3533,10 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const height = opts.height || 170;
       const max = Math.max(1, ...cols.map(c => c.total));
       const legend = opts.legend === false ? "" : vzLegend(segs, vzTotals(cols, segs));
-      return legend + `<div class="vz-cols">${cols.map(c => {
+      return legend + `<div class="vz-cols" role="group" aria-label="Aylara göre sütunlar" tabindex="0">${cols.map(c => {
         const parts = segs.map(s => [s, c.counts[s.key] || 0]).filter(([, n]) => n > 0);
         const tipTotal = `${c.tipLabel || c.label}: toplam ${formatNumber(c.total)}`;
-        return `<div class="vz-col"><div class="vz-stack" ${vzSummary(c.tipLabel || c.label, parts)} style="height:${Math.max(c.total ? 3 : 0, c.total / max * height).toFixed(1)}px" data-tip="${escapeHtml(tipTotal)}">${parts.map(([s, n]) => `<span class="vz-seg" style="flex:${n} 1 0;background:${s.color}" data-tip="${escapeHtml(`${c.tipLabel || c.label} · ${s.label}: ${formatNumber(n)}`)}"></span>`).join("")}</div><span class="vz-xlab">${escapeHtml(c.label)}</span></div>`;
+        return `<div class="vz-col"><div class="vz-stack" ${vzSummary(c.tipLabel || c.label, parts)} style="height:${Math.max(c.total ? 3 : 0, c.total / max * height).toFixed(1)}px" data-tip="${escapeHtml(tipTotal)}">${parts.map(([s, n]) => `<span class="vz-seg" style="flex:${n} 1 0;background:${s.color}" data-tip="${escapeHtml(`${c.tipLabel || c.label} · ${s.label}: ${formatNumber(n)}`)}"></span>`).join("")}</div><span class="vz-xlab">${escapeHtml(c.label)}${c.year ? `<b>${escapeHtml(c.year)}</b>` : ""}</span></div>`;
       }).join("")}</div>`;
     }
     function vzBindTooltip() {
@@ -3523,7 +3544,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       if (!tip) {
         tip = document.createElement("div");
         tip.id = "vzTip";
-        tip.setAttribute("role", "tooltip");
+        tip.setAttribute("aria-hidden", "true"); // each bar already tells its figures in its own label
         document.body.appendChild(tip);
       }
       const place = event => {
@@ -3863,7 +3884,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       };
     }
 
-    function applyPayload(payload) {
+    function applyPayload(payload, { render = true } = {}) {
       const normalized = normalizePayload(payload);
       state.headers = normalized.headers;
       state.records = normalized.records;
@@ -3875,7 +3896,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
 
       populateFilterOptions();
       renderSettings();
-      renderAll();
+      if (render) renderAll();
     }
 
     function uniqueValues(field, records = state.records) {
@@ -4193,7 +4214,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         { label: "İşe Alınanlar", val: formatNumber(hired), sub: `${formatNumber(hired)} aday işe başladı`, badge: "Yetenek", color: "var(--green-600)" },
         { label: "İptal / Düşen", val: formatNumber(cancelled), sub: `%${formatNumber(total ? cancelled/total*100 : 0, 1)} kayıp oranı`, badge: "İptal", color: "var(--red-500)" },
         { label: "Teklif Kabul Oranı", val: `%${formatNumber(acceptRate, 1)}`, sub: `${formatNumber(acceptedOffers)} kabul / ${formatNumber(offers)} teklif · ${formatNumber(pendingOffers)} bekliyor`, badge: "Dönüşüm", color: "var(--violet-500)" },
-        { label: "Ort. Teklif Süresi (Time-to-Offer)", val: avgDays != null ? `${Math.round(avgDays)} gün` : "—", sub: avgWeeks != null ? `≈ ${formatNumber(avgWeeks, 1)} hafta · PTF onayı → teklif` : "PTF onayı → teklif", badge: "Süre", color: "var(--amber-500)" },
+        { label: "Ort. Teklif Süresi", val: avgDays != null ? `${Math.round(avgDays)} gün` : "—", sub: avgWeeks != null ? `≈ ${formatNumber(avgWeeks, 1)} hafta · PTF onayı → teklif` : "PTF onayı → teklif", badge: "Süre", color: "var(--amber-500)" },
         { label: "SLA Aşımı (&gt;60 gün)", val: formatNumber(overdue), sub: "2 aydan uzun süredir açık talepler", badge: "SLA Riski", color: overdue > 0 ? "var(--red-600)" : "var(--slate-400)" }
       ];
 
@@ -4328,10 +4349,13 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const cols = keys.map(key => {
         const [y, m] = key.split("-").map(Number);
         const counts = map.get(key);
-        return { label: `${MONTH_SHORT_EN[m - 1]} ${String(y).slice(2)}`, tipLabel: `${MONTH_SHORT_EN[m - 1]} ${y}`, counts, total: Object.values(counts).reduce((a, b) => a + b, 0) };
+        return { label: MONTH_SHORT_EN[m - 1], year: m === 1 || key === keys[0] ? String(y) : "\u00a0", tipLabel: `${MONTH_SHORT_EN[m - 1]} ${y}`, counts, total: Object.values(counts).reduce((a, b) => a + b, 0) };
       });
-      $("#monthlyTrend").innerHTML = vzStackedCols(cols, STATUS_SEGS, { empty: "Tarih bilgisi yok" }) +
+      $("#monthlyTrend").innerHTML = vzStackedCols(cols, STATUS_SEGS, { empty: "Tarih bilgisi yok", height: 240 }) +
         (map.size > 18 ? `<p class="vz-note">${map.size} ayın son 18 ayı gösteriliyor.</p>` : "");
+      // A phone shows ten of the months at once: start with the newest.
+      const months = $("#monthlyTrend .vz-cols");
+      if (months) months.scrollLeft = months.scrollWidth;
     }
 
     function renderLevelOutcome(records) {
@@ -4550,8 +4574,8 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
               <span>${escapeHtml(stage)}</span>
               <span class="pipeline-count">${formatNumber(items.length)}</span>
             </div>
-            <div class="pipeline-stack">
-              ${cards || '<div style="color: var(--slate-400); text-align: center; margin-top: 1rem;">Talep yok</div>'}
+            <div class="pipeline-stack" role="group" aria-label="${escapeHtml(stage)}" tabindex="0">
+              ${cards || '<div style="color: var(--slate-600); text-align: center; margin-top: 1rem;">Talep yok</div>'}
               ${items.length > 35 ? `<div style="font-size: 0.725rem; text-align: center; color: var(--slate-500); padding: 0.5rem;">${formatNumber(items.length)} talebin 35'i gösteriliyor</div>` : ""}
             </div>
           </div>
@@ -5509,10 +5533,12 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       throw new RangeError("Staj bitiş tarihi hesaplanamadı.");
     }
 
+    let istanbulDay = null;
     function istanbulToday(now = new Date()) {
-      const parts = new Intl.DateTimeFormat("en-CA", {
+      istanbulDay ||= new Intl.DateTimeFormat("en-CA", {
         timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit"
-      }).formatToParts(now);
+      });
+      const parts = istanbulDay.formatToParts(now);
       const value = Object.fromEntries(parts.map(part => [part.type, part.value]));
       return new Date(Number(value.year), Number(value.month) - 1, Number(value.day));
     }
@@ -7448,6 +7474,8 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
       .meta div { border: 1px solid #DCE8EB; border-radius: 10px; padding: 8px 12px; } .meta span { display: block; font-size: 8.5pt; color: #5E6B75; text-transform: uppercase; letter-spacing: .08em; } .meta b { font-size: 10pt; }
       .note { margin-top: 14px; font-size: 9pt; color: #7A8790; }
+      /* Her bölüm tek A4 sayfaya sığmalı; ekrandaki aralıklar kâğıtta biraz daralır. */
+      @media print { .pg:not(.cover) .trend { height: 40mm; } .pg:not(.cover) .hb { gap: 4px; } .pg:not(.cover) .box { padding: 8px 12px; margin-bottom: 8px; } .pg:not(.cover) .box h3 { margin-bottom: 6px; } .pg:not(.cover) td { padding: 3px 4px; } }
       @media screen { body { background: #E9EEF1; } .pg { background: #fff; width: 210mm; min-height: 297mm; margin: 12px auto; padding: 12mm; box-shadow: 0 4px 18px rgba(0,0,0,.12); } }
     `;
 
@@ -7917,7 +7945,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       injectTableScrollHints();
       try {
         const payload = readEmbeddedPayload();
-        if (payload) applyPayload(payload);
+        if (payload) applyPayload(payload, { render: false }); // drawn once, below, with theme and saved dates in place
       } catch (err) {
         toast(`Gömülü veri okunamadı: ${err.message}`, "error");
       }
@@ -7944,6 +7972,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         hint.id = `table-scroll-hint-${index}`;
         hint.textContent = "Diğer sütunları görmek için yana kaydırın.";
         container.parentElement?.insertBefore(hint, container);
+        Object.entries({ tabindex: "0", role: "group", "aria-describedby": hint.id, "aria-label": "Tablo" }).forEach(([name, value]) => { if (!container.hasAttribute(name)) container.setAttribute(name, value); });
       });
     }
   }());
