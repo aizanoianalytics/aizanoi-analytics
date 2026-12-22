@@ -78,7 +78,7 @@ async function overview(data, index, { host, last, league }) {
     const [top, bottom] = [peak, low].map((point) => (point[0] >= from ? point : null));
     chart.replaceChildren(eloChart(`${data.name} rating`, [{ name: data.name, points: eloSeries(data, from) }], {
       height: (width) => (width > 700 ? 440 : 330), bands: firsts.map((item) => seasonBand(item.season)),
-      callouts: inside.length > 24 ? [top && { x: top[0], y: top[1], title: num(top[1]), detail: `highest, ${snapDate(top[0])}` }, bottom && peak[1] - low[1] > 60 && { x: bottom[0], y: bottom[1], title: num(bottom[1]), detail: `lowest, ${snapDate(bottom[0])}` }].filter(Boolean) : [] }));
+      callouts: inside.length > 24 ? [top && { x: top[0], y: top[1], title: num(top[1]), detail: `highest, ${snapDate(top[0])}` }, bottom && peak[1] - low[1] > 60 && low[0] - points[0][0] >= 24 && { x: bottom[0], y: bottom[1], title: num(bottom[1]), detail: `lowest, ${snapDate(bottom[0])}` }].filter(Boolean) : [] }));
   };
   if (points.length) host.draw(0);
   const count = (test) => played.filter(test).length;
@@ -146,7 +146,7 @@ function rivals(data) {
   lines.sort((p, q) => q.p - p.p || p.name.localeCompare(q.name));
   const often = lines.filter((line) => line.p >= 10).sort((p, q) => rate(q) - rate(p) || q.p - p.p);
   const [best, next] = often;
-  const title = !best ? `${data.name} have met ${amount(lines.length, 'club')} here` : next && rate(next) === rate(best) ? `${data.name} against ${amount(lines.length, 'opponent')}` : best.w ? `${data.name} beat ${best.name} most often` : `${data.name} against ${amount(lines.length, 'opponent')}`;
+  const title = !best ? `${data.name} have met ${amount(lines.length, 'club')} here` : next && rate(next) === rate(best) ? `${data.name} against ${amount(lines.length, 'opponent')}` : best.w ? `${data.name} have their best record against ${best.name}` : `${data.name} against ${amount(lines.length, 'opponent')}`;
   const shown = often.length > 12 ? [...often.slice(0, 6), ...often.slice(-6)] : often;
   const say = !best ? 'No opponent was met ten times in this data.' : `Share of matches won against clubs met at least ten times.${often.length > 12 ? ` The best six and the worst six of ${often.length} are shown.` : ''}`;
   return [opening({ title, say: [say], chart: shown.length > 1 ? barList({ rows: shown.map((line) => ({ label: line.name, value: rate(line), href: to.compare(data.slug, line.slug), detail: `${line.w} of ${line.p}` })), text: percent, max: 1 }) : null }),

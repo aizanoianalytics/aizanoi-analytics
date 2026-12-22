@@ -25,7 +25,7 @@ export async function trends(wanted) {
   const lead = h('div');
   const draw = (chosen) => {
     const series = chosen.map(([id, slot]) => ({ name: name.get(id).name, slot, points: fill(file.rows.filter((row) => row[T.league] === id && !['open', 'cut'].includes(states.get(`${id}/${row[T.season]}`))).map((row) => [startYear(row[T.season]), get(row)])) }));
-    lead.replaceChildren(opening({ title: trendLead({ label, series, text }), say: ['Years are the ones in which a season started. A gap means that the source has nothing for that season. Unfinished seasons are left out.'],
+    lead.replaceChildren(opening({ title: trendLead({ label, series, text }), say: ['Each season is placed at the year it started. A gap means that the source has nothing for that season. Unfinished seasons are left out.'],
       chart: lineChart({ label, series, xText: (x, short) => (short ? String(x) : `Season starting ${x}`), yText: (y) => text(y), height: (width) => (width > 700 ? 440 : 320) }) }));
   };
   draw(START.map((id, slot) => [id, slot]));

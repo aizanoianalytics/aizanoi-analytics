@@ -1,8 +1,8 @@
 import { COL, dayToIso, outcome, standings } from '../core.js';
 import { load, loadIndex, loadSeason } from '../data.js';
-import { a, ask, banner, choice, clock, clubLink, dayLong, fixed, formDots, h, isoDate, monthName, num, opening, percent, ruler, seasonLabel, section, select, signed, splitBar, table, tabs, tick, tile, to, word } from '../dom.js';
+import { a, ask, banner, choice, clock, clubLink, dayLong, fixed, formDots, h, isoDate, monthName, num, opening, percent, ruler, seasonLabel, section, select, signed, splitBar, table, tabs, tick, tile, to, ways, word } from '../dom.js';
 import { columnChart, dotGrid, gapChart, lineChart } from '../charts.js';
-import { amount, names, seasonLead, the } from '../headlines.js';
+import { amount, missingLead, names, seasonLead, the } from '../headlines.js';
 import { shirtOf } from '../colours.js';
 
 const TABS = [['table', 'Table'], ['matches', 'Matches'], ['stats', 'Statistics'], ['history', 'All seasons']];
@@ -11,22 +11,25 @@ export async function league(id = 'T1', wantedSeason, wantedTab) {
   const index = await loadIndex();
   const info = index.leagues.find((item) => item.id === id);
   if (!info) return null;
-  const summary = info.seasons.find(([season]) => season === wantedSeason) ?? info.seasons.at(-1);
-  const season = summary[0];
   const tab = TABS.some(([key]) => key === wantedTab) ? wantedTab : 'table';
-  const data = await loadSeason(id, season);
-  const view = { table: tableTab, matches: matchesTab, stats: statsTab, history: historyTab }[tab];
+  const all = [...info.seasons.map(([key, , , , state]) => ({ key, open: state === 'partial' })), ...info.missing.map((key) => ({ key, gone: true }))].sort((p, q) => p.key.localeCompare(q.key));
+  const gone = info.missing.includes(wantedSeason);
+  const summary = info.seasons.find(([season]) => season === wantedSeason) ?? info.seasons.at(-1);
+  const season = gone ? wantedSeason : summary[0];
+  const at = all.findIndex(({ key }) => key === season);
+  const link = (key) => to.league(id, key, tab === 'table' ? null : tab);
   const leagues = index.leagues.map((item) => [item.id, `${index.countries[item.country]}: ${item.name}`]);
   const name = (key) => index.leagues.find((item) => item.id === key).name;
-  const years = info.seasons.map(([key, , , , state]) => ({ href: to.league(id, key, tab === 'table' ? null : tab), label: seasonLabel(key), short: `’${(key.split('-')[1] ?? key).slice(-2)}`, open: state === 'partial' }));
+  const top = [
+    ask('League and season', the(info.name) === info.name ? '' : 'The ', word('League', leagues, id, (key) => { location.hash = to.league(key); }, name), ' in ', word('Season', all.toReversed().map(({ key }) => [key, seasonLabel(key)]), season, (key) => { location.hash = link(key); })),
+    ruler('Season', all.map((item) => ({ ...item, href: link(item.key), label: seasonLabel(item.key), short: `’${(item.key.split('-')[1] ?? item.key).slice(-2)}` })), at),
+  ];
+  if (gone) return { title: `${info.name} ${seasonLabel(season)}`, nodes: [...top, opening({ ...missingLead(seasonLabel(season), info.name), chart: ways([[-1, 'the season before'], [1, 'the season after']].flatMap(([step, text]) => { const near = all[at + step]; return near ? [[link(near.key), seasonLabel(near.key), text]] : []; })) })] };
+  const data = await loadSeason(id, season);
+  const view = { table: tableTab, matches: matchesTab, stats: statsTab, history: historyTab }[tab];
   return {
     title: `${info.name} ${seasonLabel(season)}`,
-    nodes: [
-      ask('League and season', the(info.name) === info.name ? '' : 'The ', word('League', leagues, id, (key) => { location.hash = to.league(key); }, name), ' in ', word('Season', info.seasons.toReversed().map(([key]) => [key, seasonLabel(key)]), season, (key) => { location.hash = to.league(id, key, tab === 'table' ? null : tab); })),
-      ruler('Season', years, info.seasons.indexOf(summary)),
-      tabs('League pages', TABS.map(([key, text]) => [to.league(id, season, key), text, key]), tab),
-      await view({ index, info, data, season, summary }),
-    ],
+    nodes: [...top, tabs('League pages', TABS.map(([key, text]) => [to.league(id, season, key), text, key]), tab), await view({ index, info, data, season, summary })],
   };
 }
 
@@ -44,6 +47,8 @@ function tableTab({ info, data, summary }) {
   const state = summary[4];
   const { lines, story } = seasonStory(info, summary, data);
   const marks = data.clubs.some(([slug]) => shirtOf(slug));
+  // Nobody is marked as first when matches are missing or the top clubs are level on points.
+  const clear = state !== 'partial' && lines[0]?.pts > (lines[1]?.pts ?? -1);
   const host = h('div');
   let venue = 'all';
   const draw = () => {
@@ -54,14 +59,14 @@ function tableTab({ info, data, summary }) {
       { label: 'P', title: 'Played', num: true, wide: true, get: (line) => line.p }, { label: 'W', title: 'Won', num: true, get: (line) => line.w }, { label: 'D', title: 'Drawn', num: true, get: (line) => line.d }, { label: 'L', title: 'Lost', num: true, get: (line) => line.l },
       { label: 'GF', title: 'Goals for', num: true, wide: true, get: (line) => line.gf }, { label: 'GA', title: 'Goals against', num: true, wide: true, get: (line) => line.ga }, { label: 'GD', title: 'Goal difference', num: true, get: (line) => signed(line.gf - line.ga) },
       { label: 'Pts', title: 'Points', num: true, class: 'strong', get: (line) => line.pts },
-    ], rows, { rowProps: (_, position) => (position || state === 'partial' ? null : { class: 'sub' }) }));
+    ], rows, { rowProps: (_, position) => (position || !clear || venue !== 'all' ? null : { class: 'sub' }) }));
   };
   draw();
   const race = lines.slice(0, 4).map((line) => { let sum = 0; return { name: line.name, points: [[0, 0], ...line.form.map(([result], game) => [game + 1, sum += result === 'W' ? 3 : result === 'D' ? 1 : 0])] }; });
   const played = new Set(lines.map((line) => line.p));
   const awarded = data.awarded.length;
   const left = data.playoffs.length;
-  const gaps = lines.length > 1 && gapChart({ label: `Clubs placed at their points, from ${lines[0].pts} down to ${lines.at(-1).pts}. The table holds the same numbers.`, rows: lines.map((line, position) => ({ label: line.name, value: line.pts, slot: state === 'partial' || position > 1 ? undefined : position })), open: state === 'partial' });
+  const gaps = lines.length > 1 && gapChart({ label: `Clubs placed at their points, from ${lines[0].pts} down to ${lines.at(-1).pts}. The table holds the same numbers.`, rows: lines.map((line, position) => ({ label: line.name, value: line.pts, slot: !clear || position > 1 ? undefined : position })), open: state === 'partial' });
   return [
     h('div', { class: 'fc-two' },
       opening({ ...story, chart: gaps }),

@@ -1,7 +1,7 @@
 // SVG charts drawn at the container's real width, with a readout for touch, mouse
 // and arrow keys and a table twin. One axis per chart, always. One accent marks the
 // subject (--s1), ink its rival (--s2), greys everyone else (--s3, --s4).
-import { h, s } from './dom.js';
+import { h, s, state } from './dom.js';
 
 const COLOR = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
 const DASH = [null, null, null, '7 4'];
@@ -81,7 +81,7 @@ const canvas = (width, height, label, live, ...kids) => s('svg', { width, height
  */
 export function lineChart({ title, label = title, series, xText, yText, xTicks, height = 260, zero = false, reference = null, bands = [], callouts = [] }) {
   const shown = series.map((item, index) => ({ ...item, color: COLOR[item.slot ?? index], dash: DASH[item.slot ?? index] })).filter((item) => item.points.some(([, y]) => y !== null));
-  if (!shown.length) return h('p', { class: 'fc-empty' }, 'There is nothing to draw for this choice.');
+  if (!shown.length) return state('Nothing is recorded for this choice', 'The source never lists it. Pick another measure or another league.');
   const xs = [...new Set(shown.flatMap((item) => item.points.map(([x]) => x)))].sort((p, q) => p - q);
   const ys = shown.flatMap((item) => item.points.map(([, y]) => y).filter((y) => y !== null)).concat(reference ? [reference.value] : []);
   const [xLow, xHigh] = [xs[0], xs.at(-1)];
@@ -291,7 +291,7 @@ export function barList({ title, rows, text, max = Math.max(...rows.map((row) =>
 /** Forecast against outcome: each dot is one probability band; the diagonal is a perfect forecast. */
 export function calibrationChart({ title, label = title, bins }) {
   const points = bins.filter(([n]) => n >= 50).map(([n, p, hits]) => ({ n, p, share: hits / n }));
-  if (!points.length) return h('p', { class: 'fc-empty' }, 'There are too few matches with odds for this chart.');
+  if (!points.length) return state('Too few matches with odds', 'A dot needs at least 50 results, because fewer say little.');
   const plot = h('div', { class: 'fc-plot' });
   const tip = h('div', { class: 'fc-tip', hidden: true });
   const pct = (value) => `${(value * 100).toFixed(1)}%`;

@@ -1,6 +1,6 @@
 import { snapToIso } from '../core.js';
 import { levelAt, load, loadClub, loadElo, loadIndex, loadScale } from '../data.js';
-import { a, ask, chips, clubLink, h, num, opening, section, signed, snapDate, table, tabs, word } from '../dom.js';
+import { a, ask, chips, clubLink, empty, h, num, opening, section, signed, snapDate, table, tabs, word } from '../dom.js';
 import { barList, gapChart, lineChart, rangeChart, snapTicks } from '../charts.js';
 import { countriesLead, historyLead, moversLead, names, ratingsLead } from '../headlines.js';
 import { eloChart, eloSeries } from './club.js';
@@ -66,7 +66,7 @@ async function ranking(index) {
     lead.replaceChildren(opening({ ...story, chart, after: scope === EUROPE ? estimate() : METHOD() }));
     host.replaceChildren(...[h('h2', null, `Ranking on ${snapDate(snap)}`), rows.length ? table(`Elo ranking on ${snapDate(snap)}`, [
       { label: '#', num: true, class: 'rank', get: (item) => item.rank }, { label: 'Club', get: (item) => clubLink(item.slug, item.name) }, { label: scope === EUROPE ? 'Country' : 'League', wide: true, get: (item) => (scope === EUROPE ? index.countries[item.nation] : leagueName(item.division)) }, { label: 'Elo', num: true, class: 'strong', get: (item) => num(Math.round(item.elo)) }, { label: '1 year', title: 'Change in one year', num: true, get: (item) => signed(change(item)) },
-    ], rows.slice(0, limit)) : h('p', { class: 'fc-empty' }, 'No club has a rating on this date.'), more].filter(Boolean));
+    ], rows.slice(0, limit)) : empty('No club has a rating on this date'), more].filter(Boolean));
     host.removeAttribute('aria-busy');
   };
   const paint = async () => {
@@ -139,6 +139,6 @@ async function history(index, wantedScope) {
       chart: barList({ rows: book.leaders.slice(0, 12).map(([slug, name, , n]) => ({ label: name, value: n, href: `#/club/${slug}` })), text: num }), after: scope === EUROPE ? estimate() : h('p', { class: 'fc-note' }, 'A rating says how far a club stood above the average of its own top division at the time.') }),
     h('div', { class: 'fc-two' },
       section('Highest rating each club reached', null, table('Highest ratings', [{ label: '#', num: true, class: 'rank', get: (_, position) => position + 1 }, { label: 'Club', get: ([slug, name]) => clubLink(slug, name) }, { label: 'Elo', num: true, class: 'strong', get: (row) => num(row[3]) }, { label: 'Date', get: (row) => snapDate(row[4]) }], book.peaks)),
-      section('Top three, year by year', `On 1 July each year, and on ${snapDate(file.lastSnap)}.`, table('Top three by year', [{ label: 'Year', get: ([snap]) => snapToIso(snap).slice(0, 4) }, ...[0, 1, 2].map((place) => ({ label: `#${place + 1}`, get: ([, list]) => (list[place] ? a(`#/club/${list[place][0]}`, list[place][1], { class: 'fc-club' }) : '–') }))], book.yearly.toReversed()))),
+      section('Top three, year by year', `On 1 July each year, and on ${snapDate(file.lastSnap)}.`, table('Top three by year', [{ label: 'Year', class: 'nowrap', get: ([snap]) => (snap === file.lastSnap ? snapDate(snap) : snapToIso(snap).slice(0, 4)) }, ...[0, 1, 2].map((place) => ({ label: `#${place + 1}`, get: ([, list]) => (list[place] ? a(`#/club/${list[place][0]}`, list[place][1], { class: 'fc-club' }) : '–') }))], book.yearly.toReversed()))),
   ];
 }

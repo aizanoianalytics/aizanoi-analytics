@@ -36,7 +36,7 @@ export function picker({ label, placeholder, leagues = false, hideLabel = false,
     const words = query.split(' ');
     options = all.filter((item) => !banned.has(item.key) && words.every((word) => item.text.includes(` ${word}`) || (word.length > 3 && item.text.includes(word))))
       .sort((p, q) => Number(q.text.startsWith(` ${query}`)) - Number(p.text.startsWith(` ${query}`)) || Number(q.kind === 'league') - Number(p.kind === 'league') || q.weight - p.weight || p.name.localeCompare(q.name)).slice(0, 12);
-    list.replaceChildren(...(options.length ? options.map((option, index) => h('li', { id: `${id}-${index}`, role: 'option', 'aria-selected': 'false', onpointerdown: (event) => event.preventDefault(), onclick: () => pick(option) }, h('b', null, option.name), h('span', null, option.detail))) : [h('li', { class: 'none', role: 'option', 'aria-disabled': 'true', 'aria-selected': 'false' }, `No club matches “${input.value}”.`)]));
+    list.replaceChildren(...(options.length ? options.map((option, index) => h('li', { id: `${id}-${index}`, role: 'option', 'aria-selected': 'false', onpointerdown: (event) => event.preventDefault(), onclick: () => pick(option) }, h('b', null, option.name), h('span', null, option.detail))) : [h('li', { class: 'none', role: 'option', 'aria-disabled': 'true', 'aria-selected': 'false' }, `No club matches “${input.value}”. Check the spelling.`)]));
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
     mark(options.length ? 0 : -1);
