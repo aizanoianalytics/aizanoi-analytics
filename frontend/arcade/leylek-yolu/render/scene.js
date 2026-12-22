@@ -31,6 +31,19 @@ const DAY = [
   },
   { t: 1.0, top: '312f68', mid: '8a4f8c', low: 'e27a64', sun: [0.55, 0.28, 0.26], amb: [0.25, 0.22, 0.37], dusk: 1 },
 ].map((d) => ({ ...d, top: rgb(d.top), mid: rgb(d.mid), low: rgb(d.low) }));
+// Every stop has its own evening: the colours of the sky just before the sun goes.
+const EVENING = Object.fromEntries(
+  Object.entries({
+    uluabat: ['6a6ba8', 'e08a86', 'fba65a'],
+    uludag: ['5b5a9c', 'b987b4', 'f7b487'],
+    aizanoi: ['5f7ba0', 'e6a765', 'fcc04f'],
+    frig: ['6b4a86', 'd3625f', 'f98a45'],
+    tuzgolu: ['7a78b8', 'e79fb0', 'fbc7a0'],
+    toros: ['473f86', '9a62a6', 'ef8f7c'],
+    korfez: ['3f7299', '7fb0a6', 'f9b069'],
+    nil: ['5d4a86', 'df7550', 'fdab3c'],
+  }).map(([id, sky]) => [id, sky.map(rgb)]),
+);
 function rgb(h) {
   return [0, 2, 4].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2);
 }
@@ -415,9 +428,11 @@ export class Scene {
     this.sun = [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)];
     this.sunCol = lerp3(a.sun, b.sun, k);
     this.amb = lerp3(a.amb, b.amb, k);
-    this.skyTop = lerp3(a.top, b.top, k);
-    this.skyMid = lerp3(a.mid, b.mid, k);
-    this.skyLow = lerp3(a.low, b.low, k);
+    const own = EVENING[this.flight?.leg.id];
+    const sky = (stop, key, n) => (own && stop.t === 0.91 ? own[n] : stop[key]);
+    this.skyTop = lerp3(sky(a, 'top', 0), sky(b, 'top', 0), k);
+    this.skyMid = lerp3(sky(a, 'mid', 1), sky(b, 'mid', 1), k);
+    this.skyLow = lerp3(sky(a, 'low', 2), sky(b, 'low', 2), k);
     this.dusk = mix(a.dusk, b.dusk, k);
     if (this.flash > 0) {
       const f = this.flash * 0.5;

@@ -486,3 +486,173 @@ export function paintMap(canvas, w, h, dpr, reachedIndex, tall) {
   c.fillRect(0, 0, w, h);
   return stops;
 }
+
+const palm = (c, x, y, s, lean) => {
+  const tx = x + lean * s,
+    ty = y - s;
+  for (const [style, width] of [
+    ['rgba(52,30,44,.85)', 0.1],
+    ['#9a6a48', 0.066],
+  ]) {
+    c.strokeStyle = style;
+    c.lineWidth = s * width;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.quadraticCurveTo(x + lean * s * 0.2, y - s * 0.6, tx, ty);
+    c.stroke();
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = -Math.PI / 2 + (i - 4) * 0.48,
+      ex = tx + Math.cos(a) * s * 0.56,
+      ey = ty + Math.sin(a) * s * 0.3 + s * 0.2;
+    c.fillStyle = i % 2 ? '#47705a' : '#5d8a62';
+    c.strokeStyle = 'rgba(40,30,45,.65)';
+    c.lineWidth = Math.max(1, s * 0.012);
+    c.beginPath();
+    c.moveTo(tx, ty);
+    c.quadraticCurveTo(tx + Math.cos(a) * s * 0.34, ty + Math.sin(a) * s * 0.42 - s * 0.05, ex, ey);
+    c.quadraticCurveTo(tx + Math.cos(a) * s * 0.26, ty + Math.sin(a) * s * 0.24 + s * 0.05, tx, ty);
+    c.fill();
+    c.stroke();
+  }
+};
+
+/** The last page: the whole flock coming down to the Nile at sunset. */
+export function paintEnding(c, w, h, flock) {
+  const r = rng(8620),
+    horizon = h * 0.58,
+    u = Math.min(w, h * 1.7);
+  c.lineJoin = 'round';
+  const sky = c.createLinearGradient(0, 0, 0, horizon);
+  for (const [at, colour] of [
+    [0, '#5d4a86'],
+    [0.38, '#c9617a'],
+    [0.72, '#f0905a'],
+    [1, '#fdc55c'],
+  ])
+    sky.addColorStop(at, colour);
+  c.fillStyle = sky;
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 46; i++) {
+    c.fillStyle = `rgba(255,226,160,${0.25 + r() * 0.45})`;
+    c.beginPath();
+    c.arc(r() * w, r() * r() * horizon * 0.8, 0.8 + r() * 1.8, 0, 7);
+    c.fill();
+  }
+  // The sun, gilded and petalled, half into the river.
+  const sx = w * 0.56,
+    sr = u * 0.085;
+  c.save();
+  c.translate(sx, horizon - sr * 0.3);
+  c.fillStyle = 'rgba(255,214,120,.4)';
+  for (let i = 0; i < 28; i++) {
+    c.rotate((Math.PI * 2) / 28);
+    c.beginPath();
+    c.moveTo(-sr * 0.07, -sr * 1.25);
+    c.lineTo(0, -sr * (i % 2 ? 1.62 : 1.95));
+    c.lineTo(sr * 0.07, -sr * 1.25);
+    c.fill();
+  }
+  for (const [k, colour] of [
+    [1.14, '#e5823c'],
+    [1.05, '#ffe6a2'],
+    [0.9, '#fff3cf'],
+  ]) {
+    c.fillStyle = colour;
+    c.beginPath();
+    c.arc(0, 0, sr * k, 0, 7);
+    c.fill();
+  }
+  c.restore();
+  // Desert hills and pyramids on the far bank.
+  for (let i = 0; i < 15; i++)
+    mound(
+      c,
+      (i / 14) * w,
+      horizon + h * 0.05,
+      w * (0.07 + r() * 0.05),
+      h * (0.05 + r() * 0.06),
+      ['#dd8a68', '#e6a06a', '#c9737a'][i % 3],
+    );
+  for (const [x, s] of [
+    [0.2, 0.17],
+    [0.32, 0.12],
+    [0.12, 0.09],
+  ]) {
+    const b = u * s,
+      px = x * w,
+      py = horizon + h * 0.05;
+    for (const [side, colour] of [
+      [-1, '#f2c07c'],
+      [1, '#b8705c'],
+    ]) {
+      c.fillStyle = colour;
+      c.strokeStyle = 'rgba(74,44,58,.6)';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(px + b * 0.16, py);
+      c.lineTo(px, py - b * 1.05);
+      c.lineTo(px + side * b * (side > 0 ? 0.8 : 0.86), py);
+      c.closePath();
+      c.fill();
+      c.stroke();
+    }
+  }
+  // Fields down both banks, then the river between them.
+  const green = ['#7d9a55', '#a9ad55', '#5f8a5c', '#c9a14e', '#8fa85c'];
+  for (let row = 0; row < 7; row++) {
+    const y = horizon + h * (0.09 + row * 0.075),
+      size = u * (0.07 + row * 0.024);
+    for (let x = -size + (row % 2) * size * 0.8, k = row; x < w + size; x += size * 1.55, k++)
+      mound(c, x, y, size, size * 0.42, green[(k * 3 + row) % green.length]);
+  }
+  water(c, w, h, () => {
+    c.beginPath();
+    c.moveTo(sx - w * 0.035, horizon + h * 0.045);
+    c.bezierCurveTo(w * 0.42, h * 0.72, w * 0.72, h * 0.78, w * 0.3, h * 1.04);
+    c.lineTo(w * 0.86, h * 1.04);
+    c.bezierCurveTo(w * 1.0, h * 0.8, w * 0.62, h * 0.72, sx + w * 0.035, horizon + h * 0.045);
+    c.closePath();
+  });
+  // The sun's road on the water.
+  c.fillStyle = 'rgba(255,214,130,.75)';
+  for (let i = 0; i < 26; i++) {
+    const t = i / 26,
+      y = horizon + h * (0.07 + t * 0.34),
+      len = w * (0.012 + t * 0.05) * (0.5 + r());
+    c.fillRect(sx + (r() - 0.45) * w * 0.05 * (1 + t) + t * w * 0.035 - len / 2, y, len, 1.5 + t * 2.5);
+  }
+  for (const [x, y, s, lean] of [
+    [0.07, 0.99, 0.36, 0.12],
+    [0.17, 0.93, 0.24, -0.1],
+    [0.94, 0.98, 0.4, -0.16],
+    [0.84, 0.82, 0.19, 0.08],
+    [0.4, 0.75, 0.12, 0.1],
+    [0.73, 0.74, 0.11, -0.08],
+  ])
+    palm(c, x * w, y * h, s * u * 0.62, lean);
+  // Everyone who made it: the leader's wedge in front, the others in wedges behind.
+  let left = Math.min(flock, 110);
+  const wedges = [
+    [0.68, 0.3, 0.058, 19],
+    [0.33, 0.14, 0.034, 21],
+    [0.9, 0.12, 0.03, 19],
+    [0.36, 0.44, 0.026, 17],
+    [0.6, 0.1, 0.021, 17],
+    [0.98, 0.36, 0.019, 17],
+  ];
+  const drawn = wedges.map(([x, y, size, most]) => {
+    const n = Math.min(left, most);
+    left -= n;
+    return [x * w, y * h, size * u, n];
+  });
+  for (const [x, y, size, n] of drawn.reverse())
+    for (let i = n - 1; i >= 0; i--) {
+      const row = Math.ceil(i / 2),
+        side = i % 2 ? 1 : -1;
+      c.save();
+      c.translate(x - row * size * 0.98, y + side * row * size * 0.34 + Math.sin(i * 2.1 + x) * size * 0.08);
+      drawStork(c, size * (1 - row * 0.012));
+      c.restore();
+    }
+}

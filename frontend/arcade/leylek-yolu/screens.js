@@ -1,7 +1,7 @@
 // Menus, cards and the map. Plain DOM; one screen at a time, focus kept inside.
 import { LEGS, TILE_COUNT } from './sim/legs.js';
 import { paintTile, paintBorder, drawStork } from './ornament.js';
-import { paintMap, paintIcon } from './mapart.js';
+import { paintMap, paintIcon, paintEnding } from './mapart.js';
 import { tilesFound } from './save.js';
 
 export const h = (tag, props = {}, ...kids) => {
@@ -477,10 +477,12 @@ export class Screens {
     const w = this.root.clientWidth,
       H = this.root.clientHeight;
     if (!w || !H) return;
+    // The bar along the bottom covers part of the scroll: on a low screen, leave it room.
     const tall = w < 720 || w / H < 0.95,
-      hh = tall ? Math.max(H, w * 2.3) : H;
+      hh = tall ? Math.max(H, w * 2.3) : Math.max(H, 470);
     box.style.height = `${hh}px`;
     box.classList.toggle('tall', tall);
+    box.parentElement.classList.toggle('scrolls', hh > H);
     const cv = box.querySelector('canvas');
     cv.style.width = `${w}px`;
     cv.style.height = `${hh}px`;
@@ -491,7 +493,7 @@ export class Screens {
       b.style.left = `${x * 100}%`;
       b.style.top = `${y * 100}%`;
     }
-    if (tall) box.parentElement.scrollTop = stops[reached][1] * hh - H * 0.5;
+    if (hh > H) box.parentElement.scrollTop = stops[reached][1] * hh - H * 0.5;
   }
 
   brief(leg, index, start) {
@@ -685,16 +687,10 @@ export class Screens {
 
   ending(flock) {
     const { t, app } = this,
-      cv = h('canvas', { width: 900, height: 220, class: 'end-art', 'aria-hidden': 'true' }),
-      c = cv.getContext('2d');
-    for (let i = 0; i < Math.min(flock, 44); i++) {
-      const side = i % 2 ? 1 : -1,
-        row = Math.ceil(i / 2);
-      c.save();
-      c.translate(640 - row * 26, 110 + side * row * 4.2);
-      drawStork(c, i ? 22 - row * 0.45 : 30);
-      c.restore();
-    }
+      narrow = this.root.clientWidth < 640,
+      size = narrow ? [760, 620] : [1320, 560],
+      cv = h('canvas', { width: size[0], height: size[1], class: 'end-art', 'aria-hidden': 'true' });
+    paintEnding(cv.getContext('2d'), ...size, flock);
     this.show(
       'ending',
       this.page(

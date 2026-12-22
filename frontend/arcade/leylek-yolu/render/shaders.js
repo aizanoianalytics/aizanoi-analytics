@@ -214,6 +214,16 @@ export const TERRAIN = {
     base *= 0.93 + wash * 0.13;
     float near = (1.0 - k) * uDetail;
     if (near > 0.0) {
+      if (pat == 5 || (pat == 2 && n.y > 0.9)) {
+        // Wind-blown drifts: small brushed arcs, the way snow is hatched on the page.
+        vec2 q = p / 15.0;
+        q.x += step(1.0, mod(floor(q.y), 2.0)) * 0.5;
+        vec2 id = floor(q), g = fract(q) - 0.5 - (h22(id) - 0.5) * 0.35;
+        float arc = abs(length(g * vec2(1.0, 1.7) + vec2(0.0, 0.34)) - 0.4);
+        float w = fwidth(q.y);
+        float drift = (1.0 - smoothstep(0.018, 0.04 + w, arc)) * step(0.0, g.y) * step(h21(id + 5.0), 0.55);
+        base = mix(base, base * vec3(0.5, 0.55, 0.78), drift * near * (1.0 - smoothstep(0.08, 0.3, w)) * (pat == 5 ? 0.55 : 0.4 * smoothstep(0.9, 0.97, n.y)));
+      }
       if (pat == 0 || pat == 6) {
         // Tufts keep their size on the page: farther hills get bigger ones.
         float oct = max(0.0, log2(px * 0.62));
@@ -221,7 +231,7 @@ export const TERRAIN = {
         float ft = clamp(oct - lv, 0.0, 1.0);
         float cs = (pat == 6 ? 17.0 : 25.0) * exp2(lv);
         float vis = near * smoothstep(0.0, 0.18, lv > 0.0 ? ft : 1.0) * (1.0 - smoothstep(0.72, 1.0, ft)) *
-          (pat == 6 ? 1.0 : 1.0 - lv * 0.2);
+          (pat == 6 ? 1.0 : 1.0 - lv * 0.2) * smoothstep(0.012, 0.05, px);
         if (vis > 0.0) {
           vec2 q = p / cs, id = floor(q); vec2 r = h22(id); vec2 f = (fract(q) - 0.5 - (r - 0.5) * 0.45) * cs;
           if (h21(id + 3.7) < (pat == 6 ? 0.85 : 0.5)) {
@@ -686,10 +696,13 @@ export const PLATES = {
       float ring = smoothstep(outer, outer - w, r) * smoothstep(0.76 - w, 0.76, r);
       float ray = smoothstep(0.7, 0.7 - w, r) * smoothstep(0.62 - w, 0.62, r) * step(0.0, sin(a * 18.0));
       float thin = 1.0 - smoothstep(0.012, 0.012 + w, abs(r - 0.56));
-      float k = max(max(ring, ray), thin);
+      float gilt = max(max(ring, ray), thin);
+      // A cobalt ground behind the gold, so the ring reads on a pale morning sky too.
+      float ground = smoothstep(outer + 0.07, outer + 0.07 - w, r) * smoothstep(0.53 - w, 0.53, r) * 0.82;
+      float k = max(gilt, ground);
       if (k * uAlpha < 0.02) discard;
-      vec3 c = mix(vec3(0.98, 0.76, 0.33), vec3(1.0, 0.93, 0.68), 0.5 + 0.5 * sin(a * 3.0 + uTime));
-      o = vec4(c, k * uAlpha);
+      vec3 gold = mix(vec3(0.98, 0.68, 0.22), vec3(1.0, 0.9, 0.58), 0.5 + 0.5 * sin(a * 3.0 + uTime));
+      o = vec4(mix(vec3(0.02, 0.085, 0.27), gold, gilt), k * uAlpha);
     }
   }`,
 };
@@ -731,7 +744,8 @@ export const RAIN = {
     float y = fract((vU.y + uTime * sp) / 46.0 + h11(id + 9.0));
     float dash = smoothstep(0.0, 0.08, y) * smoothstep(0.55, 0.3, y);
     float a = (1.0 - smoothstep(0.1, 0.32, abs(f))) * dash * 0.5 + 0.13;
-    a *= smoothstep(20.0, 130.0, length(vRel)) * smoothstep(0.0, 0.45, vF);
+    // Thins to nothing at the sides and in ragged ends below, so it never reads as a box.
+    a *= smoothstep(20.0, 130.0, length(vRel)) * smoothstep(0.12, 0.85, vF) * (0.55 + 0.45 * h11(floor(col / 7.0) + 3.0));
     o = vec4(haze(mix(vec3(0.33, 0.37, 0.56), vec3(1.0, 0.93, 0.75), uFlash * 0.7), vRel, 0.8), a); }`,
 };
 

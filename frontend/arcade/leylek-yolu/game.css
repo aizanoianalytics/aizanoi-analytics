@@ -457,7 +457,7 @@ button {
   background: #e3d3b0;
   padding: 7px;
   box-shadow: inset 0 0 0 2px var(--gold);
-  max-width: calc((100vh - 290px) * 1.5);
+  max-width: calc((100vh - 330px) * 1.5);
   width: 100%;
   justify-self: center;
 }
@@ -558,6 +558,9 @@ button {
   padding: 0 max(18px, env(safe-area-inset-left));
   background: rgba(251, 243, 223, 0.95);
   box-shadow: 0 0 0 2px var(--gold);
+}
+.scrolls .map-head {
+  margin-top: 0;
 }
 .map-head p {
   font: 400 25px var(--display);
@@ -667,12 +670,12 @@ dd {
   color: var(--cobalt);
 }
 .ending {
-  width: min(720px, calc(100% - 24px));
+  width: min(820px, calc(100% - 24px));
 }
 .end-art {
   width: 100%;
-  background: linear-gradient(#e98b76, #f8c878);
   border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--gold);
 }
 
 /* flight display */
@@ -1326,6 +1329,38 @@ dd {
   }
   .hud-alt {
     top: 58%;
+  }
+  /* Low screens: pictures beside the words, not above them. */
+  .wallpage .page-in,
+  .ending .page-in {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 24px;
+  }
+  .wall,
+  .end-art {
+    grid-column: 2;
+    grid-row: 1/5;
+    width: calc((100vh - 90px) * 1.4);
+    max-width: 56vw;
+    align-self: center;
+  }
+  .wallpage .row,
+  .ending .row {
+    justify-content: start;
+    align-self: end;
+  }
+  .wallpage,
+  .ending {
+    width: calc(100% - 24px);
+  }
+  .perks canvas {
+    width: 72px;
+    height: 72px;
+  }
+  #screens .perks button {
+    padding: 10px 12px;
+    gap: 4px;
   }
   .big-feathers i {
     zoom: 0.7;
