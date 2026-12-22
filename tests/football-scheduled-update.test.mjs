@@ -30,6 +30,7 @@ test('the scheduled updater is one shell script, executable, and needs no model'
   assert.match(src, /site-refused-day/);
   // The football tests run one file at a time: parallel files ran a small
   // host out of memory and v8 aborted the data test (SIGABRT).
+  assert.match(src, /--max-old-space-size=2560/);
   assert.match(src, /node --test --test-concurrency=1 tests\/analytics-football-\*\.test\.mjs/);
   // Only the three data folders may change.
   for (const dir of ['analytics/football/data/updates/', 'frontend/analytics/football/data/', 'frontend/analytics/football/lab/data/']) {

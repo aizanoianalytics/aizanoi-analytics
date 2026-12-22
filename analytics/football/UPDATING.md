@@ -22,7 +22,7 @@ The service is a oneshot bounded by `TimeoutStartSec=5400` (90 minutes), `Memory
 1. Its own clean clone at `/var/lib/aizanoi-football/checkout` takes `origin/main` and opens `data/football-YYYY-MM-DD`.
 2. `update-football.mjs` runs for this season; on the first run of a month it runs with `--fill-gaps`, so every incomplete season is asked for too.
 3. No new match → it stops there: no commit, no PR, no deploy, no message.
-4. With new data: the football tests run (`node --test --test-concurrency=1 tests/analytics-football-*.test.mjs`, one file at a time because the data test and its neighbours together exhaust a small host's memory), and the change must sit inside `analytics/football/data/updates/`, `frontend/analytics/football/data/` and `frontend/analytics/football/lab/data/` only.
+4. With new data: the football tests run (`node --test --test-concurrency=1 tests/analytics-football-*.test.mjs` with `--max-old-space-size=2560`: one file at a time, because on a small host the data test and its neighbours together run v8 out of heap and it aborts), and the change must sit inside `analytics/football/data/updates/`, `frontend/analytics/football/data/` and `frontend/analytics/football/lab/data/` only.
 5. A PR opens; every GitHub check must pass; the PR is squash merged and the merged commit is deployed by its exact SHA. `/`, `/analytics/` and `/analytics/football/` must answer 200, otherwise the previous release is put back.
 6. The owner gets one line: new match count and the commit. Problems come with the reason.
 

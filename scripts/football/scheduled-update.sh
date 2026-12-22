@@ -232,9 +232,11 @@ fi
 # 4b — football tests ────────────────────────────────────────────────────────
 say "running the football tests"
 set +e
-# One file at a time: the big data test and its neighbours together exceed a
-# small host's memory and v8 aborts (SIGABRT). Same tests, serial.
-node --test --test-concurrency=1 tests/analytics-football-*.test.mjs > "${LOG_DIR}/tests-${TODAY}.log" 2>&1
+# One file at a time and a heap ceiling: on a small host the data test alone
+# reaches v8's default heap limit and aborts (SIGABRT). Same tests, serial,
+# with room to finish inside the unit's MemoryMax.
+NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=2560" \
+  node --test --test-concurrency=1 tests/analytics-football-*.test.mjs > "${LOG_DIR}/tests-${TODAY}.log" 2>&1
 tests_rc=$?
 set -e
 tail -n 8 "${LOG_DIR}/tests-${TODAY}.log" | sed 's/^/    /'
@@ -320,7 +322,8 @@ while :; do
     leave_open "main değişince rebase çakıştı"
   fi
   set +e
-  node --test --test-concurrency=1 tests/analytics-football-*.test.mjs > "${LOG_DIR}/tests-${TODAY}-r${rebases}.log" 2>&1
+  NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=2560" \
+    node --test --test-concurrency=1 tests/analytics-football-*.test.mjs > "${LOG_DIR}/tests-${TODAY}-r${rebases}.log" 2>&1
   tests_rc=$?
   set -e
   [ "${tests_rc}" = 0 ] || leave_open "rebase sonrası testler kırmızı"
