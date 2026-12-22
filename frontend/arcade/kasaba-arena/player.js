@@ -83,6 +83,8 @@
     clearTimeout(timer);
     if (failed || connected || !wasmReady || document.hidden) return;
     timer = setTimeout(() => {
+      // Sunucu hata veriyorsa bekleme sürer: servis dönünce sayfa kendiliğinden bağlanır.
+      if (stateFailures) { startConnectDeadline(); return; }
       if (!connected) fail("Sunucudan ilk anlık görüntü 30 saniye içinde alınamadı (zaman aşımı).", false);
     }, 30000);
   };
@@ -315,8 +317,10 @@
     } catch (e) {
       stateFailures += 1;
       setStatus(
-        (connected ? "Bağlantı koptu; son anlık görüntü gösteriliyor: " : "Sunucuya bağlanılamadı: ") +
-        message(e) + " · yeniden denenecek",
+        (connected
+          ? "Bağlantı koptu; son görüntü duruyor."
+          : "Ortak kasabaya şu an ulaşılamıyor.") +
+        "\nKendiliğinden yeniden denenecek. Ayrıntı: " + message(e),
         true
       );
     } finally {

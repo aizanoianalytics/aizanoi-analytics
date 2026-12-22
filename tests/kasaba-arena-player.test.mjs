@@ -51,6 +51,19 @@ test('a download slower than 30 seconds still starts the game, and a silent serv
   assert.match(silent.status(), /30 saniye içinde alınamadı/);
 });
 
+test('a server that answers with an error is retried until it comes back', async () => {
+  const env = boot();
+  const real = env.window.fetch;
+  env.window.fetch = async () => new Response('', { status: 502 });
+  env.wasmArrives(); await settle();
+  assert.match(env.status(), /ulaşılamıyor[\s\S]*HTTP 502/);
+  for (let i = 0; i < 8; i++) { env.clock.advance(15000); await settle(); }
+  assert.doesNotMatch(env.status(), /başlatılamadı/, 'two minutes of errors must not end the page');
+  env.window.fetch = real; env.connected = true;
+  env.clock.advance(15000); await settle(); env.clock.advance(200);
+  assert.equal(env.document.getElementById('status').hidden, true);
+});
+
 test('a tab opened in the background does not fail before anybody looks at it', async () => {
   const env = boot({ hidden: true });
   env.wasmArrives(); await settle();
