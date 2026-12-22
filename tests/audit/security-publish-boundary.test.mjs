@@ -394,34 +394,18 @@ test('deploy blocks ignored backup/editor artifacts before transfer and scrubs s
   }
 });
 
-test('deploy is cwd-independent: same frontend/ → staging result from different cwds', { skip: process.platform === 'win32' }, async () => {
-  const { mkdtempSync, rmSync } = await import('node:fs');
-  const { tmpdir } = await import('node:os');
+// The copy itself, its exclusions and its independence from the caller's working
+// directory are executed in tests/deploy-public-release.test.mjs; this check
+// keeps the two standalone products inside what Git hands to that copy.
+test('the published file list contains the standalone Analytics products', async () => {
   const { execFileSync } = await import('node:child_process');
-  const stagingA = mkdtempSync(path.join(tmpdir(), 'aizanoi-staging-a-'));
-  const stagingB = mkdtempSync(path.join(tmpdir(), 'aizanoi-staging-b-'));
-  const unrelated = mkdtempSync(path.join(tmpdir(), 'aizanoi-unrelated-'));
-  try {
-    const source = path.join(repoRoot, 'frontend');
-    // Use execFileSync with an explicit argv (no shell interpolation). The test
-    // builds the rsync command with literal `${tmpdir}/...` paths that the test
-    // itself controls; passing them as separate argv entries means no shell
-    // parsing happens, so js/shell-command-injection-from-environment does not
-    // see any environment-derived data flowing into a command sink.
-    execFileSync('rsync', ['-a', '--delete', `${source}/`, `${stagingA}/`], { cwd: repoRoot });
-    execFileSync('rsync', ['-a', '--delete', `${source}/`, `${stagingB}/`], { cwd: unrelated });
-    const list = (root) => execFileSync('find', ['.', '-type', 'f'], { cwd: root, encoding: 'utf8' });
-    const sortLines = (s) => s.split('\n').filter(Boolean).sort().join('\n');
-    const a = sortLines(list(stagingA));
-    const b = sortLines(list(stagingB));
-    assert.equal(a, b, 'Publish must be cwd-independent: staging trees differ');
-    assert.match(a, /analytics\/markets\/index\.html/, 'Staging must contain Aizanoi Markets');
-    assert.match(a, /analytics\/dashboards\/new-hr-collection\/index\.html/, 'Staging must contain New HR Collection');
-  } finally {
-    rmSync(stagingA, { recursive: true, force: true });
-    rmSync(stagingB, { recursive: true, force: true });
-    rmSync(unrelated, { recursive: true, force: true });
+  const tracked = execFileSync('git', ['-C', path.join(repoRoot, 'frontend'), 'ls-files', '-z'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\0');
+  for (const rel of ['index.html', 'release.js', 'service-worker.js', 'analytics/markets/index.html', 'analytics/dashboards/new-hr-collection/index.html']) {
+    assert.ok(tracked.includes(rel), `${rel} would not be published`);
   }
+  const body = readFileSync(path.join(repoRoot, 'scripts', 'deploy-public.sh'), 'utf8');
+  assert.match(body, /git -C "\$\{SOURCE\}" ls-files -z/, 'only tracked files may be published');
+  assert.match(body, /--files-from="\$\{FILE_LIST\}"/);
 });
 
 test('webroot smoke: current Analytics public routes exist under frontend/', () => {

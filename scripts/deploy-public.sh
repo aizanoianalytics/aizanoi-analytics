@@ -5,21 +5,17 @@
 # Active path:     /var/www/aizanoianalytics.com -> versioned release directory
 # Release store:   /var/www/aizanoianalytics.com-releases/
 #
-# Only the frontend/ subtree is published. A release is fully staged, scrubbed,
+# Only files that Git tracks under frontend/ are published: an ignored or
+# half-written local file (.env, a key, a log, market data) can never ride
+# along. Unchanged files are hard links into the previous release, so a release
+# costs the disk only what it changed; nothing may edit a release in place. A
+# release is fully staged, scrubbed,
 # checked and promoted before the active webroot changes. After the one-time
 # migration from a legacy real directory to a symlink, promotion is an atomic
 # symlink rename and the previous release remains available for rollback.
 
 set -euo pipefail
 umask 022
-
-# Exclusive process lock to serialize concurrent releases (R05)
-DEPLOY_LOCK="/tmp/aizanoi-deploy.lock"
-exec 200>"${DEPLOY_LOCK}"
-if ! flock -n 200; then
-  echo "FATAL: another deployment is currently in progress; refusing concurrent release" >&2
-  exit 1
-fi
 
 REPO="/opt/aizanoi-analytics-public"
 WEBROOT="/var/www/aizanoianalytics.com"
@@ -55,6 +51,17 @@ if [[ ! -d "${SOURCE}" ]]; then
   echo "FATAL: source tree missing: ${SOURCE}" >&2
   exit 2
 fi
+
+# Exclusive process lock to serialize concurrent releases (R05). It lives in the
+# checkout's own .git directory: /tmp is writable by every local account and is
+# a different directory for a unit with PrivateTmp.
+DEPLOY_LOCK="$(git -C "${REPO}" rev-parse --absolute-git-dir)/aizanoi-deploy.lock"
+exec 200>"${DEPLOY_LOCK}"
+if ! flock -n 200; then
+  echo "FATAL: another deployment is currently in progress; refusing concurrent release" >&2
+  exit 1
+fi
+
 if [[ -n "$(git -C "${REPO}" status --porcelain)" ]]; then
   echo "FATAL: repository working tree is not clean; refusing deployment" >&2
   exit 2
@@ -64,6 +71,13 @@ CURRENT_SHA="$(git -C "${REPO}" rev-parse HEAD)"
 if [[ "${CURRENT_SHA}" != "${AIZANOI_DEPLOY_SHA}" ]]; then
   echo "FATAL: checked-out SHA ${CURRENT_SHA} does not match approved AIZANOI_DEPLOY_SHA ${AIZANOI_DEPLOY_SHA}" >&2
   exit 2
+fi
+
+# We hold the lock, so whatever an interrupted deployment left half staged, and
+# the release a failed one was rolled back from, is waste (up to a full copy of
+# the site each).
+if [[ -d "${RELEASE_ROOT}" ]]; then
+  find "${RELEASE_ROOT}" -mindepth 1 -maxdepth 1 -type d \( -name '.staging-*' -o -name '.failed-*' \) -exec rm -rf {} +
 fi
 
 # Fail closed before staging if the target filesystem cannot hold a second
@@ -100,6 +114,7 @@ ROLLBACK_TARGET="none"
 LEGACY_ROLLBACK=""
 SYMLINK_PROMOTED=0
 HEALTH_OK=0
+FILE_LIST="$(mktemp)"
 
 prune_old_releases() {
   local candidate base kept=0
@@ -139,7 +154,7 @@ prune_old_releases() {
 
 cleanup() {
   local active=""
-  rm -rf "${STAGING}" 2>/dev/null || true
+  rm -rf "${STAGING}" "${FILE_LIST}" 2>/dev/null || true
   rm -f "${NEXT_LINK}" "${ROLLBACK_LINK}" 2>/dev/null || true
 
   # If promotion happened but post-promotion verification failed, restore the
@@ -156,7 +171,19 @@ cleanup() {
       if command -v nginx >/dev/null 2>&1; then
         nginx -s reload >/dev/null 2>&1 || true
       fi
+      active="$(readlink -f "${WEBROOT}" 2>/dev/null || true)"
+      if [[ "${active}" == "${FINAL}" ]]; then
+        echo "FATAL: rollback failed; the unverified release is still active: ${FINAL}" >&2
+      else
+        echo "[deploy] rolled back; active release: ${active:-none}" >&2
+      fi
     fi
+  fi
+
+  # A release that never passed its health check must not count as one of the
+  # retained good releases. The next deployment removes it.
+  if [[ "${HEALTH_OK}" -eq 0 && -d "${FINAL}" && "$(readlink -f "${WEBROOT}" 2>/dev/null || true)" != "${FINAL}" ]]; then
+    mv "${FINAL}" "${RELEASE_ROOT}/.failed-${RELEASE_ID}" 2>/dev/null || true
   fi
 
   # A failure during the one-time legacy-directory transition before the new
@@ -170,7 +197,14 @@ trap cleanup EXIT
 mkdir -p "${RELEASE_ROOT}" "${STAGING}"
 
 echo "[deploy] staging ${SOURCE}/ -> ${STAGING}/"
-rsync -a --delete \
+# Hard links are only safe into a finished release of this store.
+LINK_ARGS=()
+PREVIOUS_RELEASE="$(readlink -f "${WEBROOT}" 2>/dev/null || true)"
+if [[ -L "${WEBROOT}" && -d "${PREVIOUS_RELEASE}" && "${PREVIOUS_RELEASE}" == "$(readlink -f "${RELEASE_ROOT}")"/* ]]; then
+  LINK_ARGS=(--link-dest="${PREVIOUS_RELEASE}")
+fi
+git -C "${SOURCE}" ls-files -z > "${FILE_LIST}"
+rsync -a --delete --dirs --from0 --files-from="${FILE_LIST}" ${LINK_ARGS[@]+"${LINK_ARGS[@]}"} \
   --exclude='*.bak' \
   --exclude='*.bak_*' \
   --exclude='*.broken_*' \
@@ -180,6 +214,13 @@ rsync -a --delete \
   --exclude='*.swp' \
   --exclude='.DS_Store' \
   "${SOURCE}/" "${STAGING}/"
+
+# Another job (the scheduled football update, an operator) may move the checkout
+# while it is being copied. Such a release would mix two commits.
+if [[ "$(git -C "${REPO}" rev-parse HEAD)" != "${CURRENT_SHA}" || -n "$(git -C "${REPO}" status --porcelain)" ]]; then
+  echo "FATAL: the checkout changed while it was being staged; refusing promotion" >&2
+  exit 3
+fi
 
 # A static release must never contain symlinks: rsync -a preserves them and
 # Nginx could otherwise resolve a path outside the immutable release tree.
@@ -203,9 +244,16 @@ echo "[deploy] scrubbing denylisted artifacts from staged release"
       -name '*~' -o \
       -name '*.swp' -o \
       -name '.DS_Store' -o \
-      -name '*.xlsx' \
+      -name '*.xlsx' -o \
+      -name '*.local.trex' -o \
+      \( -name '*.md' ! -name 'BOT_API.md' \) \
     \) -print -delete 2>/dev/null || true
+  # Asset build tools; the kits they produce are published, the tools are not.
+  rm -rf worlds/tools
 )
+# Lets anyone, and the health check below, see which commit answers.
+rm -f "${STAGING}/release.txt"
+printf '%s\n' "${CURRENT_SHA}" > "${STAGING}/release.txt"
 
 (
   cd "${STAGING}/analytics" 2>/dev/null || exit 0
@@ -235,7 +283,12 @@ LEAKS=$(
     -name '*~' -o \
     -name '*.swp' -o \
     -name '.DS_Store' -o \
-    -name '*.xlsx' \
+    -name '*.xlsx' -o \
+    -name '*.pem' -o \
+    -name '*.key' -o \
+    -name '*.sqlite*' -o \
+    -name '*.db' -o \
+    -path '*/.*' ! -path './.well-known/*' \
   \) -print 2>/dev/null || true
 )
 if [[ -n "${LEAKS}" ]]; then
@@ -384,6 +437,17 @@ for path in "/" "/index.html" "/release.js" "/service-worker.js"; do
 done
 if [[ "${probe_failed}" -ne 0 ]]; then
   exit 8
+fi
+# 200 alone does not say which release answered: an Nginx root that points
+# elsewhere serves the old site with 200. A server that does not serve the file
+# at all is reported, not failed; the probes above already passed.
+served_sha="$(curl -sf -L "${HEALTH_RESOLVE_FLAG[@]}" --max-time 10 "${HEALTH_URL}/release.txt" 2>/dev/null | head -c 64 | tr -d '[:space:]' || true)"
+if [[ "${served_sha}" =~ ^[0-9a-f]{40}$ && "${served_sha}" != "${CURRENT_SHA}" ]]; then
+  echo "FATAL: ${HEALTH_URL} still serves ${served_sha}, not the promoted ${CURRENT_SHA}" >&2
+  exit 8
+fi
+if [[ "${served_sha}" != "${CURRENT_SHA}" ]]; then
+  echo "WARNING: could not confirm the served commit through ${HEALTH_URL}/release.txt" >&2
 fi
 HEALTH_OK=1
 echo "[deploy] HTTPS health smoke passed (terminal 2xx confirmed for all probes)"
