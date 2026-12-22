@@ -235,7 +235,9 @@ tbody tr.weekend-worked td{background:#dbeafe !important; color:#172554; font-we
 }
 @media (max-width:640px){
   .shell{width:calc(100% - 16px); max-width:1480px; padding-top:8px}
-  .kpis,#personKpiGrid{grid-template-columns:1fr}
+  .kpis,#personKpiGrid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+  .kpi{padding:11px 12px}
+  .kpi .label,.kpi .hint{font-size:11.5px}
   .toolbar{grid-template-columns:1fr}
   .toolbar>*{min-width:0; max-width:100%}
   .fill-mode{grid-template-columns:1fr; width:100%}
@@ -1206,6 +1208,10 @@ const compareDashboardPersons = (a, b) => {
   return groupDiff || a.ad_soyad.localeCompare(b.ad_soyad, 'en-US', { sensitivity: 'base' });
 };
 
+// One collator for all comparisons: String.localeCompare with options builds a new one for every pair.
+const SORT_TEXT = new Intl.Collator('tr', { numeric: true, sensitivity: 'base' });
+const SORT_VALUES = new Intl.Collator('en-US', { numeric: true, sensitivity: 'base' });
+
 function sortTableRows(rows, columns, sortState) {
   if (!sortState || !sortState.key || !sortState.direction) return rows;
   const column = columns.find(c => c.key === sortState.key);
@@ -1222,7 +1228,7 @@ function sortTableRows(rows, columns, sortState) {
     if (type === 'number' || type === 'time') {
       compared = Number(av) - Number(bv);
     } else {
-      compared = String(av).localeCompare(String(bv), 'tr', { numeric: true, sensitivity: 'base' });
+      compared = SORT_TEXT.compare(String(av), String(bv));
     }
     return compared === 0 ? a.index - b.index : compared * direction;
   }).map(item => item.row);
@@ -2215,6 +2221,7 @@ function renderPersonView() {
   });
 }
 
+const CALENDAR_CHUNK = 150;
 function renderCalendarDetailView() {
   updateTableResetButton('clearCalendarDetailFiltersBtn', STATE.calendarDetailFilters, STATE.calendarDetailFilterSearch, STATE.calendarDetailSort);
   const prepared = preparedPersons(DATA.persons).sort(compareDashboardPersons);
@@ -2236,7 +2243,7 @@ function renderCalendarDetailView() {
     { key: 'gun_tipi', label: 'Day Type', sortType: 'text', extract: d => titleCaseTr(({ Remote: 'Remote', Normal: 'Normal' }[d.day_type] || d.day_type || '—')), raw: r => r.gun_tipi },
     { key: 'devam_metni', label: 'Attendance Notes', sortType: 'text', extract: d => d.devam_metni ? titleCaseTr(d.devam_metni) : '—', raw: r => r.devam_metni },
   ];
-  const allRows = persons.flatMap(p => [...globalFilteredDays(p.days)].sort((a, b) => b.tarih.localeCompare(a.tarih)).map(d => {
+  const allRows = persons.flatMap(p => [...globalFilteredDays(p.days)].sort((a, b) => (a.tarih < b.tarih ? 1 : a.tarih > b.tarih ? -1 : 0)).map(d => {
     const row = { _d: d, _person: p, _rowKey: `${p.pers_no}|${d.tarih}` };
     dayCols.forEach(c => { row[c.key] = c.extract(d, p); });
     return row;
@@ -2260,52 +2267,58 @@ function renderCalendarDetailView() {
       renderCalendarDetailView();
     });
   });
-  const colValues = {};
-  dayCols.forEach(c => {
-    colValues[c.key] = [...new Set(enriched.map(r => String(r[c.key])))].sort((a, b) => a.localeCompare(b, 'en-US', { numeric: true, sensitivity: 'base' }));
-  });
+  // The values of a column are needed only when its menu opens.
+  const columnValues = key => [...new Set(enriched.map(r => String(r[key])))].sort(SORT_VALUES.compare);
   const filteredRows = sortTableRows(enriched.filter(r => dayCols.every(c => {
     const selected = STATE.calendarDetailFilters[c.key];
     return !selected || selected.size === 0 || selected.has(String(r[c.key]));
   })), dayCols, STATE.calendarDetailSort);
   const activeCols = new Set(Object.keys(STATE.calendarDetailFilters).filter(k => STATE.calendarDetailFilters[k] && STATE.calendarDetailFilters[k].size > 0));
+  const rowHtml = r => {
+    const d = r._d;
+    const act = computeActual(d);
+    const diff = act - Number(d.expected_hours || 0);
+    const badge = d.giris_cikis_durum === 'OK' ? 'ok' : (d.giris_cikis_durum === 'NO_INPUT_OUTPUT' ? 'gray' : 'warn');
+    const weekendWorked = d.is_weekend && (hasAnyCardSwipe(d) || act > 0);
+    return `<tr data-row-key="${escapeHtml(r._rowKey)}" class="${STATE.calendarDetailSelectedRow === r._rowKey ? 'row-selected' : ''} ${weekendWorked ? 'weekend-worked' : ''}">
+      <td class="sticky-col cell-text">${escapeHtml(r.person)}</td><td>${r.tarih}</td><td>${r.gun}</td>
+      <td><span class="badge ${badge}" title="${d.giris_cikis_durum}">${r.durum}</span></td>
+      <td>${swipeTimeHtml(d, 'giris')}</td><td>${escapeHtml(r.islenmis_giris)}</td><td>${swipeTimeHtml(d, 'cikis')}</td><td>${escapeHtml(r.islenmis_cikis)}</td>
+      <td class="num">${num(Number(d.expected_hours || 0), 1)}</td><td class="num">${num(act, 1)}</td>
+      <td class="num ${diff >= 0 ? 'positive' : 'negative'}">${diff >= 0 ? '+' : ''}${num(diff, 1)}</td>
+      <td>${escapeHtml(r.takvim)}</td><td>${escapeHtml(r.gun_tipi)}</td><td class="cell-text">${escapeHtml(r.devam_metni)}</td>
+    </tr>`;
+  };
   $('calendarDetailTable').innerHTML = `<table><thead><tr>${dayCols.map(c => `
     <th class="col-filter ${c.cls || ''}" data-col="${c.key}"${ariaSort(c, STATE.calendarDetailSort)}>
       <span class="table-head-label">${c.label}</span>
       <div class="table-column-filter"><button type="button" class="table-filter-button ${activeCols.has(c.key) || STATE.calendarDetailSort.key === c.key ? 'active' : ''}" data-filter-open data-col="${c.key}" title="${c.label} filter & sort"><span>${activeCols.has(c.key) ? `${STATE.calendarDetailFilters[c.key].size} selected` : 'All'}${STATE.calendarDetailSort.key === c.key ? (STATE.calendarDetailSort.direction === 'asc' ? ' ↑' : ' ↓') : ''}</span><span class="filter-icon">▾</span></button></div>
-    </th>`).join('')}</tr></thead><tbody>${filteredRows.length ? filteredRows.map(r => {
-      const d = r._d;
-      const act = computeActual(d);
-      const diff = act - Number(d.expected_hours || 0);
-      const badge = d.giris_cikis_durum === 'OK' ? 'ok' : (d.giris_cikis_durum === 'NO_INPUT_OUTPUT' ? 'gray' : 'warn');
-      const weekendWorked = d.is_weekend && (hasAnyCardSwipe(d) || act > 0);
-      return `<tr data-row-key="${escapeHtml(r._rowKey)}" class="${STATE.calendarDetailSelectedRow === r._rowKey ? 'row-selected' : ''} ${weekendWorked ? 'weekend-worked' : ''}">
-        <td class="sticky-col cell-text">${escapeHtml(r.person)}</td><td>${r.tarih}</td><td>${r.gun}</td>
-        <td><span class="badge ${badge}" title="${d.giris_cikis_durum}">${r.durum}</span></td>
-        <td>${swipeTimeHtml(d, 'giris')}</td><td>${escapeHtml(r.islenmis_giris)}</td><td>${swipeTimeHtml(d, 'cikis')}</td><td>${escapeHtml(r.islenmis_cikis)}</td>
-        <td class="num">${num(Number(d.expected_hours || 0), 1)}</td><td class="num">${num(act, 1)}</td>
-        <td class="num ${diff >= 0 ? 'positive' : 'negative'}">${diff >= 0 ? '+' : ''}${num(diff, 1)}</td>
-        <td>${escapeHtml(r.takvim)}</td><td>${escapeHtml(r.gun_tipi)}</td><td class="cell-text">${escapeHtml(r.devam_metni)}</td>
-      </tr>`;
-    }).join('') : `<tr><td colspan="${dayCols.length}" class="empty">No records match current filters</td></tr>`}</tbody></table>`;
+    </th>`).join('')}</tr></thead><tbody>${filteredRows.length ? filteredRows.slice(0, CALENDAR_CHUNK).map(rowHtml).join('') : `<tr><td colspan="${dayCols.length}" class="empty">No records match current filters</td></tr>`}</tbody></table>`;
   $('calendarDetailTable').querySelectorAll('[data-filter-open]').forEach(button => {
     button.addEventListener('click', e => {
       e.stopPropagation();
       const key = button.dataset.col;
       const col = dayCols.find(c => c.key === key);
-      openColumnFilter(button, key, colValues[key] || [], col.label, {
+      openColumnFilter(button, key, columnValues(key), col.label, {
         filters: STATE.calendarDetailFilters, searchState: STATE.calendarDetailFilterSearch,
         sortState: STATE.calendarDetailSort, sortType: col.sortType, onApply: renderCalendarDetailView,
       });
     });
   });
-  $('calendarDetailTable').querySelectorAll('tbody tr[data-row-key]').forEach(row => {
-    row.addEventListener('click', () => {
-      const key = row.dataset.rowKey || '';
-      STATE.calendarDetailSelectedRow = STATE.calendarDetailSelectedRow === key ? '' : key;
-      $('calendarDetailTable').querySelectorAll('tbody tr[data-row-key]').forEach(item => item.classList.toggle('row-selected', item.dataset.rowKey === STATE.calendarDetailSelectedRow));
-    });
-  });
+  // A month has 3,720 rows and a year 22,000: the next ones are added while scrolling towards them.
+  const wrap = $('calendarDetailTable');
+  wrap.scrollTop = 0;
+  wrap.onscroll = () => {
+    const body = wrap.querySelector('tbody'), shown = body.rows.length;
+    if (shown >= filteredRows.length || wrap.scrollTop + wrap.clientHeight < wrap.scrollHeight - 900) return;
+    body.insertAdjacentHTML('beforeend', filteredRows.slice(shown, shown + CALENDAR_CHUNK).map(rowHtml).join(''));
+  };
+  wrap.onclick = event => {
+    const key = event.target.closest('tbody tr[data-row-key]')?.dataset.rowKey;
+    if (!key) return;
+    STATE.calendarDetailSelectedRow = STATE.calendarDetailSelectedRow === key ? '' : key;
+    wrap.querySelectorAll('tbody tr[data-row-key]').forEach(item => item.classList.toggle('row-selected', item.dataset.rowKey === STATE.calendarDetailSelectedRow));
+  };
 }
 
 // Sütun filtre dropdown'ı
