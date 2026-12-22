@@ -11,6 +11,8 @@ Scope: build-time, publishing and repository automation. These scripts are not a
 - Offline Arcade tournaments and bot CLI → [`arcade/README.md`](arcade/README.md) (private tooling; public arena owners are in [`../frontend/arcade/index.md`](../frontend/arcade/index.md))
 - Trade Arena private live-tail updater → [`trade-arena/index.md`](trade-arena/index.md)
 - Public deployment → `deploy-public.sh`
+- Failure alert of the scheduled units → `ops/unit-failure-notify.sh`
+- Production-like Nginx and npm audit gates used by CI → `ci/`
 - Other maintenance automation → inspect the specific script named by the task; do not load unrelated automation by default.
 
 ## Boundary

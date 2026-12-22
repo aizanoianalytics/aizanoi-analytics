@@ -1,6 +1,6 @@
 # Aizanoi Analytics Architecture
 
-The Aizanoi Analytics public visitor runtime is **static-first**. Nginx serves HTML, CSS, JavaScript, JSON and assets. There is no runtime backend exception. There is no generic backend and no command channel, accounts, database, shell, arbitrary execution or Hermes bridge. Private automation such as Hermes may prepare content and deploy releases, but the browser never receives a private-agent execution bridge.
+The Aizanoi Analytics public visitor runtime is **static-first**. Nginx serves HTML, CSS, JavaScript, JSON and assets. There is one runtime backend exception: the Kasaba Arena shared-world API, a loopback Python service proxied only under `/arcade/kasaba-arena/api/` (read-only state for visitors, password-protected game commands for the owner; `docs/KASABA_ARENA_V2.md`). There is no generic backend and no visitor command channel, visitor accounts, database, shell, arbitrary execution or Hermes bridge. Private automation such as Hermes may prepare content and deploy releases, but the browser never receives a private-agent execution bridge.
 
 ## Runtime topology
 
@@ -21,10 +21,10 @@ Browser
  +-- Aizanoi
  | +-- /worlds/aizanoi-225/ Aizanoi
  |
-Nginx -> static files by default; no application reverse proxy
+Nginx -> static files; the only reverse proxy is /arcade/kasaba-arena/api/ -> 127.0.0.1:8642
 ```
 
-Historical `/api/chat` remains failed closed. Other `/api/*` paths remain unavailable unless the owner deliberately changes the public architecture. No route can accept commands or expose a general request API.
+Historical `/api/chat` remains failed closed. Other `/api/*` paths remain unavailable unless the owner deliberately changes the public architecture. No other route can accept commands or expose a general request API.
 
 ## AizanoiOS layers
 

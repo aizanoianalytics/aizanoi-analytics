@@ -27,7 +27,7 @@ Aizanoi (Roman Phrygia · c. AD 2nd–3rd century) is the singular flagship inte
 Documented/source-supported, archaeological, inferred, atmospheric and disputed information remain explicitly separated.
 
 ## Static-first architecture
-Nginx serves static HTML/CSS/JavaScript/JSON/assets. There is no visitor-facing general backend, public remote shell or public Hermes runtime. Historical `/api/chat` remains failed closed. Secrets and production credentials do not belong in this repository. See [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`SECURITY.md`](SECURITY.md).
+Nginx serves static HTML/CSS/JavaScript/JSON/assets. There is no visitor-facing general backend, public remote shell or public Hermes runtime; the one narrow exception is the read-only state API of the shared Kasaba Arena town ([`docs/KASABA_ARENA_V2.md`](docs/KASABA_ARENA_V2.md)). Historical `/api/chat` remains failed closed. Secrets and production credentials do not belong in this repository. See [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`SECURITY.md`](SECURITY.md).
 
 ## Repository map
 ```text
@@ -42,9 +42,12 @@ Nginx serves static HTML/CSS/JavaScript/JSON/assets. There is no visitor-facing 
 │ ├── historic-world/ # legacy redirect only
 │ └── ancient-cities/ # legacy redirects only
 ├── content/news/ # Git-tracked News source records/templates
+├── analytics/ # private source/data work behind the published dashboards
+├── services/kasaba/ # Kasaba Arena shared-world runner (Rust) and loopback API
 ├── scripts/ # deterministic generators and deployment helpers
 ├── tests/ # regression/browser/security/visual QA
 ├── docs/ # maintained documentation/runbooks
+├── tools/eslint/ # pinned linter used by CI
 └── infra/ # sanitized deployment references
 ```
 
