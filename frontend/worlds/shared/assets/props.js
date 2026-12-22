@@ -139,21 +139,12 @@ export function buildBrazier(x, z, height = 1.4) {
   bowl.rotation.x = Math.PI;
   group.add(bowl);
 
-  // Glowing coals
-  const coalMat = new THREE.MeshStandardMaterial({
-    color: 0xff4400,
-    emissive: 0xff2200,
-    emissiveIntensity: 0.8,
-    roughness: 0.9,
-  });
+  // Glowing coals. No light source of its own: every light in the scene is paid
+  // for by every lit pixel, so the world lights only the nearest braziers.
+  const coalMat = getMaterial('coal');
   const coal = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38), coalMat);
   coal.position.set(0, height + 0.05, 0);
   group.add(coal);
-
-  // Point light for nighttime flickering glow
-  const light = new THREE.PointLight(0xff6622, 1.5, 12);
-  light.position.set(0, height + 0.4, 0);
-  group.add(light);
 
   return group;
 }
@@ -371,74 +362,6 @@ export function buildWoodenCart(x, z, rot = 0) {
   return group;
 }
 
-/* ── 9. Roman Umbrella Pine (Pinus Pinea) ─────────────────── */
-
-export function buildUmbrellaPine(x, z, height = 18) {
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-
-  const trunkMat = getMaterial('trunk');
-  const foliageMat = getMaterial('foliageDark');
-
-  // Tall bare reddish-brown trunk with slight organic curve
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(0.4, height * 0.35, 0.2),
-    new THREE.Vector3(-0.2, height * 0.7, -0.1),
-    new THREE.Vector3(0, height * 0.9, 0),
-  ]);
-  const trunkGeo = new THREE.TubeGeometry(curve, 16, 0.6, 8, false);
-  const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-  trunk.castShadow = true;
-  group.add(trunk);
-
-  // Broad horizontal parasol / umbrella canopy
-  const canopy = new THREE.Mesh(
-    new THREE.SphereGeometry(7.5, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.45),
-    foliageMat
-  );
-  canopy.position.set(0, height * 0.95, 0);
-  canopy.scale.set(1.2, 0.45, 1.2);
-  canopy.castShadow = true;
-  group.add(canopy);
-
-  return group;
-}
-
-/* ── 13. Runway Approach Light Bar Array ───────────────────── */
-
-export function buildRunwayApproachLights(x, z, rot = 0, color = 0x00e676) {
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-  group.rotation.y = rot;
-
-  const steelMat = getMaterial('structuralSteel');
-  const emissiveMat = new THREE.MeshStandardMaterial({
-    color,
-    emissive: color,
-    emissiveIntensity: 1.8,
-    roughness: 0.2
-  });
-
-  // Crossbar mast
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 2.2, 8), steelMat);
-  mast.position.y = 1.1;
-  group.add(mast);
-
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(14, 0.15, 0.15), steelMat);
-  bar.position.y = 2.2;
-  group.add(bar);
-
-  // 7 light heads across bar
-  for (let i = -3; i <= 3; i++) {
-    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), emissiveMat);
-    lamp.position.set(i * 2.1, 2.35, 0);
-    group.add(lamp);
-  }
-
-  return group;
-}
-
 /* ── 14. Classical Sacrificial Altar ───────────────────────── */
 
 export function buildSacrificialAltar(x, z, rot = 0) {
@@ -479,12 +402,7 @@ export function buildSacrificialAltar(x, z, rot = 0) {
   basin.position.y = 1.7;
   group.add(basin);
 
-  const fireMat = new THREE.MeshStandardMaterial({
-    color: 0xff4500,
-    emissive: 0xff3300,
-    emissiveIntensity: 1.2,
-    roughness: 0.9
-  });
+  const fireMat = getMaterial('coal');
   const coal = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), fireMat);
   coal.scale.set(1.4, 0.3, 1.1);
   coal.position.y = 1.78;
@@ -588,123 +506,6 @@ export function buildSundialMonument(x, z) {
   return group;
 }
 
-/* ── 17. Overgrown Street Paving Weeds ──────────────────────── */
-
-export function buildPavingWeeds(x, z, rot = 0, scale = 1.0) {
-  const group = new THREE.Group();
-  group.position.set(x, 0.02, z);
-  group.rotation.y = rot;
-  group.name = 'paving-weeds';
-
-  const weedMat = getMaterial('overgrownGrass');
-  const bladeGeo = new THREE.PlaneGeometry(0.55 * scale, 0.42 * scale);
-  bladeGeo.translate(0, (0.42 * scale) / 2, 0);
-
-  for (let i = 0; i < 3; i++) {
-    const blade = new THREE.Mesh(bladeGeo, weedMat);
-    blade.rotation.y = (i * Math.PI) / 3;
-    blade.rotation.x = ((i * 0.13) % 0.2) - 0.1;
-    group.add(blade);
-  }
-  return group;
-}
-
-/* ── 18. Fallen Column Drums & Shattered Stelae ────────────── */
-
-export function buildFallenColumnDrums(x, z, rot = 0, count = 3) {
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-  group.rotation.y = rot;
-  group.name = 'fallen-column-drums';
-
-  const stoneMat = getMaterial('marble');
-  const drumR = 0.65;
-  const drumH = 1.25;
-
-  for (let i = 0; i < count; i++) {
-    const drumGeo = new THREE.CylinderGeometry(drumR, drumR, drumH, 12);
-    drumGeo.rotateZ(Math.PI / 2);
-    const drum = new THREE.Mesh(drumGeo, stoneMat);
-    drum.position.set(i * 1.35, drumR * 0.85, (i % 2 === 0 ? 0.2 : -0.2));
-    drum.rotation.y = (i * 0.15);
-    drum.castShadow = true;
-    drum.receiveShadow = true;
-    group.add(drum);
-  }
-
-  const chunkMat = getMaterial('rubbleStone');
-  for (let j = 0; j < 5; j++) {
-    const chunk = new THREE.Mesh(
-      new THREE.BoxGeometry(0.35 + (j % 3) * 0.15, 0.25, 0.4),
-      chunkMat
-    );
-    chunk.position.set((j - 2) * 0.9, 0.12, (j % 2 === 0 ? 1.0 : -0.9));
-    chunk.rotation.set(0.2 * j, 0.5 * j, 0.1 * j);
-    group.add(chunk);
-  }
-
-  return group;
-}
-
-export function buildShatteredStele(x, z, rot = 0) {
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-  group.rotation.y = rot;
-  group.name = 'shattered-stele';
-
-  const stoneMat = getMaterial('travertine');
-  const lower = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.2, 1.1), stoneMat);
-  lower.position.set(0, 0.1, 0);
-  lower.castShadow = true;
-  group.add(lower);
-
-  const upper = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.2, 0.9), stoneMat);
-  upper.position.set(0.4, 0.12, 1.15);
-  upper.rotation.y = 0.35;
-  upper.rotation.z = 0.08;
-  upper.castShadow = true;
-  group.add(upper);
-
-  return group;
-}
-
-/* ── 19. Travertine & Brick Debris / Rubble Piles ───────────── */
-
-export function buildDebrisPile(x, z, radius = 3.0, height = 1.2) {
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-  group.name = 'debris-pile';
-
-  const moundGeo = new THREE.ConeGeometry(radius, height, 9);
-  const mound = new THREE.Mesh(moundGeo, getMaterial('tufa'));
-  mound.position.y = height / 2;
-  mound.scale.set(1.0, 1.0, 0.85);
-  mound.receiveShadow = true;
-  group.add(mound);
-
-  const brickMat = getMaterial('romanBrick');
-  const travMat = getMaterial('travertine');
-  for (let i = 0; i < 8; i++) {
-    const angle = (i / 8) * Math.PI * 2 + 0.3;
-    const dist = (radius * 0.35) + (i % 3) * (radius * 0.22);
-    const px = Math.cos(angle) * dist;
-    const pz = Math.sin(angle) * dist;
-    const py = Math.max(0.15, height * (1 - dist / radius) * 0.7);
-
-    const isBrick = i % 2 === 0;
-    const chunk = new THREE.Mesh(
-      new THREE.BoxGeometry(0.55 + (i % 2) * 0.25, 0.3, 0.45),
-      isBrick ? brickMat : travMat
-    );
-    chunk.position.set(px, py, pz);
-    chunk.rotation.set((i * 0.4) % 1, (i * 0.7) % 2, (i * 0.3) % 1);
-    chunk.castShadow = true;
-    group.add(chunk);
-  }
-
-  return group;
-}
-
 /* ── 20. Period Riverbank Bulrushes & Reeds ─────────────────── */
 
 export function buildRiverReeds(x, z, count = 12, spread = 3.0) {
@@ -713,7 +514,7 @@ export function buildRiverReeds(x, z, count = 12, spread = 3.0) {
   group.name = 'river-reeds';
 
   const stemMat = getMaterial('overgrownGrass');
-  const catMat = new THREE.MeshStandardMaterial({ color: 0x483222, roughness: 0.9, metalness: 0.0 });
+  const catMat = getMaterial('trunk');
 
   const stemGeo = new THREE.CylinderGeometry(0.025, 0.035, 2.2, 5);
   stemGeo.translate(0, 1.1, 0);
@@ -980,6 +781,7 @@ export function buildPenkalasWaterMill(x, z, rot = 0) {
   group.add(roof);
 
   const wheelGroup = new THREE.Group();
+  wheelGroup.userData.dynamic = true; // turns every frame; never batch it
   wheelGroup.position.set(2.8, 1.8, 0);
 
   const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.4, 8), ironMat);
@@ -1109,13 +911,5 @@ export function buildTempleOfZeusBronzeTripod(x, z, rot = 0) {
   const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.42, 0.14, 16), bronze);
   bowl.position.y = 1.22;
   group.add(bowl);
-  return group;
-}
-
-export function buildCatacombMemorialCross(x, z, rot = 0) {
-  const group = _placedGroup(x, z, rot);
-  const stone = getMaterial('limestone');
-  _box(group, [0.28, 2.5, 0.28], [0, 1.25, 0], stone);
-  _box(group, [1.1, 0.28, 0.28], [0, 1.8, 0], stone);
   return group;
 }

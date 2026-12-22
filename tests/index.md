@@ -28,6 +28,10 @@ The top-level regression suite verifies:
 
 Focused module tests protect app-specific ownership and lifecycle contracts. Cross-cutting architecture and product regression tests belong here; browser-only lifecycle scenarios live under `tests/browser/` and are wired into CI when they guard real visitor behavior.
 
+## The Aizanoi world without a browser
+
+`fixtures/world-runtime-harness.mjs` runs the real page, bootstrap, engine and models of `/worlds/aizanoi-225/` in Node: a small DOM, a WebGL2 context that draws nothing, file-backed `fetch` and a hand-cranked animation clock. `worlds-runtime.test.mjs` (a desktop visit), `worlds-runtime-mobile.test.mjs` (a phone, reduced motion) and `worlds-runtime-failure.test.mjs` (missing models, no WebGL 2, exits) use it. Prefer it to matching source text. It cannot see pixels: shaders, layout and contrast stay with the browser suites.
+
 ## Test ownership
 
 Every browser-driving suite has exactly one owner, so removing a suite from routine CI never leaves it unrun:
