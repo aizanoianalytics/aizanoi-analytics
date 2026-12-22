@@ -14,6 +14,9 @@
     p1: { name: 'Player 1', label: 'Player 1 (WASD)', scheme: 'wasd' },
     p2: { name: 'Player 2', label: 'Player 2 (arrows)', scheme: 'arrows' },
   };
+  const bar = document.querySelector('.mc-telemetry');
+  const stage = document.querySelector('.mc-stage');
+  const syncStage = ArenaStage.control(bar, $('mc-start'), stop);
   const waits = new Set();
   const previousChoices = new WeakMap();
   const tally = { runners: 0, ghosts: 0 };
@@ -115,6 +118,7 @@
     $('mc-random').disabled = !ready || running || picking;
     $('mc-start').disabled = !ready || running || picking;
     $('mc-start').textContent = running ? 'Playing…' : 'Start';
+    syncStage(running);
     syncPad();
   }
 
@@ -428,12 +432,16 @@
     activeSeats = entries;
     running = true;
     syncControls();
+    ArenaStage.show(bar, $('mc-canvas').parentElement);
     try {
       const owner = padOwner(entries);
       humans.forEach(entry => {
         entry.input = ArenaInput.create(entry.scheme);
         activeHumans.push(entry);
-        if (owner && entry.id === owner.id) entry.input.attachPad($('mc-pad'));
+        if (owner && entry.id === owner.id) {
+          entry.input.attachPad($('mc-pad'));
+          entry.input.attachSwipe($('mc-canvas'));
+        }
       });
       for (let round = 1; round <= rounds && my === token; round++) {
         drawTally(round, rounds);
@@ -443,6 +451,7 @@
         drawTally(round, rounds);
         $('mc-result').textContent = resultText(result);
         $('mc-result').hidden = false;
+        ArenaStage.reveal($('mc-result'), stage);
         if (round < rounds) {
           $('mc-ticker').textContent = `Round ${round} complete. Next round…`;
           if (!await sleep(delay ? 1000 : 0)) return;
@@ -467,6 +476,15 @@
         syncControls();
       }
     }
+  }
+
+  function stop() {
+    token++;
+    cleanup();
+    activeSeats = null;
+    running = false;
+    $('mc-ticker').textContent = 'Match stopped.';
+    syncControls();
   }
 
   function queryTeam(query, role, fallback) {

@@ -3,6 +3,9 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const renderer = SnakeArenaRenderer.create($('sr-canvas'));
+  const bar = document.querySelector('.sr-telemetry');
+  const stage = document.querySelector('.sr-stage');
+  const syncStage = ArenaStage.control(bar, $('sr-fight'), stop);
   const coarse = window.matchMedia('(pointer: coarse)');
   const MAX_SEATS = 12;
   const PLAYERS = [
@@ -103,6 +106,7 @@
     $('sr-canvas').setAttribute('aria-busy', String(on));
     syncPad();
     syncMode();
+    syncStage(on);
   }
 
   function syncMode() {
@@ -116,6 +120,7 @@
     $('sr-add').disabled = !ready || picking || full;
     $('sr-custom').disabled = !ready || picking || full;
     $('sr-fight').disabled = !ready || picking;
+    syncStage(running);
     $('sr-random').disabled = !ready || picking;
     botSelects().forEach(select => { select.disabled = !ready || picking; });
     document.querySelectorAll('.sr-remove').forEach(button => {
@@ -409,6 +414,14 @@
     return `${first.name} wins${bestOf > 1 ? ` · ${series.wins[first.id]} wins` : ''}!`;
   }
 
+  function stop() {
+    token++;
+    cleanup();
+    activeSeats = null;
+    $('sr-ticker').textContent = 'Match stopped.';
+    setRunning(false);
+  }
+
   async function fight() {
     if (!ready || picking) return;
     if (botSelects().some(select => select.value === 'custom') && !customBot) {
@@ -454,9 +467,13 @@
         activeHumans.push(player);
       });
       const padOwner = activeHumans.find(player => player.id === padOwnerId());
-      if (padOwner) padOwner.input.attachPad($('sr-pad'));
+      if (padOwner) {
+        padOwner.input.attachPad($('sr-pad'));
+        padOwner.input.attachSwipe($('sr-canvas'));
+      }
       activeSeats = entries;
       setRunning(true);
+      ArenaStage.show(bar, $('sr-canvas').parentElement);
       while (!entries.some(entry => series.wins[entry.id] >= need) &&
              series.n < bestOf + 4 && my === token) {
         const completed = await playOne(entries, base + series.n, delay, series, my);
@@ -476,6 +493,7 @@
       if (my !== token) return;
       result.textContent = verdict(series, bestOf);
       result.hidden = false;
+      ArenaStage.reveal(result, stage);
     } catch (error) {
       if (my === token) {
         $('sr-ticker').textContent = 'The match could not be completed. Please try again.';

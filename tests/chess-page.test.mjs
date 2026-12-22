@@ -45,7 +45,7 @@ test('HTML uses external scripts and styles with no inline handlers', async () =
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)]
     .filter(([, attributes]) => !/application\/ld\+json/.test(attributes));
 
-  assert.equal(scripts.length, 5);
+  assert.equal(scripts.length, 6);
   for (const [, attributes, content] of scripts) {
     assert.match(attributes, /\bsrc\s*=\s*["'][^"']+["']/i);
     assert.equal(content.trim(), '');
@@ -64,6 +64,7 @@ test('HTML uses external scripts and styles with no inline handlers', async () =
     '/arcade/shared/custom-bot.js',
     'runner.js',
     'renderer.js',
+    '/arcade/shared/arena-stage.js',
     'game.js'
   ]);
 });

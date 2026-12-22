@@ -6,11 +6,13 @@
   <title>Maze Chase — Aizanoi Arcade</title>
   <meta name="description" content="Runners collect pellets and ghosts hunt them down. Play Maze Chase with human players and AI-written bots, directly in your browser.">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#f7fafc">
+  <meta name="theme-color" content="#eef4fb">
   <link rel="canonical" href="https://aizanoianalytics.com/arcade/maze-chase/">
   <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles/tokens.css">
   <link rel="stylesheet" href="/styles/landing.css">
+  <link rel="stylesheet" href="/arcade/shared/arena.css">
   <link rel="stylesheet" href="maze-chase.css">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Aizanoi Analytics">
@@ -38,7 +40,7 @@
     }
   </script>
 </head>
-<body>
+<body class="arena fam-arcade">
   <header class="site-head">
     <a class="brand" href="/">
       <img src="/assets/branding/aizanoi-logo-mark.svg" alt="">
@@ -117,7 +119,7 @@
       </div>
 
       <div class="mc-actions">
-        <button type="submit" id="mc-start" class="button" disabled>Start</button>
+        <button type="submit" id="mc-start" class="button arena-start" disabled>Start</button>
         <button type="button" id="mc-random" class="button secondary" disabled>Random bots</button>
       </div>
       <p id="mc-speed-note" class="mc-help">Instant runs at Normal speed when a human is playing. Each player may occupy only one seat.</p>
@@ -155,7 +157,7 @@
       A catch scores 200 for the ghost and costs a runner one of three lives. Runners return after 10 ticks with 10 ticks of protection.
       Ghosts leave the pen every 8 ticks; eaten ghosts return after 20 ticks.
       The middle tunnel wraps horizontally. Only ghosts can cross the pen door.
-      Player 1 uses WASD or the touch pad; Player 2 uses the arrow keys. Humans keep their last direction.
+      Player 1 uses WASD, the touch pad or a swipe on the maze; Player 2 uses the arrow keys. Humans keep their last direction.
       Each bot has its own worker and 150 ms per move; invalid or late moves keep its previous direction where possible.
       Fright seconds are shown at Normal speed; simulation rules always use ticks.
       Series play every selected round, with a fresh seed each round.
@@ -186,6 +188,7 @@
   <script src="/arcade/shared/custom-bot.js"></script>
   <script src="runner.js"></script>
   <script src="renderer.js"></script>
+  <script src="/arcade/shared/arena-stage.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

@@ -6,11 +6,13 @@
   <title>AI Football — Aizanoi Arcade</title>
   <meta name="description" content="Physics football with AI-written players. Build two teams of bots, or grab a keyboard and play against them.">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#f7fafc">
+  <meta name="theme-color" content="#eef4fb">
   <link rel="canonical" href="https://aizanoianalytics.com/arcade/football/">
   <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles/tokens.css">
   <link rel="stylesheet" href="/styles/landing.css">
+  <link rel="stylesheet" href="/arcade/shared/arena.css">
   <link rel="stylesheet" href="football.css">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Aizanoi Analytics">
@@ -38,7 +40,7 @@
   }
   </script>
 </head>
-<body>
+<body class="arena fam-arcade">
   <header class="site-head">
     <a class="brand" href="/"><img src="/assets/branding/aizanoi-logo-mark.svg" alt=""><span>Aizanoi Analytics</span></a>
     <nav aria-label="Products">
@@ -49,7 +51,7 @@
       <a href="/forge/">Forge</a>
       <a href="/journal/">Journal</a>
       <a href="/labs/">Labs</a>
-      <a href="/arcade/">Arcade</a>
+      <a href="/arcade/" aria-current="page">Arcade</a>
     </nav>
   </header>
   <section class="hero">
@@ -121,7 +123,7 @@
         </label>
       </div>
       <div class="fb-actions">
-        <button type="submit" id="fb-start" class="button" disabled>Kick off</button>
+        <button type="submit" id="fb-start" class="button arena-start" disabled>Kick off</button>
         <button type="button" id="fb-pause" class="button secondary" disabled>Pause</button>
         <button type="button" id="fb-random" class="button secondary" disabled>Random teams</button>
       </div>
@@ -132,8 +134,14 @@
     </div>
     <div class="fb-stage">
       <div class="fb-board">
-        <canvas id="fb-canvas" width="900" height="460" role="img" aria-label="Football pitch with Red and Blue players and a white ball">Your browser needs canvas support to display the match.</canvas>
-        <div id="fb-countdown" class="fb-countdown" aria-live="assertive" hidden></div>
+        <div class="fb-pitch">
+          <canvas id="fb-canvas" width="900" height="460" role="img" aria-label="Football pitch with Red and Blue players and a white ball">Your browser needs canvas support to display the match.</canvas>
+          <div id="fb-countdown" class="fb-countdown" aria-live="assertive" hidden></div>
+        </div>
+        <div id="fb-touch" class="fb-touch" role="group" aria-label="Player 1 touch controls" hidden>
+          <button type="button" id="fb-stick" aria-label="Drag to move Player 1" disabled><span aria-hidden="true"></span></button>
+          <button type="button" id="fb-kick" disabled>Kick</button>
+        </div>
       </div>
       <aside class="fb-side-panel" aria-label="Players and match updates">
         <div id="fb-cards"></div>
@@ -141,10 +149,6 @@
         <p id="fb-result" class="fb-result" role="status" hidden></p>
         <p id="fb-series-tally" class="fb-series-tally" role="status"></p>
       </aside>
-    </div>
-    <div id="fb-touch" class="fb-touch" role="group" aria-label="Player 1 touch controls" hidden>
-      <button type="button" id="fb-stick" aria-label="Drag to move Player 1" disabled><span aria-hidden="true"></span></button>
-      <button type="button" id="fb-kick" disabled>Kick</button>
     </div>
     <p class="fb-note">
       Rules: one to four players per team push and kick the ball into the opposing goal.
@@ -181,6 +185,7 @@
   <script src="/arcade/shared/custom-bot.js"></script>
   <script src="runner.js"></script>
   <script src="renderer.js"></script>
+  <script src="/arcade/shared/arena-stage.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

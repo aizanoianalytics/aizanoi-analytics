@@ -44,7 +44,7 @@ test('HTML contains only external executable scripts and head JSON-LD', () => {
   assert.doesNotMatch(html, /\sstyle\s*=/i);
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)];
-  assert.equal(scripts.length, 6);
+  assert.equal(scripts.length, 7);
   const executable = [];
   let metadata = 0;
   for (const match of scripts) {
@@ -69,6 +69,7 @@ test('HTML contains only external executable scripts and head JSON-LD', () => {
     '/arcade/shared/custom-bot.js',
     'runner.js',
     'renderer.js',
+    '/arcade/shared/arena-stage.js',
     'game.js'
   ]);
 });

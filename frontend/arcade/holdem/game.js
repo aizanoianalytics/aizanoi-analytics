@@ -4,6 +4,9 @@
   const $ = id => document.getElementById(id);
   const format = value => Number(value || 0).toLocaleString('en-US');
   const renderer = HoldemTable.create($('ph-table'));
+  const bar = document.querySelector('.ph-hud');
+  const stage = document.querySelector('.ph-stage');
+  const syncStage = ArenaStage.control(bar, $('ph-start'), stop);
   const defaults = ['human', 'sample-equity', 'sample-tight', 'sample-caller', 'sample-equity', 'sample-tight'];
   let bots = [];
   let byId = Object.create(null);
@@ -87,6 +90,7 @@
   function setControls() {
     $('ph-start').disabled = !ready || running || picking;
     $('ph-start').textContent = running ? 'Playing…' : 'Start';
+    syncStage(running);
     $('ph-random').disabled = !ready || running || picking;
     $('ph-add').disabled = !ready || running || picking || selects().length >= 9;
     $('ph-form').querySelectorAll('select, .ph-remove').forEach(node => {
@@ -392,7 +396,14 @@
       : `${winners.map(entry => nameFor(entry.id)).join(' and ')} share first place after ${result.hands} hands`;
     $('ph-result').textContent = text;
     $('ph-result').hidden = false;
+    ArenaStage.reveal($('ph-result'), stage);
     $('ph-ticker').textContent = text;
+  }
+
+  function stop() {
+    generation++;
+    cleanup();
+    $('ph-ticker').textContent = 'Tournament stopped.';
   }
 
   async function play() {
@@ -414,6 +425,7 @@
     activeSeats = seats;
     running = true;
     setControls();
+    ArenaStage.show(bar, stage);
     try {
       const run = HoldemRunner.start(seats, {
         seed: crypto.getRandomValues(new Uint32Array(1))[0],

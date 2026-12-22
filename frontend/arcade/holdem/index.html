@@ -6,11 +6,13 @@
   <title>AI Hold'em — Aizanoi Arcade</title>
   <meta name="description" content="No-limit Texas Hold'em for play chips. Join poker bots written by AI models or watch a browser-only tournament.">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#f7fafc">
+  <meta name="theme-color" content="#eef4fb">
   <link rel="canonical" href="https://aizanoianalytics.com/arcade/holdem/">
   <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles/tokens.css">
   <link rel="stylesheet" href="/styles/landing.css">
+  <link rel="stylesheet" href="/arcade/shared/arena.css">
   <link rel="stylesheet" href="holdem.css">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Aizanoi Analytics">
@@ -38,7 +40,7 @@
     }
   </script>
 </head>
-<body>
+<body class="arena fam-arcade">
   <header class="site-head">
     <a class="brand" href="/">
       <img src="/assets/branding/aizanoi-logo-mark.svg" alt="">
@@ -52,7 +54,7 @@
       <a href="/forge/">Forge</a>
       <a href="/journal/">Journal</a>
       <a href="/labs/">Labs</a>
-      <a href="/arcade/">Arcade</a>
+      <a href="/arcade/" aria-current="page">Arcade</a>
     </nav>
   </header>
   <section class="hero">
@@ -107,7 +109,7 @@
         </label>
       </div>
       <div class="ph-buttons">
-        <button id="ph-start" class="button" type="submit" disabled>Start</button>
+        <button id="ph-start" class="button arena-start" type="submit" disabled>Start</button>
         <button id="ph-random" type="button" disabled>Random seats</button>
       </div>
     </form>
@@ -189,6 +191,7 @@
   <script src="/arcade/shared/custom-bot.js"></script>
   <script src="runner.js"></script>
   <script src="table.js"></script>
+  <script src="/arcade/shared/arena-stage.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

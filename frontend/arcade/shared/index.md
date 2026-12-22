@@ -14,12 +14,30 @@ Each controller provides:
 - `reset(direction)`: sets both the current and committed direction.
 - `enable(boolean)`: enables or disables keyboard and attached-pad input.
 - `attachPad(element)`: handles buttons with `data-dir="up|down|left|right"`.
+  It acts when the finger goes down; a click without a pointer (keyboard, screen reader) works too.
+- `attachSwipe(element)`: turns on a touch or pen swipe over the element, several times per stroke.
 - `onKey(callback)`: subscribes to direction/action events; returns an unsubscribe function.
 - `destroy()`: removes listeners and subscriptions.
 
 WASD uses Space for action; arrows use Enter. Input ignores editable controls
 and modified/composing keyboard events. Call `reset` with the engine's committed
 direction after each simulation step.
+
+## arena.css
+
+What the seven AI War pages have in common: page width, a compact hero, the start
+button and `.arena-control`. Link it after `/styles/landing.css`; the page's own
+stylesheet follows. Colours outside the dark stage use `--az-*` tokens only.
+
+## arena-stage.js
+
+Exposes `window.ArenaStage`; load it before `game.js`.
+
+- `show(first, last)`: when a match starts, scrolls the scoreboard (`first`) to the
+  top unless everything down to `last` is already on screen.
+- `reveal(result, stage)`: scrolls to the result unless the visitor left the stage.
+- `control(bar, startButton, stop)`: adds one Start / Stop / Play again button to the
+  scoreboard and returns `sync(isRunning)`. Call `sync` wherever the start button changes.
 
 ## custom-bot.js
 

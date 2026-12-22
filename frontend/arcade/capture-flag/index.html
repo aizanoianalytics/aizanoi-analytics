@@ -6,11 +6,13 @@
   <title>Capture the Flag — Aizanoi Arcade</title>
   <meta name="description" content="Build two teams of bots, join with your keyboard or touch controls, and capture the enemy flag in a live browser arena.">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#f7fafc">
+  <meta name="theme-color" content="#eef4fb">
   <link rel="canonical" href="https://aizanoianalytics.com/arcade/capture-flag/">
   <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles/tokens.css">
   <link rel="stylesheet" href="/styles/landing.css">
+  <link rel="stylesheet" href="/arcade/shared/arena.css">
   <link rel="stylesheet" href="capture-flag.css">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Aizanoi Analytics">
@@ -38,7 +40,7 @@
   }
   </script>
 </head>
-<body>
+<body class="arena fam-arcade">
   <header class="site-head">
     <a class="brand" href="/">
       <img src="/assets/branding/aizanoi-logo-mark.svg" alt="">
@@ -52,7 +54,7 @@
       <a href="/forge/">Forge</a>
       <a href="/journal/">Journal</a>
       <a href="/labs/">Labs</a>
-      <a href="/arcade/">Arcade</a>
+      <a href="/arcade/" aria-current="page">Arcade</a>
     </nav>
   </header>
 
@@ -117,7 +119,7 @@
           </select>
         </label>
         <div class="cf-actions">
-          <button type="submit" id="cf-start" disabled>Start</button>
+          <button type="submit" id="cf-start" disabled class="arena-start">Start</button>
           <button type="button" id="cf-random" class="cf-secondary" disabled>Random teams</button>
         </div>
       </div>
@@ -201,6 +203,7 @@
   <script src="/arcade/shared/custom-bot.js"></script>
   <script src="runner.js"></script>
   <script src="renderer.js"></script>
+  <script src="/arcade/shared/arena-stage.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

@@ -12,6 +12,8 @@
     humanForm: byId('ch-human-form'), humanMove: byId('ch-human-move'),
     humanSubmit: byId('ch-human-submit')
   };
+  const stage = document.querySelector('.ch-stage');
+  const syncStage = ArenaStage.control(document.querySelector('.ch-side-panel'), elements.start, stop);
   const parameters = new URLSearchParams(location.search);
   const setupControls = [elements.white, elements.black, elements.variant, elements.series];
   const previousChoices = new Map();
@@ -74,6 +76,7 @@
     const over = game.status().over;
     elements.start.disabled = !ready || running || picking;
     elements.start.textContent = running ? 'Playing…' : 'Start';
+    syncStage(running);
     for (const control of setupControls) {
       control.disabled = !ready || running || picking;
     }
@@ -169,6 +172,7 @@
   function showResult() {
     elements.result.textContent = resultText();
     elements.result.hidden = !elements.result.textContent;
+    if (!elements.result.hidden) ArenaStage.reveal(elements.result, stage);
   }
 
   function squarePiece(name) {
@@ -343,6 +347,7 @@
     elements.result.textContent = '';
     scoreText(base, points, 0, count);
     setControls();
+    ArenaStage.show(stage, elements.canvas);
 
     try {
       for (let index = 0; index < count; index++) {
@@ -400,6 +405,18 @@
         render();
       }
     }
+  }
+
+  function stop() {
+    generation++;
+    if (runner) runner.stop();
+    if (wake) wake();
+    running = false;
+    humanReady = false;
+    clearSelection();
+    closePromotion();
+    setTicker('Game stopped.');
+    render();
   }
 
   function resign() {

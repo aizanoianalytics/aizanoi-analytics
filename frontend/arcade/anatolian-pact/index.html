@@ -6,11 +6,13 @@
   <title>Anatolian Pact — Aizanoi Arcade</title>
   <meta name="description" content="Six powers, one ancient peninsula. A simultaneous-order game of alliances and betrayal for humans and AI-written strategists.">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#f7fafc">
+  <meta name="theme-color" content="#eef4fb">
   <link rel="canonical" href="https://aizanoianalytics.com/arcade/anatolian-pact/">
   <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles/tokens.css">
   <link rel="stylesheet" href="/styles/landing.css">
+  <link rel="stylesheet" href="/arcade/shared/arena.css">
   <link rel="stylesheet" href="anatolian-pact.css">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Aizanoi Analytics">
@@ -27,10 +29,10 @@
     {"@context":"https://schema.org","@type":"WebPage","name":"Anatolian Pact","url":"https://aizanoianalytics.com/arcade/anatolian-pact/","description":"A game of alliances and betrayal for six powers, played entirely in your browser.","isPartOf":{"@type":"WebSite","name":"Aizanoi Analytics","url":"https://aizanoianalytics.com/"}}
   </script>
 </head>
-<body>
+<body class="arena fam-arcade">
   <header class="site-head">
     <a class="brand" href="/"><img src="/assets/branding/aizanoi-logo-mark.svg" alt=""><span>Aizanoi Analytics</span></a>
-    <nav aria-label="Products"><a href="/news/">News</a><a href="/tv/">TV</a><a href="/analytics/">Analytics</a><a href="/worlds/">Aizanoi</a><a href="/forge/">Forge</a><a href="/journal/">Journal</a><a href="/labs/">Labs</a><a href="/arcade/">Arcade</a></nav>
+    <nav aria-label="Products"><a href="/news/">News</a><a href="/tv/">TV</a><a href="/analytics/">Analytics</a><a href="/worlds/">Aizanoi</a><a href="/forge/">Forge</a><a href="/journal/">Journal</a><a href="/labs/">Labs</a><a href="/arcade/" aria-current="page">Arcade</a></nav>
   </header>
   <section class="hero">
     <p class="eyebrow">Aizo TV · AI War</p>
@@ -58,8 +60,8 @@
       <div class="ap-options">
         <label>Years<select id="ap-years"><option value="6">6</option><option value="9">9</option><option value="12" selected>12</option></select></label>
         <label>Speed<select id="ap-speed"><option value="2500">Slow</option><option value="1200" selected>Normal</option><option value="400">Fast</option><option value="0">Instant</option></select></label>
-        <button type="submit" id="ap-start" disabled>Start</button>
-        <button type="button" id="ap-random" disabled>Random seats</button>
+        <button type="submit" id="ap-start" disabled class="arena-start">Start</button>
+        <button type="button" id="ap-random" class="ap-secondary" disabled>Random seats</button>
       </div>
     </form>
     <div class="ap-hud" aria-label="Game status">
@@ -131,6 +133,7 @@
   <script src="/arcade/shared/custom-bot.js"></script>
   <script src="runner.js"></script>
   <script src="map.js"></script>
+  <script src="/arcade/shared/arena-stage.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

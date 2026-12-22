@@ -27,6 +27,9 @@
   const selects = new Map();
   const previousChoices = new Map();
   let unitInput = null, actionInput = null;
+  const bar = document.querySelector('.ap-hud');
+  const stage = document.querySelector('.ap-stage');
+  const syncStage = ArenaStage.control(bar, $('ap-start'), endMatch);
   const renderer = PactMap.create($('ap-canvas'), { onProvince: pickProvince });
 
   function node(tag, text, className) {
@@ -516,6 +519,7 @@
       `Shared victory: ${result.shared.join(', ')} · Year ${result.year}` :
       `${result.winner} wins with ${result.centres[result.winner]} centres · Year ${result.year}`;
     $('ap-result').hidden = false;
+    ArenaStage.reveal($('ap-result'), stage);
     ticker('The pact is settled. Start another game to change history.');
     match.stop();
   }
@@ -524,6 +528,7 @@
     selects.forEach(input => { input.disabled = value; });
     for (const id of ['ap-years', 'ap-random', 'ap-start']) $(id).disabled = value;
     $('ap-start').textContent = running ? 'Playing…' : 'Start';
+    syncStage(running);
   }
 
   function seatFor(id) {
@@ -596,6 +601,7 @@
     const token = ++generation;
     running = true;
     lock(true);
+    ArenaStage.show(bar, $('ap-canvas'));
     match?.stop();
     $('ap-log').replaceChildren();
     $('ap-result').hidden = true;
@@ -732,7 +738,7 @@
     clearPrivate();
     lock(false);
     draw();
-    ticker('Match ended. No private plans were shown. Press Start for a new match.');
+    ticker('Match ended. No private plans were shown.');
     $('ap-start').focus({ preventScroll: true });
   }
   $('ap-pass-end').addEventListener('click', () => {

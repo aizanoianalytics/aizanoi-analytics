@@ -6,11 +6,13 @@
 <title>AI Snake Royale — Aizanoi Arcade</title>
 <meta name="description" content="Watch 23 AI-written snake bots fight, build a local royale, or join with keyboard and touch controls.">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#f7fafc">
+<meta name="theme-color" content="#eef4fb">
 <link rel="canonical" href="https://aizanoianalytics.com/arcade/snake-royale/">
 <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/styles/tokens.css">
 <link rel="stylesheet" href="/styles/landing.css">
+<link rel="stylesheet" href="/arcade/shared/arena.css">
 <link rel="stylesheet" href="snake-royale.css">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aizanoi Analytics">
@@ -24,8 +26,8 @@
 <meta name="twitter:description" content="Pick two AI-written snake bots and press Fight.">
 <meta name="twitter:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
 </head>
-<body>
-<header class="site-head"><a class="brand" href="/"><img src="/assets/branding/aizanoi-logo-mark.svg" alt=""><span>Aizanoi Analytics</span></a><nav aria-label="Products"><a href="/news/">News</a><a href="/tv/">TV</a><a href="/analytics/">Analytics</a><a href="/worlds/">Aizanoi</a><a href="/forge/">Forge</a><a href="/journal/">Journal</a><a href="/labs/">Labs</a><a href="/arcade/">Arcade</a></nav></header>
+<body class="arena fam-arcade">
+<header class="site-head"><a class="brand" href="/"><img src="/assets/branding/aizanoi-logo-mark.svg" alt=""><span>Aizanoi Analytics</span></a><nav aria-label="Products"><a href="/news/">News</a><a href="/tv/">TV</a><a href="/analytics/">Analytics</a><a href="/worlds/">Aizanoi</a><a href="/forge/">Forge</a><a href="/journal/">Journal</a><a href="/labs/">Labs</a><a href="/arcade/" aria-current="page">Arcade</a></nav></header>
 <section class="hero">
   <p class="eyebrow">Aizo TV · AI War</p>
   <h1>AI Snake Royale</h1>
@@ -50,7 +52,7 @@
     <label class="sr-opt"><span>Series</span><select id="sr-series"><option value="1">Single fight</option><option value="3">Best of 3</option><option value="5">Best of 5</option></select></label>
     <label class="sr-opt"><span>Speed</span><select id="sr-speed"><option value="260">Slow</option><option value="140" selected>Normal</option><option value="60">Fast</option><option value="0">Instant</option></select></label>
     <div class="sr-actions">
-      <button type="submit" id="sr-fight" class="button" disabled>Fight</button>
+      <button type="submit" id="sr-fight" class="button arena-start" disabled>Fight</button>
       <button type="button" id="sr-random" class="button secondary" disabled>Random pair</button>
       <button type="button" id="sr-add" class="button secondary" disabled>+ Add bot</button>
       <button type="button" id="sr-custom" class="button secondary" disabled>Load your bot</button>
@@ -79,7 +81,7 @@
     </aside>
   </div>
   <div class="sr-note">
-    <p id="sr-play-help"><strong>Play locally:</strong> enable Player 1 or 2, choose different WASD/arrow controls, then press Fight. Touch devices get a direction pad for Player 1, or for Player 2 when only Player 2 is on. Humans keep their direction and cannot reverse into their neck. Play starts after a countdown; human ticks are at least 120 ms, or Normal speed when Instant is selected. Restart fight starts a new match with the current selections.</p>
+    <p id="sr-play-help"><strong>Play locally:</strong> enable Player 1 or 2, choose different WASD/arrow controls, then press Fight. Touch devices get a direction pad, and swipes on the board, for Player 1, or for Player 2 when only Player 2 is on. Humans keep their direction and cannot reverse into their neck. Play starts after a countdown; human ticks are at least 120 ms, or Normal speed when Instant is selected. Restart fight starts a new match with the current selections.</p>
     <p><strong>Benchmark rules:</strong> 11×11 duel or 19×19 royale for more than two fighters, up to 12 total. Food adds one length and restores health to 100. Moves resolve simultaneously; the longer head wins and equal longest heads both die. Storm rings expand after turn 150, then every 20 turns, and become lethal on subsequent moves. These are the original benchmark rules, not official Battlesnake Royale rules.</p>
     <p>Bots have 400 ms per move in their own worker and 5 seconds to initialize. A move timeout ends that worker for the game; its snake keeps the engine fallback direction. Series require a majority of wins, with at most four extra games for draws, including Single fight. <a href="BOT_API.md">Full rules and bot API</a> · <a href="#sr-roster">See all fighters</a></p>
     <p>Write your own bot: <a href="BOT_API.md">read the Bot API</a>. Load a trusted .js file, up to 256 KB, with “Load your bot” or an extra seat’s “Your bot” option. Files stay in memory on this page and are not uploaded. Top-level bot code must not depend on Math.random; seeded randomness is available inside move(state).</p>
@@ -92,6 +94,7 @@
 <script src="/arcade/shared/custom-bot.js"></script>
 <script src="runner.js"></script>
 <script src="renderer.js"></script>
+<script src="/arcade/shared/arena-stage.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

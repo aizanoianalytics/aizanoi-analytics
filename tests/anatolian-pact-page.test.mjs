@@ -61,6 +61,7 @@ test('HTML loads generated data before engine and has only external executable s
     '/arcade/shared/custom-bot.js',
     'runner.js',
     'map.js',
+    '/arcade/shared/arena-stage.js',
     'game.js'
   ]);
   assert.match(html, /https:\/\/aizanoianalytics\.com\/arcade\/anatolian-pact\//);
