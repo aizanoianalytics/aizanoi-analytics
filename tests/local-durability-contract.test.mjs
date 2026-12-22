@@ -26,9 +26,9 @@ test('Workspace exposes versioned backup, restore, quota and persistence control
 
 test('Workspace validates a backup before opening the destructive restore transaction', () => {
   const validateIndex = backupModule.indexOf('const nodes = validateArchive(parsed);');
-  const clearIndex = backupModule.indexOf('store.clear();');
+  const clearIndex = backupModule.indexOf('await replaceAllNodes(nodes);');
   assert.ok(validateIndex >= 0, 'restore must validate the archive');
-  assert.ok(clearIndex > validateIndex, 'restore must not clear IndexedDB before archive validation completes');
+  assert.ok(clearIndex > validateIndex, 'restore must not replace IndexedDB before archive validation completes');
   assert.match(backupModule, /parent\/child relationship is inconsistent/);
   assert.match(backupModule, /missing required system folders/);
 });
