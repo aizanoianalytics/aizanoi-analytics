@@ -37,7 +37,7 @@ const CLOUDS = `
 uniform vec4 uShade[12];
 float cloudShade(vec2 p){
   float s = 0.0;
-  for (int i = 0; i < 12; i++) { vec4 c = uShade[i]; if (c.z <= 0.0) continue; s = max(s, 1.0 - smoothstep(0.72, 1.0, distance(p, c.xy) / c.z)); }
+  for (int i = 0; i < 12; i++) { vec4 c = uShade[i]; if (c.z <= 0.0) break; s = max(s, 1.0 - smoothstep(0.72, 1.0, distance(p, c.xy) / c.z)); }
   return 1.0 - s * 0.3;
 }
 `;
@@ -128,8 +128,9 @@ export const TERRAIN = {
     if (abs(p.x - uHole.x) < uHole.z && abs(p.y - uHole.y) < uHole.z) discard;
     if (vW.y < -3.0) discard;
     float k = smoothstep(1050.0, 1300.0, max(abs(vRel.x), abs(vRel.z)));
-    vec4 c0 = texture(uC0, (p / T0 + 0.5) / 512.0), c1 = texture(uC1, (p / T1 + 0.5) / 512.0);
-    vec4 n0 = texture(uN0, (p / T0 + 0.5) / 512.0), n1 = texture(uN1, (p / T1 + 0.5) / 512.0);
+    vec4 c0 = vec4(0.0), c1 = c0, n0 = c0, n1 = c0;
+    if (k < 1.0) { vec2 q = (p / T0 + 0.5) / 512.0; c0 = textureLod(uC0, q, 0.0); n0 = textureLod(uN0, q, 0.0); }
+    if (k > 0.0) { vec2 q = (p / T1 + 0.5) / 512.0; c1 = textureLod(uC1, q, 0.0); n1 = textureLod(uN1, q, 0.0); }
     vec3 base = mix(c0.rgb, c1.rgb, k); base *= base; // stored as square root of linear-ish pigment
     vec4 ns = mix(n0, n1, k);
     vec2 nn = ns.xy * 2.0 - 1.0; vec3 n = normalize(vec3(nn.x, sqrt(max(0.02, 1.0 - dot(nn, nn))), nn.y));
@@ -137,7 +138,7 @@ export const TERRAIN = {
     float px = length(vec2(fwidth(p.x), fwidth(p.y)));
     vec2 jit = (h22(floor(p / 3.0)) - 0.5) * 3.0;
     int pat = int(texelFetch(uC0, ivec2(floor((p + jit) / T0 + 0.5)) & 511, 0).a * 255.0 / 16.0 + 0.5);
-    vec4 plot = plots(p);
+    vec4 plot = k < 1.0 ? plots(p) : vec4(0.0);
     vec3 ink = vec3(0.25, 0.17, 0.2);
     if (plot.a > 0.0 && k < 1.0) { base = mix(base, plot.rgb, plot.a * (1.0 - k)); if (plot.a < 0.5 && (pat == 1 || pat == 7)) pat = 9; }
     // Pigment never dries evenly.

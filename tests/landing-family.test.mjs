@@ -20,7 +20,7 @@ test('landing pages share skip link, tokens, current-page nav, main target and p
   }
 });
 
-test('Arcade is English and its share metadata matches the eighteen-experience catalog', () => {
+test('Arcade is English and its share metadata matches the nineteen-experience catalog', () => {
   const html = read('frontend/arcade/index.html');
   assert.doesNotMatch(html, /Hemen Oyna|Uyanışı|Antik|mahzen/);
   assert.doesNotMatch(html, /Aizanoi Wars/);
@@ -28,7 +28,7 @@ test('Arcade is English and its share metadata matches the eighteen-experience c
   assert.match(html, /Kasaba Arena/);
   for (const m of html.match(/<meta (?:property="og:description"|name="twitter:description"|name="description") content="[^"]*"/g)) {
     assert.doesNotMatch(m, /\bfour\b/i, m);
-    assert.match(m, /[Ee]ighteen/, m);
+    assert.match(m, /[Nn]ineteen/, m);
   }
   for (const game of ['Sudoku', 'Solitaire', 'Marble Serpent', 'Signal Snake', 'Survey Mines', 'Strata Breaker', 'Blockfall']) assert.match(html, new RegExp(`aria-label="Play ${game} in the AizanoiOS Arcade"`));
 });
