@@ -439,7 +439,7 @@ selections and illegal builds/disbands reject the entire list and use `[]`.
 - The worker imports `map-data.js`, then `engine.js`, then one local bot.
 - IDs must match `^[a-z0-9][a-z0-9.-]*$` and must not contain `..`.
 - No caller-supplied URL is used to load a bot.
-- Initialization has a 2,000 ms wall-clock limit.
+- Initialization has a 5,000 ms wall-clock limit, which includes the download.
 - Each method call has a separate 2,000 ms wall-clock limit, including
   message transfer/scheduling overhead. Leave substantial headroom.
 - One persistent worker per bot-controlled seat, even when several seats

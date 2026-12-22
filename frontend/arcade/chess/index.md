@@ -81,7 +81,7 @@ UCI, SAN/move metadata and status. A single bot failure forfeits to its opponent
 Two initialization failures draw with reason `forfeit`, retaining both details.
 `forfeitBoth(detail)` is also available on engine games.
 
-Initialization and moves each have independent 1000 ms deadlines. Loading,
+Initialization has a 5000 ms deadline and each move an independent 1000 ms one. Loading,
 worker or communication errors, exceptions, non-string returns, illegal moves
 and late responses forfeit. There is no fallback move. `loaded` always settles,
 including after stopping.
