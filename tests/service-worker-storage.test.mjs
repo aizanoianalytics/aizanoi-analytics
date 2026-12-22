@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
-function worker({ put }) {
+function worker({ put, online = true }) {
   const listeners = {}, stored = [];
   const cache = { put:async (request, response) => { await put(request); stored.push(new URL(request.url).pathname); await response.text(); }, match:async () => new Response('old copy'), keys:async () => [], delete:async () => true };
   const context = {
     URL, Response, console:{ warn() {} }, importScripts() {},
     caches:{ open:async () => cache, match:cache.match, keys:async () => [] },
-    fetch:async (request) => new Response(`live ${new URL(request.url).pathname}`),
+    fetch:async (request) => { if (!online) throw new TypeError('offline'); return new Response(`live ${new URL(request.url).pathname}`); },
     self:{ AIZANOI_RELEASE:{ CACHE:'now' }, location:{ origin:'https://example.test' }, addEventListener:(type, fn) => { listeners[type] = fn; } },
   };
   runInNewContext(readFileSync(new URL('../frontend/service-worker.js', import.meta.url), 'utf8'), context);
@@ -45,4 +45,10 @@ test('price archives of several megabytes are not kept on the visitor\'s device'
   const visit = site.visit('/arcade/trade-arena/data/raw/crypto/1h/BTC.json');
   assert.equal(await (await visit.answer).text(), 'live /arcade/trade-arena/data/raw/crypto/1h/BTC.json');
   assert.deepEqual(visit.beside, []);
+});
+
+test('offline, the stored copy answers', async () => {
+  const site = worker({ put:async () => {}, online:false });
+  assert.equal(await (await site.visit('/styles/shell.css').answer).text(), 'old copy');
+  assert.equal(await (await site.visit('/news/', 'navigate').answer).text(), 'old copy');
 });

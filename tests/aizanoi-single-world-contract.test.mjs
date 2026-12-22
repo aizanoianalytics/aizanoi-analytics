@@ -113,7 +113,7 @@ test('shell has no renderWorldCards function', () => {
 // Resume/session copy
 // ---------------------------------------------------------------------------
 
-test('the shell's world command says Aizanoi, not Historical World', () => {
+test('the shell world command says Aizanoi, not Historical World', () => {
   const shell = readFileSync(path.join(frontend, 'js/v3/shell.js'), 'utf8');
   assert.match(shell, /Walk through Aizanoi/);
   assert.doesNotMatch(shell, /Historical World/, 'shell must not use Historical World copy');
