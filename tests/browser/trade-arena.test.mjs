@@ -212,7 +212,8 @@ test('late explorer downloads are invalidated after leaving the page', async () 
 
 test('an incomplete historical download fails closed without saving a race', async () => {
   await withPage({width:1280,height:900}, async(page,errors) => {
-    await page.route('**/data/raw/crypto/1d/BTC.json', route => route.fulfill({status:404,body:'missing'}));
+    // Both the short copy and the archive file it falls back to are missing.
+    await page.route(/\/data\/(?:raw|recent)\/crypto\/1d\/BTC\.json$/, route => route.fulfill({status:404,body:'missing'}));
     await page.goto(base + '/arcade/trade-arena/'); await page.locator('#go').click();
     await page.waitForFunction(() => document.querySelector('#vtext')?.textContent.includes('BTC.json'), null, {timeout:15000});
     assert.equal(await page.locator('dialog.results').count(),0);

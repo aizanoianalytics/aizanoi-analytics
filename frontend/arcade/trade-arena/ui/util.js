@@ -39,6 +39,20 @@ export function sparkline(values, w = 74, h = 24, color = null) {
 
 export const avatar = (b, size = '') => `<span class="avatar ${size}" data-color="${b.color}">${esc(b.initials || b.name?.slice(0, 2))}</span>`;
 
+/** Average funding rate paid during each bar (NaN when none), so the pane has the price chart's own bars. */
+export function fundingByBar(t, { t: at, rate }) {
+  const out = new Array(t.length).fill(NaN);
+  const step = Math.min(...t.slice(-50).map((x, i, a) => (i ? x - a[i - 1] : Infinity)));
+  for (let i = 0, j = 0; i < t.length; i++) {
+    const end = i + 1 < t.length ? t[i + 1] : t[i] + step;
+    while (j < at.length && at[j] < t[i]) j++;
+    let sum = 0, n = 0;
+    for (; j < at.length && at[j] < end; j++) if (ok(rate[j])) { sum += rate[j]; n++; }
+    if (n) out[i] = sum / n;
+  }
+  return out;
+}
+
 // App root (the folder that holds ui/, engine/, bots/, data/) so the app works from any sub-path.
 export const BASE = new URL('../', import.meta.url).href;
 export async function getJSON(url) { const r = await fetch(new URL(url.replace(/^\//, ''), BASE)); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); }

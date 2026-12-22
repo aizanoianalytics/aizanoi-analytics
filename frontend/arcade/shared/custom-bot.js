@@ -30,15 +30,38 @@
  * Math.random is installed by the game worker at init, AFTER top-level bot code.
  * Top-level bot code must not depend on Math.random; use it inside move/decide/act.
  *
- * This is execution isolation, not a security boundary for hostile code: workers
- * retain browser worker capabilities permitted by the site's CSP. Load only code
- * you trust. Required CSP: script-src 'self'; worker-src 'self' blob:.
+ * A pasted bot shares this site's origin, so before its code runs the worker
+ * loses every API that reaches storage, the network, other workers or other
+ * tabs (see SEVERED). Workspace files, notes and scores live in same-origin
+ * storage; a bot copied from a stranger must not be able to read or wipe them.
+ * It is still defence in depth, not a promise about hostile code: it can waste
+ * CPU until the runner's deadline ends it.
+ * Required CSP: script-src 'self'; worker-src 'self' blob:.
  */
 (function () {
   'use strict';
 
   const MAX_BYTES = 256 * 1024;
   const FETCH_TIMEOUT_MS = 15000;
+  // Globals a bot never needs; everything the arena workers use stays.
+  const SEVERED = [
+    'fetch', 'fetchLater', 'XMLHttpRequest', 'WebSocket', 'WebSocketStream',
+    'WebTransport', 'EventSource', 'importScripts', 'indexedDB', 'caches',
+    'cookieStore', 'navigator', 'BroadcastChannel', 'Worker', 'SharedWorker',
+    'Notification', 'webkitRequestFileSystem', 'webkitRequestFileSystemSync',
+    'webkitResolveLocalFileSystemURL', 'webkitResolveLocalFileSystemSyncURL'
+  ];
+  // Removes each name from the global and its whole prototype chain, then pins it
+  // to undefined. A name that cannot be removed throws, so the bot never starts.
+  const SEVER_SOURCE =
+    '(function () { "use strict";\n' +
+    '  ' + JSON.stringify(SEVERED) + '.forEach(function (name) {\n' +
+    '    for (var owner = self; owner; owner = Object.getPrototypeOf(owner)) {\n' +
+    '      if (Object.prototype.hasOwnProperty.call(owner, name)) delete owner[name];\n' +
+    '    }\n' +
+    '    Object.defineProperty(self, name, { value: undefined });\n' +
+    '  });\n' +
+    '})();\n';
   const uploads = new Map();
   let input = null;
   let picking = false;
@@ -201,6 +224,7 @@
     const workerSource = sources.pop();
     const source =
       'self.__ARENA_INLINE__ = true;\n' +
+      SEVER_SOURCE +
       sources.map(text => text + '\n;').join('\n') +
       '\ntry {\n' +
       ';(function () { var module = { exports: {} }; var exports = module.exports;\n' +

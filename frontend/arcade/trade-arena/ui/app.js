@@ -6,6 +6,7 @@ import { renderAdvisor, releaseAdvisor } from './advisor.js';
 import { renderData, releaseData, setExplorerLive } from './explorer.js';
 import { renderBasket, releaseBasket } from './basket.js';
 import { randomRace } from './random-race.js';
+import { parse, cleanPick, cleanHistory } from './saved.js';
 import { getTheme, setTheme, applyBotColors, css, reducedMotion } from './theme.js';
 
 // The shipped archive ends on ARCHIVE_END; when the server publishes live tails, DATA_END moves to their last closed day.
@@ -13,7 +14,7 @@ const DATA_START = '2017-08-17', ARCHIVE_END = '2026-10-30', CUTOFF = '2024-12-3
 let DATA_END = ARCHIVE_END;
 const state = { roster: null, catalog: null, league: null, leagueSort: null, pick: { preset: 'crypto-season', bots: ['sonnet-5-5', 'haiku-5-5'], blind: false, short: false, gross: 1 } };
 try {
-  const saved = JSON.parse(localStorage.getItem('trade-arena:pick') || '{}');
+  const saved = parse(localStorage.getItem('trade-arena:pick')) || {};
   // Before the correction, fable-5-2 referred to Flavius Tide, not Tidewater.
   if (saved.identityVersion !== 2) {
     const legacyId = id => id === 'fable-5-2' ? 'fable-5-1' : id;
@@ -21,14 +22,16 @@ try {
     if (typeof saved.basketBot === 'string') saved.basketBot = legacyId(saved.basketBot);
     if (Array.isArray(saved.advisorBots)) saved.advisorBots = saved.advisorBots.map(legacyId);
   }
-  Object.assign(state.pick, saved);
+  state.pick = cleanPick(saved, state.pick);
 } catch { /* storage blocked */ }
-if (!(+state.pick.gross >= 1 && +state.pick.gross <= 2)) state.pick.gross = 1; // contract v2 allows 1×–2× gross
 const savePick = () => { try { localStorage.setItem('trade-arena:pick', JSON.stringify({ ...state.pick, identityVersion: 2 })); } catch { /* storage blocked */ } };
 export const announce = text => { const a = $('#announcer'); if (a) { a.textContent = ''; setTimeout(() => { a.textContent = text; }, 30); } };
 
 async function boot() {
   [state.roster, state.catalog] = await Promise.all([getJSON('bots/roster.json'), getJSON('data/catalog.json')]);
+  // Bots and presets of an older version may be gone.
+  state.pick.bots = state.pick.bots.filter(id => state.roster.bots.some(b => b.id === id));
+  if (![...PRESETS.map(p => p.id), 'random', 'custom'].includes(state.pick.preset)) state.pick.preset = 'crypto-season';
   state.league = await getJSON('data/league.json').catch(() => null);
   state.leagueLS = await getJSON('data/league-ls.json').catch(() => null);
   state.live = await loadLive(BASE);
@@ -278,13 +281,13 @@ function renderLeague(view) {
   const league = s2 ? state.leagueLS : state.league;
   const bot = id => roster.bots.find(b => b.id === id) || { name: id, color: '#888', initials: '?' };
   let hist = [];
-  try { hist = JSON.parse(localStorage.getItem('trade-arena:history') || localStorage.getItem('arena-history') || '[]'); } catch { /* storage blocked */ }
+  try { hist = cleanHistory(parse(localStorage.getItem('trade-arena:history') || localStorage.getItem('arena-history'))); } catch { /* storage blocked */ }
   const mine = {};
   // Legacy race records have no identityVersion: their fable-5-2 is Flavius Tide.
   // Reattribute in the view only; leave the original stored races untouched.
-  const legacyFable = hist.some(h => h?.identityVersion !== 2 && h?.stats?.some(s => s.id === 'fable-5-2'));
+  const legacyFable = hist.some(h => h.identityVersion !== 2 && h.stats.some(s => s.id === 'fable-5-2'));
   for (const h of hist) {
-    if (!Array.isArray(h.stats) || h.stats.length < 2) continue;
+    if (h.stats.length < 2) continue;
     [...h.stats].sort((a, b) => b.final - a.final).forEach((s, i) => { const id = h.identityVersion === 2 || s.id !== 'fable-5-2' ? s.id : 'fable-5-1'; const m = (mine[id] ??= { id, races: 0, wins: 0, ret: 0 }); m.races++; if (!i) m.wins++; m.ret += s.totalReturn; });
   }
   const myRows = Object.values(mine).sort((a, b) => b.wins - a.wins || b.ret - a.ret);

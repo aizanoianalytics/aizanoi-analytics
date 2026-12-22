@@ -154,7 +154,8 @@ bots produce a double-forfeit draw.
 
 ## Timing, randomness and isolation
 
-Each worker initialization and move response has a 1000 ms deadline. Responses
+Worker initialization has a 5000 ms deadline (it includes the download); each
+move response has a 1000 ms deadline. Responses
 at or after the deadline are late. Budget conservatively for reconstruction
 and search; a worker can be terminated when its deadline expires.
 

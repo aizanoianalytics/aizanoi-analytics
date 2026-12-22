@@ -51,7 +51,7 @@ const genel = {
     el.innerHTML = `
       <div class="kpi-sira" id="g-kpi"></div>
       <div class="izgara g21">
-        <div class="kart"><h3>Kotyaion şehri <span class="sag"><select id="g-katman"><option value="">Mağazalar</option><option value="bilinirlik">Marka bilinirliği</option><option value="cekim">Huff çekim (müşteri akışı)</option></select></span></h3><canvas class="harita" id="g-harita"></canvas>
+        <div class="kart"><h3>Kotyaion şehri <span class="sag"><select id="g-katman" aria-label="Harita katmanı"><option value="">Mağazalar</option><option value="bilinirlik">Marka bilinirliği</option><option value="cekim">Huff çekim (müşteri akışı)</option></select></span></h3><canvas class="harita" id="g-harita"></canvas>
           <div class="legend"><span style="--c:#f4b860">Aizanoi mağazası</span><span style="--c:#8fa8ff">Kurulumda</span><span style="--c:#5b6170">Rakip</span><span style="--c:transparent;border:1px dashed #aaa">Boş aday yer (tıkla → aç)</span></div></div>
         <div class="kart"><h3>Son olaylar</h3><div class="kronik" id="g-kronik" style="max-height:430px"></div></div>
       </div>
@@ -96,7 +96,7 @@ const genel = {
     }
     $(el, '#g-magazalar').innerHTML = d.magazalar.filter((m) => m.durum !== 'kapali').map((m) => {
       const t = topla(sonGun(m, 30)); const mud = s.kisi(m.mudur);
-      return `<div class="kart mini-magaza" data-m="${esc(m.id)}"><h3><span style="color:${magRenk(s, m.id)}">■</span> ${esc(m.ad)} <span class="sag etiket ${m.durum === 'acik' ? 'yesil' : 'vurgu'}">${m.durum === 'acik' ? KONUM_TURLERI[m.tur].ad : 'Kurulum · ' + (m.kurulumBitis - d.gun) + ' gün'}</span></h3>
+      return `<div class="kart mini-magaza" data-m="${esc(m.id)}"><h3><span style="color:${magRenk(s, m.id)}">■</span> <button class="ad-btn" data-git="${esc(m.id)}">${esc(m.ad)}</button> <span class="sag etiket ${m.durum === 'acik' ? 'yesil' : 'vurgu'}">${m.durum === 'acik' ? KONUM_TURLERI[m.tur].ad : 'Kurulum · ' + (m.kurulumBitis - d.gun) + ' gün'}</span></h3>
         ${m.durum === 'acik' ? `<div class="kisi-kart"><dt>30 gün ciro</dt><dd><b>${b.para(t.ciro || 0)}</b></dd><dt>Dönüşüm</dt><dd>${b.yuzde(t.donusum)}</dd><dt>Sepet</dt><dd>${b.para(t.atv)} · ${b.sayi(t.upt, 2)} adet</dd>
         <dt>Şu an içeride</dt><dd>${m.musteriler.length} müşteri · ${m.anlikPersonel?.vardiyada.length || 0} personel</dd><dt>Müdür</dt><dd>${mud ? mud.ad : '<span class="az">boş</span>'}</dd><dt>İtibar</dt><dd>${barHtml(m.itibar)}</dd><dt>Vitrin</dt><dd>${barHtml(m.vitrin ?? m.vm, '#f4b860')}</dd></div>
         <small class="soluk">Bu ay maliyet / ciro</small>${maliyetCubuk(d.finansAy?.magaza[m.id], b)}` : `<p class="soluk">${m.m2} m² · açılış ${tarihEkle(d.tarih, m.kurulumBitis - d.gun)}</p>`}</div>`;
@@ -146,8 +146,8 @@ const magaza = {
     this.secButon(el, app);
   },
   secButon(el, app) {
-    $(el, '#mg-sec').innerHTML = app.sim.aktifMagazalar().map((m) => `<button class="btn ${m.id === app.seciliMagaza ? 'ana' : ''}" data-m="${m.id}">${m.ad}</button>`).join('');
-    el.querySelectorAll('#mg-sec button').forEach((b) => b.onclick = () => { app.seciliMagaza = b.dataset.m; this.secButon(el, app); this.secili = null; this.guncelle(el, app, true); });
+    $(el, '#mg-sec').innerHTML = app.sim.aktifMagazalar().map((m) => `<button class="btn ${m.id === app.seciliMagaza ? 'ana' : ''}" data-m="${m.id}" aria-pressed="${m.id === app.seciliMagaza}">${esc(m.ad)}</button>`).join('');
+    el.querySelectorAll('#mg-sec button').forEach((b) => b.onclick = () => { app.seciliMagaza = b.dataset.m; this.secili = null; app.odakKoru(() => { this.secButon(el, app); this.guncelle(el, app, true); }); });
   },
   ciz(app, zaman) { const m = app.sim.magaza(app.seciliMagaza); this.cizici.hizCarpani = Math.min(8, Math.max(1, app.hiz)); this.cizici?.ciz(app.sim, m, zaman); },
   kisiKart(el, app) {
@@ -193,7 +193,8 @@ const magaza = {
     if (this.secili) this.kisiKart(el, app);
     if (zorla || !this.sonGrafik || performance.now() - this.sonGrafik > 1200) {
       this.sonGrafik = performance.now();
-      const saatler = Array.from({ length: 12 }, (_, i) => `${s.ayar.vardiya.acilis + i}`);
+      const { ac, kp } = s.calismaSaatleri(); // 12 dilim açık saatlere yayılır
+      const saatler = Array.from({ length: 12 }, (_, i) => `${ac + Math.floor(i * (kp - ac) / 12)}`);
       cizgi($(el, '#mg-saat'), [{ ad: 'Ciro', veri: g.saatCiro }, { ad: 'Giren ×10', veri: g.saatGiren.map((x) => x * 10), renk: PALET[1] }], saatler);
       const gg = sonGun(m, 60);
       cizgi($(el, '#mg-60'), [{ ad: 'Ciro', veri: gg.map((x) => x.ciro) }, { ad: 'Dönüşüm ×100k', veri: gg.map((x) => x.donusum * 100000), renk: PALET[2] }], gg.map((x) => x.tarih.slice(5)));
@@ -227,7 +228,7 @@ const personel = {
   id: 'personel', ad: '👥 Personel',
   kur(el, app) {
     el.innerHTML = `<div class="kpi-sira" id="p-kpi"></div>
-      <div class="izgara g31"><div class="kart"><h3>Kadro <span class="sag"><select id="p-filtre"><option value="">Tüm mağazalar</option>${app.sim.d.magazalar.filter((m) => m.durum !== 'kapali').map((m) => `<option value="${m.id}">${m.ad}</option>`).join('')}</select></span></h3><div class="tablo-kap" id="p-tablo"></div></div>
+      <div class="izgara g31"><div class="kart"><h3>Kadro <span class="sag"><select id="p-filtre" aria-label="Mağaza süz"><option value="">Tüm mağazalar</option>${app.sim.d.magazalar.filter((m) => m.durum !== 'kapali').map((m) => `<option value="${m.id}">${m.ad}</option>`).join('')}</select></span></h3><div class="tablo-kap" id="p-tablo"></div></div>
       <div><div class="kart" id="p-kart"><h3>Kişi kartı</h3><p class="soluk">Tablodan birini seçin.</p></div><div class="kart" style="margin-top:12px" id="p-islem"></div></div></div>
       <div class="izgara g3" style="margin-top:12px">
         <div class="kart"><h3>Aylık ayrılan kişi (mağaza)</h3><canvas class="grafik" id="p-ayrilma"></canvas></div>
@@ -253,15 +254,16 @@ const personel = {
     const sirali = kisiler.sort((a, x) => (a.magaza + Object.keys(ROLLER).indexOf(a.rol)).localeCompare(x.magaza + Object.keys(ROLLER).indexOf(x.rol)));
     const yokMu = (k) => ((k.izinBitis || 0) > d.gun ? 'yıllık izin' : (k.raporBitis || 0) > d.gun ? 'rapor' : (k.oryantasyon || 0) > 0 ? 'oryantasyon' : k.egitimde ? 'eğitim' : 'izin');
     $(el, '#p-tablo').innerHTML = `<table><tr><th>Ad</th><th>Mağaza</th><th>Rol</th><th>Yaş</th><th>Kıdem</th><th title="net ücret → işverene aylık maliyet">Ücret → işverene</th><th>Satış</th><th>Moral</th><th>Risk/ay</th><th>Bu ay satış</th><th>Vardiya</th></tr>
-      ${sirali.map((k) => `<tr data-k="${k.id}" class="${this.secili === k.id ? 'secili' : ''}"><td>${k.ad}</td><td>${s.magaza(k.magaza)?.ad.split(' ')[0] || ''}</td><td>${k.rol}<span class="soluk">·${k.calisma}</span></td><td>${k.yas}</td><td>${Math.round(k.kidemGun / 30)} ay${k.kidemGun < (s.ayar.insan_kaynaklari.deneme_suresi_gun ?? 60) ? ' <span class="etiket">deneme</span>' : ''}</td><td>${b.para(k.ucret)} <span class="soluk">→ ${b.para(s.kisiMaliyet(k).toplam)}</span></td>
+      ${sirali.map((k) => `<tr data-k="${k.id}" class="${this.secili === k.id ? 'secili' : ''}"><td><button class="ad-btn" data-kisi="${k.id}" aria-pressed="${this.secili === k.id}">${esc(k.ad)}</button></td><td>${s.magaza(k.magaza)?.ad.split(' ')[0] || ''}</td><td>${k.rol}<span class="soluk">·${k.calisma}</span></td><td>${k.yas}</td><td>${Math.round(k.kidemGun / 30)} ay${k.kidemGun < (s.ayar.insan_kaynaklari.deneme_suresi_gun ?? 60) ? ' <span class="etiket">deneme</span>' : ''}</td><td>${b.para(k.ucret)} <span class="soluk">→ ${b.para(s.kisiMaliyet(k).toplam)}</span></td>
       <td title="verim ${b.yuzde(verim(k), 0)}">${barHtml(k.satis)}</td><td>${barHtml(k.moral, k.moral < 0.45 ? '#e86f68' : '#5ec2b7')}</td><td class="${(k.ayrilmaRiski || 0) > 0.08 ? 'az' : ''}">${b.yuzde(k.ayrilmaRiski || 0)}</td><td>${b.para(k.aySatis)}</td><td>${k.vardiya ? k.vardiya.bas + '–' + k.vardiya.bit : yokMu(k)}</td></tr>`).join('')}</table>`;
-    el.querySelectorAll('#p-tablo tr[data-k]').forEach((tr) => tr.onclick = () => { this.secili = tr.dataset.k; this.guncelle(el, app, true); });
+    el.querySelectorAll('#p-tablo tr[data-k]').forEach((tr) => tr.onclick = () => { this.secili = tr.dataset.k; app.panelGuncelle(true); });
     const sk = s.kisi(this.secili);
     if (sk) {
       $(el, '#p-kart').innerHTML = '<h3>Kişi kartı</h3>' + kisiKartHtml(s, sk, b);
       const aktifEl = document.activeElement;
-      const ucretOdakli = aktifEl && aktifEl.id === 'pi-ucret';
-      if (zorla || this.sonIslemKisi !== sk.id || !ucretOdakli) {
+      // İşlem formunda biri seçim yaparken yeniden çizme: açık liste kapanır, yazılan ücret silinirdi
+      const formdaMi = !!aktifEl && $(el, '#p-islem').contains(aktifEl);
+      if (zorla || this.sonIslemKisi !== sk.id || !formdaMi) {
         this.sonIslemKisi = sk.id;
         const magazalar = s.aktifMagazalar().filter((m) => m.id !== sk.magaza);
         $(el, '#p-islem').innerHTML = `<h3>İşlemler</h3><div class="form">
@@ -271,7 +273,7 @@ const personel = {
           <label>&nbsp;<div class="satir"><button class="btn" id="pi-egitim">Akademiye gönder (£60)</button><button class="btn tehlike" id="pi-cikar">İşten çıkar</button></div></label></div>`;
         $(el, '#pi-tasi').onchange = (e) => { if (e.target.value) { s.kisiTasi(sk.id, e.target.value); app.bildir(`${sk.ad} taşındı.`); this.guncelle(el, app, true); } };
         $(el, '#pi-rol').onchange = (e) => { if (e.target.value) { s.terfi(sk.id, e.target.value); app.bildir(`${sk.ad}: yeni rol.`); this.guncelle(el, app, true); } };
-        $(el, '#pi-ucret').onchange = (e) => { s.ucretDegistir(sk.id, Number(e.target.value)); app.bildir('Ücret güncellendi.'); };
+        $(el, '#pi-ucret').onchange = (e) => { const u = Number(e.target.value); if (!(u > 0)) { e.target.value = sk.ucret; app.bildir('⚠ Geçerli bir ücret yazın.'); return; } s.ucretDegistir(sk.id, u); app.bildir('Ücret güncellendi.'); };
         $(el, '#pi-egitim').onclick = () => { const r = s.egitimeGonder(sk.id); app.bildir(r.ok ? 'Akademiye gönderildi (2 gün).' : r.hata); };
         $(el, '#pi-cikar').onclick = () => {
           const on = s.cikisOnizle(sk.id); if (!on) { this.secili = null; this.guncelle(el, app, true); return; }
@@ -371,7 +373,7 @@ const finans = {
     setTimeout(() => { const sec = $(el, '#f-donem'); if (sec) sec.onchange = () => this.guncelle(el, app, true); });
     el.innerHTML = `<div class="kpi-sira" id="f-kpi"></div>
       <div class="izgara g2"><div class="kart"><h3>Kasa (nakit)</h3><canvas class="grafik" id="f-kasa"></canvas></div><div class="kart"><h3>Aylık net kâr</h3><canvas class="grafik" id="f-kar"></canvas></div></div>
-      <div class="kart" style="margin-top:12px"><h3>Mağaza kâr-zarar tablosu <span class="sag"><select id="f-donem"><option value="son">Son tamamlanan ay</option><option value="12">Son 12 ay toplamı</option><option value="bu">Bu ay (süren)</option></select></span></h3>
+      <div class="kart" style="margin-top:12px"><h3>Mağaza kâr-zarar tablosu <span class="sag"><select id="f-donem" aria-label="Dönem"><option value="son">Son tamamlanan ay</option><option value="12">Son 12 ay toplamı</option><option value="bu">Bu ay (süren)</option></select></span></h3>
         <p class="ipucu" style="margin-top:0">Bantlar: AVM kira+ortak alan/ciro %12–18 · personel (işverene tam maliyet)/ciro %10–16 · giyim brüt marj %50–60. Gerçek veriden yeniden kurulan personel/ciro ≈ %11,9.</p><div class="tablo-kap" id="f-pl" style="max-height:none"></div></div>
       <div class="izgara g2" style="margin-top:12px"><div class="kart"><h3>Zincir maliyet yapısı (son 12 ay, ciroya oran)</h3><canvas class="grafik" id="f-grup"></canvas></div><div class="kart"><h3>Aylık maliyet grupları</h3><canvas class="grafik" id="f-grup-ay"></canvas></div></div>
       <div class="kart" style="margin-top:12px"><h3>Tüm geçmiş: yıllık ciro ve net kâr <span class="sag soluk">10 yıldan eski aylar yıllık özet olarak saklanır</span></h3><canvas class="grafik" id="f-yillik"></canvas></div>
@@ -466,8 +468,8 @@ const analiz = {
     const kol = [['ad', 'Mağaza'], ['ciro', 'Ciro'], ['m2', 'Ciro/m²'], ['gecen', 'Geçen'], ['giris', 'Giriş oranı'], ['donusum', 'Dönüşüm'], ['atv', 'Sepet £'], ['upt', 'UPT'], ['splh', 'Ciro/personel saati'], ['yardim', 'Yardım karşılama'], ['kayip', 'Kayıp satış £'], ['nps', 'NPS'], ['moral', 'Ekip morali'], ['mudur', 'Müdür skoru'], ['kar', 'Son ay katkı'], ['marj', 'Katkı marjı']];
     satirlar.sort((a, x) => (typeof a[this.sirala] === 'string' ? a[this.sirala].localeCompare(x[this.sirala]) : (x[this.sirala] || 0) - (a[this.sirala] || 0)));
     const f = { ciro: b.para, m2: (v) => b.para(v), gecen: (v) => b.sayi(v), giris: (v) => b.yuzde(v, 1), donusum: (v) => b.yuzde(v, 1), atv: (v) => b.para(v), upt: (v) => b.sayi(v, 2), splh: (v) => b.para(v), yardim: (v) => b.yuzde(v, 0), kayip: b.para, nps: (v) => (v == null ? '—' : Math.round(v * 100)), moral: (v) => b.yuzde(v, 0), mudur: (v) => b.yuzde(v, 0), kar: b.para, marj: (v) => b.yuzde(v, 1) };
-    $(el, '#a-tablo').innerHTML = `<table><tr>${kol.map(([k, ad]) => `<th data-s="${k}">${ad}${this.sirala === k ? ' ▾' : ''}</th>`).join('')}</tr>${satirlar.map((r) => `<tr>${kol.map(([k]) => `<td>${k === 'ad' ? r.ad : f[k](r[k])}</td>`).join('')}</tr>`).join('')}</table>`;
-    el.querySelectorAll('#a-tablo th').forEach((th) => th.onclick = () => { this.sirala = th.dataset.s; this.guncelle(el, app, true); });
+    $(el, '#a-tablo').innerHTML = `<table><tr>${kol.map(([k, ad]) => `<th aria-sort="${this.sirala !== k ? 'none' : k === 'ad' ? 'ascending' : 'descending'}"><button class="ad-btn" data-s="${k}">${ad}${this.sirala === k ? ' ▾' : ''}</button></th>`).join('')}</tr>${satirlar.map((r) => `<tr>${kol.map(([k]) => `<td>${k === 'ad' ? r.ad : f[k](r[k])}</td>`).join('')}</tr>`).join('')}</table>`;
+    el.querySelectorAll('#a-tablo [data-s]').forEach((th) => th.onclick = () => { this.sirala = th.dataset.s; app.panelGuncelle(true); });
     // İçgörüler
     $(el, '#a-icgoru').innerHTML = icgoruler(s, n, b).map((i) => `<div class="icgoru ${i.tur}">${i.metin}</div>`).join('') || '<p class="soluk">Henüz yeterli veri yok — birkaç gün ilerletin.</p>';
     // Ciro ayrıştırma
@@ -482,7 +484,7 @@ const analiz = {
     const mm = mid ? s.magaza(mid) : s.aktifMagazalar()[0];
     if (mm?.gunKapsama) {
       const L = mm.gunKapsama.length;
-      cizgi($(el, '#a-kapsama'), [{ ad: `Personel (${mm.ad.split(' ')[0]})`, veri: mm.gunKapsama }, { ad: 'Giren müşteri / 5', veri: Array.from({ length: L }, (_, i) => (mm.gun.saatGiren[Math.floor(i * 12 / L)] || 0) / 5), renk: PALET[2] }], Array.from({ length: L }, (_, i) => `${s.ayar.vardiya.acilis + i}:00`));
+      cizgi($(el, '#a-kapsama'), [{ ad: `Personel (${mm.ad.split(' ')[0]})`, veri: mm.gunKapsama }, { ad: 'Giren müşteri / 5', veri: Array.from({ length: L }, (_, i) => (mm.gun.saatGiren[Math.floor(i * 12 / L)] || 0) / 5), renk: PALET[2] }], Array.from({ length: L }, (_, i) => `${s.calismaSaatleri().ac + i}:00`));
     }
     if (d.huff) {
       const sec = [...s.aktifMagazalar().map((m) => ({ id: m.id, ad: m.ad.split(' ')[0], biz: true })), ...d.rakipler.filter((r) => r.aktif).map((r) => ({ id: r.id, ad: r.ad + ' (' + s.yer(r.yer).ad.split(' ')[0] + ')' }))];
@@ -526,7 +528,7 @@ function icgoruler(s, n, b) {
 const kronik = {
   id: 'kronik', ad: '📜 Kronik',
   kur(el) {
-    el.innerHTML = `<div class="kart"><h3>Zincirin günlüğü <span class="sag satir"><input id="k-ara" type="search" placeholder="Metinde ara…" style="width:180px"><select id="k-tur"><option value="">Tümü</option><option value="acilis">Açılış</option><option value="kapanis">Kapanış</option><option value="ayrilma">Ayrılma</option><option value="ise_alim">İşe alım</option><option value="terfi">Terfi</option><option value="prim">Prim</option><option value="stok">Stok</option><option value="vm">Vitrin & işler</option><option value="koleksiyon">Koleksiyon</option><option value="kampanya">Kampanya</option><option value="yatirim">Yatırım</option><option value="kira">Kira</option><option value="rakip">Rakip</option><option value="semt">Semt</option><option value="ekonomi">Ekonomi</option><option value="finans">Finans</option><option value="ay">Ay sonu</option></select></span></h3><div class="kronik" id="k-liste" style="max-height:75vh"></div></div>`;
+    el.innerHTML = `<div class="kart"><h3>Zincirin günlüğü <span class="sag satir"><input id="k-ara" type="search" placeholder="Metinde ara…" aria-label="Günlükte ara" style="width:180px"><select id="k-tur" aria-label="Olay türü"><option value="">Tümü</option><option value="acilis">Açılış</option><option value="kapanis">Kapanış</option><option value="ayrilma">Ayrılma</option><option value="ise_alim">İşe alım</option><option value="terfi">Terfi</option><option value="prim">Prim</option><option value="stok">Stok</option><option value="vm">Vitrin & işler</option><option value="koleksiyon">Koleksiyon</option><option value="kampanya">Kampanya</option><option value="yatirim">Yatırım</option><option value="kira">Kira</option><option value="rakip">Rakip</option><option value="semt">Semt</option><option value="ekonomi">Ekonomi</option><option value="finans">Finans</option><option value="ay">Ay sonu</option></select></span></h3><div class="kronik" id="k-liste" style="max-height:75vh"></div></div>`;
     $(el, '#k-tur').onchange = () => this.guncelle(el, null, true);
     $(el, '#k-ara').oninput = () => this.guncelle(el, null, true);
   },

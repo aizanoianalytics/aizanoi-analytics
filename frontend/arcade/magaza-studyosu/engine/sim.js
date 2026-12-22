@@ -1,7 +1,7 @@
 // Mağaza Stüdyosu — ana simülasyon motoru.
 // İki katman: (1) Huff tabanlı ilçe talebi + yaya trafiği (günlük), (2) mağaza içi müşteri/personel ajanları (5 dk tik).
 // Sonuçlar elle atanmaz; yamyamlık, açılış rampası, kayıp satışlar mekanizmadan doğar ve literatür bantlarıyla doğrulanır.
-import { Rng, clamp, logistic, hash32 } from './rng.js';
+import { Rng, clamp, logistic, hash32, sayiAl } from './rng.js';
 import { KATEGORILER, ROLLER, KONUM_TURLERI, TICK_DAKIKA, varsayilanAyarlar, varsayilanSehir, BASLANGIC_MAGAZALARI, GIDER_KALEMLERI } from './config.js';
 import { tarihEkle, tarihBilgi, havaUret, havaTrafik, havaKategori, HAFTA_CARPANI, SAAT_PROFILI, HAVA_AD } from './takvim.js';
 import { kisiUret, adKumesi, verim, satisGucu, ayrilmaOlasiligi, moralGuncelle, adaylarUret, izinPlanla, istifaNedeni, denemeFeshiGunluk } from './insan.js';
@@ -111,6 +111,7 @@ export class Simulasyon {
   gocEt() {
     const v = varsayilanAyarlar(); const a = this.d.ayar;
     for (const k of ['bordro', 'operasyon']) a[k] = { ...v[k], ...(a[k] || {}) };
+    a.vardiya = { ...v.vardiya, ...(a.vardiya || {}) };
     a.insan_kaynaklari = { ...v.insan_kaynaklari, ...a.insan_kaynaklari };
     if (this.d.kronikSeq == null) this.d.kronikSeq = (this.d.kronik || []).length;
     // Eski kayıt eski talep ayarıyla devam eder (yeni varsayılanlar yamyamlık kalibrasyonuyla birlikte değişti)
@@ -136,11 +137,17 @@ export class Simulasyon {
     if (this.d.kronik.length > 3000) this.d.kronik.splice(0, this.d.kronik.length - 3000);
   }
   saatMetni() {
-    const dk = this.ayar.vardiya.acilis * 60 + this.d.tick * TICK_DAKIKA;
+    const dk = this.calismaSaatleri().ac * 60 + this.d.tick * TICK_DAKIKA;
     return `${String(Math.floor(dk / 60)).padStart(2, '0')}:${String(dk % 60).padStart(2, '0')}`;
   }
   mt() { return this.d.gun * 1000 + this.d.tick; }
-  gunlukTickSayisi() { return Math.max(1, this.ayar.vardiya.kapanis - this.ayar.vardiya.acilis) * TICK_SAAT; }
+  // Tek kaynak: vardiya planı, saat göstergesi ve gün uzunluğu aynı (tam saate yuvarlanmış, sınırlanmış) saatleri kullanır.
+  calismaSaatleri() {
+    const v = this.ayar.vardiya || {};
+    const ac = Math.round(sayiAl(v.acilis, 10, 6, 20));
+    return { ac, kp: Math.round(sayiAl(v.kapanis, 22, ac + 1, 24)) };
+  }
+  gunlukTickSayisi() { const { ac, kp } = this.calismaSaatleri(); return (kp - ac) * TICK_SAAT; }
   zincirGunlukTahmin(katId) {
     return this.d.magazalar.filter((m) => m.durum !== 'kapali').reduce((s, m) => s + (m.tahmin[katId] || 0), 0);
   }
@@ -248,6 +255,9 @@ export class Simulasyon {
 
   magazaKapat(id, { transfer = true } = {}) {
     const m = this.magaza(id); if (!m || m.durum === 'kapali') return { hata: 'Mağaza yok/kapalı.' };
+    // Gün ortasında kapanış: o ana kadarki satış gün sonunda deftere yazılır (kapananGunYaz). İçerideki müşterilerin sepeti rafa döner.
+    // Gün açık değilse ya da mağaza hiç açılmadıysa sayaçta yazılmamış satış yoktur.
+    if (this.d.acik && m.durum === 'acik') { for (const c of m.musteriler) if (c.sepet?.length) this.iadeSepet(m, c); } else m.gun = bosSayac();
     const ceza = m.kiraAylik * 6;
     const depozitoIade = m.depozito || 0;
     this.d.marka.kasa -= ceza - depozitoIade;
@@ -266,7 +276,9 @@ export class Simulasyon {
     }
     // Stok depoya geri
     for (const kat in m.stok) { this.d.depo[kat] += m.stok[kat].adet + (m.stok[kat].depo || 0); m.stok[kat].adet = 0; m.stok[kat].depo = 0; m.stok[kat].kayit = 0; }
-    m.durum = 'kapali'; m.kapanisGun = this.d.gun; m.musteriler = []; m.kuyruk = [];
+    for (const sp of m.siparisler) this.d.depo[sp.kat] += sp.adet; // yoldaki sevkiyat da depoya döner
+    m.siparisler = [];
+    m.durum = 'kapali'; m.kapanisGun = this.d.gun; m.musteriler = []; m.kuyruk = []; m.kabinKuyruk = []; m.kabinDolu = []; m.anlikPersonel = null;
     this.d.acikPozisyonlar = this.d.acikPozisyonlar.filter((p) => p.magaza !== id);
     this.kronikEkle('kapanis', `${m.ad} kapatıldı. Kira cezası ${this.para(ceza)}, tazminat ${this.para(tazminat)}, ${tasinan} kişi diğer mağazalara geçti.`, id);
     return { ok: true };
@@ -496,6 +508,7 @@ export class Simulasyon {
   // ---------- gün döngüsü ----------
   gunBasla() {
     const d = this.d;
+    adKumesi(() => this.adlar()); // isim havuzu her zaman ilerleyen dünyaya bağlı (Deney Lab kopyaları geride kalmasın)
     d.hava = this.ayar.hava.zorla ? { tur: this.ayar.hava.zorla, sicaklik: this.ayar.hava.sicaklik ?? 15 } : havaUret(this.rng, d.tarih, d.hava);
     d.tick = 0; d.acik = true;
     const t = tarihBilgi(d.tarih);
@@ -518,7 +531,7 @@ export class Simulasyon {
       m.rngS = hash32(`${this.ayar.tohum}|${m.id}|${d.gun}`); m.gun = bosSayac();
       this.magazaRng(m, () => this.vardiyaPlanla(m, t));
       // Açılış öncesi yarım saat: açılış ekibi rafları doldurur, vitrin/sayım işine devam eder
-      const acilisEkibi = this.personel(m).filter((k) => k.vardiya && k.vardiya.bas === this.ayar.vardiya.acilis);
+      const acilisEkibi = this.personel(m).filter((k) => k.vardiya && k.vardiya.bas === this.calismaSaatleri().ac);
       this.isGucu(m, acilisEkibi, 30);
     }
     d.gunSayac = bosSayac();
@@ -566,8 +579,7 @@ export class Simulasyon {
 
   // Vardiya planı: FT sabah/akşam, PT tepe. 'trafik' politikası tepe saatleri doldurur. [L: Mani vd. 2015; Chuang vd. 2016]
   vardiyaPlanla(m, t) {
-    const ac = clamp(Math.round(Number(this.ayar.vardiya.acilis) || 10), 6, 20);
-    const kp = clamp(Math.round(Number(this.ayar.vardiya.kapanis) || 22), ac + 1, 24);
+    const { ac, kp } = this.calismaSaatleri();
     const L = Math.max(1, kp - ac);
     const prof = SAAT_PROFILI[m.tur] || SAAT_PROFILI.avm;
     const kapsama = new Array(L).fill(0);
@@ -677,7 +689,7 @@ export class Simulasyon {
     const d = this.d;
     if (!d.acik) { this.gunBasla(); return; }
     const saatIdx = Math.min(11, Math.floor(d.tick * 12 / this.gunlukTickSayisi()));
-    const saat = this.ayar.vardiya.acilis + d.tick / TICK_SAAT;
+    const saat = this.calismaSaatleri().ac + d.tick / TICK_SAAT;
     for (const m of this.aktifMagazalar()) this.magazaRng(m, () => this.magazaTik(m, saatIdx, saat));
     d.tick++;
     if (d.tick >= this.gunlukTickSayisi()) this.gunBitir();
@@ -950,7 +962,7 @@ export class Simulasyon {
     this.finansGunSonu(t);
     // Zincir günlük seri
     const z = bosSayac();
-    for (const m of this.aktifMagazalar()) sayacTopla(z, m.gun);
+    for (const m of d.magazalar) if (m.durum === 'acik' || (m.durum === 'kapali' && m.kapanisGun === d.gun)) sayacTopla(z, m.gun);
     sayacTopla(d.aySayac, z);
     const fin = this.d.finansGun;
     d.seri.gunluk.push({ gun: d.gun, tarih: d.tarih, hava: d.hava.tur, sicaklik: d.hava.sicaklik, ciro: z.ciro, online: this.d.onlineGun?.ciro || 0, giren: z.giren, islem: z.islem, adet: z.adet,
@@ -1328,6 +1340,7 @@ export class Simulasyon {
       d.marka.kasa += nakit; // SMM satın alma anında ödendi
       gunKar += g.ciro - g.smm - ucret - fm - kira - enerji - amortisman - g.firePara - operasyon;
     }
+    for (const m of d.magazalar) if (m.durum === 'kapali' && m.kapanisGun === d.gun) gunKar += this.kapananGunYaz(m);
     // Kurulumdaki mağaza kirası
     for (const m of d.magazalar.filter((x) => x.durum === 'kurulum')) { d.marka.kasa -= m.kiraAylik / gunAy * 0.5; this.finansYaz(m.id, 'kira', m.kiraAylik / gunAy * 0.5); gunKar -= m.kiraAylik / gunAy * 0.5; }
     const o = d.onlineGun;
@@ -1340,6 +1353,17 @@ export class Simulasyon {
     if (d.marka.kasa < 0) { const faiz = -d.marka.kasa * this.ayar.marka.faiz_yillik / 365; d.marka.kasa -= faiz; this.finansYaz(null, 'faiz', faiz); gunKar -= faiz; }
     if (d.marka.kasa < -this.ayar.marka.kredi_limiti && !d.krediUyari) { d.krediUyari = true; this.kronikEkle('finans', `⚠ Kredi limiti aşıldı! Kasa ${this.para(d.marka.kasa)}.`); }
     d.finansGun = { kar: gunKar };
+  }
+
+  // Bugün kapatılan mağazanın kapanışa kadarki satışı. Kira ve ücret burada yazılmaz: kira cezası ve çıkış ödemeleri kapanışta yazıldı.
+  kapananGunYaz(m) {
+    const g = m.gun, op = this.op();
+    const pos = g.ciro * op.pos_orani, ambalaj = g.islem * op.ambalaj_islem;
+    this.finansYaz(m.id, 'ciro', g.ciro); this.finansYaz(m.id, 'smm', g.smm); this.finansYaz(m.id, 'pos', pos); this.finansYaz(m.id, 'ambalaj', ambalaj);
+    this.d.marka.kasa += g.ciro - pos - ambalaj;
+    sayacTopla(m.ay, g);
+    if (g.giren || g.gecen) m.gunluk.push({ gun: this.d.gun, tarih: this.d.tarih, ...this.ozetSayac(g), hava: this.d.hava.tur, personel: 0 });
+    return g.ciro - g.smm - pos - ambalaj;
   }
 
   ayBasla(t) {
@@ -1478,7 +1502,8 @@ export class Simulasyon {
     const d = this.d; const ik = this.ayar.insan_kaynaklari;
     const f = d.finansAy;
     const zincir = { ay: t.ayAnahtar, ciro: 0, online: d.onlineAy.ciro, kar: 0, magaza: {} };
-    for (const m of d.magazalar.filter((x) => x.durum !== 'kapali' || x.kapanisGun >= d.gun - 31)) {
+    // Kapalı mağaza yalnız kapandığı ay raporlanır (finansAy her ay sıfırlanır; kapanış cezası o ayın kaydını açar)
+    for (const m of d.magazalar.filter((x) => x.durum !== 'kapali' || f.magaza[x.id])) {
       const fm = f.magaza[m.id] || {};
       const tur = KONUM_TURLERI[m.tur];
       // AVM ciro kirası: ciro × oran asgari kirayı aşarsa fark ödenir
@@ -1536,14 +1561,17 @@ export class Simulasyon {
   magazaGuncelle(id, alan) {
     const m = this.magaza(id); if (!m) return { hata: 'Mağaza yok' };
     let maliyet = 0;
-    if (alan.kabin != null && alan.kabin !== m.kabin) { maliyet += Math.max(0, alan.kabin - m.kabin) * 1800; m.kabin = clamp(Math.round(alan.kabin), 1, 6); }
-    if (alan.kasaSayisi != null && alan.kasaSayisi !== m.kasaSayisi) { maliyet += Math.max(0, alan.kasaSayisi - m.kasaSayisi) * 2500; m.kasaSayisi = clamp(Math.round(alan.kasaSayisi), 1, 4); }
-    if (alan.kabin != null || alan.kasaSayisi != null) m.yerlesim = yerlesimUret(m.m2, m.kabin, m.kasaSayisi, this.rng.fork(m.id + this.d.gun));
+    // Önce sınırla, sonra fiyatla: yerleşime sığmayan kabin/kasa için para alınmaz
+    const kabin = Math.round(sayiAl(alan.kabin, m.kabin, 1, 6)), kasaSayisi = Math.round(sayiAl(alan.kasaSayisi, m.kasaSayisi, 1, 4));
+    const yerlesimDegisti = kabin !== m.kabin || kasaSayisi !== m.kasaSayisi;
+    maliyet += Math.max(0, kabin - m.kabin) * 1800 + Math.max(0, kasaSayisi - m.kasaSayisi) * 2500;
+    m.kabin = kabin; m.kasaSayisi = kasaSayisi;
+    if (yerlesimDegisti) m.yerlesim = yerlesimUret(m.m2, m.kabin, m.kasaSayisi, this.rng.fork(m.id + this.d.gun));
     // Mağaza yenileme (dekor, raf, aydınlatma): yatırım; vitrin tazeliği ise personel emeğiyle gelir
     if (alan.vmYenile || alan.dekorYenile) { const yatirim = m.m2 * 45; maliyet += yatirim; m.dekor = clamp((m.dekor ?? m.vm) + 0.25, 0, 0.98); m.vm = clamp(0.45 * m.dekor + 0.55 * (m.vitrin ?? 0.8), 0.05, 1); this.kronikEkle('yatirim', `${m.ad} mağaza yenilemesi: dekor, raf ve aydınlatma (${this.para(yatirim)}).`, m.id); }
-    if (alan.norm) Object.assign(m.norm, alan.norm);
-    if (alan.hedefBuyume != null) m.hedefBuyume = alan.hedefBuyume;
-    if (alan.kiraAylik != null) m.kiraAylik = alan.kiraAylik;
+    if (alan.norm) for (const rol in alan.norm) m.norm[rol] = Math.round(sayiAl(alan.norm[rol], m.norm[rol] || 0, 0, 20));
+    m.hedefBuyume = sayiAl(alan.hedefBuyume, m.hedefBuyume, -0.9, 5);
+    m.kiraAylik = sayiAl(alan.kiraAylik, m.kiraAylik, 0, 1e7);
     if (maliyet) { this.d.marka.kasa -= maliyet; m.capex += maliyet; (m.varliklar ??= [{ tutar: m.capex - maliyet, bas: m.acilisGun ?? 0 }]).push({ tutar: maliyet, bas: this.d.gun }); }
     return { ok: true, maliyet };
   }
@@ -1594,8 +1622,9 @@ export class Simulasyon {
     return { ok: true };
   }
   rakipEkle({ yer, ad = 'Yeni rakip', cekim = 1.0, fiyat = 0.9 }) {
+    ad = String(ad).replace(/[<>"]/g, '').trim() || 'Yeni rakip';
     const id = 'R' + (this.d.rakipler.length + 1) + '-' + this.d.gun;
-    this.d.rakipler.push({ id, ad, yer, cekim, fiyat, aktif: true });
+    this.d.rakipler.push({ id, ad, yer, cekim: sayiAl(cekim, 1, 0.1, 5), fiyat: sayiAl(fiyat, 0.9, 0.2, 5), aktif: true });
     this.kronikEkle('rakip', `⚔ ${ad}, ${this.yer(yer)?.ad} konumunda açıldı.`);
     return { ok: true, id };
   }
@@ -1604,18 +1633,24 @@ export class Simulasyon {
   yerEkle({ ad, ilce, tur = 'avm', x, y, gecen = 2200, kira_m2 = 15, m2 = [160, 220, 300] }) {
     const id = 'Y' + (this.d.sehir.yerler.length + 1);
     const il = this.ilce(ilce);
-    this.d.sehir.yerler.push({ id, ad, ilce, tur, x: x ?? il.x + 3, y: y ?? il.y + 3, gecen, kira_m2, m2 });
+    this.d.sehir.yerler.push({ id, ad: String(ad ?? '').replace(/[<>"]/g, '').trim() || 'Yeni konum', ilce, tur, x: x ?? il.x + 3, y: y ?? il.y + 3, gecen: Math.round(sayiAl(gecen, 2200, 50, 50000)), kira_m2: sayiAl(kira_m2, 15, 0, 1000), m2 });
     return { ok: true, id };
   }
 
   kampanyaEkle(kp) {
-    this.ayar.indirim.kampanyalar.push({ ad: kp.ad || 'Kampanya', baslangic: kp.baslangic, bitis: kp.bitis, oran: kp.oran, kategoriler: kp.kategoriler || [], magazalar: kp.magazalar || [] });
+    const gunMu = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x || '');
+    if (!gunMu(kp.baslangic) || !gunMu(kp.bitis)) return { hata: 'Başlangıç ve bitiş tarihini seçin.' };
+    if (kp.bitis < kp.baslangic) return { hata: 'Bitiş tarihi başlangıçtan önce olamaz.' };
+    const oran = Number(kp.oran);
+    if (!(oran > 0 && oran <= 0.9)) return { hata: 'İndirim oranı 0,01 ile 0,90 arasında olmalı (0,2 = %20).' };
+    this.ayar.indirim.kampanyalar.push({ ad: kp.ad || 'Kampanya', baslangic: kp.baslangic, bitis: kp.bitis, oran, kategoriler: kp.kategoriler || [], magazalar: kp.magazalar || [] });
     if (this.d.tarih >= kp.baslangic && this.d.tarih <= kp.bitis) this.kampanyaGuncelle(tarihBilgi(this.d.tarih));
     return { ok: true };
   }
   kampanyaSil(i) { this.ayar.indirim.kampanyalar.splice(i, 1); this.kampanyaGuncelle(tarihBilgi(this.d.tarih)); return { ok: true }; }
 
-  manuelSiparis(kat, adet) {
+  manuelSiparis(kat, istenen) {
+    const adet = Math.round(sayiAl(istenen, 0, 0, 1e6));
     const k = KATEGORILER.find((x) => x.id === kat); if (!k || adet <= 0) return { hata: 'Geçersiz' };
     const birim = k.fiyat * (1 - k.marj) * (0.85 + 0.3 * this.ayar.marka.kalite);
     this.d.depoSiparis.push({ kat, adet, varis: this.d.gun + this.ayar.satin_alma.tedarik_suresi_gun, tutar: adet * birim });
@@ -1648,7 +1683,13 @@ export class Simulasyon {
 
   durumAl() { this.d.rngDurum = this.rng.state(); return this.d; }
   kaydet() { return JSON.stringify(this.durumAl()); }
-  static yukle(json) { return new Simulasyon({ durum: typeof json === 'string' ? JSON.parse(json) : json }); }
+  // Başkasından gelen bir kayıt dosyası ekrana HTML olarak basılamaz: adlardaki < > " işaretleri yüklerken ayıklanır.
+  // Oyunun kendi kayıtlarında bunlar bulunmaz, bu yüzden pahalı ayıklama yalnız gerekince çalışır.
+  static yukle(json) {
+    if (typeof json !== 'string') return new Simulasyon({ durum: json });
+    const temiz = (_, v) => (typeof v === 'string' ? v.replace(/[<>"]/g, '') : v);
+    return new Simulasyon({ durum: /[<>]|\\u00/.test(json) ? JSON.parse(json, temiz) : JSON.parse(json) });
+  }
   kopya() { return Simulasyon.yukle(this.kaydet()); }
 }
 

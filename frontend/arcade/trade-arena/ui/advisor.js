@@ -2,6 +2,7 @@
 // bot sees the viewer's basket instead of its own book and answers with a target portfolio. The difference is
 // shown as close / trim / add / open / flip actions plus a consensus across bots. Paper only, never sent anywhere.
 import { $, $$, esc, html, pct, avatar, fmtDate, price, cls } from './util.js';
+import { parse, cleanBasket } from './saved.js';
 import { simulate, diffBaskets, yearBefore, ACTION_LABEL } from './sim-client.js';
 
 const KEY = 'trade-arena:my-basket';
@@ -10,7 +11,7 @@ let job = null;
 
 export function releaseAdvisor() { job?.cancel(); job = null; }
 
-const load = () => { try { const b = JSON.parse(localStorage.getItem(KEY) || 'null'); if (b && Array.isArray(b.rows)) return b; } catch { /* storage blocked */ } return null; };
+const load = () => { try { return cleanBasket(parse(localStorage.getItem(KEY))); } catch { return null; /* storage blocked */ } };
 const store = b => { try { localStorage.setItem(KEY, JSON.stringify(b)); } catch { /* storage blocked */ } };
 const DEFAULT = { value: 100000, shorts: false, rows: [{ s: 'BTC', w: 30 }, { s: 'ETH', w: 15 }, { s: 'SOL', w: 10 }, { s: 'NVDA', w: 15 }, { s: 'MSFT', w: 10 }] };
 

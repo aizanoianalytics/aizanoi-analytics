@@ -88,7 +88,7 @@ Phrygia and Galatia start with armies only. Victory requires 13 centres.
   trust, simultaneous-elimination cohorts and results.
 - `bot-worker.js`: map/engine imports, ID-validated local bot loading,
   seeded `Math.random` and phase dispatch.
-- `runner.js`: parallel calls, 2,000 ms load/call limits, validated human
+- `runner.js`: parallel calls, 5,000 ms load and 2,000 ms call limits, validated human
   barriers, public fallback notices and cleanup.
 - `map.js`: DPR-aware canvas, union-filled provinces, glowing coasts,
   collision-filtered labels, narrow-screen province codes and replay overlays.

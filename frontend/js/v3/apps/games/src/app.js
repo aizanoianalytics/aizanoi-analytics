@@ -146,7 +146,8 @@ export async function mountArcade(container) {
     if (event.target.closest('[data-close-game],[data-arcade-back]')) closeGame();
   };
   const keydown = (event) => {
-    if (event.key !== 'Escape' || stage.hidden) return;
+    // A cabinet (or an open <select>) may use Escape itself, e.g. Solitaire's deselect.
+    if (event.key !== 'Escape' || stage.hidden || event.defaultPrevented || event.target.closest?.('select')) return;
     event.preventDefault();
     closeGame();
   };

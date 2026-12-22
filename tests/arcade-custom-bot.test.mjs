@@ -130,7 +130,7 @@ async function sharedHarness() {
   };
 }
 
-async function inlineChess(code) {
+async function inlineChess(code, scope = {}) {
   const harness = await sharedHarness();
   const worker = await harness.api.createWorker({
     game: 'chess',
@@ -158,6 +158,7 @@ async function inlineChess(code) {
       assert.fail('Inline workers must not import scripts');
     }
   };
+  Object.setPrototypeOf(sandbox, scope);
   sandbox.self = sandbox;
   const context = vm.createContext(sandbox);
   const source = await worker.blob.text();
@@ -189,6 +190,49 @@ test('chess: actual concatenated inline worker answers legal moves for supported
     assert.equal(messages[1].move, expected);
     assert.equal(messages[1].detail, undefined);
     assert.equal(game.move(messages[1].move).ok, true);
+  }
+});
+
+test('a pasted bot cannot reach storage, the network, other workers or other tabs', async () => {
+  const touched = [];
+  const names = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'indexedDB', 'caches', 'navigator', 'BroadcastChannel', 'Worker', 'importScripts'];
+  // Like a real worker: some names sit on the global itself, others on its prototype chain.
+  const far = {}, near = Object.create(far);
+  names.forEach((name, i) => Object.defineProperty(i % 2 ? far : near, name, { configurable: true, get() { touched.push(name); return { leaked: name }; } }));
+  const code = `
+    const names = ${JSON.stringify(names)};
+    const found = [];
+    for (const name of names) {
+      try { if (self[name] !== undefined) found.push('self.' + name); } catch (e) {}
+      for (let o = Object.getPrototypeOf(self); o; o = Object.getPrototypeOf(o)) if (name in o) found.push('proto.' + name);
+      try { delete self[name]; } catch (e) {}
+      try { Object.defineProperty(self, name, { value: 1 }); found.push('redefined.' + name); } catch (e) {}
+    }
+    exports.move = state => found.length ? found.join(',') : state.legalMoves[0];`;
+  const { context, messages } = await inlineChess(code, near);
+  context.onmessage({ data: { type: 'init', seed: 1 } });
+  assert.equal(messages[0].type, 'ready');
+  const state = context.ChessEngine.create().botState();
+  context.onmessage({ data: { type: 'move', state } });
+  assert.equal(messages[1].move, state.legalMoves[0]);
+  assert.deepEqual(touched, []);
+});
+
+test('every arena still runs an uploaded bot after its worker lost those globals', async () => {
+  for (const arena of ARENAS) {
+    const { api, workers } = await sharedHarness();
+    await api.createWorker({
+      game: arena, workerUrl: `/arcade/${arena}/bot-worker.js`,
+      scripts: [...(arena === 'anatolian-pact' ? [`/arcade/${arena}/map-data.js`] : []), `/arcade/${arena}/engine.js`],
+      code: 'const f = () => null; module.exports = { move: f, act: f, decide: f, negotiate: f, orders: f, retreats: f, builds: f, bet: f };'
+    });
+    const messages = [];
+    const sandbox = { postMessage: message => messages.push(message), importScripts() {}, performance, setTimeout, clearTimeout };
+    sandbox.self = sandbox;
+    vm.createContext(sandbox);
+    vm.runInContext(await workers[0].blob.text(), sandbox, { timeout: 5000 });
+    sandbox.onmessage({ data: { type: 'init', seed: 5, id: 'x', power: 'x', layout: 'x' } });
+    assert.equal(messages[0]?.type, 'ready', `${arena}: ${JSON.stringify(messages[0])}`);
   }
 });
 

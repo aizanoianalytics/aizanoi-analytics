@@ -73,8 +73,32 @@
     wasmReady = true;
     focusCanvas();
     setStatus("Bağlanıyor… sunucudan ilk anlık görüntü bekleniyor");
+    startConnectDeadline();
     pollState();
   };
+
+  // Süre, oyun dosyası indikten sonra ve yalnız sekme görünürken işler: yavaş
+  // bağlantı ya da arka planda açılan sekme kalıcı hataya düşmesin.
+  const startConnectDeadline = () => {
+    clearTimeout(timer);
+    if (failed || connected || !wasmReady || document.hidden) return;
+    timer = setTimeout(() => {
+      if (!connected) fail("Sunucudan ilk anlık görüntü 30 saniye içinde alınamadı (zaman aşımı).", false);
+    }, 30000);
+  };
+
+  // Gizli sekme sunucuyu 3 saniyede bir yoklamaz; dönünce hemen tazelenir.
+  document.addEventListener("visibilitychange", () => {
+    if (failed || !wasmReady) return;
+    if (document.hidden) {
+      clearTimeout(timer);
+      clearTimeout(stateTimer);
+      return;
+    }
+    if (lastTickAt) lastTickAt = Date.now(); // bekleme süresi bayatlık sayılmaz
+    startConnectDeadline();
+    pollState();
+  });
 
   const fullscreenOk = () => document.fullscreenEnabled !== false &&
     !!document.documentElement &&
@@ -167,7 +191,7 @@
 
   const scheduleState = (delay) => {
     clearTimeout(stateTimer);
-    if (failed) return;
+    if (failed || document.hidden) return;
     stateTimer = setTimeout(pollState, delay);
   };
 
@@ -615,9 +639,7 @@
   }
 
   if (canvas) canvas.classList.add("waiting");
-  timer = setTimeout(() => {
-    if (!connected) fail("Sunucudan ilk anlık görüntü 30 saniye içinde alınamadı (zaman aşımı).", false);
-  }, 30000);
+  setStatus("Oyun dosyası indiriliyor… (yaklaşık 6 MB)");
   try {
     load("kb-view.wasm");
     if (!failed) ready();

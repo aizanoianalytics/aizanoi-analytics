@@ -41,21 +41,25 @@ Controls: select a cell; 1–9 or the large keypad enters; Delete/Backspace/Eras
 
 Solitaire lives in this existing module, not a second app or shell. It has its own cabinet tile and public landing card. Klondike draw-1/draw-3 from a seeded shuffle; tableau builds down in alternating colours, only kings fill gaps, foundations build up by suit from aces, exposed tableau cards flip, every mutation is undoable, and the status line reports win, dead-end (no legal move with empty stock), or cards-home progress.
 
-Controls: tap/click the stock to draw or recycle; select a card then its destination; double-tap/double-click sends a card home; Auto-home, Undo (or `U`), draw with `S`, auto-home with `F`, new game with `N`, `Esc` deselects. No persistence beyond the score toolbar; the seven columns collapse gracefully to 320px phones with 44px action targets.
+Controls: tap/click the stock to draw or recycle; select a card then its destination; tap the selected card again to send it home (only a pile's last card can go); a home card can be picked up and put back on the table for −15 points; Auto-home, Undo (or `U`), draw with `S`, auto-home with `F`, new game with `N`, `Esc` deselects (with nothing selected it closes the game). Keyboard focus stays on the played place after each move. Moving cards between columns scores nothing. No persistence beyond the score toolbar; the seven columns collapse gracefully to 320px phones with 44px action targets.
 
 `tests/browser/solitaire.test.mjs` is routine CI acceptance: actual launcher clicks, stock draw/undo round-trip, keyboard draw/undo, redeal validity, responsive layout and teardown.
 
 ## Marble Serpent
 
-Marble Serpent lives in this existing module, not a second app or shell. It has its own cabinet tile and public landing card. A Zuma-like marble shooter on a procedural spiral track: the coil advances from the rim to the inner sanctum, the central idol fires orbs (aim with mouse, touch-drag, or arrow keys; fire with tap, click, or Space), inserted orbs join the chain, runs of 3+ burst with combo-multiplied scoring and cascades, and each cleared chamber quickens the coil and adds colours. Three guards: a breach costs one and resets the chamber; zero guards ends the run; clearing chamber five wins it.
+Marble Serpent lives in this existing module, not a second app or shell. It has its own cabinet tile and public landing card. A Zuma-like marble shooter on a procedural spiral track: the coil advances from the rim to the inner sanctum, the central idol fires orbs (aim with mouse or arrow keys and fire with click or Space; on touch the finger aims while down and fires when lifted), inserted orbs join the chain, runs of 3+ burst with combo-multiplied scoring and cascades, and each cleared chamber quickens the coil and adds colours. Three guards: a breach costs one and resets the chamber; zero guards ends the run; clearing chamber five wins it.
 
-Visuals are procedural canvas paint only — radial-gradient orbs with specular dots, groove track with gold edging, glowing entry portal, animated exit vortex, starfield plus sanctum glow, additive pop particles, floating score text, breach shake/flash, and DPR-aware rendering. No external assets or network calls.
+Visuals are procedural canvas paint only — radial-gradient orbs with specular dots, groove track with gold edging, glowing entry portal, animated exit vortex, starfield plus sanctum glow, additive pop particles, floating score text, breach shake/flash (both off under reduced motion), and DPR-aware rendering. No external assets or network calls.
 
 `tests/browser/zuma.test.mjs` is routine CI acceptance: actual launcher clicks, rendered-scene colour-variety proof, trusted mouse/touch firing, pause/resume, keyboard fire, new-run reset, responsive layout and teardown.
 
 ## Storage
 
-`localStorage['aizanoi-games']` is owned by Arcade and stores local score history only.
+`localStorage['aizanoi-games']` is owned by Arcade and stores local score history only: the latest 20 plays per game, always including the lowest and highest score. Unreadable or wrongly shaped data counts as empty.
+
+## Input and pausing
+
+Cabinets take keys through `AizanoiGames.acceptsKey` (window active, no modifier, no editable or foreign focus) and treat held keys as one press for restart, pause and hard drop. Snake, Strata Breaker, Blockfall, Marble Serpent and the Mines clock pause when the tab is hidden or the OS window is minimised (`AizanoiGames.onScreen`). Running numbers use `aria-live="off"`; milestones go through `liveRegion`.
 
 ## Legacy compatibility inside the module
 
@@ -74,6 +78,7 @@ The launcher owns its click listener, active/pending game script nodes and expli
 ## Tests
 
 - `../../../../../tests/aizanoi-os-games-module.test.mjs` — manifest, ownership, storage, path and cleanup contracts.
+- `../../../../../tests/arcade-cabinets.test.mjs` — runs the real cabinets on a stub DOM (`tests/arcade-mini-dom.mjs`): input, pausing, focus, scores and teardown.
 - `../../../../../tests/browser/arcade-module.test.mjs` — real Chromium launch/play/close plus pending-load invalidation coverage.
 
 Private files under `src/` and `assets/` are not cross-module APIs.

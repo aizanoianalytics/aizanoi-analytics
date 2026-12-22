@@ -5,14 +5,14 @@
 
   function mount(container) {
     const utils = window.AizanoiGames;
-    let board, revealed, flagged, first, over, won, startedAt, timer = null, longPressTimer = null, suppressNextClick = false;
+    let board, revealed, flagged, first, over, won, startedAt, timer = null, longPressTimer = null, pressX = 0, pressY = 0, suppressNextClick = false, touchFlaggedAt = -Infinity;
     let paused = false, pauseStarted = 0, flagMode = false, focusX = 0, focusY = 0, disposed = false;
 
     container.innerHTML = `
       <div class="ag-cab" data-game="mines">
         <div class="ag-hud">
-          <div class="ag-stat"><span>Mines left</span><output id="mines-counter">015</output></div>
-          <div class="ag-stat"><span>Time</span><output id="mines-timer">000</output></div>
+          <div class="ag-stat"><span>Mines left</span><output id="mines-counter" aria-live="off">015</output></div>
+          <div class="ag-stat"><span>Time</span><output id="mines-timer" aria-live="off">000</output></div>
           <button class="ag-btn" type="button" data-mines-mode aria-pressed="false" aria-label="Flag mode. When on, tapping a cell places or removes a flag instead of revealing it.">Flag mode: off</button>
         </div>
         <div class="ag-mines-board"><div class="ag-mines-grid" id="mines-grid" role="group" aria-label="Survey Mines field, ${H} rows by ${W} columns. Use arrow keys to move, Enter to reveal and F to flag."></div></div>
@@ -68,6 +68,7 @@
       timer = setInterval(() => {
         if (!container.isConnected) { dispose(); return; }
         if (over) { stopClock(); return; }
+        if (!paused && !utils.onScreen(container)) { togglePause(); return; }
         if (!paused) updateCounters();
       }, 500);
     }
@@ -110,14 +111,25 @@
       const cell = event.target.closest('.ag-cell');
       if (!cell) return;
       event.preventDefault();
+      // Android fires contextmenu for the same long press that the timer handles: one press, one flag.
+      if (longPressTimer) { cancelLongPress(); suppressNextClick = true; touchFlaggedAt = event.timeStamp; }
+      else if (event.timeStamp - touchFlaggedAt < 1200) return;
       toggleFlag(+cell.dataset.x, +cell.dataset.y);
+    }
+    function onPointerMove(event) {
+      // A resting finger jitters by a few pixels; only a real drag cancels the long press.
+      if (longPressTimer && Math.hypot(event.clientX - pressX, event.clientY - pressY) > 10) cancelLongPress();
     }
     function cancelLongPress() { if (longPressTimer) clearTimeout(longPressTimer); longPressTimer = null; }
     function onPointerDown(event) {
+      // A long press whose click never came (the finger slid off) must not swallow this new tap.
+      suppressNextClick = false; touchFlaggedAt = -Infinity;
+      cancelLongPress();
       const cell = event.target.closest('.ag-cell');
-      if (!cell || event.pointerType !== 'touch') return;
+      if (!cell || event.pointerType !== 'touch' || event.isPrimary === false) return;
+      pressX = event.clientX; pressY = event.clientY;
       const x = +cell.dataset.x, y = +cell.dataset.y;
-      longPressTimer = setTimeout(() => { longPressTimer = null; suppressNextClick = true; toggleFlag(x, y); }, 480);
+      longPressTimer = setTimeout(() => { longPressTimer = null; suppressNextClick = true; touchFlaggedAt = performance.now(); toggleFlag(x, y); }, 480);
     }
     function setFocus(x, y, move = true) {
       const old = cells[focusY * W + focusX];
@@ -145,7 +157,7 @@
     }
     function onKey(event) {
       if (!utils.acceptsKey(container, event, null)) return;
-      if (event.key.toLowerCase() === 'p' && !over && !event.target.closest?.('.ag-cell')) { event.preventDefault(); togglePause(); }
+      if (event.key.toLowerCase() === 'p' && !over) { event.preventDefault(); if (!event.repeat) togglePause(); }
     }
     function onVisibility() { if (document.hidden && !paused && !over && startedAt) togglePause(); }
 
@@ -254,7 +266,7 @@
       grid.removeEventListener('pointerdown', onPointerDown);
       grid.removeEventListener('pointerup', cancelLongPress);
       grid.removeEventListener('pointercancel', cancelLongPress);
-      grid.removeEventListener('pointermove', cancelLongPress);
+      grid.removeEventListener('pointermove', onPointerMove);
       grid.removeEventListener('keydown', onGridKeydown);
       modeBtn.removeEventListener('click', onMode);
       window.removeEventListener('keydown', onKey);
@@ -267,7 +279,7 @@
     grid.addEventListener('pointerdown', onPointerDown);
     grid.addEventListener('pointerup', cancelLongPress);
     grid.addEventListener('pointercancel', cancelLongPress);
-    grid.addEventListener('pointermove', cancelLongPress);
+    grid.addEventListener('pointermove', onPointerMove);
     grid.addEventListener('keydown', onGridKeydown);
     modeBtn.addEventListener('click', onMode);
     window.addEventListener('keydown', onKey);

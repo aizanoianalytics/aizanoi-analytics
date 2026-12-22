@@ -4,21 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aizanoi Mağaza Stüdyosu</title>
+  <meta name="description" content="Kurgusal bir moda perakende zincirini yönetin: mağaza açın, kadro kurun, fiyat ve kampanya deneyin; satış, stok ve kâr canlı simülasyondan çıkar. Hesap gerekmez, veriler tarayıcınızda kalır.">
+  <link rel="canonical" href="/arcade/magaza-studyosu/">
+  <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="ui/stil.css">
 </head>
 <body>
   <header id="ust">
     <div class="logo"><span class="logo-kare">A</span><div><b id="marka-adi">Aizanoi</b><small>Mağaza Stüdyosu</small></div></div>
     <div class="saat"><div id="tarih">—</div><div id="saat-hava">—</div></div>
-    <div class="hiz" id="hiz">
-      <button data-hiz="0" title="Duraklat (Boşluk)">⏸</button>
+    <div class="hiz" id="hiz" role="group" aria-label="Oyun hızı">
+      <button data-hiz="0" title="Duraklat (Boşluk)" aria-label="Duraklat">⏸</button>
       <button data-hiz="1" class="aktif" title="1×">1×</button>
       <button data-hiz="4" title="4×">4×</button>
       <button data-hiz="16" title="16×">16×</button>
       <button data-hiz="64" title="64×">64×</button>
-      <button data-ileri="1" title="Bir gün ileri">+1g</button>
-      <button data-ileri="7" title="Bir hafta ileri">+1h</button>
-      <button data-ileri="30" title="Bir ay ileri">+1a</button>
+      <button data-ileri="1" title="Bir gün ileri" aria-label="Bir gün ileri sar">+1g</button>
+      <button data-ileri="7" title="Bir hafta ileri" aria-label="Bir hafta ileri sar">+1h</button>
+      <button data-ileri="30" title="Bir ay ileri" aria-label="Bir ay ileri sar">+1a</button>
     </div>
     <div class="ust-kpi">
       <div><small>Kasa</small><b id="k-kasa">—</b></div>
@@ -27,18 +30,18 @@
       <div><small>Mağaza</small><b id="k-magaza">—</b></div>
     </div>
     <div class="ust-arac">
-      <button id="hizli-kaydet" class="ikon-btn" title="Hızlı kaydet (tarayıcı belleği)">💾</button>
-      <button id="yardim-btn" class="ikon-btn" title="Yardım ve kısayollar (?)">?</button>
-      <button id="tema" title="Açık / koyu tema"></button>
+      <button id="hizli-kaydet" class="ikon-btn" title="Hızlı kaydet (tarayıcı belleği)" aria-label="Hızlı kaydet">💾</button>
+      <button id="yardim-btn" class="ikon-btn" title="Yardım ve kısayollar (?)" aria-label="Yardım ve kısayollar">?</button>
+      <button id="tema" title="Açık / koyu tema" aria-label="Açık tema"></button>
     </div>
   </header>
-  <nav id="sekmeler"></nav>
+  <nav id="sekmeler" aria-label="Paneller"></nav>
   <main id="icerik"></main>
-  <div id="bildirim"></div>
+  <div id="bildirim" role="status"></div>
   <div id="ipucu-kutu"></div>
   <div id="yardim-modal" class="modal gizli" role="dialog" aria-modal="true" aria-labelledby="yardim-baslik">
     <div class="modal-ic">
-      <div class="satir"><h3 id="yardim-baslik" style="margin:0">Mağaza Stüdyosu — Hızlı Rehber</h3><button id="yardim-kapat" class="btn kucuk" style="margin-left:auto">✕</button></div>
+      <div class="satir"><h3 id="yardim-baslik" style="margin:0">Mağaza Stüdyosu — Hızlı Rehber</h3><button id="yardim-kapat" class="btn kucuk" style="margin-left:auto" aria-label="Rehberi kapat">✕</button></div>
       <p class="ipucu">Kurgusal 3–5 mağazalı moda perakende zinciri. Tüm sonuçlar günlük talep (Huff + yaya), mağaza içi 5 dakikalık ajanlar ve 4857/1475 iş hukuku kurallarından kendiliğinden doğar.</p>
       <ol class="rehber-liste">
         <li><b>Genel Bakış &amp; Mağaza:</b> Şehri ve canlı kat planını izleyin; kişiye tıklayarak verim, moral, tazminat önizlemesi veya sepet görün.</li>
@@ -58,7 +61,7 @@
       </div>
     </div>
   </div>
-  <div id="ilerleme" class="gizli"><div class="kutu"><div id="ilerleme-metin">Hesaplanıyor…</div><div class="cubuk"><i id="ilerleme-cubuk"></i></div></div></div>
+  <div id="ilerleme" class="gizli"><div class="kutu"><div id="ilerleme-metin">Hesaplanıyor…</div><div class="cubuk" id="ilerleme-olcer" role="progressbar" aria-label="İlerleme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ilerleme-cubuk"></i></div></div></div>
   <script type="module" src="ui/app.js"></script>
 </body>
 </html>

@@ -10,6 +10,12 @@ export function hash32(str) {
   return h >>> 0;
 }
 
+// Form alanından gelen sayı: boş, eksik ya da sayı olmayan değerde varsayılana döner, sonucu sınırlar içinde tutar.
+export function sayiAl(v, varsayilan, min, max) {
+  const n = v === '' || v == null || typeof v === 'boolean' ? NaN : Number(v);
+  return Math.max(min, Math.min(max, Number.isFinite(n) ? n : varsayilan));
+}
+
 export class Rng {
   constructor(seed) {
     this.s = (typeof seed === 'string' ? hash32(seed) : seed >>> 0) || 0x9e3779b9;

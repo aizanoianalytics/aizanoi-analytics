@@ -2,7 +2,7 @@
 import { Simulasyon } from '../engine/sim.js';
 import { KATEGORILER } from '../engine/config.js';
 import { cizgi, PALET } from './grafik.js';
-import { hash32 } from '../engine/rng.js';
+import { hash32, sayiAl } from '../engine/rng.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -11,11 +11,11 @@ const MUDAHALELER = [
     uygula: (s, f) => s.yeniMagazaAc({ yer: f.yer, m2: Number(f.m2), kurulumGun: 45 }) },
   { id: 'kapat', ad: 'Mağaza kapat', alanlar: (s) => magSec(s), uygula: (s, f) => s.magazaKapat(f.mag) },
   { id: 'sd_ekle', ad: 'Satış danışmanı ekle (norm +)', alanlar: (s) => magSec(s) + ` Kişi <input name="n" type="number" value="1" style="width:50px"> <select name="pt"><option value="false">FT</option><option value="true">PT</option></select>`,
-    uygula: (s, f) => { const m = s.magaza(f.mag); if (!m) return { hata: 'Mağaza yok' }; const n = Math.max(1, Number(f.n) || 1); const pt = f.pt === 'true'; for (let i = 0; i < n; i++) s.pozisyonAc(m.id, 'SD', pt); if (pt) m.norm.PT += n; else m.norm.SD += n; return { ok: true }; } },
+    uygula: (s, f) => { const m = s.magaza(f.mag); if (!m) return { hata: 'Mağaza yok' }; const n = Math.round(sayiAl(f.n, 1, 1, 20)); const pt = f.pt === 'true'; for (let i = 0; i < n; i++) s.pozisyonAc(m.id, 'SD', pt); if (pt) m.norm.PT += n; else m.norm.SD += n; return { ok: true }; } },
   { id: 'sd_cikar', ad: 'Satış danışmanı çıkar (FT)', alanlar: (s) => magSec(s) + ` Kişi <input name="n" type="number" value="1" style="width:50px">`,
     uygula: (s, f) => {
       const m = s.magaza(f.mag); if (!m) return { hata: 'Mağaza yok' };
-      const n = Math.max(1, Number(f.n) || 1);
+      const n = Math.round(sayiAl(f.n, 1, 1, 20));
       const sd = s.personel(m).filter((k) => k.rol === 'SD' && k.calisma === 'FT').sort((a, b) => a.satis - b.satis);
       const cikarilan = Math.min(n, sd.length);
       if (!cikarilan) return { hata: `${m.ad} mağazasında çıkarılacak FT satış danışmanı yok.` };
@@ -24,22 +24,22 @@ const MUDAHALELER = [
       return { ok: true };
     } },
   { id: 'mudur_takas', ad: 'Müdürleri takas et', alanlar: (s) => magSec(s, 'a') + ' ⇄ ' + magSec(s, 'b', 1), uygula: (s, f) => s.mudurTakas(f.a, f.b) },
-  { id: 'fiyat', ad: 'Genel fiyat konumu', alanlar: () => `Çarpan <input name="v" type="number" step="0.05" value="0.9" style="width:70px">`, uygula: (s, f) => { s.ayar.marka.fiyat_konumu = Number(f.v); } },
-  { id: 'pazarlama', ad: 'Pazarlama bütçesi çarpanı', alanlar: () => `Çarpan <input name="v" type="number" step="0.25" value="2" style="width:70px">`, uygula: (s, f) => { for (const k in s.ayar.pazarlama) s.ayar.pazarlama[k] *= Number(f.v); } },
-  { id: 'ucret', ad: 'Tüm kadroya zam', alanlar: () => `Oran <input name="v" type="number" step="0.05" value="0.15" style="width:70px">`, uygula: (s, f) => { for (const k of Object.values(s.d.kisiler)) k.ucret *= 1 + Number(f.v); s.ayar.insan_kaynaklari.piyasa_ucret_carpani *= 1 + Number(f.v) * 0.0; } },
-  { id: 'prim', ad: 'Prim sistemi', alanlar: () => `<select name="v"><option value="ciro_payi">Ciro payı</option><option value="hedef">Hedef</option><option value="yok">Yok</option></select> havuz <input name="o" type="number" step="0.005" value="0.03" style="width:70px">`, uygula: (s, f) => { s.ayar.insan_kaynaklari.prim_sistemi = f.v; s.ayar.insan_kaynaklari.prim_havuzu_orani = Number(f.o); } },
+  { id: 'fiyat', ad: 'Genel fiyat konumu', alanlar: () => `Çarpan <input name="v" type="number" step="0.05" value="0.9" style="width:70px">`, uygula: (s, f) => { s.ayar.marka.fiyat_konumu = sayiAl(f.v, s.ayar.marka.fiyat_konumu, 0.3, 3); } },
+  { id: 'pazarlama', ad: 'Pazarlama bütçesi çarpanı', alanlar: () => `Çarpan <input name="v" type="number" step="0.25" value="2" style="width:70px">`, uygula: (s, f) => { for (const k in s.ayar.pazarlama) s.ayar.pazarlama[k] *= sayiAl(f.v, 1, 0, 20); } },
+  { id: 'ucret', ad: 'Tüm kadroya zam', alanlar: () => `Oran <input name="v" type="number" step="0.05" value="0.15" style="width:70px">`, uygula: (s, f) => { for (const k of Object.values(s.d.kisiler)) k.ucret *= 1 + sayiAl(f.v, 0, -0.9, 5); } },
+  { id: 'prim', ad: 'Prim sistemi', alanlar: () => `<select name="v"><option value="ciro_payi">Ciro payı</option><option value="hedef">Hedef</option><option value="yok">Yok</option></select> havuz <input name="o" type="number" step="0.005" value="0.03" style="width:70px">`, uygula: (s, f) => { s.ayar.insan_kaynaklari.prim_sistemi = f.v; s.ayar.insan_kaynaklari.prim_havuzu_orani = sayiAl(f.o, 0.03, 0, 0.5); } },
   { id: 'kampanya', ad: 'İndirim kampanyası', alanlar: () => `%<input name="v" type="number" step="0.05" value="0.25" style="width:60px"> süre <input name="g" type="number" value="10" style="width:50px"> gün`,
-    uygula: (s, f) => { const bas = s.d.tarih; const d = new Date(bas + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + Number(f.g)); s.kampanyaEkle({ ad: 'Deney kampanyası', baslangic: bas, bitis: d.toISOString().slice(0, 10), oran: Number(f.v) }); } },
+    uygula: (s, f) => { const bas = s.d.tarih; const d = new Date(bas + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + Math.round(sayiAl(f.g, 10, 0, 365))); return s.kampanyaEkle({ ad: 'Deney kampanyası', baslangic: bas, bitis: d.toISOString().slice(0, 10), oran: Number(f.v) }); } },
   { id: 'kabin_kasa', ad: 'Kabin / kasa ekle', alanlar: (s) => magSec(s) + ` +kabin <input name="k" type="number" value="2" style="width:50px"> +kasa <input name="c" type="number" value="1" style="width:50px">`,
-    uygula: (s, f) => { const m = s.magaza(f.mag); s.magazaGuncelle(m.id, { kabin: m.kabin + Number(f.k), kasaSayisi: m.kasaSayisi + Number(f.c) }); } },
+    uygula: (s, f) => { const m = s.magaza(f.mag); if (!m) return { hata: 'Mağaza yok' }; return s.magazaGuncelle(m.id, { kabin: m.kabin + sayiAl(f.k, 0, 0, 6), kasaSayisi: m.kasaSayisi + sayiAl(f.c, 0, 0, 4) }); } },
   { id: 'vm', ad: 'Mağaza yenileme (dekor)', alanlar: (s) => magSec(s), uygula: (s, f) => s.magazaGuncelle(f.mag, { vmYenile: true }) },
-  { id: 'vitrin_dongu', ad: 'Vitrin değişim döngüsü', alanlar: () => `Gün <input name="v" type="number" value="14" style="width:60px">`, uygula: (s, f) => { s.ayar.operasyon.vitrin_degisim_gun = Number(f.v); } },
-  { id: 'sgk', ad: 'Yan hak oranı', alanlar: () => `Oran <input name="v" type="number" step="0.05" value="0.2" style="width:60px">`, uygula: (s, f) => { s.ayar.bordro.yan_hak_orani = Number(f.v); } },
-  { id: 'stok_kapsama', ad: 'Stok kapsama hedefi', alanlar: () => `Gün <input name="v" type="number" value="50" style="width:60px">`, uygula: (s, f) => { s.ayar.satin_alma.kapsama_gun_hedef = Number(f.v); } },
-  { id: 'kalite', ad: 'Ürün kalitesi', alanlar: () => `<input name="v" type="number" step="0.05" value="0.8" style="width:60px">`, uygula: (s, f) => { s.ayar.marka.kalite = Number(f.v); } },
-  { id: 'rakip', ad: 'Rakip açılır (dış şok)', alanlar: (s) => `Konum <select name="yer">${s.d.sehir.yerler.map((y) => `<option value="${y.id}">${y.ad}</option>`).join('')}</select> çekim <input name="c" type="number" step="0.1" value="1.2" style="width:60px">`, uygula: (s, f) => s.rakipEkle({ yer: f.yer, ad: 'Deney rakibi', cekim: Number(f.c), fiyat: 0.85 }) },
+  { id: 'vitrin_dongu', ad: 'Vitrin değişim döngüsü', alanlar: () => `Gün <input name="v" type="number" value="14" style="width:60px">`, uygula: (s, f) => { s.ayar.operasyon.vitrin_degisim_gun = sayiAl(f.v, 14, 1, 365); } },
+  { id: 'sgk', ad: 'Yan hak oranı', alanlar: () => `Oran <input name="v" type="number" step="0.05" value="0.2" style="width:60px">`, uygula: (s, f) => { s.ayar.bordro.yan_hak_orani = sayiAl(f.v, 0.2, 0, 2); } },
+  { id: 'stok_kapsama', ad: 'Stok kapsama hedefi', alanlar: () => `Gün <input name="v" type="number" value="50" style="width:60px">`, uygula: (s, f) => { s.ayar.satin_alma.kapsama_gun_hedef = sayiAl(f.v, 50, 1, 365); } },
+  { id: 'kalite', ad: 'Ürün kalitesi', alanlar: () => `<input name="v" type="number" step="0.05" value="0.8" style="width:60px">`, uygula: (s, f) => { s.ayar.marka.kalite = sayiAl(f.v, s.ayar.marka.kalite, 0.2, 1); } },
+  { id: 'rakip', ad: 'Rakip açılır (dış şok)', alanlar: (s) => `Konum <select name="yer">${s.d.sehir.yerler.map((y) => `<option value="${y.id}">${y.ad}</option>`).join('')}</select> çekim <input name="c" type="number" step="0.1" value="1.2" style="width:60px">`, uygula: (s, f) => s.rakipEkle({ yer: f.yer, ad: 'Deney rakibi', cekim: f.c, fiyat: 0.85 }) },
   { id: 'senaryo', ad: 'Stres senaryosu', alanlar: () => `<select name="v"><option value="zorlu">Zorlu pazar</option><option value="durgunluk">18 ay durgunluk</option><option value="belirsiz">Belirsiz konumlar</option></select>`, uygula: (s, f) => s.senaryoUygula(f.v) },
-  { id: 'saat', ad: 'Çalışma saatleri', alanlar: () => `Açılış <input name="a" type="number" value="10" style="width:50px"> Kapanış <input name="k" type="number" value="21" style="width:50px">`, uygula: (s, f) => { s.ayar.vardiya.acilis = Number(f.a); s.ayar.vardiya.kapanis = Number(f.k); } },
+  { id: 'saat', ad: 'Çalışma saatleri', alanlar: () => `Açılış <input name="a" type="number" value="10" style="width:50px"> Kapanış <input name="k" type="number" value="21" style="width:50px">`, uygula: (s, f) => { s.ayar.vardiya.acilis = sayiAl(f.a, 10, 6, 20); s.ayar.vardiya.kapanis = sayiAl(f.k, 21, 7, 24); } },
   { id: 'sadakat_kapat', ad: 'Sadakat programını kapat', alanlar: () => '', uygula: (s) => { s.ayar.sadakat.aktif = false; } },
 ];
 
@@ -59,11 +59,14 @@ export function labKur(el, app) {
     </div>
     <div class="kart"><h3>Sonuç</h3><div id="l-sonuc"><p class="soluk">Henüz deney çalıştırılmadı.</p></div></div></div>`;
   const liste = [];
+  // Yeni müdahale eklerken ya da silerken öbür satırlara yazılmış değerler kaybolmaz
+  const formOku = () => liste.forEach((m, i) => { const kutu = el.querySelector(`#l-mud [data-i="${i}"]`); if (!kutu) return; m.form = {}; kutu.querySelectorAll('[name]').forEach((x) => (m.form[x.name] = x.value)); });
   const ciz = () => {
-    el.querySelector('#l-mud').innerHTML = liste.length ? liste.map((m, i) => `<div class="kart ic-kart" style="margin-bottom:6px" data-i="${i}"><div class="satir"><b>${m.tanim.ad}</b> ${m.tanim.alanlar(s)} <button class="btn kucuk tehlike" data-sil="${i}">✕</button></div></div>`).join('') : '<p class="soluk">Müdahale ekleyin (ör. yeni mağaza aç, satış danışmanı ekle).</p>';
-    el.querySelectorAll('[data-sil]').forEach((b) => b.onclick = () => { liste.splice(Number(b.dataset.sil), 1); ciz(); });
+    el.querySelector('#l-mud').innerHTML = liste.length ? liste.map((m, i) => `<div class="kart ic-kart" style="margin-bottom:6px" data-i="${i}"><div class="satir"><b>${m.tanim.ad}</b> ${m.tanim.alanlar(s)} <button class="btn kucuk tehlike" data-sil="${i}" aria-label="Müdahaleyi kaldır">✕</button></div></div>`).join('') : '<p class="soluk">Müdahale ekleyin (ör. yeni mağaza aç, satış danışmanı ekle).</p>';
+    el.querySelectorAll('[data-sil]').forEach((b) => b.onclick = () => { formOku(); liste.splice(Number(b.dataset.sil), 1); ciz(); });
+    liste.forEach((m, i) => { if (m.form) el.querySelectorAll(`#l-mud [data-i="${i}"] [name]`).forEach((x) => { if (x.name in m.form) x.value = m.form[x.name]; }); });
   };
-  el.querySelector('#l-ekle').onclick = () => { liste.push({ tanim: MUDAHALELER.find((m) => m.id === el.querySelector('#l-ekle-tur').value) }); ciz(); };
+  el.querySelector('#l-ekle').onclick = () => { formOku(); liste.push({ tanim: MUDAHALELER.find((m) => m.id === el.querySelector('#l-ekle-tur').value) }); ciz(); };
   ciz();
   const HAZIR = [
     ['Tepe saatlere PT ekle', [{ id: 'sd_ekle', f: { mag: s.aktifMagazalar()[0]?.id, n: 2, pt: 'true' } }]],
@@ -77,7 +80,8 @@ export function labKur(el, app) {
   el.querySelector('#l-hazir').innerHTML = HAZIR.map((h, i) => `<button class="btn kucuk" data-h="${i}">${h[0]}</button>`).join('');
   el.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => { const h = HAZIR[Number(b.dataset.h)]; calistir(app, el, h[1].map((x) => ({ tanim: MUDAHALELER.find((m) => m.id === x.id), form: x.f })), 365, 3, h[0]); });
   el.querySelector('#l-kos').onclick = () => {
-    const formlu = liste.map((m, i) => { const kutu = el.querySelector(`[data-i="${i}"]`); const f = {}; kutu.querySelectorAll('[name]').forEach((x) => (f[x.name] = x.value)); return { tanim: m.tanim, form: f }; });
+    formOku();
+    const formlu = liste.map((m) => ({ tanim: m.tanim, form: { ...m.form } }));
     if (!formlu.length) { app.bildir('Önce bir müdahale ekleyin.'); return; }
     calistir(app, el, formlu, Number(el.querySelector('#l-ufuk').value), Number(el.querySelector('#l-tohum').value), formlu.map((m) => m.tanim.ad).join(' + '));
   };
@@ -109,7 +113,7 @@ async function calistir(app, el, mudahaleler, ufuk, nTohum, baslik) {
       sonuclar.push({ A, B, seriA, seriB });
     }
   };
-  await app.gorevCalistir('Deney çalışıyor', ilerle());
+  try { await app.gorevCalistir('Deney çalışıyor', ilerle()); } catch (err) { app.bildir('⚠ Deney yarıda kaldı: ' + (err?.message || 'bilinmeyen hata')); return; }
   const b = app.bicim;
   const tamKar = (sim) => nakitKar(sim);
   const ozet = (sim, gun) => {

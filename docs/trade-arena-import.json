@@ -1424,17 +1424,17 @@
     },
     {
       "path": "index.html",
-      "sha256": "e9f143b45bf6c02d7a98c6c9cb49a0b169febadeaa65ada99836db1d9def86a4",
+      "sha256": "9b3928e9d52e3f4830329a6c6f8e9e61c366e4198dc798484f20fffacb2ebe9a",
       "sourceSha256": "902c9cf8eaa7f66bdbaa9359c02c6621444028e68e39499e560aae2f6deabd69"
     },
     {
       "path": "index.md",
-      "sha256": "1619c5f8944b6b33bdb764aa4c5b748c7dfa6ca0ffa888f8162e5b7796893fc0",
+      "sha256": "97fbbb091da204f00521a028d6aeea3702fe7c353f14a92df536b44278d234bd",
       "sourceSha256": null
     },
     {
       "path": "ui/advisor.js",
-      "sha256": "65a8253824fc2ba5fb0772903a76be8764f68f7c8282cc6007b485997a829dc5",
+      "sha256": "0250959795b268558937c890a94a08d33fdace5f1d52b2e364b9adeb1dc03b93",
       "sourceSha256": "da5cf4cf9e1ee5f607b65c3eda11d283be814d0f66bac19eff2af97ed51a55e0",
       "added": "2026-11-03"
     },
@@ -1445,7 +1445,7 @@
     },
     {
       "path": "ui/app.js",
-      "sha256": "2fa8f9de45b83f2b1ad974e023ec8131f4b1eb73986c9a212dbc70a94b9bcf16",
+      "sha256": "8ad8841fd2be775c5dbd5911106bacb348026e0282d83c0b0e96e5e0d2631758",
       "sourceSha256": "8c15a87f0c88b3708c62da28283d51fad52967e1c246dae07deda76d4d63c466"
     },
     {
@@ -1460,7 +1460,7 @@
     },
     {
       "path": "ui/explorer.js",
-      "sha256": "abde51b1ef8cdb9a11a7b47aa12ef20a7b5a1bb50c1b9da1fc6ddc28da390d3b",
+      "sha256": "52d1d8168d30e568aa3d5a1e9519bda00f69b81f32c43a72f20ddebda56a248f",
       "sourceSha256": "a3022b212c2ad250d0ca82895f86b07f64f055b167408aa08ae1ad9537980fac"
     },
     {
@@ -1482,17 +1482,17 @@
     },
     {
       "path": "ui/race-chart.js",
-      "sha256": "65828a9d00a5c020edbb94bc458447455c8d51715b5291c6b9d4c2842fdd0789",
+      "sha256": "70a603188ec4dd1c93b8a8c63522176b3786c75b39c4f3641293f38d564f23a2",
       "sourceSha256": "4d0588d664bf7711cd25494130f4bf9f15609c3b9c64c6ec065e33d95c3b6454"
     },
     {
       "path": "ui/race-view.js",
-      "sha256": "335887dae7abae543407c834f150fcf30b2b5ab763a719047aadb828416c6744",
+      "sha256": "c98a138493fdf509b25c42835a6c1563165a213020592e445ac143e4df0dedda",
       "sourceSha256": "4f762ee58e9f977ea26a8bd0ee8ad143464777f170bb76a743a06f534778af64"
     },
     {
       "path": "ui/race-worker.js",
-      "sha256": "ce39d13304a17a1d2eded079235231665dda75c322f5609735005fc737f5b08b",
+      "sha256": "b94e29c59d315aacd25681a4d2846f634abe32648960c97f11a860bae9c1a956",
       "sourceSha256": "7855727a79da8d1e7992da9382bf1d3255d402fff1ae6c8e0e9adb210d9b0780"
     },
     {
@@ -1513,7 +1513,7 @@
     },
     {
       "path": "ui/util.js",
-      "sha256": "4db0f42cff22e341c0472960bd50e8a6d6b2a84a3912d71aac2ed16d44528ef7",
+      "sha256": "9ca71a4e598619e91dc7018b2fa898bb23ff4dc8b7718bdd2198af8cf6de62b4",
       "sourceSha256": "b2258e971ee051bbf7a421fe626cf18776f945523c8c0e8acd231d394060d26f"
     },
     {
