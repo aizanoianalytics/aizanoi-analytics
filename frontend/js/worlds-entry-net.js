@@ -89,9 +89,9 @@
     el.innerHTML = `
       <div class="runtime-message" role="alert">
         <h2>This world needs WebGL 2</h2>
-        <p>Your browser reported no WebGL 2 context. On iPhone or iPad, update iOS in
-        Settings → General → Software Update (iOS 15 or newer). On desktop, update
-        your browser or enable hardware acceleration.</p>
+        <p>Your browser cannot draw 3D scenes this way yet. On an iPhone or iPad, update to
+        iOS 15 or newer in Settings → General → Software Update. On a computer, update
+        your browser or switch on hardware acceleration in its settings.</p>
         <p><small>${escapeHtml(osHint || navigator.userAgent.slice(0, 140))}</small></p>
       </div>`;
     state.webgl2MessageShownFor = worldName || 'world';

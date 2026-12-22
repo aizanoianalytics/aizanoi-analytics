@@ -20,7 +20,7 @@ export const CITY = {
   scaleMetres: 800,
   period: 'c. AD 225',
   boundary: 'Penkalas Valley Urban Core (compact reconstruction)',
-  description: 'A source-led, navigable 3D reconstruction of Roman Aizanoi in Phrygia Epiktetos: featuring the best-preserved pseudodipteral Temple of Zeus above its vaulted underground chamber, the Macellum (where a copy of the Edict on Maximum Prices was carved in AD 301, about 75 years after this scene), the unified theatre-stadium axis, and Roman bridges spanning the Penkalas river. Building geometry is a compressed-layout Blender kit reconstruction; monument placement follows the archaeological survey.',
+  description: 'A 3D reconstruction of Roman Aizanoi in Phrygia that you can walk through: the Temple of Zeus above its vaulted chamber, the round Macellum (where Diocletian’s Edict on Maximum Prices was carved in AD 301, about 75 years after this scene), the theatre and stadium on one axis, and the bridges over the Penkalas. The monuments stand where the archaeological survey puts them, on a plan drawn closer together than the real one.',
 };
 
 export const SOURCES = [
@@ -39,10 +39,10 @@ export const SOURCES = [
 export const REGIONS = [
   { id: 'sanctuary', name: 'Zeus Sanctuary & Civic Core', x: -55, z: -10, w: 150, d: 170, note: 'Temple of Zeus, Agora, Propylon and Bouleuterion.' },
   { id: 'west-quarter', name: 'Western Residential Quarter', x: -160, z: -30, w: 150, d: 230, note: 'Street-facing Roman housing west of the civic core.' },
-  { id: 'east-quarter', name: 'Eastern Residential Quarter', x: 130, z: -40, w: 150, d: 220, note: 'Housing, shops, and workshops east of the Penkalas.' },
-  { id: 'bath-quarter', name: 'Great Bath & Palaestra', x: -155, z: 115, w: 150, d: 110, note: 'Imperial bath-gymnasium complex.' },
-  { id: 'spectacle', name: 'Theatre–Stadium District', x: -115, z: 210, w: 130, d: 190, note: 'Unique conjoined spectacle complex on a single continuous axis.' },
-  { id: 'south', name: 'Southern Civic & Macellum', x: 0, z: -140, w: 180, d: 150, note: 'Circular Macellum and colonnaded procession route.' },
+  { id: 'east-quarter', name: 'Eastern Residential Quarter', x: 130, z: -40, w: 150, d: 220, note: 'Housing, shops and workshops east of the Penkalas.' },
+  { id: 'bath-quarter', name: 'Great Bath & Palaestra', x: -155, z: 115, w: 150, d: 110, note: 'Roman baths with an exercise yard.' },
+  { id: 'spectacle', name: 'Theatre–Stadium District', x: -115, z: 210, w: 130, d: 190, note: 'A theatre and a stadium built back to back on one axis.' },
+  { id: 'south', name: 'Southern Civic & Macellum', x: 0, z: -140, w: 180, d: 150, note: 'The round Macellum and the colonnaded street.' },
 ];
 
 export const STREETS = [
@@ -53,7 +53,7 @@ export const STREETS = [
 
 // The level describes the monument on the ground, never the model on screen:
 // every shape here is a reconstruction fitted to those remains.
-const E_ARCH = { level: 'archaeological', note: 'Excavated or standing remains; the complete form shown is a reconstruction.' };
+const E_ARCH = { level: 'archaeological', note: 'Excavated or standing remains; the complete building shown is a reconstruction.' };
 // Real remains, but later than the scene date, so presence in AD 225 is assumed.
 const E_LATER = { level: 'plausible', note: 'The excavated remains are later than AD 225; an earlier street on this line is assumed.' };
 
@@ -66,7 +66,7 @@ export const BUILDINGS = [
     id: 'temple', name: 'Temple of Zeus', type: 'temple',
     x: -80, z: 5, w: 58, d: 38, h: 18, podiumHeight: 2.4, viewAngle: 0, // seen from the south: the long, sunlit colonnade; east would present the blank short end
     region: 'sanctuary', source: 'temple', evidence: E_ARCH,
-    detail: 'Pseudodipteral Ionic temple, 8 by 15 columns, begun in AD 92 under Domitian. A vaulted chamber lies beneath the cella; whether it served the cult of Meter Steunene or stored valuables is still debated.'
+    detail: 'Ionic temple with 8 by 15 columns, of the kind architects call pseudodipteral: the columns stand so far from the walls that a wide covered walk runs around the hall. Begun in AD 92 under Domitian; work went on into Hadrian’s reign. A vaulted chamber lies underneath: whether it served the mother goddess Meter Steunene or stored valuables is still debated.'
   },
   {
     id: 'agora', name: 'Agora & Propylon', type: 'forum',
@@ -76,17 +76,17 @@ export const BUILDINGS = [
   {
     id: 'macellum', name: 'Macellum (Food Market & Price Edict)', type: 'round',
     x: 35, z: -105, w: 56, d: 56, h: 8, arrival: { angle: 0, distance: 22 }, region: 'south', source: 'macellum', evidence: E_ARCH,
-    detail: 'Circular Roman food market; in AD 301, after the date of this scene, Diocletian\'s Edict on Maximum Prices was carved on its walls and is one of the major surviving copies. Modern “stock exchange” labels are interpretive rather than an ancient institutional designation.'
+    detail: 'Circular Roman food market; in AD 301, after the date of this scene, Diocletian\'s Edict on Maximum Prices was carved on its walls and is one of the best-known surviving copies. The popular name “the world’s first stock exchange” is modern; nobody in antiquity called it that.'
   },
   {
     id: 'theatre', name: 'Aizanoi Theatre', type: 'theatre',
     x: -115, z: 243, w: 64, d: 54, h: 16, arrival: { angle: 0, distance: 3.2 }, region: 'spectacle', source: 'stadium', evidence: E_ARCH,
-    detail: 'Theatre whose lower seating rests on a natural slope. It looks south towards the stage building it shares with the stadium. Building continued into the 3rd century, so the state in AD 225 is approximate.'
+    detail: 'A theatre whose lower seats rest on a natural slope. It looks south towards the stage building it shares with the stadium. Building continued into the 3rd century, so the state in AD 225 is approximate.'
   },
   {
     id: 'stadium', name: 'Aizanoi Stadium', type: 'stadium',
     x: -115, z: 165, w: 64, d: 100, h: 10, region: 'spectacle', source: 'stadium', evidence: E_ARCH,
-    detail: 'Stadium on the same axis as the theatre and joined to the back of its stage building, an arrangement known only from Aizanoi.'
+    detail: 'A stadium on the same axis as the theatre, joined to the back of its stage building. No other ancient city is known to have built the two together like this.'
   },
   {
     id: 'greatbath', name: 'Great Bath–Palaestra', type: 'bath',
@@ -161,11 +161,11 @@ export const TELEPORTS = [
 ];
 
 export const TOUR_STOPS = [
-  { id: 'temple', title: 'Temple of Zeus', description: 'The pseudodipteral temple of Zeus, a ring of eight by fifteen Ionic columns, begun under Domitian in AD 92. Beneath it lies a vaulted chamber whose purpose is still debated.', duration: 40 },
-  { id: 'agora', title: 'Agora & Propylon', description: 'The grand civic marketplace connected to the sanctuary by a monumental propylon.', duration: 30 },
+  { id: 'temple', title: 'Temple of Zeus', description: 'The temple of Zeus: a ring of eight by fifteen Ionic columns around an inner hall, begun under Domitian in AD 92. Beneath it lies a vaulted chamber whose purpose is still debated.', duration: 40 },
+  { id: 'agora', title: 'Agora & Propylon', description: 'The market square of the city. A monumental gateway, the propylon, leads from here to the temple.', duration: 30 },
   { id: 'bridge2', title: 'Agora Bridge across the Penkalas', description: 'One of four stone bridges that, with the quay walls between them, turned the river into the spine of the city.', duration: 25 },
-  { id: 'macellum', title: 'The Macellum & Price Edict', description: 'The round food market. In AD 301, about 75 years after this scene, Diocletian\'s Edict on Maximum Prices was carved on its walls; the surviving inscription is a major witness to that law.', duration: 35 },
-  { id: 'theatre', title: 'Theatre–Stadium Complex', description: 'A unique architectural feat in the ancient world: a theatre and a stadium on one axis, sharing a single stage building.', duration: 45 },
+  { id: 'macellum', title: 'The Macellum & Price Edict', description: 'The round food market. In AD 301, about 75 years after this scene, Diocletian\'s Edict on Maximum Prices was carved on its walls; what survives is one of our main sources for that law.', duration: 35 },
+  { id: 'theatre', title: 'Theatre–Stadium Complex', description: 'A theatre and a stadium on one axis, back to back, sharing a single stage building. Only Aizanoi is known to have built this.', duration: 45 },
   { id: 'greatbath', title: 'Great Bath–Palaestra', description: 'Bathing halls and an exercise yard between the temple and the stadium, built in the mid-2nd century.', duration: 30 }
 ];
 
@@ -182,8 +182,8 @@ export const DISTRICT_STYLES = {
 // panel, tinted in evidence mode and named by Inspect, so invented fabric can
 // never pass for excavated fabric.
 export const CONTEXT_LAYERS = [
-  { id: 'fabric', name: 'Houses and shops', type: 'house', evidence: { level: 'plausible' }, detail: 'Generic Roman housing. Its position, size and form are invented to give the monuments a town around them; no excavated house is shown.' },
-  { id: 'dressing', name: 'Street life, boats and planting', type: 'dressing', evidence: { level: 'atmospheric' }, detail: 'Stalls, statues, carts, boats, the mill, lamps, trees and paving are set dressing, not finds.' },
+  { id: 'fabric', name: 'Houses and shops', type: 'house', evidence: { level: 'plausible' }, detail: 'Ordinary Roman houses, invented to give the monuments a town around them. None of them is an excavated house.' },
+  { id: 'dressing', name: 'Street life, boats and planting', type: 'dressing', evidence: { level: 'atmospheric' }, detail: 'Stalls, statues, carts, boats, the mill, lamps, trees and paving are there for atmosphere. They are not finds.' },
 ];
 
 // Compress empty travel corridors to fit the play space.

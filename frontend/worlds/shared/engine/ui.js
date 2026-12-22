@@ -528,7 +528,7 @@ export class UISystem {
       name.textContent = item.name;
       const action = document.createElement('span');
       action.className = 'teleport-list__action';
-      action.textContent = 'Fast Travel ➔';
+      action.textContent = 'Go there ➔';
       button.append(name, action);
 
       button.addEventListener('click', () => {
@@ -550,7 +550,7 @@ export class UISystem {
     let html = `
       <h2 class="sources-title">Sources & Reconstruction Notes</h2>
       <p class="sources-note">
-        These references support the documented context used by this reconstruction. Schematic, plausible and atmospheric geometry remains explicitly labeled rather than presented as verified fact.
+        This reconstruction rests on the pages below, most of them by the archaeologists who dig at Aizanoi. Where we guessed or added something for atmosphere, the evidence label says so.
       </p>
       <div class="sources-list">
     `;
@@ -596,7 +596,7 @@ export class UISystem {
       `;
     }
 
-    if (descEl) descEl.textContent = building.detail || 'Source-led reconstruction element.';
+    if (descEl) descEl.textContent = building.detail || 'No further note on this one.';
 
     if (linkEl) {
       const srcObj = sources.find((s) => s.id === building.source);
@@ -606,7 +606,7 @@ export class UISystem {
         linkEl.rel = 'noopener noreferrer';
         linkEl.hidden = false;
         linkEl.style.display = 'inline-block';
-        linkEl.textContent = `View Source: ${srcObj.title} ➔`;
+        linkEl.textContent = `View source: ${srcObj.title} ➔`;
       } else {
         linkEl.hidden = true;
         linkEl.style.display = 'none';

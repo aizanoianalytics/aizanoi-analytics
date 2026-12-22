@@ -12,9 +12,9 @@ import * as THREE from '../vendor/three.module.js';
 // text rather than only a colour so the distinction is never colour-alone.
 const EVIDENCE_LABELS = {
   archaeological: 'Archaeological remains, reconstructed form',
-  documented: 'Documented in the excavation record',
-  plausible: 'Plausible, not attested for this date',
-  atmospheric: 'Set dressing'
+  documented: 'Known from written records',
+  plausible: 'A reasoned guess for this date',
+  atmospheric: 'Added for atmosphere'
 };
 
 const labelForEvidenceClass = (cls) =>
@@ -126,7 +126,7 @@ export class TourSystem {
           <button type="button" id="btn-tour-next" class="tour-bar__button tour-bar__button--primary">Next ▶</button>
           <button type="button" id="btn-tour-reset" class="tour-bar__button">↺ Restart</button>
         </div>
-        <span id="tour-auto-timer" class="tour-bar__timer">Auto-advance: 30s</span>
+        <span id="tour-auto-timer" class="tour-bar__timer">Next stop in 30 s</span>
       </div>
     `;
 
@@ -214,7 +214,7 @@ export class TourSystem {
     this.badgeEl.textContent = `GUIDED TOUR · STOP ${index + 1} / ${total}`;
     this.titleEl.textContent = stop.title;
     this.descEl.textContent = stop.description;
-    if (this.timerEl) this.timerEl.textContent = `Auto-advance: ${this._stopDuration}s`;
+    if (this.timerEl) this.timerEl.textContent = `Next stop in ${this._stopDuration} s`;
 
     // Clear progress: a bar that never resets between stops reads as broken.
     const pct = total > 1 ? (index / (total - 1)) * 100 : 100;
@@ -320,7 +320,7 @@ export class TourSystem {
     // Auto-advance countdown
     if (!this._isFlying) {
       this._timer -= dt;
-      const left = `Auto-advance: ${Math.max(0, Math.ceil(this._timer))}s`;
+      const left = `Next stop in ${Math.max(0, Math.ceil(this._timer))} s`;
       if (this.timerEl && this.timerEl.textContent !== left) this.timerEl.textContent = left;
       if (this._timer <= 0) {
         this.next();

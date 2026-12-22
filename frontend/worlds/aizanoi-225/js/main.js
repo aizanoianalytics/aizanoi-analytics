@@ -117,7 +117,7 @@ async function init() {
     await breathe();
   }
 
-  await setProgress(10, 'Starting Aizanoi...');
+  await setProgress(10, 'Starting Aizanoi…');
 
   // 1. Renderer
   const canvas = document.getElementById('viewport');
@@ -165,11 +165,11 @@ async function init() {
   // The kit is the only download left; let it run while the ground is built.
   const kitBase = new URL('../assets/', import.meta.url);
   const kitReady = loadAssetKit(kitBase, KIT_MANIFEST, (frac) => {
-    setProgress(20 + Math.round(frac * 30), 'Loading Blender-crafted monuments...');
+    setProgress(20 + Math.round(frac * 30), 'Bringing in the monuments…');
   }, { material: (name) => (MATERIAL_DEFINITIONS[name] ? getMaterial(name, { side: THREE.DoubleSide }) : null) });
   kitReady.catch(() => {}); // reported by the await below, not as unhandled
 
-  await setProgress(20, 'Shaping the Penkalas valley...');
+  await setProgress(20, 'Shaping the Penkalas valley…');
 
   // 3. Ground: level inside the city, rising into terraces beyond it.
   const river = WATERS[0];
@@ -213,23 +213,23 @@ async function init() {
   if (kit.failures.includes('temple_of_zeus')) throw new Error('The Temple of Zeus model could not be downloaded.');
   setAssetKit(kit);
 
-  await setProgress(55, 'Building the Temple of Zeus, Macellum and theatre–stadium...');
+  await setProgress(55, 'Building the Temple of Zeus, the Macellum and the theatre–stadium…');
 
   // 5. Monuments
   const monuments = buildAllMonuments();
 
-  await setProgress(65, 'Connecting the Penkalas river and Roman bridges...');
+  await setProgress(65, 'Filling the river and laying the bridges…');
 
   // 6. Water System
   waterSystem = new WaterSystem(scene);
   waterSystem.buildFromData(WATERS);
 
-  await setProgress(75, 'Generating residential fabric and Phrygian streets...');
+  await setProgress(75, 'Raising houses along the streets…');
 
   // 7. Urban Infill
   buildUrbanFabric();
 
-  await setProgress(85, 'Planting olive groves and river vegetation...');
+  await setProgress(85, 'Planting olive trees and reeds…');
 
   // 8. Vegetation
   vegetation = new VegetationSystem(scene);
@@ -285,7 +285,7 @@ async function init() {
   // 15. Cinematic Intro
   intro = new IntroSequence(camera, scene, controls, {
     heading:  CITY.title,
-    subtitle: 'Phrygia Epiktetos · Temple of Zeus · Roman Imperial',
+    subtitle: 'Temple of Zeus · Roman Phrygia',
     reducedMotion: prefersReducedMotion(),
   });
   setIntroPath();
@@ -299,7 +299,7 @@ async function init() {
     controls.enable();
   };
 
-  await setProgress(100, 'Aizanoi ready!');
+  await setProgress(100, 'Aizanoi is ready');
   if (contextLost) return;
 
   // No await from here on: bootstrap.js presses Enter for the visitor as soon as
