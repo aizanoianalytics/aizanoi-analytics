@@ -246,8 +246,8 @@ async function main(args) {
   console.log(`\nUnchanged: ${result.same.length}`);
   if (result.refused.length || result.failed.length) process.exitCode = 1;
   if (dryRun || !result.stored.length) { console.log(dryRun ? 'Dry run: nothing was written.' : 'Nothing new, so the pages were not rebuilt.'); return; }
-  const built = spawnSync(process.execPath, [path.join(root, 'scripts/football/build-football.mjs')], { stdio: 'inherit' });
-  if (built.status !== 0) { console.error('The rebuild failed. Undo with: git checkout -- analytics/football/data/updates frontend/analytics/football/data'); process.exitCode = 1; }
+  const built = ['build-football.mjs', 'lab/build-lab.mjs'].every((script) => spawnSync(process.execPath, [path.join(root, 'scripts/football', script)], { stdio: 'inherit' }).status === 0);
+  if (!built) { console.error('The rebuild failed. Undo with: git checkout -- analytics/football/data/updates frontend/analytics/football/data frontend/analytics/football/lab/data'); process.exitCode = 1; }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main(process.argv.slice(2));

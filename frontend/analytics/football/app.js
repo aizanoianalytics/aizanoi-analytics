@@ -10,8 +10,12 @@ import { compare } from './views/compare.js';
 import { odds, trends } from './views/trends.js';
 import { records } from './views/records.js';
 import { about } from './views/about.js';
+import { simulator } from './views/simulator.js';
+import { timeMachine } from './views/time-machine.js';
+import { arena } from './views/arena.js';
+import { model } from './views/model.js';
 
-const VIEWS = { '': home, league, club, match, elo, compare, trends, odds, records, data: about };
+const VIEWS = { '': home, league, club, match, elo, compare, trends, odds, records, data: about, simulator, 'time-machine': timeMachine, arena, model };
 const root = document.querySelector('[data-football]');
 const nav = document.querySelector('[data-football-nav]');
 const subnav = document.querySelector('[data-football-subnav]');
@@ -46,7 +50,7 @@ async function route() {
   const [name = '', ...args] = parse();
   const view = Object.hasOwn(VIEWS, name) ? VIEWS[name] : null;
   // A tab or season change inside one page keeps the reader's place; a new page starts at the top.
-  const key = `${name}/${name === 'league' || name === 'club' ? args[0] : name === 'match' ? args.join('/') : ''}`;
+  const key = `${name}/${['league', 'club', 'arena'].includes(name) ? args[0] : name === 'match' ? args.join('/') : ''}`;
   paintMenu(view ? name : null);
   root.setAttribute('aria-busy', 'true');
   const slow = setTimeout(() => { if (mine === turn && key !== shown) root.replaceChildren(...waiting()); }, SLOW);

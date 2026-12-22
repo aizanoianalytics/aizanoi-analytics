@@ -1,6 +1,6 @@
 # Updating the football data
 
-`scripts/football/update-football.mjs` fetches season files from Football-Data.co.uk, checks them, stores them in `data/updates/`, recomputes every rating and rebuilds the published files. It needs Node 22 and nothing else.
+`scripts/football/update-football.mjs` fetches season files from Football-Data.co.uk, checks them, stores them in `data/updates/`, recomputes every rating and rebuilds the published files, the simulator's and the time machine's included. It needs Node 22 and nothing else.
 
 **Before the first run:** the site offers its files to private individuals, not for commercial use and not for "data training products using automated bots/scrapers/AI". Ask its owner for permission to fetch the files automatically and to show them. Nothing in this repository schedules the script.
 
@@ -21,7 +21,7 @@ node scripts/football/update-football.mjs                         # routine: thi
 1. In a working clone, on a new branch from `main`, run the script.
 2. Read its report. Exit code 0 means every file was fine; 1 means at least one was refused or not fetched, and the others were still stored.
 3. Run `node --test tests/analytics-football-*.test.mjs`.
-4. Commit `analytics/football/data/updates/` and `frontend/analytics/football/data/` together, open a pull request, merge when it is green, then deploy the merged commit.
+4. Commit `analytics/football/data/updates/`, `frontend/analytics/football/data/` and `frontend/analytics/football/lab/data/` together, open a pull request, merge when it is green, then deploy the merged commit.
 
 If something looks wrong, throw the branch away. A run never changes `data/raw/`.
 

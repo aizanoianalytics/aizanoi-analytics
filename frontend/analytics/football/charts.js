@@ -7,7 +7,7 @@ const COLOR = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
 const DASH = [null, null, null, '7 4'];
 const tall = (width, phone, wide) => (width > 700 ? wide : phone);
 
-function niceTicks(low, high, count = 4, whole = false) {
+export function niceTicks(low, high, count = 4, whole = false) {
   const span = high - low || 1;
   const power = 10 ** Math.floor(Math.log10(span / count));
   const step = [1, 2, 2.5, 5, 10].map((unit) => unit * power).find((unit) => span / unit <= count && (!whole || Number.isInteger(unit))) ?? 10 * power;
@@ -16,7 +16,7 @@ function niceTicks(low, high, count = 4, whole = false) {
   return ticks;
 }
 
-function mount(host, height, draw) {
+export function mount(host, height, draw) {
   let width = 0;
   const watch = new ResizeObserver(([entry]) => {
     const next = Math.round(entry.contentRect.width);
@@ -72,11 +72,11 @@ function readout(svg, tip, width, xs, read, mark = () => {}) {
 }
 
 const frame = (title, legend, plot, tip, ...after) => h('figure', { class: 'fc-figure' }, title && h('figcaption', null, title), legend, h('div', { class: 'fc-plot-wrap' }, plot, tip), after);
-const canvas = (width, height, label, live, ...kids) => s('svg', { width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': live ? `${label}. Use the arrow keys to read values.` : label, tabindex: live ? '0' : null }, kids);
+export const canvas = (width, height, label, live, ...kids) => s('svg', { width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': live ? `${label}. Use the arrow keys to read values.` : label, tabindex: live ? '0' : null }, kids);
 
 /**
  * series: [{ name, slot?, points: [[x, y|null]] }] sharing one x scale; a null y breaks the line.
- * bands: [[from, to]] shaded behind the lines. callouts: [{ x, y, title, detail }] written on the chart.
+ * bands: [[from, to]] shaded behind the lines. callouts: [{ x, y, title, detail, slot? }] written on the chart.
  * Up to four lines are named at their right end; a legend is added when the names do not fit there.
  */
 export function lineChart({ title, label = title, series, xText, yText, xTicks, height = 260, zero = false, reference = null, bands = [], callouts = [] }) {
@@ -133,7 +133,7 @@ export function lineChart({ title, label = title, series, xText, yText, xTicks, 
         const anchor = x < width * 0.35 ? 'start' : 'end';
         const side = anchor === 'start' ? 10 : -10;
         const top = Math.min(Math.max(y, box.top + 12), high - box.bottom - 24);
-        return [s('circle', { class: 'dot', cx: x, cy: y, r: 5, fill: 'var(--s1)' }), s('text', { class: 'name halo', x: x + side, y: top, 'text-anchor': anchor }, note.title), s('text', { class: 'tick halo', x: x + side, y: top + 17, 'text-anchor': anchor }, note.detail)];
+        return [s('circle', { class: 'dot', cx: x, cy: y, r: 5, fill: COLOR[note.slot ?? 0] }), s('text', { class: 'name halo', x: x + side, y: top, 'text-anchor': anchor }, note.title), s('text', { class: 'tick halo', x: x + side, y: top + 17, 'text-anchor': anchor }, note.detail)];
       }), cross);
     const at = (x) => shown.map((item, index) => [item, lookup[index].get(x) ?? null]).filter(([, y]) => y !== null);
     readout(svg, tip, width, xs.map(X), (index) => {
