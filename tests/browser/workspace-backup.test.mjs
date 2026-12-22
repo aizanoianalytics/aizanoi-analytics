@@ -90,9 +90,9 @@ test('invalid Workspace backup is rejected before current records are replaced',
 test('Workspace hides destructive item actions for locked system folders and exposes durability controls', async () => withPage(async (page) => {
   await page.evaluate(() => window.AIZANOI_OS.openApp('workspace'));
   await page.locator('.az-window[data-app-id="workspace"] [data-ws-path]').waitFor({ state:'visible' });
-  await page.waitForTimeout(300);
-  await page.click('.az-window[data-app-id="workspace"] [data-ws-up]');
   await page.waitForFunction(() => document.querySelector('.az-window[data-app-id="workspace"] [data-ws-path]')?.textContent?.trim() === 'Workspace');
+  // Workspace opens at its root, where there is nothing above to go up to.
+  assert.equal(await page.locator('.az-window[data-app-id="workspace"] [data-ws-up]').isDisabled(), true);
 
   for (const id of ['folder-documents', 'folder-pictures', 'folder-music']) {
     const item = page.locator(`.az-window[data-app-id="workspace"] [data-ws-id="${id}"]`);

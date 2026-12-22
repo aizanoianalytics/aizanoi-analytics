@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import axeCore from 'axe-core';
+import {ALL_APPS} from '../frontend/js/v3/registry.js';
+import {desktopAppIds} from './fixtures/desktop-shortcuts.mjs';
 
 const { source: axeSource } = axeCore;
 const base = process.env.ANCIENT_WORLD_BASE_URL || 'http://127.0.0.1:4173';
@@ -34,8 +36,7 @@ async function axe(page,label) {
 function appModuleRequests(requests){return requests.filter((path)=>path.includes('/js/v3/apps/'));}
 
 const retiredIds=['workbench','archive','notes','data-lab','source-reader','artifact-viewer','projects','terminal','monitor','flowerseller','aizanoi-wars'];
-const publicAppIds=['news','videos','analytics','markets','aizanoi','forge','journal','labs','games','factory','trade-arena','snake-royale','kasaba-arena','workspace','notepad','web-editor','calculator','browser','camera','winamp','recycle-bin'];
-const desktopAppIds=['news','videos','analytics','aizanoi','forge','labs','markets','browser','notepad','web-editor','calculator','camera','winamp','games','factory','snake-royale','kasaba-arena','recycle-bin','workspace'];
+const publicAppIds=ALL_APPS.map((app)=>app.id);
 
 // Desktop: sparse wallpaper desktop, curated product + utility shortcuts, freeform window lifecycle.
 {
