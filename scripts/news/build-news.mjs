@@ -107,7 +107,7 @@ function text(value, file, field, { min = 1, max } = {}) {
   if (typeof value !== 'string' || !value.trim()) fail(file, `${field} is required`);
   const clean = value.trim().replace(/\s+/g, ' ');
   // XML 1.0 has no way to carry these characters, so one of them would make RSS and both sitemaps unparseable.
-  if (/[\u0000-\u001f\u007f-\u009f\ufffe\uffff]/.test(clean) || !clean.isWellFormed()) fail(file, `${field} contains control or malformed characters`);
+  if (/[\p{Cc}\ufffe\uffff]/u.test(clean) || !clean.isWellFormed()) fail(file, `${field} contains control or malformed characters`);
   if (clean.length < min) fail(file, `${field} must be at least ${min} characters`);
   if (Number.isFinite(max) && clean.length > max) fail(file, `${field} exceeds ${max} characters`);
   return clean;
