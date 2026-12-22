@@ -172,8 +172,9 @@ function create(tag) {
 const decode = (s) => s.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&');
 function parseInto(parent, html) {
   const stack = [parent];
-  for (const m of html.replace(/<!--[\s\S]*?-->|<!doctype[^>]*>/gi, '').matchAll(/<(\/?)([a-zA-Z][\w-]*)((?:\s+[\w:-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'))?)*)\s*(\/?)>|([^<]+)/g)) {
+  for (const m of html.matchAll(/<!--[\s\S]*?-->|<!doctype[^>]*>|<(\/?)([a-zA-Z][\w-]*)((?:\s+[\w:-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'))?)*)\s*(\/?)>|([^<]+)/gi)) {
     const top = stack[stack.length - 1];
+    if (m[2] === undefined && m[5] === undefined) continue; // comment or doctype
     if (m[5] !== undefined) { if (m[5].trim()) top.append(decode(m[5])); continue; }
     if (m[1]) { if (stack.length > 1) stack.pop(); continue; }
     const el = create(m[2]);

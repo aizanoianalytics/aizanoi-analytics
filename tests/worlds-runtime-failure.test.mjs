@@ -11,7 +11,7 @@ function inFreshPage(body) {
     import assert from 'node:assert/strict';
     import { enterWorld, installBrowser } from ${JSON.stringify(HARNESS)};
     console.error = console.warn = () => {};
-    const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+    const pause = (ms) => new Promise((done) => { setTimeout(done, ms); });
     ${body}
     console.log('DONE');
     process.exit(0);
