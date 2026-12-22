@@ -79,7 +79,7 @@ async function openWorkspace(search, payload, zone) {
     fetch: async (path) => ({ ok: true, json: async () => (path.includes('/history/') ? payload : { ticker: 'T', name: 'Test', slug: 't', latestPrice: 1 }) }),
   });
   await import(`../frontend/analytics/markets/instrument/app.js?run=${Math.random()}`);
-  await new Promise((resolve) => setTimeout(resolve, 10));
+  await new Promise((resolve) => { setTimeout(resolve, 10); });
   const fire = (type, target, event = {}) => listeners[type].forEach((fn) => fn({ target, preventDefault() {}, ...event }));
   const control = (attribute, value) => ({ inRoot: true, value, hasAttribute: (n) => n === attribute, getAttribute: () => '', matches: (s) => s === `[${attribute}]`, closest: (s) => (s.includes(`[${attribute}]`) ? {} : null) });
   return { root, document, focused, fire, control, close() { if (before === undefined) delete process.env.TZ; else process.env.TZ = before; } };

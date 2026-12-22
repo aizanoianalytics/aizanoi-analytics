@@ -28,7 +28,7 @@ function element(id = '', attrs = {}) {
 }
 
 export function loadPacs({ html = readFileSync(PACS_URL, 'utf8'), storage = {} } = {}) {
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script\s*>/gi)].map((m) => m[1]);
   const packed = html.match(/<script id="pacsData" type="application\/json">([\s\S]*?)<\/script>/)[1];
   const elements = {};
   const byId = (id) => (elements[id] ??= element(id));

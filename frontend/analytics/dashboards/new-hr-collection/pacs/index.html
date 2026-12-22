@@ -940,9 +940,9 @@ function renderGlobalPeriodSelector() {
   const monthOptions = availableMonths.map(month => {
     const [year, monthNo] = month.split('-').map(Number);
     const label = titleCaseTr(new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(new Date(year, monthNo - 1, 1)));
-    return `<option value="${month}" ${STATE.globalPeriod === month ? 'selected' : ''}>${label}</option>`;
+    return `<option value="${escapeHtml(month)}" ${STATE.globalPeriod === month ? 'selected' : ''}>${label}</option>`;
   });
-  const yearOptions = availableYears.map(year => `<option value="${year}" ${STATE.globalPeriod === year ? 'selected' : ''}>Full Year ${year}</option>`);
+  const yearOptions = availableYears.map(year => `<option value="${escapeHtml(year)}" ${STATE.globalPeriod === year ? 'selected' : ''}>Full Year ${escapeHtml(year)}</option>`);
   $('globalPeriod').innerHTML = [...monthOptions, ...yearOptions].join('');
 }
 

@@ -20,7 +20,7 @@ function element(id = '') {
 }
 
 export function loadRecruitment({ html = readFileSync(new URL('index.html', DIR), 'utf8'), storage = {} } = {}) {
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script\s*>/gi)].map((m) => m[1]);
   const main = scripts.at(-1);
   const end = main.lastIndexOf('}());');
   const embedded = html.match(/<script id="igatsEmbeddedData"[^>]*>([\s\S]*?)<\/script>/)[1];
