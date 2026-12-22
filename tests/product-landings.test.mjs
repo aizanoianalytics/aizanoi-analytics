@@ -75,7 +75,7 @@ test('TV embeds the real channel uploads through the privacy-enhanced player', (
 test('secondary product placeholders state their current status honestly', () => {
   // Journal has no real content yet — it must remain truthful about that.
   const journal = read('frontend/journal/index.html');
-  assert.match(journal, /Status:\s*In development/i);
+  assert.match(journal, /No essays yet/i);
   assert.doesNotMatch(journal, /customer|subscriber|latest release|available now/i);
   // Labs keeps its real Grok / Roman History experiment — it must list it with accurate status.
   const labs = read('frontend/labs/index.html');
@@ -92,7 +92,7 @@ test('secondary product placeholders state their current status honestly', () =>
 test('Arcade landing matches the seven-game module catalog', () => {
   const html = read('frontend/arcade/index.html');
   for (const title of ['Sudoku', 'Solitaire', 'Marble Serpent', 'Signal Snake', 'Survey Mines', 'Strata Breaker', 'Blockfall']) assert.match(html, new RegExp(title));
-  assert.match(html, /Eighteen experiences that run locally in your browser/i);
+  assert.match(html, /Eighteen games and experiences that open straight in your browser/i);
   assert.match(html, /<h2>Kasaba Arena<\/h2>/);
   assert.match(html, /href="\/arcade\/kasaba-arena\/"/);
   assert.match(html, /href="\/\?app=kasaba-arena"/);
@@ -106,7 +106,7 @@ test('Arcade landing matches the seven-game module catalog', () => {
   assert.doesNotMatch(html, /Three small playable|three small playable|Three-game/i);
 });
 
-test('Forge exposes repository-backed project status, version and source metadata', () => {
+test('Forge exposes which version is live project status, version and source metadata', () => {
   const html = read('frontend/forge/index.html');
   for (const field of ['Status', 'Version', 'Launch', 'Source', 'Docs']) assert.match(html, new RegExp(`<dt>${field}<\\/dt>`));
   assert.match(html, /aizanoianalytics\/aizanoi-analytics/);

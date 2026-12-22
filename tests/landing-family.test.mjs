@@ -83,19 +83,21 @@ test('landing.css is token-based and scoped to the landing body', () => {
   assert.ok(css.split('\n').length > 80, 'stylesheet must stay readable, not minified');
 });
 
-test('Labs prototype card does not pose as a launchable item', () => {
+test('Labs cards describe the two published experiments and open the app that plays them', () => {
   const html = read('frontend/labs/index.html');
-  assert.match(html, /Nothing to launch yet/);
+  assert.doesNotMatch(html, /Nothing to launch yet|awaiting input/i);
+  assert.equal((html.match(/<span class="badge is-prototype">Prototype<\/span><h2>/g) || []).length, 2);
+  assert.equal((html.match(/href="\/\?app=labs">Watch in AizanoiOS/g) || []).length, 2);
 });
 
 test('Forge describes the Arcade with the same catalog size as the Arcade page', async () => {
   const count = (read('frontend/arcade/index.html').match(/<article class="card">/g) || []).length;
   assert.equal(count, 18);
-  assert.match(read('frontend/forge/index.html'), /Eighteen local browser experiences/);
+  assert.match(read('frontend/forge/index.html'), /Eighteen games and experiences/);
   const { createForgeApp } = await import('../frontend/js/v3/apps/forge/src/app.js');
   const container = { innerHTML: '', addEventListener() {}, removeEventListener() {} };
   await createForgeApp({ apps: { open() {} } }).mount(container);
-  assert.match(container.innerHTML, /Eighteen local browser experiences/);
+  assert.match(container.innerHTML, /Eighteen games and experiences/);
   assert.doesNotMatch(container.innerHTML, /Four local/);
 });
 
