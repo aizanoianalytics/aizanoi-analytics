@@ -1,0 +1,14 @@
+[Unit]
+Description=Tell the owner that %i failed
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+StateDirectory=aizanoi-alerts
+# hermes reads its own settings from HOME, as in aizanoi-football-update.service.
+Environment=HOME=/root
+Environment=PATH=/root/.hermes/node/bin:/usr/local/lib/hermes-agent/.hermes/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/usr/bin/bash /opt/aizanoi-analytics-public/scripts/ops/unit-failure-notify.sh %i
+TimeoutStartSec=120
+SyslogIdentifier=aizanoi-unit-failed
