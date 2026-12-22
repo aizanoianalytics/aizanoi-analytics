@@ -20,7 +20,7 @@ test('landing pages share skip link, tokens, current-page nav, main target and p
   }
 });
 
-test('Arcade is English and its share metadata matches the eighteen-experience catalog', () => {
+test('Arcade is English and its share metadata matches the nineteen-experience catalog', () => {
   const html = read('frontend/arcade/index.html');
   assert.doesNotMatch(html, /Hemen Oyna|Uyanışı|Antik|mahzen/);
   assert.doesNotMatch(html, /Aizanoi Wars/);
@@ -28,7 +28,7 @@ test('Arcade is English and its share metadata matches the eighteen-experience c
   assert.match(html, /Kasaba Arena/);
   for (const m of html.match(/<meta (?:property="og:description"|name="twitter:description"|name="description") content="[^"]*"/g)) {
     assert.doesNotMatch(m, /\bfour\b/i, m);
-    assert.match(m, /[Ee]ighteen/, m);
+    assert.match(m, /[Nn]ineteen/, m);
   }
   for (const game of ['Sudoku', 'Solitaire', 'Marble Serpent', 'Signal Snake', 'Survey Mines', 'Strata Breaker', 'Blockfall']) assert.match(html, new RegExp(`aria-label="Play ${game} in the AizanoiOS Arcade"`));
 });
@@ -92,12 +92,12 @@ test('Labs cards describe the two published experiments and open the app that pl
 
 test('Forge describes the Arcade with the same catalog size as the Arcade page', async () => {
   const count = (read('frontend/arcade/index.html').match(/<article class="card">/g) || []).length;
-  assert.equal(count, 18);
-  assert.match(read('frontend/forge/index.html'), /Eighteen games and experiences/);
+  assert.equal(count, 19);
+  assert.match(read('frontend/forge/index.html'), /Nineteen games and experiences/);
   const { createForgeApp } = await import('../frontend/js/v3/apps/forge/src/app.js');
   const container = { innerHTML: '', addEventListener() {}, removeEventListener() {} };
   await createForgeApp({ apps: { open() {} } }).mount(container);
-  assert.match(container.innerHTML, /Eighteen games and experiences/);
+  assert.match(container.innerHTML, /Nineteen games and experiences/);
   assert.doesNotMatch(container.innerHTML, /Four local/);
 });
 

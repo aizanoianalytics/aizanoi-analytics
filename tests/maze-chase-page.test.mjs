@@ -34,7 +34,7 @@ test('page contains no inline executable script, inline style or event handler',
   assert.doesNotMatch(html, /javascript\s*:/i);
 
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)];
-  assert.equal(scripts.length, 8);
+  assert.equal(scripts.length, 9);
   let metadata = 0;
 
   scripts.forEach(match => {
@@ -59,6 +59,7 @@ test('scripts use same-origin files in dependency order', () => {
     .map(match => match[1]);
 
   assert.deepEqual(scripts, [
+    '/js/theme.js',
     '/arcade/shared/arena-input.js',
     'engine.js',
     '/arcade/shared/custom-bot.js',

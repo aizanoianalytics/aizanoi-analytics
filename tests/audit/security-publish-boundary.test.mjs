@@ -320,6 +320,7 @@ const ALLOWED_JSON = [
   /\/js\/v3\/apps\/journal\/manifest\.json$/,
   /\/js\/v3\/apps\/kasaba-arena\/manifest\.json$/,
   /\/js\/v3\/apps\/magaza-studyosu\/manifest\.json$/,
+  /\/js\/v3\/apps\/leylek-yolu\/manifest\.json$/,
   /\/js\/v3\/apps\/labs\/manifest\.json$/,
   /\/js\/v3\/apps\/news\/manifest\.json$/,
   /\/js\/v3\/apps\/notepad\/manifest\.json$/,

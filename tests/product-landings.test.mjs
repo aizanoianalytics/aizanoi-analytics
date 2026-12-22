@@ -92,7 +92,7 @@ test('secondary product placeholders state their current status honestly', () =>
 test('Arcade landing matches the seven-game module catalog', () => {
   const html = read('frontend/arcade/index.html');
   for (const title of ['Sudoku', 'Solitaire', 'Marble Serpent', 'Signal Snake', 'Survey Mines', 'Strata Breaker', 'Blockfall']) assert.match(html, new RegExp(title));
-  assert.match(html, /Eighteen games and experiences that open straight in your browser/i);
+  assert.match(html, /Nineteen games and experiences that open straight in your browser/i);
   assert.match(html, /<h2>Kasaba Arena<\/h2>/);
   assert.match(html, /href="\/arcade\/kasaba-arena\/"/);
   assert.match(html, /href="\/\?app=kasaba-arena"/);
@@ -146,7 +146,7 @@ test('every picture on /arcade/ and /worlds/ is local, small, sized and describe
   for (const page of ['arcade', 'worlds']) {
     const html = read(`frontend/${page}/index.html`);
     const images = html.match(/<img [^>]*>/g).filter((tag) => !tag.includes('aizanoi-logo-mark'));
-    assert.equal(images.length, page === 'arcade' ? 18 : 7, page);
+    assert.equal(images.length, page === 'arcade' ? 19 : 7, page);
     for (const tag of images) {
       assert.match(tag, / width="\d+" height="\d+"/, tag);
       if (!tag.includes('is-emblem')) assert.match(tag, / alt="[^"]{12,}"/, tag);

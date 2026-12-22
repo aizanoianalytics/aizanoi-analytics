@@ -15,7 +15,7 @@ export function createForgeApp({ apps }) {
  { kicker:'SOURCE CODE', title:'aizanoianalytics/aizanoi-analytics', body:'Everything on this site is open. Read the code, follow the changes or report a problem on GitHub.', href:'https://github.com/aizanoianalytics/aizanoi-analytics', hrefLabel:'Open GitHub' },
  { kicker:'PROJECT', title:'AizanoiOS', body:'The desktop you are using now. It runs in the browser and adapts to computers, tablets and phones.', href:'https://github.com/aizanoianalytics/aizanoi-analytics/tree/main/frontend/js/v3', hrefLabel:'Open source' },
  { kicker:'PROJECT', title:'Aizanoi', body:'A walkable reconstruction of a Roman city in Phrygia, about AD 225, that shows how well each building is known.', button:'aizanoi', buttonLabel:'Open Aizanoi' },
- { kicker:'PROJECT', title:'Aizanoi Arcade', body:'Eighteen games and experiences for your browser: seven classics, Aizanoi Factory, Kasaba Arena, Mağaza Stüdyosu, a paper-trading arena and seven AI War arenas.', button:'games', buttonLabel:'Open Arcade', href:'https://github.com/aizanoianalytics/aizanoi-analytics/tree/main/frontend/js/v3/apps/games', hrefLabel:'Open source' },
+ { kicker:'PROJECT', title:'Aizanoi Arcade', body:'Nineteen games and experiences for your browser: seven classics, Aizanoi Factory, Kasaba Arena, Mağaza Stüdyosu, a paper-trading arena and seven AI War arenas.', button:'games', buttonLabel:'Open Arcade', href:'https://github.com/aizanoianalytics/aizanoi-analytics/tree/main/frontend/js/v3/apps/games', hrefLabel:'Open source' },
  ]));
 
  function handleClick(event) {

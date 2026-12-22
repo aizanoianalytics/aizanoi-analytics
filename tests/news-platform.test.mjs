@@ -409,7 +409,7 @@ test('hostile text and links in a record stay inert in HTML, JSON-LD, RSS and bo
   assert.equal(build(dir).status, 0);
   for (const file of ['index.html', '2026-08-22/index.html', '2026-08-22/model-release/index.html', 'category/ai/index.html', 'category/ai/2026-08/index.html']) {
     const html = await read(dir, `frontend/news/${file}`);
-    assert.equal(html.match(/<script/g).length, 1, `${file}: only the JSON-LD block may open a script element`);
+    assert.equal(html.match(/<script/g).length, 2, `${file}: only the theme script and the JSON-LD block may open a script element`);
     assert.doesNotMatch(html, /<(?:b|svg|img src=x)[ >]/, file);
     assert.doesNotThrow(() => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]), file);
   }

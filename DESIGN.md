@@ -85,7 +85,7 @@ On `<600px`:
 ## App icons
 
 - Keep primary symbols centered and simple.
-- Use one consistent rounded-square container language across phone and tablet.
+- The artwork fills the whole tile: a 96×96 square with a 23 px corner radius, a vertical two-tone ground and one white or warm symbol. No tile inside a tile.
 - Use canonical product asset names rather than retired Workbench names.
 - Avoid text inside the icon itself when the label already appears below.
 - Avoid tiny illustrative detail that becomes unreadable at mobile sizes.
@@ -122,6 +122,8 @@ Mobile:
 
 Canonical tokens remain `--az-*`.
 
+Two themes share one set of tokens (`frontend/styles/tokens.css`): the bright day look below, and a night look in deep blue slate taken from the blue-hour picture of the temple. `frontend/js/theme.js` sets `html[data-theme]` before the first paint, from the visitor's choice in Settings or, by default, from the device. Surfaces use the channel tokens (`--az-glass-rgb`, `--az-tint-rgb`, `--az-line-rgb`, `--az-edge-rgb`) with their own opacity; a hard-coded light colour in a themed file is a bug. Objects with a look of their own (the Winamp deck, game screens, the paper volumes of the News library) keep it in both themes.
+
 Default shell colors are light:
 - cool sky/ice canvas;
 - translucent white/pale blue-grey surfaces;
@@ -140,7 +142,8 @@ News/TV/Analytics/Forge should not inherit evidence colors merely for decoration
 
 ## Typography
 
-- shell/UI: system sans / Inter-class sans;
+- shell/UI: Inter, self-hosted;
+- display headings (home, product pages, News, Football Centre): Source Serif 4, self-hosted;
 - long-form Journal: serif is allowed;
 - data/instrumentation/metadata: system monospace.
 

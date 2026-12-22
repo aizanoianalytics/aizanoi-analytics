@@ -15,6 +15,7 @@ Scope: lazy public application modules used by the canonical AizanoiOS registry.
 - [`games/index.md`](games/index.md) — Aizanoi Arcade launcher and games
 - [`journal/index.md`](journal/index.md) — Aizanoi Journal
 - [`kasaba-arena/index.md`](kasaba-arena/index.md) — Kasaba Arena framed WebAssembly town simulation
+- [`leylek-yolu/index.md`](leylek-yolu/index.md) — Leylek Yolu framed stork-migration flight game
 - [`magaza-studyosu/index.md`](magaza-studyosu/index.md) — Mağaza Stüdyosu framed retail store studio
 - [`labs/index.md`](labs/index.md) — Aizanoi Labs
 - [`markets/index.md`](markets/index.md) — Aizanoi Markets market-intelligence surface

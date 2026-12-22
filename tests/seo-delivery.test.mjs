@@ -32,6 +32,7 @@ const canonicalBase = [
   '/arcade/trade-arena/',
   '/arcade/kasaba-arena/',
   '/arcade/magaza-studyosu/',
+  '/arcade/leylek-yolu/',
   '/worlds/aizanoi-225/'
 ];
 const categoryMonths = feed.categories.flatMap((slug) => [

@@ -56,7 +56,7 @@ test('the arcade catalog, sitemap and docs advertise the studio', () => {
   const landing = read('frontend/arcade/index.html');
   assert.match(landing, /<h2>Mağaza Stüdyosu<\/h2>/);
   assert.match(landing, /href="\/arcade\/magaza-studyosu\/"/);
-  assert.match(landing, /Eighteen games and experiences that open straight in your browser/);
+  assert.match(landing, /Nineteen games and experiences that open straight in your browser/);
   assert.match(read('frontend/arcade/index.md'), /\[Mağaza Stüdyosu\]\(magaza-studyosu\/index\.md\)/);
   assert.match(read('frontend/sitemap.xml'), /<loc>https:\/\/aizanoianalytics\.com\/arcade\/magaza-studyosu\/<\/loc>/);
   assert.match(read('scripts/news/build-news.mjs'), /\['\/arcade\/magaza-studyosu\/', '\d{4}-\d{2}-\d{2}'\]/);

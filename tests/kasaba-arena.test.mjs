@@ -139,9 +139,9 @@ test('the arcade catalog advertises the cabinet and the sitemap carries the rout
   assert.match(landing, /<h2>Kasaba Arena<\/h2>/);
   assert.match(landing, /href="\/arcade\/kasaba-arena\/"/);
   assert.match(landing, /href="\/\?app=kasaba-arena"/);
-  assert.match(landing, /Eighteen games and experiences that open straight in your browser/);
+  assert.match(landing, /Nineteen games and experiences that open straight in your browser/);
   for (const meta of landing.match(/<meta (?:property="og:description"|name="twitter:description"|name="description") content="[^"]*"/g)) {
-    assert.match(meta, /[Ee]ighteen/, meta);
+    assert.match(meta, /[Nn]ineteen/, meta);
   }
   assert.match(read('frontend/sitemap.xml'), /<loc>https:\/\/aizanoianalytics\.com\/arcade\/kasaba-arena\/<\/loc>/);
   assert.match(read('scripts/news/build-news.mjs'), /\['\/arcade\/kasaba-arena\/', '\d{4}-\d{2}-\d{2}'\]/, 'the sitemap generator must own the route');

@@ -18,7 +18,7 @@ test('Football Centre registers as a desktop module with its own icon and shortc
   assert.equal(app.module, '/js/v3/apps/football-centre/src/index.js');
   assert.equal(app.icon, '/assets/icons/aizanoi-football-centre.svg');
   assert.match(read('../frontend/js/v3/brand-platform.js'), /'magaza-studyosu','football-centre'/);
-  assert.match(read('../frontend/assets/icons/aizanoi-football-centre.svg'), /<svg[^>]*viewBox="0 0 64 64"/);
+  assert.match(read('../frontend/assets/icons/aizanoi-football-centre.svg'), /<svg[^>]*viewBox="0 0 96 96"/);
   // The shortcut frames a route the analytics catalog already publishes.
   const catalog = read('../frontend/analytics/catalog.js');
   assert.match(catalog, /id:'football-centre'/);

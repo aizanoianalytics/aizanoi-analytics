@@ -15,6 +15,7 @@ Scope: public static arena pages, local bot workers and shared browser controls.
 - [Anatolian Pact](anatolian-pact/index.md) — strategy orders and authored map data.
 - [AI Trade Arena](trade-arena/index.md) — independent historical paper-trading app and supplied market snapshot.
 - [Mağaza Stüdyosu](magaza-studyosu/index.md) — owner-supplied client-only retail-store studio (ES modules + Canvas 2D).
+- [Leylek Yolu](leylek-yolu/index.md) — stork-migration soaring game: own WebGL 2 renderer, simulation and synthesised score.
 - [Shared browser modules](shared/index.md) — input and in-memory custom-bot loading; worker isolation is not a hostile-code sandbox.
 
 Each arena owns its BOT_API.md contract, roster, engine, runner and page. The public landing is `index.html`; AizanoiOS catalog/lifecycle ownership stays with `../js/v3/registry.js` and the corresponding shell app modules.

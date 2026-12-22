@@ -60,7 +60,7 @@ test('HTML contains no inline executable scripts, styles, or handlers', () => {
   }
 
   assert.equal(metadata, 1);
-  assert.equal(scripts.length, 8);
+  assert.equal(scripts.length, 9);
   assert.match(
     html,
     /<link\s+rel="canonical"\s+href="https:\/\/aizanoianalytics\.com\/arcade\/capture-flag\/">/,
@@ -71,6 +71,7 @@ test('HTML contains no inline executable scripts, styles, or handlers', () => {
     .map(([, attributes]) => attributes.match(/\bsrc=["']([^"']+)["']/)[1]);
 
   assert.deepEqual(sources, [
+    '/js/theme.js',
     '/arcade/shared/arena-input.js',
     'engine.js',
     '/arcade/shared/custom-bot.js',

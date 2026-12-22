@@ -11,8 +11,11 @@ Aizanoi Analytics is developed as a continuous open-source project. This file re
 - Aizanoi Wars retired; Aizanoi Factory stays;
 - operations: only tracked files are published, `/release.txt` names the live commit, data jobs report their failures, and the weekly browser suite no longer fails silently.
 
-## 2026-12-22 — AizanoiOS 4.8.0, whole-repository pass
+## 2026-12-23 — AizanoiOS 5.0.0, whole-repository pass
 
+- **New look**: a dark theme for the desktop, its apps, News and every product page (automatic, light or dark in Settings), one icon family, Source Serif display type and today's real headlines on the home screen;
+- **Content review**: every one of the 1,881 published news items was read; 201 material errors are corrected with a visible note, and page, app and game texts were rewritten in plain words;
+- **Leylek Yolu**, a stork-migration soaring game with its own 3D landscape and synthesised music, joins the desktop and the Arcade;
 - **Desktop shell**: windows drag and resize without losing the pointer, the visible window restores first and the rest load when opened on phones and tablets, unread streams are handed to the page before they are stored offline;
 - **Files and text**: Notepad and Web Editor keep a per-tab draft, unsaved work asks before it is closed, and several paths that could lose a file or its text are closed;
 - **News**: a small first feed instead of the whole archive, working weekly links and search by word;

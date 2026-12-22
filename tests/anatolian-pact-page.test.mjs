@@ -56,6 +56,7 @@ test('HTML loads generated data before engine and has only external executable s
   // Preserve the original game-script order with the required shared dependency
   // inserted immediately before runner.js.
   assert.deepEqual(executable, [
+    '/js/theme.js',
     'map-data.js',
     'engine.js',
     '/arcade/shared/custom-bot.js',
