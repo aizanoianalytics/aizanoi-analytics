@@ -202,7 +202,7 @@ body:has(> .market-head) > main { width: min(var(--measure), calc(100% - 2 * var
 .market-ranking h3 { margin: 0 4px; font-size: 12px; letter-spacing: .08em; color: var(--blue); text-transform: uppercase; font-family: ui-monospace, monospace; }
 .market-ranking-empty { color: var(--muted); margin: 0; }
 /* Five columns side by side where there is room, a list on a phone; an empty track collapses. */
-.market-ranking-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 8px; }
+.market-ranking-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 8px; }
 .market-ranking-row {
   width: 100%;
   display: flex;
@@ -535,6 +535,7 @@ body:has(> .market-head) .method a { color: var(--blue); }
   .market-table-filter-performance-row > * { flex: 1 1 40%; }
   .market-table th, .market-table td { padding: 9px 8px; }
   .market-table th:first-child, .market-table td:first-child { padding-left: 12px; }
+  .market-ranking-list { grid-template-columns: minmax(0, 1fr); }
   /* A phone first shows name, latest price and one or two changes without sideways scrolling; More columns brings the rest. */
   .market-table:not(.is-expanded) { min-width: 0; table-layout: fixed; }
   .market-table:not(.is-expanded) :is(th, td):first-child { width: 33%; }

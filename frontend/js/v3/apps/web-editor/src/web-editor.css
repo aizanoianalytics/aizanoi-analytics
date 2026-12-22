@@ -368,6 +368,8 @@
     white-space:nowrap;
   }
   .az-web-editor-tabbar .az-button{
+    flex:none;
+    white-space:nowrap;
     min-height:26px;
     padding-inline:8px;
     border-color:rgba(255,255,255,.14);
@@ -386,7 +388,9 @@
   .az-web-editor-text:focus-visible{outline-offset:-3px}
   .az-web-editor-actions{flex-wrap:wrap}
   .az-web-editor-project-list .az-button{margin:0 12px 12px}
-  @media (max-width:1100px){.az-web-editor-hint{display:none}}
+  /* The hint shows only when it fits beside the heading; screen readers get it either way (aria-describedby). */
+  .az-web-editor-code{container:az-web-code / inline-size}
+  @container az-web-code (max-width:760px){.az-web-editor-hint{display:none}}
   @media (pointer:coarse){
     .az-web-editor-actions .az-button,
     .az-web-editor-tabbar .az-button,

@@ -59,7 +59,7 @@
 .instrument-horizon-card { width:100%; text-align:left; cursor:pointer; }
 .instrument-horizon-card:hover, .instrument-horizon-card:focus-visible { border-color:var(--blue); }
 
-.market-product.is-compact { gap:12px; }
+.market-product.is-compact { gap:12px; min-height:100%; align-content:start; padding:clamp(10px, 1.6vw, 18px); }
 .market-product.is-compact .market-product-bar { padding:12px 14px; border-radius:16px; }
 .market-product.is-compact .market-table:not(.is-expanded) { min-width:0; }
 .market-product.is-compact h2 { font-size:20px; }
