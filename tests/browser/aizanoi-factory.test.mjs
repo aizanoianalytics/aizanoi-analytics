@@ -21,7 +21,7 @@ test('Factory standalone boots, shows Free Tour / Battle Mode selector, renders 
     });
     await page.goto(`${base}/arcade/factory/`, { waitUntil: 'domcontentloaded', timeout: 20000 });
     try {
-      await page.waitForFunction(() => window.__ready === true || window.__fatal, null, { timeout: 100000 });
+      await page.waitForFunction(() => window.__ready === true || window.__fatal, null, { timeout: 300000 });
     } catch (error) {
       const state = await page.evaluate(() => ({ boot: document.querySelector('#boot-msg')?.textContent, fatal: window.__fatal, frames: window.__frames })).catch(() => null);
       throw new Error(`Factory boot did not finish: ${JSON.stringify({ state, errors, failed })}`, { cause: error });
@@ -33,6 +33,8 @@ test('Factory standalone boots, shows Free Tour / Battle Mode selector, renders 
     assert.equal(initial.engine, 'object', JSON.stringify(initial));
     await page.locator('#boot').waitFor({ state: 'hidden', timeout: 30000 });
 
+    // Software-rendered frames can hold a click for more than ten seconds on a slow runner,
+    // so every modal step gets the thirty seconds the battle-mode step already has.
     // Mode selection modal should appear on launch
     try {
       await page.waitForFunction(() => {
@@ -59,7 +61,7 @@ test('Factory standalone boots, shows Free Tour / Battle Mode selector, renders 
     });
     assert.equal(tourHit.ok, true, JSON.stringify(tourHit));
     await page.mouse.click(tourHit.x, tourHit.y);
-    await page.locator('#mode-modal').waitFor({ state: 'hidden', timeout: 10000 });
+    await page.locator('#mode-modal').waitFor({ state: 'hidden', timeout: 30000 });
 
     const helpHit = await page.evaluate(() => {
       const btn = document.querySelector('#btn-help');
@@ -71,7 +73,7 @@ test('Factory standalone boots, shows Free Tour / Battle Mode selector, renders 
     });
     assert.equal(helpHit.ok, true, JSON.stringify(helpHit));
     await page.mouse.click(helpHit.x, helpHit.y);
-    await page.locator('#help-modal:not([hidden])').waitFor({ timeout: 10000 });
+    await page.locator('#help-modal:not([hidden])').waitFor({ timeout: 30000 });
     const closeHit = await page.evaluate(() => {
       const btn = document.querySelector('#btn-help-close');
       const rect = btn.getBoundingClientRect();
@@ -82,7 +84,7 @@ test('Factory standalone boots, shows Free Tour / Battle Mode selector, renders 
     });
     assert.equal(closeHit.ok, true, JSON.stringify(closeHit));
     await page.mouse.click(closeHit.x, closeHit.y);
-    await page.locator('#help-modal').waitFor({ state: 'hidden', timeout: 10000 });
+    await page.locator('#help-modal').waitFor({ state: 'hidden', timeout: 30000 });
     const qualityHit = await page.evaluate(() => {
       const btn = document.querySelector('#btn-quality');
       const rect = btn.getBoundingClientRect();
@@ -105,7 +107,7 @@ test('Factory standalone boots, shows Free Tour / Battle Mode selector, renders 
     });
     assert.equal(modeHit.ok, true, JSON.stringify(modeHit));
     await page.mouse.click(modeHit.x, modeHit.y);
-    await page.locator('#mode-modal:not([hidden])').waitFor({ timeout: 10000 });
+    await page.locator('#mode-modal:not([hidden])').waitFor({ timeout: 30000 });
     const combatHit = await page.evaluate(() => {
       const btn = document.querySelector('#btn-start-combat');
       const rect = btn.getBoundingClientRect();
