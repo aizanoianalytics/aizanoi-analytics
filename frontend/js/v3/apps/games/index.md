@@ -78,7 +78,7 @@ The launcher owns its click listener, active/pending game script nodes and expli
 ## Tests
 
 - `../../../../../tests/aizanoi-os-games-module.test.mjs` — manifest, ownership, storage, path and cleanup contracts.
-- `../../../../../tests/arcade-cabinets.test.mjs` — runs the real cabinets on a stub DOM (`tests/arcade-mini-dom.mjs`): input, pausing, focus, scores and teardown.
+- `../../../../../tests/arcade-cabinets.test.mjs` — runs the real cabinets on a stub DOM (`tests/fixtures/arcade-mini-dom.mjs`): input, pausing, focus, scores and teardown.
 - `../../../../../tests/browser/arcade-module.test.mjs` — real Chromium launch/play/close plus pending-load invalidation coverage.
 
 Private files under `src/` and `assets/` are not cross-module APIs.
