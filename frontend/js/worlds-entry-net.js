@@ -92,7 +92,7 @@
         <p>Your browser reported no WebGL 2 context. On iPhone or iPad, update iOS in
         Settings → General → Software Update (iOS 15 or newer). On desktop, update
         your browser or enable hardware acceleration.</p>
-        <p style="opacity:0.7;font-size:0.8rem;">${escapeHtml(osHint || navigator.userAgent.slice(0, 140))}</p>
+        <p><small>${escapeHtml(osHint || navigator.userAgent.slice(0, 140))}</small></p>
       </div>`;
     state.webgl2MessageShownFor = worldName || 'world';
   }
