@@ -51,10 +51,10 @@ test('football lab pages and controls in a real browser', async (t) => {
   page.on('console', (message) => { if (/Content Security Policy/i.test(message.text())) blocked.push(message.text()); });
   await page.goto(`${base}/analytics/football/#/simulator/T1/2023-24/2024-01-11`);
   await settled(page, 'Season simulator');
-  assert.match(await page.locator('h1').innerText(), /^Fenerbahçe had a \d+% chance of first place, but Galatasaray took it$/);
+  assert.match(await page.locator('h1').innerText(), /^On 11 Jan 2024 Fenerbahçe were favourites, but Galatasaray finished first$/);
   assert.match(await page.locator('output').innerText(), /11 Jan 2024: 190 of 380/);
   const leader = page.locator('.fc-table tbody tr').first();
-  assert.match(await leader.innerText(), /Fenerbahçe[\s\S]*93[\s\S]*2 \(99\)/);
+  assert.match(await leader.innerText(), /Fenerbahçe[\s\S]*93[\s\S]*2\s+99/);
   await page.getByRole('slider').focus();
   await page.getByRole('slider').press('Home');
   await page.waitForFunction(() => document.querySelector('[role="status"].fc-note')?.textContent.startsWith('380 remaining'), null, { timeout: 45000 });

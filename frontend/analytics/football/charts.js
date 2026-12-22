@@ -7,7 +7,7 @@ const COLOR = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
 const DASH = [null, null, null, '7 4'];
 const tall = (width, phone, wide) => (width > 700 ? wide : phone);
 
-function niceTicks(low, high, count = 4, whole = false) {
+export function niceTicks(low, high, count = 4, whole = false) {
   const span = high - low || 1;
   const power = 10 ** Math.floor(Math.log10(span / count));
   const step = [1, 2, 2.5, 5, 10].map((unit) => unit * power).find((unit) => span / unit <= count && (!whole || Number.isInteger(unit))) ?? 10 * power;
@@ -16,7 +16,7 @@ function niceTicks(low, high, count = 4, whole = false) {
   return ticks;
 }
 
-function mount(host, height, draw) {
+export function mount(host, height, draw) {
   let width = 0;
   const watch = new ResizeObserver(([entry]) => {
     const next = Math.round(entry.contentRect.width);
@@ -72,7 +72,7 @@ function readout(svg, tip, width, xs, read, mark = () => {}) {
 }
 
 const frame = (title, legend, plot, tip, ...after) => h('figure', { class: 'fc-figure' }, title && h('figcaption', null, title), legend, h('div', { class: 'fc-plot-wrap' }, plot, tip), after);
-const canvas = (width, height, label, live, ...kids) => s('svg', { width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': live ? `${label}. Use the arrow keys to read values.` : label, tabindex: live ? '0' : null }, kids);
+export const canvas = (width, height, label, live, ...kids) => s('svg', { width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': live ? `${label}. Use the arrow keys to read values.` : label, tabindex: live ? '0' : null }, kids);
 
 /**
  * series: [{ name, slot?, points: [[x, y|null]] }] sharing one x scale; a null y breaks the line.
@@ -272,9 +272,8 @@ export function dotGrid({ label, columns, rows }) {
 export function rangeChart({ label, rows, text }) {
   const plot = h('div', { class: 'fc-plot' });
   const [low, high] = [Math.min(...rows.map((row) => row.low)), Math.max(...rows.map((row) => row.high))];
-  const longest = Math.max(...rows.map((row) => row.label.length)) * 7.8 + 10;
   mount(plot, rows.length * 34 + 34, (width, height) => {
-    const start = Math.max(width > 440 ? 150 : 104, Math.min(longest, width / 2));
+    const start = width > 440 ? 150 : 104;
     const X = (value) => start + (value - low) / (high - low || 1) * (width - start - 10);
     plot.replaceChildren(canvas(width, height, label, false,
       niceTicks(low, high, Math.max(2, Math.floor(width / 130))).map((value) => [s('line', { class: 'grid', x1: X(value), x2: X(value), y1: 0, y2: height - 26 }), s('text', { class: 'tick', x: X(value), y: height - 8, 'text-anchor': 'middle' }, text(value))]),

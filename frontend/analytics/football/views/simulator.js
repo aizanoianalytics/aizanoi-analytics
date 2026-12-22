@@ -86,14 +86,18 @@ export async function simulator(wantedLeague, wantedSeason, wantedDay) {
     const by = latest.result.positions.map(([value], position) => ({ position, name: file.clubs[position][1], chance: value })).sort((p, q) => q.chance - p.chance);
     const [first, second] = by;
     const x = playedBy(latest.until);
-    heading.textContent = simulatorLead({ first, second, winner: final ? file.clubs[final.order[0]][1] : null, runs: latest.result.runs });
+    // Once the season is over its winner is the subject, so its colour stays the same whichever day is chosen.
+    const subject = final ? by.find((item) => item.position === final.order[0]) : first;
+    const rival = by.find((item) => item !== subject);
+    heading.textContent = simulatorLead({ first, second, winner: final ? subject.name : null, date: x ? dayDate(latest.until) : null });
+    const role = (item) => (item === subject ? { hot: item.name } : { own: item.name });
     const share = (item) => chance(item.chance).replace('–', '0%');
-    story.replaceChildren(...marked([`${x ? `From ${dayDate(latest.until)}, with ${num(x)} of ${num(total)} matches played,` : 'From before the first match,'} we played the rest ${num(latest.result.runs)} times. `, { hot: first.name }, ` finished first in ${share(first)} of the runs and `, { own: second.name }, ` in ${share(second)}.${over ? ' The shaded part of the chart was still to come.' : ''}`]));
+    story.replaceChildren(...marked([`${x ? `From ${dayDate(latest.until)}, with ${num(x)} of ${num(total)} matches played,` : 'From before the first match,'} we played the rest ${num(latest.result.runs)} times. `, role(first), ` finished first in ${share(first)} of the runs and `, role(second), ` in ${share(second)}.${over ? ' The shaded part of the chart was still to come.' : ''}`]));
     if (!lines) return;
-    const others = lines.map((points, position) => ({ position, best: Math.max(...points.map(([, y]) => y)) })).sort((p, q) => q.best - p.best).map(({ position }) => position).filter((position) => position !== first.position && position !== second.position);
+    const others = lines.map((points, position) => ({ position, best: Math.max(...points.map(([, y]) => y)) })).sort((p, q) => q.best - p.best).map(({ position }) => position).filter((position) => position !== subject.position && position !== rival.position);
     const points = (position) => [...lines[position].filter(([at]) => at !== x), [x, latest.result.positions[position][0]]].sort((p, q) => p[0] - q[0]);
-    race.replaceChildren(lineChart({ label: 'Chance of first place through the season', series: [first.position, second.position, ...others.slice(0, 2)].map((position) => ({ name: file.clubs[position][1], points: points(position) })), xText: (at, short) => (short ? String(at) : `${at} of ${total} matches played`), yText: (y) => `${Math.round(Math.max(0, y) * 100)}%`, zero: true, height: (width) => (width > 700 ? 440 : 320),
-      bands: over ? [[x, total]] : [], callouts: [{ x, y: first.chance, title: share(first), detail: x ? dayDate(latest.until) : 'before the season' }] }));
+    race.replaceChildren(lineChart({ label: 'Chance of first place through the season', series: [subject.position, rival.position, ...others.slice(0, 2)].map((position) => ({ name: file.clubs[position][1], points: points(position) })), xText: (at, short) => (short ? String(at) : `${at} of ${total} matches played`), yText: (y) => `${Math.round(Math.max(0, y) * 100)}%`, zero: true, height: (width) => (width > 700 ? 440 : 320),
+      bands: over ? [[x, total]] : [], callouts: [{ x, y: first.chance, title: share(first), detail: x ? dayDate(latest.until) : 'before the season', slot: first === subject ? 0 : 1 }] }));
     race.removeAttribute('aria-busy');
   };
 
@@ -101,14 +105,14 @@ export async function simulator(wantedLeague, wantedSeason, wantedDay) {
     latest = { result, until };
     tell();
     const order = result.positions.map((_, position) => position).sort((p, q) => result.mean[q] - result.mean[p] || result.positions[q][0] - result.positions[p][0]);
-    const subject = result.positions.reduce((best, [value], position) => (value > result.positions[best][0] ? position : best), 0);
+    const subject = final ? final.order[0] : result.positions.reduce((best, [value], position) => (value > result.positions[best][0] ? position : best), 0);
     results.replaceChildren(table(`${info.name} ${seasonLabel(season)}, simulated from ${say.textContent}`, [
       { label: '#', title: 'Place by average points', num: true, class: 'rank', get: (_, position) => position + 1 },
       { label: 'Club', get: (row) => clubLink(...file.clubs[row]) },
-      { label: 'Pts', title: 'Points on this day', num: true, get: (row) => result.points[row] },
-      { label: 'Expected', title: 'Average final points', num: true, class: 'strong', get: (row) => Math.round(result.mean[row]) },
-      ...columns.map(([key, label, from, to]) => ({ label, title: from === to ? `Chance of finishing ${from === 1 ? 'first' : `in place ${from}`}` : `Chance of finishing in places ${from} to ${to}`, num: true, class: `z-${key}`, get: (row) => shade(between(result.positions[row], from, to)) })),
-      ...(finished ? [{ label: 'Finished', title: 'Final place and points, from the results', num: true, get: (row) => `${finished.get(row)} (${final.points[row]})` }] : []),
+      { label: 'Now', title: 'Points on this day', num: true, wide: true, get: (row) => result.points[row] },
+      { label: 'End', title: 'Average final points', num: true, class: 'strong', get: (row) => Math.round(result.mean[row]) },
+      ...columns.map(([key, label, from, to]) => ({ label: label.replace(/^Bottom /, 'Last '), title: from === to ? `Chance of finishing ${from === 1 ? 'first' : `in place ${from}`}` : `Chance of finishing in places ${from} to ${to}`, num: true, class: `fl-heat z-${key}`, get: (row) => shade(between(result.positions[row], from, to)) })),
+      ...(finished ? [{ label: 'Real', title: 'Final place, from the results', num: true, get: (row) => finished.get(row) }, { label: 'Points', title: 'Final points, from the results', num: true, wide: true, get: (row) => final.points[row] }] : []),
     ], order, { rowProps: (row) => ({ class: row === subject ? 'sub' : null }) }));
     showPlaces(result);
   };
@@ -167,7 +171,7 @@ export async function simulator(wantedLeague, wantedSeason, wantedDay) {
         note ? banner(note) : null,
         over ? null : banner(`Season in progress. Results run to ${dayDate(days.at(-1))}.`)),
       section('Where every club ends up', null, status, results,
-        h('p', { class: 'fc-note' }, 'A dash means that it never happened in the simulation. ', over ? 'The last column shows what really happened, from the results alone: older points deductions are not applied. ' : 'Places follow the league position alone; cup winners and extra UEFA places can move them. ', cut.length ? `Points deductions counted: ${cut.join(', ')}. ` : '', `Level clubs are separated by ${menu.ties[rules.tie]}.`)),
+        h('p', { class: 'fc-note' }, 'A dash means that it never happened in the simulation. ', over ? 'The column “Real” shows what really happened, from the results alone: older points deductions are not applied. ' : 'Places follow the league position alone; cup winners and extra UEFA places can move them. ', cut.length ? `Points deductions counted: ${cut.join(', ')}. ` : '', `Level clubs are separated by ${menu.ties[rules.tie]}.`)),
       section('One club, every place', null, places),
       section('How it works, and how far to trust it', null,
         h('ul', { class: 'fc-prose' },

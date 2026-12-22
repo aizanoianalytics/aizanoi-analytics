@@ -1,9 +1,11 @@
 // Time machine: two club seasons from any years, each judged against its own league.
 import { loadClub, loadIndex } from '../data.js';
 import { a, ask, clubLink, fixed, h, num, opening, percent, seasonLabel, section, select, splitBar, table, tick, word, wordSearch } from '../dom.js';
-import { lineChart, rangeChart } from '../charts.js';
+import { lineChart } from '../charts.js';
+import { eraChart } from '../lab/charts.js';
 import { picker } from '../picker.js';
-import { eraLead } from '../lab/headlines.js';
+import { the } from '../headlines.js';
+import { LIMITS, eraLead } from '../lab/headlines.js';
 import { loadLab } from '../lab/load.js';
 import { MODEL, outcomes, scoreGrid } from '../lab/model.js';
 import { chance as shown, credit, plus } from '../lab/parts.js';
@@ -44,9 +46,12 @@ export function meeting(first, second) {
 /** Chance that the first side really was the more dominant one, given both errors. */
 export const surer = (first, second) => normal((first.row[E.margin] - second.row[E.margin]) / Math.hypot(first.row[E.error], second.row[E.error]));
 
+/** The complete club seasons of one league. */
+const rated = (era) => Object.values(era.clubs).flatMap((club) => club.rows).filter((row) => ['full', 'partial', 'short'].includes(era.seasons[row[E.season]][3]));
+
 /** Place of one margin among all complete club seasons of its league. */
 function standing(side) {
-  const all = Object.values(side.era.clubs).flatMap((club) => club.rows).filter((row) => ['full', 'partial', 'short'].includes(side.era.seasons[row[E.season]][3]));
+  const all = rated(side.era);
   return [all.filter((row) => row[E.margin] > side.row[E.margin]).length + 1, all.length];
 }
 
@@ -85,35 +90,34 @@ function compare(sides, leagueName) {
   const level = Math.max(sure, 1 - sure);
   const { goals, chance, best, score } = meeting(first, second);
   const facts = [
-    ['League', (side) => leagueName.get(side.league)],
+    ...(first.league === second.league ? [] : [['League', (side) => leagueName.get(side.league)]]),
     ['Final place', ({ row }) => `${row[E.place]} of ${row[E.clubs]}`],
     ['Won, drawn, lost', ({ row }) => `${row[E.w]}, ${row[E.d]}, ${row[E.l]}`],
     ['Points per match', ({ row }) => fixed((3 * row[E.w] + row[E.d]) / row[E.p])],
     ['Goals per match', ({ row }) => fixed(row[E.gf] / row[E.p])],
     ['Conceded per match', ({ row }) => fixed(row[E.ga] / row[E.p])],
-    ['Attack against average', ({ row }) => `${plus((Math.exp(row[E.attack]) - 1) * 100, 0)}%`],
-    ['Goals allowed against the average', ({ row }) => `${plus((Math.exp(-row[E.defence]) - 1) * 100, 0)}%`],
-    ['Margin over an average club', ({ row }) => `${plus(row[E.margin])} ± ${fixed(row[E.error])}`],
-    ['Margin in league spreads', ({ row }) => `${plus(row[E.spread], 1)}`],
+    ['Better by', ({ row }) => `${plus(row[E.margin])} ± ${fixed(row[E.error])}`],
     ['Rank in its league’s data', (side) => { const [place, all] = standing(side); return `${num(place)} of ${num(all)}`; }],
   ];
   const span = (side) => side.club.seasons.map(({ row }) => [Number(row[E.season].slice(0, 4)), row[E.margin]]);
   const lines = one ? [{ name: first.club.name, points: gaps(span(first)) }] : sides.map((side) => ({ name: side.club.name, points: gaps(span(side)) }));
   const year = (side) => Number(side.row[E.season].slice(0, 4));
-  const near = one && Math.abs(year(first) - year(second)) < 5 && Math.abs(first.row[E.margin] - second.row[E.margin]) < 0.35;
-  const callouts = (near ? [first] : sides).map((side, slot) => ({ x: year(side), y: side.row[E.margin], title: plus(side.row[E.margin]), detail: seasonLabel(side.row[E.season]), slot }));
+  const leagues = [...new Map(sides.map((side) => [side.league, side.era])).entries()];
+  const dots = leagues.flatMap(([, era]) => rated(era).map((row) => [Number(row[E.season].slice(0, 4)), row[E.margin]]));
+  const short = (side) => (one ? seasonLabel(side.row[E.season]) : side.name);
   const title = eraLead({ first: { club: first.club.name, season: seasonLabel(first.row[E.season]) }, second: { club: second.club.name, season: seasonLabel(second.row[E.season]) }, sure });
   return [
     // A season label must not break at its dash.
-    opening({ title: title.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2'), say: ['Goals per match better than the average club of the same league and season: ', { hot: first.name }, ` ${plus(first.row[E.margin])} and `, { own: second.name }, ` ${plus(second.row[E.margin])}. `, level < 0.6 ? 'One season holds more luck than that gap.' : `Counting the luck in one season, we are ${shown(level)} sure of the order.`],
-      chart: lineChart({ label: 'Margin over the average club, season by season', series: lines, xText: (x, short) => (short ? String(x) : `Season starting ${x}`), yText: (y) => plus(y, 1), reference: { value: 0, label: 'average club' }, height: (width) => (width > 700 ? 440 : 320), callouts }) }),
+    opening({ title: title.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2'), say: ['Goals per match better than the average club of the same league and season: ', { hot: first.name }, ` ${plus(first.row[E.margin])} and `, { own: second.name }, ` ${plus(second.row[E.margin])}. `, level < LIMITS.close ? 'One season holds more luck than that gap.' : `Counting the luck in one season, we are ${shown(level)} sure of the order.`],
+      chart: eraChart({ label: `Every club season of ${leagues.map(([id]) => leagueName.get(id)).join(' and ')} by its margin over the average club: ${sides.map((side) => `${side.name} ${plus(side.row[E.margin])}`).join(', ')}`, dots, sides: sides.map((side) => ({ name: short(side), year: year(side), value: side.row[E.margin], reach: 1.96 * side.row[E.error] })) }),
+      after: h('p', { class: 'fc-note' }, `Each grey dot is one club’s season in ${leagues.map(([id]) => the(leagueName.get(id))).join(' or ')}, and zero is the average club. The true margin lies on the thin line about 19 times in 20.`) }),
     h('div', { class: 'fc-two' },
-      section('How sure is that?', 'The dot is our estimate. The true margin lies on the line about 19 times in 20.', rangeChart({ label: `Margins with their uncertainty: ${sides.map((side) => `${side.name} ${plus(side.row[E.margin])}, give or take ${fixed(1.96 * side.row[E.error])}`).join('; ')}`, rows: sides.map((side, slot) => ({ label: one ? seasonLabel(side.row[E.season]) : side.club.name.length > 19 ? `${side.club.name.slice(0, 18)}…` : side.club.name, value: side.row[E.margin], low: side.row[E.margin] - 1.96 * side.row[E.error], high: side.row[E.margin] + 1.96 * side.row[E.error], slot })), text: (value) => plus(value, 1) })),
+      section('Side by side', null, h('div', { class: 'fl-versus' }, table('Side by side', [{ label: '', get: (row) => row[0] }, ...sides.map((side) => ({ label: short(side), num: true, get: (row) => row[1](side) }))], facts)),
+        h('p', null, 'Club pages: ', clubLink(first.club.slug, first.club.name), one ? '.' : [', ', clubLink(second.club.slug, second.club.name), '.'])),
       section('If they met', 'One match on neutral ground, with both leagues’ average clubs taken as equals.',
-        splitBar([{ label: first.name, value: Math.round(chance.home * 1000), tone: 'home' }, { label: 'Draw', value: Math.round(chance.draw * 1000), tone: 'draw' }, { label: second.name, value: Math.round(chance.away * 1000), tone: 'away' }].map((part) => ({ ...part, value: part.value / 10 }))),
+        splitBar([{ label: short(first), value: Math.round(chance.home * 1000), tone: 'home' }, { label: 'Draw', value: Math.round(chance.draw * 1000), tone: 'draw' }, { label: short(second), value: Math.round(chance.away * 1000), tone: 'away' }].map((part) => ({ ...part, value: part.value / 10 }))),
         h('p', null, `Expected goals ${fixed(goals[0], 1)}–${fixed(goals[1], 1)}. The likeliest score is ${best.join('–')}, at ${percent(score)}.`))),
-    section('Side by side', null, h('div', { class: 'fl-versus' }, table('Side by side', [{ label: '', get: (row) => row[0] }, ...sides.map((side) => ({ label: side.name, num: true, get: (row) => row[1](side) }))], facts)),
-      h('p', null, 'Club pages: ', clubLink(first.club.slug, first.club.name), one ? '.' : [', ', clubLink(second.club.slug, second.club.name), '.'])),
+    section('Season by season', 'Margin over the average club of the league the club was in.', lineChart({ label: 'Margin, season by season', series: lines, xText: (x, short) => (short ? String(x) : `Season starting ${x}`), yText: (y) => plus(y, 1), reference: { value: 0, label: 'average club' } })),
   ];
 }
 
