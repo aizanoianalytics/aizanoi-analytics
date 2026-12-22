@@ -51,7 +51,7 @@ test('a page without Tableau shows the demo, although the SDK is loaded', async 
   assert.equal(badge(page), 'mock');
   assert.equal(page.$('mock-banner').hidden, false);
   const dialog = await loadDatePicker('config.js', { host: 'none' });
-  assert.match(dialog.$('dlg-mocknote').textContent, /deneme/);
+  assert.match(dialog.$('dlg-mocknote').textContent, /Deneme/);
 });
 
 test('while Tableau is silent nothing can be applied, and a late answer still wins', async () => {

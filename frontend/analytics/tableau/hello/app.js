@@ -32,8 +32,7 @@
       'demo',
       'Demo / Tableau not detected',
       'This page is running in a plain browser. Open it as an extension inside ' +
-      'Tableau to run the connectivity test — in Demo mode nothing has been sent ' +
-      'to or read from Tableau.',
+      'Tableau to run the test. Nothing has been sent to or read from Tableau.',
       true
     );
     panel.dataset.mode = 'demo';
@@ -41,15 +40,15 @@
 
   function initializeTableau() {
     modeFact.textContent = 'Tableau Desktop';
-    setState('connecting', 'Connecting…', 'Handshake with Tableau in progress.');
+    setState('connecting', 'Connecting…', 'Waiting for Tableau to answer.');
 
     tableau.extensions.initializeAsync().then(function () {
       panel.dataset.mode = 'tableau';
       setState(
         'connected',
         'Tableau connected',
-        'The handshake with Tableau completed successfully. This pilot read no ' +
-        'dashboard, worksheet or data source information.',
+        'Extensions work on this computer. This test read nothing from your ' +
+        'dashboard.',
         false
       );
     }).catch(function (error) {
@@ -63,8 +62,8 @@
       // policy details. The fixed message is actionable without disclosure.
       setState(
         'error',
-        'Initialization failed',
-        'Tableau did not complete the extension handshake. ' +
+        'No connection',
+        'Tableau did not answer the extension. ' +
         'Check that the extension URL is reachable from this machine and that ' +
         'the .trex manifest points to https://aizanoianalytics.com/analytics/tableau/hello/.',
         true

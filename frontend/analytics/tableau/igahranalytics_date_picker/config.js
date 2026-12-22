@@ -27,7 +27,7 @@ const STRINGS = {
     hint: 'Yalnızca bu panodaki sayfalar listelenir. Her sayfa için kullanmak istediğiniz tarih alanını seçin; seçilmeyen sayfalara dokunulmaz.',
     save: 'Kaydet', cancel: 'Vazgeç', lang: 'Dil',
     resetLine: 'Temizle düğmesinden etkilensin',
-    ready: 'Hazır', missingField: 'Uygun tarih filtresi yok', stale: 'Eşleşme eskimiş — alan artık yok',
+    ready: 'Hazır', missingField: 'Uygun tarih filtresi yok', stale: 'Bu alan artık yok',
     metadataFailed: 'Filtre alanı türü okunamadı',
     saveFailed: 'Kaydedilemedi: Tableau ayarları yazmadı. Çalışma kitabını düzenleme yetkinizi denetleyip yeniden deneyin.',
     fieldNeeded: (names) => `Tarih alanı seçilmedi: ${names}. Bir alan seçin ya da sayfanın işaretini kaldırın.`,
@@ -36,9 +36,9 @@ const STRINGS = {
     saved: 'Kaydedildi. Bu pencereyi kapatabilirsiniz.', savedPreview: 'Kaydedilecek ayarlar',
     slow: 'Tableau henüz yanıt vermedi; bağlantı bekleniyor…', connecting: 'Bağlanıyor…',
     handshakeFailed: 'Tableau bağlantısı kurulamadı. Pencereyi kapatıp yeniden açın.',
-    mockNote: 'Standalone deneme — sentetik pano. Kaydet, Tableau’ya yazmaz; kaydedilecek içeriği aşağıda gösterir.',
+    mockNote: 'Deneme kipi: örnek pano. Kaydet, Tableau’ya yazmaz; yalnızca kaydedilecek ayarları aşağıda gösterir.',
     noSheets: 'Bu panoda çalışma sayfası bulunamadı.',
-    privacy: 'Yalnızca sayfa adları ve alan başlıkları saklanır; satır verisi, kimlik bilgisi ve telemetri yoktur.',
+    privacy: 'Yalnızca sayfa ve alan adları saklanır. Satırlar okunmaz, hiçbir yere veri gönderilmez.',
   },
   'en-US': {
     title: 'Extension configuration',
@@ -46,7 +46,7 @@ const STRINGS = {
     hint: 'Only sheets on this dashboard are listed. Pick the date field to use per sheet; unselected sheets are never touched.',
     save: 'Save', cancel: 'Cancel', lang: 'Language',
     resetLine: 'Affected by Reset',
-    ready: 'Ready', missingField: 'No compatible date filter', stale: 'Mapping is stale — field no longer exists',
+    ready: 'Ready', missingField: 'No compatible date filter', stale: 'This field no longer exists',
     metadataFailed: 'Could not read filter field type',
     saveFailed: 'Not saved: Tableau did not write the settings. Check that you may edit this workbook and try again.',
     fieldNeeded: (names) => `No date field chosen: ${names}. Choose a field or untick the worksheet.`,
@@ -55,9 +55,9 @@ const STRINGS = {
     saved: 'Saved. You can close this window.', savedPreview: 'Settings to be saved',
     slow: 'Tableau has not answered yet; still waiting…', connecting: 'Connecting…',
     handshakeFailed: 'Could not connect to Tableau. Close this window and open it again.',
-    mockNote: 'Standalone mock — synthetic dashboard. Save does not write to Tableau; it previews the payload below.',
+    mockNote: 'Demo mode: an example dashboard. Save writes nothing to Tableau; it shows below what would be saved.',
     noSheets: 'No worksheets found on this dashboard.',
-    privacy: 'Only sheet names and field captions are stored; no row data, credentials or telemetry.',
+    privacy: 'Only worksheet and field names are stored. It never reads rows and sends nothing anywhere.',
   },
 };
 
@@ -373,7 +373,7 @@ async function bootTableau() {
 
 function bootMock() {
   state.mode = 'mock';
-  els.mode.textContent = 'Standalone mock (synthetic dashboard)';
+  els.mode.textContent = 'Deneme kipi · Demo mode';
   state.discovery = mockDiscovery();
   state.settings = parseSettings(JSON.stringify({
     version: 1,

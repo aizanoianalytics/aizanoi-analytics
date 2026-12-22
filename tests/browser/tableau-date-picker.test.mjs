@@ -274,7 +274,7 @@ test('dialog with the real SDK but no Tableau host falls back to the mock instea
   const { page } = await withServer(t, 'window.__calls = [];', configPath, { stubSdk: false });
   await page.waitForSelector('#mapping-list .mapping-row', { timeout: 15000 });
   const note = await page.textContent('#dlg-mocknote');
-  assert.match(note, /Standalone mock|Standalone deneme/);
+  assert.match(note, /Deneme kipi|Demo mode/);
   const names = await page.locator('#mapping-list .dp-sheet-name').allTextContents();
   assert.ok(names.join(' ').includes('(demo)'), 'host-less dialog shows synthetic sheets only');
 });
@@ -307,7 +307,7 @@ test('standalone browser load is an honest labeled mock, never connected', async
   const { page } = await withServer(t, NO_TABLEAU, `${appPath}?mock=1`);
   await page.waitForSelector('#mock-banner', { timeout: 15000 });
   const banner = await page.textContent('#mock-banner');
-  assert.match(banner, /Standalone mock/);
+  assert.match(banner, /Deneme kipi|Demo mode/);
   assert.match(banner, /synthetic/i);
   const badge = await page.textContent('#status-badge');
   assert.doesNotMatch(badge, /Tableau connected/);

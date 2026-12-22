@@ -21,7 +21,7 @@ excluded. Use fabricated dates only — no real employee records.
 - [ ] B. Drag **Extension** onto the dashboard → **Access Local Extensions**
   → select the manifest. UI renders, status says **Tableau connected**,
   no prompt for underlying/full data.
-- [ ] C. Plain-browser load of the same URL shows **Standalone mock** and
+- [ ] C. Plain-browser load of the same URL shows **Deneme kipi** (English: **Demo mode**) and
   never claims a Tableau connection.
 
 ## Mapping & apply
@@ -29,7 +29,7 @@ excluded. Use fabricated dates only — no real employee records.
 - [ ] D. Via right-click **Configure…**, map three synthetic worksheets to
   their own date captions; leave one worksheet unchecked. The dialog MUST
   list your REAL worksheet names with a **Tableau Desktop** header — if it
-  shows “Standalone deneme/mock” or demo sheets inside Tableau, STOP: the
+  shows “Deneme kipi” / “Demo mode” or demo sheets inside Tableau, STOP: the
   dialog booted without the Tableau handshake and Save will not persist.
 - [ ] E. Apply `01.01.2025–31.03.2025`: all three mapped filters change,
   the excluded worksheet does not, unrelated (organization etc.) filters

@@ -81,8 +81,8 @@ node scripts/search/build-search-index.mjs --check
 git diff --check
 ```
 
-In a plain browser the app runs an honestly labeled **standalone mock**
-(synthetic sheets, fixed demo mappings) for screenshots and layout checks;
+In a plain browser the app runs an clearly labelled **demo mode**
+(sample sheets, fixed choices) for screenshots and layout checks;
 it never claims to be connected. The configuration dialog has its own mock
 dashboard. Real Tableau behavior is covered by the SDK-transport browser
 suite plus the manual checklist below.

@@ -49,7 +49,7 @@ test('Analytics Sets exposes Markets and the current New HR collection', () => {
   assert.match(analyticsCatalog, /id:'new-hr-collection'/);
   assert.match(analyticsCatalog, /Personnel Attendance Control System/);
   assert.match(analyticsCatalog, /Recruitment Analytics Dashboard/);
-  assert.match(analyticsApp, /More sets can land here/);
+  assert.match(analyticsApp, /More is on the way/);
   assert.match(analyticsApp, /data-analytics-dashboard-inventory/);
   assert.doesNotMatch(analyticsCatalog, /hr-analytics-full-set|HR Analytics Full Set/);
   assert.doesNotMatch(`${analyticsApp}\n${analyticsCatalog}`, /PRODUCT STANDARD|DATA SAFETY/);
