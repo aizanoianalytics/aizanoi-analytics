@@ -58,5 +58,9 @@ that arrives afterward. Forgetting an upload does not affect already-running
 workers or seat snapshots.
 
 CSP requires `script-src 'self'` and `worker-src 'self' blob:`. Page code does
-not compile JavaScript strings. Workers isolate computation, but are not a
-sandbox for hostile JavaScript: load only bot code you trust.
+not compile JavaScript strings. Before the bot's code runs, its worker loses
+every global that reaches the network, same-origin storage, other workers or
+other tabs (`fetch`, `importScripts`, `indexedDB`, `caches`, `navigator`,
+`BroadcastChannel`, `Worker` and the rest of `SEVERED`), so a pasted bot cannot
+read or wipe AizanoiOS files. A name that cannot be removed stops the bot from
+starting. It can still burn CPU until the runner's deadline terminates it.
