@@ -7,7 +7,7 @@ Purpose: standard four-function local calculator with memory keys and keyboard i
 - Runtime entry → `src/index.js`
 - Manifest → `manifest.json`
 
-Everything else under `src/` is private to this module.
+Everything else under `src/` is private to this module. `src/engine.js` holds the arithmetic without any page access; `src/app.js` draws it and handles keys. Operations run left to right, as on a desk calculator.
 
 ## Required capabilities
 
@@ -25,6 +25,7 @@ Calculator owns no persistent storage. Memory-register state is session-local an
 
 ## Tests
 
+- Arithmetic and keyboard behaviour → `../../../../../tests/calculator-behavior.test.mjs`
 - Module architecture → `../../../../../tests/aizanoi-os-calculator-module.test.mjs`
 - Existing real browser arithmetic gate → `../../../../../tests/browser/workspace-apps.test.mjs`
 - Cross-module/unplug enforcement → `../../../../../tests/aizanoi-os-module-boundaries.test.mjs`

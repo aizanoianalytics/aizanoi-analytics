@@ -15,7 +15,7 @@ None. Browser is a zero-capability module and does not receive filesystem, media
 
 ## Security boundary
 
-- Only HTTPS destinations are embedded; plain HTTP input is upgraded to HTTPS.
+- Host names typed without a protocol open over HTTPS (loopback hosts over HTTP). An explicit `http://` address is kept, but browsers block it inside this HTTPS page, so the app says so and points to **Open external** instead of showing a blank frame.
 - Non-URL text becomes a Google search URL.
 - The remote page runs inside a sandboxed `iframe`. Scripts, forms, downloads and popups are allowed for practical compatibility, while `allow-same-origin` and top-level navigation are deliberately not granted.
 - Omitting `allow-same-origin` keeps framed documents on an opaque sandbox origin, including an Aizanoi URL reached through a redirect. This avoids combining same-origin privileges with script execution inside the Browser frame.
@@ -39,4 +39,4 @@ Back and Forward cover destinations explicitly entered through the Browser addre
 
 ## Tests
 
-Architecture, registry, opaque-origin sandbox, privacy-copy and URL-normalization contracts are covered by `../../../../../tests/aizanoi-os-browser-module.test.mjs`. Security-header coverage remains in `../../../../../tests/security-hardening.test.mjs`.
+Address parsing, history and blocked-address behaviour are executed by `../../../../../tests/browser-app-behavior.test.mjs`. Architecture, registry, opaque-origin sandbox, privacy-copy and URL-normalization contracts are covered by `../../../../../tests/aizanoi-os-browser-module.test.mjs`. Security-header coverage remains in `../../../../../tests/security-hardening.test.mjs`.

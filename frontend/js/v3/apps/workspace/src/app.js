@@ -2,23 +2,19 @@
 const esc=(v)=>String(v??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICONS={folder:'📁',text:'📄',image:'🖼️',audio:'🎵',default:'📦'};
 function isWebSource(node){const name=String(node?.name||'').toLowerCase(),mime=String(node?.mime||'').toLowerCase();return /\.html?$/.test(name)||mime==='text/html';}
-function isCodeText(node){const name=String(node?.name||'').toLowerCase(),mime=String(node?.mime||'').toLowerCase();return mime.startsWith('text/')||mime==='application/json'||mime==='application/javascript'||/\.(?:css|m?js)$/.test(name);}
+function isCodeText(node){const name=String(node?.name||'').toLowerCase(),mime=String(node?.mime||'').toLowerCase();return mime.startsWith('text/')||mime==='application/json'||mime==='application/javascript'||/\.(?:css|m?js)$/.test(name)||/\.(?:txt|md|markdown|csv|tsv|log|xml|ya?ml|ini|ts|srt|tex)$/.test(name);}
 function iconFor(node){if(node.kind==='folder')return ICONS.folder;if(isWebSource(node)||isCodeText(node))return ICONS.text;if((node.mime||'').startsWith('image/'))return ICONS.image;if((node.mime||'').startsWith('audio/'))return ICONS.audio;return ICONS.default;}
 
 export function createWorkspaceApp({apps,dialog,filesystem:fs,notifications,sound}){
   return {async mount({container,options}){
-    let cwd=options?.folderId||null,menuOpener=null,focusRestoreTimer=null,previewUrl=null,previewNode=null,previewGen=0,closed=false,refreshSeq=0;
+    let cwd=options?.folderId||null,menuOpener=null,focusRestoreTimer=null,previewUrl=null,previewNode=null,previewGen=0,closed=false,refreshSeq=0,changeTimer=null;
     const downloadResources=new Map();
     const displayName=(node)=>node?.id===fs.documentsId?'Text':node?.id===fs.picturesId?'Photos':node?.name||'';
 
     async function ensureWorkspaceRoot(){
       const documents=await fs.getNode(fs.documentsId);
       const rootId=documents?.parent||fs.documentsId;
-      if(rootId!==fs.documentsId){
-        const children=await fs.childrenOf(rootId);
-        const editor=children.find((node)=>node.kind==='folder'&&String(node.name||'').trim().toLowerCase()==='editor');
-        if(!editor)await fs.createFolder({name:'Editor',parent:rootId});
-      }
+      if(rootId!==fs.documentsId)await fs.ensureFolder({name:'Editor',parent:rootId});
       return rootId;
     }
 
@@ -37,19 +33,46 @@ export function createWorkspaceApp({apps,dialog,filesystem:fs,notifications,soun
       const usage=state.usage==null?'—':fs.formatSize(state.usage),quota=state.quota==null?'—':fs.formatSize(state.quota),durability=state.persisted===true?'persistent':state.persisted===false?'best effort':'persistence unknown';
       storageEl.textContent=`Origin storage ${usage} / ${quota} · ${durability}`;
     }
-    async function refresh(){const seq=++refreshSeq,target=cwd,node=await fs.getNode(target);if(closed||seq!==refreshSeq)return;if(!node){if(target===rootId)throw new Error('Workspace is unavailable. Close and reopen Files to retry.');cwd=rootId;return refresh();}const map=await fs.allNodes(),crumbs=[];let cursor=node;while(cursor){crumbs.unshift(cursor);cursor=cursor.parent?map.get(cursor.parent):null;}upBtn.disabled=!node.parent;pathEl.textContent=crumbs.map((crumb)=>displayName(crumb)).join(' / ');const children=await fs.childrenOf(target);if(closed||seq!==refreshSeq)return;children.sort((a,b)=>(a.kind===b.kind?displayName(a).localeCompare(displayName(b)):a.kind==='folder'?-1:1));grid.innerHTML=children.length?children.map((child)=>{const label=displayName(child),menu=isLockedId(child.id)?'':`<button class="az-workspace-more" type="button" data-ws-menu="${esc(child.id)}" aria-label="Actions for ${esc(label)}">⋯</button>`;return `<div class="az-workspace-item" data-ws-id="${esc(child.id)}" role="listitem"><button class="az-workspace-open" type="button" data-ws-open="${esc(child.id)}" aria-label="Open ${esc(label)}"><span class="az-workspace-icon">${iconFor(child)}</span><strong>${esc(label)}</strong><small>${child.kind==='folder'?`${(child.children||[]).length} items`:fs.formatSize(child.size)}</small></button>${menu}</div>`;}).join(''):'<div class="az-empty-state"><div><h3>No files yet</h3><p>This folder is empty. Import files from your device, or save something from Notepad or the Web Editor.</p><button class="az-button az-button-primary" type="button" data-ws-import>Import files…</button></div></div>';}
+    async function refresh(){
+      const seq=++refreshSeq,target=cwd,location=await fs.locateNode(target);
+      if(closed||seq!==refreshSeq)return;
+      // The open folder was deleted or recycled elsewhere: nothing may be added to it, so show the root.
+      if(!location||location.trashed){
+        if(target===rootId)throw new Error('Workspace is unavailable. Close and reopen Files to retry.');
+        cwd=rootId;return refresh();
+      }
+      const {node,folders}=location,children=await fs.childrenOf(target);
+      if(closed||seq!==refreshSeq)return;
+      upBtn.disabled=!node.parent;
+      pathEl.textContent=[...folders,node].map((crumb)=>displayName(crumb)).join(' / ');
+      children.sort((a,b)=>(a.kind===b.kind?displayName(a).localeCompare(displayName(b)):a.kind==='folder'?-1:1));
+      const focused=grid.contains(document.activeElement)?document.activeElement.dataset:null;
+      grid.innerHTML=children.length?children.map(itemMarkup).join(''):'<div class="az-empty-state"><div><h3>No files yet</h3><p>This folder is empty. Import files from your device, or save something from Notepad or the Web Editor.</p><button class="az-button az-button-primary" type="button" data-ws-import>Import files…</button></div></div>';
+      // Another window can trigger this at any time, so keep the visitor's place and the open menu's button.
+      if(focused){const id=focused.wsOpen||focused.wsMenu,attr=focused.wsMenu?'wsMenu':'wsOpen';(buttonFor(id,attr)||upBtn).focus({preventScroll:true});}
+      const menuId=document.querySelector('[data-ws-actionmenu]')?.dataset.wsActionmenu;
+      if(menuId){const anchor=buttonFor(menuId,'wsMenu');if(anchor)menuOpener=anchor;else closeMenu({restoreFocus:false});}
+      if(previewNode&&!children.some((child)=>child.id===previewNode.id))closePreview();
+    }
+    function buttonFor(id,key){return [...grid.querySelectorAll('button')].find((button)=>id&&button.dataset[key]===id);}
+    function itemMarkup(child){
+      const label=displayName(child),menu=isLockedId(child.id)?'':`<button class="az-workspace-more" type="button" data-ws-menu="${esc(child.id)}" aria-label="Actions for ${esc(label)}">⋯</button>`;
+      const count=(child.children||[]).length;
+      return `<div class="az-workspace-item" data-ws-id="${esc(child.id)}" role="listitem"><button class="az-workspace-open" type="button" data-ws-open="${esc(child.id)}" aria-label="Open ${esc(label)}"><span class="az-workspace-icon" aria-hidden="true">${iconFor(child)}</span><strong>${esc(label)}</strong><small>${child.kind==='folder'?`${count} item${count===1?'':'s'}`:fs.formatSize(child.size)}</small></button>${menu}</div>`;
+    }
+    function handleExternalChange(){clearTimeout(changeTimer);changeTimer=setTimeout(()=>{refresh().catch(()=>{});},80);}
     function releaseDownloadUrl(url){const timer=downloadResources.get(url);if(timer)clearTimeout(timer);downloadResources.delete(url);URL.revokeObjectURL(url);}
     function downloadBlob(blob,name){if(closed)return;const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;link.click();downloadResources.set(url,setTimeout(()=>releaseDownloadUrl(url),60000));}
-    async function download(node){const blob=await fs.readFileBlob(node.id);if(!blob)return;downloadBlob(blob,node.name);}
+    async function download(node){const blob=await fs.readFileBlob(node.id);if(!blob)throw new Error(`${node.name} can no longer be read by this browser.`);downloadBlob(blob,node.name);}
     function closePreview(){previewGen+=1;if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}previewNode=null;preview.hidden=true;previewImg.removeAttribute('src');}
-    async function showImagePreview(node){closePreview();const gen=previewGen,blob=await fs.readFileBlob(node.id);if(!blob||closed||gen!==previewGen)return;previewUrl=URL.createObjectURL(blob);previewNode=node;previewImg.src=previewUrl;previewImg.alt=node.name;previewName.textContent=node.name;preview.hidden=false;preview.scrollIntoView({block:'nearest'});}
-    async function openNode(id){const node=await fs.getNode(id);if(!node)return;if(node.kind==='folder'){closePreview();cwd=node.id;await refresh();return;}const mime=node.mime||'';sound.play('click');if(isWebSource(node))apps.open('web-editor',{fileId:node.id});else if(isCodeText(node))apps.open('notepad',{fileId:node.id});else if(mime.startsWith('image/'))await showImagePreview(node);else if(mime.startsWith('audio/'))apps.open('winamp',{trackId:node.id,name:node.name});else await download(node);}
+    async function showImagePreview(node){closePreview();const gen=previewGen,blob=await fs.readFileBlob(node.id);if(closed||gen!==previewGen)return;if(!blob)throw new Error(`${node.name} can no longer be read by this browser.`);previewUrl=URL.createObjectURL(blob);previewNode=node;previewImg.src=previewUrl;previewImg.alt=node.name;previewName.textContent=node.name;preview.hidden=false;preview.scrollIntoView({block:'nearest'});}
+    async function openNode(id){const node=await fs.getNode(id);if(!node){await refresh();throw new Error('That item no longer exists.');}if(node.kind==='folder'){closePreview();cwd=node.id;await refresh();return;}const mime=node.mime||'';sound.play('click');if(isWebSource(node))apps.open('web-editor',{fileId:node.id});else if(isCodeText(node))apps.open('notepad',{fileId:node.id});else if(mime.startsWith('image/'))await showImagePreview(node);else if(mime.startsWith('audio/'))apps.open('winamp',{trackId:node.id,name:node.name});else await download(node);}
 
-    async function exportBackup(){const blob=await fs.exportBackup(),stamp=new Date().toISOString().slice(0,10);downloadBlob(blob,`aizanoi-workspace-${stamp}.json`);notifications.notify('Workspace','Backup exported. Keep this file somewhere safe if the browser profile is cleared.','system');}
+    async function exportBackup(){let unreadable=[];const blob=await fs.exportBackup({onUnreadable:(names)=>{unreadable=names;}}),stamp=new Date().toISOString().slice(0,10);downloadBlob(blob,`aizanoi-workspace-${stamp}.json`);if(unreadable.length)notifications.notify('Workspace',`Backup exported without ${unreadable.length} file${unreadable.length===1?'':'s'} this browser can no longer read: ${unreadable.slice(0,3).join(', ')}${unreadable.length>3?'…':''}.`,'error');else notifications.notify('Workspace','Backup exported. Keep this file somewhere safe if the browser profile is cleared.','system');}
     async function restoreBackup(){const file=backupInput.files?.[0];if(!file)return;try{const approved=await dialog.confirm({title:'Restore Workspace backup?',message:`Restoring replaces everything in this browser's Workspace, including all files, folders and items in the Recycle Bin, with the contents of "${file.name}". This cannot be undone. The backup is validated first, and nothing changes if it is invalid. Export a backup first if you may need the current files.`,kind:'danger',confirmLabel:'Replace Workspace',cancelLabel:'Cancel'});if(approved!=='ok'||closed)return;const result=await fs.importBackup(file);if(closed)return;closePreview();cwd=rootId;await refresh();await refreshStorage();sound.play('notification');notifications.notify('Workspace',`Backup restored · ${result.nodeCount} items loaded.`,'system');}finally{backupInput.value='';}}
     async function protectStorage(){const result=await fs.requestPersistence();await refreshStorage();if(result===true)notifications.notify('Workspace','Persistent browser storage is enabled for this origin. Browser-local data is less likely to be evicted automatically.','system');else if(result===false)notifications.notify('Workspace','The browser did not grant persistent storage. Backups are recommended for important local files.','system');else notifications.notify('Workspace','This browser does not expose the persistent-storage request API. Backups remain available.','system');}
 
-    function closeMenu({restoreFocus=true}={}){if(focusRestoreTimer){clearTimeout(focusRestoreTimer);focusRestoreTimer=null;}const menu=document.querySelector('[data-ws-actionmenu]'),shouldRestore=Boolean(menu);menu?.remove();document.removeEventListener('click',onDocClick,true);document.removeEventListener('keydown',onMenuKey,true);if(restoreFocus&&shouldRestore&&menuOpener?.isConnected){const opener=menuOpener;menuOpener=null;focusRestoreTimer=setTimeout(()=>{focusRestoreTimer=null;if(opener.isConnected)opener.focus();},0);}else menuOpener=null;}
+    function closeMenu({restoreFocus=true}={}){if(focusRestoreTimer){clearTimeout(focusRestoreTimer);focusRestoreTimer=null;}const menu=document.querySelector('[data-ws-actionmenu]'),shouldRestore=Boolean(menu);menu?.remove();document.removeEventListener('click',onDocClick,true);document.removeEventListener('keydown',onMenuKey,true);if(restoreFocus&&shouldRestore&&menuOpener?.isConnected){const opener=menuOpener;menuOpener=null;focusRestoreTimer=setTimeout(()=>{focusRestoreTimer=null;(opener.isConnected?opener:buttonFor(opener.dataset.wsMenu,'wsMenu'))?.focus();},0);}else menuOpener=null;}
     function focusItem(id){if(closed)return;const el=[...grid.querySelectorAll('[data-ws-open]')].find((b)=>b.dataset.wsOpen===id);el?.focus();}
     function onDocClick(event){if(!event.target.closest('[data-ws-actionmenu]'))closeMenu();}
     function onMenuKey(event){const menu=document.querySelector('[data-ws-actionmenu]');if(!menu)return;if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeMenu();return;}if(event.key==='Tab'){event.preventDefault();event.stopPropagation();const anchor=menuOpener,items=[...container.querySelectorAll('button:not([disabled]),textarea,input:not([hidden])')].filter((node)=>node.getClientRects().length),at=items.indexOf(anchor),next=items[at+(event.shiftKey?-1:1)]||anchor;closeMenu({restoreFocus:false});next?.focus();return;}const items=[...menu.querySelectorAll('[role="menuitem"]')],at=items.indexOf(document.activeElement);let next=-1;if(event.key==='ArrowDown')next=(at+1)%items.length;else if(event.key==='ArrowUp')next=(at<=0?items.length:at)-1;else if(event.key==='Home')next=0;else if(event.key==='End')next=items.length-1;if(next>=0){event.preventDefault();event.stopPropagation();items[next].focus();}}
@@ -60,7 +83,7 @@ export function createWorkspaceApp({apps,dialog,filesystem:fs,notifications,soun
     const handleClick=(event)=>{click(event).catch((error)=>notifications.notify('Workspace',error.message,'error'));};
     const handleFileChangeSafe=()=>{handleFileChange().catch((error)=>notifications.notify('Workspace',error.message,'error'));};
     const handleBackupChange=()=>{restoreBackup().catch((error)=>notifications.notify('Workspace',error.message,'error'));};
-    fileInput.addEventListener('change',handleFileChangeSafe);backupInput.addEventListener('change',handleBackupChange);container.addEventListener('click',handleClick);await refresh();await refreshStorage();
-    return()=>{closed=true;closeMenu({restoreFocus:false});closePreview();fileInput.removeEventListener('change',handleFileChangeSafe);backupInput.removeEventListener('change',handleBackupChange);container.removeEventListener('click',handleClick);for(const url of [...downloadResources.keys()])releaseDownloadUrl(url);};
+    fileInput.addEventListener('change',handleFileChangeSafe);backupInput.addEventListener('change',handleBackupChange);container.addEventListener('click',handleClick);const stopListening=fs.onChange(handleExternalChange);await refresh();await refreshStorage();
+    return()=>{closed=true;stopListening();clearTimeout(changeTimer);closeMenu({restoreFocus:false});closePreview();fileInput.removeEventListener('change',handleFileChangeSafe);backupInput.removeEventListener('change',handleBackupChange);container.removeEventListener('click',handleClick);for(const url of [...downloadResources.keys()])releaseDownloadUrl(url);};
   }};
 }

@@ -1,7 +1,6 @@
-/** AizanoiOS system sounds — Web Audio with oscillator fallback (floppyy-inspired toneMap design). */
+/** AizanoiOS system sounds — short synthesized tones, no audio files to download. */
 
 let contextPromise = null;
-let soundFiles = null;
 
 function audioContext() {
   if (!contextPromise) {
@@ -16,14 +15,7 @@ function audioContext() {
   return contextPromise;
 }
 
-export function warmAudio() {
-  return audioContext().then((ctx) => {
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-    return ctx;
-  }).catch(() => null);
-}
-
-/* toneMap: [startFreq, endFreq, oscillatorType] — zero-asset synthesized sounds. */
+/* [startFreq, endFreq, oscillatorType] */
 const toneMap = {
   click: [650, 0, 'square'],
   open: [440, 660, 'triangle'],
@@ -35,37 +27,6 @@ const toneMap = {
   camera: [900, 300, 'square'],
   trash: [300, 200, 'triangle'],
 };
-
-/* No shipped audio assets yet: fileMap is intentionally empty so every sound
- * goes through the oscillator fallback (zero 404s, zero downloads). Ship real
- * files later by adding entries here. */
-const fileMap = {};
-
-async function playFile(name) {
-  const src = fileMap[name];
-  if (!src) return false;
-  try {
-    if (!soundFiles) soundFiles = {};
-    let buffer = soundFiles[name];
-    if (buffer === undefined) {
-      const response = await fetch(src);
-      if (!response.ok) { soundFiles[name] = null; return false; }
-      const data = await response.arrayBuffer();
-      const ctx = await audioContext();
-      buffer = await ctx.decodeAudioData(data);
-      soundFiles[name] = buffer;
-    }
-    if (!buffer) return false;
-    const ctx = await audioContext();
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.connect(ctx.destination);
-    source.start();
-    return true;
-  } catch (_) {
-    return false;
-  }
-}
 
 async function playTone(name) {
   const tone = toneMap[name];
@@ -90,7 +51,7 @@ async function playTone(name) {
   }
 }
 
-/** Play a named system sound; prefers a real file when present, falls back to synthesis. */
+/** Play a named system sound. Never throws: a blocked AudioContext only means silence. */
 export function playSound(name = 'click') {
-  return playFile(name).then((played) => (played ? true : playTone(name))).catch(() => false);
+  return playTone(name);
 }

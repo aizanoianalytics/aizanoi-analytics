@@ -25,6 +25,11 @@ function isLoopbackHost(hostname) {
   return host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1' || host === '::1';
 }
 
+/** Inside an https page an http address stays blank: mixed-content rules and this site's own policy block it. */
+function isBlockedHere(url) {
+  return globalThis.location?.protocol === 'https:' && new URL(url).protocol === 'http:';
+}
+
 export function resolveBrowserInput(value) {
   const raw = String(value || '').trim();
   if (!raw) return null;
@@ -39,7 +44,7 @@ export function resolveBrowserInput(value) {
     }
   }
 
-  const looksLikeHost = /^(?:localhost(?::\d+)?|(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?|(?:[a-z0-9-]+\.)+[a-z]{2,})(?:[/?#].*)?$/i.test(raw);
+  const looksLikeHost = /^(?:localhost(?::\d+)?|(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?|(?:[\p{L}\p{N}-]+\.)+(?:\p{L}{2,}|xn--[a-z0-9-]+)(?::\d+)?)(?:[/?#].*)?$/iu.test(raw);
   if (looksLikeHost) {
     try {
       const candidate = new URL(`https://${raw}`);
@@ -100,6 +105,7 @@ export function mountBrowser({ container }) {
   const forwardButton = container.querySelector('[data-browser-forward]');
   const reloadButton = container.querySelector('[data-browser-reload]');
   const status = container.querySelector('[data-browser-status]');
+  const lock = container.querySelector('.az-browser-lock');
 
   const history = [{ kind: 'home', url: '' }];
   let cursor = 0;
@@ -122,13 +128,23 @@ export function mountBrowser({ container }) {
     updateNavigationButtons();
   }
 
+  function loadFrame(url, message) {
+    lock.textContent = url.startsWith('https:') ? '🔒' : '⚠';
+    if (isBlockedHere(url)) {
+      frame.removeAttribute('src');
+      status.textContent = 'This address uses http, which cannot be shown inside this secure page. Use Open external.';
+      return;
+    }
+    status.textContent = message;
+    frame.src = url;
+  }
+
   function showUrl(url) {
     currentUrl = url;
     address.value = url;
     homePanel.hidden = true;
     frame.hidden = false;
-    status.textContent = 'Loading…';
-    frame.src = url;
+    loadFrame(url, 'Loading…');
     updateNavigationButtons();
   }
 
@@ -151,7 +167,8 @@ export function mountBrowser({ container }) {
   }
 
   function openExternal() {
-    const url = currentUrl || resolveBrowserInput(address.value) || SEARCH_HOME;
+    // The address bar wins: it may hold a new address that was typed but not opened here.
+    const url = resolveBrowserInput(address.value) || currentUrl || SEARCH_HOME;
     const opened = window.open(url, '_blank', 'noopener,noreferrer');
     if (opened) opened.opener = null;
   }
@@ -171,10 +188,7 @@ export function mountBrowser({ container }) {
       return;
     }
     if (event.target.closest('[data-browser-reload]')) {
-      if (currentUrl) {
-        status.textContent = 'Reloading…';
-        frame.src = currentUrl;
-      }
+      if (currentUrl) loadFrame(currentUrl, 'Reloading…');
       return;
     }
     if (event.target.closest('[data-browser-home]')) {
@@ -196,6 +210,7 @@ export function mountBrowser({ container }) {
   }
 
   function handleFrameLoad() {
+    if (!frame.hasAttribute('src')) return; // emptying the frame also fires a load event
     status.textContent = 'Loaded · blank page? The destination may block embedded viewing.';
   }
 

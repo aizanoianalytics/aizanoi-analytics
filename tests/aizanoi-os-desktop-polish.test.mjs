@@ -97,7 +97,7 @@ test('Winamp play resumes a persisted playlist by resolving the first track', ()
 
 test('Workspace multi-node writes use one serialized read-write mutation transaction', () => {
   assert.match(workspaceFs, /async function mutateNodes\(mutator\)/);
-  assert.match(workspaceFs, /db\.transaction\(STORE, 'readwrite'\)/);
+  assert.match(workspaceFs, /transact\('readwrite', \(store/);
   assert.match(workspaceFs, /return mutateNodes\(\(map, ops\) =>/);
 });
 

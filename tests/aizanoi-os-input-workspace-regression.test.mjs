@@ -40,7 +40,7 @@ test('desktop exposes Workspace and Workspace opens at the local root with Photo
   assert.match(platform, /'recycle-bin','workspace'/);
   assert.match(workspace, /node\?\.id===fs\.documentsId\?'Text'/);
   assert.match(workspace, /node\?\.id===fs\.picturesId\?'Photos'/);
-  assert.match(workspace, /createFolder\(\{name:'Editor',parent:rootId\}\)/);
+  assert.match(workspace, /ensureFolder\(\{name:'Editor',parent:rootId\}\)/);
   assert.match(workspace, /if\(!cwd\)cwd=rootId/);
 });
 

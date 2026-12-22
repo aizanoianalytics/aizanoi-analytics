@@ -19,14 +19,14 @@ test('Aizanoi Web Editor is a discoverable capability-scoped desktop module',()=
   assert.match(generated,/id: "web-editor"[\s\S]*entry: "\/js\/v3\/apps\/web-editor\/src\/index\.js"/);
   assert.match(registry,/id:'web-editor'.*icon:'\/assets\/icons\/web-editor\.svg'/s);
   assert.ok(existsSync('frontend/assets/icons/web-editor.svg'));
-  for(const method of ['allNodes','childrenOf','createFile','createFolder','getNode','readFileBlob','updateFileContent'])assert.match(capabilities,new RegExp(`['"]${method}['"]`));
+  for(const method of ['allNodes','childrenOf','createDraftKeeper','createFile','ensureFolder','getNode','locateNode','readFileText','updateFileContent'])assert.match(capabilities,new RegExp(`['"]${method}['"]`));
 });
 
 test('Web Editor uses one source surface and persists one HTML file directly under Editor',()=>{
   assert.match(app,/const HTML_MIME='text\/html'/);
-  assert.match(app,/createFolder\(\{name:'Editor',parent:rootId\}\)/);
+  assert.match(app,/ensureFolder\(\{name:'Editor',parent:/);
   assert.match(app,/createFile\(\{name:savedName,parent:editorFolderId,blob,mime:HTML_MIME\}\)/);
-  assert.match(app,/updateFileContent\(target\.id,blob\)/);
+  assert.match(app,/updateFileContent\(target\.id,blob,\{expectedVersion\}\)/);
   assert.match(app,/one HTML file in Workspace \/ Editor/);
   assert.match(app,/data-web-source spellcheck="false"/);
   assert.doesNotMatch(app,/data-web-tab=/);
@@ -52,7 +52,8 @@ test('preview transport never runs authored code in the AizanoiOS shell and repo
   assert.match(app,/postMessage\(\{type:MESSAGE_RUN/);
   assert.match(app,/Preview could not start\. The server preview policy may be missing or blocked\./);
   assert.match(runner,/event\.source!==parent/);
-  assert.match(runner,/new Function/);
+  assert.match(runner,/window\.origin==='null'/);
+  assert.match(runner,/document\.write\(html\)/);
   assert.doesNotMatch(runner,/indexedDB|localStorage|sessionStorage/);
 });
 
