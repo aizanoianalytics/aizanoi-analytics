@@ -1440,12 +1440,12 @@
     },
     {
       "path": "ui/app.css",
-      "sha256": "671f63382d2411e0feaaaf9bc246f42260b7a4dd449a1eb572399e5d7dea02ac",
+      "sha256": "9f32e11617d4c9408bcdce117c8c3ef4a50f3d46c96ecdf13b84bed86d2dc86b",
       "sourceSha256": "f6f60c1d1a4f1d02f8da983a8ae9f3ce6a1dae287cd3c08f6e994cee65abc934"
     },
     {
       "path": "ui/app.js",
-      "sha256": "8ad8841fd2be775c5dbd5911106bacb348026e0282d83c0b0e96e5e0d2631758",
+      "sha256": "6a6c7966df2adbac57fcb2eafc71e24cef009838d1ad39999fe9c0f5cfc0126d",
       "sourceSha256": "8c15a87f0c88b3708c62da28283d51fad52967e1c246dae07deda76d4d63c466"
     },
     {
@@ -1482,7 +1482,7 @@
     },
     {
       "path": "ui/race-chart.js",
-      "sha256": "70a603188ec4dd1c93b8a8c63522176b3786c75b39c4f3641293f38d564f23a2",
+      "sha256": "d1c9f42729fc325f8108d85adf29aaa4353a747536a8e3c0c100b2f68d8a826f",
       "sourceSha256": "4d0588d664bf7711cd25494130f4bf9f15609c3b9c64c6ec065e33d95c3b6454"
     },
     {

@@ -61,6 +61,9 @@ const TITLES = { '': 'Arena', race: 'Race', basket: 'Today’s basket', advisor:
 function route(focus = true) {
   const r = location.hash.replace(/^#\/?/, '').split('/')[0];
   $$('.nav a').forEach(a => (a.dataset.r === r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  // On a phone the sections scroll sideways: keep the open one in sight without moving the page.
+  const nav = $('.nav'), current = $('.nav a[aria-current="page"]');
+  if (nav && current && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
   $$('dialog.results').forEach(d => { d.close?.(); d.remove(); }); // a results dialog never outlives its page
   releaseRaceView(); releaseData(); releaseBasket(); releaseAdvisor();
   const view = $('#view');
