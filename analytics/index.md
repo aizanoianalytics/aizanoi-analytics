@@ -4,7 +4,7 @@ Scope: analytics source/data-product work stored outside the production static f
 
 ## Route by task
 
-- Public Analytics product UI/route → `../frontend/analytics/` (its canonical owner router: [`../frontend/analytics/markets/index.md`](../frontend/analytics/markets/index.md))
+- Public Analytics product UI/route → `../frontend/analytics/` (owner routers: [`markets`](../frontend/analytics/markets/index.md), [`football`](../frontend/analytics/football/index.md))
 - AizanoiOS Analytics catalog/routing → `../frontend/js/v3/registry.js`
 - Aizanoi Markets source/data pipeline → [`../scripts/markets/index.md`](../scripts/markets/index.md)
 - Club football dataset (raw CSV, provenance, known defects) → [`football/index.md`](football/index.md)

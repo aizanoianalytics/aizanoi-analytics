@@ -1,3 +1,5 @@
+# Generated football-centre shards (scripts/football/build-football.mjs).
+frontend/analytics/football/data/** -text -diff linguist-generated=true
 # Vendored upstream builds are byte-preserved and are not subject to authored-source whitespace rules.
 frontend/worlds/shared/vendor/*.js -whitespace
 # Byte-identical third-party datasets: never normalise line endings and keep them out of text diffs.

@@ -13,7 +13,7 @@ const itemDate = (item) => item.publishedAt.slice(0, 10);
 const storySlug = (item) => item.id.startsWith(`${itemDate(item)}-`) ? item.id.slice(11) : item.id;
 const storyPath = (item) => `/news/${item.kind === 'weekly' ? 'weekly/' : ''}${itemDate(item)}/${storySlug(item)}/`;
 const canonicalBase = [
-  '/', '/news/', '/news/about/', '/privacy/', '/tv/', '/analytics/', '/analytics/markets/',
+  '/', '/news/', '/news/about/', '/privacy/', '/tv/', '/analytics/', '/analytics/markets/', '/analytics/football/',
   '/analytics/dashboards/new-hr-collection/',
   '/analytics/dashboards/new-hr-collection/pacs/',
   '/analytics/dashboards/new-hr-collection/recruitment-analytics/',
