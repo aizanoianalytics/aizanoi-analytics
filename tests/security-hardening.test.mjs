@@ -92,7 +92,8 @@ test('Web Editor executes user code only inside an opaque-origin sandbox route',
   assert.match(webEditorApp,/sandbox="allow-scripts"/);
   assert.doesNotMatch(webEditorApp,/allow-same-origin|allow-top-navigation|allow-popups|allow-forms|srcdoc/);
   assert.match(webEditorApp,/PREVIEW_ROUTE='\/web-editor-preview\/'/);
-  assert.match(webEditorRunner,/new Function/);
+  assert.match(webEditorRunner,/window\.origin==='null'/);
+  assert.match(webEditorRunner,/event\.source!==parent/);
   assert.doesNotMatch(webEditorRunner,/indexedDB|localStorage|sessionStorage/);
   assert.match(nginx,/location = \/web-editor-preview\/[\s\S]*include snippets\/aizanoi-web-editor-preview-headers\.conf;/);
   assert.match(nginx,/location \^~ \/web-editor-preview\/[\s\S]*include snippets\/aizanoi-web-editor-preview-headers\.conf;/);
