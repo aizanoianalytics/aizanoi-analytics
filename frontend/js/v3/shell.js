@@ -1,4 +1,5 @@
 import { APPS, appById, canonicalAppId, searchableEntries } from './registry.js';
+import { searchRows } from './search.js';
 import * as Store from './store.js';
 
 const windows = new Map();
@@ -824,51 +825,7 @@ function loadStaticSearchEntries() {
  return staticSearchPromise;
 }
 
-function fuzzyMatch(haystack, query) {
- const text = String(haystack || '').toLowerCase();
- const q = String(query || '').toLowerCase().trim();
- if (!q) return true;
- if (text.includes(q)) return true;
- let qi = 0;
- for (let i = 0; i < text.length && qi < q.length; i++) {
- if (text[i] === q[qi]) qi++;
- }
- return qi === q.length;
-}
-
-function fuzzyScore(text, query) {
- const t = String(text || '').toLowerCase();
- const q = String(query || '').toLowerCase().trim();
- if (!q) return 0;
- if (t.includes(q)) return 0;
- let best = Infinity;
- for (let start = 0; start < t.length; start++) {
- if (t[start] !== q[0]) continue;
- let ti = start, gap = 0, ok = true;
- for (let qi = 1; qi < q.length; qi++) {
- const next = t.indexOf(q[qi], ti + 1);
- if (next === -1) { ok = false; break; }
- gap += next - ti - 1;
- ti = next;
- }
- if (ok && gap < best) best = gap;
- }
- return best;
-}
-
-function rowScore(row, q) {
- const fields = [row.label, row.description, ...(row.keywords || [])];
- let best = Infinity;
- for (const field of fields) {
- const score = fuzzyScore(field, q);
- if (score < best) best = score;
- }
- return best;
-}
-
-function commandRows(query='') {
- const q=query.trim().toLowerCase();
- const entries=searchableEntries(staticSearchEntries).filter((entry)=>!q || fuzzyMatch([entry.label,entry.description,...(entry.keywords||[])].join(' '),q));
+function visibleCommandRows(query='') {
  const state=Store.getState();
  const commands=[
  {type:'action',id:'home',label:'Go Home',description:'Return to the AizanoiOS home screen',keywords:['home','desktop']},
@@ -878,28 +835,9 @@ function commandRows(query='') {
  {type:'action',id:'close-active',label:'Close active window',description:state.activeApp?`Close ${appById(state.activeApp)?.label||'the active app'}`:'No active window to close',keywords:['close','window','quit','exit']},
  {type:'action',id:'toggle-motion',label:state.reduceMotion?'Enable interface motion':'Reduce interface motion',description:'Toggle non-essential shell animation',keywords:['motion','animation','reduce','accessibility']},
  {type:'action',id:'toggle-fps',label:fpsActive?'Hide performance meter':'Show performance meter',description:'Toggle the real frame-rate meter in the system bar',keywords:['fps','performance','meter','frames']}
- ].filter((entry)=>!q || fuzzyMatch([entry.label,entry.description,...(entry.keywords||[])].join(' '),q));
- const rows=[...commands,...entries].slice(0,36);
- if (q) rows.sort((a,b)=>rowScore(a,q)-rowScore(b,q));
- return rows.slice(0,18);
-}
-
-function visibleCommandRows(query='') {
- const rows = commandRows(query);
- const q = query.trim().toLowerCase();
- const types = ['action','app','content'];
- if (q) {
- const best = {};
- for (const type of types) {
- best[type] = Math.min(...rows.filter((row) => row.type === type).map((row) => rowScore(row, q)), Infinity);
- }
- types.sort((a,b) => (best[a] === best[b] ? 0 : best[a] - best[b]));
- }
- const ordered = [];
- for (const type of types) {
- for (const row of rows) if (row.type === type) ordered.push(row);
- }
- return ordered;
+ ];
+  // Actions, apps, content: searchRows keeps that order for an empty query and ranks by match otherwise.
+  return searchRows([...commands,...searchableEntries(staticSearchEntries)],query);
 }
 
 const commandRowKey = (row) => `${row.type}:${row.id || row.href || row.label}`;
