@@ -1,4 +1,5 @@
 import { loadIndex } from '../data.js';
+import { the } from '../headlines.js';
 import { a, h, isoDate, num, opening, percent, seasonLabel, section, snapDate, table, to } from '../dom.js';
 
 const COLUMNS = [['ht', 'Half-time'], ['odds', '1X2 odds'], ['over', 'Goals odds'], ['line', 'Handicap'], ['shots', 'Shots'], ['corners', 'Corners'], ['fouls', 'Fouls'], ['cards', 'Cards']];
@@ -22,13 +23,14 @@ export async function about() {
   const index = await loadIndex();
   const { repairs, source } = index;
   const gaps = index.leagues.filter((league) => league.missing.length);
+  const ended = index.leagues.filter((league) => !league.current);
   const partial = index.leagues.flatMap((league) => league.seasons.filter((row) => row[4] === 'partial').map((row) => [league, row]));
   const lost = partial.reduce((sum, [, row]) => sum + row[2] - row[1], 0);
   return {
     title: 'About the data',
     nodes: [
-      opening({ title: `${num(index.counts.matches)} matches are here, and at least ${num(lost)} are not`, say: [`Each row is a league and each mark a season. Red marks are seasons with matches missing or no match at all. Results run to ${isoDate(index.through)}, and every rating is computed from them.`],
-        chart: [h('ul', { class: 'fc-legend' }, [['full', 'complete or cut short'], ['partial', 'matches missing'], ['missing', 'no match in the source'], ['running', 'not finished in the data']].map(([key, text]) => h('li', null, h('i', { class: key }), text))), cover(index)] }),
+      opening({ title: `${num(index.counts.matches)} matches are here, and at least ${num(lost)} are not`, say: [`Each row is a league and each mark a season. Red marks are seasons with matches missing${gaps.length ? ' or no match at all' : ''}. Results run to ${isoDate(index.through)}, and every rating is computed from them.`],
+        chart: [h('ul', { class: 'fc-legend' }, [['full', 'complete or cut short'], ['partial', 'matches missing'], ['missing', 'no match in the source'], ['running', 'not finished in the data']].filter(([key]) => key !== 'missing' || gaps.length).map(([key, text]) => h('li', null, h('i', { class: key }), text))), cover(index)] }),
       section('What each league has', 'Share of matches with a value, and the first season that has one. An empty cell means none. Missing values are never counted as zero.', table('Coverage by league', [
         { label: 'League', get: (league) => a(to.league(league.id), league.name) }, { label: 'Matches', num: true, get: (league) => num(league.matches), sort: (league) => league.matches }, { label: 'From', class: 'nowrap', get: (league) => isoDate(league.from), sort: (league) => league.from }, { label: 'To', class: 'nowrap', get: (league) => isoDate(league.to), sort: (league) => league.to },
         ...COLUMNS.map(([key, label]) => ({ label, num: true, get: (league) => { const [count, from] = league.coverage[key]; return count ? [percent(count / league.matches), h('small', null, ` ${seasonLabel(from).slice(0, 4)}`)] : ''; }, sort: (league) => league.coverage[key][0] / league.matches })),
@@ -38,7 +40,7 @@ export async function about() {
         h('li', null, h('b', null, 'After each match '), 'the winner takes points from the loser. A surprise moves more points than an expected result, and a big win more than a narrow one. Home advantage is learned separately for each country.'),
         h('li', null, h('b', null, 'One scale per country. '), '1,500 is always the average club in the top division at the start of a season, so a rating says how far a club stands above its own league.'),
         h('li', null, h('b', null, 'Between countries '), `we use ${num(index.counts.cups)} European cup matches since 2011 to estimate how far apart the leagues are. Before ${snapDate(index.scaleFrom)} there are too few to compare countries, so we do not.`),
-        h('li', null, h('b', null, 'How good is it? '), 'On 126,254 matches from 2015 on that were kept out of the tuning, the likeliest result came true 49.0% of the time, against 50.3% for the bookmaker’s odds and 43.8% for simply using each league’s past shares.'),
+        h('li', null, h('b', null, 'How good is it? '), 'On 139,796 matches from 2015 on that were kept out of the tuning, the likeliest result came true 49.1% of the time, against 50.4% for the bookmaker’s odds and 43.9% for simply using each league’s past shares.'),
         h('li', null, h('b', null, 'What it cannot see: '), 'transfers, injuries and domestic cups. Missing seasons make the ratings after them less certain.'))),
       section('What we corrected', null, h('ul', { class: 'fc-prose' },
         h('li', null, h('b', null, 'Swapped dates. '), `In the 16 leagues that start in 2012 the first version of the data swaps day and month when the day is 12 or lower. We swapped ${num(repairs.swappedDates)} dates back.`),
@@ -47,7 +49,9 @@ export async function about() {
         h('li', null, h('b', null, 'Awarded results. '), `${num(repairs.awarded)} results that look awarded or voided count in tables but not in records, averages or runs. We recognise them by a missing half-time score and statistics.`))),
       section('What to be careful with', null, h('ul', { class: 'fc-prose' },
         h('li', null, h('b', null, 'Tables are computed. '), 'Points deductions, head-to-head tie-breaks and some play-off rules are not applied.'),
-        h('li', null, h('b', null, 'Seasons with no matches: '), gaps.map((league, position) => [position ? '; ' : '', `${league.name} ${league.missing.map(seasonLabel).join(', ')}`]), '.'),
+        gaps.length ? h('li', null, h('b', null, 'Seasons with no matches: '), gaps.map((league, position) => [position ? '; ' : '', `${league.name} ${league.missing.map(seasonLabel).join(', ')}`]), '.') : null,
+        ended.length ? h('li', null, h('b', null, 'No recent results: '), ended.map((league, position) => [position ? '; ' : '', `${the(league.name)} stops on ${isoDate(league.to)}`]), '.') : null,
+        h('li', null, h('b', null, 'Japan in 2026: '), 'the league moved to an autumn start, and the short tournament of that spring is not in the data.'),
         h('li', null, h('b', null, 'No result: '), `${num(repairs.noResult)} matches are listed without a score.`),
         h('li', null, h('b', null, 'Not in the data: '), 'players, scorers, line-ups, transfers, domestic cups and live scores.')),
       h('details', null, h('summary', null, `${partial.length} incomplete seasons`), h('ul', { class: 'fc-plain' }, partial.map(([league, row]) => h('li', null, a(to.league(league.id, row[0]), `${league.name} ${seasonLabel(row[0])}`), ` ${num(row[1])} of ${num(row[2])} matches`))))),

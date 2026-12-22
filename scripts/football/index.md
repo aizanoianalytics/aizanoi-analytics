@@ -9,7 +9,7 @@ Scope: turns the raw CSV files in `analytics/football/data/raw/` into the static
 - `import-europe.mjs`, `europe-names.mjs` — turn openfootball's European cup files into `europe.csv`. [`CENTRE.md`](../../analytics/football/CENTRE.md) lists the source files beside it.
 - [`lab/index.md`](lab/index.md) — match model, simulator and time-machine data. Run after `build-football.mjs`.
 - [`arena/index.md`](arena/index.md) — weekly prediction arena.
-- `config.mjs` — every reviewed rule: leagues, date swaps, season boundaries, club aliases, shown names, format notes and value limits.
+- `config.mjs` — every reviewed rule: leagues, date swaps, season boundaries, club aliases, shown names, format and season notes and value limits.
 
 ```bash
 node scripts/football/build-football.mjs          # rewrite frontend/analytics/football/data

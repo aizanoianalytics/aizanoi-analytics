@@ -10,7 +10,7 @@ const base = process.env.ANCIENT_WORLD_BASE_URL || 'http://127.0.0.1:4173';
 const shots = 'artifacts/diagnostics/football';
 const PAGES = [
   ['simulator', '#/simulator/T1/2023-24', 'Season simulator: Süper Lig 2023–24'], ['simulator-now', '#/simulator/D1', 'Season simulator: Bundesliga'], ['time-machine', '#/time-machine', 'Galatasaray 2012–13 v Galatasaray 2023–24'],
-  ['arena', '#/arena', 'Prediction arena'], ['arena-round', '#/arena/replay-t1-2025-26', 'Süper Lig 2025–26, last 54 matches'], ['model', '#/model', 'The match model'], ['simulator-closed', '#/simulator/T1/2009-10', 'Season simulator'],
+  ['arena', '#/arena', 'Prediction arena'], ['arena-round', '#/arena/replay-t1-2025-26', 'Süper Lig 2025–26, last 54 matches'], ['model', '#/model', 'The match model'], ['simulator-closed', '#/simulator/SC0', 'Season simulator'],
 ];
 
 /** Waits until the page whose title starts with `title` is drawn and every simulation has ended. */

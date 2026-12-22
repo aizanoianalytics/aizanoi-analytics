@@ -12,7 +12,7 @@ const DERBY = '#/match/T1/2025-26/';
 // Page name, address and the title each page gives the browser tab. The h1 is a sentence built from data.
 const PAGES = [
   ['home', '#/', 'Football centre'], ['table', '#/league/T1/2023-24', 'Süper Lig 2023–24'], ['matches', '#/league/T1/2025-26/matches', 'Süper Lig 2025–26'], ['stats', '#/league/T1/2025-26/stats', 'Süper Lig 2025–26'], ['seasons', '#/league/T1/2025-26/history', 'Süper Lig 2025–26'],
-  ['partial', '#/league/T1/2002-03', 'Süper Lig 2002–03'], ['missing', '#/league/T1/2009-10', 'Süper Lig 2009–10'], ['running', '#/league/E0/2026-27', 'Premier League 2026–27'], ['club', '#/club/galatasaray', 'Galatasaray'], ['club-matches', '#/club/galatasaray/matches', 'Galatasaray'], ['rivals', '#/club/galatasaray/rivals', 'Galatasaray'],
+  ['partial', '#/league/G1/2024-25', 'Super League Greece 2024–25'], ['expelled', '#/league/T1/2009-10', 'Süper Lig 2009–10'], ['cut', '#/league/RUS/2026-27', 'Russian Premier League 2026–27'], ['running', '#/league/E0/2026-27', 'Premier League 2026–27'], ['club', '#/club/galatasaray', 'Galatasaray'], ['club-matches', '#/club/galatasaray/matches', 'Galatasaray'], ['rivals', '#/club/galatasaray/rivals', 'Galatasaray'],
   ['elo', '#/elo', 'Elo ratings'], ['movers', '#/elo/movers', 'Elo ratings'], ['countries', '#/elo/countries', 'Elo ratings'], ['alltime', '#/elo/history', 'Elo ratings'], ['alltime-tr', '#/elo/history/TUR', 'Elo ratings'],
   ['compare', '#/compare/galatasaray/fenerbahce', 'Galatasaray v Fenerbahçe'], ['cross', '#/compare/galatasaray/real-madrid', 'Galatasaray v Real Madrid'], ['four', '#/compare/arsenal/barcelona/inter/porto', 'Arsenal v Barcelona v Inter v Porto'], ['compare-empty', '#/compare', 'Compare clubs'],
   ['trends', '#/trends', 'League trends'], ['odds', '#/odds', 'Odds and results'], ['records', '#/records/T1', 'Süper Lig records'], ['data', '#/data', 'About the data'], ['lost', '#/nowhere', 'There is no page at this address'],
@@ -100,8 +100,9 @@ test('football centre pages, search and keyboard use in a real browser', async (
   // The words of the sentence are the device's own lists.
   await page.getByRole('combobox', { name: 'Season' }).selectOption('2009-10');
   await settled(page, 'Süper Lig 2009–10');
-  assert.equal(await page.locator('h1').textContent(), 'There are no results for 2009–10');
-  await page.locator('.fc-ways a').last().click();
+  assert.equal(await page.locator('h1').textContent(), 'Bursaspor took the most points, 1 more than Fenerbahçe');
+  assert.match(await page.locator('main').innerText(), /Ankaraspor were expelled/);
+  await page.getByRole('combobox', { name: 'Season' }).selectOption('2010-11');
   await settled(page, 'Süper Lig 2010–11');
   const centred = await page.evaluate(() => { const ruler = document.querySelector('.fc-ruler').getBoundingClientRect(); const mark = document.querySelector('.fc-ruler [aria-current]').getBoundingClientRect(); return mark.left >= ruler.left - 1 && mark.right <= ruler.right + 1; });
   assert.ok(centred, 'the ruler shows the current season');

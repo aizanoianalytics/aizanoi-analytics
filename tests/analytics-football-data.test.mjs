@@ -55,6 +55,13 @@ test('season boundaries follow the calendar of each league', () => {
   assert.equal(seasonOf('JAP', '2027-03-01'), '2026-27');
 });
 
+test('a season that is over is not called running, and a season note reaches its page', () => {
+  for (const id of ['CHN', 'FIN', 'IRL', 'BRA']) assert.equal(league(id).seasons.find(([season]) => season === '2025')[4], 'full', id);
+  for (const { id, seasons } of index.leagues) if (['open', 'cut'].includes(seasons.at(-1)[4]) && seasons.at(-1)[2]) assert.ok(seasons.at(-1)[1] < seasons.at(-1)[2], id);
+  assert.match(read('m/T1/2009-10').note, /Ankaraspor were expelled/);
+  assert.equal(read('m/T1/2010-11').note, undefined);
+});
+
 test('incomplete, missing, shortened and awarded football is declared, not hidden', () => {
   // Filling a gap from the source must turn these statuses, never leave them stale.
   for (const { id, seasons } of index.leagues) for (const [season, n, expected, , status] of seasons.slice(0, -1)) assert.equal(status === 'partial', expected !== null && n < expected * 0.995, `${id} ${season}`);
@@ -84,8 +91,15 @@ test('ratings are ours: anchored in each country and never compared without cup 
 });
 
 test('clubs that no longer play here leave the ranking', () => {
-  const file = read('elo/2026');
-  const rated = new Set(file.clubs.map(([slug]) => slug));
-  assert.ok(rated.has('galatasaray'));
-  for (const gone of ['ankaragucu', 'spartak-moscow']) assert.equal(rated.has(gone), false, gone);
+  // Decided from the data and not from a list of clubs: a refresh can bring any club back.
+  const newest = new Map(index.leagues.map(({ id, seasons }) => [id, seasons.at(-1)[0]]));
+  const ranked = new Set(read('elo/current').clubs.map(([slug]) => slug));
+  const [here, gone] = [[], []];
+  for (const [slug, , , rating, division, season] of read('clubs')) (season === newest.get(division) ? here : gone).push([slug, rating]);
+  assert.ok(here.some(([slug]) => slug === 'galatasaray') && gone.length > 100);
+  for (const [slug, rating] of gone) assert.ok(rating === null && !ranked.has(slug), `${slug} is ranked without a season`);
+  // The winter break of a league that plays from spring to autumn is no reason to drop its clubs.
+  const playing = new Set(index.leagues.filter(({ current }) => current).map(({ id }) => id));
+  for (const [slug, , , rating, division, season] of read('clubs')) if (playing.has(division) && season === newest.get(division) && read(`c/${slug}`).seasons.at(-1)[11] !== 'playoff') assert.ok(rating !== null, `${slug} is not ranked`);
+  for (const slug of ranked) assert.ok(here.some(([name]) => name === slug), slug);
 });

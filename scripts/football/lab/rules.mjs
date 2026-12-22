@@ -39,6 +39,7 @@ export const DEDUCTIONS = { 'E1/2026-27': { southampton: 4 }, 'I2/2026-27': { 'j
 
 /** Seasons whose title or relegation was not settled by the league table alone. */
 export const SEASON_NOTES = {
+  'T1/2009-10': 'Ankaraspor were expelled during this season. Only the matches between the other 17 clubs are played here.',
   'T1/2011-12': 'The title was settled in play-offs after this regular season.',
   'T1/2019-20': 'Relegation was cancelled after this season.',
   'T1/2022-23': 'Gaziantep FK and Hatayspor withdrew after the February 2023 earthquakes. Their remaining matches were awarded, and neither club went down.',
@@ -51,7 +52,7 @@ export const LEFT_OUT = [
   [['SC1', 'SC2', 'SC3'], 'Clubs meet four times, so played matches do not show who hosts the ones that are left.'],
   [['EC'], 'Promotion is mostly settled in play-offs that are not in the data.'],
 ];
-export const LEFT_OUT_EXTRA = 'Leagues whose results stop in autumn 2024 are left out.';
+export const LEFT_OUT_EXTRA = 'The other leagues are left out until we have checked their rules.';
 
 /** Belgium settled its title in play-offs from 2009-10 to 2025-26. */
 export const PLAIN = (division, season) => division !== 'B1' || season <= '2008-09' || season >= '2026-27';

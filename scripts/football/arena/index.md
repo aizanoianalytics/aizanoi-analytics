@@ -49,6 +49,8 @@ The reader accepts bold marks, bullets, tables, club names, percent signs and sh
 node scripts/football/arena/arena.mjs open --id 2027-super-lig-17 --fixtures scripts/football/arena/fixtures/2027-super-lig-17.csv --matchday 17 --title "Süper Lig, matchday 17"
 ```
 
+Open it on 13 January: by then the cup draw has settled the dates and the bookmakers' prices are out. No league match is played before it, so the standings in the text stay as they were on 21 December 2026.
+
 `--matchday` lets a round open after a winter break, but only when nearly every earlier result is in the match data.
 
 ## Rules

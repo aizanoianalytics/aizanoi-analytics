@@ -35,7 +35,7 @@ export async function simulator(wantedLeague, wantedSeason, wantedDay) {
   const [index, menu] = await Promise.all([loadIndex(), loadLab('lab/data/simulator')]);
   if (wantedLeague && !menu.leagues.some(([id]) => id === wantedLeague)) {
     const other = index.leagues.find((item) => item.id === wantedLeague);
-    return other ? closed(other.name, menu.leftOut.find(([names]) => names.includes(other.name))?.[1] ?? 'Its results stop in autumn 2024.', [[simulatorHref('T1'), 'Süper Lig', 'a league that can be simulated']]) : null;
+    return other ? closed(other.name, menu.leftOut.find(([names]) => names.includes(other.name))?.[1] ?? 'We have not checked the rules of this league yet.', [[simulatorHref('T1'), 'Süper Lig', 'a league that can be simulated']]) : null;
   }
   const [league, list] = menu.leagues.find(([id]) => id === (wantedLeague || 'T1'));
   if (wantedSeason && !list.includes(wantedSeason)) return closed(/^\d{4}-\d{2}$/.test(wantedSeason) ? seasonLabel(wantedSeason) : 'This season', 'Some or all of its matches are missing, so we cannot know which ones were left to play.', [[simulatorHref(league), index.leagues.find((item) => item.id === league).name, 'the latest season']]);

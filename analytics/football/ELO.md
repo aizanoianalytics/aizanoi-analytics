@@ -43,31 +43,31 @@ For any day, one level per country is fitted to the cup matches before that day:
 
 A country is **placed** only with at least 30 cup matches in the last five years and a standard error of at most 60 points. There is no European ranking before five countries can be placed, which is 15 December 2012. Only top-division clubs of placed countries appear in it.
 
-Treat it as an estimate. The clubs that play in Europe set the level, so the place of a mid-table club is less certain than that of a champion. On 1 September 2026 the 95% range is about ±29 points for England and ±65 for Türkiye.
+Treat it as an estimate. The clubs that play in Europe set the level, so the place of a mid-table club is less certain than that of a champion. On 21 December 2026 the 95% range is about ±29 points for England and ±65 for Türkiye.
 
 ## How well it predicts
 
 The settings were chosen on seasons that start in 2005 to 2014. The numbers below are for seasons from 2015 on, which the search never saw, and each forecast uses only earlier matches. Lower log loss and RPS are better.
 
-| 126,254 matches with odds | Log loss | RPS | Likeliest result came true |
+| 139,796 matches with odds | Log loss | RPS | Likeliest result came true |
 |---|---|---|---|
-| Past shares of home wins, draws and away wins in the league | 1.0728 | 0.2279 | 43.8% |
-| **Our Elo** | **1.0196** | **0.2096** | **49.0%** |
-| Bookmaker odds, margin removed | 1.0023 | 0.2042 | 50.3% |
+| Past shares of home wins, draws and away wins in the league | 1.0727 | 0.2279 | 43.9% |
+| **Our Elo** | **1.0194** | **0.2096** | **49.1%** |
+| Bookmaker odds, margin removed | 1.0020 | 0.2041 | 50.4% |
 
-| Süper Lig, 3,665 matches | Log loss | RPS | Likeliest result came true |
+| Süper Lig, 3,809 matches | Log loss | RPS | Likeliest result came true |
 |---|---|---|---|
-| Past shares | 1.0670 | 0.2272 | 45.3% |
-| **Our Elo** | **0.9973** | **0.2034** | **52.0%** |
-| Bookmaker odds | 0.9823 | 0.1986 | 53.0% |
+| Past shares | 1.0660 | 0.2276 | 45.5% |
+| **Our Elo** | **0.9950** | **0.2033** | **52.3%** |
+| Bookmaker odds | 0.9797 | 0.1984 | 53.3% |
 
 The country step was chosen on cup matches to August 2020 and judged on the 1,646 later ones between two countries:
 
 | Cup matches | Log loss | RPS | Likeliest result came true |
 |---|---|---|---|
 | Overall shares of the three results | 1.0544 | 0.2319 | 46.4% |
-| League ratings without country levels | 1.0913 | 0.2413 | 44.1% |
-| **With country levels** | **0.9852** | **0.2065** | **52.5%** |
+| League ratings without country levels | 1.0916 | 0.2414 | 44.0% |
+| **With country levels** | **0.9849** | **0.2064** | **52.5%** |
 
 The odds are better than the ratings on every measure. The ratings do not know about injuries, transfers, rest days or domestic cups, and a gap in the data makes the ratings after it less certain.
 

@@ -20,7 +20,7 @@ export const SETTINGS = Object.freeze({
 });
 export const AVERAGE = 1500;
 /** Turns a rating difference into chances; fitted on the training seasons with the settings above. */
-export const CHANCES = Object.freeze({ spread: 167.6, draw: 0.6108 });
+export const CHANCES = Object.freeze({ spread: 168.6, draw: 0.6111 });
 const LOG = Math.LN10 / 400;
 
 /**
