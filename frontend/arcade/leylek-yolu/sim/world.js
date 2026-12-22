@@ -144,9 +144,16 @@ export class World {
   }
 
   #storm(r, from, to) {
-    const s = clamp(from + r() * (to - from), 700, this.length - 700),
-      x = (r() * 2 - 1) * this.leg.thermals.wide * 1.1;
-
+    // Of a few spots, the one that drowns the least of the warm air already there.
+    let x = 0,
+      s = 0,
+      room = -1;
+    for (let k = 0; k < 6; k++) {
+      const tryS = clamp(from + r() * (to - from), 700, this.length - 700),
+        tryX = (r() * 2 - 1) * this.leg.thermals.wide * 1.1;
+      const free = Math.min(400, ...this.thermals.map((t) => Math.hypot(t.x - tryX, t.z + tryS)));
+      if (free > room) [x, s, room] = [tryX, tryS, free];
+    }
     this.storms.push({
       id: this.nextId++,
       x,
@@ -220,6 +227,8 @@ export class World {
       out.w += (t.w * core * tally.lift - 1.3 * ring) * shape * sun;
       if (core > out.core && d < 1.7 && shape > 0.02) {
         out.core = core;
+        out.cx = x - dx;
+        out.cz = z - dz;
         out.thermal = t;
       }
     }

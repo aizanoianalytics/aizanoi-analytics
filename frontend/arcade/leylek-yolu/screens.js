@@ -560,15 +560,14 @@ export class Screens {
     if (f.leg.endless) {
       title = `${(f.distance / 1000).toFixed(1)} ${t.km}`;
       body = [
-        h('p', { class: 'lead' }, t.dayDone),
+        h('p', { class: 'lead' }, f.scattered ? t.scatterText : t.dayDone),
         r.record && h('p', { class: 'record' }, t.record),
         h('dl', {}, stat(t.flock, f.flock), stat(t.best, `${(r.best / 1000).toFixed(1)} ${t.km}`)),
       ];
       actions = [this.btn(t.home, () => app.home(), 'quiet'), this.btn(t.again, () => app.restart(), 'primary')];
     } else if (r.win) {
       title = app.lang === 'tr' ? `${name}: ${t.reached}` : `${name} ${t.reached}`;
-      const g = r.feathers,
-        rows = [
+      const rows = [
           [t.f1, true],
           [t.f2, r.grew],
           [t.f3, r.clean],
@@ -590,14 +589,13 @@ export class Screens {
           stat(t.time, clock(f.time)),
         ),
       ];
-      void g;
       actions = [
         this.btn(t.restart, () => app.restart(), 'quiet'),
         this.btn(t.next, () => app.afterWin(r), 'primary'),
       ];
     } else {
-      title = t.nightTitle;
-      body = [h('p', { class: 'lead' }, t.nightText)];
+      title = f.scattered ? t.scatterTitle : t.nightTitle;
+      body = [h('p', { class: 'lead' }, f.scattered ? t.scatterText : t.nightText)];
       actions = [this.btn(t.quit, () => app.toMap(), 'quiet'), this.btn(t.retry, () => app.restart(), 'primary')];
     }
     this.show('result', this.page('result', title, body.flat(), h('div', { class: 'row' }, actions)));

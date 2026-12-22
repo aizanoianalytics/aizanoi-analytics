@@ -103,6 +103,20 @@ export class Hud {
     this.callBtn.b.addEventListener('contextmenu', (e) => e.preventDefault());
     for (const b of [F, this.callBtn.b, pause]) b.tabIndex = -1; // flight keys cover these; focus stays out of the way
     this.tip = el('p', 'hud-tip', root);
+    this.demo = el('span', 'demo', this.tip);
+    this.demo.setAttribute('aria-hidden', 'true');
+    const ring = svg('svg', { viewBox: '-30 -30 60 60' }, this.demo);
+    svg('circle', { r: 26 }, ring);
+    svg('circle', { r: 11, class: 'thumb' }, ring);
+    for (const [cls, key] of [
+      ['l', '←'],
+      ['r', '→'],
+      ['d', '↓'],
+      ['u', '↑'],
+    ])
+      el('kbd', cls, this.demo, key);
+    this.tipText = el('span', '', this.tip);
+    this.target = null;
     this.toast = el('p', 'hud-toast', root);
     this.arrow = svg('svg', { viewBox: '-20 -20 40 40', class: 'hud-arrow', 'aria-hidden': 'true' }, root);
     svg('path', { d: 'M-9-10L10 0-9 10-4 0Z' }, this.arrow);
@@ -123,10 +137,16 @@ export class Hud {
     this.toast.className = `hud-toast show ${kind}`;
     this.toastT = time;
   }
-  hint(text) {
+  /** A line of advice. `show` adds a little picture of the hand that does it, for those who do not read. */
+  hint(text, show = '') {
     this.#set('hint', text || '', (v) => {
-      if (v) this.tip.textContent = v;
+      if (v) this.tipText.textContent = v;
       this.tip.classList.toggle('show', !!v);
+    });
+    this.#set('demo', show, (v) => {
+      this.demo.dataset.show = v;
+      this.flapBtn.b.classList.toggle('wanted', v === 'flap');
+      this.callBtn.b.classList.toggle('wanted', v === 'call');
     });
   }
   plus(n) {
@@ -209,8 +229,8 @@ export class Hud {
     this.#set('device', device, (v) => {
       this.root.dataset.device = v;
     });
-    // Edge arrow toward the goal when it is off the page.
-    const g = f.world.goal;
+    // Edge arrow toward the goal, or what the lesson points at, when it is off the page.
+    const g = this.target || f.world.goal;
     let show = false;
     if (g && f.mode === 'fly') {
       const o = (this.o ||= {});

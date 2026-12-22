@@ -1000,6 +1000,10 @@ dd {
 }
 .hud-tip {
   position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   left: 50%;
   bottom: max(118px, 17vh);
   transform: translate(-50%, 10px);
@@ -1020,6 +1024,97 @@ dd {
   transition:
     opacity 0.3s,
     transform 0.3s;
+}
+/* The hand that does what the line says: a thumb on glass, or the keys. */
+.demo {
+  display: none;
+  flex: none;
+  gap: 5px;
+}
+.demo[data-show='x'],
+.demo[data-show='y'],
+.demo[data-show='turn'] {
+  display: flex;
+}
+.demo svg {
+  width: 50px;
+  height: 50px;
+}
+.demo circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2.5;
+}
+.demo .thumb {
+  fill: var(--turq);
+  stroke: none;
+  animation: thumb-x 1.7s ease-in-out infinite alternate;
+}
+.demo[data-show='y'] .thumb {
+  animation-name: thumb-y;
+}
+.demo[data-show='turn'] .thumb {
+  animation: none;
+  transform: translateX(-15px);
+}
+@keyframes thumb-x {
+  0%,
+  12% {
+    transform: translateX(-15px);
+  }
+  88%,
+  100% {
+    transform: translateX(15px);
+  }
+}
+@keyframes thumb-y {
+  0%,
+  12% {
+    transform: translateY(15px);
+  }
+  88%,
+  100% {
+    transform: translateY(-15px);
+  }
+}
+.demo kbd {
+  display: none;
+  min-width: 34px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  background: var(--paper2);
+  color: var(--deep);
+  font: 700 18px/1.35 var(--body);
+  text-align: center;
+}
+[data-device='key'] .demo svg {
+  display: none;
+}
+[data-device='key'] .demo[data-show='x'] :is(.l, .r),
+[data-device='key'] .demo[data-show='y'] :is(.d, .u),
+[data-device='key'] .demo[data-show='turn'] .l {
+  display: block;
+  animation: key 1.7s step-end infinite alternate;
+}
+[data-device='key'] .demo :is(.r, .u) {
+  animation-direction: alternate-reverse !important;
+}
+@keyframes key {
+  0% {
+    background: #ffd069;
+    transform: translateY(2px);
+  }
+  50% {
+    background: var(--paper2);
+    transform: none;
+  }
+}
+.hud-btn.wanted .face {
+  fill: var(--turq);
+}
+.hud-btn.wanted {
+  animation: now 0.55s ease-in-out infinite alternate;
 }
 .hud-tip.show {
   opacity: 1;

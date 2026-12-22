@@ -8,16 +8,19 @@ import { tally as tallyPerks } from './perks.js';
 const G = 9.8;
 export const SPEED = Object.freeze({ slow: 18, cruise: 26, dive: 47 });
 const CALL_COOLDOWN = 9;
+// Breath regained per second in still air. Low on purpose: flapping rescues, warm air carries.
+const BREATH = 1.4;
+const CENTRING = 0.16;
 
 /** Energy lost per second to the air, as metres of height. */
 export function sinkRate(v, bank) {
   const load = 1 / Math.max(0.5, Math.cos(bank));
   const d = v - 20;
-  return (1.9 + d * d * 0.0088) * load ** 1.4;
+  return (2.15 + d * d * 0.0088) * load ** 1.4;
 }
 
 export class Flight {
-  constructor(leg, { flock = leg.flock, perks = [], seed = 1, taken = [] } = {}) {
+  constructor(leg, { flock = leg.flock, perks = [], seed = 1, taken = [], extra = 0 } = {}) {
     this.leg = leg;
     this.terrain = createTerrain(leg, leg.seed);
     this.world = new World(leg, this.terrain);
@@ -49,7 +52,7 @@ export class Flight {
     this.strain = 0;
     this.peel = 0;
     this.time = 0;
-    this.daylight = leg.daylight + this.tally.daylight;
+    this.daylight = leg.daylight + this.tally.daylight + extra;
     this.day = leg.dawn;
     this.call = 0;
     this.pulse = 0;
@@ -111,7 +114,9 @@ export class Flight {
     this.#collect(dt);
     this.distance = Math.max(this.distance, -this.z);
     this.peak = Math.max(this.peak, this.y);
-    if (!this.leg.zen && this.time >= this.daylight && this.mode === 'fly') {
+    // The road ends at sunset, or when nobody is left to follow.
+    this.scattered = !this.leg.zen && this.flock <= 0;
+    if (this.mode === 'fly' && !this.leg.zen && (this.scattered || this.time >= this.daylight)) {
       this.mode = 'night';
       this.modeT = 0;
       this.emit('night');
@@ -150,7 +155,7 @@ export class Flight {
         this.emit('winded');
       }
     } else {
-      this.stamina = Math.min(this.maxStamina, this.stamina + (this.lift > 1 ? 13 : 5) * dt);
+      this.stamina = Math.min(this.maxStamina, this.stamina + (this.lift > 1 ? 13 : BREATH) * dt);
       if (this.stamina > this.maxStamina * 0.22) this.winded = false;
     }
 
@@ -176,6 +181,13 @@ export class Flight {
         this.emit('ribbon');
       }
     } else this.inRibbon = false;
+
+    // A turning bird settles into the middle of the lift, as a real one would feel its way there.
+    const t = this.air.thermal;
+    if (t && this.air.core > 0.08 && Math.abs(this.bank) > 0.25) {
+      gx += (this.air.cx - this.x) * CENTRING;
+      gz += (this.air.cz - this.z) * CENTRING;
+    }
 
     gx += this.world.wind.x * 0.3;
     gz += this.world.wind.z * 0.3;
@@ -209,7 +221,9 @@ export class Flight {
     this.mode = 'ground';
     this.modeT = 0;
     this.landings++;
-    const share = (wet ? 0.24 : 0.13) * this.tally.landing;
+    // The open sky has no nests to rest at, so a landing there costs more.
+    const hard = this.leg.endless && !this.leg.zen ? 2.6 : 1;
+    const share = (wet ? 0.24 : 0.13) * hard * this.tally.landing;
     const n = Math.min(this.flock, Math.max(this.flock > 0 ? 1 : 0, Math.round(this.flock * share)));
     this.flock -= n;
     this.lost += n;
@@ -234,7 +248,7 @@ export class Flight {
       this.vy = damp(this.vy, 21, 2.4, dt);
       this.pitch = damp(this.pitch, 0.5, 3, dt);
       this.y = Math.max(this.y + this.vy * dt, this.terrain.floor(this.x, this.z) + 2);
-      if (this.modeT > rest + 4.6) {
+      if (this.modeT > rest + 3.6) {
         this.mode = 'fly';
         this.modeT = 0;
         this.stamina = Math.max(this.stamina, this.maxStamina * 0.5);
@@ -316,7 +330,9 @@ export class Flight {
       const d = Math.hypot(t.x - this.x, t.z - this.z),
         gy = t.ground + (t.top - t.ground) * g.up;
       const near = d < t.r * 1.5 && Math.abs(this.y - gy) < 85;
-      g.warm = clamp(g.warm + (near ? dt / 1.6 : -dt * 0.2), 0, 1);
+      // They follow a bird that turns with them, not one that hurries past.
+      const together = near && Math.abs(this.turned) > 0.12;
+      g.warm = clamp(g.warm + (together ? dt / 1.8 : -dt * 0.2), 0, 1);
       if (near && this.pulse > 3) g.warm = 1;
       if (g.warm >= 1) {
         g.joined = true;
@@ -330,13 +346,13 @@ export class Flight {
     // A flock pushed too hard comes apart one bird at a time.
     const fast = smooth(38, 47, this.v);
     let gain = fast * 0.24;
-    if (this.air.storm) gain += 0.3;
+    if (this.air.storm) gain += 0.2;
     if (this.inRibbon) gain = 0;
     gain *= this.tally.strain;
     this.strain = clamp(this.strain + (gain > 0.01 ? gain : -0.13) * dt, 0, 1);
     if (this.strain >= 1 && this.flock > 0) {
       this.peel += dt;
-      if (this.peel > 0.8) {
+      if (this.peel > 1) {
         this.peel = 0;
         this.flock--;
         this.lost++;

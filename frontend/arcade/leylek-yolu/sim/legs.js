@@ -4,7 +4,7 @@ export const LEGS = Object.freeze([
   {
     id: 'uluabat',
     seed: 1107,
-    daylight: 400,
+    daylight: 420,
     dawn: 0.1,
     flock: 4,
     segments: [{ biome: 'gol', len: 3900 }],
@@ -20,7 +20,7 @@ export const LEGS = Object.freeze([
     ],
     wind: [1.5, -1],
     start: [0, 40, 125],
-    thermals: { gap: 620, strength: 10, radius: 105, top: 330, wide: 260 },
+    thermals: { gap: 620, strength: 12, radius: 105, top: 330, wide: 260 },
     groups: 0.75,
     tiles: [
       [-160, 1000, 150],
@@ -31,9 +31,9 @@ export const LEGS = Object.freeze([
   {
     id: 'uludag',
     seed: 2214,
-    daylight: 430,
+    daylight: 460,
     dawn: 0.12,
-    flock: 0,
+    flock: 8,
     segments: [
       { biome: 'gol', len: 700 },
       { biome: 'dag', len: 3700 },
@@ -44,8 +44,8 @@ export const LEGS = Object.freeze([
       { kind: 'minaret', x: -240, s: 520 },
     ],
     wind: [2, -8.5],
-    start: [0, 0, 170],
-    thermals: { gap: 780, strength: 9.5, radius: 95, top: 470, wide: 380 },
+    start: [0, 0, 230],
+    thermals: { gap: 780, strength: 11.5, radius: 95, top: 470, wide: 380 },
     groups: 0.6,
     ribbons: 1,
     tiles: [
@@ -57,9 +57,9 @@ export const LEGS = Object.freeze([
   {
     id: 'aizanoi',
     seed: 3225,
-    daylight: 360,
+    daylight: 400,
     dawn: 0.2,
-    flock: 0,
+    flock: 10,
     segments: [
       { biome: 'dag', len: 500 },
       { biome: 'ova', len: 4300 },
@@ -90,9 +90,9 @@ export const LEGS = Object.freeze([
   {
     id: 'frig',
     seed: 4242,
-    daylight: 410,
+    daylight: 470,
     dawn: 0.15,
-    flock: 0,
+    flock: 12,
     segments: [
       { biome: 'ova', len: 600 },
       { biome: 'frig', len: 4300 },
@@ -122,9 +122,9 @@ export const LEGS = Object.freeze([
   {
     id: 'tuzgolu',
     seed: 5303,
-    daylight: 390,
+    daylight: 480,
     dawn: 0.2,
-    flock: 0,
+    flock: 14,
     segments: [
       { biome: 'ova', len: 900 },
       { biome: 'tuz', len: 4400 },
@@ -153,9 +153,9 @@ export const LEGS = Object.freeze([
   {
     id: 'toros',
     seed: 6411,
-    daylight: 470,
+    daylight: 560,
     dawn: 0.18,
-    flock: 0,
+    flock: 16,
     segments: [
       { biome: 'ova', len: 500 },
       { biome: 'toros', len: 4700 },
@@ -168,7 +168,7 @@ export const LEGS = Object.freeze([
     ],
     wind: [7, -3],
     start: [0, 0, 220],
-    thermals: { gap: 880, strength: 10, radius: 84, top: 540, wide: 300 },
+    thermals: { gap: 880, strength: 13, radius: 84, top: 540, wide: 300 },
     groups: 0.9,
     eagles: 2,
     storms: 3,
@@ -182,9 +182,9 @@ export const LEGS = Object.freeze([
   {
     id: 'korfez',
     seed: 7509,
-    daylight: 440,
+    daylight: 530,
     dawn: 0.2,
-    flock: 0,
+    flock: 18,
     segments: [
       { biome: 'gol', len: 500 },
       { biome: 'deniz', len: 4600 },
@@ -202,7 +202,7 @@ export const LEGS = Object.freeze([
     ],
     wind: [-4, 3],
     start: [0, 0, 210],
-    thermals: { gap: 760, strength: 10, radius: 84, top: 430, wide: 420 },
+    thermals: { gap: 760, strength: 12, radius: 84, top: 430, wide: 420 },
     groups: 0.8,
     storms: 2,
     eagles: 1,
@@ -216,9 +216,9 @@ export const LEGS = Object.freeze([
   {
     id: 'nil',
     seed: 8620,
-    daylight: 470,
+    daylight: 500,
     dawn: 0.24,
-    flock: 0,
+    flock: 20,
     segments: [
       { biome: 'col', len: 4300 },
       { biome: 'nil', len: 2000 },
@@ -272,7 +272,7 @@ export function endlessLeg(seed, { zen = false, biome = null } = {}) {
     seed,
     daylight: zen ? 600 : 300,
     dawn: 0.12,
-    flock: zen ? 24 : 6,
+    flock: zen ? 24 : 10,
     segments: order.map((b) => ({ biome: b, len: 2300 })),
     features: [],
     marks: [],

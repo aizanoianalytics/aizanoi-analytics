@@ -33,6 +33,7 @@ class App {
     this.mode = 'boot';
     this.paused = false;
     this.running = false;
+    this.tries = {};
     this.slow = 0;
     this.tierDrop = matchMedia('(pointer: coarse)').matches ? 1 : 0;
     this.screens = new Screens($('screens'), this);
@@ -263,7 +264,9 @@ class App {
     await this.sound.unlock();
     this.current = { leg, index };
     const run = this.state.reached[leg.id];
-    this.from = run ? run.flock : leg.flock;
+    // Every nest has storks waiting, so nobody starts a stop nearly alone.
+    this.from = Math.max(run ? run.flock : 0, leg.flock);
+    const tries = this.tries[leg.id] || 0;
     const f = await this.#open(
       leg,
       {
@@ -271,6 +274,7 @@ class App {
         perks: run ? run.perks : [],
         taken: this.state.tiles[leg.id] || [],
         seed: 1 + Math.floor(Math.random() * 999),
+        extra: leg.endless ? 0 : Math.min(3, tries) * 40,
       },
       true,
     );
@@ -283,7 +287,9 @@ class App {
     this.lesson = leg.id === 'uluabat' && !this.state.legs.uluabat ? { step: 0, t: 0, y0: f.y } : null;
     this.nag = 0;
     this.tipT = 0;
+    this.hurryT = 60;
     this.ended = 0;
+    this.hud.target = null;
     this.#hudTiles();
     this.hud.hint('');
     this.hud.say(this.t.legs[leg.id][0], 'name', 3.4);
@@ -346,7 +352,10 @@ class App {
       this.state.best = Math.max(this.state.best, Math.floor(f.distance));
       if (f.distance > prev) this.state.daily = { date, distance: Math.floor(f.distance), flock: f.flock };
       r.best = this.state.best;
-    } else if (r.win) {
+    } else if (!r.win) {
+      this.tries[leg.id] = (this.tries[leg.id] || 0) + 1;
+    } else {
+      this.tries[leg.id] = 0;
       const old = this.state.legs[leg.id];
       r.feathers = f.grade(this.from);
       r.grew = f.flock >= this.from + (leg.id === 'uluabat' ? 4 : 5);
@@ -558,7 +567,7 @@ class App {
       case 'landed':
         this.sound.play(e.wet ? 'wet' : 'landed');
         if (e.lost) this.hud.plus(-e.lost);
-        this.hud.say(e.wet ? t.wet : t.landed, 'bad', 3);
+        this.hud.say(f.flock < 3 && !f.leg.zen ? t.few : e.wet ? t.wet : t.landed, 'bad', 3);
         s.burst(f.x, f.y, f.z, 24, 1);
         break;
       case 'aloft':
@@ -578,6 +587,16 @@ class App {
     }
   }
 
+  #nearestLift(f) {
+    let best = null,
+      least = 1100;
+    for (const t of f.world.thermals) {
+      const d = Math.hypot(t.x - f.x, t.z - f.z) + (t.z > f.z ? 300 : 0);
+      if (d < least) [best, least] = [t, d];
+    }
+    return best;
+  }
+
   /** Teaches by watching: each hint leaves once the player has done the thing. */
   #coach(dt, f, input) {
     const t = this.t.tips,
@@ -586,7 +605,7 @@ class App {
     if (f.air.agl < 42 && f.climbing < 1 && !f.winded) this.lowT = 0.8;
     this.lowT = Math.max(0, (this.lowT || 0) - dt);
     if (this.lowT > 0) {
-      this.hud.hint(t.low);
+      this.hud.hint(t.low, 'flap');
       return;
     }
     if (L) {
@@ -598,25 +617,32 @@ class App {
       };
       const climbing = f.air.core > 0.25 && f.climbing > 1.5;
       if (L.step === 0) {
-        this.hud.hint(t.steer);
+        this.hud.hint(t.steer, 'x');
         L.n = (L.n || 0) + (Math.abs(input.x) > 0.3 ? dt : 0);
         if (L.n > 0.9) done();
       } else if (L.step === 1) {
-        this.hud.hint(t.pitch);
+        this.hud.hint(t.pitch, 'y');
         L.n = (L.n || 0) + (Math.abs(input.y) > 0.3 ? dt : 0);
         if (L.n > 1.1 || L.t > 9 || climbing) done();
       } else if (L.step === 2) {
         this.hud.hint(t.lift);
+        this.hud.target = this.#nearestLift(f);
         if (L.t < 0.05) for (const q of f.world.thermals) q.known = Math.max(q.known, 14);
         if (climbing) {
           done();
           L.y0 = f.y;
         }
       } else if (L.step === 3) {
-        this.hud.hint(t.turn);
-        if (f.y - L.y0 > 90 || L.t > 30) done();
+        this.hud.hint(t.turn, 'turn');
+        this.hud.target = null;
+        L.out = f.air.core > 0.05 ? 0 : (L.out || 0) + dt;
+        if (f.y - L.y0 > 90) done();
+        else if (L.out > 5) {
+          // Slipped out of the lift: back to finding it.
+          Object.assign(L, { step: 2, t: 0, out: 0 });
+        }
       } else if (L.step === 4) {
-        this.hud.hint(t.callIt);
+        this.hud.hint(t.callIt, 'call');
         if (f.pulse > 0 || L.t > 14) done();
       } else if (L.step === 5) {
         this.hud.hint(t.glide);
@@ -639,6 +665,13 @@ class App {
       this.hud.say(t.dusk);
     }
     if (f.dayT < 0.5) this.duskSaid = false;
+    // Climbing too long is the easiest way to lose the race: say so while there is time.
+    this.hurryT -= dt;
+    const g = f.world.goal;
+    if (g && this.hurryT <= 0 && f.dayT - f.leg.dawn > f.progress + 0.22 && f.air.agl > 170) {
+      this.hurryT = 45;
+      this.hud.say(t.hurry, '', 4);
+    }
     if (!this.state.seen.guests && f.air.thermal?.guests && !f.air.thermal.guests.joined) {
       this.state.seen.guests = true;
       this.save();
