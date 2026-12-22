@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chances, expected } from '../frontend/analytics/football/core.js';
-import { SETTINGS, countryScale, rateLeagues } from '../scripts/football/elo.mjs';
+import { SCALE, SETTINGS, countryScale, rateLeagues } from '../scripts/football/elo.mjs';
 import { readSeasons } from '../scripts/football/matches.mjs';
 import { ninety, parseCup } from '../scripts/football/import-europe.mjs';
 
@@ -39,11 +39,13 @@ test('a new season pulls clubs towards the average and keeps the top division at
 
 test('country levels come from cup results only and need enough of them', () => {
   const cups = Array.from({ length: 80 }, (_, index) => ({ day: index, home: index % 2 ? 'ENG' : 'TUR', away: index % 2 ? 'TUR' : 'ENG', gap: 0, neutral: true, won: index % 4 === 0 ? 0.5 : index % 2 ? 1 : 0 }));
-  const scale = countryScale(cups, 100);
+  const two = { ...SCALE, anchor: ['ENG', 'TUR'] };
+  const scale = countryScale(cups, 100, two);
+  assert.equal(scale.get('ENG').placed, true);
   assert.ok(scale.get('ENG').level > 50 && scale.get('TUR').level < -50);
   assert.ok(Math.abs(scale.get('ENG').level + scale.get('TUR').level) < 1e-6);
-  assert.equal(countryScale(cups.slice(0, 20), 100).get('ENG').placed, false);
-  assert.equal(countryScale(cups, 0).size, 0, 'later matches are never used');
+  assert.equal(countryScale(cups.slice(0, 20), 100, two).get('ENG').placed, false);
+  assert.equal(countryScale(cups, 0, two).size, 0, 'later matches are never used');
 });
 
 test('chances add up, favour the stronger side and mirror when the sides swap', () => {

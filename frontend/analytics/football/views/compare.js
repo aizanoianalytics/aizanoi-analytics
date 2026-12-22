@@ -36,7 +36,7 @@ async function ratings(clubs, rated) {
   const shift = (club) => eloSeries(club).filter(([snap]) => snap >= scale.from).map(([snap, value]) => { const level = levelAt(scale, club.country, snap); return [snap, value === null || level === null ? null : value + level]; });
   const placed = rated.map((club) => [club, shift(club)]);
   const left = placed.filter(([, points]) => !points.some(([, value]) => value !== null)).map(([club]) => club.name);
-  return section('Elo rating on the European scale', `League ratings moved by the level of each country, which we estimate from European cup matches since ${snapDate(scale.from).slice(-4)}. The gap between countries is uncertain by tens of points.`,
+  return section('Elo rating on the European scale', 'League ratings moved by the level of each country, which we estimate from European cup matches since 2011. The gap between countries is uncertain by tens of points.',
     eloChart('Estimated European rating', placed.map(([club, points]) => line(club, points)), null), left.length ? h('p', { class: 'fc-note' }, `Too few cup matches to place ${left.join(', ')} beside the others.`) : null);
 }
 

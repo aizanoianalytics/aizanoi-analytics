@@ -24,7 +24,7 @@ export async function elo(wantedTab, wantedScope) {
 const value = (file, row, snap) => file.rows[row][file.snaps.indexOf(snap)] ?? null;
 const divisionAt = (file, row, snap) => file.clubs[row][3].findLast(([position]) => position <= file.snaps.indexOf(snap))?.[1];
 const sortedCountries = (index, codes) => codes.toSorted((p, q) => index.countries[p].localeCompare(index.countries[q]));
-const estimate = () => h('p', { class: 'fc-note' }, 'Places across countries are estimates. League matches cannot compare two countries, so we move each country by its record in European cup matches since 2011. That step is uncertain by tens of points. Only top divisions of countries with enough cup matches are listed. ', a('#/data', 'How we rate clubs'), '.');
+const estimate = () => h('p', { class: 'fc-note' }, 'Places across countries are estimates. League matches cannot compare two countries, so we move each country by its record in European cup matches since 2011. That step is uncertain by tens of points. Here 1,500 is the average club of the top divisions of England, France, Germany, Italy and Spain. Only top divisions of countries with enough cup matches are listed. ', a('#/data', 'How we rate clubs'), '.');
 
 /** Rows of one yearly file on one date, ranked inside a country or on the European scale. */
 function rankedOn(index, file, scale, snap, scope) {
@@ -114,7 +114,7 @@ async function countries(index) {
   draw(START_COUNTRIES.map((key, slot) => [key, slot]));
   const low = Math.floor((Math.min(...latest.map(([, [level]]) => level)) + 1500) / 100) * 100 - 100;
   return [
-    section('Country strength', 'How strong the average club of each top division is, estimated from European cup matches between the countries. 1,500 is the average of the countries placed.', chips('Countries', names.map((key) => [key, index.countries[key]]), START_COUNTRIES, 4, draw), host),
+    section('Country strength', 'How strong the average club of each top division is, estimated from European cup matches between the countries. 1,500 is the average of the top divisions of England, France, Germany, Italy and Spain.', chips('Countries', names.map((key) => [key, index.countries[key]]), START_COUNTRIES, 4, draw), host),
     section(`Countries on ${snapDate(index.lastSnap)}`, 'The range holds the true level about 19 times in 20, so countries whose ranges overlap can be in either order.', barList({ title: null, rows: latest.map(([key, [level]]) => ({ label: index.countries[key], value: level + 1500 - low })), text: (v) => num(v + low) }),
       table('Country levels', [{ label: 'Country', get: ([key]) => index.countries[key] }, { label: 'Level', num: true, class: 'strong', get: ([, item]) => num(1500 + item[0]) }, { label: 'Range', num: true, get: ([, item]) => `${num(Math.round(1500 + item[0] - 1.96 * item[1]))}–${num(Math.round(1500 + item[0] + 1.96 * item[1]))}` }, { label: 'Cup matches', title: 'Between countries, in the last five years', num: true, get: ([, item]) => num(item[2]) }], latest),
       h('p', { class: 'fc-note' }, `Bars start at ${num(low)} points. The cup matches come from the Champions League since 2011–12, and from the Europa League and Conference League since 2020–21 and 2021–22.`)),

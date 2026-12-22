@@ -39,11 +39,11 @@ League matches never meet across countries, so the gap has to come from European
 
 They come from [openfootball/champions-league](https://github.com/openfootball/champions-league), commit `abfaedd`, public domain (CC0). To refresh, clone it and run `node scripts/football/import-europe.mjs <clone>`.
 
-For any day, one level per country is fitted to the cup matches before that day: a logistic model on rating difference + home advantage (75) + difference of the two levels, with a normal prior of 150 points and with weights that halve every ten years. The average of the placed countries is zero.
+For any day, one level per country is fitted to the cup matches before that day: a logistic model on rating difference + home advantage (75) + difference of the two levels, with a normal prior of 150 points and with weights that halve every ten years. Level zero is the average of England, France, Germany, Italy and Spain, so on the European scale 1,500 is the average club of those five top divisions in every year.
 
 A country is **placed** only with at least 30 cup matches in the last five years and a standard error of at most 60 points. There is no European ranking before five countries can be placed, which is 15 December 2012. Only top-division clubs of placed countries appear in it.
 
-Treat it as an estimate. The clubs that play in Europe set the level, so the place of a mid-table club is less certain than that of a champion. On 1 September 2026 the 95% range is about ±36 points for England and ±59 for Türkiye.
+Treat it as an estimate. The clubs that play in Europe set the level, so the place of a mid-table club is less certain than that of a champion. On 1 September 2026 the 95% range is about ±29 points for England and ±65 for Türkiye.
 
 ## How well it predicts
 
@@ -67,7 +67,7 @@ The country step was chosen on cup matches to August 2020 and judged on the 1,64
 |---|---|---|---|
 | Overall shares of the three results | 1.0544 | 0.2319 | 46.4% |
 | League ratings without country levels | 1.0913 | 0.2413 | 44.1% |
-| **With country levels** | **0.9848** | **0.2064** | **52.5%** |
+| **With country levels** | **0.9852** | **0.2065** | **52.5%** |
 
 The odds are better than the ratings on every measure. The ratings do not know about injuries, transfers, rest days or domestic cups, and a gap in the data makes the ratings after it less certain.
 

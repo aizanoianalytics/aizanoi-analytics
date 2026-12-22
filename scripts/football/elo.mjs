@@ -91,12 +91,13 @@ export const SCALE = Object.freeze({
   home: 75,         // home advantage in cup matches
   minMatches: 30,   // cup matches in the last five years a country needs to be placed
   maxError: 60,     // largest standard error a placed country may have
+  anchor: ['ENG', 'ESP', 'FRA', 'GER', 'ITA'], // level zero is the average of these, so the scale means the same every year
 });
 
 /**
  * Country levels on one day, from the cup matches before it. Each match is
  * { day, home: country, away: country, gap: home rating minus away rating, neutral, won: 1 | 0.5 | 0 }.
- * Weighted logistic fit with a normal prior, solved by Newton steps. The average of the placed
+ * Weighted logistic fit with a normal prior, solved by Newton steps. The average of the anchor
  * countries is zero. Returns Map(country -> { level, error, n, placed }).
  */
 export function countryScale(cups, day, settings = SCALE) {
@@ -127,14 +128,14 @@ export function countryScale(cups, day, settings = SCALE) {
   const recent = new Array(size).fill(0);
   for (const cup of used) if (day - cup.day <= 1826) { recent[at.get(cup.home)] += 1; recent[at.get(cup.away)] += 1; }
   const enough = names.map((_, index) => recent[index] >= settings.minMatches);
-  const base = enough.flatMap((ok, index) => (ok ? [index] : []));
+  const base = names.flatMap((name, index) => (settings.anchor.includes(name) ? [index] : []));
   const middle = base.length ? base.reduce((sum, index) => sum + level[index], 0) / base.length : 0;
   return new Map(names.map((name, index) => {
-    // Error of this level against the average of the countries with enough matches.
+    // Error of this level against the average of the anchor countries.
     const cross = base.length ? base.reduce((sum, other) => sum + inverse[index][other], 0) / base.length : 0;
     const spread = base.length ? base.reduce((sum, a) => sum + base.reduce((inner, b) => inner + inverse[a][b], 0), 0) / base.length ** 2 : 0;
     const error = Math.sqrt(Math.max(0, inverse[index][index] - 2 * cross + spread));
-    return [name, { level: level[index] - middle, error, n: recent[index], placed: enough[index] && error <= settings.maxError }];
+    return [name, { level: level[index] - middle, error, n: recent[index], placed: base.length === settings.anchor.length && enough[index] && error <= settings.maxError }];
   }));
 }
 
