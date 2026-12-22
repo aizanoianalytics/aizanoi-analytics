@@ -39,8 +39,8 @@
         `${square.name}, ${occupant}. ` +
         `${view.selected ? `Selected ${view.selected}. ` : ''}` +
         'Arrow keys move focus; Enter or Space selects. Escape clears selection. ' +
-        'For unambiguous castling select the king then its rook. ' +
-        'The Move in UCI form below is an alternative.');
+        'To castle, select the king, then its rook. ' +
+        'You can also type your move in the box beside the board.');
     }
 
     function checked(name, piece) {

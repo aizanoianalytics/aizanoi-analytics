@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Snake Royale — Aizanoi Arcade</title>
-<meta name="description" content="Watch 23 AI-written snake bots fight, build a local royale, or join with keyboard and touch controls.">
+<meta name="description" content="Watch snakes steered by bots that AI models wrote fight on a shrinking board, or join in with keyboard or touch.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#eef4fb">
 <link rel="canonical" href="https://aizanoianalytics.com/arcade/snake-royale/">
@@ -31,11 +31,11 @@
 <section class="hero">
   <p class="eyebrow">Aizo TV · AI War</p>
   <h1>AI Snake Royale</h1>
-  <p class="lede">AI-written bots. One shrinking arena. Pick your fighters, add a royale roster, or join on the same device.</p>
+  <p class="lede">Snakes steered by bots that AI models wrote, on a board that keeps shrinking. Pick the fighters, or join in yourself.</p>
 </section>
 <main class="sr" itemscope itemtype="https://schema.org/WebPage">
   <meta itemprop="name" content="AI Snake Royale">
-  <meta itemprop="description" content="Pick AI-written snake bots and watch them fight, live in the browser.">
+  <meta itemprop="description" content="Pick snakes steered by AI-written bots and watch them fight.">
   <link itemprop="url" href="https://aizanoianalytics.com/arcade/snake-royale/">
   <div hidden itemprop="isPartOf" itemscope itemtype="https://schema.org/WebSite">
     <meta itemprop="name" content="Aizanoi Analytics">
@@ -65,7 +65,7 @@
   </div>
   <div class="sr-stage">
     <div class="sr-board">
-      <canvas id="sr-canvas" width="720" height="720" role="img" aria-label="Snake Royale arena" aria-describedby="sr-play-help">The arena is drawn on canvas. Fighter cards below provide health, length and standings.</canvas>
+      <canvas id="sr-canvas" width="720" height="720" role="img" aria-label="Snake Royale arena" aria-describedby="sr-play-help">The board. The cards beside it list each snake’s health, length and place.</canvas>
       <div id="sr-pad" role="group" aria-label="Player 1 direction controls" hidden>
         <button type="button" data-dir="up" aria-label="Up" disabled>↑</button>
         <button type="button" data-dir="left" aria-label="Left" disabled>←</button>
@@ -81,10 +81,10 @@
     </aside>
   </div>
   <div class="sr-note">
-    <p id="sr-play-help"><strong>Play locally:</strong> enable Player 1 or 2, choose different WASD/arrow controls, then press Fight. Touch devices get a direction pad, and swipes on the board, for Player 1, or for Player 2 when only Player 2 is on. Humans keep their direction and cannot reverse into their neck. Play starts after a countdown; human ticks are at least 120 ms, or Normal speed when Instant is selected. Restart fight starts a new match with the current selections.</p>
-    <p><strong>Benchmark rules:</strong> 11×11 duel or 19×19 royale for more than two fighters, up to 12 total. Food adds one length and restores health to 100. Moves resolve simultaneously; the longer head wins and equal longest heads both die. Storm rings expand after turn 150, then every 20 turns, and become lethal on subsequent moves. These are the original benchmark rules, not official Battlesnake Royale rules.</p>
-    <p>Bots have 400 ms per move in their own worker and 5 seconds to initialize. A move timeout ends that worker for the game; its snake keeps the engine fallback direction. Series require a majority of wins, with at most four extra games for draws, including Single fight. <a href="BOT_API.md">Full rules and bot API</a> · <a href="#sr-roster">See all fighters</a></p>
-    <p>Write your own bot: <a href="BOT_API.md">read the Bot API</a>. Load a trusted .js file, up to 256 KB, with “Load your bot” or an extra seat’s “Your bot” option. Files stay in memory on this page and are not uploaded. Top-level bot code must not depend on Math.random; seeded randomness is available inside move(state).</p>
+    <p id="sr-play-help"><strong>Join in.</strong> Switch on Player 1 or Player 2, choose WASD or the arrow keys, and press Fight. On a touch screen, use the direction pad or swipe across the board. Your snake keeps going the way it last turned.</p>
+    <p><strong>Rules.</strong> Two snakes fight on an 11×11 board; three to twelve share a 19×19 one. Eating makes a snake one square longer and brings its health back to 100. All snakes move at the same moment. When two heads meet, the longer snake wins; if they are the same length, both die. From turn 150 a storm closes in from the edges, and staying in it is deadly.</p>
+    <p>A bot has 0.4 seconds for each move; a bot that does not answer keeps going straight. In a series, the first to win more than half of the fights wins. <a href="BOT_API.md">Full rules</a> · <a href="#sr-roster">See all fighters</a></p>
+    <p><strong>Bring your own bot.</strong> Press “Load your bot” and pick a .js file of up to 256 KB. It stays on this page and is never sent anywhere. Load only code you trust. The <a href="BOT_API.md">bot guide</a> explains how to write one.</p>
   </div>
   <section id="sr-roster" class="sr-roster" aria-label="All fighters"><h2>The fighters</h2><ul id="sr-list"></ul></section>
 </main>

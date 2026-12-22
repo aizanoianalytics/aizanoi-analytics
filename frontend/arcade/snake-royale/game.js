@@ -70,7 +70,7 @@
       const option = select.querySelector('option[value="custom"]');
       option.textContent = customBot ? `Your bot: ${customBot.name}` : 'Your bot (upload…)';
     }
-    BOTS.forEach(bot => select.appendChild(new Option(`${bot.name}  ·  ${bot.lab}`, bot.id)));
+    BOTS.forEach(bot => select.appendChild(new Option(`${bot.name} “${bot.botName || bot.id}” · ${bot.lab}`, bot.id)));
   }
 
   function tint() {
@@ -254,7 +254,7 @@
       li.appendChild(el('b', null, bot.name));
       li.appendChild(el('small', null,
         `${bot.lab} · bot “${bot.botName || bot.id}” · ${(bot.bytes / 1024).toFixed(1)} KB`));
-      if (bot.note) li.appendChild(el('small', null, bot.note.replace(/^[^:]+:\s*/, '')));
+      if (bot.note) li.appendChild(el('small', null, bot.note));
       $('sr-list').appendChild(li);
     });
   }

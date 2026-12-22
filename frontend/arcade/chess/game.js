@@ -48,7 +48,7 @@
   function humanSeat() {
     return {
       id: 'human', name: 'Human', human: true,
-      lab: 'Click or use keyboard', color: '#8e9ab1'
+      lab: 'Mouse, touch or keyboard', color: '#8e9ab1'
     };
   }
   function seatFor(value) {
@@ -155,9 +155,9 @@
     };
     if (status.result === '1/2-1/2') {
       if (status.reason === 'forfeit') {
-        return `Draw by double forfeit (${status.detail || 'both bots failed'})`;
+        return `Draw: neither bot could play (${status.detail || 'both failed to start'})`;
       }
-      return `Draw by ${drawReasons[status.reason] || 'adjudication'}`;
+      return `Draw by ${drawReasons[status.reason] || 'agreement of the rules'}`;
     }
     const winner = status.result === '1-0' ? 'White' : 'Black';
     if (status.reason === 'checkmate') return `${winner} wins by checkmate`;
@@ -392,7 +392,7 @@
     } catch (error) {
       if (token === generation) {
         setTicker('The game could not continue. Please start a new game.');
-        elements.result.textContent = 'Arena error';
+        elements.result.textContent = 'Something went wrong';
         elements.result.hidden = false;
       }
     } finally {

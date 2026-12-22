@@ -127,7 +127,7 @@ test('manifest has valid, unique local bot files and the three labeled house sam
     assert.equal(bot.color, expected[bot.id]);
     assert.equal(typeof bot.name, 'string');
     assert.equal(typeof bot.botName, 'string');
-    assert.match(bot.note, /not an AI-model entry/);
+    assert.match(bot.note, /^Our own example bot\./);
   });
 });
 

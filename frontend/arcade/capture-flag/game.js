@@ -243,7 +243,7 @@
   }
   function statusOf(agent) {
     if (agent.respawnIn > 0) return `respawning in ${agent.respawnIn}`;
-    if (agent.jailed) return `in jail · ${40 - agent.jailTicks} ticks left`;
+    if (agent.jailed) return `in jail · ${40 - agent.jailTicks} to go`;
     if (agent.carrying) return 'carrying flag';
     return 'active';
   }
@@ -271,7 +271,7 @@
     lastScore = scoreOf(game);
     renderer.update(game, COLORS, { duration });
     $('cf-score').textContent = `WEST ${lastScore.west} – ${lastScore.east} EAST`;
-    $('cf-tick').textContent = `TICK ${game.tick} / 1200`;
+    $('cf-tick').textContent = `TIME ${game.tick} / 1200`;
     paintCards(game);
     syncPad();
   }
@@ -361,7 +361,7 @@
         case 'capture': return `${TITLES[event.team]} captures! ${name(event.id)}`;
         case 'free': return `${name(event.by)} freed ${event.ids.length} ${TITLES[event.team]} teammate${event.ids.length === 1 ? '' : 's'}`;
         case 'release': return event.automatic
-          ? `${name(event.id)} served jail time`
+          ? `${name(event.id)} is out of jail`
           : `${name(event.id)} respawned`;
         case 'drop': return `${TITLES[event.flag]} flag returned to its stand`;
         default: return '';

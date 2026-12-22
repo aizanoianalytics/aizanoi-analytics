@@ -243,11 +243,11 @@
     lastGame = game;
     renderer.update(game, Object.fromEntries(entries.map(entry => [entry.id, entry.color])), { duration });
     const state = stateFor(game);
-    $('mc-tick').textContent = `TICK ${game.tick} / ${state ? state.maxTicks : 1500}`;
+    $('mc-tick').textContent = `TIME ${game.tick} / ${state ? state.maxTicks : 1500}`;
     $('mc-pellets').textContent = `PELLETS ${state ? state.pellets : 0}`;
     const fright = state ? state.frightTicksLeft : 0;
     $('mc-fright').hidden = fright <= 0;
-    $('mc-fright').textContent = `FRIGHT ${fright}t · ${(fright * 0.12).toFixed(1)}s @ Normal`;
+    $('mc-fright').textContent = `GHOSTS FRIGHTENED · ${(fright * 0.12).toFixed(1)} s`;
     drawCards(game, entries);
   }
 

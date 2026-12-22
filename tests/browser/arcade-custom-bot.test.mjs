@@ -127,7 +127,7 @@ test('chess: uploaded bot completes an Instant game under strict CSP', {
   const snapshot = await page.evaluate(() => window.__CHESS_ARENA__());
   assert.ok(snapshot.moves.length > 0, 'The uploaded bot must play actual moves');
   assert.ok(snapshot.result.length > 0);
-  assert.doesNotMatch(snapshot.result, /forfeit|load failed|Arena error/i);
+  assert.doesNotMatch(snapshot.result, /forfeit|load failed|neither bot could play|Something went wrong/i);
   assert.equal(snapshot.seats[0].name, 'first-legal.js');
   assert.equal(snapshot.seats[0].lab, 'You');
   assert.equal(snapshot.seats[0].human, false);

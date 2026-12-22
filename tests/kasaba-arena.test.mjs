@@ -139,7 +139,7 @@ test('the arcade catalog advertises the cabinet and the sitemap carries the rout
   assert.match(landing, /<h2>Kasaba Arena<\/h2>/);
   assert.match(landing, /href="\/arcade\/kasaba-arena\/"/);
   assert.match(landing, /href="\/\?app=kasaba-arena"/);
-  assert.match(landing, /Eighteen experiences that run locally in your browser/);
+  assert.match(landing, /Eighteen games and experiences that open straight in your browser/);
   for (const meta of landing.match(/<meta (?:property="og:description"|name="twitter:description"|name="description") content="[^"]*"/g)) {
     assert.match(meta, /[Ee]ighteen/, meta);
   }

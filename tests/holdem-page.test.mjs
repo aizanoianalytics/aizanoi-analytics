@@ -128,7 +128,7 @@ test('roster identifiers, local paths, files and byte counts are exact', () => {
     if (bot.id.startsWith('sample-')) {
       assert.equal(bot.lab, 'Aizanoi sample');
       assert.equal(bot.color, colors[bot.id]);
-      assert.match(bot.note, /not an AI-model entry/);
+      assert.match(bot.note, /^Our own example bot\./);
     } else {
       assert.match(bot.color, /^#[0-9a-f]{6}$/i); // AI-model entry
     }

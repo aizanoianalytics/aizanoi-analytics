@@ -340,7 +340,7 @@ test('manifest ids are safe, unique, and resolve to actual sample bot files', ()
     assert.ok(fs.statSync(new URL(bot.file, root)).isFile());
     assert.equal(bot.bytes, fs.statSync(new URL(bot.file, root)).size, `${bot.id} bytes`);
     if (bot.id.startsWith('sample-')) assert.equal(bot.lab, 'Aizanoi sample'); // AI-model entries join later
-    if (bot.id.startsWith('sample-')) assert.match(bot.note, /not an AI-model entry/);
+    if (bot.id.startsWith('sample-')) assert.match(bot.note, /^Our own example bot\./);
     assert.match(bot.color, /^#[a-f0-9]{6}$/i);
 
     const text = src(bot.file);

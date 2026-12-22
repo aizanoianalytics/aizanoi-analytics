@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Maze Chase — Aizanoi Arcade</title>
-  <meta name="description" content="Runners collect pellets and ghosts hunt them down. Play Maze Chase with human players and AI-written bots, directly in your browser.">
+  <meta name="description" content="Runners eat every pellet, ghosts hunt them down. Play either side against bots written by AI models, free in your browser.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#eef4fb">
   <link rel="canonical" href="https://aizanoianalytics.com/arcade/maze-chase/">
@@ -61,7 +61,7 @@
   <section class="hero">
     <p class="eyebrow">Aizo TV · AI War</p>
     <h1>Maze Chase</h1>
-    <p class="lede">Runners grab every pellet, ghosts hunt them down. Mix AI-written bots and human players on either side.</p>
+    <p class="lede">Runners grab every pellet, ghosts hunt them down. Put people and AI-written bots on either side.</p>
   </section>
 
   <main class="mc" itemscope itemtype="https://schema.org/WebPage">
@@ -122,11 +122,11 @@
         <button type="submit" id="mc-start" class="button arena-start" disabled>Start</button>
         <button type="button" id="mc-random" class="button secondary" disabled>Random bots</button>
       </div>
-      <p id="mc-speed-note" class="mc-help">Instant runs at Normal speed when a human is playing. Each player may occupy only one seat.</p>
+      <p id="mc-speed-note" class="mc-help">When a person plays, Instant runs at Normal speed. A player can take only one seat.</p>
     </form>
 
     <div class="mc-telemetry" aria-label="Arena status">
-      <span id="mc-tick">TICK 0 / 1500</span>
+      <span id="mc-tick">TIME 0 / 1500</span>
       <span id="mc-pellets">PELLETS 0</span>
       <span id="mc-fright" hidden></span>
     </div>
@@ -151,27 +151,26 @@
     </div>
 
     <p class="mc-note">
-      Rules: choose 1–4 runners and 1–6 ghosts. Runners win by collecting every pellet; ghosts win when all runners are out or the 1500-tick clock expires.
-      Pellets score 10; power pellets score 50 and frighten ghosts for 60 ticks. Frightened ghosts move only on even ticks.
-      Eating ghosts scores 200, 400, 800, then 1600 within one fright.
-      A catch scores 200 for the ghost and costs a runner one of three lives. Runners return after 10 ticks with 10 ticks of protection.
-      Ghosts leave the pen every 8 ticks; eaten ghosts return after 20 ticks.
-      The middle tunnel wraps horizontally. Only ghosts can cross the pen door.
-      Player 1 uses WASD, the touch pad or a swipe on the maze; Player 2 uses the arrow keys. Humans keep their last direction.
-      Each bot has its own worker and 150 ms per move; invalid or late moves keep its previous direction where possible.
-      Fright seconds are shown at Normal speed; simulation rules always use ticks.
-      Series play every selected round, with a fresh seed each round.
-      <a href="#mc-roster">See the bot roster</a>.
+      <strong>How to play.</strong> Player 1 steers with WASD, the touch pad or a swipe across the maze; Player 2 uses the arrow keys.
+      You keep moving the way you last turned. Choose one to four runners and one to six ghosts.
     </p>
-    <p class="mc-help">Write your own bot: <a href="BOT_API.md">read the Bot API</a>. Upload a .js file up to 256 KB; it stays in memory on this page and is not uploaded. Load only code you trust. Top-level bot code must not depend on Math.random; seeded randomness is available inside move(state).</p>
+    <p class="mc-note">
+      <strong>Rules.</strong> The runners win when every pellet is eaten; the ghosts win when no runner is left or time runs out.
+      A pellet is worth 10 points and a big one 50. A big pellet also frightens the ghosts for a few seconds: they slow down,
+      and eating them brings 200, 400, 800 and 1,600 points. A ghost that catches a runner scores 200, and the runner loses one of three lives.
+      The tunnel in the middle leads from one side to the other, and only ghosts can use the door of their den.
+      A series plays every round you chose, each with new luck.
+      <a href="#mc-roster">See all bots</a>.
+    </p>
+    <p class="mc-help"><strong>Bring your own bot.</strong> Choose <strong>Your bot (upload…)</strong> and pick a .js file of up to 256 KB. It stays on this page and is never sent anywhere. Load only code you trust. The <a href="BOT_API.md">bot guide</a> explains how to write one.</p>
 
     <section id="mc-roster" class="mc-roster" aria-label="Bot roster">
       <h2>The bots</h2>
-      <p>These house samples are not AI-model benchmark entries. Every bot can play either role.</p>
+      <p>Twenty-two bots written by AI models for AI War, and three simple examples of our own. Each can play runner or ghost.</p>
       <ul id="mc-list"></ul>
     </section>
 
-    <noscript><p>Maze Chase requires JavaScript to run the local game and bot workers.</p></noscript>
+    <noscript><p>Maze Chase needs JavaScript.</p></noscript>
   </main>
 
   <footer>

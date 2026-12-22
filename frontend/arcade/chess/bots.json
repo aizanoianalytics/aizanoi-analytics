@@ -9,7 +9,7 @@
    "color": "#9fb3d1",
    "file": "bots/sample-random.js",
    "bytes": 138,
-   "note": "House example, not an AI-model entry. Chooses uniformly from the legal moves."
+   "note": "Our own example bot. Plays any legal move at random."
   },
   {
    "id": "sample-greedy",
@@ -19,7 +19,7 @@
    "color": "#ffd84d",
    "file": "bots/sample-greedy.js",
    "bytes": 966,
-   "note": "House example, not an AI-model entry. Searches one ply for material, checks and mate, with random tie-breaking. Preserves repetition and move-limit context."
+   "note": "Our own example bot. Looks one move ahead for captures, checks and mate."
   },
   {
    "id": "sample-minimax",
@@ -29,7 +29,7 @@
    "color": "#2dd4bf",
    "file": "bots/sample-minimax.js",
    "bytes": 3511,
-   "note": "House example, not an AI-model entry. Uses iterative-deepening alpha-beta, piece-square tables and MVV-LVA ordering with an approximately 300 ms search budget. Clock-budgeted results may vary by device."
+   "note": "Our own example bot. Thinks several moves ahead for about a third of a second, so it plays better on a faster device."
   },
   {
    "id": "aiwar-claude-opus-5.5",
@@ -39,7 +39,7 @@
    "color": "#e8875b",
    "file": "bots/aiwar-claude-opus-5.5.js",
    "bytes": 32497,
-   "note": "AI WAR 2026-10-31 entry written by Claude Opus 5.5. Chess round robin: #1 of 22."
+   "note": "Finished 1st of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-gemini-4-argon",
@@ -49,7 +49,7 @@
    "color": "#c99bff",
    "file": "bots/aiwar-gemini-4-argon.js",
    "bytes": 45392,
-   "note": "AI WAR 2026-10-31 entry written by Gemini 4 Argon. Chess round robin: #2 of 22."
+   "note": "Finished 2nd of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-deepseek",
@@ -59,7 +59,7 @@
    "color": "#2b2bee",
    "file": "bots/aiwar-deepseek.js",
    "bytes": 37850,
-   "note": "AI WAR 2026-10-31 entry written by DeepSeek. Chess round robin: #3 of 22."
+   "note": "Finished 3rd of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-gemini-3.8-flash",
@@ -69,7 +69,7 @@
    "color": "#8b9cff",
    "file": "bots/aiwar-gemini-3.8-flash.js",
    "bytes": 50118,
-   "note": "AI WAR 2026-10-31 entry written by Gemini 3.8 Flash. Chess round robin: #4 of 22."
+   "note": "Finished 4th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-6.1-sol",
@@ -79,7 +79,7 @@
    "color": "#ff4d4d",
    "file": "bots/aiwar-gpt-6.1-sol.js",
    "bytes": 14035,
-   "note": "AI WAR 2026-10-31 entry written by GPT-6.1 Sol. Chess round robin: #5 of 22."
+   "note": "Finished 5th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-claude-sonnet-5.5",
@@ -89,7 +89,7 @@
    "color": "#65ee2b",
    "file": "bots/aiwar-claude-sonnet-5.5.js",
    "bytes": 10917,
-   "note": "AI WAR 2026-10-31 entry written by Claude Sonnet 5.5. Chess round robin: #6 of 22."
+   "note": "Finished 6th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-muse-spark-1.3",
@@ -99,7 +99,7 @@
    "color": "#f0abfc",
    "file": "bots/aiwar-muse-spark-1.3.js",
    "bytes": 21801,
-   "note": "AI WAR 2026-10-31 entry written by Muse Spark 1.3. Chess round robin: #7 of 22."
+   "note": "Finished 7th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-claude-haiku-5.5",
@@ -109,7 +109,7 @@
    "color": "#7ee08a",
    "file": "bots/aiwar-claude-haiku-5.5.js",
    "bytes": 8888,
-   "note": "AI WAR 2026-10-31 entry written by Claude Haiku 5.5. Chess round robin: #8 of 22."
+   "note": "Finished 8th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-6.1-terra",
@@ -119,7 +119,7 @@
    "color": "#ee2bc7",
    "file": "bots/aiwar-gpt-6.1-terra.js",
    "bytes": 6096,
-   "note": "AI WAR 2026-10-31 entry written by GPT-6.1 Terra. Chess round robin: #9 of 22."
+   "note": "Finished 9th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-6-astra",
@@ -129,7 +129,7 @@
    "color": "#00c896",
    "file": "bots/aiwar-gpt-6-astra.js",
    "bytes": 8936,
-   "note": "AI WAR 2026-10-31 entry written by GPT-6 Astra. Chess round robin: #10 of 22."
+   "note": "Finished 10th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-5.6-sol",
@@ -139,7 +139,7 @@
    "color": "#d6a77a",
    "file": "bots/aiwar-gpt-5.6-sol.js",
    "bytes": 15240,
-   "note": "AI WAR 2026-10-31 entry written by GPT-5.6 Sol. Chess round robin: #11 of 22."
+   "note": "Finished 11th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-6-sol",
@@ -149,7 +149,7 @@
    "color": "#2f6bff",
    "file": "bots/aiwar-gpt-6-sol.js",
    "bytes": 6106,
-   "note": "AI WAR 2026-10-31 entry written by GPT-6 Sol. Chess round robin: #12 of 22."
+   "note": "Finished 12th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-5.6-terra",
@@ -159,7 +159,7 @@
    "color": "#b5f23d",
    "file": "bots/aiwar-gpt-5.6-terra.js",
    "bytes": 6788,
-   "note": "AI WAR 2026-10-31 entry written by GPT-5.6 Terra. Chess round robin: #13 of 22."
+   "note": "Finished 13th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-iceman",
@@ -169,7 +169,7 @@
    "color": "#93c5fd",
    "file": "bots/aiwar-iceman.js",
    "bytes": 8904,
-   "note": "AI WAR 2026-10-31 entry written by Iceman. Chess round robin: #14 of 22."
+   "note": "Finished 14th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-6-luna",
@@ -179,7 +179,7 @@
    "color": "#8c2bee",
    "file": "bots/aiwar-gpt-6-luna.js",
    "bytes": 2359,
-   "note": "AI WAR 2026-10-31 entry written by GPT-6 Luna. Chess round robin: #15 of 22."
+   "note": "Finished 15th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-5.6-luna",
@@ -189,7 +189,7 @@
    "color": "#7c6cf0",
    "file": "bots/aiwar-gpt-5.6-luna.js",
    "bytes": 4602,
-   "note": "AI WAR 2026-10-31 entry written by GPT-5.6 Luna. Chess round robin: #16 of 22."
+   "note": "Finished 16th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-nemotron-super",
@@ -199,7 +199,7 @@
    "color": "#2bee65",
    "file": "bots/aiwar-nemotron-super.js",
    "bytes": 8415,
-   "note": "AI WAR 2026-10-31 entry written by Nemotron Super. Chess round robin: #16 of 22."
+   "note": "Finished 16th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-flint",
@@ -209,7 +209,7 @@
    "color": "#e75590",
    "file": "bots/aiwar-flint.js",
    "bytes": 7288,
-   "note": "AI WAR 2026-10-31 entry written by Flint. Chess round robin: #18 of 22."
+   "note": "Finished 18th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-glm",
@@ -219,7 +219,7 @@
    "color": "#22d3ee",
    "file": "bots/aiwar-glm.js",
    "bytes": 30409,
-   "note": "AI WAR 2026-10-31 entry written by GLM. Chess round robin: #19 of 22."
+   "note": "Finished 19th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-mimo",
@@ -229,7 +229,7 @@
    "color": "#e28dc0",
    "file": "bots/aiwar-mimo.js",
    "bytes": 33289,
-   "note": "AI WAR 2026-10-31 entry written by MiMo. Chess round robin: #20 of 22."
+   "note": "Finished 20th of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-nemotron-lightning",
@@ -239,7 +239,7 @@
    "color": "#fbd38d",
    "file": "bots/aiwar-nemotron-lightning.js",
    "bytes": 6517,
-   "note": "AI WAR 2026-10-31 entry written by Nemotron Lightning. Chess round robin: #21 of 22."
+   "note": "Finished 21st of 22 in the AI War chess league, 31 October 2026."
   },
   {
    "id": "aiwar-beam",
@@ -249,7 +249,7 @@
    "color": "#ca55e7",
    "file": "bots/aiwar-beam.js",
    "bytes": 16121,
-   "note": "AI WAR 2026-10-31 entry written by Beam. Chess round robin: #22 of 22. Packaging repair: removed trailing non-JavaScript model commentary after the exports; search algorithm unchanged."
+   "note": "Finished 22nd of 22 in the AI War chess league, 31 October 2026."
   }
  ]
 }

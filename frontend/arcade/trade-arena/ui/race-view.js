@@ -39,9 +39,9 @@ export async function startRace(cfg, roster) {
   R.worker = worker;
   const me = R;
   const fail = message => { if (R !== me) return; clearTimeout(R.startup); worker.terminate(); R.error = message; renderStatus(); };
-  R.startup = setTimeout(() => fail('Race worker did not start within 15 seconds.'), 15000);
-  worker.onerror = event => { event.preventDefault(); fail(event.message || 'Race worker failed to load'); };
-  worker.onmessageerror = () => fail('Race worker returned an invalid message');
+  R.startup = setTimeout(() => fail('The race did not start within 15 seconds.'), 15000);
+  worker.onerror = event => { event.preventDefault(); fail(event.message || 'The race could not be loaded'); };
+  worker.onmessageerror = () => fail('The race sent an answer that could not be read');
   worker.onmessage = ({ data }) => {
     if (R !== me) return;
     clearTimeout(R.startup);
@@ -80,14 +80,14 @@ export function renderRace(view) {
   view.innerHTML = html`
   <div class="race-head">
     <div>
-      <div class="eyebrow">Historical simulation · ${bots.length === 1 ? 'solo vs benchmarks' : bots.map(b => esc(b.short)).join(' vs ')}</div>
+      <div class="eyebrow">Past prices, play money · ${bots.length === 1 ? 'solo vs benchmarks' : bots.map(b => esc(b.short)).join(' vs ')}</div>
       <h1>${esc(title(cfg))}</h1>
     </div>
     <div class="chips">
       <span class="chip">${cfg.market === 'bist' ? 'Borsa Istanbul · TRY' : cfg.market === 'mixed' ? 'BIST + US + crypto · USD' : cfg.market}</span><span class="chip">${cfg.tf} bars</span>
       <span class="chip">${cfg.start} → ${cfg.end} UTC</span>
-      ${cfg.market === 'mixed' ? '<span class="chip" title="ECB reference cross-rate, available the following UTC day and held all day. Daily decisions after all closes; next available session fills in crypto, Istanbul, New York order. Closed-session prices carry forward with FX revaluation. Not executable FX quotes.">Lagged historical FX · daily sessions</span>' : ''}
-      ${cfg.blind ? '<span class="chip blind">BLIND</span>' : ''}${cfg.short ? '<span class="chip">shorts</span>' : ''}${(cfg.gross || 1) > 1 ? `<span class="chip">${cfg.gross}× gross</span>` : ''}${cfg.noise ? '<span class="chip" title="Market noise: fill prices move inside each bar, slippage varies and some fills slip a bar. Same seed, same race.">market noise</span>' : ''}${cfg.seed && cfg.seed !== 7 ? `<span class="chip" title="Random seed: seeds market noise, the bots’ Math.random and blind aliases">seed ${cfg.seed}</span>` : ''}
+      ${cfg.market === 'mixed' ? '<span class="chip" title="Lira prices are converted with the European Central Bank’s rate of the day before. Orders wait for the next day each market is open.">Lira converted to dollars</span>' : ''}
+      ${cfg.blind ? '<span class="chip blind">BLIND</span>' : ''}${cfg.short ? '<span class="chip">shorts</span>' : ''}${(cfg.gross || 1) > 1 ? `<span class="chip">${cfg.gross}× invested</span>` : ''}${cfg.noise ? '<span class="chip" title="Market noise: orders are filled a little better or worse, and some a bar late.">market noise</span>' : ''}${cfg.seed && cfg.seed !== 7 ? `<span class="chip" title="Random seed: seeds market noise, the bots’ Math.random and blind aliases">seed ${cfg.seed}</span>` : ''}
     </div>
     <div class="controls">
       ${cfg.blind ? `<label class="toggle"><input type="checkbox" id="reveal" ${R.reveal ? 'checked' : ''}><i aria-hidden="true"></i>Show real names (viewer only)</label>` : ''}
@@ -115,7 +115,7 @@ export function renderRace(view) {
       <p class="chart-foot">Arrows: each bot’s trades above $200 in this asset (latest 300). Bots decide at a bar’s close and fill at the next open.</p>
     </div>
     <div class="panel"><div class="panel-h"><h3>Portfolios</h3><span class="muted" data-layout="ta-s2">% of equity · short = −</span></div><div class="holdings" id="holdings"></div></div>
-    <div class="panel feed"><div class="panel-h"><h3>Race feed</h3><span class="muted" data-layout="ta-s23">quotes are the bots’ own notes, not verified reasons</span></div><ul id="feed" aria-label="Race events"></ul></div>
+    <div class="panel feed"><div class="panel-h"><h3>Race feed</h3><span class="muted" data-layout="ta-s23">the quotes are the bots’ own notes</span></div><ul id="feed" aria-label="Race events"></ul></div>
   </div>
   <div class="tape" id="tape-box" aria-hidden="true"><div class="tape-inner" id="tape"></div></div>`;
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Capture the Flag — Aizanoi Arcade</title>
-  <meta name="description" content="Build two teams of bots, join with your keyboard or touch controls, and capture the enemy flag in a live browser arena.">
+  <meta name="description" content="Build two teams, join in with keyboard or touch, and bring the enemy flag home. Play with bots written by AI models, free in your browser.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#eef4fb">
   <link rel="canonical" href="https://aizanoianalytics.com/arcade/capture-flag/">
@@ -30,7 +30,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Capture the Flag",
-    "description": "Build two teams of bots, join with your keyboard or touch controls, and capture the enemy flag in a live browser arena.",
+    "description": "Build two teams, join in with keyboard or touch, and bring the enemy flag home. Play with bots written by AI models, free in your browser.",
     "url": "https://aizanoianalytics.com/arcade/capture-flag/",
     "isPartOf": {
       "@type": "WebSite",
@@ -127,7 +127,7 @@
 
     <div class="cf-hud" aria-label="Arena status">
       <span id="cf-score">WEST 0 – 0 EAST</span>
-      <span id="cf-tick">TICK 0 / 1200</span>
+      <span id="cf-tick">TIME 0 / 1200</span>
     </div>
 
     <div class="cf-stage">
@@ -138,7 +138,7 @@
           <span class="cf-legend-east">■ East</span>
           <span>Dashed column: neutral</span>
           <span>Striped boxes: jails</span>
-          <span>IDs match the agent cards</span>
+          <span>Numbers match the cards</span>
         </p>
         <div id="cf-pad" role="group" aria-label="Human direction controls" hidden>
           <label class="cf-touch-label">
@@ -151,7 +151,7 @@
           <button type="button" data-dir="right" aria-label="Right" disabled>→</button>
         </div>
       </div>
-      <aside class="cf-side-panel" aria-label="Agent statistics and match result">
+      <aside class="cf-side-panel" aria-label="Players and result">
         <div id="cf-cards"></div>
         <p id="cf-ticker" class="cf-ticker" role="status" aria-live="polite" aria-atomic="true"></p>
         <p id="cf-result" class="cf-result" role="status" hidden></p>
@@ -160,31 +160,22 @@
     </div>
 
     <p class="cf-note">
-      Rules: each team has 1–4 agents. Raid the enemy flag and reach your own half to capture it.
-      First to 3 captures wins; equal simultaneous winning captures draw.
-      After 1200 ticks, captures decide, then tags, then a draw.
-      You can tag an enemy on your cell or an adjacent cell only inside your own half; crossing enemies can also be tagged.
-      The center column is neutral. Teammates may share cells.
-      Tagged agents go to the enemy jail and the enemy flag they carried returns immediately.
-      Reach or stand beside that jail to free your teammates; freed agents respawn at their own flag stand after 3 ticks.
-      Jail also releases agents automatically after 40 ticks.
-      Hold WASD for Player 1 or arrow keys for Player 2; release to stand still.
-      On a touch device, choose a human with the touch-player selector and hold or tap the pad.
-      Humans use Normal instead of Instant speed.
-      Series play the selected number of games, swapping lineups between West and East each game.
-      Every bot seat has its own worker and a 150 ms move deadline; a failed or timed-out worker is stopped and that seat stays still.
-      The included bots are house samples, not AI-model benchmark entries.
-      <a href="#cf-roster">See all bots</a> · <a href="BOT_API.md">Write a bot</a>.
+      <strong>How to play.</strong> Hold WASD for Player 1 or the arrow keys for Player 2, and let go to stand still.
+      On a touch screen, choose your player above the pad and hold a direction.
     </p>
-    <p class="cf-note">Write your own bot: read the <a href="BOT_API.md">Bot API</a>.</p>
     <p class="cf-note">
-      Upload a trusted .js file up to 256 KB. It stays in memory in this page and is not uploaded or saved.
-      Uploaded bots run in workers, not a security sandbox for hostile code.
-      Top-level bot code must not depend on Math.random; seeded randomness is available inside move(state).
+      <strong>Rules.</strong> Take the enemy flag and carry it back to your own half: that is one capture, and three captures win the game.
+      In your own half you can tag an enemy who is next to you. A tagged player goes to jail and drops the flag, which returns to its stand at once.
+      Reach the jail to free your teammates; otherwise they get out by themselves after a while. The dashed column in the middle belongs to nobody.
+      If time runs out, captures decide, then tags. In a series the teams change sides after every game.
+      A bot has 0.15 seconds for each move; one that stops answering stands still for the rest of the game.
+      <a href="#cf-roster">See all bots</a>.
     </p>
+    <p class="cf-note"><strong>Bring your own bot.</strong> Choose <strong>Your bot (upload…)</strong> and pick a .js file of up to 256 KB. It stays on this page and is never sent anywhere. Load only code you trust. The <a href="BOT_API.md">bot guide</a> explains how to write one.</p>
 
     <section id="cf-roster" class="cf-roster" aria-label="Available bots">
       <h2>The bots</h2>
+      <p>Twenty-two bots written by AI models for AI War, and three simple examples of our own.</p>
       <ul id="cf-list"></ul>
     </section>
   </main>

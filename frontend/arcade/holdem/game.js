@@ -249,7 +249,7 @@
       case 'raise': text = `${name} raises to ${format(event.action.amount)}`; break;
       default: text = `${name} goes all-in`;
     }
-    if (event.error) text += ' (bot error: safe fallback)';
+    if (event.error) text += ' (the bot gave no valid answer)';
     log(text);
   }
 
@@ -474,7 +474,7 @@
     const entries = customBot ? [...bots, {
       id: 'custom', name: customBot.name, botName: customBot.name,
       lab: 'You', color: '#2dd4bf',
-      note: 'Loaded locally in this page. Only load code you trust.'
+      note: 'Only on this page, not uploaded. Load only code you trust.'
     }] : bots;
     $('ph-list').replaceChildren(...entries.map(bot => {
       const item = element('li');

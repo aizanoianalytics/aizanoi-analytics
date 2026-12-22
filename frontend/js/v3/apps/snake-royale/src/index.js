@@ -171,7 +171,7 @@ export async function mount({ container }) {
       bots = payload.bots;
       if (!Array.isArray(bots) || bots.length < 2) throw new Error('Fighter roster is incomplete');
       for (const select of [a, b]) select.replaceChildren();
-      for (const bot of bots) for (const select of [a, b]) select.add(new Option(`${bot.name} · ${bot.lab}`, bot.id));
+      for (const bot of bots) for (const select of [a, b]) select.add(new Option(`${bot.name} “${bot.botName || bot.id}”`, bot.id));
       for (const select of [a, b, get('[name=series]'), get('[name=speed]')]) select.disabled = false;
       get('[type=submit]').disabled = false;
       get('[data-random]').disabled = false;

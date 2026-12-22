@@ -182,7 +182,7 @@ test('manifest ids are unique, paths are canonical, and files exist', () => {
     assert.ok(fs.statSync(new URL(bot.file, root)).isFile());
     if (bot.id.startsWith('sample-')) {
       assert.equal(bot.lab, 'Aizanoi sample');
-      assert.match(bot.note, /not an AI-model entry/);
+      assert.match(bot.note, /^Our own example bot\./);
     }
     assert.match(bot.color, /^#[0-9a-f]{6}$/i);
   }
