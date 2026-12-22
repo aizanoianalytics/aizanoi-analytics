@@ -1,10 +1,66 @@
-.ly-app{box-sizing:border-box;display:flex;flex-direction:column;height:100%;max-height:100%;min-height:0;overflow:hidden;color:#fff6df;background:#143a70;font:14px/1.35 system-ui,sans-serif}
-.ly-app *{box-sizing:border-box}
-.ly-app-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:0 6px 0 14px;border-bottom:2px solid #d9a441}
-.ly-app-head h2{margin:0;font-size:15px;font-weight:600}
-.ly-app-head a{display:inline-flex;align-items:center;min-height:34px;padding:0 10px;color:#fff6df;text-decoration:none;font-size:13px;white-space:nowrap}
-.ly-app-head a:hover{text-decoration:underline}
-.ly-app-frame{display:block;flex:1;min-height:0;width:100%;border:0;background:#fbf3df}
-.ly-app :is(a):focus-visible{outline:2px solid #ffd069;outline-offset:-4px}
-@media(pointer:coarse){.ly-app-head a{min-height:44px}}
-@media(max-height:520px){.ly-app-head{display:none}}
+.ly-app {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: #fff6df;
+  background: #143a70;
+  font:
+    14px/1.35 system-ui,
+    sans-serif;
+}
+.ly-app * {
+  box-sizing: border-box;
+}
+.ly-app-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  padding: 0 6px 0 14px;
+  border-bottom: 2px solid #d9a441;
+}
+.ly-app-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ly-app-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 10px;
+  color: #fff6df;
+  text-decoration: none;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.ly-app-head a:hover {
+  text-decoration: underline;
+}
+.ly-app-frame {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  background: #fbf3df;
+}
+.ly-app :is(a):focus-visible {
+  outline: 2px solid #ffd069;
+  outline-offset: -4px;
+}
+@media (pointer: coarse) {
+  .ly-app-head a {
+    min-height: 44px;
+  }
+}
+@media (max-height: 520px) {
+  .ly-app-head {
+    display: none;
+  }
+}

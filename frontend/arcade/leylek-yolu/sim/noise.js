@@ -20,17 +20,23 @@ export function rng(seed) {
 
 /** Value noise in -1..1 with quintic smoothing. */
 export function vnoise(x, z, seed) {
-  const ix = Math.floor(x), iz = Math.floor(z);
-  const fx = x - ix, fz = z - iz;
+  const ix = Math.floor(x),
+    iz = Math.floor(z);
+  const fx = x - ix,
+    fz = z - iz;
   const u = fx * fx * fx * (fx * (fx * 6 - 15) + 10);
   const v = fz * fz * fz * (fz * (fz * 6 - 15) + 10);
-  const a = rand2(ix, iz, seed), b = rand2(ix + 1, iz, seed);
-  const c = rand2(ix, iz + 1, seed), d = rand2(ix + 1, iz + 1, seed);
+  const a = rand2(ix, iz, seed),
+    b = rand2(ix + 1, iz, seed);
+  const c = rand2(ix, iz + 1, seed),
+    d = rand2(ix + 1, iz + 1, seed);
   return (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v) * 2 - 1;
 }
 
 export function fbm(x, z, octaves, seed) {
-  let sum = 0, amp = 0.5, norm = 0;
+  let sum = 0,
+    amp = 0.5,
+    norm = 0;
   for (let i = 0; i < octaves; i++) {
     sum += vnoise(x, z, seed + i * 17) * amp;
     norm += amp;
@@ -44,7 +50,10 @@ export function fbm(x, z, octaves, seed) {
 
 /** Ridged noise in 0..1, sharp crests. */
 export function ridged(x, z, octaves, seed) {
-  let sum = 0, amp = 0.5, norm = 0, weight = 1;
+  let sum = 0,
+    amp = 0.5,
+    norm = 0,
+    weight = 1;
   for (let i = 0; i < octaves; i++) {
     let n = 1 - Math.abs(vnoise(x, z, seed + i * 31));
     n *= n * weight;

@@ -53,7 +53,9 @@ export async function mount({ container }) {
   container.append(root);
   // Hand the keyboard to the game when its window is the one in use; a window
   // restored in the background must not take focus from the shell.
-  const focus = () => { if (container.closest('.az-window')?.contains(document.activeElement)) frame.focus(); };
+  const focus = () => {
+    if (container.closest('.az-window')?.contains(document.activeElement)) frame.focus();
+  };
   frame.addEventListener('load', focus);
 
   const releaseStyles = acquireStyles();

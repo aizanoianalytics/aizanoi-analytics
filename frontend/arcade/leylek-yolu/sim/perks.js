@@ -15,11 +15,26 @@ export const PERKS = Object.freeze({
 export const PERK_IDS = Object.freeze(Object.keys(PERKS));
 
 export function tally(owned) {
-  const t = { sink: 1, stamina: 1, sight: 1, strain: 1, wind: 1, call: 1, lift: 1, dive: 1, guests: 1, landing: 1, daylight: 0 };
+  const t = {
+    sink: 1,
+    stamina: 1,
+    sight: 1,
+    strain: 1,
+    wind: 1,
+    call: 1,
+    lift: 1,
+    dive: 1,
+    guests: 1,
+    landing: 1,
+    daylight: 0,
+  };
   for (const id of owned) {
     const p = PERKS[id];
     if (!p) continue;
-    for (const [key, value] of Object.entries(p)) { if (key === 'daylight') t[key] += value; else t[key] *= value; }
+    for (const [key, value] of Object.entries(p)) {
+      if (key === 'daylight') t[key] += value;
+      else t[key] *= value;
+    }
   }
   return t;
 }

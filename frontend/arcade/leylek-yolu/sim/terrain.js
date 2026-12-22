@@ -6,13 +6,25 @@
 // Ottoman topographic miniatures build a landscape out of separate mounds.
 import { hash2, rand2, vnoise, fbm, ridged, clamp, mix, smooth } from './noise.js';
 
-export const PATTERN = Object.freeze({ meadow: 0, field: 1, rock: 2, sand: 3, salt: 4, snow: 5, forest: 6, fieldB: 7, paving: 8 });
+export const PATTERN = Object.freeze({
+  meadow: 0,
+  field: 1,
+  rock: 2,
+  sand: 3,
+  salt: 4,
+  snow: 5,
+  forest: 6,
+  fieldB: 7,
+  paving: 8,
+});
 
 const RICH = 1.32; // miniature pigments sit a little deeper than their swatches
-const hex = (s) => s.split(' ').map((c) => {
-  const v = [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)], m = v[0] * 0.3 + v[1] * 0.55 + v[2] * 0.15;
-  return v.map((x) => clamp((m + (x - m) * RICH) * 0.955, 0, 255));
-});
+const hex = (s) =>
+  s.split(' ').map((c) => {
+    const v = [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)],
+      m = v[0] * 0.3 + v[1] * 0.55 + v[2] * 0.15;
+    return v.map((x) => clamp((m + (x - m) * RICH) * 0.955, 0, 255));
+  });
 const PAL = {
   meadow: hex('b7c98d 9fbb86 c9cf96 a9c3a0 d6d3a0 93b394'),
   blossom: hex('c3a9c9 e2b1ad b7c98d efc7a2 a7bfd0 cfd39b'),
@@ -31,24 +43,35 @@ const PAL = {
 function pick(palette, id, o) {
   const c = palette[id % palette.length];
   const k = 0.95 + ((id >>> 8) & 15) * 0.0065;
-  o.r = c[0] * k; o.g = c[1] * k; o.b = c[2] * k;
+  o.r = c[0] * k;
+  o.g = c[1] * k;
+  o.b = c[2] * k;
 }
 
 /** Overlapping parabolic mounds. Writes o.id (winning mound) and o.crease (0..1). */
 function mounds(x, s, cell, amp, seed, o) {
-  const gx = Math.floor(x / cell), gs = Math.floor(s / cell);
-  let first = 0, second = 0, id = hash2(gx, gs, seed + 5);
-  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-    const h = hash2(gx + i, gs + j, seed);
-    const cx = (gx + i + 0.15 + (h & 255) / 364) * cell;
-    const cs = (gs + j + 0.15 + ((h >>> 8) & 255) / 364) * cell;
-    const r = cell * (0.62 + ((h >>> 16) & 255) / 640);
-    const dx = (x - cx) / r, ds = (s - cs) / r;
-    const d = dx * dx + ds * ds;
-    if (d >= 1) continue;
-    const top = amp * (0.45 + ((h >>> 24) & 255) / 430) * (1 - d) * (1 - d * 0.35);
-    if (top > first) { second = first; first = top; id = h; } else if (top > second) second = top;
-  }
+  const gx = Math.floor(x / cell),
+    gs = Math.floor(s / cell);
+  let first = 0,
+    second = 0,
+    id = hash2(gx, gs, seed + 5);
+  for (let j = -1; j <= 1; j++)
+    for (let i = -1; i <= 1; i++) {
+      const h = hash2(gx + i, gs + j, seed);
+      const cx = (gx + i + 0.15 + (h & 255) / 364) * cell;
+      const cs = (gs + j + 0.15 + ((h >>> 8) & 255) / 364) * cell;
+      const r = cell * (0.62 + ((h >>> 16) & 255) / 640);
+      const dx = (x - cx) / r,
+        ds = (s - cs) / r;
+      const d = dx * dx + ds * ds;
+      if (d >= 1) continue;
+      const top = amp * (0.45 + ((h >>> 24) & 255) / 430) * (1 - d) * (1 - d * 0.35);
+      if (top > first) {
+        second = first;
+        first = top;
+        id = h;
+      } else if (top > second) second = top;
+    }
   o.id = id;
   o.crease = clamp(1 - (first - second) / (amp * 0.085), 0, 1) * (second > amp * 0.03 ? 1 : 0);
   return first;
@@ -57,17 +80,30 @@ function mounds(x, s, cell, amp, seed, o) {
 /** Patchwork fields, rotated by region, each with its own crop and furrow direction. */
 function fields(x, s, seed, o) {
   const region = hash2(Math.floor(x / 620), Math.floor(s / 620), seed + 77);
-  const a = ((region & 255) / 255 - 0.5) * 1.1, ca = Math.cos(a), sa = Math.sin(a);
+  const a = ((region & 255) / 255 - 0.5) * 1.1,
+    ca = Math.cos(a),
+    sa = Math.sin(a);
   const w = vnoise(x / 150, s / 150, seed + 3) * 9;
-  const u = (x * ca - s * sa + w) / 96, v0 = (x * sa + s * ca + w) / 62;
-  const cu = Math.floor(u), v = v0 + rand2(cu, 9, seed) * 0.8, cv = Math.floor(v);
+  const u = (x * ca - s * sa + w) / 96,
+    v0 = (x * sa + s * ca + w) / 62;
+  const cu = Math.floor(u),
+    v = v0 + rand2(cu, 9, seed) * 0.8,
+    cv = Math.floor(v);
   const h = hash2(cu, cv, seed + 21);
   o.p = PATTERN.field;
   // The fine texture carries a neutral wash; the fragment shader draws the plots.
-  if (o.fine) { o.r = 205; o.g = 196; o.b = 122; o.id = h; return; }
+  if (o.fine) {
+    o.r = 205;
+    o.g = 196;
+    o.b = 122;
+    o.id = h;
+    return;
+  }
   const c = PAL.crop[h % PAL.crop.length];
   // Far away the plots melt toward one another.
-  o.r = c[0] * 0.55 + 86; o.g = c[1] * 0.55 + 82; o.b = c[2] * 0.55 + 46;
+  o.r = c[0] * 0.55 + 86;
+  o.g = c[1] * 0.55 + 82;
+  o.b = c[2] * 0.55 + 46;
   o.id = h;
 }
 
@@ -78,7 +114,10 @@ const BIOMES = {
     const base = 9 + fbm(x / 500, s / 500, 2, seed + 9) * 7;
     o.h = base + m;
     if (m < 7) fields(x, s, seed, o);
-    else { pick(m > 45 ? PAL.blossom : PAL.meadow, o.id, o); o.p = PATTERN.meadow; }
+    else {
+      pick(m > 45 ? PAL.blossom : PAL.meadow, o.id, o);
+      o.p = PATTERN.meadow;
+    }
     o.heat = 1;
   },
   // A long forested mountain with a snow cap, crossed on its windward side.
@@ -87,10 +126,19 @@ const BIOMES = {
     const r = ridged(x / 1500 + 3.1, s / 980, 3, seed + 40);
     const big = smooth(0.12, 0.95, r) * 300;
     o.h = 16 + big + m * (0.55 + r * 0.5);
-    if (o.h > 330) { pick(PAL.salt, o.id, o); o.p = PATTERN.snow; }
-    else if (o.h > 235) { pick(PAL.high, o.id, o); o.p = PATTERN.rock; }
-    else if (o.h > 60) { pick(PAL.forest, o.id, o); o.p = PATTERN.forest; }
-    else { pick(PAL.meadow, o.id, o); o.p = PATTERN.meadow; }
+    if (o.h > 330) {
+      pick(PAL.salt, o.id, o);
+      o.p = PATTERN.snow;
+    } else if (o.h > 235) {
+      pick(PAL.high, o.id, o);
+      o.p = PATTERN.rock;
+    } else if (o.h > 60) {
+      pick(PAL.forest, o.id, o);
+      o.p = PATTERN.forest;
+    } else {
+      pick(PAL.meadow, o.id, o);
+      o.p = PATTERN.meadow;
+    }
     o.heat = o.h > 260 ? 0.3 : 0.85;
   },
   // High plain: patchwork fields to the horizon, low mounds floating on it.
@@ -99,22 +147,35 @@ const BIOMES = {
     const m = mounds(x, s, 420, 66, seed, o) * mask;
     o.h = 14 + fbm(x / 700, s / 700, 2, seed + 61) * 6 + m;
     if (m < 6) fields(x, s, seed, o);
-    else { pick(PAL.blossom, o.id, o); o.p = PATTERN.meadow; }
+    else {
+      pick(PAL.blossom, o.id, o);
+      o.p = PATTERN.meadow;
+    }
     o.heat = 1;
   },
   // Phrygian tuff: banded mesas with cliffs and dry valleys.
   frig(x, s, seed, o) {
     const n = fbm(x / 520, s / 460, 3, seed + 80) * 0.5 + 0.5;
-    const t1 = smooth(0.42, 0.485, n), t2 = smooth(0.57, 0.625, n), t3 = smooth(0.7, 0.75, n);
+    const t1 = smooth(0.42, 0.485, n),
+      t2 = smooth(0.57, 0.625, n),
+      t3 = smooth(0.7, 0.75, n);
     const m = mounds(x, s, 210, 30, seed, o);
     o.h = 12 + t1 * 62 + t2 * 58 + t3 * 46 + m * 0.8;
     const cliff = (t1 > 0.04 && t1 < 0.96) || (t2 > 0.04 && t2 < 0.96) || (t3 > 0.04 && t3 < 0.96);
     if (cliff) {
       const band = Math.floor(o.h / 9);
       pick(PAL.phrygia, hash2(band, 1, seed), o);
-      o.r *= 0.96; o.g *= 0.93; o.b *= 0.93; o.p = PATTERN.rock; o.crease = 0;
-    } else if (t1 <= 0.04 && m < 8) { fields(x, s, seed, o); }
-    else { pick(t1 > 0.5 ? PAL.phrygia : PAL.steppe, o.id, o); o.p = PATTERN.meadow; }
+      o.r *= 0.96;
+      o.g *= 0.93;
+      o.b *= 0.93;
+      o.p = PATTERN.rock;
+      o.crease = 0;
+    } else if (t1 <= 0.04 && m < 8) {
+      fields(x, s, seed, o);
+    } else {
+      pick(t1 > 0.5 ? PAL.phrygia : PAL.steppe, o.id, o);
+      o.p = PATTERN.meadow;
+    }
     o.heat = 1.05;
   },
   // The salt lake: a blinding flat that makes no lift, with steppe around it.
@@ -125,8 +186,15 @@ const BIOMES = {
     o.h = 1.6 + land * (9 + m);
     if (land < 0.32) {
       const id = hash2(Math.floor((x + edge) / 240), Math.floor(s / 300), seed);
-      pick(PAL.salt, id, o); o.p = PATTERN.salt; o.heat = 0; o.crease = 0;
-    } else { pick(PAL.steppe, o.id, o); o.p = m < 6 ? PATTERN.sand : PATTERN.meadow; o.heat = 1.15; }
+      pick(PAL.salt, id, o);
+      o.p = PATTERN.salt;
+      o.heat = 0;
+      o.crease = 0;
+    } else {
+      pick(PAL.steppe, o.id, o);
+      o.p = m < 6 ? PATTERN.sand : PATTERN.meadow;
+      o.heat = 1.15;
+    }
   },
   // Taurus: high serrated ranges; the pass snakes between them.
   toros(x, s, seed, o) {
@@ -135,10 +203,19 @@ const BIOMES = {
     const r = ridged(x / 760, s / 640, 4, seed + 100);
     const m = mounds(x, s, 240, 50, seed, o);
     o.h = 40 + wall * (70 + r * 370) + m * (0.5 + wall * 0.7);
-    if (o.h > 345) { pick(PAL.salt, o.id, o); o.p = PATTERN.snow; }
-    else if (o.h > 170) { pick(PAL.taurus, o.id, o); o.p = PATTERN.rock; }
-    else if (o.h > 78) { pick(PAL.forest, o.id, o); o.p = PATTERN.forest; }
-    else { pick(PAL.coast, o.id, o); o.p = PATTERN.meadow; }
+    if (o.h > 345) {
+      pick(PAL.salt, o.id, o);
+      o.p = PATTERN.snow;
+    } else if (o.h > 170) {
+      pick(PAL.taurus, o.id, o);
+      o.p = PATTERN.rock;
+    } else if (o.h > 78) {
+      pick(PAL.forest, o.id, o);
+      o.p = PATTERN.forest;
+    } else {
+      pick(PAL.coast, o.id, o);
+      o.p = PATTERN.meadow;
+    }
     o.heat = o.h > 280 ? 0.25 : 0.8;
   },
   // The gulf: land hugs the left, open water lies on the straight line.
@@ -148,14 +225,23 @@ const BIOMES = {
     const isl = smooth(0.3, 0.62, vnoise(x / 420 + 7, s / 420, seed + 121));
     const m = mounds(x, s, 300, 82, seed, o);
     o.h = -22 + Math.max(land * (31 + m * (0.4 + smooth(100, 900, shore - x))), isl * (28 + m * 0.7));
-    if (o.h < 3.2) { o.r = 240; o.g = 222; o.b = 178; o.p = PATTERN.sand; o.crease = 0; }
-    else { pick(PAL.coast, o.id, o); o.p = PATTERN.meadow; }
+    if (o.h < 3.2) {
+      o.r = 240;
+      o.g = 222;
+      o.b = 178;
+      o.p = PATTERN.sand;
+      o.crease = 0;
+    } else {
+      pick(PAL.coast, o.id, o);
+      o.p = PATTERN.meadow;
+    }
     o.heat = o.h > 1 ? 0.95 : 0;
   },
   // Dune sea, with table rocks.
   col(x, s, seed, o) {
     const w = vnoise(x / 420, s / 420, seed + 130) * 120;
-    const t = (s + x * 0.35 + w) / 190, f = t - Math.floor(t);
+    const t = (s + x * 0.35 + w) / 190,
+      f = t - Math.floor(t);
     const dune = f < 0.72 ? f / 0.72 : (1 - f) / 0.28;
     const amp = 12 + 22 * (vnoise(x / 600, s / 600, seed + 131) * 0.5 + 0.5);
     const mesa = smooth(0.42, 0.5, vnoise(x / 480 + 11, s / 480, seed + 132)) * 88;
@@ -163,7 +249,10 @@ const BIOMES = {
     o.h = 10 + dune * dune * (3 - 2 * dune) * amp * (mesa > 1 ? 0.4 : 1) + mesa;
     o.crease = f > 0.7 && f < 0.75 && mesa < 1 ? 0.75 : 0;
     pick(PAL.desert, o.id, o);
-    if (mesa > 2 && mesa < 86) { pick(PAL.phrygia, hash2(Math.floor(o.h / 10), 3, seed), o); o.p = PATTERN.rock; } else o.p = PATTERN.sand;
+    if (mesa > 2 && mesa < 86) {
+      pick(PAL.phrygia, hash2(Math.floor(o.h / 10), 3, seed), o);
+      o.p = PATTERN.rock;
+    } else o.p = PATTERN.sand;
     o.heat = 1.25;
   },
   // Black-earth valley inside the desert.
@@ -174,9 +263,15 @@ const BIOMES = {
     if (out < 0.5) {
       fields(x, s, seed, o);
       const g = PAL.delta[o.id % PAL.delta.length];
-      if (o.fine || o.id & 1024) { o.r = g[0]; o.g = g[1]; o.b = g[2]; }
+      if (o.fine || o.id & 1024) {
+        o.r = g[0];
+        o.g = g[1];
+        o.b = g[2];
+      }
       o.p = PATTERN.fieldB;
-      o.h = 6 + out * 14; o.crease = 0; o.heat = 0.8;
+      o.h = 6 + out * 14;
+      o.crease = 0;
+      o.heat = 0.8;
     } else {
       BIOMES.col(x, s, seed, o);
       o.h = 6 + out * 8 + (o.h - 6) * smooth(0.5, 1, out);
@@ -186,8 +281,16 @@ const BIOMES = {
   },
 };
 
-const scratchA = {}, scratchB = {};
-const blank = (o) => { o.h = 0; o.r = o.g = o.b = 200; o.p = 0; o.heat = 1; o.crease = 0; o.id = 0; };
+const scratchA = {},
+  scratchB = {};
+const blank = (o) => {
+  o.h = 0;
+  o.r = o.g = o.b = 200;
+  o.p = 0;
+  o.heat = 1;
+  o.crease = 0;
+  o.id = 0;
+};
 const BLEND = 420;
 
 /**
@@ -198,7 +301,10 @@ const BLEND = 420;
 export function createTerrain(route, seed) {
   const segs = [];
   let at = 0;
-  for (const g of route.segments) { segs.push({ fn: BIOMES[g.biome], biome: g.biome, from: at, to: at + g.len }); at += g.len; }
+  for (const g of route.segments) {
+    segs.push({ fn: BIOMES[g.biome], biome: g.biome, from: at, to: at + g.len });
+    at += g.len;
+  }
   const loop = route.endless ? at : 0;
   const features = route.features || [];
 
@@ -212,28 +318,45 @@ export function createTerrain(route, seed) {
     const s = -z;
     let ls = s;
     if (loop) ls = ((s % loop) + loop) % loop;
-    const i = segmentAt(s), g = segs[i];
+    const i = segmentAt(s),
+      g = segs[i];
     blank(o);
     g.fn(x, s, seed, o);
-    const next = i + 1 < segs.length ? segs[i + 1] : (loop ? segs[0] : null);
+    const next = i + 1 < segs.length ? segs[i + 1] : loop ? segs[0] : null;
     if (next && ls > g.to - BLEND) {
       const t = smooth(g.to - BLEND, g.to, ls);
-      blank(scratchA); scratchA.fine = o.fine;
+      blank(scratchA);
+      scratchA.fine = o.fine;
       next.fn(x, s, seed, scratchA);
       const jag = t + vnoise(x / 90, s / 90, seed + 200) * 0.22 * (t > 0.02 && t < 0.98 ? 1 : 0);
       const h = mix(o.h, scratchA.h, t);
-      if (jag > 0.5) { o.r = scratchA.r; o.g = scratchA.g; o.b = scratchA.b; o.p = scratchA.p; o.crease = scratchA.crease; o.id = scratchA.id; }
-      o.h = h; o.heat = mix(o.heat, scratchA.heat, t);
+      if (jag > 0.5) {
+        o.r = scratchA.r;
+        o.g = scratchA.g;
+        o.b = scratchA.b;
+        o.p = scratchA.p;
+        o.crease = scratchA.crease;
+        o.id = scratchA.id;
+      }
+      o.h = h;
+      o.heat = mix(o.heat, scratchA.heat, t);
     }
     for (let k = 0; k < features.length; k++) {
       const f = features[k];
       if (f.type === 'lake') {
-        const dx = (x - f.x) / f.rx, ds = (s - f.s) / f.rs;
+        const dx = (x - f.x) / f.rx,
+          ds = (s - f.s) / f.rs;
         const d = Math.sqrt(dx * dx + ds * ds) + vnoise(x / 170, s / 170, seed + 210) * 0.13;
         if (d < 1.35) {
           const t = smooth(1.3, 0.86, d);
           o.h = mix(o.h, -16, t);
-          if (o.h < 3) { o.r = 236; o.g = 219; o.b = 176; o.p = PATTERN.sand; o.crease = 0; }
+          if (o.h < 3) {
+            o.r = 236;
+            o.g = 219;
+            o.b = 176;
+            o.p = PATTERN.sand;
+            o.crease = 0;
+          }
           if (o.h < 0.4) o.heat = 0;
         }
       } else if (f.type === 'river') {
@@ -246,14 +369,28 @@ export function createTerrain(route, seed) {
           o.h = mix(o.h, 5, t * 0.85);
           const bed = smooth(f.width, f.width * 0.55, d) * ends;
           o.h = mix(o.h, -7, bed);
-          if (d < f.width * 1.25 && ends > 0.4) { o.r = 236; o.g = 219; o.b = 176; o.p = PATTERN.sand; o.crease = 0; }
+          if (d < f.width * 1.25 && ends > 0.4) {
+            o.r = 236;
+            o.g = 219;
+            o.b = 176;
+            o.p = PATTERN.sand;
+            o.crease = 0;
+          }
         }
       } else if (f.type === 'pad') {
-        const dx = x - f.x, ds = s - f.s, d = Math.sqrt(dx * dx + ds * ds);
+        const dx = x - f.x,
+          ds = s - f.s,
+          d = Math.sqrt(dx * dx + ds * ds);
         if (d < f.r * 2.1) {
           const t = smooth(f.r * 2.1, f.r, d);
           o.h = mix(o.h, f.h, t);
-          if (d < f.r * 1.05 && f.color) { o.r = f.color[0]; o.g = f.color[1]; o.b = f.color[2]; o.p = f.p ?? PATTERN.paving; o.crease = 0; }
+          if (d < f.r * 1.05 && f.color) {
+            o.r = f.color[0];
+            o.g = f.color[1];
+            o.b = f.color[2];
+            o.p = f.p ?? PATTERN.paving;
+            o.crease = 0;
+          }
         }
       }
     }
@@ -261,12 +398,23 @@ export function createTerrain(route, seed) {
   }
 
   return {
-    seed, route, sample,
-    height(x, z) { return sample(x, z, scratchB).h; },
+    seed,
+    route,
+    sample,
+    height(x, z) {
+      return sample(x, z, scratchB).h;
+    },
     /** Ground a bird meets: land or the water surface. */
-    floor(x, z) { return Math.max(0, sample(x, z, scratchB).h); },
-    heat(x, z) { sample(x, z, scratchB); return scratchB.h < 0.3 ? 0 : scratchB.heat; },
-    biomeAt(z) { return segs[segmentAt(-z)].biome; },
+    floor(x, z) {
+      return Math.max(0, sample(x, z, scratchB).h);
+    },
+    heat(x, z) {
+      sample(x, z, scratchB);
+      return scratchB.h < 0.3 ? 0 : scratchB.heat;
+    },
+    biomeAt(z) {
+      return segs[segmentAt(-z)].biome;
+    },
     length: at,
   };
 }
