@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createWindow } from './arcade-mini-dom.mjs';
+import { createWindow } from './fixtures/arcade-mini-dom.mjs';
 import { Simulasyon, KATEGORILER } from '../frontend/arcade/magaza-studyosu/engine/sim.js';
 
 const ROOT = new URL('../frontend/arcade/magaza-studyosu/', import.meta.url);
