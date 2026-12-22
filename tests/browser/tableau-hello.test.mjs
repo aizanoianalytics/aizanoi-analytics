@@ -118,7 +118,7 @@ test('failed handshake shows an actionable error with retry', async (t) => {
   const message = await page.textContent('#state-message');
   assert.doesNotMatch(message, /mock handshake failure/,
     'raw SDK errors may contain sensitive workbook or proxy details');
-  assert.match(message, /Tableau did not complete the extension handshake/);
+  assert.match(message, /Tableau did not answer the extension/);
   assert.match(message, /https:\/\/aizanoianalytics\.com\/analytics\/tableau\/hello\//);
   assert.ok(await page.locator('#actions').isVisible());
 });
