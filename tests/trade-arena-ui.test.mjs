@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse, cleanPick, cleanHistory, cleanBasket } from '../frontend/arcade/trade-arena/ui/saved.js';
-import { createWindow } from './arcade-mini-dom.mjs';
+import { createWindow } from './fixtures/arcade-mini-dom.mjs';
 
 const defaults = { preset: 'crypto-season', bots: ['a'], blind: false, short: false, gross: 1 };
 

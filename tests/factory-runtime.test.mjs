@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
-import { createWindow } from './arcade-mini-dom.mjs';
+import { createWindow } from './fixtures/arcade-mini-dom.mjs';
 
 const DIR = new URL('../frontend/arcade/factory/', import.meta.url);
 

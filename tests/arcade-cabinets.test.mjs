@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { createWindow } from './arcade-mini-dom.mjs';
+import { createWindow } from './fixtures/arcade-mini-dom.mjs';
 
 const root = new URL('../frontend/js/v3/apps/games/assets/', import.meta.url);
 const GLOBALS = { snake: 'AizanoiArcadeSnake', mines: 'AizanoiArcadeMines', brick: 'AizanoiArcadeBrick', blockfall: 'AizanoiArcadeBlocks', solitaire: 'AizanoiArcadeSolitaire', zuma: 'AizanoiArcadeZuma', sudoku: 'AizanoiArcadeSudoku' };

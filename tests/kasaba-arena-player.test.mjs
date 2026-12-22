@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import vm from 'node:vm';
-import { createWindow } from './arcade-mini-dom.mjs';
+import { createWindow } from './fixtures/arcade-mini-dom.mjs';
 
 const dir = new URL('../frontend/arcade/kasaba-arena/', import.meta.url);
 const settle = () => new Promise((resolve) => { setTimeout(resolve, 15); });
