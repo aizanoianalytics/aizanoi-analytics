@@ -6,10 +6,13 @@ const root='frontend/js/v3/apps/winamp/';
 test('owner library ships exactly 60 ordered audio-only AAC assets with verifiable metadata',()=>{
   const {tracks}=JSON.parse(readFileSync(`${root}assets/library.json`,'utf8'));
   assert.equal(tracks.length,60);
-  assert.equal(createHash('sha256').update(JSON.stringify(tracks.slice(0,30))).digest('hex'),'8e8de76db7b49aa84e64d410b7b05f619dd468fdc47c8d929b96ab89998c9ecf','original 30 metadata and order remain unchanged');
+  assert.equal(createHash('sha256').update(JSON.stringify(tracks.slice(0,30).map(({name,...track})=>track))).digest('hex'),'0459c73d4ff5d08e74ea07c9292a1fb81ed369cf94cc2a9236f4a7054930b4f6','original 30 metadata and order remain unchanged');
   assert.equal(tracks[30].id,'ZYYKHXqGgZg');assert.equal(tracks[59].id,'55_a15rbHAk');
   assert.equal(new Set(tracks.map(t=>t.url)).size,60);
   assert.equal(new Set(tracks.map(t=>t.id)).size,60);
+  // Names are what the visitor reads: "Artist – Title", without the video upload's decorations.
+  assert.equal(new Set(tracks.map(t=>t.name)).size,60);
+  for(const {name} of tracks){assert.match(name,/^\S.* – .*\S$/);assert.doesNotMatch(name,/offici?al|video|\bmp[34]\b/i);}
   tracks.forEach((track,i)=>{
     assert.equal(track.order,i+1);
     assert.match(track.id,/^[A-Za-z0-9_-]{11}$/);

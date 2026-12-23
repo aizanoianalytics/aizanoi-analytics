@@ -11,10 +11,12 @@ function cachedProvider(name, loader) {
 async function filesystemCapability() {
  const fs = await import('./workspace/fs.js');
  const backup = await import('./workspace/backup.js');
+ const drafts = await import('./workspace/drafts.js');
  return Object.freeze({
  documentsId:fs.DOCUMENTS_ID, picturesId:fs.PICTURES_ID, recycleId:fs.RECYCLE_ID, musicId:fs.MUSIC_ID,
  allNodes:fs.allNodes, getNode:fs.getNode, readFileBlob:fs.readFileBlob, childrenOf:fs.childrenOf,
- createFile:fs.createFile, createFolder:fs.createFolder, renameNode:fs.renameNode, trashNode:fs.trashNode,
+ readFileText:fs.readFileText, locateNode:fs.locateNode, onChange:fs.onChange, createDraftKeeper:drafts.createDraftKeeper,
+ createFile:fs.createFile, createFolder:fs.createFolder, ensureFolder:fs.ensureFolder, renameNode:fs.renameNode, moveNode:fs.moveNode, trashNode:fs.trashNode,
  updateFileContent:fs.updateFileContent, formatSize:fs.formatSize, emptyRecycleBin:fs.emptyRecycleBin,
  restoreNode:fs.restoreNode, deleteNode:fs.deleteNode,
  exportBackup:backup.exportWorkspaceBackup, importBackup:backup.importWorkspaceBackup,
@@ -26,7 +28,12 @@ async function dialogCapability() {
  const dialogs = await import('./workspace/dialog.js');
  return Object.freeze({ confirm:dialogs.aizanoiDialog, prompt:dialogs.aizanoiPrompt });
 }
-async function soundCapability() { const sounds = await import('./workspace/sounds.js'); return Object.freeze({ play:(...args) => sounds.playSound(...args) }); }
+/* Apps play sounds through this one door, so the shell's mute switch is honoured here. */
+async function soundCapability() {
+ const sounds = await import('./workspace/sounds.js');
+ const store = await import('./store.js');
+ return Object.freeze({ play:(...args) => (store.getState().soundOn === false ? Promise.resolve(false) : sounds.playSound(...args)) });
+}
 async function mediaCapability() {
  return Object.freeze({
  isAvailable:() => typeof globalThis.navigator?.mediaDevices?.getUserMedia === 'function',

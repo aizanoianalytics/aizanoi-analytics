@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-14-megaspeed-chip-cutouts-c4ads",
+  "title": "The research group behind the Megaspeed story says it is 'the tip of the iceberg'",
+  "summary": "C4ADS, the non-profit that mapped Nvidia chip-diversion routes for reporters, says Megaspeed's obscured ownership is one example of a wider network of Southeast Asian cutouts. Its September report counted at least 56 restricted chips bought through universities and research institutes, 50 transshipments worth about $13.4m routed through Vietnam, India and Malaysia, and buyers whose beneficial owners may be tied to Beijing. Megaspeed denies wrongdoing, and Nvidia says it has found no evidence of illicit transfers.",
+  "category": "technology",
+  "priority": 60,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "export-controls",
+    "nvidia",
+    "investigation"
+  ],
+  "sources": [
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/13/the-quiet-dc-outfit-that-helped-crack-open-megaspeed-says-its-just-the-tip-of-the-iceberg/",
+      "publishedAt": "2026-12-13T18:46:00Z"
+    }
+  ]
+}

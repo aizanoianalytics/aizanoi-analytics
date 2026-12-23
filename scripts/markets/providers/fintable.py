@@ -21,7 +21,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, Literal, TypedDict
 
-from .base import BaseProvider, retry_with_backoff
+from .base import BaseProvider, is_final_http_error, retry_after_seconds, retry_with_backoff
 
 FINTABLE_BASE_URL = "https://fintable.io/api/v2"
 USER_AGENT = "Mozilla/5.0 (compatible; AizanoiMarkets/2.0; +https://aizanoianalytics.com/)"
@@ -138,12 +138,7 @@ class FintableProvider(BaseProvider):
                 # Respect Retry-After before propagating so retry_with_backoff
                 # adds its own exponential delay on top.
                 if exc.code == 429:
-                    retry_after_raw = exc.headers.get("Retry-After")
-                    try:
-                        retry_after = float(retry_after_raw) if retry_after_raw else 5.0
-                    except (TypeError, ValueError):
-                        retry_after = 5.0
-                    time.sleep(retry_after)
+                    time.sleep(retry_after_seconds(exc.headers.get("Retry-After"), 5.0))
                 if exc.code == 404:
                     # The documented not_found envelope rides on HTTP 404.
                     # Surface it as the typed authoritative-empty error so the
@@ -169,7 +164,10 @@ class FintableProvider(BaseProvider):
             except json.JSONDecodeError as exc:
                 raise ValueError(f"Fintable returned malformed JSON: {exc.msg}") from exc
 
-        return retry_with_backoff(_do, max_retries=3, base_delay=1.2)
+        return retry_with_backoff(
+            _do, max_retries=3, base_delay=1.2,
+            is_final=lambda exc: isinstance(exc, FintableNotFound) or is_final_http_error(exc),
+        )
 
     # ------------------------------------------------------------------ Public API
 

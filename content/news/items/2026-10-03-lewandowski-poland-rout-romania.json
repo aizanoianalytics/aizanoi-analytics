@@ -2,11 +2,11 @@
   "id": "2026-10-03-lewandowski-poland-rout-romania",
   "kind": "daily",
   "title": "Lewandowski hat-trick as Poland rout Romania 6-0",
-  "summary": "Robert Lewandowski scored a hat-trick as Poland thumped Romania 6-0 in Warsaw, a win built on a 22nd-minute penalty after Romania's Radu Dragusin was sent off for bringing the striker down. Piotr Zielinski, Jan Bednarek and an own goal completed the scoring. The result tightens Group B1, where Northern Ireland also impressed, beating Ukraine 3-0 to stay top without having conceded a goal in three matches.",
+  "summary": "Robert Lewandowski scored a hat-trick as Poland thumped Romania 6-0 in Warsaw, a win built on a 22nd-minute penalty after Romania's Radu Dragusin was sent off for bringing the striker down. Piotr Zielinski, Jan Bednarek and an own goal completed the scoring. The match was in Group B4. In Group B2, Northern Ireland beat Ukraine 3-0 to stay top without having conceded a goal in three matches.",
   "category": "football",
   "priority": 54,
   "publishedAt": "2026-10-03T05:35:00Z",
-  "updatedAt": "2026-10-03T05:35:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-10-03T05:30:00Z",
   "author": {
     "name": "News Desk"
@@ -15,7 +15,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item put Poland and Northern Ireland in the same group, B1. Poland are in Group B4 and Northern Ireland in Group B2.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "nations-league",
     "poland",

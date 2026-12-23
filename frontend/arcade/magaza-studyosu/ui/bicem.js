@@ -1,0 +1,1 @@
+export function bicemle(kok=document){for(const e of kok.querySelectorAll("[data-bicem]")){e.style.cssText+=";"+e.dataset.bicem;e.removeAttribute("data-bicem")}}bicemle();new MutationObserver(()=>bicemle()).observe(document.body,{childList:true,subtree:true});

@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
+import { availableParallelism } from 'node:os';
+import { Worker } from 'node:worker_threads';
+import { play } from './fixtures/snake-duel.mjs';
 
 const dir = path.resolve('frontend/arcade/snake-royale');
 const load = (f) => fs.readFileSync(path.join(dir, f), 'utf8');
@@ -76,31 +79,6 @@ test('renderer snaps instant mode, growth, skipped turns and backward turns stay
   const h = rendererHarness(); h.instance.update(game, {}, { duration: 0 }); h.tick(10); h.instance.destroy();
 });
 
-function botFn(id, i, seed) {
-  const sb = { module: { exports: {} }, console: { log() {} } };
-  sb.exports = sb.module.exports; sb.globalThis = sb; sb.window = sb;
-  const ctx = vm.createContext(sb);
-  ctx.__r = engine.rng((seed * 31 + i) ^ 0x9e3779b9);
-  vm.runInContext('Math.random = __r;', ctx);
-  vm.runInContext(load('bots/' + id + '.js'), ctx, { timeout: 2000 });
-  const e = ctx.module.exports;
-  ctx.__fn = (typeof e === 'function' && e) || (e && e.move) || ctx.move;
-  return ctx;
-}
-function play(a, b, seed) {
-  const g = engine.create([a, b], { seed }), ctx = [botFn(a, 0, seed), botFn(b, 1, seed)];
-  while (!g.finished()) {
-    const mv = {};
-    g.snakes.forEach((s, i) => {
-      if (!s.alive) return;
-      ctx[i].__s = JSON.parse(JSON.stringify(g.botState(s.id)));
-      try { mv[s.id] = vm.runInContext('__fn(__s)', ctx[i], { timeout: 1000 }); } catch { mv[s.id] = null; }
-    });
-    g.step(mv);
-  }
-  return g;
-}
-
 test('renderer bounds sparks, accepts frozen inputs and exposes the same browser API', () => {
   const h = rendererHarness();
   const snakes = Array.from({ length: 8 }, (_, i) => ({ id: String(i), alive: true, eaten: 0, health: 99, body: [[2, 2], [1, 2]] }));
@@ -127,11 +105,23 @@ test('manifest lists existing, unique bots', () => {
   }
 });
 
-test('every bot loads and finishes a duel against a reference bot', () => {
+// The slowest check of the whole suite is pure thinking time of two dozen bots, so
+// it uses several cores. The long thinkers spread out because each lane pulls one duel
+// at a time.
+test('every bot loads and finishes a duel against a reference bot', async () => {
+  const queue = bots.map((b) => b.id), finished = new Map();
+  await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, () => new Promise((resolve, reject) => {
+    const lane = new Worker(new URL('./fixtures/snake-duel.mjs', import.meta.url), { workerData: { duels: true } });
+    const next = () => { const id = queue.shift(); if (id) lane.postMessage({ id, against: id === 'haiku' ? 'beam' : 'haiku', seed: 7 }); else lane.terminate().then(() => resolve(), reject); };
+    lane.on('message', (duel) => { finished.set(duel.id, duel); next(); });
+    lane.on('error', reject);
+    next();
+  })));
+  assert.equal(finished.size, bots.length);
   for (const b of bots) {
-    const g = play(b.id, b.id === 'haiku' ? 'beam' : 'haiku', 7);
-    assert.ok(g.turn > 0, b.id);
-    assert.notEqual(g.snakes[0].death?.cause, 'load-error', b.id);
+    const duel = finished.get(b.id);
+    assert.ok(duel.turn > 0, b.id);
+    assert.notEqual(duel.cause, 'load-error', b.id);
   }
 });
 

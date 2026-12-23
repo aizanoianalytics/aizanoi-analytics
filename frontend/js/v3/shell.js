@@ -1,9 +1,11 @@
 import { APPS, appById, canonicalAppId, searchableEntries } from './registry.js';
+import { searchRows } from './search.js';
 import * as Store from './store.js';
 
 const windows = new Map();
 const openingApps = new Map();
 const appGenerations = new Map();
+const RESTORED_Z = 19; // restored background windows stack downwards from here, below every new window
 let zCounter = 20;
 let commandSelection = 0;
 let fpsActive = false;
@@ -16,6 +18,7 @@ let commandSelectedKey = null;
 let appsStylePromise = null;
 let staticSearchEntries = [];
 let staticSearchPromise = null;
+let homeTitle = null;
 
 const icon = (name) => ({
  search:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="m20 20-4.4-4.4m2.4-5.1a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/></svg>',
@@ -106,8 +109,7 @@ export function notify(title, body = '', kind = 'system') {
  const toast = document.createElement('div');
  toast.className = `az-toast is-${safe}`;
  toast.innerHTML = `<span class="az-toast-progress" aria-hidden="true"></span><strong>${escapeHtml(title)}</strong>${body ? `<p>${escapeHtml(body)}</p>` : ''}`;
- stack.prepend(toast);
- announce(`${title}. ${body}`);
+ stack.prepend(toast); // the stack is a live region, so the toast announces itself
  setTimeout(() => toast.remove(), 4200);
 }
 
@@ -118,6 +120,8 @@ function renderActiveApp() {
  const app = state.activeApp ? appById(state.activeApp) : null;
  host.textContent = app ? app.label : '';
  host.toggleAttribute('data-idle', !app);
+ homeTitle ??= document.title;
+ document.title = app ? `${app.label} · Aizanoi Analytics` : homeTitle;
 }
 
 function renderSoundButton() {
@@ -146,60 +150,6 @@ function renderNotifications() {
 function openNotifications(opener) {
  renderNotifications();
  openOverlay('az-notifications-overlay', opener);
-}
-
-function renderAppCards() {
- return APPS.map((app) => `
- <button class="az-app-card" type="button" data-app="${escapeHtml(app.id)}">
- <img src="${escapeHtml(app.icon)}" alt="">
- <div><strong>${escapeHtml(app.label)}</strong><small>${escapeHtml(app.description)}</small></div>
- </button>`).join('');
-}
-
-function recentMission() {
-  const session = Store.getFieldSession();
-  if (session) {
-return {
-label:'Continue journey',
-title:'Return to Aizanoi',
-body:session.landmark ? `Resume near ${session.landmark}.` : 'Resume your Aizanoi exploration.',
-action:'continue-world',
-button:'Continue'
-};
-  }
-  return {
-label:'Suggested journey',
-title:'Walk Aizanoi',
-body:'Begin with the reconstructed city and explore the rest of Aizanoi from one home screen.',
-action:'walk-aizanoi',
-button:'Explore Aizanoi'
-};
-}
-
-function renderHome() {
- const host = document.querySelector('.az-home-scroll');
- if (!host) return;
- const mission = recentMission();
- host.innerHTML = `<main class="az-home" aria-label="AizanoiOS home">
- <section class="az-home-hero">
- <div class="az-home-intro">
- <p class="az-kicker">AizanoiOS</p>
- <h1>Media, data, software<br>and Aizanoi.</h1>
- <p>The public Aizanoi studio surface adapts to desktop, tablet and phone without exposing internal power tools.</p>
- </div>
- <aside class="az-mission-card" aria-label="${escapeHtml(mission.label)}">
- <div><div class="az-mission-label">${escapeHtml(mission.label)}</div><h2>${escapeHtml(mission.title)}</h2><p>${escapeHtml(mission.body)}</p></div>
- <div class="az-mission-actions"><button class="az-button az-button-primary" type="button" data-home-action="${escapeHtml(mission.action)}">${escapeHtml(mission.button)}</button></div>
- </aside>
- </section>
- <section class="az-home-section" aria-labelledby="az-aizanoi-title">
- <div class="az-section-head"><div><h2 id="az-aizanoi-title">Aizanoi</h2><p>Roman Phrygia · c. AD 225</p></div><div class="az-system-spacer"></div><button class="az-button" type="button" data-app="aizanoi">Enter Aizanoi</button></div>
- </section>
- <section class="az-home-section" aria-labelledby="az-apps-title">
- <div class="az-section-head"><div><h2 id="az-apps-title">Applications</h2><p>Public Aizanoi products and local workspace utilities.</p></div></div>
- <div class="az-app-grid">${renderAppCards()}</div>
- </section>
- </main>`;
 }
 
 function shelfMarkup() {
@@ -238,11 +188,17 @@ function renderClock() {
  el.title = now.toLocaleString();
 }
 
+// Tick on the minute: a fixed 30 s interval showed the previous minute for up to half a minute.
+function runClock() {
+ renderClock();
+ setTimeout(runClock, 60_000 - (Date.now() % 60_000) + 20);
+}
+
 function shellTemplate() {
  return `<div class="az-shell" data-layout="${layoutMode()}">
  <header class="az-system-bar">
  <button class="az-brand-button" type="button" data-shell-action="home" aria-label="AizanoiOS home"><img src="/assets/branding/aizanoi-logo-mark.svg" alt=""><span class="az-brand-copy"><strong>AizanoiOS</strong></span></button>
- <span class="az-active-app" data-active-app title="Active application"></span>
+ <span class="az-active-app" data-active-app title="App in use"></span>
  <div class="az-system-spacer"></div>
  <nav class="az-system-actions" aria-label="System actions">
  <span class="az-local-state" title="AizanoiOS runs in this browser">LOCAL</span>
@@ -276,7 +232,7 @@ function overlayMarkup() {
  <div class="az-overlay" id="az-switcher-overlay" aria-hidden="true"><section class="az-dialog" role="dialog" aria-modal="true" aria-labelledby="az-switcher-title"><header class="az-dialog-header"><strong id="az-switcher-title">Open Apps</strong><span class="az-system-spacer"></span><button class="az-icon-button" type="button" data-overlay-close aria-label="Close open apps">×</button></header><div class="az-dialog-body"><div class="az-switcher-list" data-switcher-list></div></div></section></div>
  <div class="az-overlay" id="az-settings-overlay" aria-hidden="true"><section class="az-dialog" role="dialog" aria-modal="true" aria-labelledby="az-settings-title"><header class="az-dialog-header"><strong id="az-settings-title">AizanoiOS Settings</strong><span class="az-system-spacer"></span><button class="az-icon-button" type="button" data-overlay-close aria-label="Close settings">×</button></header><div class="az-dialog-body" data-settings-body></div></section></div>
  <div class="az-overlay" id="az-window-menu-overlay" aria-hidden="true"><section class="az-dialog az-window-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="az-window-menu-title"><header class="az-dialog-header"><strong id="az-window-menu-title">Window</strong><span class="az-system-spacer"></span><button class="az-icon-button" type="button" data-overlay-close aria-label="Close window menu">×</button></header><div class="az-dialog-body" data-window-menu-body></div></section></div>
- <div class="az-overlay" id="az-confirm-overlay" aria-hidden="true"><section class="az-dialog az-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="az-confirm-title" aria-describedby="az-confirm-body"><header class="az-dialog-header"><strong id="az-confirm-title">Reset local state?</strong><span class="az-system-spacer"></span><button class="az-icon-button" type="button" data-overlay-close aria-label="Cancel reset">×</button></header><div class="az-dialog-body" id="az-confirm-body">${RESET_SUMMARY_HTML}<div class="az-confirm-actions"><button class="az-button" type="button" data-overlay-close data-confirm-cancel>Cancel</button><button class="az-button az-button-danger" type="button" data-confirm-reset>Reset local state</button></div></div></section></div>
+ <div class="az-overlay" id="az-confirm-overlay" aria-hidden="true"><section class="az-dialog az-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="az-confirm-title" aria-describedby="az-confirm-body"><header class="az-dialog-header"><strong id="az-confirm-title">Reset local state?</strong><span class="az-system-spacer"></span><button class="az-icon-button" type="button" data-overlay-close aria-label="Cancel reset">×</button></header><div class="az-dialog-body" id="az-confirm-body">${RESET_SUMMARY_HTML}<div class="az-confirm-actions"><button class="az-button" type="button" data-overlay-close data-confirm-cancel>Cancel</button><button class="az-button az-button-danger" type="button" data-confirm-reset>Reset the desktop</button></div></div></section></div>
  <div class="az-overlay" id="az-notifications-overlay" aria-hidden="true"><section class="az-dialog" role="dialog" aria-modal="true" aria-labelledby="az-notifications-title"><header class="az-dialog-header"><strong id="az-notifications-title">Notifications</strong><span class="az-system-spacer"></span><button class="az-button" type="button" data-clear-activity>Clear</button><button class="az-icon-button" type="button" data-overlay-close aria-label="Close notifications">×</button></header><div class="az-dialog-body"><div class="az-notifications-list" data-notifications-list></div></div></section></div>`;
 }
 
@@ -409,6 +365,7 @@ function createWindow(app) {
 // Activation (z-order, active state, route) is separate from focus transfer, so a pointer press keeps the native focus of the control that was clicked.
 function activateWindow(appId, { updateRoute=true } = {}) {
  const item = windows.get(appId); if (!item) return null;
+ item.load?.({ background:{} });
  const already = Store.getState().activeApp === appId && item.el.classList.contains('is-active') && !item.minimized;
  if (!already) {
  for (const [id, other] of windows) other.el.classList.toggle('is-active', id === appId);
@@ -475,15 +432,30 @@ function setRoute(appId, mode='replace') {
  history[mode === 'push' ? 'pushState' : 'replaceState']({ app:appId || null }, '', next);
 }
 
+// options.background (workspace restore): the window comes back behind the others without taking focus, and an app
+// nobody can see yet (minimized, or behind the one full-size app of a phone or tablet) loads when it is first shown.
 async function openAppInstance(appId, app, options, generation) {
  await ensureAppsStyle();
  if(appGenerations.get(appId)!==generation)return null;
+ const background = options.background || null;
  const el = app.fullscreen ? createFullscreenSurface(app) : createWindow(app);
  const item = { app, el, cleanup:null, minimized:false, maximized:false, previousRect:null, generation, fullscreen: Boolean(app.fullscreen), lastFocus:null, closing:false };
  el.addEventListener('focusin', (event) => { if (event.target !== el) item.lastFocus = event.target; });
  windows.set(appId, item);
- Store.markAppOpen(appId);
+ if (background) {
+ item.minimized = Boolean(background.minimized);
+ el.classList.toggle('is-minimized', item.minimized);
+ el.style.zIndex = String(background.zIndex);
+ } else Store.markAppOpen(appId);
  renderShelf();
+ syncIsolation();
+ item.load = (loadOptions) => { item.load = null; return loadApp(item, loadOptions, generation); };
+ if (background && (item.minimized || layoutMode() !== 'large')) return el;
+ return item.load(options);
+}
+
+async function loadApp(item, options, generation) {
+ const { app, el } = item, appId = app.id;
  const body = el.querySelector('[data-app-body]');
  body.innerHTML = '<div class="az-skeleton" role="status" aria-label="Opening application"><span class="az-sr-only">Opening application…</span><div class="az-skeleton-line" aria-hidden="true"></div><div class="az-skeleton-line" aria-hidden="true"></div><div class="az-skeleton-line" aria-hidden="true"></div></div>';
  try {
@@ -507,7 +479,9 @@ async function openAppInstance(appId, app, options, generation) {
  console.error(`Aizanoi app failed to open: ${appId}`, error);
  body.innerHTML = `<div class="az-empty-state"><div><h3>Could not open ${escapeHtml(app.label)}</h3><p>${escapeHtml(error?.message || 'Unknown application error')}</p><button class="az-button" type="button" data-retry-app="${escapeHtml(appId)}">Try again</button></div></div>`;
  }
+ if (options.background) return el;
  focusWindow(appId,{ updateRoute:!options.fromHistory });
+ if (options.restoring) return el;
  Store.recordActivity(`Opened ${app.label}`, app.description, 'app');
  announce(`${app.label} opened`);
  return el;
@@ -518,7 +492,9 @@ export function openApp(requestedAppId, options={}) {
  const app = appById(appId); if (!app) return Promise.resolve(null);
  if (windows.has(appId)) {
  const item = windows.get(appId);
+ const loading = item.load?.(options);
  focusWindow(appId,{ updateRoute:!options.fromHistory });
+ if (loading) return loading;
  // Give already-running apps a chance to react to new open options
  // (e.g. Notepad loading a different file, Winamp playing a track).
  return Promise.resolve().then(() => item.onOpen?.(options)).then(() => item.el, (error) => {
@@ -682,43 +658,59 @@ function snapWindow(appId, side) {
  return true;
 }
 
+// Resizing moves only the dragged edge: at the minimum size (or the layer's border) the opposite edge stays put.
+export function resizeRect(start, edge, dx, dy, layer) {
+ const rect = { ...start };
+ const right = start.left + start.width, bottom = start.top + start.height;
+ const between = (value, low, high) => Math.min(Math.max(value, low), Math.max(low, high));
+ if (edge.includes('e')) rect.width = between(start.width + dx, WINDOW_MIN.width, layer.width - WINDOW_MARGIN.x - start.left);
+ if (edge.includes('s')) rect.height = between(start.height + dy, WINDOW_MIN.height, layer.height - WINDOW_MARGIN.bottom - start.top);
+ if (edge.includes('w')) { rect.width = between(start.width - dx, WINDOW_MIN.width, right - WINDOW_MARGIN.x); rect.left = right - rect.width; }
+ if (edge.includes('n')) { rect.height = between(start.height - dy, WINDOW_MIN.height, bottom - WINDOW_MARGIN.top); rect.top = bottom - rect.height; }
+ return rect;
+}
+
 function pointerDrag(event, appId, edge=null) {
  if (layoutMode() !== 'large') return;
- const item = windows.get(appId); if (!item || item.maximized || event.button !== 0) return;
+ const item = windows.get(appId); if (!item || item.maximized || item.dragging || event.button !== 0) return;
  event.preventDefault();
  activateWindow(appId,{updateRoute:false});
- let pendingSnap = null;
+ item.dragging = true;
+ // Captured, so an app running in a frame cannot swallow the moves or the release and leave the window stuck to the pointer.
+ const handle = event.currentTarget, pointerId = event.pointerId;
+ try { handle.setPointerCapture(pointerId); } catch (_) {}
+ let pendingSnap = null, latest = null, frame = 0;
  const layer = layerBox();
  const start = { x:event.clientX, y:event.clientY, rect:windowRectOf(item.el) };
- const move = (e) => {
- const dx=e.clientX-start.x, dy=e.clientY-start.y;
- let rect={ ...start.rect };
- if (!edge) {
- rect.left += dx; rect.top += dy;
- const localX = e.clientX - layer.left;
- pendingSnap = localX <= SNAP_EDGE ? 'left' : localX >= layer.width - SNAP_EDGE ? 'right' : null;
+ const paint = () => {
+ frame = 0;
+ if (!latest) return;
+ const dx=latest.x-start.x, dy=latest.y-start.y;
+ latest = null;
+ if (edge) { applyRect(item.el, clampRect(resizeRect(start.rect, edge, dx, dy, layer))); return; }
  showSnapGhost(pendingSnap);
- }
- else {
- if (edge.includes('e')) rect.width += dx;
- if (edge.includes('s')) rect.height += dy;
- if (edge.includes('w')) { rect.left += dx; rect.width -= dx; }
- if (edge.includes('n')) { rect.top += dy; rect.height -= dy; }
- }
- applyRect(item.el, clampRect(rect));
+ applyRect(item.el, clampRect({ ...start.rect, left:start.rect.left+dx, top:start.rect.top+dy }));
  };
- const finish = () => {
+ const move = (e) => {
+ if (e.pointerId !== pointerId) return;
+ latest = { x:e.clientX, y:e.clientY };
+ if (!edge) { const localX = e.clientX - layer.left; pendingSnap = localX <= SNAP_EDGE ? 'left' : localX >= layer.width - SNAP_EDGE ? 'right' : null; }
+ if (!frame) frame = requestAnimationFrame(paint);
+ };
+ const finish = (e) => {
+ if (e.pointerId !== pointerId || !item.dragging) return;
+ item.dragging = false;
+ for (const type of ['pointerup','pointercancel','lostpointercapture']) document.removeEventListener(type,finish);
  document.removeEventListener('pointermove',move);
- document.removeEventListener('pointerup',finish);
- document.removeEventListener('pointercancel',finish);
+ if (frame) cancelAnimationFrame(frame);
+ paint();
  showSnapGhost(null);
  if (!item.el.isConnected) return;
- if (pendingSnap && !edge) { snapWindow(appId, pendingSnap); return; }
+ if (pendingSnap && !edge && e.type === 'pointerup') { snapWindow(appId, pendingSnap); return; }
  Store.saveWindowRect(appId,windowRectOf(item.el));
  };
  document.addEventListener('pointermove',move);
- document.addEventListener('pointerup',finish,{once:true});
- document.addEventListener('pointercancel',finish,{once:true});
+ for (const type of ['pointerup','pointercancel','lostpointercapture']) document.addEventListener(type,finish);
 }
 
 function startKeyboardWindowMode(appId, mode) {
@@ -794,7 +786,7 @@ function renderSwitcher() {
  const state=Store.getState();
  host.innerHTML=state.openApps.length ? state.openApps.map((id)=>{
  const app=appById(id); if(!app)return '';
- return `<button class="az-switcher-item" type="button" data-switch-app="${escapeHtml(id)}"><img src="${escapeHtml(app.icon)}" alt=""><span><strong>${escapeHtml(app.label)}</strong><small>${state.activeApp===id?'Active application':'Open'}</small></span></button>`;
+ return `<button class="az-switcher-item" type="button" data-switch-app="${escapeHtml(id)}"><img src="${escapeHtml(app.icon)}" alt=""><span><strong>${escapeHtml(app.label)}</strong><small>${state.activeApp===id?'In use':'Open'}</small></span></button>`;
  }).join('') : '<div class="az-empty-state"><div><h3>No apps open</h3><p>Open an Aizanoi application from Home.</p></div></div>';
 }
 
@@ -805,10 +797,12 @@ export function applyWallpaper(id=Store.getState().wallpaper) {
 function renderSettings() {
  const body=document.querySelector('[data-settings-body]'); if(!body)return;
  const state=Store.getState();
- const wallpapers=[['morning','Morning','Bright temple sunrise'],['blue-hour','Blue hour','Evening light over the river'],['aurora','Aurora','The original night sky']];
+ const wallpapers=[['morning','Morning','Sunrise by day, blue hour in the dark look'],['blue-hour','Blue hour','Evening light over the river'],['aurora','Aurora','The original night sky']];
  const wallpaper=state.wallpaper||'morning';
+ const look=window.AizanoiTheme?.choice()||'auto';
+ const appearance=`<fieldset class="az-appearance"><legend>Light or dark</legend>${[['auto','Automatic'],['light','Light'],['dark','Dark']].map(([id,label])=>`<label><input type="radio" name="az-appearance" value="${id}" ${look===id?'checked':''}><span>${label}</span></label>`).join('')}</fieldset>`;
  const picker=`<fieldset class="az-wallpaper-picker"><legend>Wallpaper</legend>${wallpapers.map(([id,label,hint])=>`<label class="az-wallpaper-choice" data-wallpaper-choice="${id}"><input type="radio" name="az-wallpaper" value="${id}" ${wallpaper===id?'checked':''}><span class="az-wallpaper-thumb" aria-hidden="true"></span><strong>${label}</strong><small>${hint}</small></label>`).join('')}</fieldset>`;
- body.innerHTML=`<div class="az-simple-grid az-settings-grid"><div class="az-simple-card az-settings-wide"><h3>Desktop</h3>${picker}</div><div class="az-simple-card"><h3>Appearance</h3><p>Motion follows your preference across the AizanoiOS shell.</p><label class="az-setting-row"><input type="checkbox" data-setting="reduceMotion" ${state.reduceMotion?'checked':''}> Reduce non-essential motion</label><label class="az-setting-row"><input type="checkbox" data-setting="soundOn" ${state.soundOn!==false?'checked':''}> Interface sounds</label></div><div class="az-simple-card"><h3>Local state</h3><p>Open apps, recent items, notification history and window positions are stored in this browser. Resetting clears those and keeps your preferences, saved files and Aizanoi progress.</p><button class="az-button az-button-danger" type="button" data-reset-workspace>Reset local state</button></div></div>`;
+ body.innerHTML=`<div class="az-simple-grid az-settings-grid"><div class="az-simple-card az-settings-wide"><h3>Desktop</h3>${picker}</div><div class="az-simple-card"><h3>Appearance</h3>${appearance}<p>Turn animations down if you prefer a calmer desktop.</p><label class="az-setting-row"><input type="checkbox" data-setting="reduceMotion" ${state.reduceMotion?'checked':''}> Reduce non-essential motion</label><label class="az-setting-row"><input type="checkbox" data-setting="soundOn" ${state.soundOn!==false?'checked':''}> Interface sounds</label></div><div class="az-simple-card"><h3>Saved in this browser</h3><p>Open apps, recent items, notification history and window positions are stored in this browser. Resetting clears those and keeps your preferences, saved files and Aizanoi progress.</p><button class="az-button az-button-danger" type="button" data-reset-workspace>Reset the desktop</button></div></div>`;
 }
 
 function loadStaticSearchEntries() {
@@ -824,82 +818,21 @@ function loadStaticSearchEntries() {
  return staticSearchPromise;
 }
 
-function fuzzyMatch(haystack, query) {
- const text = String(haystack || '').toLowerCase();
- const q = String(query || '').toLowerCase().trim();
- if (!q) return true;
- if (text.includes(q)) return true;
- let qi = 0;
- for (let i = 0; i < text.length && qi < q.length; i++) {
- if (text[i] === q[qi]) qi++;
- }
- return qi === q.length;
-}
-
-function fuzzyScore(text, query) {
- const t = String(text || '').toLowerCase();
- const q = String(query || '').toLowerCase().trim();
- if (!q) return 0;
- if (t.includes(q)) return 0;
- let best = Infinity;
- for (let start = 0; start < t.length; start++) {
- if (t[start] !== q[0]) continue;
- let ti = start, gap = 0, ok = true;
- for (let qi = 1; qi < q.length; qi++) {
- const next = t.indexOf(q[qi], ti + 1);
- if (next === -1) { ok = false; break; }
- gap += next - ti - 1;
- ti = next;
- }
- if (ok && gap < best) best = gap;
- }
- return best;
-}
-
-function rowScore(row, q) {
- const fields = [row.label, row.description, ...(row.keywords || [])];
- let best = Infinity;
- for (const field of fields) {
- const score = fuzzyScore(field, q);
- if (score < best) best = score;
- }
- return best;
-}
-
-function commandRows(query='') {
- const q=query.trim().toLowerCase();
- const entries=searchableEntries(staticSearchEntries).filter((entry)=>!q || fuzzyMatch([entry.label,entry.description,...(entry.keywords||[])].join(' '),q));
+function visibleCommandRows(query='') {
  const state=Store.getState();
  const commands=[
  {type:'action',id:'home',label:'Go Home',description:'Return to the AizanoiOS home screen',keywords:['home','desktop']},
- {type:'action',id:'continue',label:'Continue Aizanoi',description:'Return to your most recent Aizanoi exploration',keywords:['continue','resume','aizanoi','session']},
+ {type:'action',id:'continue',label:'Walk through Aizanoi',description:'Open the reconstructed city full screen',keywords:['continue','aizanoi','world','walk','explore']},
+ {type:'action',id:'settings',label:'Settings',description:'Light or dark, wallpaper, motion and sound',keywords:['settings','preferences','wallpaper','reset','options','theme']},
+ {type:'action',id:'toggle-theme',label:document.documentElement.dataset.theme==='dark'?'Switch to light':'Switch to dark',description:'Change between the day and night look',keywords:['dark','light','night','theme','appearance','mode']},
  {type:'action',id:'toggle-sound',label:state.soundOn?'Mute system sounds':'Unmute system sounds',description:'Toggle AizanoiOS interface sounds',keywords:['sound','mute','unmute','audio','volume']},
  {type:'action',id:'toggle-fullscreen',label:document.fullscreenElement?'Exit fullscreen':'Enter fullscreen',description:'Toggle fullscreen for the AizanoiOS shell',keywords:['fullscreen','screen','expand']},
  {type:'action',id:'close-active',label:'Close active window',description:state.activeApp?`Close ${appById(state.activeApp)?.label||'the active app'}`:'No active window to close',keywords:['close','window','quit','exit']},
- {type:'action',id:'toggle-motion',label:state.reduceMotion?'Enable interface motion':'Reduce interface motion',description:'Toggle non-essential shell animation',keywords:['motion','animation','reduce','accessibility']},
+ {type:'action',id:'toggle-motion',label:state.reduceMotion?'Enable interface motion':'Reduce interface motion',description:'Turn desktop animations on or off',keywords:['motion','animation','reduce','accessibility']},
  {type:'action',id:'toggle-fps',label:fpsActive?'Hide performance meter':'Show performance meter',description:'Toggle the real frame-rate meter in the system bar',keywords:['fps','performance','meter','frames']}
- ].filter((entry)=>!q || fuzzyMatch([entry.label,entry.description,...(entry.keywords||[])].join(' '),q));
- const rows=[...commands,...entries].slice(0,36);
- if (q) rows.sort((a,b)=>rowScore(a,q)-rowScore(b,q));
- return rows.slice(0,18);
-}
-
-function visibleCommandRows(query='') {
- const rows = commandRows(query);
- const q = query.trim().toLowerCase();
- const types = ['action','app','content'];
- if (q) {
- const best = {};
- for (const type of types) {
- best[type] = Math.min(...rows.filter((row) => row.type === type).map((row) => rowScore(row, q)), Infinity);
- }
- types.sort((a,b) => (best[a] === best[b] ? 0 : best[a] - best[b]));
- }
- const ordered = [];
- for (const type of types) {
- for (const row of rows) if (row.type === type) ordered.push(row);
- }
- return ordered;
+ ];
+  // Actions, apps, content: searchRows keeps that order for an empty query and ranks by match otherwise.
+  return searchRows([...commands,...searchableEntries(staticSearchEntries)],query);
 }
 
 const commandRowKey = (row) => `${row.type}:${row.id || row.href || row.label}`;
@@ -972,7 +905,7 @@ function toggleFps() {
 function setSoundOn(enabled) {
  Store.setPreference('soundOn', Boolean(enabled));
  renderSoundButton();
- if (enabled) import('./workspace/sounds.js').then((module) => module.warmAudio?.()).catch(() => {});
+ if (enabled) import('./workspace/sounds.js').then((module) => module.playSound('click')).catch(() => {});
  announce(enabled ? 'System sounds on' : 'System sounds off');
 }
 
@@ -987,20 +920,20 @@ function executeCommand(index) {
  const input=document.getElementById('az-command-input');
  const rows=visibleCommandRows(input?.value||'');
  const row=rows[index]; if(!row)return;
- closeOverlay(false);
+ const opener=overlayOpener;
+ // Toggles act in place, so the keyboard goes back to where it was; everything else moves on.
+ closeOverlay(row.type==='action'&&row.id.startsWith('toggle-'));
  if(row.type==='app')openApp(row.id);
-
  else if(row.type==='content')location.href=row.href;
  else if(row.id==='home')showHome();
  else if(row.id==='toggle-sound')setSoundOn(!Store.getState().soundOn);
  else if(row.id==='toggle-fullscreen')toggleFullscreen();
  else if(row.id==='close-active'){const id=Store.getState().activeApp;if(id)closeApp(id);}
  else if(row.id==='toggle-motion'){const next=!Store.getState().reduceMotion;Store.setPreference('reduceMotion',next);document.body.classList.toggle('az-reduce-motion',next);}
+ else if(row.id==='toggle-theme')window.AizanoiTheme?.set(document.documentElement.dataset.theme==='dark'?'light':'dark');
  else if(row.id==='toggle-fps')toggleFps();
- else if(row.id==='continue'){
- const session=Store.getFieldSession();
- session?window.location.href='/worlds/aizanoi-225/':window.location.href='/worlds/aizanoi-225/';
- }
+ else if(row.id==='settings')openSettings(opener);
+ else if(row.id==='continue')location.href='/worlds/aizanoi-225/';
 }
 
 async function resetLocalState() {
@@ -1014,6 +947,11 @@ async function resetLocalState() {
  }
  Store.resetWorkspace();
  location.reload();
+}
+
+function openSettings(opener) {
+ renderSettings();
+ openOverlay('az-settings-overlay',opener);
 }
 
 function openCommand(opener) {
@@ -1033,20 +971,13 @@ function handleRootClick(event) {
  const app=event.target.closest('[data-app]')?.dataset.app;
  if(app){openApp(app);return;}
 
- const homeAction=event.target.closest('[data-home-action]')?.dataset.homeAction;
- if(homeAction==='walk-aizanoi'){window.location.href='/worlds/aizanoi-225/';return;}
- if(homeAction==='continue-world'){
- const session=Store.getFieldSession();
- session?window.location.href='/worlds/aizanoi-225/':window.location.href='/worlds/aizanoi-225/';
- return;
- }
  const shellAction=event.target.closest('[data-shell-action]')?.dataset.shellAction;
  if(shellAction==='home'){showHome();return;}
  if(shellAction==='search'){openCommand(event.target.closest('button'));return;}
  if(shellAction==='sound'){setSoundOn(Store.getState().soundOn===false);return;}
  if(shellAction==='notifications'){openNotifications(event.target.closest('button'));return;}
  if(shellAction==='switcher'){renderSwitcher();openOverlay('az-switcher-overlay',event.target.closest('button'));return;}
- if(shellAction==='settings'){renderSettings();openOverlay('az-settings-overlay',event.target.closest('button'));return;}
+ if(shellAction==='settings'){openSettings(event.target.closest('button'));return;}
  const task=event.target.closest('[data-task-app]')?.dataset.taskApp;
  if(task){focusWindow(task);return;}
  const switchApp=event.target.closest('[data-switch-app]')?.dataset.switchApp;
@@ -1074,6 +1005,7 @@ function handleRootClick(event) {
  if(event.target.closest('[data-clear-activity]')){Store.clearActivity();renderNotifications();return;}
  if(event.target.closest('[data-reset-workspace]')){confirmReturnOpener=overlayOpener;openOverlay('az-confirm-overlay',event.target.closest('button'),'[data-confirm-cancel]');return;}
  if(event.target.closest('[data-confirm-reset]')){resetLocalState();return;}
+ if(event.target.matches('input[type="radio"][name="az-appearance"]')){window.AizanoiTheme?.set(event.target.value);return;}
  if(event.target.matches('input[type="radio"][name="az-wallpaper"]')){if(Store.setPreference('wallpaper',event.target.value))applyWallpaper(event.target.value);return;}
  const settingToggle=event.target.matches('input[type="checkbox"][data-setting]')?event.target:null;
  if(settingToggle){
@@ -1131,15 +1063,18 @@ async function syncFromHistory() {
 
 async function restoreWorkspace() {
  const state=Store.getState();
- const routedApp=routeIntent();
- const presentedApp=routedApp || state.activeApp;
- const appIds=[...state.openApps];
- if(presentedApp && !appIds.includes(presentedApp))appIds.push(presentedApp);
- for(const appId of appIds)await openApp(appId,{fromHistory:true,restoring:true});
- if(presentedApp && windows.has(presentedApp)){
- focusWindow(presentedApp,{updateRoute:false});
- setRoute(presentedApp,'replace');
- } else if(!presentedApp)showHome({push:false});
+ const presentedApp=routeIntent() || state.activeApp;
+ const others=state.openApps.filter((id)=>id!==presentedApp).reverse();
+ // The app the visitor is looking at comes first; the rest return behind it, most recent on top, and never take focus.
+ if(presentedApp){
+ await openApp(presentedApp,{fromHistory:true,restoring:true});
+ if(Store.getState().activeApp===presentedApp)setRoute(presentedApp,'replace');
+ } else showHome({push:false});
+ let zIndex=RESTORED_Z;
+ for(const appId of others){
+ if(windows.has(appId)||openingApps.has(appId))continue;
+ await openApp(appId,{fromHistory:true,background:{minimized:!presentedApp,zIndex:zIndex--}});
+ }
 }
 
 function resizeAll() {
@@ -1154,6 +1089,7 @@ function resizeAll() {
  syncMaximizeControl(item);
  // Free-form geometry only applies to the large layout; other layouts are CSS-driven and keep the stored desktop rect untouched.
  if(mode!=='large')continue;
+ if(!item.minimized)item.load?.({background:{}});
  const rect=clampRect(windowRectOf(item.el));
  applyRect(item.el,rect);
  Store.saveWindowRect(id,rect);
@@ -1177,8 +1113,7 @@ export function mountShell() {
  if(!root)throw new Error('AizanoiOS root missing.');
  root.innerHTML=shellTemplate();
  renderShelf();
- renderClock();
- setInterval(renderClock,30000);
+ runClock();
  root.addEventListener('click',handleRootClick);
  root.addEventListener('input',(event)=>{if(event.target.id==='az-command-input'){commandSelection=0;commandSelectedKey=null;renderCommands(event.target.value);}});
  document.addEventListener('keydown',handleKeydown,true);

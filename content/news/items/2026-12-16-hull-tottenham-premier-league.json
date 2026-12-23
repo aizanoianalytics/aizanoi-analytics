@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-16-hull-tottenham-premier-league",
+  "title": "Hull beat Tottenham 2-0 to climb to sixth in the Premier League",
+  "summary": "Hull City moved up to sixth in the Premier League with a 2-0 home win over Tottenham, whose errors gifted both goals. Goalkeeper Antonin Kinsky palmed Matt Crooks' cross into his own net in the 10th minute, and Mohammed Kudus was penalised for handball at a corner before Oli McBurnie converted the penalty in the 21st. Tottenham had 80% possession and 21 shots but failed to score, leaving Hull two points off the top four and unbeaten at home this season.",
+  "category": "football",
+  "priority": 70,
+  "sources": [
+    {
+      "publisher": "Sky Sports",
+      "url": "https://skysports.com/football/hull-city-vs-tottenham-hotspur/report/5894008084548986232",
+      "publishedAt": "2026-12-14T23:46:00Z"
+    },
+    {
+      "publisher": "The Guardian",
+      "url": "https://theguardian.com/football/2026/dec/14/hull-tottenham-premier-league-match-report",
+      "publishedAt": "2026-12-14T22:00:00Z"
+    }
+  ],
+  "tags": [
+    "premier-league",
+    "hull-city",
+    "tottenham",
+    "football"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-16T05:00:00Z",
+  "updatedAt": "2026-12-16T05:20:00Z",
+  "retrievedAt": "2026-12-16T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

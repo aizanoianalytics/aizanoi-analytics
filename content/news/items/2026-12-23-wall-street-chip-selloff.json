@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-23-wall-street-chip-selloff",
+  "title": "Chip selloff snaps Wall Street's four-day winning streak",
+  "summary": "Wall Street ended lower Tuesday after the House passed sweeping chip export controls and S&P Global Ratings cut Nvidia's credit rating, breaking the S&P 500's four-day run. The S&P 500 fell 31.09 points, or 0.4%, to 7,318.07; the Dow dipped 18.60 to 49,781.23; the Nasdaq lost 271.30, or 1.1%, to 24,745.98. Nvidia dropped about 4.6%, Brent crude rose 3.6% to $93.90 and the 10-year Treasury yield held near 5%.",
+  "category": "economy-markets",
+  "priority": 82,
+  "sources": [
+    {
+      "publisher": "Associated Press",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/nvidia-chip-stocks-fall-house-225747448.html",
+      "publishedAt": "2026-12-22T21:24:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://finance.yahoo.com/news/wall-st-falls-chip-export-154352803.html",
+      "publishedAt": "2026-12-22T15:43:00Z"
+    }
+  ],
+  "tags": [
+    "wall-street",
+    "nvidia",
+    "semiconductors",
+    "treasuries"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-23T05:00:00Z",
+  "updatedAt": "2026-12-23T05:30:00Z",
+  "retrievedAt": "2026-12-23T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

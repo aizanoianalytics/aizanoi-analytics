@@ -104,13 +104,14 @@ export class FrameMetrics {
     if (this._count < this._capacity) this._count++;
   }
 
-  /** @returns {{p50:number,p95:number,max:number,fps:number}} milliseconds */
+  /** @returns {{count:number,p50:number,p95:number,max:number,fps:number}} milliseconds */
   summary() {
     const n = this._count;
-    if (!n) return { p50: 0, p95: 0, max: 0, fps: 0 };
-    const sorted = Array.from(this._times.subarray(0, n)).sort((a, b) => a - b);
+    if (!n) return { count: 0, p50: 0, p95: 0, max: 0, fps: 0 };
+    const sorted = this._times.slice(0, n).sort(); // typed arrays sort numerically
     const at = (q) => sorted[Math.max(0, Math.ceil(n * q) - 1)];
     return {
+      count: n,
       p50: at(0.5),
       p95: at(0.95),
       max: sorted[n - 1],
@@ -158,7 +159,9 @@ export class GameLoop {
     if (frameDt < 0) frameDt = 0;          // monotonic guard
     if (frameDt > MAX_FRAME_DT) frameDt = MAX_FRAME_DT;
 
-    if (this.metrics) this.metrics.record(frameDt * 1000);
+    // A frame that spans a hidden tab or a debugger pause says nothing about the
+    // device; recording it as "250 ms" would cost the visitor sharpness.
+    if (this.metrics && frameDt < MAX_FRAME_DT) this.metrics.record(frameDt * 1000);
 
     if (this.beforeSteps) this.beforeSteps();
 

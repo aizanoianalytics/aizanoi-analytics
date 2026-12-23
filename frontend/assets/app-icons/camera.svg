@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Camera">
+<defs><linearGradient id="camerab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf4"/><stop offset="1" stop-color="#b4bfce"/></linearGradient><linearGradient id="cameras" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#camerab)"/>
+<path d="M36 26h24l5 8h9a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H22a7 7 0 0 1-7-7V41a7 7 0 0 1 7-7h9z" fill="#2c3447"/><circle cx="48" cy="53" r="15" fill="#fff"/><circle cx="48" cy="53" r="10.5" fill="#3573d6"/><circle cx="44" cy="49" r="3.5" fill="#fff" fill-opacity=".75"/><circle cx="71" cy="43" r="2.6" fill="#ffcf5c"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#cameras)" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kasaba Arena</title>
+<meta name="description" content="Herkesin aynı anda izlediği, 16 kat hızla akan ortak bir kasaba. Haneleri, parayı, havayı ve olayları tarayıcınızdan izleyin.">
+<meta property="og:title" content="Kasaba Arena">
+<meta property="og:description" content="Herkesin aynı anda izlediği, 16 kat hızla akan ortak bir kasaba.">
+<meta property="og:locale" content="tr_TR">
+<link rel="canonical" href="/arcade/kasaba-arena/">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<header class="bar">
+  <strong class="brand" role="heading" aria-level="1">Kasaba <b>Arena</b></strong>
+  <nav class="keys" aria-label="Oyun kısayolları">
+    <button type="button" data-code="Space" disabled title="Kasaba herkes için ortak akar; duraklatılamaz">Duraklat/Oynat</button>
+    <button type="button" data-code="KeyM">Harita</button>
+    <button type="button" data-code="KeyK" title="Harita kipi: Servet, Ruh hâli, Sağlık, İtibar, Soy (K)">Kip</button>
+    <button type="button" data-code="KeyC" title="Olaylar biriktikçe kroniği açar (C)">Kronik</button>
+    <button type="button" data-code="KeyH">Hikâye</button>
+    <button type="button" data-code="KeyS">Grafik</button>
+    <button type="button" class="mobile-only" data-code="Equal" aria-label="Yazıyı büyüt">A+</button>
+    <button type="button" class="mobile-only" data-code="Minus" aria-label="Yazıyı küçült">A−</button>
+    <button type="button" data-code="Escape">Geri</button>
+  </nav>
+  <button type="button" id="full">Tam ekran</button>
+  <button type="button" id="admin-open" aria-haspopup="dialog" aria-controls="admin">Yönetim</button>
+  <span class="hint">Yatay ekran önerilir · Kasaba 16 kat hızla, herkes için aynı anda akar.</span>
+</header>
+<main class="stage">
+  <canvas id="glcanvas" tabindex="0" aria-label="Kasaba Arena oyun alanı"></canvas>
+  <div id="status" role="status" aria-live="polite">Bağlanıyor…</div>
+</main>
+
+<dialog id="admin" aria-labelledby="admin-title">
+  <div class="admin-head">
+    <h2 id="admin-title">Yönetim</h2>
+    <button type="button" id="admin-close" aria-label="Yönetim penceresini kapat">Kapat</button>
+  </div>
+
+  <section id="admin-login" aria-labelledby="admin-login-title">
+    <h3 id="admin-login-title">Yönetici girişi</h3>
+    <form id="admin-login-form" class="admin-form">
+      <label for="admin-password">Parola</label>
+      <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Giriş yap</button>
+    </form>
+    <p id="admin-login-status" class="admin-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <div id="admin-panel" hidden>
+    <section aria-labelledby="weather-title">
+      <h3 id="weather-title">Hava durumu</h3>
+      <div class="presets" role="group" aria-label="Hazır hava ayarları">
+        <button type="button" data-preset="Rain,14,3">Yağmur yağdır</button>
+        <button type="button" data-preset="Storm,10,1">Fırtına</button>
+        <button type="button" data-preset="Snow,-6,5">Kar yağdır</button>
+        <button type="button" data-preset="Clear,38,14">Sıcak dalgası</button>
+        <button type="button" data-preset="Snow,-18,10">Dondurucu soğuk</button>
+        <button type="button" data-preset="Clear,31,45">Kuraklık</button>
+        <button type="button" data-preset="Fog,8,2">Sis</button>
+      </div>
+      <p class="admin-hint">Sıcaklığın etkisi mevsim normaline göre değişir (ilkbahar ~11 °C, yaz ~23 °C, sonbahar ~13 °C, kış ~1 °C). Normalden çok uzaklaşınca kuraklık ya da sert kış olur; hasat, meralar ve hayvanlar etkilenir.</p>
+      <form id="weather-form" class="admin-form">
+        <label for="weather-kind">Hava</label>
+        <select id="weather-kind">
+          <option value="">Otomatik (doğal iklim)</option>
+          <option value="Clear">Açık</option>
+          <option value="Cloudy">Bulutlu</option>
+          <option value="Rain">Yağmurlu</option>
+          <option value="Storm">Fırtına</option>
+          <option value="Snow">Karlı</option>
+          <option value="Fog">Sisli</option>
+        </select>
+        <label for="weather-temp">Sıcaklık (°C)</label>
+        <input id="weather-temp" type="number" min="-50" max="60" step="1" value="12" required>
+        <label for="weather-days">Süre (gün)</label>
+        <input id="weather-days" type="number" min="0" max="3650" step="1" value="1" required>
+        <button type="submit">Havayı değiştir</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="immigrate-title">
+      <h3 id="immigrate-title">Yeni hane ekle</h3>
+      <form id="immigrate-form" class="admin-form">
+        <label for="house-name">Hane adı</label>
+        <input id="house-name" type="text" maxlength="80" value="Kaya" required>
+        <label for="house-wealth">Başlangıç parası (akçe)</label>
+        <input id="house-wealth" type="number" min="0" max="100000000" step="1" value="500" required>
+        <p id="fund-hint" class="admin-hint">Para dış dünya kasasından gelir; kasada olmayan para verilemez.</p>
+        <div id="members" class="members"></div>
+        <template id="member-template">
+          <fieldset class="member">
+            <legend>Kişi</legend>
+            <label>Ad <input data-field="name" type="text" maxlength="80" required></label>
+            <label>Yaş <input data-field="age" type="number" min="0" max="120" step="1" value="30" required></label>
+            <label>Cinsiyet
+              <select data-field="sex">
+                <option value="Female">Kadın</option>
+                <option value="Male">Erkek</option>
+              </select>
+            </label>
+            <fieldset class="genome">
+              <legend>Kişilik ve yetenekler</legend>
+              <label><input data-field="random-genome" type="checkbox" checked> Rastgele olsun</label>
+              <div data-field="genome-fields" class="genome-fields"></div>
+            </fieldset>
+            <button type="button" data-action="remove-member">Kişiyi kaldır</button>
+          </fieldset>
+        </template>
+        <button type="button" id="add-member">Kişi ekle</button>
+        <button type="submit">Haneyi kasabaya gönder</button>
+      </form>
+    </section>
+    <p id="command-status" class="admin-status" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script src="mq.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

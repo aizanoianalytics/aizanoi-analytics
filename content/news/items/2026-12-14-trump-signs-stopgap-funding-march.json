@@ -1,0 +1,40 @@
+{
+  "id": "2026-12-14-trump-signs-stopgap-funding-march",
+  "title": "Trump signs a stopgap that funds most of the government until 19 March",
+  "summary": "The Senate passed the House stopgap 82-14 on Friday night, hours before funding lapsed, and President Trump signed it on Saturday. Most agencies are funded at current levels through 19 March 2027, while veterans affairs, military construction and the legislative branch receive full-year money. A larger Senate package failed 45-50 after Democrats sought limits on funding for the Iran war, and the next deadline now falls after the new Congress is seated.",
+  "category": "economy-markets",
+  "priority": 54,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "us-politics",
+    "budget",
+    "shutdown"
+  ],
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/11/government-shutdown-senate.html",
+      "publishedAt": "2026-12-11T23:00:00Z"
+    },
+    {
+      "publisher": "Roll Call",
+      "url": "https://rollcall.com/2026/12/11/funding-extension-clears-senate-avoiding-risk-of-shutdown",
+      "publishedAt": "2026-12-12T00:00:00Z"
+    },
+    {
+      "publisher": "ABC News",
+      "url": "https://abcnews.com/Politics/senate-tees-friday-test-vote-funding-bill-avoid/story?id=138836823",
+      "publishedAt": "2026-12-12T13:33:00Z"
+    }
+  ]
+}

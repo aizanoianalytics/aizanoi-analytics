@@ -1,0 +1,44 @@
+name = "faz3_pilot"
+seeds = [101, 102, 103, 104, 105, 106, 107, 108]
+years = 150
+verify_determinism = true
+
+[[conditions]]
+name = "varsayilan"
+
+[[conditions]]
+name = "guc_zanaat_kultur"
+[conditions.switches]
+craft_specialization = true
+craft_apprenticeship = true
+craft_guilds = true
+craft_price_review = true
+power_status = true
+power_extortion = true
+power_patronage = true
+power_feuds = true
+power_family_reputation = true
+power_violence_guardrail = true
+culture_learning = true
+culture_norms = true
+culture_networks = true
+culture_rituals = true
+
+[[conditions]]
+name = "guc_zanaat_kultur_bekcisiz"
+[conditions.switches]
+craft_specialization = true
+craft_apprenticeship = true
+craft_guilds = true
+craft_price_review = true
+power_status = true
+power_extortion = true
+power_patronage = true
+power_feuds = true
+power_family_reputation = true
+power_violence_guardrail = true
+culture_learning = true
+culture_norms = true
+culture_networks = true
+culture_rituals = true
+guards_enabled = false

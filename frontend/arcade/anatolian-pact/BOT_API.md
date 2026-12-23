@@ -1,5 +1,13 @@
 # Anatolian Pact bot API
 
+## Quick start
+
+1. Copy this whole page into a chat with an AI model and ask it to write a bot, or write one yourself.
+2. Save the answer as a `.js` file of at most 256 KB.
+3. On the [game page](https://aizanoianalytics.com/arcade/anatolian-pact/), choose **Your bot (upload…)** for one of the six powers and pick the file. It stays in your browser.
+
+The rest of this page is the exact contract. The parts about `bots/<id>.js` and `bots.json` matter only for a bot that is added to the site itself.
+
 Contract version: 1, with additive seed, year-limit and support-effectiveness fields.
 
 Publish a reviewed, same-origin file at `bots/<id>.js`. Export synchronously:
@@ -439,7 +447,7 @@ selections and illegal builds/disbands reject the entire list and use `[]`.
 - The worker imports `map-data.js`, then `engine.js`, then one local bot.
 - IDs must match `^[a-z0-9][a-z0-9.-]*$` and must not contain `..`.
 - No caller-supplied URL is used to load a bot.
-- Initialization has a 2,000 ms wall-clock limit.
+- Initialization has a 5,000 ms wall-clock limit, which includes the download.
 - Each method call has a separate 2,000 ms wall-clock limit, including
   message transfer/scheduling overhead. Leave substantial headroom.
 - One persistent worker per bot-controlled seat, even when several seats

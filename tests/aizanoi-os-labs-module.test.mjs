@@ -40,7 +40,7 @@ test('Labs presents the Grok 4.6 Fast prompt-and-video workspace', () => {
 });
 
 test('Labs keeps Arcade separate and navigates through the narrow app capability', () => {
-  assert.match(privateApp, /Games live in Arcade/);
+  assert.match(privateApp, /They live in the Arcade/);
   assert.match(privateApp, /data-open-app="games"/);
   assert.match(privateApp, /apps\.open\(appId\)/);
   assert.doesNotMatch(privateApp, /api\.openApp|AIZANOI_OS|from ['"].*games\.js|\/games\//);

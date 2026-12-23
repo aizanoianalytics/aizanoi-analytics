@@ -1,16 +1,21 @@
 {
   "id": "2026-09-10-airpods-5-watch-s12-ultra4-launch",
-  "title": "Apple ships AirPods 5 with ANC to open earbuds, Watch Series 12 and Ultra 4 with hypertension sensor",
-  "summary": "Apple has expanded its wearables line with AirPods 5, Apple Watch Series 12 and Apple Watch Ultra 4, putting Apple Intelligence at the centre of the refresh with Live Translation, Audio Intelligence and a new Readiness score. AirPods 5 start at $129 in the US and bring Active Noise Cancellation to the open-ear design for the first time, while Watch Series 12 and Ultra 4 introduce the new Health Sensing System and S11 chip with hypertension detection support.",
+  "title": "Apple makes ANC standard on AirPods 5 open earbuds, adds Watch Series 12 and Ultra 4 with new health sensors",
+  "summary": "Apple has expanded its wearables line with AirPods 5, Apple Watch Series 12 and Apple Watch Ultra 4, putting Apple Intelligence at the centre of the refresh with Live Translation, Audio Intelligence and a new Readiness score. AirPods 5 start at $129 in the US and make Active Noise Cancellation standard on the open-ear design, while Watch Series 12 and Ultra 4 introduce the new Health Sensing System and S11 chip with hypertension detection support.",
   "category": "technology",
   "priority": 60,
   "publishedAt": "2026-09-10T05:30:00+03:00",
-  "updatedAt": "2026-09-10T05:30:00+03:00",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-10T05:30:00+03:00",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said noise cancellation came to the open-ear design for the first time; the AirPods 4 already offered it in a dearer version.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["apple", "airpods", "apple-watch", "wearables"],
   "sources": [
     {

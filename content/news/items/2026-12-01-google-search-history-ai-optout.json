@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-01-google-search-history-ai-optout",
+  "title": "Google lets users keep search history and still refuse AI training",
+  "summary": "Google will decouple Search Services History from AI training, so keeping history on no longer means consenting to model training. The new control covers future activity in Search, Maps and Shopping and rolls out globally over the coming months. The July policy drew criticism from the EFF and the Consumer Federation of America, and a consumer-protection firm opened an investigation in August. Google's two-paragraph post did not explain the reversal, and says nothing about data already collected.",
+  "category": "ai",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "Google",
+      "url": "https://blog.google/products-and-platforms/products/search/search-services-history-controls",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    },
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/11/30/google-backtracks-on-controversial-ai-training-policy/",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    },
+    {
+      "publisher": "The Record",
+      "url": "https://therecord.media/google-allows-search-history-users-opt-out-ai-training",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-01T05:00:00Z",
+  "updatedAt": "2026-12-01T05:00:00Z",
+  "retrievedAt": "2026-12-01T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": []
+}

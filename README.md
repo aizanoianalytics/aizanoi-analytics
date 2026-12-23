@@ -4,12 +4,12 @@
 <p align="center"><a href="https://aizanoianalytics.com"><strong>Live site</strong></a> · <a href="https://aizanoianalytics.com/news/"><strong>News</strong></a> · <a href="https://aizanoianalytics.com/tv/"><strong>TV</strong></a> · <a href="https://aizanoianalytics.com/analytics/"><strong>Analytics</strong></a> · <a href="https://aizanoianalytics.com/worlds/"><strong>Aizanoi</strong></a></p>
 
 ## What is Aizanoi Analytics?
-**Aizanoi Analytics** is the company and umbrella digital studio behind the public products in this repository. **AizanoiOS** is its adaptive browser-native operating-system-style shell.
+**Aizanoi Analytics** is an independent digital studio, and this repository holds everything it publishes: a daily news edition, football and market dashboards, a walkable Roman city, and games where bots written by AI models play each other. **AizanoiOS** brings it all together as a desktop that runs in the browser.
 
-Public product families: **Aizanoi News**, **Aizanoi TV**, **Aizanoi Journal**, **Analytics**, **Aizanoi Forge**, **Aizanoi**, **Aizanoi Labs** and **Aizanoi Arcade**. See [`PRODUCT.md`](PRODUCT.md) for the canonical contract.
+Public product families: **Aizanoi News**, **Aizanoi TV**, **Aizanoi Journal**, **Analytics**, **Aizanoi Forge**, **Aizanoi**, **Aizanoi Labs** and **Aizanoi Arcade**. See [`PRODUCT.md`](PRODUCT.md) for what each one is.
 
 ## AizanoiOS
-- **Desktop:** wallpaper-first home, seven focused shortcuts, freeform windows and centered dock.
+- **Desktop:** wallpaper-first home, curated app shortcuts, freeform windows and centered dock.
 - **Tablet:** touch-first two-pane home, larger app grid and focused large windows.
 - **Mobile:** phone-like home, glanceable widgets, public app grid, compact dock and fullscreen app surfaces.
 
@@ -22,19 +22,19 @@ After the service worker installs successfully, the **AizanoiOS shell/home is gu
 News is static-first and source-led: sources → Hermes → `content/news/items/*.json` → `scripts/news/build-news.mjs` → generated public editions/RSS/sitemap → AizanoiOS. Every publishable item requires original Aizanoi News summary text and source attribution. See [`CONTENT_POLICY.md`](CONTENT_POLICY.md) and [`docs/HERMES_OPERATIONS.md`](docs/HERMES_OPERATIONS.md).
 
 ## Aizanoi
-Aizanoi (Roman Phrygia · c. AD 2nd–3rd century) is the singular flagship interactive reconstruction.
+Walk through Aizanoi in Roman Phrygia (today Çavdarhisar, Türkiye) as it may have looked around AD 225, with the Temple of Zeus, the theatre and stadium, the baths and the bridges over the river.
 
-Documented/source-supported, archaeological, inferred, atmospheric and disputed information remain explicitly separated.
+Every place says how sure we are of it: documented, found by archaeologists, inferred, added for atmosphere, or disputed.
 
 ## Static-first architecture
-Nginx serves static HTML/CSS/JavaScript/JSON/assets. There is no visitor-facing general backend, public remote shell or public Hermes runtime. Historical `/api/chat` remains failed closed. Secrets and production credentials do not belong in this repository. See [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`SECURITY.md`](SECURITY.md).
+Nginx serves static HTML/CSS/JavaScript/JSON/assets. There is no visitor-facing general backend, public remote shell or public Hermes runtime; the one narrow exception is the read-only state API of the shared Kasaba Arena town ([`docs/KASABA_ARENA_V2.md`](docs/KASABA_ARENA_V2.md)). Historical `/api/chat` remains failed closed. Secrets and production credentials do not belong in this repository. See [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`SECURITY.md`](SECURITY.md).
 
 ## Repository map
 ```text
 .
 ├── frontend/ # production static application
 │ ├── news/ # generated News feed, editions, category archives and RSS
-│ ├── analytics/ # public Analytics landing + canonical catalog + dashboard outputs
+│ ├── analytics/ # public Analytics landing, product catalog and dashboards
 │ ├── js/v3/ # AizanoiOS + product platform + apps
 │ │ └── apps/games/ # Aizanoi Arcade module and its owned game assets
 │ ├── styles/ # desktop + adaptive device shell
@@ -42,9 +42,12 @@ Nginx serves static HTML/CSS/JavaScript/JSON/assets. There is no visitor-facing 
 │ ├── historic-world/ # legacy redirect only
 │ └── ancient-cities/ # legacy redirects only
 ├── content/news/ # Git-tracked News source records/templates
+├── analytics/ # private source/data work behind the published dashboards
+├── services/kasaba/ # Kasaba Arena shared-world runner (Rust) and loopback API
 ├── scripts/ # deterministic generators and deployment helpers
 ├── tests/ # regression/browser/security/visual QA
 ├── docs/ # maintained documentation/runbooks
+├── tools/eslint/ # pinned linter used by CI
 └── infra/ # sanitized deployment references
 ```
 

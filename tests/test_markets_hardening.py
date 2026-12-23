@@ -169,6 +169,121 @@ class MarketsHardeningTests(unittest.TestCase):
         self.assertIsNone(row["momentumQuality"])
         self.assertIsNone(row["meanReversionScore"])
 
+    # ---- refresh of a stored series
+
+    DAY = 86400
+    NOW = 1_781_496_000  # 2026-06-15T04:00:00Z, New York midnight in summer
+
+    def run_us_refresh(self, stored, window, full=None, instrument=None):
+        """One us-daily refresh; returns (failed, shard, start_ts of every daily request)."""
+        item = instrument or self.instrument("us", "AAPL")
+        requests = []
+
+        def fake(instrument, *, bootstrap, interval, start_ts=None):
+            if interval != "1d":
+                raise NotImplementedError
+            requests.append(start_ts)
+            answer = window if start_ts is None else full
+            if isinstance(answer, Exception):
+                raise answer
+            return mod.FetchResult(status="SUCCESS_COMPLETE", bars=answer, provider="fintable", provider_symbol="AAPL", price_basis="adjusted-close")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "history/us/aapl.json"
+            if stored:
+                mod.write_json_atomic(path, {**item, "daily": stored})
+            with patch.object(mod, "download_history", side_effect=fake):
+                _, failed, _ = mod.update_rows(root, [item], bootstrap=False, delay=0, skip_four_hour=True)
+            return failed, mod.read_json(path, {}), requests
+
+    def series(self, count, close, end=None):
+        end = end or self.NOW
+        return [{"t": end - (count - 1 - i) * self.DAY, "c": close} for i in range(count)]
+
+    def test_split_replaces_the_whole_series_instead_of_showing_a_crash(self):
+        stored = self.series(100, 200.0, self.NOW - self.DAY)
+        failed, shard, requests = self.run_us_refresh(stored, self.series(10, 20.0), self.series(101, 20.0))
+        self.assertEqual(failed, [])
+        self.assertEqual(requests, [None, mod.SINCE_TS])
+        self.assertEqual({row["c"] for row in shard["daily"]}, {20.0})
+        self.assertEqual(len(shard["daily"]), 101)
+
+    def test_unchanged_history_needs_one_request_even_when_the_last_close_was_corrected(self):
+        stored = self.series(100, 200.0, self.NOW - self.DAY)
+        stored[-1]["c"] = 190.0
+        failed, shard, requests = self.run_us_refresh(stored, self.series(10, 200.0))
+        self.assertEqual((failed, requests), ([], [None]))
+        self.assertEqual(shard["daily"][-2:], self.series(2, 200.0))
+
+    def test_new_listing_and_long_outage_fetch_the_missing_days(self):
+        full = self.series(300, 50.0)
+        for stored in ([], self.series(100, 50.0, self.NOW - 60 * self.DAY)):
+            failed, shard, requests = self.run_us_refresh(stored, self.series(10, 50.0), full)
+            self.assertEqual((failed, requests), ([], [None, mod.SINCE_TS]))
+            self.assertEqual(len(shard["daily"]), 300)
+
+    def test_failed_or_truncated_full_history_keeps_the_stored_series(self):
+        stored = self.series(100, 200.0, self.NOW - self.DAY)
+        for full in (ConnectionError("down"), self.series(20, 20.0)):
+            failed, shard, _ = self.run_us_refresh(stored, self.series(10, 20.0), full)
+            self.assertEqual([record["ticker"] for record in failed], ["AAPL"])
+            self.assertIn("restated adjusted closes", failed[0]["error"])
+            self.assertEqual(shard["daily"], stored)
+
+    def test_horizons_take_the_same_weekday_across_a_clock_change(self):
+        # New York midnight is 05:00Z until 8 March 2026 and 04:00Z after it.
+        import datetime as dt
+        start = int(dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc).timestamp())
+        daily = []
+        for i in range(75):
+            day = start + i * self.DAY
+            if dt.datetime.fromtimestamp(day, dt.timezone.utc).weekday() < 5:
+                daily.append({"t": day + (5 if day < start + 66 * self.DAY else 4) * 3600, "c": 100.0 + i})
+        daily = [row for row in daily if row["t"] < start + 71 * self.DAY]  # last: Thursday 12 March (day 70)
+        row = mod.summary_row(self.instrument("us", "AAPL"), daily, "2026-03-12T21:00:00Z")
+        self.assertEqual((row["latestPrice"], row["price1w"]), (170.0, 163.0), "one week before is Thursday 5 March")
+        self.assertAlmostEqual(row["return1w"], 170 / 163 - 1)
+        self.assertAlmostEqual(row["return7d"], 170 / 163 - 1)
+
+    def test_table_rows_hold_every_field_the_page_reads_and_nothing_else(self):
+        import re
+        page = "".join((SCRIPT.parents[2] / "frontend/analytics/markets" / name).read_text() for name in ("core.js", "dashboard.js"))
+        used = set(re.findall(r"\brow\??\.(\w+)", page)) | set(re.findall(r"key:'((?:price|return|latestPrice|previousPrice)\w*)'", page))
+        used -= {"t", "c", "scrollIntoView", "price"}  # bars, a table element, a filter chip
+        self.assertEqual(used - set(mod.TABLE_FIELDS), set())
+        daily = [{"t": 1_700_000_000 + i * self.DAY, "c": 104_234.56 + i} for i in range(400)]
+        row = mod.summary_row(self.instrument("crypto", "BTC", "BTCUSDT"), daily, "2026-01-01T00:00:00Z")
+        table = mod.table_row(row)
+        self.assertEqual(table["latestPrice"], 104_633.56)
+        self.assertAlmostEqual(table["return1y"], row["return1y"], places=6)
+        self.assertNotIn("spark30", table)
+        self.assertEqual(mod.table_row({"latestPrice": 0.000001234567891})["latestPrice"], 0.00000123456789)
+
+    def test_crypto_run_does_not_hide_us_failures(self):
+        us, btc = self.instrument("us", "AAPL"), self.instrument("crypto", "BTC", "BTCUSDT")
+        broken = {"market": "us", "ticker": "AAPL", "provider": "fintable", "providerSymbol": "AAPL", "error": "boom"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "public"
+            for item in (us, btc):
+                self.write_shard(root, item)
+            now = iso(int(time.time()))
+            mod.aggregate(root, [us, btc], now, [broken], refreshed={"us"})
+            mod.aggregate(root, [us, btc], now, [], refreshed={"crypto"})
+            health = mod.read_json(root / "health.json", {})
+            self.assertEqual((health["us"]["status"], health["crypto"]["status"]), ("partial", "complete"))
+            self.assertEqual(mod.read_json(root / "manifest.json", {})["failedSymbols"], [broken])
+            mod.aggregate(root, [us, btc], now, [], refreshed={"us"})
+            self.assertEqual(mod.read_json(root / "health.json", {})["status"], "complete")
+
+    def test_health_check_writes_nothing_and_does_not_pass_while_locked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "public"
+            root.mkdir()
+            args = mod.parser().parse_args(["--mode", "health-check", "--data-root", str(root)])
+            self.assertEqual(mod.run(args), 2)
+            self.assertEqual([p for p in Path(tmp).rglob("*") if p != root], [])
+
 
 if __name__ == "__main__":
     unittest.main()

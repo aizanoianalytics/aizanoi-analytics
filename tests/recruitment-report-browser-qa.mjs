@@ -66,7 +66,7 @@ try {
   await page.selectOption('#mrMonth', ['2025-Q1']);
   await page.locator('#mrPrint').click();
   const printed = page.frameLocator('#mrFrame');
-  await printed.locator('.cover .tile b').first().waitFor();
+  await printed.locator('.cover .tile b').first().waitFor({ state: 'attached' }); // the print frame is hidden by design
   assert.deepEqual((await printed.locator('.cover .tile b').allTextContents()).slice(0, 2), ['3', '3']);
   assert.match(await page.locator('#mrFrame').getAttribute('srcdoc'), /2025-01_2025-02_2025-03/);
 

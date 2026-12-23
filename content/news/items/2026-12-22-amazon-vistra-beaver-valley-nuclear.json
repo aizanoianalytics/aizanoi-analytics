@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-22-amazon-vistra-beaver-valley-nuclear",
+  "title": "Amazon signs 20-year nuclear power deal and backs 960 MW SMR study",
+  "summary": "Amazon signed a 20-year power purchase agreement for the full 1,872 MW of existing capacity at Vistra's Beaver Valley nuclear plant in Pennsylvania, with supply starting January 1, 2027 and ramping fully by January 1, 2029. Separately, Vistra and X-energy agreed to study building a 12-unit Xe-100 small modular reactor facility adding up to 960 MW to the PJM grid, with Amazon funding development and holding an option for a long-term power purchase if the project proves feasible. The companies said electricity from both sites would continue to flow into the PJM grid.",
+  "category": "economy-markets",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "Vistra",
+      "url": "https://investor.vistracorp.com/news-events/news-releases/detail/348/vistra-amazon-and-x-energy-partner-to-advance-development-of-1-gigawatt-advanced-nuclear-project-in-pjm",
+      "publishedAt": "2026-12-21T00:00:00Z"
+    },
+    {
+      "publisher": "POWER Magazine",
+      "url": "https://www.powermag.com/vistra-x-energy-confirm-amazon-backed-960-mw-nuclear-smr-plans-at-beaver-valley/",
+      "publishedAt": "2026-12-21T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "amazon",
+    "vistra",
+    "nuclear",
+    "small-modular-reactor"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-22T05:00:00Z",
+  "updatedAt": "2026-12-22T05:30:00Z",
+  "retrievedAt": "2026-12-22T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,7 +1,7 @@
 {
   "id": "2026-09-21-weekly-tech-tsmc-capacity-crunch",
   "title": "TSMC's capacity crunch becomes the binding constraint as Microsoft, Google and AWS all push for more silicon",
-  "summary": "The thread that ties the week's biggest technology stories together is not a product launch but a foundry booking. Microsoft is reportedly negotiating with TSMC for more than 300,000 Maia 300 units of capacity for 2027, an order that dwarfs the tens of thousands of Maia 200 chips Microsoft has shipped. Morgan Stanley has estimated Google could produce more than 5 million TPU chips next year on TSMC's N3P process, while AWS's Trainium2 fleet, training and serving Claude through Project Rainier, is already approaching one million units and Trainium4 is slated to move to 2 nanometre by the end.",
+  "summary": "The thread that ties the week's biggest technology stories together is not a product launch but a foundry booking. Microsoft is reportedly negotiating with TSMC for more than 300,000 Maia 300 units of capacity for 2027, an order that dwarfs the tens of thousands of Maia 200 chips Microsoft has shipped. Morgan Stanley has estimated Google could produce more than 5 million TPU chips next year on TSMC's N3P process, while AWS's Trainium2 fleet, training and serving Claude through Project Rainier, is already approaching one million units and Trainium4 is slated to move to 2 nanometre.",
   "category": "technology",
   "priority": 65,
   "kind": "weekly",

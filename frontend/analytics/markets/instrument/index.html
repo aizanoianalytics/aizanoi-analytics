@@ -2,13 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Instrument workspace — Aizanoi Markets</title>
-<meta name="description" content="Explore a market instrument across selectable timeframes with configurable technical indicators and oscillators.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Price chart — Aizanoi Markets</title>
+<meta name="description" content="Closing-price chart of one stock or crypto asset, with moving averages, RSI, MACD and a price history table.">
 <meta name="robots" content="noindex,follow">
 <meta name="theme-color" content="#eef4ff">
 <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/styles/tokens.css">
 <link rel="stylesheet" href="/analytics/markets/markets.css">
+<link rel="stylesheet" href="/analytics/markets/markets-ux.css">
 </head>
 <body>
 <header class="market-head">
@@ -17,7 +20,7 @@
 </header>
 <main class="instrument-main">
 <div data-instrument-root>
-  <p class="market-loading">Loading the static instrument snapshot…</p>
+  <p class="market-loading">Loading the price history…</p>
 </div>
 </main>
 <script type="module" src="/analytics/markets/instrument/app.js"></script>

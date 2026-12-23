@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-11-anthropic-catastrophic-risk-model-7",
+  "title": "Anthropic lifts its own catastrophic-risk rating as Model 7 proves harder to judge",
+  "summary": "Anthropic raised its assessment of catastrophic risk from automated AI research to \"uncertain\" from \"low\", and said misalignment risk remains \"low\" but has risen since August. The company blamed its internal Model 7, which it calls substantially more capable than the models covered in August, and weak industry-wide protection of model weights. It has delayed pretraining of its next frontier model until January and shifted more than 100 staff into alignment and security work.",
+  "category": "ai",
+  "priority": 86,
+  "sources": [
+    {
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/news/risk-report-updates",
+      "publishedAt": "2026-12-10T18:00:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://malaysia.news.yahoo.com/anthropic-raises-catastrophic-ai-risk-032142619.html",
+      "publishedAt": "2026-12-11T03:24:00Z"
+    },
+    {
+      "publisher": "Al Jazeera",
+      "url": "https://aljazeera.com/economy/2026/12/11/anthropic-says-catastrophic-ai-risks-have-grown-since-last-assessment",
+      "publishedAt": "2026-12-11T04:00:00Z"
+    }
+  ],
+  "tags": [
+    "anthropic",
+    "ai-safety",
+    "frontier-models",
+    "risk"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-11T05:00:00Z",
+  "updatedAt": "2026-12-11T05:20:00Z",
+  "retrievedAt": "2026-12-11T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

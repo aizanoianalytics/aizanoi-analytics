@@ -1,0 +1,43 @@
+{
+  "id": "2026-12-14-weekly-ai-buildout-power-credit",
+  "title": "Power, credit and the quiet repricing of the AI build-out",
+  "summary": "The week's most consequential AI news was financial. Nscale paused its flagship West Virginia campus while it looks for full financing, and Dell fell 8.8% on its exposure, holding leases with about $2.54bn of initial rent payments. Oracle reports on Monday with five-year credit default swaps near 400 basis points, wider than the average single-B borrower, against a $664bn backlog that depends heavily on one customer. Demand forecasts remain enormous; the cost of carrying the construction has become the central question.",
+  "category": "technology",
+  "priority": 71,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "analysis",
+    "ai-capex",
+    "credit",
+    "data-centres"
+  ],
+  "sources": [
+    {
+      "publisher": "ETF.net",
+      "url": "https://etf.net/news/sp-500-steadies-after-rout-2026-12-11",
+      "publishedAt": "2026-12-11T21:00:00Z"
+    },
+    {
+      "publisher": "InvestingLive",
+      "url": "https://investinglive.com/stocks/oracle-earnings-are-the-most-important-event-next-week-as-the-market-focuses-on-data-center-capex/",
+      "publishedAt": "2026-12-13T00:00:00Z"
+    },
+    {
+      "publisher": "Morningstar",
+      "url": "https://www.morningstar.com/stocks/what-watch-oracle-earnings-amid-ai-financing-worries",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    }
+  ],
+  "kind": "weekly",
+  "week": "2026-W51"
+}

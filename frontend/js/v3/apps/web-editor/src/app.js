@@ -82,27 +82,30 @@ function isHtmlFile(node){
 }
 async function textOf(filesystem,node){
   if(!node)return '';
-  const blob=await filesystem.readFileBlob(node.id);
-  return blob?blob.text():'';
+  const content=await filesystem.readFileText(node.id);
+  if(!content)throw new Error(`${node.name} can no longer be read.`);
+  if(content.binary)throw new Error(`${node.name} is not a text file.`);
+  return content.text;
 }
-function mergeLegacySources(html='',css='',js=''){
+/* Replacement functions, not strings: `$&`, `$'` or `$$` in the author's code must stay as written. */
+export function mergeLegacySources(html='',css='',js=''){
   let documentSource=String(html||'').trim()||'<!doctype html><html><head></head><body></body></html>';
   const style=String(css||'').trim();
   const script=String(js||'').trim().replace(/<\/script/gi,'<\\/script');
   if(style){
     const styleTag=`\n<style>\n${style}\n</style>\n`;
-    documentSource=/<\/head>/i.test(documentSource)?documentSource.replace(/<\/head>/i,`${styleTag}</head>`):`${styleTag}${documentSource}`;
+    documentSource=/<\/head>/i.test(documentSource)?documentSource.replace(/<\/head>/i,()=>`${styleTag}</head>`):`${styleTag}${documentSource}`;
   }
   if(script){
     const scriptTag=`\n<script>\n${script}\n</script>\n`;
-    documentSource=/<\/body>/i.test(documentSource)?documentSource.replace(/<\/body>/i,`${scriptTag}</body>`):`${documentSource}${scriptTag}`;
+    documentSource=/<\/body>/i.test(documentSource)?documentSource.replace(/<\/body>/i,()=>`${scriptTag}</body>`):`${documentSource}${scriptTag}`;
   }
   return documentSource;
 }
 
 export async function mountWebEditor({container,options,capabilities}){
   const {filesystem,dialog,notifications,sound}=capabilities;
-  let editorFolderId=null,fileId=null,fileName='Untitled.html',lastSavedAt=null;
+  let editorFolderId=null,fileId=null,fileVersion=null,fileName='Untitled.html',lastSavedAt=null;
   const revision=createRevisionTracker();
   let loadSeq=0,closed=false,tabEscape=false,tabIndent=true;
   try{tabIndent=localStorage.getItem('aizanoi-web-editor-tab')!=='focus';}catch{}
@@ -126,7 +129,7 @@ export async function mountWebEditor({container,options,capabilities}){
         <p class="az-sr-only" role="status" data-web-tab-live></p>
       </section>
       <section class="az-web-editor-preview" aria-label="Preview">
-        <span class="az-web-editor-security">sandboxed preview</span>
+        <span class="az-web-editor-security">Preview · runs apart from this site</span>
         <iframe class="az-web-editor-frame" data-web-preview title="Web project preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
         <div class="az-web-editor-preview-state" data-web-preview-state hidden></div>
         <section class="az-web-editor-console" aria-label="Preview console">
@@ -146,6 +149,11 @@ export async function mountWebEditor({container,options,capabilities}){
   </div>`;
 
   const editor=container.querySelector('[data-web-source]');
+  const drafts=filesystem.createDraftKeeper({
+    key:'web-editor',
+    snapshot:()=>revision.dirty?{text:editor.value,fileId,fileVersion,fileName}:null,
+  });
+  const report=(error)=>{notifications.notify('Web Editor',`${error?.message||'Something went wrong.'} Your current text was kept.`,'error');};
   const statusEl=container.querySelector('[data-web-status]');
   const preview=container.querySelector('[data-web-preview]');
   const previewState=container.querySelector('[data-web-preview-state]');
@@ -161,18 +169,21 @@ export async function mountWebEditor({container,options,capabilities}){
   editor.value=source;
 
   function renderState(message=''){
+    drafts.changed();
+    statusEl.classList.toggle('is-error',/^Preview (?:error|unavailable)/.test(message));
     if(message){statusEl.textContent=message;return;}
     if(revision.dirty){statusEl.textContent=`${fileName} · unsaved changes`;return;}
     if(fileId){
       statusEl.textContent=lastSavedAt?`${fileName} · saved ${lastSavedAt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:`${fileName} · saved in Editor`;
       return;
     }
-    statusEl.textContent=`${fileName} · local draft`;
+    statusEl.textContent=`${fileName} · not saved yet`;
   }
   function clearPreviewTimer(){
     if(previewTimer!==null){clearTimeout(previewTimer);previewTimer=null;}
   }
-  function showPreviewState(message){
+  function showPreviewState(message,kind='wait'){
+    previewState.dataset.kind=kind; // an error is a strip under the page: what was drawn before it stays readable
     previewState.textContent=message;
     previewState.hidden=false;
   }
@@ -197,10 +208,12 @@ export async function mountWebEditor({container,options,capabilities}){
   }
   function postPendingPreview(){
     if(!pendingPreview||!preview.contentWindow)return;
-    preview.contentWindow.postMessage({type:MESSAGE_RUN,runId:pendingPreview.runId,source:{html:pendingPreview.html,css:'',js:''}},'*');
+    preview.contentWindow.postMessage({type:MESSAGE_RUN,runId:pendingPreview.runId,source:{html:pendingPreview.html}},'*');
   }
   function runPreview(){
     source=editor.value;
+    // Authored code can hang the page (an endless loop), so the draft is stored before it runs.
+    drafts.flush();
     const runId=++previewRunId;
     pendingPreview={runId,html:source};
     clearPreviewTimer();
@@ -211,8 +224,8 @@ export async function mountWebEditor({container,options,capabilities}){
     previewTimer=setTimeout(()=>{
       previewTimer=null;
       if(!pendingPreview||pendingPreview.runId!==runId)return;
-      showPreviewState('Preview could not start. The server preview policy may be missing or blocked.');
-      renderState('Preview unavailable · check server preview policy');
+      showPreviewState('The preview could not start. Reload the page and try again.');
+      renderState('Preview unavailable');
     },2200);
     sound.play('click');
   }
@@ -241,18 +254,16 @@ export async function mountWebEditor({container,options,capabilities}){
     if(event.data.type===MESSAGE_ERROR){
       clearPreviewTimer();
       const message=String(event.data.message||'Runtime error').split('\n')[0].slice(0,180);
-      showPreviewState(`Preview error: ${message}`);
+      showPreviewState(`Preview error: ${message}`,'error');
       renderState('Preview error');
     }
   }
 
   async function ensureEditorFolder(){
-    if(editorFolderId&&await filesystem.getNode(editorFolderId))return editorFolderId;
+    const known=editorFolderId?await filesystem.locateNode(editorFolderId):null;
+    if(known&&!known.trashed)return editorFolderId;
     const documents=await filesystem.getNode(filesystem.documentsId);
-    const rootId=documents?.parent||filesystem.documentsId;
-    const children=await filesystem.childrenOf(rootId);
-    let folder=children.find((node)=>node.kind==='folder'&&String(node.name||'').trim().toLowerCase()==='editor');
-    if(!folder)folder=await filesystem.createFolder({name:'Editor',parent:rootId});
+    const folder=await filesystem.ensureFolder({name:'Editor',parent:documents?.parent||filesystem.documentsId});
     editorFolderId=folder.id;
     return editorFolderId;
   }
@@ -260,14 +271,14 @@ export async function mountWebEditor({container,options,capabilities}){
   function saveFile(asNew=false){if(saving)return saving;saving=writeFile(asNew).finally(()=>{saving=null;});return saving;}
   async function writeFile(asNew){
     const generation=revision.generation,targetId=fileId;
-    let savedName=fileName;
+    let savedName=fileName,expectedVersion=fileVersion;
     await ensureEditorFolder();
     let target=targetId&&!asNew?await filesystem.getNode(targetId):null;
     if(target&&target.parent!==editorFolderId)target=null;
     if(!target){
       const requested=await dialog.prompt({
         title:asNew?'Save HTML as':'Save Web Editor file',
-        message:'The complete page is stored locally as one HTML file in Workspace / Editor.',
+        message:'The whole page is kept as one HTML file in Workspace / Editor, in this browser.',
         label:'File name',
         defaultValue:fileName==='Untitled.html'?'My Web Page.html':fileName,
         confirmLabel:'Save'
@@ -283,22 +294,32 @@ export async function mountWebEditor({container,options,capabilities}){
       }
       target=existing||null;
       savedName=nextName;
+      expectedVersion=existing&&existing.id===targetId?fileVersion:undefined;
     }else{
       savedName=target.name;
     }
     if(closed||generation!==revision.generation)return false;
-    const snap=revision.snapshot(),blob=new Blob([editor.value],{type:HTML_MIME});
-    let savedId;
-    if(target){
-      await filesystem.updateFileContent(target.id,blob);
-      savedId=target.id;
-    }else{
-      const created=await filesystem.createFile({name:savedName,parent:editorFolderId,blob,mime:HTML_MIME});
-      savedId=created.id;
+    const write=async()=>{
+      const snap=revision.snapshot(),blob=new Blob([editor.value],{type:HTML_MIME});
+      const node=target
+        ?await filesystem.updateFileContent(target.id,blob,{expectedVersion})
+        :await filesystem.createFile({name:savedName,parent:editorFolderId,blob,mime:HTML_MIME});
+      return{snap,node};
+    };
+    let result;
+    try{result=await write();}
+    catch(error){
+      if(error?.code!=='conflict'||closed||generation!==revision.generation)throw error;
+      const choice=await dialog.confirm({title:'File changed elsewhere',message:`"${savedName}" was changed in another window or tab after you opened it. Overwrite that version, or save your code as a second file?`,kind:'warn',confirmLabel:'Overwrite',secondaryLabel:'Save a copy',cancelLabel:'Cancel'});
+      if(closed||generation!==revision.generation||!['ok','secondary'].includes(choice))return false;
+      if(choice==='ok')expectedVersion=undefined;else target=null;
+      result=await write();
     }
+    const {snap,node}=result;
     if(closed||!revision.markSaved(snap))return false;
-    fileId=savedId;
-    fileName=savedName;
+    fileId=node.id;
+    fileVersion=node.contentVersion??null;
+    fileName=savedName=node.name;
     lastSavedAt=new Date();
     renderState();
     sound.play('notification');
@@ -307,7 +328,7 @@ export async function mountWebEditor({container,options,capabilities}){
   }
   async function resolveUnsaved(){
     const generation=revision.generation;
-    if(saving)await saving;
+    if(saving)await saving.catch(()=>{});
     if(closed||generation!==revision.generation)return false;
     if(!revision.dirty)return true;
     const choice=await dialog.confirm({
@@ -330,11 +351,11 @@ export async function mountWebEditor({container,options,capabilities}){
     const editRev=revision.snapshot().rev;
     await ensureEditorFolder();
     const folder=await filesystem.getNode(folderId);
-    if(!folder||folder.kind!=='folder')return false;
+    if(!folder||folder.kind!=='folder')throw new Error('This project folder no longer exists.');
     const children=await filesystem.childrenOf(folder.id);
     const byName=new Map(children.filter((node)=>node.kind==='file').map((node)=>[String(node.name||'').toLowerCase(),node]));
     const htmlNode=byName.get('index.html')||byName.get('index.htm');
-    if(!htmlNode)return false;
+    if(!htmlNode)throw new Error(`${folder.name} has no index.html.`);
     const [html,css,js]=await Promise.all([
       textOf(filesystem,htmlNode),
       textOf(filesystem,byName.get('style.css')),
@@ -345,10 +366,11 @@ export async function mountWebEditor({container,options,capabilities}){
     source=mergeLegacySources(html,css,js);
     editor.value=source;
     fileId=null;
+    fileVersion=null;
     fileName=validHtmlName(folder.name)||'Imported project.html';
     revision.baseline();revision.markDirty();
     lastSavedAt=null;
-    renderState(`${folder.name} · legacy project loaded · save to convert`);
+    renderState(`${folder.name} · older project with three files · save to turn it into one`);
     runPreview();
     return true;
   }
@@ -359,11 +381,15 @@ export async function mountWebEditor({container,options,capabilities}){
     const editRev=revision.snapshot().rev;
     await ensureEditorFolder();
     const file=await filesystem.getNode(nextFileId);
-    if(!file||file.kind!=='file'||!isHtmlFile(file))return false;
+    if(!file||file.kind!=='file')throw new Error('This file no longer exists.');
+    if(!isHtmlFile(file))throw new Error(`${file.name} is not an HTML file.`);
     const parent=await filesystem.getNode(file.parent);
     if(closed||seq!==loadSeq||revision.snapshot().rev!==editRev)return false;
-    if(parent?.kind==='folder'&&parent.parent===editorFolderId){
-      return loadLegacyProject(parent.id,{skipUnsaved:true});
+    // Only the main page of an old three-file project is merged; any other page in a subfolder opens as itself.
+    if(parent?.kind==='folder'&&parent.parent===editorFolderId&&/^index\.html?$/i.test(file.name)){
+      const siblings=await filesystem.childrenOf(parent.id);
+      if(closed||seq!==loadSeq)return false;
+      if(siblings.some((node)=>/^(?:style\.css|script\.js)$/i.test(node.name)))return loadLegacyProject(parent.id,{skipUnsaved:true});
     }
     const text=await textOf(filesystem,file);
     if(closed||seq!==loadSeq)return false;
@@ -371,10 +397,11 @@ export async function mountWebEditor({container,options,capabilities}){
     source=text;
     editor.value=source;
     fileId=file.parent===editorFolderId?file.id:null;
+    fileVersion=file.contentVersion??null;
     fileName=validHtmlName(file.name)||'Imported.html';
     revision.baseline();
     lastSavedAt=file.updatedAt?new Date(file.updatedAt):null;
-    renderState(fileId?'':'Opened outside Editor · Save will copy this file to Editor');
+    renderState(fileId?'':'This file is outside the Editor folder · Save makes a copy there');
     runPreview();
     return true;
   }
@@ -389,7 +416,7 @@ export async function mountWebEditor({container,options,capabilities}){
     }).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
     projectList.innerHTML=entries.length?entries.map((node)=>{
       const legacy=node.kind==='folder';
-      return `<button class="az-web-editor-project" type="button" data-web-open-id="${esc(node.id)}" data-web-open-kind="${legacy?'legacy':'file'}"><span><strong>${esc(node.name)}</strong><small>${legacy?'Legacy 3-file project · opens as one HTML file':'Single HTML file'}</small></span><b>Open</b></button>`;
+      return `<button class="az-web-editor-project" type="button" data-web-open-id="${esc(node.id)}" data-web-open-kind="${legacy?'legacy':'file'}"><span><strong>${esc(node.name)}</strong><small>${legacy?'Older project with three files · opens as one':'HTML file'}</small></span><b>Open</b></button>`;
     }).join(''):'<p class="az-web-editor-empty">No saved HTML files yet.</p><button class="az-button az-button-primary az-web-editor-empty-action" type="button" data-web-action="save">Save this page as the first one</button>';
   }
   async function newFile(){
@@ -398,6 +425,7 @@ export async function mountWebEditor({container,options,capabilities}){
     source=DEFAULT_DOCUMENT;
     editor.value=source;
     fileId=null;
+    fileVersion=null;
     fileName='Untitled.html';
     loadSeq+=1;
     revision.baseline();
@@ -421,8 +449,11 @@ export async function mountWebEditor({container,options,capabilities}){
       if(!tabIndent||event.shiftKey||tabEscape||event.ctrlKey||event.altKey||event.metaKey)return;
       event.preventDefault();
       const node=event.target,start=node.selectionStart,end=node.selectionEnd;
-      node.setRangeText('  ',start,end,'end');
-      node.dispatchEvent(new Event('input',{bubbles:true}));
+      // execCommand is the only insertion that stays in the browser's undo history; it fires `input` itself.
+      if(!document.execCommand?.('insertText',false,'  ')){
+        node.setRangeText('  ',start,end,'end');
+        node.dispatchEvent(new Event('input',{bubbles:true}));
+      }
       return;
     }
     if(event.target.matches('[data-web-source]')&&tabEscape&&event.key!=='Tab'&&event.key!=='Shift'&&event.key!=='Escape')tabEscape=false;
@@ -431,7 +462,7 @@ export async function mountWebEditor({container,options,capabilities}){
     if(event.key.toLowerCase()==='s'){
       event.preventDefault();
       event.stopPropagation();
-      saveFile(event.shiftKey).catch((error)=>notifications.notify('Web Editor',error.message,'error'));
+      saveFile(event.shiftKey).catch(report);
     }
   };
   const handleClick=async(event)=>{
@@ -450,13 +481,11 @@ export async function mountWebEditor({container,options,capabilities}){
         return;
       }
       if(action==='run')runPreview();
-      else if(action==='save')await saveFile(false);
+      else if(action==='save'){if(await saveFile(false))hideProjects('editor');}
       else if(action==='saveas')await saveFile(true);
       else if(action==='new')await newFile();
       else if(action==='open'){if(!projectPanel.hidden)hideProjects();else{await refreshFiles();showProjects();}}
-    }catch(error){
-      notifications.notify('Web Editor',`${error.message||'Something went wrong.'} Your current text was kept.`,'error');
-    }
+    }catch(error){report(error);}
   };
 
   const handleBlur=()=>{tabEscape=false;};
@@ -468,15 +497,36 @@ export async function mountWebEditor({container,options,capabilities}){
   container.addEventListener('click',handleClick);
   window.addEventListener('message',handlePreviewMessage);
 
+  function open(newOptions){
+    if(newOptions?.fileId){if(newOptions.fileId!==fileId||!revision.dirty)loadFile(newOptions.fileId).catch(report);}
+    else if(newOptions?.projectFolderId)loadLegacyProject(newOptions.projectFolderId).catch(report);
+  }
+  function recover(draft){
+    source=draft.text;
+    editor.value=source;
+    fileId=typeof draft.fileId==='string'?draft.fileId:null;
+    fileVersion=draft.fileVersion??null;
+    fileName=validHtmlName(draft.fileName)||'Untitled.html';
+    revision.baseline();revision.markDirty();
+    // Not run automatically: this may be the very code that froze the page.
+    showPreviewState('Recovered unsaved code. Press Run to preview it.');
+    renderState(`${fileName} · recovered unsaved code`);
+  }
+
   await ensureEditorFolder();
-  if(options?.fileId)await loadFile(options.fileId,{skipUnsaved:true});
-  else if(options?.projectFolderId)await loadLegacyProject(options.projectFolderId,{skipUnsaved:true});
-  else {renderState();runPreview();}
+  const draft=drafts.read();
+  if(draft){recover(draft);queueMicrotask(()=>open(options));}
+  else{
+    const opened=options?.fileId?await loadFile(options.fileId,{skipUnsaved:true}).catch(report)
+      :options?.projectFolderId?await loadLegacyProject(options.projectFolderId,{skipUnsaved:true}).catch(report):false;
+    if(!opened){renderState();runPreview();}
+  }
   queueMicrotask(()=>editor.focus({preventScroll:true}));
 
   return{
     cleanup(){
       closed=true;loadSeq+=1;
+      drafts.dispose();
       editor.removeEventListener('blur',handleBlur);
       clearTimeout(tabTimer);
       editor.removeEventListener('input',handleInput);
@@ -488,10 +538,12 @@ export async function mountWebEditor({container,options,capabilities}){
       pendingPreview=null;
       preview.removeAttribute('src');
     },
-    onOpen(newOptions){
-      if(newOptions?.fileId)loadFile(newOptions.fileId).catch((error)=>notifications.notify('Web Editor',error.message,'error'));
-      else if(newOptions?.projectFolderId)loadLegacyProject(newOptions.projectFolderId).catch((error)=>notifications.notify('Web Editor',error.message,'error'));
-    },
-    beforeClose(){return resolveUnsaved();}
+    onOpen:open,
+    async beforeClose(){
+      // The shell only sees true or false, so a failed save has to be explained here.
+      const allowed=await resolveUnsaved().catch((error)=>{report(error);return false;});
+      if(allowed)drafts.release();
+      return allowed;
+    }
   };
 }

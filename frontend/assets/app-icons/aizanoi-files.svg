@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Files">
+<defs><linearGradient id="filesb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6db4f5"/><stop offset="1" stop-color="#2467c4"/></linearGradient><linearGradient id="filess" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#filesb)"/>
+<path d="M17 33a7 7 0 0 1 7-7h15l8 8h25a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H24a7 7 0 0 1-7-7z" fill="#fff" fill-opacity=".72"/><path d="M17 45h62v22a7 7 0 0 1-7 7H24a7 7 0 0 1-7-7z" fill="#fff"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#filess)" stroke-width="1.5"/>
+</svg>

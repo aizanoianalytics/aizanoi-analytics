@@ -3,7 +3,7 @@ function assertId(owner,name){if(!String(owner?.[name]||'').trim())throw new Err
 
 export function resolveWebEditorCapabilities({capabilities={}}={}){
   const {filesystem,dialog,notifications,sound}=capabilities;
-  for(const name of ['allNodes','childrenOf','createFile','createFolder','getNode','readFileBlob','updateFileContent'])assertFunction(filesystem,name);
+  for(const name of ['allNodes','childrenOf','createDraftKeeper','createFile','ensureFolder','getNode','locateNode','readFileText','updateFileContent'])assertFunction(filesystem,name);
   assertId(filesystem,'documentsId');
   for(const name of ['prompt','confirm'])assertFunction(dialog,name);
   assertFunction(notifications,'notify');

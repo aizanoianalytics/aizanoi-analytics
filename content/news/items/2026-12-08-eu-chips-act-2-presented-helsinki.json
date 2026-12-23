@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-08-eu-chips-act-2-presented-helsinki",
+  "title": "Brussels takes Chips Act 2.0 to industry with demand, not subsidies, at the centre",
+  "summary": "European Commission vice-president Henna Virkkunen presented the Chips Act 2.0 proposal at a Helsinki roundtable on 4 December, asking companies to signal future chip needs early and to invest alongside public money. The proposal, adopted in June, shifts emphasis from adding capacity towards stimulating demand for European chips and closing gaps in defence, automotive, health and computing infrastructure. She wants a swift agreement between the Parliament and the Council. The same day Finland's VTT broke ground on a 500 million euro semiconductor and quantum hub due in 2029.",
+  "category": "technology",
+  "priority": 54,
+  "sources": [
+    {
+      "publisher": "European Commission",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/executive-vice-president-virkkunen-presents-chips-act-20-high-level-roundtable-semiconductors",
+      "publishedAt": "2026-12-04T00:00:00Z"
+    },
+    {
+      "publisher": "Chip Dispatch",
+      "url": "https://chipdispatch.com/articles/vtt-breaks-ground-on-500m-kvanttinova-chip-and-quantum-hub-in-espoo",
+      "publishedAt": "2026-12-06T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "european-union",
+    "semiconductors",
+    "industrial-policy",
+    "finland"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-08T04:45:00Z",
+  "updatedAt": "2026-12-08T05:02:00Z",
+  "retrievedAt": "2026-12-08T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

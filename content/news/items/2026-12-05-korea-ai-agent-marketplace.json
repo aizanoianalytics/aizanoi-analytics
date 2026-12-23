@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-05-korea-ai-agent-marketplace",
+  "title": "South Korea opens a government-backed marketplace for AI agents",
+  "summary": "South Korea's science ministry and the National Information Society Agency launched an AI agent marketplace built by a Kakao-led consortium, where developers can register agents, MCP tools and skills and users can trial them before buying. A travel agent made with Nol Universe plans itineraries and links to flight, hotel and tour bookings. The government plans to list 12 agents and tools, run registration reviews and test performance and safety with a public panel.",
+  "category": "ai",
+  "priority": 60,
+  "sources": [
+    {
+      "publisher": "Seoul Economic Daily",
+      "url": "https://en.sedaily.com/business/2026/12/04/korea-launches-ai-agent-marketplace-with-travel-assistant",
+      "publishedAt": "2026-12-04T05:14:00Z"
+    },
+    {
+      "publisher": "Aju Press",
+      "url": "https://www.ajupress.com/view/20261204150516832",
+      "publishedAt": "2026-12-04T06:05:00Z"
+    }
+  ],
+  "tags": [
+    "south-korea",
+    "ai-agents",
+    "policy"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-05T05:45:00Z",
+  "updatedAt": "2026-12-05T05:45:00Z",
+  "retrievedAt": "2026-12-05T05:35:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

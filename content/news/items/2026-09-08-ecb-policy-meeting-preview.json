@@ -1,16 +1,21 @@
 {
   "id": "2026-09-08-ecb-policy-meeting-preview",
-  "title": "ECB set to keep rates at 2.25% in Thursday's Berlin meeting preview",
-  "summary": "The European Central Bank's Governing Council meets September 9-10 in Berlin, hosted by the Deutsche Bundesbank, with the rate decision and Christine Lagarde's press conference scheduled for the second day. The deposit facility rate has been held at 2.25% since the June 11 hike from 2.00%, and the July 23 meeting kept the three key rates unchanged. Market pricing is split on whether the September decision marks the end of the post-energy-shock tightening or the start of a more sustained pause, with new staff macroeconomic projections adding the usual projection-meeting weight.",
+  "title": "ECB goes into Thursday's Berlin decision at 2.25% with a hike to 2.50% expected",
+  "summary": "The European Central Bank's Governing Council meets September 9-10 in Berlin with the rate decision and Christine Lagarde's press conference scheduled for the second day. The deposit facility rate has been held at 2.25% since the June 11 hike from 2.00%, and the July 23 meeting kept the three key rates unchanged. All 65 economists in a Reuters poll expect a quarter-point hike, and the debate is over whether it marks the end of the post-energy-shock tightening or the start of a more sustained pause, with new staff macroeconomic projections also due.",
   "category": "economy-markets",
   "priority": 65,
   "publishedAt": "2026-09-08T11:00:00Z",
-  "updatedAt": "2026-09-08T11:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-08T10:52:54Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier headline said the ECB was set to keep rates at 2.25%; economists and markets expected a quarter-point hike to 2.50%.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["ECB", "deposit facility rate", "Berlin", "Lagarde", "euro area inflation", "monetary policy"],
   "sources": [{
     "publisher": "Wall Street Economicists",

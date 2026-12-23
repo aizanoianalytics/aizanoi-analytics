@@ -20,14 +20,15 @@ test('landing pages share skip link, tokens, current-page nav, main target and p
   }
 });
 
-test('Arcade is English and its share metadata matches the sixteen-experience catalog', () => {
+test('Arcade is English and its share metadata matches the nineteen-experience catalog', () => {
   const html = read('frontend/arcade/index.html');
   assert.doesNotMatch(html, /Hemen Oyna|Uyanışı|Antik|mahzen/);
   assert.doesNotMatch(html, /Aizanoi Wars/);
   assert.match(html, /Aizanoi Factory/);
+  assert.match(html, /Kasaba Arena/);
   for (const m of html.match(/<meta (?:property="og:description"|name="twitter:description"|name="description") content="[^"]*"/g)) {
     assert.doesNotMatch(m, /\bfour\b/i, m);
-    assert.match(m, /[Ss]ixteen/, m);
+    assert.match(m, /[Nn]ineteen/, m);
   }
   for (const game of ['Sudoku', 'Solitaire', 'Marble Serpent', 'Signal Snake', 'Survey Mines', 'Strata Breaker', 'Blockfall']) assert.match(html, new RegExp(`aria-label="Play ${game} in the AizanoiOS Arcade"`));
 });
@@ -82,7 +83,55 @@ test('landing.css is token-based and scoped to the landing body', () => {
   assert.ok(css.split('\n').length > 80, 'stylesheet must stay readable, not minified');
 });
 
-test('Labs prototype card does not pose as a launchable item', () => {
+test('Labs cards describe the two published experiments and open the app that plays them', () => {
   const html = read('frontend/labs/index.html');
-  assert.match(html, /Nothing to launch yet/);
+  assert.doesNotMatch(html, /Nothing to launch yet|awaiting input/i);
+  assert.equal((html.match(/<span class="badge is-prototype">Prototype<\/span><h2>/g) || []).length, 2);
+  assert.equal((html.match(/href="\/\?app=labs">Watch in AizanoiOS/g) || []).length, 2);
+});
+
+test('Forge describes the Arcade with the same catalog size as the Arcade page', async () => {
+  const count = (read('frontend/arcade/index.html').match(/<article class="card">/g) || []).length;
+  assert.equal(count, 19);
+  assert.match(read('frontend/forge/index.html'), /Nineteen games and experiences/);
+  const { createForgeApp } = await import('../frontend/js/v3/apps/forge/src/app.js');
+  const container = { innerHTML: '', addEventListener() {}, removeEventListener() {} };
+  await createForgeApp({ apps: { open() {} } }).mount(container);
+  assert.match(container.innerHTML, /Nineteen games and experiences/);
+  assert.doesNotMatch(container.innerHTML, /Four local/);
+});
+
+test('TV "Research notes" links open the notes they point to', async () => {
+  const html = read('frontend/tv/index.html');
+  const notes = [...html.matchAll(/<a class="button secondary small" href="#([^"]+)">Research notes/g)].map(([, id]) => id);
+  assert.equal(notes.length, 2);
+  for (const id of notes) assert.match(html, new RegExp(`<details id="${id}">`));
+  assert.match(html, /<script src="\/tv\/episodes\.js" defer><\/script>/);
+  const details = Object.fromEntries(notes.map((id) => [id, { tagName: 'DETAILS', open: false }]));
+  let click;
+  const scope = { location: { hash: `#${notes[0]}` }, document: { getElementById: (id) => details[id] || null, addEventListener: (type, handler) => { if (type === 'click') click = handler; } } };
+  new Function('globalThis', read('frontend/tv/episodes.js'))(scope);
+  assert.equal(details[notes[0]].open, true, 'a shared link arrives with its notes open');
+  assert.equal(details[notes[1]].open, false);
+  click({ target: { closest: () => ({ getAttribute: () => `#${notes[1]}` }) } });
+  assert.equal(details[notes[1]].open, true);
+  assert.doesNotThrow(() => click({ target: { closest: () => null } }));
+});
+
+test('each landing status badge keeps its own readable colour', () => {
+  const css = read('frontend/styles/landing.css');
+  const tokens = Object.fromEntries([...read('frontend/styles/tokens.css').split(':root[data-theme="dark"] {')[0].matchAll(/(--az-[\w-]+):\s*(#[0-9a-f]{6});/g)].map(([, name, value]) => [name, value]));
+  const badge = css.match(/\n\s+\.badge \{([^}]*)\}/)[1];
+  // Declared on the badge itself, otherwise the colour resolved on <body> is inherited and every status looks alike.
+  const share = Number(badge.match(/--fam-ink: color-mix\(in srgb, var\(--fam\) (\d+)%, #0b1220\)/)[1]) / 100;
+  const rgb = (hex) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
+  const mix = (a, b, part) => a.map((value, index) => value * part + b[index] * (1 - part));
+  const luminance = (color) => color.map((value) => value / 255).map((value) => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4).reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+  const statuses = [...css.matchAll(/\.badge\.(is-\w+) \{ --fam: var\((--az-[\w-]+)\); \}/g)];
+  assert.equal(statuses.length, 5);
+  for (const [, status, token] of statuses) {
+    const fam = rgb(tokens[token]), ink = mix(fam, rgb('#0b1220'), share), wash = mix(fam, [251, 253, 254], .1);
+    const contrast = (luminance(wash) + .05) / (luminance(ink) + .05);
+    assert.ok(contrast >= 4.5, `${status}: ${contrast.toFixed(2)}`);
+  }
 });

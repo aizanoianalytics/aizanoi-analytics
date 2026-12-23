@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-19-anthropic-pretraining-safeguards",
+  "title": "Anthropic to block pretraining research on its next Claude Opus model",
+  "summary": "Anthropic said it will block Claude from working on large-language-model pretraining starting with its next Opus model, covering training data, tokenizers, architectures, optimizers and scaling at every model size. The company said the restriction targets compute multipliers, algorithmic gains that cut the number of chips needed to train a model, which can spread through papers, leaked material or shared code and cannot be recalled. Blocked requests will fall back to an earlier model, and Anthropic said it delayed its next major pretraining run by at least six weeks.",
+  "category": "ai",
+  "priority": 80,
+  "sources": [
+    {
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+      "publishedAt": "2026-12-18T15:00:00Z"
+    },
+    {
+      "publisher": "The Straits Times (Reuters)",
+      "url": "https://www.straitstimes.com/world/united-states/anthropic-expands-claude-safeguards-on-ai-research",
+      "publishedAt": "2026-12-18T14:00:00Z"
+    }
+  ],
+  "tags": [
+    "anthropic",
+    "claude",
+    "safety",
+    "policy"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-19T05:00:00Z",
+  "updatedAt": "2026-12-19T05:05:00Z",
+  "retrievedAt": "2026-12-19T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

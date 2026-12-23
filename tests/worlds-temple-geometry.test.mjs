@@ -21,7 +21,7 @@ const EXPECTED_UNIQUE = FLANK_COLUMNS * 2 + (END_COLUMNS - 2) * 2; // corners li
 test('the temple declares the pseudodipteral 8x15 order in its own documentation', () => {
   assert.match(builders, /pseudodipteral 8x15/i,
     'the builder must document the order it reproduces');
-  assert.match(cityData, /Pseudodipteral Ionic temple/i,
+  assert.match(cityData, /Ionic temple with 8 by 15 columns, of the kind architects call pseudodipteral/i,
     'the city data must describe the temple as pseudodipteral Ionic');
 });
 

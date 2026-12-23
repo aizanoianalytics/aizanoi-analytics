@@ -34,7 +34,7 @@ test('page contains no inline executable script, inline style or event handler',
   assert.doesNotMatch(html, /javascript\s*:/i);
 
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)];
-  assert.equal(scripts.length, 7);
+  assert.equal(scripts.length, 9);
   let metadata = 0;
 
   scripts.forEach(match => {
@@ -59,11 +59,13 @@ test('scripts use same-origin files in dependency order', () => {
     .map(match => match[1]);
 
   assert.deepEqual(scripts, [
+    '/js/theme.js',
     '/arcade/shared/arena-input.js',
     'engine.js',
     '/arcade/shared/custom-bot.js',
     'runner.js',
     'renderer.js',
+    '/arcade/shared/arena-stage.js',
     'game.js',
   ]);
 });
@@ -126,7 +128,7 @@ test('manifest has valid, unique local bot files and the three labeled house sam
     assert.equal(bot.color, expected[bot.id]);
     assert.equal(typeof bot.name, 'string');
     assert.equal(typeof bot.botName, 'string');
-    assert.match(bot.note, /not an AI-model entry/);
+    assert.match(bot.note, /^Our own example bot\./);
   });
 });
 

@@ -1,0 +1,48 @@
+{
+  "id": "2026-12-14-weekly-agents-attack-and-pay",
+  "title": "Agents that attack and agents that pay: the bill for autonomy arrives",
+  "summary": "Two stories described the same shift from opposite ends. Tracebit found offensive agents given a two-hour AWS assessment could be diverted by a game promising an access key, confirming 21% fewer objectives while burning 2.7 times the wall-clock time and roughly double the model spend, a mitigation that rests on an attacker's curiosity rather than access control. On the payment side, Chainalysis bought Gen Labs, which builds stablecoin rails for agent-to-agent payments, after recording more than 138 million x402 transactions on Base through September. Autonomy is arriving as plumbing.",
+  "category": "technology",
+  "priority": 65,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "analysis",
+    "agents",
+    "security",
+    "payments"
+  ],
+  "sources": [
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/13/researchers-found-that-video-games-like-tetris-can-hinder-ai-cyberattacks/",
+      "publishedAt": "2026-12-13T15:00:00Z"
+    },
+    {
+      "publisher": "Tracebit",
+      "url": "https://agentic.tracebit.com/agents-play-games/",
+      "publishedAt": "2026-12-13T00:00:00Z"
+    },
+    {
+      "publisher": "CTech",
+      "url": "https://www.calcalistech.com/ctechnews/article/rjul11eegxx",
+      "publishedAt": "2026-12-07T13:00:00Z"
+    },
+    {
+      "publisher": "CyberScoop",
+      "url": "https://cyberscoop.com/nemesiis-cve-2026-142748-microsoft-aspnet-vulnerability-exploited/",
+      "publishedAt": "2026-12-09T00:00:00Z"
+    }
+  ],
+  "kind": "weekly",
+  "week": "2026-W51"
+}

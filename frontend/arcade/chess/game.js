@@ -12,6 +12,8 @@
     humanForm: byId('ch-human-form'), humanMove: byId('ch-human-move'),
     humanSubmit: byId('ch-human-submit')
   };
+  const stage = document.querySelector('.ch-stage');
+  const syncStage = ArenaStage.control(document.querySelector('.ch-side-panel'), elements.start, stop);
   const parameters = new URLSearchParams(location.search);
   const setupControls = [elements.white, elements.black, elements.variant, elements.series];
   const previousChoices = new Map();
@@ -46,7 +48,7 @@
   function humanSeat() {
     return {
       id: 'human', name: 'Human', human: true,
-      lab: 'Click or use keyboard', color: '#8e9ab1'
+      lab: 'Mouse, touch or keyboard', color: '#8e9ab1'
     };
   }
   function seatFor(value) {
@@ -74,6 +76,7 @@
     const over = game.status().over;
     elements.start.disabled = !ready || running || picking;
     elements.start.textContent = running ? 'Playing…' : 'Start';
+    syncStage(running);
     for (const control of setupControls) {
       control.disabled = !ready || running || picking;
     }
@@ -152,9 +155,9 @@
     };
     if (status.result === '1/2-1/2') {
       if (status.reason === 'forfeit') {
-        return `Draw by double forfeit (${status.detail || 'both bots failed'})`;
+        return `Draw: neither bot could play (${status.detail || 'both failed to start'})`;
       }
-      return `Draw by ${drawReasons[status.reason] || 'adjudication'}`;
+      return `Draw by ${drawReasons[status.reason] || 'agreement of the rules'}`;
     }
     const winner = status.result === '1-0' ? 'White' : 'Black';
     if (status.reason === 'checkmate') return `${winner} wins by checkmate`;
@@ -169,6 +172,7 @@
   function showResult() {
     elements.result.textContent = resultText();
     elements.result.hidden = !elements.result.textContent;
+    if (!elements.result.hidden) ArenaStage.reveal(elements.result, stage);
   }
 
   function squarePiece(name) {
@@ -343,6 +347,7 @@
     elements.result.textContent = '';
     scoreText(base, points, 0, count);
     setControls();
+    ArenaStage.show(stage, elements.canvas);
 
     try {
       for (let index = 0; index < count; index++) {
@@ -387,7 +392,7 @@
     } catch (error) {
       if (token === generation) {
         setTicker('The game could not continue. Please start a new game.');
-        elements.result.textContent = 'Arena error';
+        elements.result.textContent = 'Something went wrong';
         elements.result.hidden = false;
       }
     } finally {
@@ -400,6 +405,18 @@
         render();
       }
     }
+  }
+
+  function stop() {
+    generation++;
+    if (runner) runner.stop();
+    if (wake) wake();
+    running = false;
+    humanReady = false;
+    clearSelection();
+    closePromotion();
+    setTicker('Game stopped.');
+    render();
   }
 
   function resign() {

@@ -1,0 +1,27 @@
+# Route-scoped headers for Mağaza Stüdyosu (/arcade/magaza-studyosu/ only).
+# Owner-supplied client-only retail studio, second version: ES modules, a
+# module worker for the decision preview and a WebGL shop floor; no backend,
+# no WebAssembly, no eval. Version 2 writes no style attributes (it sets its
+# few per-element styles through the CSSOM), so the site's strict
+# style-src 'self' holds on this route too and no style permission is granted.
+# Install as /etc/nginx/snippets/aizanoi-magaza-studyosu-security-headers.conf.
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
+add_header Cross-Origin-Opener-Policy "same-origin" always;
+add_header Cross-Origin-Resource-Policy "same-origin" always;
+add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" always;
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+# The baked light maps are .bin.gz files the page unpacks itself
+# (DecompressionStream), so they must go out byte for byte: with no type of
+# their own nginx would read them as text/plain, compress them again and add
+# Content-Encoding: gzip. This nested location adds no header of its own, so
+# the studio security headers above keep inheriting.
+location ~ ^/arcade/magaza-studyosu/(en/)?ui/varlik/isik/.+\.bin\.gz$ {
+    types { }
+    default_type application/octet-stream;
+    gzip off;
+    try_files $uri =404;
+}

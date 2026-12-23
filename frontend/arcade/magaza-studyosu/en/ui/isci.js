@@ -1,0 +1,1 @@
+import{tohumKos}from"../engine/etki.js";onmessage=({data:{kayit,planlar,t,ufuk}})=>{try{const g=tohumKos(kayit,planlar,t,ufuk);let r;while(!(r=g.next()).done)postMessage({gun:r.value});postMessage({sonuc:r.value})}catch(err){postMessage({hata:err?.message||"The preview could not run"})}};

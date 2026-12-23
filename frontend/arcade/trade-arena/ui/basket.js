@@ -13,9 +13,9 @@ export function renderBasket(view, { roster, dataEnd, live, pick, save }) {
   const sel = { bot: roster.bots.some(b => b.id === pick.basketBot) ? pick.basketBot : 'basket', market: pick.basketMarket || 'crypto' };
   if (!roster.bots.some(b => b.id === sel.bot)) sel.bot = roster.bots[0].id;
   view.innerHTML = html`
-  <div class="section-h" data-layout="ta-s7"><div><div class="eyebrow">Paper simulation · latest close ${live ? '(archive + live closed bars)' : 'in the archive'}</div><h1 data-layout="ta-s8">Today’s basket</h1></div>
+  <div class="section-h" data-layout="ta-s7"><div><div class="eyebrow">Play money · based on the latest closing prices</div><h1 data-layout="ta-s8">Today’s basket</h1></div>
     <span class="muted" data-layout="ta-s1">Pick a bot and a market. The bot trades the last 12 months bar by bar; the basket is what it holds at the final close (${esc(dataEnd)}).</span></div>
-  <div class="notice" data-layout="ta-s14"><span aria-hidden="true">ⓘ</span><span><b>Not investment advice.</b> This is the output of an automated paper-trading strategy on market history that ends on ${esc(dataEnd)}${live ? ' (owner archive topped up with recent closed bars)' : ' (owner-supplied archive)'}, not real-time prices. It ignores your goals, taxes and risk. Past simulated results say nothing about future returns.</span></div>
+  <div class="notice" data-layout="ta-s14"><span aria-hidden="true">ⓘ</span><span><b>Not investment advice.</b> This is what a game bot would hold, going by closing prices up to ${esc(dataEnd)}. It ignores your goals, taxes and risk. Past simulated results say nothing about future returns.</span></div>
   <div class="setup basket-setup">
     <fieldset class="panel" aria-labelledby="bk-h1">
       <div class="panel-h"><h2 id="bk-h1">1 · Bot</h2></div>
@@ -23,11 +23,11 @@ export function renderBasket(view, { roster, dataEnd, live, pick, save }) {
     </fieldset>
     <section class="panel" aria-labelledby="bk-h2">
       <div class="panel-h"><h2 id="bk-h2">2 · Market</h2></div>
-      <div class="opts"><div class="opt"><span class="l" id="bk-ml">Universe</span>
+      <div class="opts"><div class="opt"><span class="l" id="bk-ml">Choose from</span>
         <div class="seg" role="group" aria-labelledby="bk-ml" id="bk-market">${MARKETS.map(([v, l, d]) => `<button type="button" data-v="${v}" aria-pressed="${v === sel.market}" title="${d}">${l}</button>`)}</div>
         <p class="muted" data-layout="ta-s5">Daily bars, ${esc(yearBefore(dataEnd))} → ${esc(dataEnd)}, $100,000 paper money, same costs as a race.</p></div>
-        <div class="opt"><span class="l">Rules</span><div class="opt-row" data-layout="ta-s6"><label class="toggle"><input type="checkbox" id="bk-short" ${pick.basketShort ? 'checked' : ''}><i aria-hidden="true"></i>Long/short (1.5× gross)</label></div>
-        <p class="muted" data-layout="ta-s5">Only bots written for contract v2 use shorts; the others stay long-only.</p></div></div>
+        <div class="opt"><span class="l">Rules</span><div class="opt-row" data-layout="ta-s6"><label class="toggle"><input type="checkbox" id="bk-short" ${pick.basketShort ? 'checked' : ''}><i aria-hidden="true"></i>Long/short (up to 1.5× invested)</label></div>
+        <p class="muted" data-layout="ta-s5">Only the newer bots bet on falling prices; the others never do.</p></div></div>
       <div class="summary"><p class="field-err" id="bk-err" role="alert" hidden></p>
         <div class="summary-row"><span class="muted" id="bk-status" role="status" data-layout="ta-s2"></span><button class="btn primary big" id="bk-go" type="button">Build basket</button></div></div>
     </section>

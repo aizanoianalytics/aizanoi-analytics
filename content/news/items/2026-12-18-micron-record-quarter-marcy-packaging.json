@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-18-micron-record-quarter-marcy-packaging",
+  "title": "Micron posts record $63.6bn quarterly revenue and plans $25bn New York packaging site",
+  "summary": "Micron Technology reported fiscal first-quarter revenue of $63.61 billion, more than four times the year-earlier $13.64 billion and above the $62.12 billion analysts expected, but its shares fell in after-hours trading as investors weighed spending. The company also announced a $25 billion advanced packaging site in Marcy, New York, for high-bandwidth memory, projected to create about 18,000 jobs including 3,000 direct roles. HBM production there is expected to begin in 2031.",
+  "category": "technology",
+  "priority": 68,
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html",
+      "publishedAt": "2026-12-17T21:15:00Z"
+    },
+    {
+      "publisher": "Micron Technology",
+      "url": "https://finance.yahoo.com/technology/articles/micron-invest-25-billion-marcy-142000465.html",
+      "publishedAt": "2026-12-17T21:05:00Z"
+    },
+    {
+      "publisher": "Micron Technology",
+      "url": "https://www.globenewswire.com/news-release/2026/12/17/3424043/14450/en/micron-technology-inc-reports-record-results-for-the-first-quarter-of-fiscal-2027.html",
+      "publishedAt": "2026-12-17T21:05:00Z"
+    }
+  ],
+  "tags": [
+    "micron",
+    "memory",
+    "hbm",
+    "earnings"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-18T05:00:00Z",
+  "updatedAt": "2026-12-18T05:05:00Z",
+  "retrievedAt": "2026-12-18T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

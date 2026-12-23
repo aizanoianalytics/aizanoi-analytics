@@ -65,9 +65,10 @@ test('manifest declares inline 70x70 PNG, root resources and no data permissions
   // comments is not schema content.
   const xml = trex.replace(/<!--[\s\S]*?-->/g, '');
   const icon = trexText(xml, 'icon');
-  assert.match(icon, /^data:image\/png;base64,[A-Za-z0-9+/=]+$/,
-    'Tableau TREX requires the 70x70 PNG inline as Base64');
-  const png = Buffer.from(icon.slice('data:image/png;base64,'.length), 'base64');
+  // A data: prefix is one of the causes of FD722608 (issue #362, date picker).
+  assert.match(icon, /^[A-Za-z0-9+/=]+$/,
+    'Tableau TREX requires the 70x70 PNG inline as bare Base64');
+  const png = Buffer.from(icon, 'base64');
   assert.equal(png.toString('ascii', 1, 4), 'PNG');
   assert.equal(png.readUInt32BE(16), 70, 'inline icon width');
   assert.equal(png.readUInt32BE(20), 70, 'inline icon height');

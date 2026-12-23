@@ -19,9 +19,10 @@ Internet
    +-- HTTPS / Nginx
            |
            +-- static HTML / CSS / JavaScript / JSON / assets
+           +-- /arcade/kasaba-arena/api/ -> loopback Kasaba Arena service (the one exception)
 ```
 
-There is no public generic Aizanoi Analytics Node/Express backend, public remote shell, terminal WebSocket, account system or general visitor API. There is no backend exception at all. Historical `/api/chat` returns `410 Gone`; other `/api/*` paths return `404`.
+There is no public generic Aizanoi Analytics Node/Express backend, public remote shell, terminal WebSocket, account system or general visitor API. There is exactly one server-side exception: the Kasaba Arena shared-world API under `/arcade/kasaba-arena/api/`, proxied to a loopback-only Python service that runs as its own unprivileged user. Visitors can only read the town's state there. Its admin commands need the owner's password, a session cookie, a same-origin request and a CSRF header, and can only queue game events (see [`docs/KASABA_ARENA_V2.md`](docs/KASABA_ARENA_V2.md)). Historical `/api/chat` returns `410 Gone`; other `/api/*` paths return `404`.
 
 The former browser research Workbench is retired. Its local archive, notes, data tools, source reader, artifact viewer, projects, virtual terminal and monitor are absent from the supported frontend. Reports should be evaluated against current reachable code, while any change that accidentally restores these removed surfaces is security-relevant.
 
@@ -53,10 +54,10 @@ Extra review and regression coverage are required for:
 
 - service worker install, activation, fetch and cache behavior;
 - untrusted-string HTML rendering;
-- `/api/*` routing;
+- `/api/*` routing and the Kasaba Arena API (`services/kasaba/ops/kasaba/service.py`);
 - CSP and other security headers;
 - GitHub Actions permissions or third-party actions;
-- any proposal for a visitor-facing backend;
+- any proposal for another visitor-facing backend;
 - any reintroduction of retired local-tool or shell behavior.
 
 Prefer removing unnecessary attack surface over protecting an unnecessary server component.

@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-17-liverpool-bournemouth-carabao",
+  "title": "Liverpool reach Carabao Cup semis with 4-2 win over Bournemouth",
+  "summary": "Liverpool beat Bournemouth 4-2 at Anfield to reach the Carabao Cup semi-finals, with Victor Munoz scoring twice and first senior goals for James McConnell and Trey Nyoni. McConnell swept in the opener on 36 minutes and turned provider four minutes later for Munoz, who added a third soon after half-time before Nyoni made it 4-0 on 58. Bafode Diakite and Amine Adli pulled two goals back for Bournemouth.",
+  "category": "football",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "Liverpool FC",
+      "url": "https://www.liverpoolfc.com/news/match-report-reds-move-into-carabao-cup-semis-with-win-over-bournemouth",
+      "publishedAt": "2026-12-16T22:00:00Z"
+    },
+    {
+      "publisher": "The Guardian",
+      "url": "http://www.theguardian.com/football/2026/dec/16/liverpool-bournemouth-carabao-cup-quarter-final-match-report",
+      "publishedAt": "2026-12-16T22:00:00Z"
+    }
+  ],
+  "tags": [
+    "carabao-cup",
+    "liverpool",
+    "bournemouth"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-17T05:00:00Z",
+  "updatedAt": "2026-12-17T05:05:00Z",
+  "retrievedAt": "2026-12-17T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

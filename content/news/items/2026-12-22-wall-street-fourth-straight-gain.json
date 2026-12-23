@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-22-wall-street-fourth-straight-gain",
+  "title": "S&P 500 rises a fourth day as Anthropic slips in Nasdaq-100 debut",
+  "summary": "US stocks rose for a fourth straight session, with the S&P 500 adding 47.83 points, or 0.66%, to 7,349.16. The Dow gained 225.20 points, or 0.45%, to 49,799.83, and the Nasdaq Composite added 129.10 points, or 0.52%, to 25,017.28. Alphabet and Meta led communication services higher while chip stocks were mixed. Anthropic closed down 4.2% on its first day in the Nasdaq-100 after Friday's record close, and Treasury yields climbed. The S&P 500 remains roughly 6% below its October record.",
+  "category": "economy-markets",
+  "priority": 80,
+  "sources": [
+    {
+      "publisher": "AP News",
+      "url": "https://apnews.com/article/wall-street-stocks-dow-nasdaq-716b4025c51d5d07e58a6dbe9dd2dd18",
+      "publishedAt": "2026-12-21T21:30:00Z"
+    },
+    {
+      "publisher": "Reuters (via Yahoo News)",
+      "url": "https://my.news.yahoo.com/nasdaq-100-futures-hit-five-125245389.html",
+      "publishedAt": "2026-12-21T21:30:00Z"
+    }
+  ],
+  "tags": [
+    "wall-street",
+    "s-p-500",
+    "anthropic",
+    "nasdaq"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-22T05:00:00Z",
+  "updatedAt": "2026-12-22T05:30:00Z",
+  "retrievedAt": "2026-12-22T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

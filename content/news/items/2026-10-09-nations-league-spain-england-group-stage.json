@@ -1,12 +1,12 @@
 {
   "id": "2026-10-09-nations-league-spain-england-group-stage",
   "kind": "daily",
-  "title": "Spain and England close the Nations League group stage on top after late drama",
-  "summary": "Spain preserved a two-and-a-half-year unbeaten run by rallying to beat Croatia 2-1 in Split on October 6, substitute Mikel Merino scoring twice after Ivan Perisic had put Croatia ahead. England finished their group campaign with a 3-0 win over Czechia at Wembley, Harry Kane scoring twice on his record-equalling 125th cap to reach 91 international goals. Spain top the group with 12 points and England, on nine, joined Portugal in sealing a quarter-final place.",
+  "title": "Spain and England stay on top of their Nations League group after late drama in Split",
+  "summary": "Spain preserved a two-and-a-half-year unbeaten run by rallying to beat Croatia 2-1 in Split on October 6, substitute Mikel Merino scoring twice after Ivan Perisic had put Croatia ahead. England won 3-0 over Czechia at Wembley, Harry Kane scoring twice on his record-equalling 125th cap to reach 91 international goals. Spain top the group with 12 points and England have nine, six clear of Croatia, with two matches left in November and a quarter-final place close.",
   "category": "football",
   "priority": 82,
   "publishedAt": "2026-10-09T05:05:00Z",
-  "updatedAt": "2026-10-09T05:05:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-10-09T05:04:00Z",
   "author": {
     "name": "News Desk"
@@ -15,7 +15,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item said the group stage was over and that England had sealed a quarter-final place. Two matches remained in November, and England still needed a point.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "nations-league",
     "spain",

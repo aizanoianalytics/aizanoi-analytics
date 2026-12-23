@@ -31,11 +31,11 @@ test('calendar timeframe slicing preserves timestamp semantics for daily and int
 
 test('format helpers produce stable strings for nulls and small crypto prices', async () => {
   const { formatPercent, formatLevelPercent, formatSignedReturn, formatPrice, formatNumber } = await import(coreUrl);
-  assert.equal(formatPercent(0.2), '+20%');
-  assert.equal(formatPercent(-0.05), '−5%');
+  assert.equal(formatPercent(0.2), '+20.00%');
+  assert.equal(formatPercent(-0.05), '−5.00%');
   assert.equal(formatPercent(null), '—');
   assert.equal(formatLevelPercent(0.2), '20%');
-  assert.equal(formatSignedReturn(0), '0%');
+  assert.equal(formatSignedReturn(0), '0.00%');
   assert.equal(formatSignedReturn(null), '—');
   assert.equal(formatPrice(123.45), '$123.45');
   assert.equal(formatPrice(null), '—');
@@ -162,7 +162,7 @@ test('historyDailyChange uses the canonical previous candle, not the filtered ro
 });
 test('US market session state and crypto state are explicit', async () => {
   const { marketSessionState } = await import(coreUrl);
-  assert.equal(marketSessionState('crypto', new Date('2026-09-10T20:00:00Z')).label, 'Crypto · last published close (not a live tape)');
+  assert.equal(marketSessionState('crypto', new Date('2026-09-10T20:00:00Z')).label, 'Crypto · last closing price, not live');
   assert.equal(marketSessionState('us', new Date('2026-09-10T15:00:00Z')).open, true);
   assert.equal(marketSessionState('us', new Date('2026-09-12T15:00:00Z')).open, false);
 });
@@ -181,4 +181,30 @@ test('activeFilterChips render readable summaries of all primary filters', async
   assert.ok(labels.some(label => label.includes('S&P 500')));
   assert.ok(labels.some(label => label.includes('50')));
   assert.ok(labels.some(label => label.includes('1Y')));
+});
+
+test('instrument names lose their legal tail but keep the share class', async () => {
+  const { shortName } = await import('../frontend/analytics/markets/core.js');
+  const cases = {
+    'NVIDIA Corporation - Common Stock': 'NVIDIA Corporation',
+    'Alphabet Inc. - Class C Capital Stock': 'Alphabet Inc. (Class C)',
+    'CBRE Group Inc Common Stock Class A': 'CBRE Group Inc (Class A)',
+    'Accenture plc Class A Ordinary Shares (Ireland)': 'Accenture plc (Class A)',
+    'PDD Holdings Inc. - American Depositary Shares': 'PDD Holdings Inc.',
+    'AT&T Inc.': 'AT&T Inc.', Bitcoin: 'Bitcoin', '': '',
+  };
+  for (const [full, short] of Object.entries(cases)) assert.equal(shortName(full), short);
+  assert.equal(shortName(null), '');
+});
+
+test('axis ticks are round, inside the range and few', async () => {
+  const { axisTicks } = await import('../frontend/analytics/markets/core.js');
+  assert.deepEqual(axisTicks(76, 187.9), [100, 125, 150, 175]);
+  for (const [low, high] of [[0.00012, 0.00019], [3.4, 188], [85273, 107401], [-5, 5]]) {
+    const ticks = axisTicks(low, high);
+    assert.ok(ticks.length >= 3 && ticks.length <= 6, `${low}..${high}: ${ticks}`);
+    assert.ok(ticks.every(tick => tick >= low && tick <= high + 1e-9));
+  }
+  assert.deepEqual(axisTicks(3, 3), [3]);
+  assert.deepEqual(axisTicks(NaN, 1), []);
 });

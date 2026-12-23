@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-21-asian-stocks-anthropic-two-trillion",
+  "title": "Asian stocks rally as Anthropic tops $2 trillion before Nasdaq 100 entry",
+  "summary": "Asian equities rose on Monday, with the MSCI Asia-Pacific index up 1.3%, Japan's Nikkei 225 up 1.2% and Taiwan's weighted index up 2.9%, after the S&P 500 and Nasdaq 100 each gained about 1.5% on Friday. Investing.com reported Anthropic's market value passed $2 trillion after its shares rose nearly 13% on Friday, ahead of its addition to the Nasdaq 100 before Monday's open, while Apple agreed to pay Micron $8.5 billion for advanced memory and Samsung plans up to $133 billion in US chipmaking investment. Micron's sales outlook fell short of expectations.",
+  "category": "economy-markets",
+  "priority": 80,
+  "sources": [
+    {
+      "publisher": "Yahoo Finance (Investing.com)",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/asian-stocks-rise-ai-optimism-034204998.html",
+      "publishedAt": "2026-12-21T03:42:04Z"
+    },
+    {
+      "publisher": "Bloomberg via SWI swissinfo.ch",
+      "url": "https://swissinfo.ch/eng/asian-stocks-rise-after-us-rally%2C-oil-advances%3A-markets-wrap/92575480",
+      "publishedAt": "2026-12-21T03:10:00Z"
+    }
+  ],
+  "tags": [
+    "markets",
+    "asia",
+    "anthropic",
+    "semiconductors"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-21T05:00:00Z",
+  "updatedAt": "2026-12-21T05:30:00Z",
+  "retrievedAt": "2026-12-21T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

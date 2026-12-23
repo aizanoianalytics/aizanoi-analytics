@@ -1,11 +1,11 @@
 {
     "id": "2026-09-11-premier-league-matchday-3-fixtures",
-    "title": "Premier League Matchweek 3 kicks off Saturday with Liverpool-Fulham and Manchester derby on Sunday",
-    "summary": "The Premier League returns on Saturday with Matchweek 3 headlined by Liverpool v Fulham at Anfield and Aston Villa v Nottingham Forest, before Sunday's Manchester derby at Old Trafford and Manchester United v Manchester City at the same ground. The midweek follows with Coventry City v Brighton on Sunday and Leeds United v Newcastle on Monday, with all 380 fixtures of the 2026/27 season already published by the Premier League.",
+    "title": "Premier League Matchweek 4 kicks off Saturday with Liverpool-Fulham, with Manchester derby on Sunday",
+    "summary": "The Premier League returns on Saturday with Matchweek 4 headlined by Liverpool v Fulham at Anfield and Aston Villa v Nottingham Forest. Coventry City v Brighton and the Manchester derby, Manchester United v Manchester City at Old Trafford, follow on Sunday and Leeds United v Newcastle on Monday, with all 380 fixtures of the 2026/27 season already published by the Premier League.",
     "category": "football",
     "priority": 45,
     "publishedAt": "2026-09-11T08:25:00+03:00",
-    "updatedAt": "2026-09-11T08:25:00+03:00",
+    "updatedAt": "2026-12-23T05:00:00Z",
     "retrievedAt": "2026-09-11T08:25:00+03:00",
     "author": {
         "name": "Aizanoi News Desk"
@@ -14,7 +14,12 @@
         "name": "Editorial Desk"
     },
     "image": null,
-    "corrections": [],
+    "corrections": [
+    {
+      "note": "An earlier version called this Matchweek 3 and listed the Manchester derby as two matches; it is Matchweek 4, and Manchester United v Manchester City is the derby.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
     "tags": [
         "premier-league",
         "liverpool",

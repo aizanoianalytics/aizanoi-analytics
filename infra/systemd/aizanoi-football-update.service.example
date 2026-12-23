@@ -1,0 +1,31 @@
+[Unit]
+Description=Aizanoi Football centre data refresh (Football-Data.co.uk -> tests -> PR -> exact-SHA deploy)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# The canonical checkout is the deploy source tree, so this unit runs with the
+# same rights `scripts/deploy-public.sh` and `gh pr merge` already need.
+WorkingDirectory=/opt/aizanoi-analytics-public
+# systemd starts with a bare environment: HOME finds gh's and hermes' own
+# settings, PATH finds node, gh, git, curl and hermes.
+Environment=HOME=/root
+Environment=PATH=/root/.hermes/node/bin:/usr/local/lib/hermes-agent/.hermes/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=TZ=Europe/Istanbul
+Environment=AIZANOI_FOOTBALL_STATE=/var/lib/aizanoi-football
+Environment=AIZANOI_FOOTBALL_WORK=/var/lib/aizanoi-football/checkout
+ExecStart=/usr/bin/bash /opt/aizanoi-analytics-public/scripts/football/scheduled-update.sh
+# One line when systemd itself stopped the run (timeout, memory, signal) and
+# the script had not already spoken for this run.
+ExecStopPost=/usr/bin/bash /opt/aizanoi-analytics-public/scripts/football/service-stop-notify.sh
+# Polite to the shared host, and bounded: low CPU and disk priority, a hard
+# memory ceiling, and at most 90 minutes before systemd stops the run.
+Nice=10
+IOSchedulingClass=idle
+IOSchedulingPriority=7
+MemoryMax=3G
+TimeoutStartSec=5400
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=aizanoi-football-update

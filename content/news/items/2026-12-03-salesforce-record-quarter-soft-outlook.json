@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-03-salesforce-record-quarter-soft-outlook",
+  "title": "Salesforce beats the quarter and gets punished for its next one",
+  "summary": "Salesforce reported record fiscal third-quarter revenue of $11.63 billion, up 13% and above the $11.47 billion consensus, with non-GAAP earnings of $4.14 a share against $3.44 expected. It then guided fourth-quarter revenue to $12.14-12.29 billion, below the $12.34 billion analysts had modelled, and projected current remaining performance obligation growth slowing to about 9% from 14%. Shares fell roughly 10% after hours and remain about 27% lower this year. Management raised full-year revenue guidance by $75 million and pointed to faster AI consumption.",
+  "category": "economy-markets",
+  "priority": 76,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "Salesforce",
+      "url": "https://www.salesforce.com/news/press-releases/2026/12/02/fy27-q3-earnings",
+      "publishedAt": "2026-12-02T21:01:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/02/salesforce-crm-q3-earnings-report-2027.html",
+      "publishedAt": "2026-12-02T21:03:40Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-03T04:22:00Z",
+  "updatedAt": "2026-12-03T04:22:00Z",
+  "retrievedAt": "2026-12-03T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

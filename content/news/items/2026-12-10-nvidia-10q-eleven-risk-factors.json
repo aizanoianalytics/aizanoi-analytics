@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-10-nvidia-10q-eleven-risk-factors",
+  "title": "Nvidia's delayed 10-Q carries eleven risk factors and a $1 salary for its chief executive",
+  "summary": "Nvidia filed the quarterly report it had postponed, and its risk section grew from three factors to eleven. The filing says internal financial controls should no longer be relied upon, that export-control fines are reasonably possible and could be material, and that it is reviewing Taiwan shipments. Nvidia also cut chief executive Jensen Huang's base salary to $1 and said he forfeited about $189 million in unvested awards after stepping down and returning.",
+  "category": "technology",
+  "priority": 71,
+  "sources": [
+    {
+      "publisher": "Yahoo Finance (TechCrunch)",
+      "url": "https://finance.yahoo.com/technology/articles/nvidia-just-issued-slew-warnings-003814192.html",
+      "publishedAt": "2026-12-10T00:38:00Z"
+    },
+    {
+      "publisher": "Yahoo Finance (The Independent)",
+      "url": "https://finance.yahoo.com/technology/articles/nvidia-cuts-jensen-huang-salary-235001242.html",
+      "publishedAt": "2026-12-10T00:30:00Z"
+    }
+  ],
+  "tags": [
+    "nvidia",
+    "semiconductors",
+    "export-controls",
+    "regulatory-filing"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-10T05:00:00Z",
+  "updatedAt": "2026-12-10T05:55:00Z",
+  "retrievedAt": "2026-12-10T05:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

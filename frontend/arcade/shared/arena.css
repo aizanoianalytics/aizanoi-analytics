@@ -1,0 +1,55 @@
+/* Shared page frame of the AI War arenas (snake-royale, chess, maze-chase, capture-flag,
+   holdem, football, anatolian-pact). Header, type, buttons and footer come from
+   /styles/landing.css; this file only sets what the seven pages have in common.
+   Each arena's own stylesheet owns its form, stage and board. */
+.arena {
+  /* White text on this colour passes 4.5:1 in the light and the dark theme. */
+  --arena-cta: #3f4fae;
+  --arena-cta-hover: #33418f;
+  --arena-width: min(1200px, calc(100% - 2 * var(--gutter)));
+}
+.arena > .hero { width: var(--arena-width); padding: clamp(18px, 3vw, 34px) 0 clamp(12px, 1.6vw, 20px); }
+.arena > .hero h1 { max-width: none; margin: 6px 0 8px; font-size: clamp(30px, 4.6vw, 52px); line-height: 1.06; }
+.arena > .hero .lede { max-width: 54rem; font-size: clamp(15px, 1.6vw, 18px); line-height: 1.5; }
+.arena > main { width: var(--arena-width); max-width: none; padding: 0 0 48px; }
+/* The start button of every arena looks the same. */
+.arena > main .arena-start { border-color: var(--arena-cta); background: var(--arena-cta); color: #fff; font-weight: 750; }
+.arena > main .arena-start:not(:disabled):hover { border-color: var(--arena-cta-hover); background: var(--arena-cta-hover); }
+/* Stop / Play again beside the scoreboard (arena-stage.js). The scoreboards are dark or light. */
+.arena > main .arena-control {
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: 8px 18px;
+  border: 1px solid var(--arena-cta);
+  border-radius: 10px;
+  background: var(--arena-cta);
+  color: #fff;
+  font: 750 14px/1.2 var(--az-font-ui);
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.arena > main .arena-control:hover:not(:disabled) { background: var(--arena-cta-hover); }
+.arena > main .arena-control.is-running { border-color: #b4465a; background: #9c3348; }
+.arena > main .arena-control.is-running:hover { background: #83283b; }
+.arena > main .arena-control:disabled { opacity: .55; cursor: default; }
+/* A finger on the pad or, during a match, on the board steers; it does not scroll the page. */
+.arena > main [data-dir],
+.arena > main .arena-swipe { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* One column: say what happened right under the board, before the player cards. */
+@media (max-width: 850px) {
+  .arena > main :is(.sr-side-panel, .mc-side-panel, .cf-side-panel, .fb-side-panel) { display: flex; flex-direction: column; gap: 10px; }
+  .arena > main :is(#sr-ticker, #mc-ticker, #cf-ticker, #fb-ticker) { order: -1; min-height: 0; margin: 0; }
+  .arena > main #cf-ticker { padding-top: 0; border-top: 0; }
+  .arena > main :is(#sr-result, #mc-result, #cf-result, #fb-result) { order: -2; margin: 0; }
+}
+@media (max-width: 700px) {
+  .arena { --gutter: max(12px, env(safe-area-inset-left)); }
+  .arena > main button { flex: 0 1 auto; }
+}
+/* A phone held sideways is 390 px high: the site header scrolls away and leaves it to the board. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .arena > .site-head { position: static; }
+  .arena > main :is(#mc-canvas, #sr-canvas) { max-width: calc(100dvh - 76px); }
+  .arena > main #cf-canvas { max-width: calc((100dvh - 86px) * 33 / 21); }
+}

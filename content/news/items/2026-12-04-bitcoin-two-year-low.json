@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-04-bitcoin-two-year-low",
+  "title": "Bitcoin falls back to 2024 levels as encryption warnings reach crypto",
+  "summary": "Bitcoin slid as much as 14% on Thursday to about $51,000, its lowest since August 2024, after US agencies and eight technology companies urged a faster move to post-quantum cryptography. Ether fell about 7%, more than $1.8 billion of leveraged positions were liquidated and the wider crypto market lost roughly $200 billion in value. Traders also cited Treasury yields above 5%, a firm dollar and fresh bets on a December rate increase, while analysts stressed that no practical break of Bitcoin's signatures has been demonstrated.",
+  "category": "economy-markets",
+  "priority": 82,
+  "sources": [
+    {
+      "publisher": "Al Jazeera (Reuters)",
+      "url": "https://www.aljazeera.com/economy/2026/12/3/bitcoin-plunges-on-encryption-warnings",
+      "publishedAt": "2026-12-03T19:15:00Z"
+    },
+    {
+      "publisher": "Euronews",
+      "url": "https://www.euronews.com/2026/12/03/bitcoin-plunges-to-two-year-low-after-nsa-warns-ai-discoveries-threaten-cryptography",
+      "publishedAt": "2026-12-03T13:46:00Z"
+    },
+    {
+      "publisher": "Decrypt",
+      "url": "https://decrypt.co/384492/bitcoin-price-crashes-two-year-low-ai-quantum-fears",
+      "publishedAt": "2026-12-03T18:00:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html",
+      "publishedAt": "2026-12-03T21:49:00Z"
+    }
+  ],
+  "tags": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-04T05:45:00Z",
+  "updatedAt": "2026-12-04T05:45:00Z",
+  "retrievedAt": "2026-12-04T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

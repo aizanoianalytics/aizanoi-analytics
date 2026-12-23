@@ -8,9 +8,12 @@ Scope: maintained documentation and operator runbooks.
 - Hermes / server / deployment operations → `HERMES_OPERATIONS.md`
 - Provider/server follow-up outside source-only changes → `OPERATIONS.md`
 - Trade Arena import scope and provenance → [TRADE_ARENA_IMPORT.md](TRADE_ARENA_IMPORT.md)
+- Kasaba Arena import scope, byte inventory and license check → [KASABA_ARENA_IMPORT.md](KASABA_ARENA_IMPORT.md)
+- Kasaba Arena v2 shared 16× world, loopback API, secrets layout and host verification → [KASABA_ARENA_V2.md](KASABA_ARENA_V2.md)
+- Mağaza Stüdyosu import scope, host verification and route policy → [MAGAZA_STUDYOSU_IMPORT.md](MAGAZA_STUDYOSU_IMPORT.md)
 - Accessibility release checks → `ACCESSIBILITY.md`
 - AizanoiOS field/system behavior → `FIELD_SYSTEM.md`
-- Tableau Dashboard Extensions (privacy/data policy, versioning) → `tableau-extensions/README.md`; planned IGA HR date-picker engineering specification → `igahranalytics_date_picker.md`
+- Tableau Dashboard Extensions (privacy/data policy, versioning) → `tableau-extensions/README.md`; original engineering specification of the IGA HR date picker, which has shipped since → `igahranalytics_date_picker.md`
 - Product, architecture, design, security and content constitutions → use `../index.md` to reach the canonical root documents.
 
 ## Documentation rule

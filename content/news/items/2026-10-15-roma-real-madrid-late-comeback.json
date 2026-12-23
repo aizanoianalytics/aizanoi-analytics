@@ -2,11 +2,11 @@
   "id": "2026-10-15-roma-real-madrid-late-comeback",
   "kind": "daily",
   "title": "Real Madrid complete a three-goal finish to stun Roma",
-  "summary": "Real Madrid recovered from two goals down to win 4-3 at Roma, scoring three times in the closing stages through Carlos Espi, Endrick and Antonio Rudiger. Donyell Malen's double had put Jose Mourinho's side 3-1 ahead against his former club, after Kylian Mbappe marked his 100th Champions League appearance by cancelling out Marten de Roon's opener. Endrick was named player of the match.",
+  "summary": "Real Madrid recovered from two goals down to win 4-3 at Roma, scoring three times in the closing stages through Carlos Espi, Endrick and Antonio Rudiger. Donyell Malen's double had put Roma 3-1 ahead against Jose Mourinho, their former coach, now in charge of Madrid, after Kylian Mbappe marked his 100th Champions League appearance by cancelling out Marten de Roon's opener. Endrick was named player of the match.",
   "category": "football",
   "priority": 66,
   "publishedAt": "2026-10-15T05:00:00Z",
-  "updatedAt": "2026-10-15T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-10-15T05:45:00Z",
   "author": {
     "name": "News Desk"
@@ -15,7 +15,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version described Roma as Jose Mourinho's side. Mourinho coaches Real Madrid; Roma, his former club, are coached by Gian Piero Gasperini.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "champions-league",
     "real-madrid",

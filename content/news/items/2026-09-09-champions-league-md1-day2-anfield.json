@@ -1,16 +1,21 @@
 {
   "id": "2026-09-09-champions-league-md1-day2-anfield",
   "title": "Liverpool-Atletico leads Matchday 1's second night with Arsenal at Napoli and PSG at home to Bratislava",
-  "summary": "Champions League Matchday 1's second slate on Wednesday September 9 begins with Barcelona hosting Feyenoord and VfB Stuttgart welcoming Viking FK, before the evening session sends Liverpool to Anfield against Atletico Madrid, PSG to the Parc des Princes against Slovan Bratislava, Sporting CP against Galatasaray, and Napoli against Arsenal in a rematch of last season's run to the final. The Opta supercomputer tips Liverpool at 53% pre-match. Five Premier League clubs entered the draw, with Arsenal drawing Real Madrid and Bayern, City drawing PSG and Barcelona, and United facing Bayern.",
+  "summary": "Champions League Matchday 1's second slate on Wednesday September 9 begins with Barcelona hosting Feyenoord and VfB Stuttgart welcoming Viking FK, before the evening session sends Liverpool to Anfield against Atletico Madrid, PSG to the Parc des Princes against Slovan Bratislava, Sporting CP against Galatasaray, and Napoli against Arsenal, last season's beaten finalists. The Opta supercomputer tips Liverpool at 53% pre-match. Five Premier League clubs entered the draw, with Arsenal drawing Real Madrid and Bayern, City drawing PSG and Barcelona, and United facing Bayern.",
   "category": "football",
   "priority": 75,
   "publishedAt": "2026-09-09T02:00:00Z",
-  "updatedAt": "2026-09-09T02:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-09T05:00:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version called Napoli against Arsenal a rematch from last season's final run; Arsenal lost the 2026 final to Paris Saint-Germain.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Champions League", "Liverpool", "Atletico Madrid", "Arsenal", "Napoli", "PSG", "Premier League"],
   "sources": [
     {

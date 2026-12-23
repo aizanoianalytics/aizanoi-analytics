@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-06-chelsea-liverpool-caicedo",
+  "title": "Caicedo drives Chelsea past 10-man Liverpool as Barcola sees red",
+  "summary": "Moises Caicedo headed Chelsea ahead from a corner and Liverpool's Bradley Barcola was sent off for two bookings as Chelsea won 3-0 at Stamford Bridge. Substitutes Emmanuel Emegha and Estevao scored in the last eight minutes. The result ended Liverpool's unbeaten away record in the Premier League and lifted Chelsea to sixth; Liverpool stay third, five points behind Arsenal. It was Chelsea's second straight home league win under Xabi Alonso.",
+  "category": "football",
+  "priority": 80,
+  "sources": [
+    {
+      "publisher": "Chelsea FC",
+      "url": "https://www.chelseafc.com/en/news/article/match-report-chelsea-3-0-liverpool",
+      "publishedAt": "2026-12-05T17:00:00Z"
+    },
+    {
+      "publisher": "BBC Sport",
+      "url": "https://www.bbc.com/sport/football/live/c51k90y9wp8et",
+      "publishedAt": "2026-12-05T15:00:00Z"
+    },
+    {
+      "publisher": "Sky Sports",
+      "url": "https://www.skysports.com/football/chelsea-vs-liverpool/report/559577",
+      "publishedAt": "2026-12-05T14:36:00Z"
+    }
+  ],
+  "tags": [
+    "premier-league",
+    "chelsea",
+    "liverpool"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-06T05:40:00Z",
+  "updatedAt": "2026-12-06T05:40:00Z",
+  "retrievedAt": "2026-12-06T05:50:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

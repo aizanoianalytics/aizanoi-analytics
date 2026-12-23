@@ -13,6 +13,7 @@
   var message = document.getElementById('state-message');
   var actions = document.getElementById('actions');
   var retry = document.getElementById('retry-button');
+  var NO_HOST = /not running inside an iframe, desktop, or popup window/i;
   var modeFact = document.getElementById('fact-mode');
 
   function setState(state, badgeText, bodyText, showRetry) {
@@ -31,8 +32,7 @@
       'demo',
       'Demo / Tableau not detected',
       'This page is running in a plain browser. Open it as an extension inside ' +
-      'Tableau to run the connectivity test — in Demo mode nothing has been sent ' +
-      'to or read from Tableau.',
+      'Tableau to run the test. Nothing has been sent to or read from Tableau.',
       true
     );
     panel.dataset.mode = 'demo';
@@ -40,24 +40,30 @@
 
   function initializeTableau() {
     modeFact.textContent = 'Tableau Desktop';
-    setState('connecting', 'Connecting…', 'Handshake with Tableau in progress.');
+    setState('connecting', 'Connecting…', 'Waiting for Tableau to answer.');
 
     tableau.extensions.initializeAsync().then(function () {
       panel.dataset.mode = 'tableau';
       setState(
         'connected',
         'Tableau connected',
-        'The handshake with Tableau completed successfully. This pilot read no ' +
-        'dashboard, worksheet or data source information.',
+        'Extensions work on this computer. This test read nothing from your ' +
+        'dashboard.',
         false
       );
-    }).catch(function () {
+    }).catch(function (error) {
+      // The SDK is always loaded, so a plain browser is recognised by the
+      // SDK's own "no host" answer, not by a missing `tableau` object.
+      if (NO_HOST.test(String((error && error.message) || error))) {
+        markDemo();
+        return;
+      }
       // Never surface the raw SDK error: it can include workbook, proxy or
       // policy details. The fixed message is actionable without disclosure.
       setState(
         'error',
-        'Initialization failed',
-        'Tableau did not complete the extension handshake. ' +
+        'No connection',
+        'Tableau did not answer the extension. ' +
         'Check that the extension URL is reachable from this machine and that ' +
         'the .trex manifest points to https://aizanoianalytics.com/analytics/tableau/hello/.',
         true
@@ -66,11 +72,8 @@
   }
 
   retry.addEventListener('click', function () {
-    if (typeof tableau === 'undefined') {
-      markDemo();
-      return;
-    }
-    initializeTableau();
+    // The SDK remembers a failed handshake; only a fresh page tries again.
+    window.location.reload();
   });
 
   if (typeof tableau === 'undefined' || !tableau.extensions || !tableau.extensions.initializeAsync) {

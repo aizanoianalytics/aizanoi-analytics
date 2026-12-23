@@ -13,7 +13,8 @@
  *
  * The repair removes those nodes and the meshes they reach. Meshes are left in
  * `meshes[]` and accessors/bufferViews in place: they are shared, so renumbering
- * would corrupt the surviving geometry, and an unused entry costs nothing. The
+ * would corrupt the surviving geometry. They are still downloaded, so run
+ * compact-world-glb.mjs afterwards, which removes what nothing refers to. The
  * BIN chunk is copied byte for byte, so every surviving accessor still reads the
  * same data.
  *

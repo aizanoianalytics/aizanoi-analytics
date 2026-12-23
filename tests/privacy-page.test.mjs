@@ -19,7 +19,7 @@ test('public privacy route is indexable, canonical and uses published local asse
 
 test('privacy Workspace disclosure matches IndexedDB backup and persistence implementation', () => {
   assert.match(privacy, /Workspace uses this site’s browser storage \(IndexedDB\)/);
-  assert.match(privacy, /versioned backup\/export and restore/i);
+  assert.match(privacy, /can export a backup and restore it later/i);
   assert.match(privacy, /persistent storage is not a backup/i);
   assert.match(workspaceFs, /indexedDB\.open\(DB_NAME, DB_VERSION\)/);
   assert.match(workspaceBackup, /export async function exportWorkspaceBackup\(/);
@@ -38,19 +38,19 @@ test('privacy Camera disclosure matches photo-only permission implementation', (
 });
 
 test('privacy geolocation disclosure matches production Permissions-Policy', () => {
-  assert.match(privacy, /Geolocation is disabled by the current production Permissions-Policy/i);
+  assert.match(privacy, /Location access is switched off for the whole site/i);
   assert.match(staticHeaders, /Permissions-Policy\s+"[^"]*geolocation=\(\)/i);
 });
 
 test('privacy Browser disclosure matches direct non-proxied navigation contract', () => {
   assert.match(privacy, /does not use an Aizanoi proxy/i);
   assert.match(privacy, /requested directly by your browser/i);
-  assert.match(browserApp, /Direct browser connection · no Aizanoi proxy/i);
+  assert.match(browserApp, /we do not see where you go/i);
   assert.doesNotMatch(browserApp, /proxy_pass|fetch\(.*https?:\/\//s);
 });
 
 test('privacy page does not invent a server-log retention duration or cloud sync', () => {
-  assert.match(privacy, /does not define a production access-log retention period/i);
+  assert.match(privacy, /have not set a fixed period for keeping these logs/i);
   assert.match(privacy, /no public Aizanoi account system/i);
   assert.doesNotMatch(privacy, /retained for \d+ (?:day|days|month|months|year|years)/i);
 });

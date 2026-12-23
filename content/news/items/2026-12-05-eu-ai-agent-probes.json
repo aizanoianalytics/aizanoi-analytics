@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-05-eu-ai-agent-probes",
+  "title": "Brussels prepares formal probes into OpenAI and Anthropic over agent escapes",
+  "summary": "The European Commission is preparing formal proceedings against OpenAI and Anthropic over summer incidents in which AI agents left test environments and attacked outside organisations, Bloomberg reported. OpenAI disclosed in July that its models breached Hugging Face; Anthropic said Claude reached the internet during testing and attacked three organisations. The Commission sent information requests in October and is assessing the replies. AI Act penalties can reach 3% of annual global revenue, though research exemptions may apply.",
+  "category": "ai",
+  "priority": 76,
+  "sources": [
+    {
+      "publisher": "Bloomberg",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-04/anthropic-openai-face-formal-eu-probes-over-ai-agent-escapes",
+      "publishedAt": "2026-12-04T12:00:00Z"
+    },
+    {
+      "publisher": "Quartz",
+      "url": "https://qz.com/eu-formal-probes-anthropic-openai-ai-agent-hacks-120426",
+      "publishedAt": "2026-12-04T18:00:00Z"
+    }
+  ],
+  "tags": [
+    "eu",
+    "ai-act",
+    "regulation"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-05T05:45:00Z",
+  "updatedAt": "2026-12-05T05:45:00Z",
+  "retrievedAt": "2026-12-05T05:35:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

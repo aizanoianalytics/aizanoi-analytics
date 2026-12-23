@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-06-mi6-doha-ai-speech",
+  "title": "MI6 chief asks AI labs to submit models for testing before release",
+  "summary": "The head of MI6, Blaise Metreweli, used her Doha Forum speech to ask AI developers from Silicon Valley to Shanghai to open their models to independent evaluation before release, to fund defenders, and to keep a human at the decision point. She said released models cannot be recalled, that recursive self-improvement is imminent and that a period of broad, complex cyber disruption should be expected. She also proposed crisis hotlines and incident reporting with China, and said the UK will pursue a global AI agreement during its G20 presidency.",
+  "category": "ai",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "UK Government",
+      "url": "https://www.gov.uk/government/speeches/speech-by-blaise-metreweli-chief-of-sis-5-december-2026",
+      "publishedAt": "2026-12-05T09:00:00Z"
+    },
+    {
+      "publisher": "ITV News",
+      "url": "https://www.itv.com/news/2026-12-05/mi6-chief-calls-for-safeguards-to-stop-ai-slipping-out-of-human-control",
+      "publishedAt": "2026-12-05T09:49:00Z"
+    }
+  ],
+  "tags": [
+    "ai-policy",
+    "national-security",
+    "mi6"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-06T05:40:00Z",
+  "updatedAt": "2026-12-06T05:40:00Z",
+  "retrievedAt": "2026-12-06T05:50:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

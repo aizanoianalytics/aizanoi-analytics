@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-20-wall-street-pce-week-ahead",
+  "title": "Wall Street looks to November PCE as holiday-shortened week packs the data",
+  "summary": "Investors head into Christmas week awaiting the November PCE price index and the final third-quarter GDP estimate, both due Wednesday, together with personal income, durable goods and new home sales. Economists expect core PCE at 3.3% year on year, according to a Reuters poll. The Fed raised rates to 4.00%-4.25% on December 9, and markets were pricing further increases in 2027. US stocks ended Friday with the S&P 500 at 7,301.33, up 3.33% for the week but still more than 6% below October's record.",
+  "category": "economy-markets",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "Reuters (via Economic Times)",
+      "url": "https://m.economictimes.com/markets/us-stocks/news/wall-street-week-ahead-inflation-data-headlines-holiday-shortened-week-as-investors-hope-for-santa-rally/articleshow/136868072.cms",
+      "publishedAt": "2026-12-19T02:30:00Z"
+    },
+    {
+      "publisher": "Premarket Letter",
+      "url": "https://premarketletter.com/en-us/wall-street-week-ahead-dec-21-2026",
+      "publishedAt": "2026-12-20T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "wall-street",
+    "pce-inflation",
+    "federal-reserve",
+    "market-outlook"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-20T05:00:00Z",
+  "updatedAt": "2026-12-20T05:05:00Z",
+  "retrievedAt": "2026-12-20T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

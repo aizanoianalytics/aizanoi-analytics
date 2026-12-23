@@ -44,8 +44,8 @@ in production.
 3. Back in the extension, pick a preset or a custom start/end range and
    press **Apply**. Draft edits never touch Tableau until Apply.
 4. The status line reports truthfully: `Applied`, `Partial success`
-   (`Updated X of Y`), per-sheet details, and **Retry failed** (failed
-   targets only — successful sheets are left alone).
+   (`Updated X of Y`), per-sheet details, and **Retry failed**, which repeats
+   the failed Apply or Reset on the failed sheets only.
 5. **Reset** clears only mapped fields that opted into reset. It does NOT
    restore previous filter state — Tableau keeps none.
 
@@ -62,14 +62,17 @@ in production.
 
 Dates are inclusive civil days: `01.10.2026–16.10.2026` keeps all of
 16 October, including `DATETIME` rows late that day (end-of-day
-`23:59:59.999` local). Parsing never goes through UTC `Date('YYYY-MM-DD')`,
-so +03:00 Turkey cannot shift a selected day.
+`23:59:59`). The Extensions API writes a JavaScript `Date` to Tableau with
+`getUTC*()`, so the bounds are built from UTC components; the vendored SDK is
+run in four time zones by `tests/tableau-date-picker-host.test.mjs`. Builds
+before 2026-12-22 used local midnight and filtered one day early in Turkey.
 
 ## Development
 
 ```bash
 node --test tests/tableau-date-picker-core.test.mjs
 node --test tests/tableau-date-picker.test.mjs
+node --test tests/tableau-date-picker-host.test.mjs
 node --test tests/browser/tableau-date-picker.test.mjs
 node --test tests/*.test.mjs            # repo-wide gate
 node --test tests/audit/*.test.mjs
@@ -78,8 +81,8 @@ node scripts/search/build-search-index.mjs --check
 git diff --check
 ```
 
-In a plain browser the app runs an honestly labeled **standalone mock**
-(synthetic sheets, fixed demo mappings) for screenshots and layout checks;
+In a plain browser the app runs an clearly labelled **demo mode**
+(sample sheets, fixed choices) for screenshots and layout checks;
 it never claims to be connected. The configuration dialog has its own mock
 dashboard. Real Tableau behavior is covered by the SDK-transport browser
 suite plus the manual checklist below.

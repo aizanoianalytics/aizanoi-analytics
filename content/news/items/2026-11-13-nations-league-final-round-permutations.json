@@ -1,7 +1,7 @@
 {
   "id": "2026-11-13-nations-league-final-round-permutations",
   "title": "Nations League: England and Italy face decisive final round",
-  "summary": "The Nations League group stage closes on Sunday with quarter-final places still at stake in League A. England, already qualified, visit Spain knowing a win by two goals or more would top Group A3. In Group A1, Italy and France are level on ten points, with Belgium one behind and needing to beat Italy in Brussels to advance, while France host pointless Türkiye, who are already relegated.",
+  "summary": "The Nations League group stage closes on Sunday with quarter-final places still at stake in League A. England, already qualified, visit Spain knowing that a win would top Group A3. In Group A1, Italy and France are level on ten points, with Belgium one behind and needing to beat Italy in Brussels to advance, while France host pointless Türkiye, who are already relegated.",
   "category": "football",
   "priority": 48,
   "tags": [
@@ -24,7 +24,7 @@
     }
   ],
   "publishedAt": "2026-11-13T05:00:00Z",
-  "updatedAt": "2026-11-13T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-11-13T05:05:00Z",
   "author": {
     "name": "News Desk"
@@ -33,6 +33,11 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item said England needed to win by two goals to top Group A3; any win was enough because of their better goal difference, and they topped it by winning 3-2.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "kind": "daily"
 }

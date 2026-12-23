@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-16-oracle-cloud-surge-negative-cash-flow",
+  "title": "Oracle cloud revenue jumps 80% but AI buildout drives $24.4B cash burn",
+  "summary": "Oracle reported fiscal second-quarter revenue of $22.09 billion, up 38% from a year earlier, as cloud infrastructure sales rose 146% to $10.04 billion and total cloud revenue gained 80% to $14.33 billion. Remaining performance obligations reached $638 billion, up $115 billion year on year, and Oracle signed $42 billion of new cloud infrastructure contracts with Google, Meta and others. The AI buildout pushed quarterly free cash flow to negative $24.4 billion, reflecting accelerated capital expenditures.",
+  "category": "economy-markets",
+  "priority": 82,
+  "sources": [
+    {
+      "publisher": "Oracle",
+      "url": "https://www.oracle.com/news/announcement/q2fy27-earnings-release-2026-12-14/",
+      "publishedAt": "2026-12-14T21:05:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html",
+      "publishedAt": "2026-12-14T21:10:00Z"
+    }
+  ],
+  "tags": [
+    "oracle",
+    "earnings",
+    "cloud",
+    "ai-infrastructure"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-16T05:00:00Z",
+  "updatedAt": "2026-12-16T05:20:00Z",
+  "retrievedAt": "2026-12-16T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

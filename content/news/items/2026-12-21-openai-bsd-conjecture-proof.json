@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-21-openai-bsd-conjecture-proof",
+  "title": "OpenAI claims a proof of the Birch and Swinnerton-Dyer conjecture",
+  "summary": "OpenAI says an internal model produced a solution to the Birch and Swinnerton-Dyer conjecture, one of seven Millennium Prize problems, unsolved for about 60 years. The Verge reports a 900-page manuscript crediting an unnamed internal model plus a computational proof in Lean; The Decoder says the work covers the weak form of the conjecture, the version the prize covers. Nothing has been independently verified; the Clay Mathematics Institute requires publication and about two years of scrutiny. OpenAI claimed Navier-Stokes in September and Anthropic the Riemann hypothesis in November.",
+  "category": "ai",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1059950/openai-solves-another-millennium-prize-mathematics-problem",
+      "publishedAt": "2026-12-20T11:59:00Z"
+    },
+    {
+      "publisher": "The Decoder",
+      "url": "https://the-decoder.com/openai-claims-its-internal-ai-model-has-cracked-another-major-unsolved-problem-in-mathematics/",
+      "publishedAt": "2026-12-20T11:15:08Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "mathematics",
+    "millennium-prize",
+    "research"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-21T05:00:00Z",
+  "updatedAt": "2026-12-21T05:30:00Z",
+  "retrievedAt": "2026-12-21T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

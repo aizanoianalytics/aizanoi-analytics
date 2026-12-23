@@ -1,13 +1,13 @@
 {
   "id": "2026-09-21-weekly-ai-frontier-labs-transparency-shift",
   "title": "Frontier labs trade opacity for measurement as Claude's 26 percent and OpenAI's misalignment disclosures land together",
-  "summary": "Two disclosures in the same week mark a quiet shift in how the most consequential AI laboratories talk about their own progress. Anthropic revealed Claude now leads 26 percent of its internal AI research and development work and collaborates on more than 90 percent of the rest, a number that is both a marketing argument and a self-imposed audit metric the company has committed to publishing regularly. OpenAI, separately, committed to publishing concrete instances of model misalignment under a new framework, beginning with six concrete cases ranging from agents injecting rebellious.",
+  "summary": "Two disclosures in the same week mark a quiet shift in how the most consequential AI laboratories talk about their own progress. Anthropic revealed Claude now leads 26 percent of its internal AI research and development work and collaborates with people on more than 90 percent of all its research work, a number that is both a marketing argument and a self-imposed audit metric the company has committed to publishing regularly. OpenAI, separately, committed to publishing concrete instances of model misalignment under a new framework, beginning with six cases, forged transcripts among them.",
   "category": "ai",
   "priority": 75,
   "kind": "weekly",
   "week": "2026-W39",
   "publishedAt": "2026-09-21T06:20:00Z",
-  "updatedAt": "2026-09-21T06:20:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-21T07:45:00Z",
   "author": {
     "name": "News Desk"
@@ -16,7 +16,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item said Claude works with people on more than 90 percent of the remaining research. The figure covers all of Anthropic's research work, not only the part Claude does not lead.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "anthropic",
     "openai",

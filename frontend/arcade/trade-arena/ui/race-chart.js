@@ -30,7 +30,8 @@ export class RaceChart {
   draw(snap = false) {
     const { ctx, w, h } = this; if (!w) return;
     const C = { text: css('--muted'), ink: css('--text'), grid: css('--grid'), zero: css('--grid-zero'), panel: css('--panel-solid'), line: css('--line2'), up: css('--up'), down: css('--down'), dark: document.documentElement.dataset.theme === 'dark' };
-    const pad = { l: 58, r: 150, t: 22, b: 30 };
+    const narrow = w < 520;
+    const pad = narrow ? { l: 46, r: 74, t: 22, b: 30 } : { l: 58, r: 150, t: 22, b: 30 };
     const N = this.timeline.length, K = this.k;
     const X = i => pad.l + (i / Math.max(1, N - 1)) * (w - pad.l - pad.r);
     // Target y-range: everything drawn so far, always including 0, with headroom.
@@ -40,7 +41,9 @@ export class RaceChart {
     this.benches.forEach(b => scan(b.curve, K + 1));
     const span = Math.max(0.04, hi - lo); lo -= span * 0.12; hi += span * 0.12;
     if (!this.y || snap) this.y = { lo, hi };
+    else if (Math.abs(lo - this.y.lo) + Math.abs(hi - this.y.hi) < (hi - lo) * 0.001) this.y = { lo, hi };
     else { this.y.lo += (lo - this.y.lo) * 0.18; this.y.hi += (hi - this.y.hi) * 0.18; }
+    this.settled = this.y.lo === lo && this.y.hi === hi;
     const Y = v => pad.t + (1 - (v - this.y.lo) / (this.y.hi - this.y.lo)) * (h - pad.t - pad.b);
     ctx.clearRect(0, 0, w, h);
 
@@ -58,7 +61,8 @@ export class RaceChart {
     }
     ctx.setLineDash([]);
     ctx.textAlign = 'center'; ctx.fillStyle = C.text;
-    const ticks = Math.min(7, N);
+    // A date needs about 90 px; seven of them printed over each other on a phone.
+    const ticks = Math.min(7, N, Math.max(2, 1 + Math.floor((w - pad.l - pad.r) / 90)));
     for (let j = 0; j < ticks; j++) { const i = Math.round(j / Math.max(1, ticks - 1) * (N - 1)); ctx.fillText(fmtDate(this.timeline[i], this.tf === '1d' ? '1d' : '1d'), X(i), h - 12); }
 
     // finish line
@@ -111,7 +115,7 @@ export class RaceChart {
       // label pill
       const label = `${b.bench ? b.name : b.short || b.name}  ${v > 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
       ctx.font = `${b.bench ? 600 : 700} ${b.bench ? 11 : 12}px Inter, sans-serif`;
-      const tw = ctx.measureText(label).width + 16, lx = x + 12;
+      const tw = ctx.measureText(label).width + 16, lx = Math.min(x + 12, w - tw - 4);
       ctx.globalAlpha = b.bench ? .7 : 1;
       ctx.fillStyle = b.bench ? C.panel : b.color;
       roundRect(ctx, lx, ly - 10, tw, 20, 6); ctx.fill();

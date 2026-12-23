@@ -1,16 +1,21 @@
 {
   "id": "2026-09-10-claude-fable-mythos-25-percent-cut",
-  "title": "Anthropic slashes Claude Fable 5.1 and Mythos 5.1 prices by ~25% to defend enterprise share",
-  "summary": "Anthropic has cut pricing for its new Claude Fable 5.1 and Mythos 5.1 models by roughly 25% on standard workloads, framing the move as a response to OpenAI's GPT-6 Astra launch and the rise of cheaper open-weight alternatives. The new pricing arrived alongside Claude Fable 5.1's release on September 1 and OpenAI's response launch on September 2, intensifying a frontier-AI price war that has now produced three major enterprise tier resets in 30 days.",
+  "title": "Anthropic cuts cached-token prices for Claude Fable 5.1, lowering typical costs by about 25%",
+  "summary": "Anthropic launched Claude Fable 5.1 on September 1 with list prices unchanged at $10 per million input tokens and $50 per million output tokens, but cut the price of cached reads by 75%, which it says makes typical workloads about 25% cheaper than on Fable 5. OpenAI answered two days later with GPT-6 Astra at the same list prices, as rival labs also cut prices and cheaper open-weight models compete for enterprise users.",
   "category": "ai",
   "priority": 60,
   "publishedAt": "2026-09-10T05:30:00+03:00",
-  "updatedAt": "2026-09-10T05:30:00+03:00",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-10T05:30:00+03:00",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said Anthropic had cut its prices by about 25% in response to GPT-6 Astra; list prices did not change, only cached reads became cheaper, and Astra came out two days later.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["anthropic", "claude", "pricing", "enterprise"],
   "sources": [
     {
@@ -22,6 +27,11 @@
       "publisher": "CryptoBriefing",
       "url": "https://cryptobriefing.com/openai-claims-overtaken-anthropic-latest-model",
       "publishedAt": "2026-09-03T00:00:00Z"
+    },
+    {
+      "publisher": "Axios",
+      "url": "https://axios.com/2026/09/01/anthropic-releases-new-models-cost-structures-and-safeguards",
+      "publishedAt": "2026-09-01T00:00:00Z"
     }
   ]
 }

@@ -1,16 +1,21 @@
 {
   "id": "2026-09-15-nyt-inspur-aivres-routed-5-6bn-of-nvidia-chips",
-  "title": "New York Times reports Inspur routed $5.6bn of Nvidia Blackwell AI chips to China via Aivres",
+  "title": "New York Times reports Inspur unit Aivres exported $5.6bn of US technology, $3bn of it with Nvidia Blackwell chips",
   "summary": "A New York Times investigation published on September 6 says Inspur Group, a Chinese server maker blacklisted by Washington in March 2023, has continued to receive advanced US AI technology through its California subsidiary Aivres. Aivres exported more than $5.6bn of advanced technology from the US to Southeast Asia between April 2024 and February 2026, including more than $3bn of computers equipped with Nvidia Blackwell-generation chips, according to shipping records and trade documents analysed by ImportGenius. Federal officials have begun looking into the subsidiary's business.",
   "category": "technology",
   "priority": 65,
   "publishedAt": "2026-09-15T04:50:00Z",
-  "updatedAt": "2026-09-15T04:50:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-15T05:00:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier headline said $5.6bn of Nvidia Blackwell chips had gone to China; the $5.6bn covers all advanced technology exported to Southeast Asia, of which more than $3bn was Blackwell equipment.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Inspur", "Aivres", "Nvidia", "Blackwell", "export controls", "New York Times"],
   "sources": [
     {

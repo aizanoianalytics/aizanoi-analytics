@@ -11,6 +11,7 @@ Scope: canonical AizanoiOS browser runtime.
 - `shell.js` — canonical window, router, lifecycle and capability-injection host
 - `aizanoi-os.js` — desktop interaction primitives
 - `brand-platform.js` — Aizanoi Analytics home/dock/device composition
+- `search.js` — ranking for the one global search surface (pure functions); its News/Analytics rows come from the generated `search-index.generated.js`
 - `store.js` — browser-local shell and field-session state
 - [`apps/index.md`](apps/index.md) — all current lazy public application modules
 - `workspace/` — canonical shared workspace/filesystem implementation

@@ -56,9 +56,8 @@ test('Browser uses iframe-compatible Google URLs while preserving an external fa
 });
 
 test('Browser tells users that remote requests are direct and not proxied by Aizanoi', () => {
-  assert.match(privateApp, /Direct browser connection · no Aizanoi proxy/i);
-  assert.match(privateApp, /requested directly by your browser/i);
-  assert.match(privateApp, /does not proxy or relay them/i);
+  assert.match(privateApp, /Pages come straight from each site, not through us/i);
+  assert.match(privateApp, /we do not see where you go/i);
 });
 
 test('Browser owns responsive external styles and hidden-state behavior', () => {

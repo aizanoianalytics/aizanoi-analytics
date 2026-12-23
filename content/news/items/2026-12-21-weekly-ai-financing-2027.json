@@ -1,0 +1,53 @@
+{
+  "id": "2026-12-21-weekly-ai-financing-2027",
+  "title": "Who pays for the AI buildout? Lenders are asking now",
+  "summary": "The Financial Times reported lenders want OpenAI's chip-backed loans repaid in three years instead of five and cleared before the leases end, warning the company would need faster revenue growth or to sell computing capacity. Equities told another story: Anthropic passed a $2 trillion market value, Apple committed $8.5 billion to Micron and Samsung pledged up to $133 billion for US chipmaking, while Brent held above $90. Central banks are tightening into this: the ECB's wage tracker puts 2027 pay growth at 2.7%, up from 2.3%, and markets price an 83% chance of a Fed hike on January 27.",
+  "category": "economy-markets",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "Financial Times",
+      "url": "https://www.ft.com/content/ca2618e0-3e14-4aa2-b29b-42dc787a4a4f",
+      "publishedAt": "2026-12-20T00:00:00Z"
+    },
+    {
+      "publisher": "The Decoder",
+      "url": "https://the-decoder.com/nervous-lenders-are-reportedly-closing-the-door-on-five-year-loans-for-openai/",
+      "publishedAt": "2026-12-20T16:03:37Z"
+    },
+    {
+      "publisher": "Yahoo Finance (Investing.com)",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/asian-stocks-rise-ai-optimism-034204998.html",
+      "publishedAt": "2026-12-21T03:42:04Z"
+    },
+    {
+      "publisher": "European Central Bank",
+      "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261218~93a5f27344.en.html",
+      "publishedAt": "2026-12-18T00:00:00Z"
+    },
+    {
+      "publisher": "BusinessKorea",
+      "url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=284236",
+      "publishedAt": "2026-12-21T00:41:11Z"
+    }
+  ],
+  "tags": [
+    "weekly",
+    "markets",
+    "ai-financing",
+    "central-banks"
+  ],
+  "kind": "weekly",
+  "week": "2026-W52",
+  "publishedAt": "2026-12-21T05:00:00Z",
+  "updatedAt": "2026-12-21T05:30:00Z",
+  "retrievedAt": "2026-12-21T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

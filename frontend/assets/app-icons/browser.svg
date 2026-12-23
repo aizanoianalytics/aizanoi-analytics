@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Browser">
+<defs><linearGradient id="browserb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#53c3f1"/><stop offset="1" stop-color="#2060d8"/></linearGradient><linearGradient id="browsers" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#browserb)"/>
+<circle cx="48" cy="48" r="28" fill="none" stroke="#fff" stroke-width="5"/><path d="M20 48h56M48 20c9 8 13 17 13 28s-4 20-13 28c-9-8-13-17-13-28s4-20 13-28zM25 33c7 4 15 5.5 23 5.5S64 37 71 33M25 63c7-4 15-5.5 23-5.5S64 59 71 63" fill="none" stroke="#fff" stroke-width="3.5"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#browsers)" stroke-width="1.5"/>
+</svg>

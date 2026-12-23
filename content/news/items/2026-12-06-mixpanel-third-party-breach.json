@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-06-mixpanel-third-party-breach",
+  "title": "Mixpanel discloses a second breach traced to third-party software",
+  "summary": "Analytics company Mixpanel disclosed a breach in which attackers used a vulnerability in third-party open-source software in its web application to reach customer systems. Mixpanel said a subset of customers was affected. It patched the flaw, blocked access, signed out every user, rotated credentials, revoked OAuth access for connected apps and disabled project API secrets on its export and query APIs. It has not named the vulnerability, the number of customers affected or what data was taken. It is the company's second disclosed breach in about a year.",
+  "category": "technology",
+  "priority": 64,
+  "sources": [
+    {
+      "publisher": "BleepingComputer",
+      "url": "https://www.bleepingcomputer.com/news/security/mixpanel-discloses-new-security-breach-impacting-customers",
+      "publishedAt": "2026-12-05T18:00:00Z"
+    },
+    {
+      "publisher": "Mixpanel",
+      "url": "https://trust.mixpanel.com/updates",
+      "publishedAt": "2026-12-05T20:00:00Z"
+    }
+  ],
+  "tags": [
+    "security",
+    "breach",
+    "analytics"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-06T05:40:00Z",
+  "updatedAt": "2026-12-06T05:40:00Z",
+  "retrievedAt": "2026-12-06T05:50:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

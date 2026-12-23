@@ -1,0 +1,218 @@
+{
+ "T1-2026-04-10-besiktas-antalyaspor": [
+  4,
+  2
+ ],
+ "T1-2026-04-11-istanbul-basaksehir-genclerbirligi": [
+  3,
+  0
+ ],
+ "T1-2026-04-11-alanyaspor-trabzonspor": [
+  1,
+  1
+ ],
+ "T1-2026-04-11-kayserispor-fenerbahce": [
+  0,
+  4
+ ],
+ "T1-2026-04-12-konyaspor-fatih-karagumruk": [
+  3,
+  0
+ ],
+ "T1-2026-04-12-goztepe-kasimpasa": [
+  3,
+  3
+ ],
+ "T1-2026-04-12-galatasaray-kocaelispor": [
+  1,
+  1
+ ],
+ "T1-2026-04-13-eyupspor-samsunspor": [
+  1,
+  2
+ ],
+ "T1-2026-04-13-caykur-rizespor-gaziantep-fk": [
+  2,
+  1
+ ],
+ "T1-2026-04-17-antalyaspor-konyaspor": [
+  0,
+  2
+ ],
+ "T1-2026-04-17-fenerbahce-caykur-rizespor": [
+  2,
+  2
+ ],
+ "T1-2026-04-18-fatih-karagumruk-eyupspor": [
+  1,
+  2
+ ],
+ "T1-2026-04-18-kocaelispor-goztepe": [
+  1,
+  1
+ ],
+ "T1-2026-04-18-genclerbirligi-galatasaray": [
+  1,
+  2
+ ],
+ "T1-2026-04-19-kasimpasa-alanyaspor": [
+  1,
+  0
+ ],
+ "T1-2026-04-19-samsunspor-besiktas": [
+  2,
+  1
+ ],
+ "T1-2026-04-19-trabzonspor-istanbul-basaksehir": [
+  1,
+  1
+ ],
+ "T1-2026-04-20-gaziantep-fk-kayserispor": [
+  3,
+  0
+ ],
+ "T1-2026-04-24-istanbul-basaksehir-kasimpasa": [
+  4,
+  0
+ ],
+ "T1-2026-04-25-eyupspor-gaziantep-fk": [
+  3,
+  0
+ ],
+ "T1-2026-04-25-kayserispor-caykur-rizespor": [
+  2,
+  0
+ ],
+ "T1-2026-04-25-goztepe-antalyaspor": [
+  2,
+  0
+ ],
+ "T1-2026-04-26-genclerbirligi-kocaelispor": [
+  1,
+  0
+ ],
+ "T1-2026-04-26-galatasaray-fenerbahce": [
+  3,
+  0
+ ],
+ "T1-2026-04-27-alanyaspor-samsunspor": [
+  2,
+  3
+ ],
+ "T1-2026-04-27-besiktas-fatih-karagumruk": [
+  0,
+  0
+ ],
+ "T1-2026-04-27-konyaspor-trabzonspor": [
+  2,
+  1
+ ],
+ "T1-2026-05-01-caykur-rizespor-konyaspor": [
+  3,
+  2
+ ],
+ "T1-2026-05-01-gaziantep-fk-besiktas": [
+  0,
+  2
+ ],
+ "T1-2026-05-02-fenerbahce-istanbul-basaksehir": [
+  3,
+  1
+ ],
+ "T1-2026-05-02-samsunspor-galatasaray": [
+  4,
+  1
+ ],
+ "T1-2026-05-02-trabzonspor-goztepe": [
+  1,
+  1
+ ],
+ "T1-2026-05-03-antalyaspor-alanyaspor": [
+  0,
+  0
+ ],
+ "T1-2026-05-03-fatih-karagumruk-genclerbirligi": [
+  1,
+  0
+ ],
+ "T1-2026-05-03-kasimpasa-kocaelispor": [
+  1,
+  1
+ ],
+ "T1-2026-05-03-kayserispor-eyupspor": [
+  1,
+  1
+ ],
+ "T1-2026-05-09-alanyaspor-kayserispor": [
+  3,
+  1
+ ],
+ "T1-2026-05-09-besiktas-trabzonspor": [
+  1,
+  2
+ ],
+ "T1-2026-05-09-istanbul-basaksehir-samsunspor": [
+  3,
+  0
+ ],
+ "T1-2026-05-09-eyupspor-caykur-rizespor": [
+  4,
+  0
+ ],
+ "T1-2026-05-09-galatasaray-antalyaspor": [
+  4,
+  2
+ ],
+ "T1-2026-05-09-genclerbirligi-kasimpasa": [
+  3,
+  2
+ ],
+ "T1-2026-05-09-goztepe-gaziantep-fk": [
+  2,
+  1
+ ],
+ "T1-2026-05-09-kocaelispor-fatih-karagumruk": [
+  0,
+  1
+ ],
+ "T1-2026-05-09-konyaspor-fenerbahce": [
+  0,
+  3
+ ],
+ "T1-2026-05-15-caykur-rizespor-besiktas": [
+  2,
+  2
+ ],
+ "T1-2026-05-16-fatih-karagumruk-alanyaspor": [
+  2,
+  1
+ ],
+ "T1-2026-05-16-gaziantep-fk-istanbul-basaksehir": [
+  1,
+  2
+ ],
+ "T1-2026-05-16-samsunspor-goztepe": [
+  3,
+  0
+ ],
+ "T1-2026-05-17-kayserispor-konyaspor": [
+  2,
+  1
+ ],
+ "T1-2026-05-17-antalyaspor-kocaelispor": [
+  1,
+  0
+ ],
+ "T1-2026-05-17-fenerbahce-eyupspor": [
+  3,
+  3
+ ],
+ "T1-2026-05-17-kasimpasa-galatasaray": [
+  1,
+  0
+ ],
+ "T1-2026-05-17-trabzonspor-genclerbirligi": [
+  0,
+  3
+ ]
+}

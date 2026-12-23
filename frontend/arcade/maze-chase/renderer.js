@@ -18,6 +18,10 @@
     let cssWidth = 0;
     let cssHeight = 0;
     let ratio = 1;
+    // Glowing walls are the costliest thing on the board and never change during a
+    // round; dots change once per tick. Both are painted ahead and copied per frame.
+    const walls = { canvas: document.createElement('canvas'), key: '' };
+    const board = { canvas: document.createElement('canvas'), key: '' };
 
     function requestDraw() {
       if (!destroyed && !frame) frame = requestAnimationFrame(draw);
@@ -64,14 +68,15 @@
       ];
     }
 
-    function disc(x, y, radius, color) {
+    function disc(x, y, radius, color, target = ctx) {
+      const ctx = target;
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fillStyle = color;
       ctx.fill();
     }
 
-    function wallOutline(cell, offsetX, offsetY) {
+    function wallOutline(ctx, cell, offsetX, offsetY) {
       const edges = [];
       const outgoing = new Map();
       const wall = (x, y) => Boolean(current.grid[y] && current.grid[y][x] === '#');
@@ -147,32 +152,61 @@
       ctx.restore();
     }
 
-    function maze(cell, offsetX, offsetY, time) {
-      wallOutline(cell, offsetX, offsetY);
+    /** Repaint a layer only when its key changes; the transform matches the visible canvas. */
+    function layer(store, key, paint) {
+      const full = `${canvas.width}x${canvas.height}@${ratio}|${key}`;
+      if (store.key === full) return store.canvas;
+      store.key = full;
+      if (store.canvas.width !== canvas.width) store.canvas.width = canvas.width;
+      if (store.canvas.height !== canvas.height) store.canvas.height = canvas.height;
+      const target = store.canvas.getContext('2d');
+      target.setTransform(1, 0, 0, 1, 0, 0);
+      target.clearRect(0, 0, store.canvas.width, store.canvas.height);
+      paint(target);
+      return store.canvas;
+    }
+
+    function eachTile(wanted, offsetX, offsetY, cell, paint) {
       current.grid.forEach((row, y) => {
         for (let x = 0; x < row.length; x++) {
-          const tile = row[x];
-          const px = offsetX + x * cell;
-          const py = offsetY + y * cell;
-          if (tile === '.') {
-            disc(px + cell / 2, py + cell / 2, Math.max(1, cell * 0.075), '#ffe8b0');
-          } else if (tile === 'o') {
-            const pulse = reduced.matches || current.finished
-              ? 1 : 0.9 + Math.sin(time / 300) * 0.1;
-            ctx.shadowColor = '#ffe8b0';
-            ctx.shadowBlur = cell * 0.35;
-            disc(px + cell / 2, py + cell / 2, cell * 0.23 * pulse, '#ffe8b0');
-            ctx.shadowBlur = 0;
-          } else if (tile === '-') {
-            ctx.strokeStyle = '#ffade7';
-            ctx.lineWidth = Math.max(1, cell * 0.12);
-            ctx.beginPath();
-            ctx.moveTo(px + cell * 0.1, py + cell * 0.5);
-            ctx.lineTo(px + cell * 0.9, py + cell * 0.5);
-            ctx.stroke();
-          }
+          if (row[x] === wanted) paint(offsetX + x * cell, offsetY + y * cell);
         }
       });
+    }
+
+    function paintWalls(target, cell, offsetX, offsetY) {
+      target.setTransform(ratio, 0, 0, ratio, 0, 0);
+      target.fillStyle = '#081120';
+      target.fillRect(0, 0, cssWidth, cssHeight);
+      wallOutline(target, cell, offsetX, offsetY);
+      target.strokeStyle = '#ffade7';
+      target.lineWidth = Math.max(1, cell * 0.12);
+      eachTile('-', offsetX, offsetY, cell, (px, py) => {
+        target.beginPath();
+        target.moveTo(px + cell * 0.1, py + cell * 0.5);
+        target.lineTo(px + cell * 0.9, py + cell * 0.5);
+        target.stroke();
+      });
+    }
+
+    function maze(cell, offsetX, offsetY, time) {
+      const plan = current.grid.map(row => String(row).replace(/[^#-]/g, ' ')).join('\n');
+      const painted = layer(board, current.grid.join('\n'), target => {
+        target.drawImage(layer(walls, plan, inner => paintWalls(inner, cell, offsetX, offsetY)), 0, 0);
+        target.setTransform(ratio, 0, 0, ratio, 0, 0);
+        eachTile('.', offsetX, offsetY, cell, (px, py) =>
+          disc(px + cell / 2, py + cell / 2, Math.max(1, cell * 0.075), '#ffe8b0', target));
+      });
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(painted, 0, 0);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const pulse = reduced.matches || current.finished
+        ? 1 : 0.9 + Math.sin(time / 300) * 0.1;
+      ctx.shadowColor = '#ffe8b0';
+      ctx.shadowBlur = cell * 0.35;
+      eachTile('o', offsetX, offsetY, cell, (px, py) =>
+        disc(px + cell / 2, py + cell / 2, cell * 0.23 * pulse, '#ffe8b0'));
+      ctx.shadowBlur = 0;
     }
 
     function runner(agent, cell, time, color) {
@@ -265,12 +299,9 @@
 
     function draw(time) {
       frame = 0;
-      if (destroyed || !current || !cssWidth || !cssHeight) return;
+      if (destroyed || !current || !cssWidth || !cssHeight || !onScreen) return;
       const nextRatio = Math.max(1, window.devicePixelRatio || 1);
       if (ratio !== nextRatio) resize();
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ctx.fillStyle = '#081120';
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
       const cell = Math.min(cssWidth / current.width, cssHeight / current.height);
       const offsetX = (cssWidth - cell * current.width) / 2;
       const offsetY = (cssHeight - cell * current.height) / 2;
@@ -324,6 +355,13 @@
       if (reduced.matches) duration = 0;
       requestDraw();
     }
+    // The preview animates too: stop it while the board is scrolled out of view.
+    let onScreen = true;
+    const sight = new IntersectionObserver(entries => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      requestDraw();
+    });
+    sight.observe(canvas);
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     window.addEventListener('resize', resize);
@@ -336,6 +374,7 @@
       cancelAnimationFrame(frame);
       frame = 0;
       observer.disconnect();
+      sight.disconnect();
       window.removeEventListener('resize', resize);
       reduced.removeEventListener('change', motionChanged);
       current = null;

@@ -1,22 +1,32 @@
 {
   "id": "2026-09-17-laliga-matchday-six-wrap",
-  "title": "La Liga round-six wrap as Real Madrid sit top with Barcelona",
-  "summary": "Real Madrid moved level on points with Barcelona at the top of La Liga after Tuesday's stoppage-time 3-2 win at Elche through Carlos Espi, leaving both sides on the same tally after six rounds. Earlier Wednesday fixtures saw Sevilla take a 1-0 win at Deportivo La Coruña and Atlético Madrid and Osasuna draw 1-1 at the Metropolitano, with Barcelona and Racing Santander completing the Wednesday card. Round-six results left the title race finely poised with Barcelona and Real Madrid separated only by goal difference, while Espi's winner continued José Mourinho's side's perfect league start.",
+  "title": "La Liga round six: Barcelona thrash Racing 7-2 to restore three-point lead over Real Madrid",
+  "summary": "Barcelona beat Racing Santander 7-2 on Wednesday, with a hat-trick from Raphinha, for a sixth win in six La Liga matches and 18 points. Real Madrid, who had drawn level through Carlos Espi's stoppage-time winner in Tuesday's 3-2 victory at Elche, are second on 15. Atlético Madrid beat Osasuna 4-0 at the Metropolitano and Sevilla won 1-0 against Deportivo La Coruña to move both to 13 points.",
   "category": "football",
   "priority": 50,
   "publishedAt": "2026-09-17T05:30:00Z",
-  "updatedAt": "2026-09-17T05:30:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-17T04:40:00Z",
   "author": { "name": "News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said Barcelona and Real Madrid were level after six rounds and that Atlético drew 1-1 with Osasuna; Barcelona won 7-2 to lead by three points, and Atlético won 4-0.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["la-liga", "real-madrid", "barcelona", "atletico-madrid"],
   "sources": [
     {
       "publisher": "LaLiga",
       "url": "https://www.laliga.com/en-GB/laliga-easports/results",
       "publishedAt": "2026-09-17T00:00:00Z"
+    },
+    {
+      "publisher": "beIN Sports",
+      "url": "https://www.beinsports.com/en-us/soccer/la-liga/articles/live-blog-barcelona-vs-racing-santander-in-laliga-2026-09-16",
+      "publishedAt": "2026-09-16T00:00:00Z"
     }
   ]
 }

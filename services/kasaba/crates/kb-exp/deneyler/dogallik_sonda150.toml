@@ -1,0 +1,13 @@
+name = "dogallik_sonda150"
+seeds = [101, 102]
+years = 150
+verify_determinism = true
+
+[[conditions]]
+name = "eski_egri_kapilar"
+[conditions.switches]
+legacy_mortality_curve = true
+legacy_birth_gates = true
+
+[[conditions]]
+name = "yeni_p1_p2"

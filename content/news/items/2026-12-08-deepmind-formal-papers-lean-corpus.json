@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-08-deepmind-formal-papers-lean-corpus",
+  "title": "DeepMind publishes AI-written Lean proofs for nearly 28,000 papers",
+  "summary": "Google DeepMind has open-sourced Formal Papers, Lean 4 formalisations of 27,939 mathematics and computer-science papers produced autonomously by Gemini 4 and accepted by the Lean kernel with no unfinished steps. Metadata marks 1,109 entries, about 4%, with refuted key results, though DeepMind warns such notes often reflect omitted assumptions or translation mistakes rather than errors in the source paper. No author was contacted and no human reviewed the entries, so the flags are leads rather than findings. Only permissively licensed papers were included.",
+  "category": "ai",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "Google DeepMind GitHub",
+      "url": "https://github.com/google-deepmind/formal-papers",
+      "publishedAt": "2026-12-04T00:00:00Z"
+    },
+    {
+      "publisher": "i10X News",
+      "url": "https://i10x.ai/news/deepmind-formal-papers-lean-4-gemini-4-27939-papers-refuted-results",
+      "publishedAt": "2026-12-05T20:56:00Z"
+    }
+  ],
+  "tags": [
+    "google-deepmind",
+    "lean",
+    "mathematics",
+    "open-source"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-08T04:45:00Z",
+  "updatedAt": "2026-12-08T05:02:00Z",
+  "retrievedAt": "2026-12-08T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

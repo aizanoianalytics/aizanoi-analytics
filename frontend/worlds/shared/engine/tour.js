@@ -11,8 +11,10 @@ import * as THREE from '../vendor/three.module.js';
 // Human-readable names for the evidence classes the world declares. Kept as
 // text rather than only a colour so the distinction is never colour-alone.
 const EVIDENCE_LABELS = {
-  archaeological: 'Standing archaeological fabric',
-  documented: 'Documented in the excavation record'
+  archaeological: 'Archaeological remains, reconstructed form',
+  documented: 'Known from written records',
+  plausible: 'A reasoned guess for this date',
+  atmospheric: 'Added for atmosphere'
 };
 
 const labelForEvidenceClass = (cls) =>
@@ -23,11 +25,18 @@ export class TourSystem {
    * @param {Array} tourStops - world-owned stop definitions
    * @param {Controls} controls
    * @param {UISystem} uiSystem
-   * @param {THREE.Scene} [scene] - when provided, the stop beacon is added to
-   *        the world automatically; otherwise set `tour.beaconVisible` hosts.
+   * @param {THREE.Scene|null} scene - the stop beacon is added to it
+   * @param {object} hooks
+   * @param {(building:object)=>object} hooks.viewOf - the world's arrival pose
+   *        for a landmark, shared with fast travel
+   * @param {()=>boolean} [hooks.isPaused] - true while a dialog has the floor
+   * @param {boolean} [hooks.reducedMotion] - cut to each stop instead of flying
    */
-  constructor(tourStops, controls, uiSystem, scene = null) {
+  constructor(tourStops, controls, uiSystem, scene, hooks) {
     this.tourStops = tourStops || [];
+    this.hooks = hooks;
+    /** Called with true/false when the tour starts or ends, by whatever route. */
+    this.onActiveChange = null;
     this.controls = controls;
     this.uiSystem = uiSystem;
     this._scene = scene;
@@ -89,6 +98,8 @@ export class TourSystem {
     this.panel.id = 'tour-bar';
 
     this.panel.className = 'tour-bar';
+    this.panel.setAttribute('role', 'region');
+    this.panel.setAttribute('aria-label', 'Guided tour');
     this.panel.innerHTML = `
       <div class="tour-bar__header">
         <span id="tour-step-badge" class="tour-bar__badge">GUIDED TOUR</span>
@@ -104,7 +115,7 @@ export class TourSystem {
       >
         <div id="tour-progress-fill" class="tour-bar__progress-fill"></div>
       </div>
-      <div>
+      <div aria-live="polite">
         <h3 id="tour-title" class="tour-bar__title">Loading…</h3>
         <p id="tour-desc" class="tour-bar__desc"></p>
         <p id="tour-evidence" class="tour-bar__evidence"></p>
@@ -115,7 +126,7 @@ export class TourSystem {
           <button type="button" id="btn-tour-next" class="tour-bar__button tour-bar__button--primary">Next ▶</button>
           <button type="button" id="btn-tour-reset" class="tour-bar__button">↺ Restart</button>
         </div>
-        <span id="tour-auto-timer" class="tour-bar__timer">Auto-advance: 30s</span>
+        <span id="tour-auto-timer" class="tour-bar__timer">Next stop in 30 s</span>
       </div>
     `;
 
@@ -144,6 +155,7 @@ export class TourSystem {
     // dropping the visitor at the top of the document.
     if (!this.isActive) this._returnFocus = document.activeElement;
     this.isActive = true;
+    this.onActiveChange?.(true);
     this.panel.style.display = 'flex';
     this.goToStop(this.currentStop);
     // Accessible focus: the visitor is told they are in the tour and can leave.
@@ -161,12 +173,14 @@ export class TourSystem {
   }
 
   stop() {
+    if (!this.isActive) return;
     this.isActive = false;
     this._isFlying = false;
     this._activeFlight = null;
     this.panel.style.display = 'none';
     if (this.beacon) this.beacon.visible = false;
     this.controls.enable();
+    this.onActiveChange?.(false);
     // Return focus to whatever opened the tour, so exiting does not dump the
     // visitor at the top of the document.
     this._returnFocus?.focus?.({ preventScroll: true });
@@ -200,7 +214,7 @@ export class TourSystem {
     this.badgeEl.textContent = `GUIDED TOUR · STOP ${index + 1} / ${total}`;
     this.titleEl.textContent = stop.title;
     this.descEl.textContent = stop.description;
-    if (this.timerEl) this.timerEl.textContent = `Auto-advance: ${this._stopDuration}s`;
+    if (this.timerEl) this.timerEl.textContent = `Next stop in ${this._stopDuration} s`;
 
     // Clear progress: a bar that never resets between stops reads as broken.
     const pct = total > 1 ? (index / (total - 1)) * 100 : 100;
@@ -226,27 +240,25 @@ export class TourSystem {
     // disagree about what the evidence says.
     this.renderEvidence(stop, building);
 
-    // Calculate scenic camera point
-    const viewDist = Math.max(30, Math.sqrt((building.w || 20) ** 2 + (building.d || 20) ** 2) * 1.2);
-    const targetX = building.x - viewDist * 0.7;
-    const targetZ = building.z + viewDist * 0.7;
-    const angle = Math.atan2(building.x - targetX, building.z - targetZ);
+    // The same arrival pose fast travel uses: outside every wall, facing the
+    // monument, with a clear line of sight. The tour used to compute its own
+    // point, which could lie inside a house, and an angle that looked away.
+    const view = this.hooks.viewOf(building);
 
-    // Park the marker on the view line between the scenic viewpoint and the
-    // monument, ~35% of the way in from the viewpoint — close enough to read
-    // clearly on screen, never inside the monument's own footprint where its
-    // floor geometry would bury the ring.
+    // Park the marker on the view line, two thirds of the way to the monument:
+    // close enough to read clearly, never inside the monument's own footprint
+    // where its floor geometry would bury the ring.
     if (this.beacon) {
       this.beacon.position.set(
-        building.x + (targetX - building.x) * 0.35,
+        building.x + (view.x - building.x) * 0.6,
         (building.y || 0) + 0.15,
-        building.z + (targetZ - building.z) * 0.35
+        building.z + (view.z - building.z) * 0.6
       );
       this.beacon.visible = true;
     }
 
     this._isFlying = true;
-    this._activeFlight = this.controls.smoothMoveTo(targetX, targetZ, angle, 2.0);
+    this._activeFlight = this.controls.flyTo(view, this.hooks.reducedMotion ? 0 : 2.4);
 
     // Show info card for additional historical depth
     this.uiSystem.showInfoCard(building, this.uiSystem.cityData.SOURCES);
@@ -260,11 +272,12 @@ export class TourSystem {
     // Evidence lives on the building as an object with a level, not a bare
     // string: the same field drives the minimap and inspection colours.
     const cls = stop.evidence || building.evidence?.level || null;
-    // The source table is keyed by the same landmark id the stop uses, so the
-    // link always corresponds to the monument the visitor is actually looking
-    // at rather than to whatever happens to be first in the list.
+    // The building names its source. Ids only match for some landmarks (the
+    // theatre's source is the shared "stadium" page), so half the stops showed
+    // none; the id lookups remain as the fallback.
     const sources = this.uiSystem.cityData?.SOURCES || [];
-    const source = sources.find((src) => src.id === stop.id)
+    const source = sources.find((src) => src.id === building.source)
+      || sources.find((src) => src.id === stop.id)
       || sources.find((src) => src.id === building.id);
 
     if (!cls && !source) {
@@ -286,6 +299,9 @@ export class TourSystem {
   update(dt) {
     if (!this.isActive) return;
 
+    // The visitor is reading a dialog; the tour waits for them.
+    if (this.hooks.isPaused?.()) return;
+
     // Update camera flight interpolation
     if (this._isFlying && this._activeFlight) {
       const stillFlying = this._activeFlight.update(dt);
@@ -297,16 +313,15 @@ export class TourSystem {
 
     // Gentle pulse so the marker reads as "the place we're going", not static clutter
     if (this.beacon?.visible) {
-      const s = 1 + Math.sin(performance.now() * 0.003) * 0.06;
+      const s = this.hooks.reducedMotion ? 1 : 1 + Math.sin(performance.now() * 0.003) * 0.06;
       this.beacon.scale.set(s, 1, s);
     }
 
     // Auto-advance countdown
     if (!this._isFlying) {
       this._timer -= dt;
-      if (this.timerEl) {
-        this.timerEl.textContent = `Auto-advance: ${Math.max(0, Math.ceil(this._timer))}s`;
-      }
+      const left = `Next stop in ${Math.max(0, Math.ceil(this._timer))} s`;
+      if (this.timerEl && this.timerEl.textContent !== left) this.timerEl.textContent = left;
       if (this._timer <= 0) {
         this.next();
       }

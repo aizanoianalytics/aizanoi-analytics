@@ -4,9 +4,7 @@
 }
 
 .fb {
-  width: min(1240px, calc(100% - 32px));
-  margin: 0 auto 64px;
-  color: #17233b;
+  color: var(--az-text);
 }
 
 .fb [hidden] {
@@ -15,9 +13,9 @@
 
 .fb-picker {
   padding: 24px;
-  border: 1px solid #dbe3ec;
+  border: 1px solid var(--az-border-strong);
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--az-surface-2);
   box-shadow: 0 8px 32px #17233b08;
 }
 
@@ -31,7 +29,7 @@
   min-width: 0;
   margin: 0;
   padding: 16px;
-  border: 1px solid #dbe3ec;
+  border: 1px solid var(--az-border-strong);
   border-top: 4px solid var(--team-color);
   border-radius: 12px;
 }
@@ -67,7 +65,7 @@
 }
 
 .fb label > span {
-  color: #52627a;
+  color: var(--az-text-2);
   font-size: 0.82rem;
   font-weight: 650;
 }
@@ -77,10 +75,10 @@
   min-width: 0;
   min-height: 44px;
   padding: 9px 28px 9px 10px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--az-border-strong);
   border-radius: 8px;
-  background-color: #f8fafc;
-  color: #17233b;
+  background-color: var(--az-surface-solid);
+  color: var(--az-text);
   font: inherit;
   font-size: 0.9rem;
 }
@@ -97,18 +95,18 @@
   justify-content: center;
   align-items: center;
   padding: 11px 18px;
-  border: 1px solid #233d68;
+  border: 1px solid var(--arena-cta);
   border-radius: 9px;
-  background: #233d68;
-  color: #ffffff;
+  background: var(--arena-cta);
+  color: #fff;
   font-weight: 700;
   text-decoration: none;
 }
 
 .fb .button.secondary {
-  border-color: #cbd5e1;
-  background: #f8fafc;
-  color: #233d68;
+  border-color: var(--az-border-strong);
+  background: var(--az-surface-3);
+  color: var(--az-text);
 }
 
 .fb button:disabled,
@@ -125,16 +123,16 @@
 }
 
 .fb .button:not(:disabled):hover {
-  background: #304e7e;
-  color: #ffffff;
+  background: var(--arena-cta);
+  color: #fff;
 }
 
 .fb-remove {
   padding: 8px;
-  border: 1px solid #dbe3ec;
+  border: 1px solid var(--az-border-strong);
   border-radius: 8px;
-  background: #ffffff;
-  color: #8f3030;
+  background: var(--az-surface-solid);
+  color: var(--az-danger);
   font-size: 0.8rem !important;
 }
 
@@ -202,6 +200,10 @@
   box-shadow: 0 18px 35px #0b142418;
 }
 
+.fb-pitch {
+  position: relative;
+}
+
 .fb-board {
   position: relative;
   align-self: start;
@@ -215,7 +217,7 @@
   aspect-ratio: 900 / 460;
   background: #0b1424;
   scroll-margin-top: 24px;
-  scroll-margin-bottom: 180px;
+  scroll-margin-bottom: 190px;
 }
 
 .fb-countdown {
@@ -310,13 +312,13 @@
 
 .fb-note {
   margin: 22px 0 32px;
-  color: #465973;
+  color: var(--az-text-2);
   font-size: 0.95rem;
   line-height: 1.8;
 }
 
 .fb-note a {
-  color: #24559b;
+  color: var(--fam-ink);
 }
 
 .fb-roster h2 {
@@ -335,10 +337,10 @@
 #fb-list li {
   min-width: 0;
   padding: 16px;
-  border: 1px solid #dbe3ec;
-  border-top: 4px solid var(--bot-color, #64748b);
+  border: 1px solid var(--az-border-strong);
+  border-top: 4px solid var(--bot-color, var(--arena-cta));
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--az-surface-2);
   overflow-wrap: anywhere;
 }
 
@@ -349,17 +351,15 @@
 
 #fb-list small {
   margin-top: 8px;
-  color: #52627a;
+  color: var(--az-text-2);
   line-height: 1.5;
 }
 
+/* Under the pitch, where the thumbs rest, so that no player is ever covered. */
 .fb-touch {
-  position: fixed;
-  z-index: 20;
-  right: 16px;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  left: 16px;
   display: flex;
+  padding: 14px 16px;
+  border-top: 1px solid #33445e;
   justify-content: space-between;
   align-items: center;
   pointer-events: none;
@@ -398,8 +398,8 @@
 }
 
 #fb-kick {
-  width: 88px;
-  height: 88px;
+  width: 96px;
+  height: 96px;
   min-height: 72px;
   font-weight: 800;
 }
@@ -407,6 +407,22 @@
 #fb-kick.is-down {
   border-color: #fff2ad;
   background: #7c3f16;
+}
+
+/* A phone held sideways has no room below the pitch: the controls go to the two sides. */
+@media (orientation: landscape) and (max-height: 520px) {
+  #fb-canvas {
+    width: min(100%, calc((100dvh - 80px) * 900 / 460));
+    margin-inline: auto;
+  }
+
+  .fb-touch {
+    position: absolute;
+    inset: auto 0 0;
+    border-top: 0;
+    padding: 10px;
+    pointer-events: none;
+  }
 }
 
 @media (max-width: 1000px) {
@@ -429,11 +445,6 @@
 }
 
 @media (max-width: 620px) {
-  .fb {
-    width: calc(100% - 24px);
-    margin-bottom: calc(180px + env(safe-area-inset-bottom));
-  }
-
   .fb-picker {
     padding: 12px;
   }
@@ -488,23 +499,6 @@
 
   #fb-list {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .site-head,
-  .hero,
-  body > footer {
-    max-width: 100%;
-    overflow-wrap: anywhere;
-  }
-
-  .site-head,
-  .site-head nav,
-  body > footer nav {
-    flex-wrap: wrap;
-  }
-
-  .site-head nav {
-    min-width: 0;
   }
 }
 

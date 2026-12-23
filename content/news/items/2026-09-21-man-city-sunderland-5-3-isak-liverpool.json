@@ -1,11 +1,11 @@
 {
   "id": "2026-09-21-man-city-sunderland-5-3-isak-liverpool",
   "title": "Manchester City go three clear as Haaland beats Brobbey hat-trick in 5-3 Sunderland thriller",
-  "summary": "Manchester City went top of the Premier League on Sunday with a 5-3 win over Sunderland that saw Erling Haaland score City's fifth to complete a perfect five-from-five start to the season and move clear at the summit after Arsenal's Saturday defeat at Brighton. Brian Brobbey scored a hat-trick for the promoted visitors, who led at one point before City's second-half response. Liverpool won 1-0 at Bournemouth through Alexander Isak's second-half strike on Andoni Iraola's return to the Vitality Stadium, Manchester United drew 1-1 at Fulham after Lisandro Martinez's own goal and Matheus Cunha's.",
+  "summary": "Manchester City went top of the Premier League on Sunday with a 5-3 win over Sunderland that saw Erling Haaland score City's fifth to complete a perfect five-from-five start to the season and move clear at the summit after Arsenal's Saturday defeat at Brighton. Brian Brobbey scored a hat-trick for the visitors, who led at one point before City's second-half response. Liverpool won 1-0 at Bournemouth through Alexander Isak's second-half strike on Andoni Iraola's return to the Vitality Stadium, while Manchester United drew 1-1 at Fulham, Matheus Cunha cancelling out an own goal.",
   "category": "football",
   "priority": 85,
   "publishedAt": "2026-09-21T06:05:00Z",
-  "updatedAt": "2026-09-21T06:05:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-21T07:45:00Z",
   "author": {
     "name": "News Desk"
@@ -14,7 +14,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item called Sunderland a promoted side. They were in the Premier League in 2025-26 and finished in the European places.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "premier-league",
     "manchester-city",

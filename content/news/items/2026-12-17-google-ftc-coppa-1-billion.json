@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-17-google-ftc-coppa-1-billion",
+  "title": "Google to pay record $1 billion over Gemini defaults for children",
+  "summary": "The US Federal Trade Commission said Google will pay $1 billion to settle charges that it violated the Children's Online Privacy Protection Rule by turning Gemini and Gemini-powered search features on by default for children without parental consent. The FTC called it the largest COPPA penalty to date. The proposed order bars Google from requiring children to use a Gemini assistant to reach Google Search and requires controls letting parents and schools switch AI features off. Google did not admit wrongdoing.",
+  "category": "technology",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "Federal Trade Commission",
+      "url": "https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-will-require-google-pay-record-1-billion-settle-charges-it-violated-childrens-privacy-law",
+      "publishedAt": "2026-12-16T17:00:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/business/google-pay-1-billion-let-schools-opt-out-ai-mode-ftc-settlement-2026-12-16/",
+      "publishedAt": "2026-12-16T18:00:00Z"
+    }
+  ],
+  "tags": [
+    "google",
+    "ftc",
+    "child-privacy",
+    "gemini"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-17T05:00:00Z",
+  "updatedAt": "2026-12-17T05:05:00Z",
+  "retrievedAt": "2026-12-17T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

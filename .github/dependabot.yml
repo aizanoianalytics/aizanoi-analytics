@@ -15,3 +15,21 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - dependencies
+
+  - package-ecosystem: npm
+    directory: /tools/eslint
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+
+  # The runner and kb-view.wasm are built from the same locked versions and must
+  # stay in step, so only security updates open a pull request here.
+  - package-ecosystem: cargo
+    directory: /services/kasaba
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    labels:
+      - dependencies

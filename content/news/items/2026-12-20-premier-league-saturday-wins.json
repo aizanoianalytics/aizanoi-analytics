@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-20-premier-league-saturday-wins",
+  "title": "Liverpool and Manchester City edge Saturday wins as Newcastle rout Brentford",
+  "summary": "Liverpool beat Tottenham 2-1 at Anfield with Cody Gakpo scoring twice to return to the Premier League top four for Christmas, while Manchester City beat Hull City 2-1 at the Etihad with an Erling Haaland double, despite a Gianluigi Donnarumma error that gifted the visitors their goal. Newcastle came from behind to win 4-1 at 10-man Brentford after Caoimhin Kelleher's red card, with Harvey Barnes scoring twice. Newcastle moved level on 25 points with Brentford and have now won four of their last five.",
+  "category": "football",
+  "priority": 69,
+  "sources": [
+    {
+      "publisher": "ESPN",
+      "url": "https://www.espn.com/soccer/match/_/gameId/401879200/tottenham-hotspur-liverpool",
+      "publishedAt": "2026-12-19T16:00:00Z"
+    },
+    {
+      "publisher": "Brentford FC",
+      "url": "https://www.brentfordfc.com/en/news/match-reports-brentford-1-newcastle-united-4-premier-league-19-12-2026",
+      "publishedAt": "2026-12-19T16:00:00Z"
+    },
+    {
+      "publisher": "Associated Press (via Lethbridge Herald)",
+      "url": "https://lethbridgeherald.com/sports/national-sports/2026/12/19/haaland-double-and-donnarumma-error-in-man-city-win-in-premier-league-liverpool-beats-tottenham/",
+      "publishedAt": "2026-12-19T19:30:00Z"
+    }
+  ],
+  "tags": [
+    "premier-league",
+    "liverpool",
+    "manchester-city",
+    "newcastle"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-20T05:00:00Z",
+  "updatedAt": "2026-12-20T05:05:00Z",
+  "retrievedAt": "2026-12-20T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

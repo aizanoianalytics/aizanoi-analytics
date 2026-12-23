@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 
 const read = (file) => readFileSync(file, 'utf8');
 const origin = 'https://aizanoianalytics.com';
@@ -75,7 +75,7 @@ test('TV embeds the real channel uploads through the privacy-enhanced player', (
 test('secondary product placeholders state their current status honestly', () => {
   // Journal has no real content yet — it must remain truthful about that.
   const journal = read('frontend/journal/index.html');
-  assert.match(journal, /Status:\s*In development/i);
+  assert.match(journal, /No essays yet/i);
   assert.doesNotMatch(journal, /customer|subscriber|latest release|available now/i);
   // Labs keeps its real Grok / Roman History experiment — it must list it with accurate status.
   const labs = read('frontend/labs/index.html');
@@ -92,7 +92,10 @@ test('secondary product placeholders state their current status honestly', () =>
 test('Arcade landing matches the seven-game module catalog', () => {
   const html = read('frontend/arcade/index.html');
   for (const title of ['Sudoku', 'Solitaire', 'Marble Serpent', 'Signal Snake', 'Survey Mines', 'Strata Breaker', 'Blockfall']) assert.match(html, new RegExp(title));
-  assert.match(html, /Sixteen experiences that run locally in your browser/i);
+  assert.match(html, /Nineteen games and experiences that open straight in your browser/i);
+  assert.match(html, /<h2>Kasaba Arena<\/h2>/);
+  assert.match(html, /href="\/arcade\/kasaba-arena\/"/);
+  assert.match(html, /href="\/\?app=kasaba-arena"/);
   assert.match(html, /href="\/arcade\/factory\/"/);
   assert.match(html, /AI Trade Arena/);
   assert.match(html, /href="\/arcade\/trade-arena\/"/);
@@ -103,7 +106,7 @@ test('Arcade landing matches the seven-game module catalog', () => {
   assert.doesNotMatch(html, /Three small playable|three small playable|Three-game/i);
 });
 
-test('Forge exposes repository-backed project status, version and source metadata', () => {
+test('Forge exposes which version is live project status, version and source metadata', () => {
   const html = read('frontend/forge/index.html');
   for (const field of ['Status', 'Version', 'Launch', 'Source', 'Docs']) assert.match(html, new RegExp(`<dt>${field}<\\/dt>`));
   assert.match(html, /aizanoianalytics\/aizanoi-analytics/);
@@ -136,5 +139,21 @@ test('the Aizanoi world publishes canonical and social discovery metadata', () =
     assert.match(html, new RegExp(`<meta property="og:title" content="[^"]*${name}`, 'i'));
     assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
     assert.match(html, /<meta name="twitter:title"/);
+  }
+});
+
+test('every picture on /arcade/ and /worlds/ is local, small, sized and described', () => {
+  for (const page of ['arcade', 'worlds']) {
+    const html = read(`frontend/${page}/index.html`);
+    const images = html.match(/<img [^>]*>/g).filter((tag) => !tag.includes('aizanoi-logo-mark'));
+    assert.equal(images.length, page === 'arcade' ? 19 : 7, page);
+    for (const tag of images) {
+      assert.match(tag, / width="\d+" height="\d+"/, tag);
+      if (!tag.includes('is-emblem')) assert.match(tag, / alt="[^"]{12,}"/, tag);
+      const src = tag.match(/ src="([^"]+)"/)[1];
+      assert.match(src, /^\/(?!\/)/, 'served from this site');
+      assert.ok(statSync(`frontend${src}`).size < 60 * 1024, `${src} stays under 60 KB`);
+    }
+    assert.ok(images.filter((tag) => tag.includes('loading="lazy"')).length >= images.length - 4, `${page} loads the rest lazily`);
   }
 });

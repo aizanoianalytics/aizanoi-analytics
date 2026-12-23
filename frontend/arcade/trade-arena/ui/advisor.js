@@ -2,6 +2,7 @@
 // bot sees the viewer's basket instead of its own book and answers with a target portfolio. The difference is
 // shown as close / trim / add / open / flip actions plus a consensus across bots. Paper only, never sent anywhere.
 import { $, $$, esc, html, pct, avatar, fmtDate, price, cls } from './util.js';
+import { parse, cleanBasket } from './saved.js';
 import { simulate, diffBaskets, yearBefore, ACTION_LABEL } from './sim-client.js';
 
 const KEY = 'trade-arena:my-basket';
@@ -10,7 +11,7 @@ let job = null;
 
 export function releaseAdvisor() { job?.cancel(); job = null; }
 
-const load = () => { try { const b = JSON.parse(localStorage.getItem(KEY) || 'null'); if (b && Array.isArray(b.rows)) return b; } catch { /* storage blocked */ } return null; };
+const load = () => { try { return cleanBasket(parse(localStorage.getItem(KEY))); } catch { return null; /* storage blocked */ } };
 const store = b => { try { localStorage.setItem(KEY, JSON.stringify(b)); } catch { /* storage blocked */ } };
 const DEFAULT = { value: 100000, shorts: false, rows: [{ s: 'BTC', w: 30 }, { s: 'ETH', w: 15 }, { s: 'SOL', w: 10 }, { s: 'NVDA', w: 15 }, { s: 'MSFT', w: 10 }] };
 
@@ -44,9 +45,9 @@ export function renderAdvisor(view, { roster, catalog, dataEnd, live, pick, save
   const start = yearBefore(dataEnd);
 
   view.innerHTML = html`
-  <div class="section-h" data-layout="ta-s7"><div><div class="eyebrow">Paper simulation · ${live ? 'archive + live closed bars' : 'historical archive'} · latest close ${esc(dataEnd)}</div><h1 data-layout="ta-s8">Basket advisor</h1></div>
+  <div class="section-h" data-layout="ta-s7"><div><div class="eyebrow">Play money · latest closing price ${esc(dataEnd)}</div><h1 data-layout="ta-s8">Basket advisor</h1></div>
     <span class="muted" data-layout="ta-s1">Enter what you hold (crypto and US stocks in USD, or Borsa Istanbul in TRY). Each bot trades the last 12 months, then looks at your basket on the latest close and says what it would close, trim, add or open.</span></div>
-  <div class="notice" data-layout="ta-s14"><span aria-hidden="true">ⓘ</span><span><b>Not investment advice.</b> These are outputs of automated paper-trading strategies on market history that ends on ${esc(dataEnd)}. They ignore your goals, taxes, costs and risk, and past simulated results say nothing about future returns. Your basket stays in this browser.</span></div>
+  <div class="notice" data-layout="ta-s14"><span aria-hidden="true">ⓘ</span><span><b>Not investment advice.</b> These answers come from game bots that know prices up to ${esc(dataEnd)}. They know nothing about your goals, taxes or risk, and past results say nothing about the future. Your basket stays in this browser.</span></div>
   <div class="setup advisor-setup">
     <section class="panel" aria-labelledby="ad-h1">
       <div class="panel-h"><h2 id="ad-h1">1 · Your basket</h2><span class="muted num" id="ad-sum" role="status"></span></div>
@@ -68,7 +69,7 @@ export function renderAdvisor(view, { roster, catalog, dataEnd, live, pick, save
     </section>
     <section class="panel" aria-labelledby="ad-h2">
       <div class="panel-h"><h2 id="ad-h2">2 · Advisors</h2><span class="muted" id="ad-count"></span></div>
-      <div class="roster" id="ad-bots">${roster.bots.map(b => `<label class="bot-card" data-color="${b.color}"><input type="checkbox" name="ad-bot" value="${b.id}" ${chosen.includes(b.id) ? 'checked' : ''}><span class="check" aria-hidden="true">✓</span>${avatar(b)}<span><b>${esc(b.name)}</b><span>${esc(b.kind === 'ai' ? `${b.botName || 'AI bot'} · ${b.lab}` : b.lab)}${b.contract >= 2 ? ' · long/short' : ''}</span></span></label>`)}</div>
+      <div class="roster" id="ad-bots">${roster.bots.map(b => `<label class="bot-card" data-color="${b.color}"><input type="checkbox" name="ad-bot" value="${b.id}" ${chosen.includes(b.id) ? 'checked' : ''}><span class="check" aria-hidden="true">✓</span>${avatar(b)}<span><b>${esc(b.name)}</b><span>${esc(b.kind === 'ai' ? `${b.botName || 'AI bot'} · ${b.lab}` : b.lab)}${b.contract >= 2 ? ' · can bet on falling prices' : ''}</span></span></label>`)}</div>
       <div class="opts"><div class="opt"><span class="l">Rules</span><div class="opt-row" data-layout="ta-s6">
         <label class="toggle"><input type="checkbox" id="ad-short" ${B.shorts ? 'checked' : ''}><i aria-hidden="true"></i>Let bots suggest shorts</label></div>
         <p class="muted" data-layout="ta-s5">Daily bars ${esc(start)} → ${esc(dataEnd)}. Bots written before contract v2 never short; without this option shorts in your basket are shown as positions to cover.</p></div></div>
@@ -194,7 +195,7 @@ function render(out, { res, bots, mine, market, value, B }) {
   const money = d => new Intl.NumberFormat('en-US', { style: 'currency', currency: market === 'bist' ? 'TRY' : 'USD', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(Math.abs(d) * value);
 
   out.innerHTML = html`
-  <div class="section-h"><div><div class="eyebrow">Answers on the ${esc(asOf)} close · ${esc(market)} · ${meta.live?.used ? 'includes live closed bars' : 'archive data'}</div><h2 tabindex="-1">What the bots would do with your basket</h2></div></div>
+  <div class="section-h"><div><div class="eyebrow">Answers on the ${esc(asOf)} close · ${esc(market)}</div><h2 tabindex="-1">What the bots would do with your basket</h2></div></div>
   ${answers.length > 1 ? `<div class="panel advisor-consensus">
     <div class="panel-h"><h3>Consensus of ${answers.length} bots</h3><span class="muted" data-layout="ta-s2">average target weight · actions ignore changes under 2 points</span></div>
     <p class="muted">Comparison, not a joint recommendation: ${answers.filter(({ a }) => a?.source !== 'decision').length} bot(s) gave no new decision; their own current baskets are included as disclosed comparisons, not reactions to your holdings.</p>
@@ -203,7 +204,7 @@ function render(out, { res, bots, mine, market, value, B }) {
       ${cons.map(r => { const d = verb(r.s) || (r.mine ? { action: 'keep' } : null), m = move(r.s); return `<tr><th scope="row" class="l"><b>${esc(asset(r.s).symbol)}</b> <span class="muted">${esc(asset(r.s).name || '')}</span></th><td class="num">${pct(r.mine, 1)}</td><td class="num ${cls(r.avg)}"><b>${pct(r.avg, 1)}</b></td><td class="num">${r.long} / ${r.short}</td><td>${d ? `<span class="act" data-act="${d.action}">${ACTION_LABEL[d.action]}</span>` : '<span class="faint">—</span>'}</td><td class="num">${d && d.action !== 'keep' ? money(d.delta) : '—'}</td><td class="num ${cls(m)}">${pct(m)}</td></tr>`; }).join('')}
       </tbody></table></div></div>` : ''}
   <div class="advisor-grid">${answers.map(({ b, a, stat, note }) => {
-    if (!a) return `<div class="panel advisor-card" data-color="${b.color}"><div class="panel-h"><h3>${avatar(b, 'sm')} ${esc(b.short || b.name)}</h3></div><p class="muted">No answer: the bot retired during the warm-up${stat?.retired ? ` (${esc(stat.retired)})` : ''}.</p></div>`;
+    if (!a) return `<div class="panel advisor-card" data-color="${b.color}"><div class="panel-h"><h3>${avatar(b, 'sm')} ${esc(b.short || b.name)}</h3></div><p class="muted">No answer: the bot dropped out${stat?.retired ? ` (${esc(stat.retired)})` : ''}.</p></div>`;
     const rows = diffBaskets(mine, a.targets || {});
     const gross = Object.values(a.targets || {}).reduce((s, w) => s + Math.abs(w), 0);
     return `<div class="panel advisor-card" data-color="${b.color}">

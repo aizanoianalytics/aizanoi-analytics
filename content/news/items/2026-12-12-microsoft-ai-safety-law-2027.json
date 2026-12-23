@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-12-microsoft-ai-safety-law-2027",
+  "title": "Microsoft asks Congress to pass AI safety law in the first half of 2027",
+  "summary": "Microsoft president Brad Smith urged Congress on December 8 to pass bipartisan AI safety legislation in the first half of 2027, publishing a white paper that proposes legal limits on the most dangerous capabilities, government evaluations before frontier models are released and explicit authority to delay a launch judged too dangerous. It also calls for cloud providers to know their AI customers and for AI agents to be governed like insider risks, each with its own identity and limited permissions.",
+  "category": "ai",
+  "priority": 56,
+  "sources": [
+    {
+      "publisher": "Microsoft (Brad Smith)",
+      "url": "https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait/",
+      "publishedAt": "2026-12-08T00:00:00Z"
+    },
+    {
+      "publisher": "Computerworld",
+      "url": "https://computerworld.com/article/4258302/microsoft-says-ai-safety-cant-wait-ai-agents-should-be-governed-as-if-they-were-insider-threats.html",
+      "publishedAt": "2026-12-08T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "microsoft",
+    "ai-safety",
+    "regulation",
+    "congress",
+    "ai-agents"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-12T05:00:00Z",
+  "updatedAt": "2026-12-12T05:00:00Z",
+  "retrievedAt": "2026-12-12T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

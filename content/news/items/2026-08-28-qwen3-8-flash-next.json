@@ -1,16 +1,21 @@
 {
   "id": "2026-08-28-qwen3-8-flash-next",
   "title": "Alibaba's Qwen team releases open-weight 125B multimodal model trained at one-ninth the cost",
-  "summary": "The Qwen team at Alibaba released Qwen3.8-Flash-Next on 27 August, a 125-billion-parameter mixture-of-experts model that activates roughly 6B parameters per token and is described as a preview of the Qwen4 architecture. The model handles text, images and video natively, ships with a 1-million-token context window, lists pricing of $0.15 per million input tokens and $0.50 per million output tokens, and is released under MIT with weights on Hugging Face.",
+  "summary": "The Qwen team at Alibaba released Qwen3.8-Flash-Next on 27 August, a 125-billion-parameter mixture-of-experts model that activates roughly 6B parameters per token and is described as a preview of the Qwen4 architecture. The model handles text, images and video natively, supports 262,144 tokens of context natively and up to 1 million when extended, lists pricing of $0.15 per million input tokens and $0.50 per million output tokens, and is published on Hugging Face under the Qwen Community License.",
   "category": "ai",
   "priority": 60,
   "publishedAt": "2026-08-28T05:00:00Z",
-  "updatedAt": "2026-08-28T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-08-28T04:55:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said the model was released under the MIT licence with a native 1-million-token window; its model card lists the Qwen Community License and a native window of 262,144 tokens.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Qwen", "Alibaba", "open weights", "mixture of experts"],
   "sources": [
     {

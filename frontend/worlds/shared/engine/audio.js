@@ -8,6 +8,8 @@
  *  - Supports soundsets: 'mediterranean' (default), 'aizanoi'.
  */
 
+const MUTE_KEY = 'aizanoi-world-muted-v1';
+
 export class AudioSystem {
     constructor() {
         this.ctx = null;
@@ -57,6 +59,19 @@ export class AudioSystem {
 
         this._lifecycleInstalled = false;
         this._gestureArmed = false;
+        this._ambienceClock = 0;
+        this._restoreMute();
+    }
+
+    // ----------------------------------------------------------------- Muting
+
+    /** The visitor's mute choice outlives the visit. */
+    _restoreMute() {
+        try { this.muted = globalThis.localStorage?.getItem(MUTE_KEY) === '1'; } catch { /* private mode */ }
+    }
+
+    _rememberMute() {
+        try { globalThis.localStorage?.setItem(MUTE_KEY, this.muted ? '1' : '0'); } catch { /* private mode */ }
     }
 
     // ------------------------------------------------------------------ Setup
@@ -173,6 +188,15 @@ export class AudioSystem {
         } catch { /* no-op */ }
     }
 
+    suspend() {
+        try {
+            if (this.ctx && this.ctx.state === 'running') {
+                const r = this.ctx.suspend();
+                if (r && typeof r.catch === 'function') r.catch(() => {});
+            }
+        } catch { /* no-op */ }
+    }
+
     installLifecycleResume(documentRef) {
         try {
             const doc = documentRef || (typeof document !== 'undefined' ? document : null);
@@ -181,7 +205,10 @@ export class AudioSystem {
             this._lifecycleInstalled = true;
             doc.addEventListener('visibilitychange', () => {
                 try {
+                    // Animation frames stop in a hidden tab, WebAudio does not:
+                    // the wind and the crowd kept playing behind other tabs.
                     if (doc.visibilityState === 'visible') this.resume();
+                    else this.suspend();
                 } catch { /* no-op */ }
             });
             doc.addEventListener('pointerdown', () => this.resume(), { passive: true });
@@ -264,16 +291,23 @@ export class AudioSystem {
         tremolo.frequency.value = 30;
 
         const tremoloGain = this.ctx.createGain();
-        tremoloGain.gain.value = 0.28;
+        tremoloGain.gain.value = 0.5;
+
+        // The tremolo chops its own stage, which swings between 0 and 1. It used
+        // to be added to the level itself, so the insects shrilled at 0.28 even
+        // while the scheduler had set them to silence.
+        const chopper = this.ctx.createGain();
+        chopper.gain.value = 0.5;
 
         this.cicadaGain = this.ctx.createGain();
         this.cicadaGain.gain.value = 0.0;
 
         tremolo.connect(tremoloGain);
-        tremoloGain.connect(this.cicadaGain.gain);
+        tremoloGain.connect(chopper.gain);
 
-        this.cicadaOsc1.connect(this.cicadaGain);
-        this.cicadaOsc2.connect(this.cicadaGain);
+        this.cicadaOsc1.connect(chopper);
+        this.cicadaOsc2.connect(chopper);
+        chopper.connect(this.cicadaGain);
         this.cicadaGain.connect(this._bus());
 
         this.cicadaOsc1.start();
@@ -606,87 +640,69 @@ export class AudioSystem {
         try {
             if (!this.isInitialized || !this.ctx) return;
             const now = this._now();
-            const s = this.soundset;
             const o = (opts && typeof opts === 'object') ? opts : {};
 
-            // Proximity-based water sound (rivers/harbors)
-            if (Array.isArray(o.waters) && o.waters.length && playerPos) {
-                let best = Infinity;
-                for (const w of o.waters) {
-                    if (!w) continue;
-                    const dx = (playerPos.x || 0) - (w.x || 0);
-                    const dz = (playerPos.z ?? 0) - (w.z ?? 0);
-                    const d = Math.sqrt(dx * dx + dz * dz);
-                    if (d < best) best = d;
-                }
-                const radius = 95;
-                const t = best === Infinity ? 0 : Math.max(0, 1 - best / radius);
-                const target = t * t * 0.42;
-                this._setTarget(this.waterGain, target, now, 0.4);
-                if (this.waterFilter) {
-                    try { this.waterFilter.frequency.setTargetAtTime(550 + t * 520, now, 0.4); } catch { /* no-op */ }
-                }
-                this._setTarget(this.waterLowGain, target * 0.7, now, 0.4);
-            } else {
-                this._setTarget(this.waterGain, 0.0, now, 0.6);
-                this._setTarget(this.waterLowGain, 0.0, now, 0.6);
-            }
-
-            // Soundset-specific timers & scheduler
-            if (isNight) {
-                const chance = Math.random();
-                if (chance < 0.025) this._setTarget(this.cicadaGain, 0.065, now, 0.5);
-                else if (chance < 0.05) this._setTarget(this.cicadaGain, 0.0, now, 1.0);
-            } else {
-                const chance = Math.random();
-                if (chance < 0.015) this._setTarget(this.cicadaGain, 0.11, now, 0.5);
-                else if (chance < 0.03) this._setTarget(this.cicadaGain, 0.0, now, 1.0);
-            }
-
-            if (!isNight && now > this.nextBirdTime) {
-                this._playBirdChirp();
-                this.nextBirdTime = now + 4 + Math.random() * 12;
-            }
-
-            if (now > this.nextCrackleTime) {
-                this._playFireCrackle();
-                this.nextCrackleTime = now + 0.2 + Math.random() * 1.0;
-            }
-
-            // Aizanoi Penkalas water mill creak
-            if (s === 'aizanoi' && now > this.nextMillCreakTime) {
-                this._playWaterMillCreak();
-                this.nextMillCreakTime = now + 8 + Math.random() * 12;
+            // The beds move slowly. Four updates a second sound the same as one
+            // per frame and leave a fifteenth of the automation events behind.
+            this._ambienceClock -= dt;
+            if (this._ambienceClock <= 0) {
+                this._ambienceClock = 0.25;
+                this._updateAmbience(now, playerPos, isNight, o);
             }
 
             // Surface-aware footsteps
             if (isMoving && now > this.nextFootstepTime) {
-                let surface = o.surface;
-                if (!surface) {
-                    if (Array.isArray(o.waters) && o.waters.length && this._nearWater(playerPos, o.waters)) {
-                        surface = 'water';
-                    } else {
-                        surface = 'stone';
-                    }
-                }
-                this._playFootstep(surface);
+                this._playFootstep(o.surface || 'stone');
                 this.nextFootstepTime = now + (isRunning ? 0.28 : 0.48);
             }
         } catch { /* frame loop must never break */ }
     }
 
-    _nearWater(playerPos, waters) {
-        try {
-            if (!playerPos || !Array.isArray(waters)) return false;
-            for (const w of waters) {
+    _updateAmbience(now, playerPos, isNight, o) {
+        const s = this.soundset;
+        // Proximity-based water sound (rivers/harbors)
+        if (Array.isArray(o.waters) && o.waters.length && playerPos) {
+            let best = Infinity;
+            for (const w of o.waters) {
                 if (!w) continue;
                 const dx = (playerPos.x || 0) - (w.x || 0);
                 const dz = (playerPos.z ?? 0) - (w.z ?? 0);
-                if (Math.sqrt(dx * dx + dz * dz) < 25) return true;
+                const d = Math.sqrt(dx * dx + dz * dz);
+                if (d < best) best = d;
             }
-            return false;
-        } catch {
-            return false;
+            const radius = 95;
+            const t = best === Infinity ? 0 : Math.max(0, 1 - best / radius);
+            const target = t * t * 0.42;
+            this._setTarget(this.waterGain, target, now, 0.4);
+            if (this.waterFilter) {
+                try { this.waterFilter.frequency.setTargetAtTime(550 + t * 520, now, 0.4); } catch { /* no-op */ }
+            }
+            this._setTarget(this.waterLowGain, target * 0.7, now, 0.4);
+        } else {
+            this._setTarget(this.waterGain, 0.0, now, 0.6);
+            this._setTarget(this.waterLowGain, 0.0, now, 0.6);
+        }
+
+        // Insects come and go: cicadas by day, softer crickets by night.
+        const chance = Math.random();
+        const chirp = isNight ? 0.3 : 0.2;
+        if (chance < chirp) this._setTarget(this.cicadaGain, isNight ? 0.065 : 0.11, now, 0.5);
+        else if (chance < chirp * 2) this._setTarget(this.cicadaGain, 0.0, now, 1.0);
+
+        if (!isNight && now > this.nextBirdTime) {
+            this._playBirdChirp();
+            this.nextBirdTime = now + 4 + Math.random() * 12;
+        }
+
+        if (now > this.nextCrackleTime) {
+            this._playFireCrackle();
+            this.nextCrackleTime = now + 0.2 + Math.random() * 1.0;
+        }
+
+        // Aizanoi Penkalas water mill creak
+        if (s === 'aizanoi' && now > this.nextMillCreakTime) {
+            this._playWaterMillCreak();
+            this.nextMillCreakTime = now + 8 + Math.random() * 12;
         }
     }
 
@@ -707,27 +723,23 @@ export class AudioSystem {
     }
 
     mute() {
+        // prevVolume is what setMasterVolume last chose. Reading it back from the
+        // gain instead caught the fade of a quick mute/unmute half way, and the
+        // world came back quieter each time.
+        this.muted = true;
+        this._rememberMute();
         try {
-            if (!this.muted) {
-                let current = 1.0;
-                try {
-                    current = (this.masterGain && typeof this.masterGain.gain.value === 'number')
-                        ? this.masterGain.gain.value
-                        : this.prevVolume;
-                } catch { current = this.prevVolume; }
-                this.prevVolume = current;
-            }
-            this.muted = true;
             if (this.masterGain && this.ctx) {
                 try { this.masterGain.gain.setTargetAtTime(0, this._now(), 0.05); }
                 catch { try { this.masterGain.gain.value = 0; } catch { /* no-op */ } }
             }
-        } catch { this.muted = true; }
+        } catch { /* no-op */ }
     }
 
     unmute() {
         try {
             this.muted = false;
+            this._rememberMute();
             const target = (typeof this.prevVolume === 'number' && this.prevVolume > 0)
                 ? Math.min(1, this.prevVolume)
                 : 1.0;
@@ -777,7 +789,8 @@ export class AudioSystem {
 
     _isSuspended() {
         try {
-            return !!(this.ctx && this.ctx.state === 'suspended');
+            // 'interrupted' is what iOS calls it after a call or another app's sound.
+            return !!(this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted'));
         } catch {
             return false;
         }

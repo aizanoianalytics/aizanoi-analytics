@@ -2,10 +2,27 @@
 Description=Aizanoi Markets crypto hourly refresh (Binance)
 Wants=network-online.target
 After=network-online.target
+OnFailure=aizanoi-unit-failed@%n.service
 
 [Service]
 Type=oneshot
 WorkingDirectory=/opt/aizanoi-analytics-public
+# The job only fetches public data and writes its own data directory.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/aizanoi-markets
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
 ExecStart=/usr/bin/python3 /opt/aizanoi-analytics-public/scripts/markets/update_markets.py --mode crypto-hourly --data-root /var/lib/aizanoi-markets/public --allow-partial
 TimeoutStartSec=1800
 StandardOutput=journal

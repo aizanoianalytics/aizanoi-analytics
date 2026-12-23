@@ -76,7 +76,7 @@ test('Intern Recruitment accepts compatible local .xlsx workbooks by schema, not
   const uploadFn = html.slice(uploadStart, uploadStart + 3000);
   assert.doesNotMatch(uploadFn, /crypto\.subtle\.digest/);
   assert.match(html, /findInternRecruitmentSheet\(workbook\)/);
-  assert.match(html, /missing required columns/i);
+  assert.match(html, /Gerekli sütunlar eksik/);
   assert.match(html, /XLSX\.utils\.sheet_to_json\(sheet, \{ header: 1, raw: true, defval: "", blankrows: false \}\)/);
   assert.match(html, /function renderInternRecruitmentRawData\(matrix, fileName\)/);
   assert.match(html, /Veriler yalnızca bu tarayıcıda işlenir/i);

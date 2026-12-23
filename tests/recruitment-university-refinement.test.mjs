@@ -17,20 +17,20 @@ test('authorized source is fixed, token intact and requires no local setup', () 
 test('university has no upload or source setup; central importer remains schema-routed', () => {
   const panel = html.slice(html.indexOf('id="universityPanel"'), html.indexOf('<!-- GLOBAL FILTER BAR'));
   assert.doesNotMatch(panel, /type="file"|dropzone|universitySourceUrl|universitySourceSave|universityFileInput/);
+  assert.doesNotMatch(js, /data-uc-file|arrayBuffer\(/);
   assert.match(panel, /data-go-view="import"/);
   assert.doesNotMatch(html, /bindImportDropzone\("#universityDropzone"/);
   assert.match(html, /UniversityCooperation\.matches\(workbook\)/);
   assert.match(html, /UniversityCooperation\.load\(detected.workbook\)/);
 });
-test('shared filter toolbar vocabulary and responsive elevated surfaces', () => {
-  assert.match(html, /class="filter-bar university-filters"/);
-  assert.doesNotMatch(html.slice(html.indexOf('id="universityPanel"'), html.indexOf('<!-- GLOBAL FILTER BAR')), /<select multiple/);
-  assert.match(js, /multi-filter-trigger/); assert.match(js, /multi-filter-option/);
-  assert.match(js, /Tümünü Seç/); assert.match(js, /Vazgeç/); assert.match(js, /Uygula/);
-  assert.match(css, /--university-shadow/); assert.match(css, /box-shadow: var\(--university-shadow\)/);
-  assert.match(css, /max-width: 600px/);
-  assert.doesNotMatch(css, /--t-text|--t-border/);
-  assert.match(css, /var\(--t-ink/);
+test('owner reference sidebar, charts and candidate surfaces are isolated and responsive', () => {
+  for (const token of ['Genel Bakış','Hızlı kriterler','Kaynak dosya','universityQuick','universityBody','universityMigration']) assert.ok(html.includes(token), token);
+  for (const token of ['Başvuru akışı','Akademik durum','GPA dağılımı','Mezuniyet yılı','İngilizce sertifikaları','Araç ve sistemler','İkamet şehri','Başvuran adaylar']) assert.ok(js.includes(token), token);
+  assert.match(html, /id="universityFilterFold"/);
+  assert.match(css, /--uc-shadow/); assert.match(css, /box-shadow: var\(--uc-shadow\)/);
+  assert.match(css, /max-width: 600px/); assert.match(css, /var\(--t-ink/);
+  assert.doesNotMatch(css, /:root|^body\s*\{|^\.uc/m);
+  assert.doesNotMatch(js, /documentElement\.(?:setAttribute|removeAttribute)/);
 });
 test('combined selections, search and inclusive date range share one subset', () => {
   const rows = [

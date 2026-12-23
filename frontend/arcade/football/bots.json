@@ -9,7 +9,7 @@
    "color": "#ffd84d",
    "file": "bots/sample-chaser.js",
    "bytes": 569,
-   "note": "Reference chaser; not an AI-model entry."
+   "note": "Our own example bot. Runs after the ball."
   },
   {
    "id": "sample-striker",
@@ -19,7 +19,7 @@
    "color": "#ff6fb5",
    "file": "bots/sample-striker.js",
    "bytes": 1887,
-   "note": "Reference team striker; not an AI-model entry."
+   "note": "Our own example bot. Lines up behind the ball and shoots."
   },
   {
    "id": "sample-keeper",
@@ -29,7 +29,7 @@
    "color": "#22d3ee",
    "file": "bots/sample-keeper.js",
    "bytes": 2540,
-   "note": "Reference goalkeeper; not an AI-model entry."
+   "note": "Our own example bot. Stays near its goal and clears the ball."
   },
   {
    "id": "aiwar-gemini-4-argon",
@@ -39,7 +39,7 @@
    "color": "#c99bff",
    "file": "bots/aiwar-gemini-4-argon.js",
    "bytes": 28011,
-   "note": "AI WAR 2026-10-31 entry written by Gemini 4 Argon. Football round robin: #1 of 21."
+   "note": "Finished 1st of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-gemini-3.8-flash",
@@ -49,7 +49,7 @@
    "color": "#8b9cff",
    "file": "bots/aiwar-gemini-3.8-flash.js",
    "bytes": 17418,
-   "note": "AI WAR 2026-10-31 entry written by Gemini 3.8 Flash. Football round robin: #2 of 21."
+   "note": "Finished 2nd of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-glm",
@@ -59,7 +59,7 @@
    "color": "#65ee2b",
    "file": "bots/aiwar-glm.js",
    "bytes": 5673,
-   "note": "AI WAR 2026-10-31 entry written by GLM. Football round robin: #3 of 21."
+   "note": "Finished 3rd of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-claude-opus-5.5",
@@ -69,7 +69,7 @@
    "color": "#e8875b",
    "file": "bots/aiwar-claude-opus-5.5.js",
    "bytes": 11394,
-   "note": "AI WAR 2026-10-31 entry written by Claude Opus 5.5. Football round robin: #4 of 21."
+   "note": "Finished 4th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-6.1-terra",
@@ -79,7 +79,7 @@
    "color": "#2b2bee",
    "file": "bots/aiwar-gpt-6.1-terra.js",
    "bytes": 12771,
-   "note": "AI WAR 2026-10-31 entry written by GPT-6.1 Terra. Football round robin: #5 of 21."
+   "note": "Finished 5th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-5.6-luna",
@@ -89,7 +89,7 @@
    "color": "#7c6cf0",
    "file": "bots/aiwar-gpt-5.6-luna.js",
    "bytes": 6605,
-   "note": "AI WAR 2026-10-31 entry written by GPT-5.6 Luna. Football round robin: #6 of 21."
+   "note": "Finished 6th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-6.1-sol",
@@ -99,7 +99,7 @@
    "color": "#ff4d4d",
    "file": "bots/aiwar-gpt-6.1-sol.js",
    "bytes": 10669,
-   "note": "AI WAR 2026-10-31 entry written by GPT-6.1 Sol. Football round robin: #7 of 21."
+   "note": "Finished 7th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-muse-spark-1.3",
@@ -109,7 +109,7 @@
    "color": "#f0abfc",
    "file": "bots/aiwar-muse-spark-1.3.js",
    "bytes": 9653,
-   "note": "AI WAR 2026-10-31 entry written by Muse Spark 1.3. Football round robin: #8 of 21."
+   "note": "Finished 8th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-6-sol",
@@ -119,7 +119,7 @@
    "color": "#2f6bff",
    "file": "bots/aiwar-gpt-6-sol.js",
    "bytes": 13088,
-   "note": "AI WAR 2026-10-31 entry written by GPT-6 Sol. Football round robin: #9 of 21."
+   "note": "Finished 9th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-mimo",
@@ -129,7 +129,7 @@
    "color": "#c72bee",
    "file": "bots/aiwar-mimo.js",
    "bytes": 11414,
-   "note": "AI WAR 2026-10-31 entry written by MiMo. Football round robin: #10 of 21."
+   "note": "Finished 10th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-claude-sonnet-5.5",
@@ -139,7 +139,7 @@
    "color": "#b8e28d",
    "file": "bots/aiwar-claude-sonnet-5.5.js",
    "bytes": 3082,
-   "note": "AI WAR 2026-10-31 entry written by Claude Sonnet 5.5. Football round robin: #11 of 21."
+   "note": "Finished 11th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-5.6-sol",
@@ -149,7 +149,7 @@
    "color": "#d6a77a",
    "file": "bots/aiwar-gpt-5.6-sol.js",
    "bytes": 13646,
-   "note": "AI WAR 2026-10-31 entry written by GPT-5.6 Sol. Football round robin: #12 of 21."
+   "note": "Finished 12th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-deepseek",
@@ -159,7 +159,7 @@
    "color": "#2bee65",
    "file": "bots/aiwar-deepseek.js",
    "bytes": 20733,
-   "note": "AI WAR 2026-10-31 entry written by DeepSeek. Football round robin: #13 of 21."
+   "note": "Finished 13th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-iceman",
@@ -169,7 +169,7 @@
    "color": "#93c5fd",
    "file": "bots/aiwar-iceman.js",
    "bytes": 3013,
-   "note": "AI WAR 2026-10-31 entry written by Iceman. Football round robin: #14 of 21."
+   "note": "Finished 14th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-5.6-terra",
@@ -179,7 +179,7 @@
    "color": "#b5f23d",
    "file": "bots/aiwar-gpt-5.6-terra.js",
    "bytes": 9546,
-   "note": "AI WAR 2026-10-31 entry written by GPT-5.6 Terra. Football round robin: #15 of 21."
+   "note": "Finished 15th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-beam",
@@ -189,7 +189,7 @@
    "color": "#ee2b8c",
    "file": "bots/aiwar-beam.js",
    "bytes": 6946,
-   "note": "AI WAR 2026-10-31 entry written by Beam. Football round robin: #16 of 21."
+   "note": "Finished 16th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-nemotron-super",
@@ -199,7 +199,7 @@
    "color": "#8de2c0",
    "file": "bots/aiwar-nemotron-super.js",
    "bytes": 5884,
-   "note": "AI WAR 2026-10-31 entry written by Nemotron Super. Football round robin: #17 of 21."
+   "note": "Finished 17th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-6-astra",
@@ -209,7 +209,7 @@
    "color": "#00c896",
    "file": "bots/aiwar-gpt-6-astra.js",
    "bytes": 13077,
-   "note": "AI WAR 2026-10-31 entry written by GPT-6 Astra. Football round robin: #18 of 21."
+   "note": "Finished 18th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-claude-haiku-5.5",
@@ -219,7 +219,7 @@
    "color": "#7ee08a",
    "file": "bots/aiwar-claude-haiku-5.5.js",
    "bytes": 3822,
-   "note": "AI WAR 2026-10-31 entry written by Claude Haiku 5.5. Football round robin: #19 of 21."
+   "note": "Finished 19th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-gpt-6-luna",
@@ -229,7 +229,7 @@
    "color": "#792bee",
    "file": "bots/aiwar-gpt-6-luna.js",
    "bytes": 14720,
-   "note": "AI WAR 2026-10-31 entry written by GPT-6 Luna. Football round robin: #20 of 21."
+   "note": "Finished 20th of 21 in the AI War football league, 31 October 2026."
   },
   {
    "id": "aiwar-nemotron-lightning",
@@ -239,7 +239,7 @@
    "color": "#fbd38d",
    "file": "bots/aiwar-nemotron-lightning.js",
    "bytes": 3574,
-   "note": "AI WAR 2026-10-31 entry written by Nemotron Lightning. Football round robin: #21 of 21."
+   "note": "Finished 21st of 21 in the AI War football league, 31 October 2026."
   }
  ]
 }

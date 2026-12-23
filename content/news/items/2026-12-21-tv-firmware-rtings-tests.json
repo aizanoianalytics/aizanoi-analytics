@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-21-tv-firmware-rtings-tests",
+  "title": "Rtings finds its own test names buried in TV firmware",
+  "summary": "Product-testing site Rtings said it found references to its benchmarks inside TV firmware from Samsung, LG, Hisense and TCL, then decrypted and decompiled the code to see what the functions did. The Verge reports the most incriminating find was judder handling: strings such as 'rtings_judder_25to60_mtc_en_fix' appeared in Samsung and LG firmware, and sets with the updated software scored better on Rtings' 25fps test pattern. Rtings said most references looked innocuous and that the names alone do not prove companies were gaming its tests.",
+  "category": "technology",
+  "priority": 58,
+  "sources": [
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/tech/1059729/tv-companies-naming-rtings-firmware",
+      "publishedAt": "2026-12-19T14:00:00Z"
+    }
+  ],
+  "tags": [
+    "televisions",
+    "benchmarks",
+    "rtings",
+    "consumer-tech"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-21T05:00:00Z",
+  "updatedAt": "2026-12-21T05:30:00Z",
+  "retrievedAt": "2026-12-21T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

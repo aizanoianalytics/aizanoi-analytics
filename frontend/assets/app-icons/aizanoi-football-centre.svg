@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Football Centre">
+<defs><linearGradient id="footballcentreb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9a57"/><stop offset="1" stop-color="#11603a"/></linearGradient><linearGradient id="footballcentres" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#footballcentreb)"/>
+<path d="M48 8v80M8 26h13v44H8M88 26H75v44h13" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="3"/><circle cx="48" cy="48" r="23" fill="#fff"/><path d="m48 38 9.5 7-3.6 11H42.100l-3.6-11z" fill="#16243a"/><path d="M48 38V26M57.5 45l11-4M53.9 56l7 9.5M42.1 56l-7 9.5M38.5 45l-11-4" stroke="#16243a" stroke-width="3" stroke-linecap="round"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#footballcentres)" stroke-width="1.5"/>
+</svg>

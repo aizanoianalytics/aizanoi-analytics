@@ -31,7 +31,7 @@ test('filter menu is labelled, traps Tab and restores focus', () => {
 test('portable export discloses embedded records and confirms visitor data', () => {
   assert.match(html, /id="exportNote">Includes all currently loaded employee records/);
   assert.match(html, /visitor_workbook = true/);
-  assert.match(html, /window\.confirm\('This portable file will embed every employee record/);
+  assert.match(html, /window\.confirm\('The file will contain every employee record/);
 });
 
 test('import view states local-only processing and escapes error text', () => {

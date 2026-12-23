@@ -11,8 +11,6 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-import hashlib
-import os
 import datetime as dt
 import hashlib
 try:
@@ -133,6 +131,16 @@ def _returns(closes: list[float], sessions: int) -> float | None:
     return (closes[-1] / closes[-sessions - 1]) - 1 if len(closes) > sessions and closes[-sessions - 1] else None
 
 
+def _utc_day(timestamp: int | float) -> int:
+    """Calendar day of a daily bar.
+
+    US bars are stamped at New York midnight, 04:00Z in summer and 05:00Z in
+    winter. Horizons compare days, or every horizon that crosses a clock change
+    would take the session before the right one.
+    """
+    return int(timestamp // 86400)
+
+
 def _returns_by_timestamp(valid: list[dict[str, Any]], days: int, annualization: int = 252) -> float | None:
     if len(valid) < 2:
         return None
@@ -142,8 +150,8 @@ def _returns_by_timestamp(valid: list[dict[str, Any]], days: int, annualization:
         sessions_map = {1: 1, 7: 5 if annualization == 252 else 7, 30: 21 if annualization == 252 else 30, 90: 63 if annualization == 252 else 90, 365: 252 if annualization == 252 else 365}
         closes = [float(row["c"]) for row in valid]
         return _returns(closes, sessions_map.get(days, days))
-    target_ts = latest_t - (days * 86400)
-    if target_ts < valid[0]["t"]:
+    target_day = _utc_day(latest_t) - days
+    if target_day < _utc_day(valid[0]["t"]):
         return None
     if days == 1:
         prev = valid[-2]
@@ -152,12 +160,12 @@ def _returns_by_timestamp(valid: list[dict[str, Any]], days: int, annualization:
         return None
     best_candle = None
     for row in reversed(valid[:-1]):
-        if row.get("t", 0) <= target_ts:
+        if _utc_day(row.get("t", 0)) <= target_day:
             best_candle = row
             break
     if best_candle is not None and best_candle.get("c"):
-        gap = target_ts - best_candle["t"]
-        max_tolerance = (2 if annualization == 365 else 4) * 86400
+        gap = target_day - _utc_day(best_candle["t"])
+        max_tolerance = 2 if annualization == 365 else 4
         if gap <= max_tolerance and float(best_candle["c"]) > 0:
             return (float(latest["c"]) / float(best_candle["c"])) - 1
     return None
@@ -319,14 +327,14 @@ def write_json_atomic(path: Path, value: Any) -> None:
 
 
 def reference_close(candles: list[dict[str, Any]], target_ts: int | float, tolerance_seconds: int) -> float | None:
-    """Return the nearest valid completed close at or before a calendar target."""
+    """Return the nearest valid completed close on or before a calendar day."""
     candidates = [row for row in candles if isinstance(row.get("t"), (int, float))
-                  and row["t"] <= target_ts and isinstance(row.get("c"), (int, float))
+                  and _utc_day(row["t"]) <= _utc_day(target_ts) and isinstance(row.get("c"), (int, float))
                   and math.isfinite(row["c"]) and row["c"] > 0]
     if not candidates:
         return None
     row = max(candidates, key=lambda item: item["t"])
-    if target_ts - row["t"] > tolerance_seconds:
+    if (_utc_day(target_ts) - _utc_day(row["t"])) * 86400 > tolerance_seconds:
         return None
     return float(row["c"])
 
@@ -345,7 +353,7 @@ def _reference_prices(daily: list[dict[str, Any]], *, annualization: int) -> dic
     for key, days in (("1w", 7), ("1m", 30), ("3m", 90), ("6m", 180), ("1y", 365), ("2y", 730), ("3y", 1095)):
         target = int(latest["t"] - days * 86400)
         value = reference_close(valid, target, tolerance)
-        matching = next((row for row in reversed(valid) if row["t"] <= target and row["c"] == value), None) if value is not None else None
+        matching = next((row for row in reversed(valid) if _utc_day(row["t"]) <= _utc_day(target) and row["c"] == value), None) if value is not None else None
         result[key] = (value, int(matching["t"]) if matching else None)
     first_2019 = next((row for row in valid if dt.datetime.fromtimestamp(row["t"], dt.timezone.utc).year == 2019), None)
     result["2019"] = (float(first_2019["c"]), int(first_2019["t"])) if first_2019 else (None, None)
@@ -537,6 +545,24 @@ def _append_pulse_snapshots(root: Path, completed_at: str, pulses: dict[str, dic
     write_json_atomic(path, {"snapshots": snapshots[-720:]})
 
 
+# What the market table, rankings and picks read. The full row stays in
+# summary/<market>.json and in the per-symbol summary item.
+TABLE_FIELDS = (
+    "market", "ticker", "name", "exchange", "slug", "memberships", "latest", "latestPrice", "previousPrice",
+    "price1w", "price1m", "price3m", "price6m", "price1y", "price2y", "price3y", "price2019",
+    "return1d", "return1w", "return1m", "return3m", "return6m", "return1y", "return2y", "return3y", "returnSince2019",
+)
+
+
+def table_row(row: dict[str, Any]) -> dict[str, Any]:
+    """The row a visitor downloads: every instrument of a market is loaded at once, so it stays small."""
+    def compact(key: str, value: Any) -> Any:
+        if not isinstance(value, float):
+            return value
+        return round(value, 6) if key.startswith("return") else float(f"{value:.9g}")
+    return {key: compact(key, row[key]) for key in TABLE_FIELDS if key in row}
+
+
 def _write_summary_chunks(root: Path, market: str, rows: list[dict[str, Any]], completed_at: str) -> None:
     chunk_count = 16 if market == "us" else 1
     buckets: list[list[dict[str, Any]]] = [[] for _ in range(chunk_count)]
@@ -546,7 +572,7 @@ def _write_summary_chunks(root: Path, market: str, rows: list[dict[str, Any]], c
     chunks = []
     for index, bucket_rows in enumerate(buckets):
         name = f"{index:02d}.json"
-        write_json_atomic(root / "summary" / market / name, {"market": market, "chunk": index, "rows": bucket_rows})
+        write_json_atomic(root / "summary" / market / name, {"market": market, "chunk": index, "rows": [table_row(row) for row in bucket_rows]})
         chunks.append({"path": name, "count": len(bucket_rows)})
     write_json_atomic(root / "summary" / market / "index.json", {
         "market": market, "completedAt": completed_at, "count": len(rows), "chunks": chunks,
@@ -659,6 +685,7 @@ def download_history(
     *,
     bootstrap: bool,
     interval: str,
+    start_ts: int | None = None,
 ) -> FetchResult:
     """Fetch history for a single instrument via the configured provider.
 
@@ -670,7 +697,9 @@ def download_history(
     treated as a fetch failure, not a missing-data condition.
     """
     end_ts = int(time.time())
-    if interval == "1d":
+    if start_ts is not None:
+        pass
+    elif interval == "1d":
         start_ts = SINCE_TS if bootstrap else end_ts - 14 * 86400
     else:
         # 4h window: bootstrap ~2 years for chart continuity, hourly ~5 days
@@ -683,6 +712,33 @@ def download_history(
         # Crypto universe rows expose ``providerSymbol`` in Binance USDT-pair format.
         provider_symbol = instrument["providerSymbol"]
     return provider.fetch_history(provider_symbol, start_ts, end_ts, interval=interval)
+
+
+RESTATEMENT_TOLERANCE = 0.0005
+
+
+def full_history_reason(stored: list[dict[str, Any]], incoming: list[dict[str, Any]], *, adjusted: bool) -> str | None:
+    """Why a short refresh window must not simply be appended to the stored series.
+
+    * nothing stored: a new listing would keep only the window;
+    * no bar in common: the days in between would be missing for good;
+    * adjusted closes that changed for the same day: a split or dividend restated
+      the whole past, so new prices next to old ones would show a false jump.
+      The oldest common bar decides; the newest may only be a corrected print.
+    """
+    if not incoming:
+        return None
+    if not stored:
+        return "no stored history"
+    closes = {int(row["t"]): float(row["c"]) for row in stored if row.get("c")}
+    common = sorted(int(row["t"]) for row in incoming if int(row["t"]) in closes)
+    if not common:
+        return "gap since the last stored bar"
+    if adjusted:
+        fresh = next(float(row["c"]) for row in incoming if int(row["t"]) == common[0])
+        if abs(fresh / closes[common[0]] - 1) > RESTATEMENT_TOLERANCE:
+            return "restated adjusted closes"
+    return None
 
 
 def build_universe(config_path: Path) -> list[dict[str, str]]:
@@ -805,6 +861,29 @@ def update_rows(root: Path, rows: list[dict[str, str]], *, bootstrap: bool, dela
         if daily_result.status == "SUCCESS_EMPTY_VALID":
             print(f"[markets] daily SUCCESS_EMPTY_VALID for {symbol} (no bars in range)", file=sys.stderr)
 
+        path = root / "history" / market / f"{slug}.json"
+        old = read_json(path, {})
+        old_daily = old.get("daily", [])
+        old_four = old.get("fourHour", [])
+        if not bootstrap:
+            reason = full_history_reason(old_daily, daily_result.bars, adjusted=daily_result.price_basis == "adjusted-close")
+            if reason:
+                print(f"[markets] full daily history for {symbol}: {reason}", file=sys.stderr)
+                try:
+                    full = download_history(instrument, bootstrap=False, interval="1d", start_ts=SINCE_TS)
+                    problem = None if full.status == "SUCCESS_COMPLETE" else full.error or full.status
+                    # A shorter answer would silently delete past prices.
+                    if not problem and len(full.bars) < 0.95 * len(old_daily):
+                        problem = f"only {len(full.bars)} of {len(old_daily)} stored bars came back"
+                except Exception as error:  # noqa: BLE001 - per-symbol failure isolation
+                    problem = str(error)
+                if problem:
+                    # The stored series is old but consistent; the next run tries again.
+                    failed.append(failure(instrument, f"{reason}; full history failed: {problem}"))
+                    fetch_meta[symbol] = {"status": "FAILURE", "error": problem}
+                    continue
+                daily_result, old_daily = full, []
+
         daily = [b for b in daily_result.bars if isinstance(b.get("t"), (int, float)) and b["t"] >= SINCE_TS]
         fetch_meta[symbol] = {
             "status": daily_result.status,
@@ -824,6 +903,8 @@ def update_rows(root: Path, rows: list[dict[str, str]], *, bootstrap: bool, dela
         if not skip_four_hour:
             try:
                 four_hour_result = download_history(instrument, bootstrap=bootstrap, interval="4h")
+                if not bootstrap and full_history_reason(old_four, four_hour_result.bars, adjusted=False):
+                    four_hour_result = download_history(instrument, bootstrap=False, interval="4h", start_ts=recent_cutoff)
                 if four_hour_result.status == "SUCCESS_COMPLETE" or four_hour_result.status == "SUCCESS_EMPTY_VALID":
                     four_hour = [b for b in four_hour_result.bars if isinstance(b.get("t"), (int, float)) and b["t"] >= SINCE_TS]
                 else:
@@ -834,10 +915,6 @@ def update_rows(root: Path, rows: list[dict[str, str]], *, bootstrap: bool, dela
             except Exception as error:  # noqa: BLE001
                 print(f"[markets] 4h fetch failed for {symbol}: {error}", file=sys.stderr)
 
-        path = root / "history" / market / f"{slug}.json"
-        old = read_json(path, {})
-        old_daily = old.get("daily", [])
-        old_four = old.get("fourHour", [])
         # Bootstrap mode: NO SPlicing with prior-provider history. The Fintable
         # series stands alone from first real provider availability.
         if bootstrap:
@@ -1028,6 +1105,21 @@ def manifest_counts(root: Path, markets: dict[str, list[dict[str, Any]]], refres
     return counts
 
 
+def carried_failures(root: Path, instruments: list[dict[str, str]], refreshed: Any) -> list[dict[str, str]]:
+    """Failures of the last run for markets this run did not touch.
+
+    The hourly crypto run knows nothing about US equities, so it must not
+    publish the US market as healthy.
+    """
+    if refreshed is None:
+        return []
+    known = {(row.get("market"), row.get("ticker")) for row in instruments}
+    prior = read_json(root / "health.json", {})
+    records = prior.get("failedSymbols", []) if isinstance(prior, dict) else []
+    return [record for record in records if isinstance(record, dict) and record.get("market") not in refreshed
+            and (record.get("market"), record.get("ticker")) in known]
+
+
 def aggregate(root: Path, instruments: list[dict[str, str]], completed_at: str, failed: list[dict[str, str]], *, slice_index: int | None = None, slice_count: int | None = None, fetch_meta: dict[str, dict[str, Any]] | None = None, refreshed: Any = None) -> None:
     keep: dict[str, set[str]] = {}
     for row in instruments:
@@ -1035,6 +1127,7 @@ def aggregate(root: Path, instruments: list[dict[str, str]], completed_at: str, 
         if m:
             keep.setdefault(m, set()).add(f"{row['slug']}.json")
     prune_orphans(root, keep, archive=True)
+    failed = failed + carried_failures(root, instruments, refreshed)
     markets: dict[str, list[dict[str, Any]]] = {"us": [], "crypto": []}
     for instrument in instruments:
         item = read_json(root / "summary-items" / instrument["market"] / f"{instrument['slug']}.json", None)
@@ -1114,6 +1207,9 @@ def run(args: argparse.Namespace) -> int:
         raise ValueError("--delay must be non-negative")
 
     public_root = Path(args.data_root).resolve()
+    if args.mode == "health-check":
+        # Read-only: it neither creates files nor passes as healthy because an update holds the lock.
+        return health_check(public_root, utc_now())
     root = _bootstrap_root(public_root) if args.mode == "bootstrap" else public_root
     root.mkdir(parents=True, exist_ok=True)
     # Lock must NOT live under the publicly served root (see spec: state/ is
@@ -1146,7 +1242,7 @@ def run(args: argparse.Namespace) -> int:
         if args.mode == "rebuild":
             completed = utc_now()
             rebuilt = rebuild_derived(root, instruments, completed_at=completed)
-            aggregate(root, instruments, completed, [])
+            aggregate(root, instruments, completed, carried_failures(root, instruments, set()))
             print(f"[markets] rebuilt={rebuilt} failed=0 completedAt={completed}")
             return 0
 
@@ -1170,10 +1266,6 @@ def run(args: argparse.Namespace) -> int:
             # All crypto (Binance) — small enough for hourly refresh
             selected = [row for row in selected_universe if row["market"] == "crypto"]
             slice_index = None
-        elif args.mode == "health-check":
-            # Local-only staleness check; no provider call
-            completed = utc_now()
-            return health_check(root, completed)
         else:  # legacy "hourly" mode retained for compatibility
             us = [row for row in selected_universe if row["market"] == "us"]
             crypto = [row for row in selected_universe if row["market"] == "crypto"]

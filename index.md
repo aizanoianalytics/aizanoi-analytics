@@ -18,6 +18,7 @@ This file is the shortest path into the repository. It is a **router, not a full
 - Build/publishing/maintenance scripts → [`scripts/index.md`](scripts/index.md)
 - Automated regression, browser, security or visual validation → [`tests/index.md`](tests/index.md)
 - Deployment and sanitized infrastructure references → [`infra/index.md`](infra/index.md)
+- Kasaba Arena shared-world runner (Rust) and its loopback API → [`services/kasaba/README.md`](services/kasaba/README.md)
 - Maintained documentation and operator runbooks → [`docs/index.md`](docs/index.md)
 - GitHub Actions and repository automation → `.github/workflows/`
 

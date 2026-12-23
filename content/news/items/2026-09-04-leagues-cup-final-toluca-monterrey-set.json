@@ -2,16 +2,21 @@
   "id": "2026-09-04-leagues-cup-final-toluca-monterrey-set",
   "kind": "daily",
   "title": "All-Liga MX Leagues Cup final set: Toluca face Monterrey in Houston on Sunday",
-  "summary": "Leagues Cup officials confirmed that Toluca and Monterrey will meet in the 2026 final at Shell Energy Stadium in Houston on Sunday, 6 September, the first all-Liga MX final in the tournament's history, after Toluca beat ten-man León 2-0 in one semifinal and Monterrey eliminated América in the other. The champion earns direct entry to the Round of 16 of the 2027 Concacaf Champions Cup. León and América play the third-place match earlier the same day, with León chasing the remaining Champions Cup qualification spot.",
+  "summary": "Leagues Cup officials confirmed that Toluca and Monterrey will meet in the 2026 final at Shell Energy Stadium in Houston on Sunday, 6 September, the first all-Liga MX final of the modern Leagues Cup, after Toluca beat ten-man León 2-0 in one semifinal and Monterrey eliminated América in the other. The champion earns direct entry to the Round of 16 of the 2027 Concacaf Champions Cup. León and América play the third-place match earlier the same day, with León chasing the remaining Champions Cup qualification spot.",
   "category": "football",
   "priority": 58,
   "publishedAt": "2026-09-04T19:00:00Z",
-  "updatedAt": "2026-09-04T19:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-04T16:35:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version called this the first all-Liga MX final in the history of the tournament; Cruz Azul beat Tigres in the 2019 final.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Leagues Cup", "Toluca", "Monterrey", "Liga MX", "Concacaf"],
   "sources": [
     {

@@ -6,11 +6,15 @@ function focusables(root) {
     .filter((node) => !node.hidden && getComputedStyle(node).display !== 'none');
 }
 
+/* Two apps can each ask a question (closing one while the other is still loading). Only the newest dialog takes
+ * keys, and the desktop behind them stays inert until the last one is answered. */
+const openDialogs = [];
+let rootWasInert = false;
+
 function mountModal({ title, message, kind = 'info', body, initialFocus, onReady }) {
   const id = `az-app-dialog-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
   const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const root = document.getElementById('az-root');
-  const previousRootInert = Boolean(root?.inert);
   const overlay = document.createElement('div');
   overlay.className = 'az-overlay is-open';
   overlay.dataset.azAppDialog = '';
@@ -19,7 +23,9 @@ function mountModal({ title, message, kind = 'info', body, initialFocus, onReady
     <div class="az-dialog-body"><p id="${id}-message" class="az-app-dialog-message">${esc(message)}</p>${body}</div>
   </section>`;
 
+  if (root && !openDialogs.length) rootWasInert = Boolean(root.inert);
   if (root) root.inert = true;
+  openDialogs.push(overlay);
   document.body.appendChild(overlay);
   let settled = false;
   let settleValue = null;
@@ -28,7 +34,8 @@ function mountModal({ title, message, kind = 'info', body, initialFocus, onReady
   const cleanup = () => {
     document.removeEventListener('keydown', onKey, true);
     overlay.remove();
-    if (root) root.inert = previousRootInert;
+    openDialogs.splice(openDialogs.indexOf(overlay), 1);
+    if (root && !openDialogs.length) root.inert = rootWasInert;
     if (opener?.isConnected) opener.focus({ preventScroll:true });
   };
   const settle = (value) => {
@@ -39,6 +46,7 @@ function mountModal({ title, message, kind = 'info', body, initialFocus, onReady
     resolver?.(value);
   };
   const onKey = (event) => {
+    if (openDialogs.at(-1) !== overlay) return;
     if (event.key === 'Escape') {
       event.preventDefault(); event.stopPropagation(); settle(null); return;
     }
@@ -50,7 +58,10 @@ function mountModal({ title, message, kind = 'info', body, initialFocus, onReady
   };
   document.addEventListener('keydown', onKey, true);
   overlay.querySelector('[data-app-dialog-close]').addEventListener('click', () => settle(null));
-  overlay.addEventListener('click', (event) => { if (event.target === overlay) settle(null); });
+  // Only a press that starts on the backdrop dismisses: dragging a text selection out of the field must not.
+  let pressedBackdrop = false;
+  overlay.addEventListener('pointerdown', (event) => { pressedBackdrop = event.target === overlay; });
+  overlay.addEventListener('click', (event) => { if (event.target === overlay && pressedBackdrop) settle(null); });
   onReady?.({ overlay, settle });
   const focusTarget = initialFocus?.(overlay) || focusables(overlay)[0];
   focusTarget?.focus({ preventScroll:true });
@@ -93,6 +104,3 @@ export function aizanoiPrompt({ title = 'AizanoiOS', message = '', label = 'Name
     },
   });
 }
-
-/** @deprecated compatibility alias for pre-AizanoiOS callers. */
-export const win98Dialog = aizanoiDialog;

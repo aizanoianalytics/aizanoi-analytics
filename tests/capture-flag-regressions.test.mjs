@@ -201,7 +201,7 @@ test('commentary uses exact simultaneous tag events and distinguishes releases',
   ], agents, agents);
   assert.equal(ticker.textContent,
     'W2 · Beta tagged E1 · Gamma · W1 · Alpha tagged E2 · Delta · ' +
-    'E1 · Gamma respawned · E2 · Delta served jail time');
+    'E1 · Gamma respawned · E2 · Delta is out of jail');
 });
 
 test('one shared touch pad routes only to the selected human', async () => {

@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-09-microsoft-brad-smith-ai-laws-2027",
+  "title": "Microsoft tells Washington that AI has outrun the rules and asks for laws by mid-2027",
+  "summary": "In a speech in Washington on Tuesday, Microsoft president Brad Smith said \"humanity has lost control, collectively, over the AI we have created\" and asked Congress to pass legally binding AI legislation in the first half of 2027. A company white paper proposes limits on the most dangerous capabilities, government evaluation of frontier models before release, know-your-customer checks on cloud access, an authority able to pause deployments, incident response and international coordination. Smith praised existing export controls but said they do not go far enough.",
+  "category": "ai",
+  "priority": 82,
+  "sources": [
+    {
+      "publisher": "Microsoft",
+      "url": "https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait",
+      "publishedAt": "2026-12-08T12:00:00Z"
+    },
+    {
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/technology/2026/dec/08/microsoft-calls-for-ai-safety-laws-brad-smith",
+      "publishedAt": "2026-12-08T16:30:00Z"
+    }
+  ],
+  "tags": [
+    "microsoft",
+    "ai-policy",
+    "regulation",
+    "brad-smith"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-09T05:00:00Z",
+  "updatedAt": "2026-12-09T05:12:00Z",
+  "retrievedAt": "2026-12-09T05:12:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

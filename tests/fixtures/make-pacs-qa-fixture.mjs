@@ -22,15 +22,12 @@ const PEOPLE = [
 ];
 const DATES = ['2026-09-01', '2026-09-02', '2026-09-03'];
 
-// PACS matches headers with String#includes against ASCII-ish Turkish keys
-// ("ilk giriş saati", "son çıkış saati"). JS leaves the dotted capital İ as
-// "i" + U+0307 COMBINING DOT ABOVE, which does not match "i". Use the exact
-// ASCII-compatible spellings the matcher recognises so the fixture exercises
-// the real import path instead of silently losing the entry/exit columns.
+// The real PDKS export headers, dotted capital İ included: the importer once
+// missed "İlk Giriş Saati" and silently dropped every entry time.
 const HEADERS = [
   'Pers.no.', 'Adı Soyadı', 'ŞK', 'Şirket Adı', 'Organizasyon Tanımı', 'Pozisyon', 'İş Tanımı',
   'Kart Okutma Tarihi', 'Kart Okutma Günü', 'Giriş Cıkış Durumu',
-  'Ilk Giriş Tarihi', 'Ilk Giriş Saati', 'Son Çıkış Tarihi', 'Son Çıkış Saati',
+  'İlk Giriş Tarihi', 'İlk Giriş Saati', 'Son Çıkış Tarihi', 'Son Çıkış Saati',
 ];
 
 // Excel serial date (1900 system) for the QA dates.

@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-22-coinbase-au10tix-identity-breach",
+  "title": "Coinbase says Au10tix breach exposed customer ID verification data",
+  "summary": "Coinbase told customers that an attacker exploited a vulnerability in identity verification provider Au10tix's systems to reach records including names, government ID numbers, dates of birth and links to ID images and selfies. Coinbase said the access occurred entirely on Au10tix systems, found no evidence that Social Security numbers, payment data or login credentials were exposed, and has stopped sending data to the vendor. A Texas filing said 17,382 Texans were affected; Au10tix said it discovered the breach on November 25.",
+  "category": "technology",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/tech/1060239/coinbase-data-breach-au10tix",
+      "publishedAt": "2026-12-21T17:22:00Z"
+    },
+    {
+      "publisher": "BleepingComputer",
+      "url": "https://www.bleepingcomputer.com/news/security/coinbase-discloses-vendor-data-breach-exposing-kyc-verification-info/",
+      "publishedAt": "2026-12-21T15:26:00Z"
+    }
+  ],
+  "tags": [
+    "coinbase",
+    "au10tix",
+    "data-breach",
+    "identity"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-22T05:00:00Z",
+  "updatedAt": "2026-12-22T05:30:00Z",
+  "retrievedAt": "2026-12-22T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

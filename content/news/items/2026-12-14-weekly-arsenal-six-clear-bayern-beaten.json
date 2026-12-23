@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-14-weekly-arsenal-six-clear-bayern-beaten",
+  "title": "Arsenal six clear, Bayern finally beaten, and a bottom two nobody wants",
+  "summary": "Arsenal's 4-1 win over Bournemouth ended a six-game winless run and restored a six-point cushion that had looked fragile after the defeat to Real Madrid. Crystal Palace's 2-1 win over Manchester United left the bottom two level on 11 points, separated only by goal difference. In Germany the instability reached the top: Bayern lost 3-1 at Hoffenheim, their first Bundesliga defeat of the season, four days after losing 5-3 at home to Slavia Prague, and Leverkusen's 3-0 win at Werder Bremen took them above Bayern into second.",
+  "category": "football",
+  "priority": 67,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "analysis",
+    "premier-league",
+    "bundesliga"
+  ],
+  "sources": [
+    {
+      "publisher": "Sky Sports",
+      "url": "https://www.skysports.com/football/arsenal-vs-bournemouth/559584",
+      "publishedAt": "2026-12-13T17:41:00Z"
+    },
+    {
+      "publisher": "Sky Sports",
+      "url": "https://www.skysports.com/football/crystal-palace-vs-manchester-united/report/9157182872534094232",
+      "publishedAt": "2026-12-13T22:01:00Z"
+    },
+    {
+      "publisher": "Bundesliga",
+      "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/13/tsg-hoffenheim-vs-fc-bayern-muenchen/liveticker",
+      "publishedAt": "2026-12-13T18:30:00Z"
+    }
+  ],
+  "kind": "weekly",
+  "week": "2026-W51"
+}

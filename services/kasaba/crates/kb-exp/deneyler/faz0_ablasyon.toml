@@ -1,0 +1,7 @@
+name = "faz0_ablasyon"
+seeds = [101, 102, 103, 104, 105, 106, 107, 108]
+years = 150
+verify_determinism = true
+
+[[conditions]]
+name = "varsayilan_s0_kapali"

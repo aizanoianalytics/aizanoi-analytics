@@ -10,6 +10,9 @@
     p2: { name: 'Player 2', label: 'Player 2 (arrows)', scheme: 'arrows' },
   };
   const renderer = FlagRenderer.create($('cf-canvas'));
+  const bar = document.querySelector('.cf-hud');
+  const stage = document.querySelector('.cf-stage');
+  const syncStage = ArenaStage.control(bar, $('cf-start'), stop);
   const coarse = window.matchMedia('(pointer: coarse)');
   const previousChoices = new WeakMap();
 
@@ -227,6 +230,7 @@
       $(id).disabled = running || picking;
     });
     $('cf-start').textContent = running ? 'Playing…' : 'Start';
+    syncStage(running);
     syncPad();
     if (preview && !running) showPreview();
   }
@@ -239,7 +243,7 @@
   }
   function statusOf(agent) {
     if (agent.respawnIn > 0) return `respawning in ${agent.respawnIn}`;
-    if (agent.jailed) return `in jail · ${40 - agent.jailTicks} ticks left`;
+    if (agent.jailed) return `in jail · ${40 - agent.jailTicks} to go`;
     if (agent.carrying) return 'carrying flag';
     return 'active';
   }
@@ -267,7 +271,7 @@
     lastScore = scoreOf(game);
     renderer.update(game, COLORS, { duration });
     $('cf-score').textContent = `WEST ${lastScore.west} – ${lastScore.east} EAST`;
-    $('cf-tick').textContent = `TICK ${game.tick} / 1200`;
+    $('cf-tick').textContent = `TIME ${game.tick} / 1200`;
     paintCards(game);
     syncPad();
   }
@@ -357,7 +361,7 @@
         case 'capture': return `${TITLES[event.team]} captures! ${name(event.id)}`;
         case 'free': return `${name(event.by)} freed ${event.ids.length} ${TITLES[event.team]} teammate${event.ids.length === 1 ? '' : 's'}`;
         case 'release': return event.automatic
-          ? `${name(event.id)} served jail time`
+          ? `${name(event.id)} is out of jail`
           : `${name(event.id)} respawned`;
         case 'drop': return `${TITLES[event.flag]} flag returned to its stand`;
         default: return '';
@@ -430,6 +434,14 @@
     return `Series ${played} / ${total} · West lineup ${wins.west} – ` +
       `${wins.east} East lineup · ${draws} ${draws === 1 ? 'draw' : 'draws'}`;
   }
+  function stop() {
+    token++;
+    cleanup();
+    running = false;
+    $('cf-ticker').textContent = 'Match stopped.';
+    syncControls();
+  }
+
   async function start() {
     if (!ready || running || picking) return;
     if (TEAMS.some(team => values(team).includes('custom')) && !customBot) {
@@ -460,6 +472,7 @@
     $('cf-series-tally').textContent = '';
     running = true;
     syncControls();
+    ArenaStage.show(bar, $('cf-canvas').parentElement);
     try {
       for (let index = 0; index < total; index++) {
         if (signal.aborted) return;
@@ -487,6 +500,7 @@
       }
       $('cf-result').textContent = verdict;
       $('cf-result').hidden = false;
+      ArenaStage.reveal($('cf-result'), stage);
     } catch (error) {
       if (my === token && !signal.aborted) {
         $('cf-ticker').textContent = 'The match could not be completed. Please try again.';

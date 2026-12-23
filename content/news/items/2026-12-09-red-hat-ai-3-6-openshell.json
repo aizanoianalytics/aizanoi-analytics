@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-09-red-hat-ai-3-6-openshell",
+  "title": "Red Hat puts agent sandboxes at the centre of its enterprise AI platform",
+  "summary": "Red Hat AI 3.6, announced on Tuesday, adds OpenShell as a technology preview: a sandbox runtime where administrators decide which files, services and programs an agent may reach, with delegated identities, browser-based controls and support for disconnected sites. The release also makes its MCP Gateway generally available, adds an AI gateway that puts provider APIs behind one interface and previews routing inference across clusters. Red Hat says general availability for the full release is due later in December.",
+  "category": "technology",
+  "priority": 44,
+  "sources": [
+    {
+      "publisher": "Red Hat",
+      "url": "https://www.redhat.com/en/about/press-releases/red-hat-brings-autonomous-ai-agents-under-enterprise-control-red-hat-ai-36",
+      "publishedAt": "2026-12-08T14:00:00Z"
+    },
+    {
+      "publisher": "SiliconANGLE",
+      "url": "https://siliconangle.com/2026/12/08/red-hat-expands-ai-platform-to-govern-autonomous-agents-and-distributed-inference",
+      "publishedAt": "2026-12-08T15:00:00Z"
+    }
+  ],
+  "tags": [
+    "red-hat",
+    "ai-agents",
+    "enterprise",
+    "kubernetes"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-09T05:00:00Z",
+  "updatedAt": "2026-12-09T05:12:00Z",
+  "retrievedAt": "2026-12-09T05:12:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
