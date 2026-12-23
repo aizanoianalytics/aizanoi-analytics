@@ -1630,7 +1630,7 @@ function renderDashboard() {
         cls: 'sticky-col cell-text',
         sortType: 'text',
         value: r => r.org,
-        html: r => `<div style="font-weight:750; color:var(--ink);">${escapeHtml(titleCaseTr(r.org))} <span style="font-weight:600; color:var(--muted); font-size:11px;">(${r.person} staff)</span><button type="button" class="open-detail" data-open-org="${escapeHtml(r.org)}" aria-label="Open organization detail for ${escapeHtml(titleCaseTr(r.org))}">Details</button></div>`
+        html: r => `<div style="font-weight:750; color:var(--ink);">${escapeHtml(titleCaseTr(r.org))} <span style="font-weight:600; color:var(--muted); font-size:11px;">(${r.person} staff)</span><button type="button" class="open-detail" data-open-org="${escapeHtml(r.org)}" aria-label="Details: open organization detail for ${escapeHtml(titleCaseTr(r.org))}">Details</button></div>`
       },
       metricCol('workdays', 'Monthly Workdays', r => r.m.workdays, { toggleGroup: 'workdays' }),
       metricCol('holiday', 'Public Holiday', r => r.m.holiday, { childGroup: 'workdays' }),
