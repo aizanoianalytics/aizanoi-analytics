@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-23-deepmind-oversight-agent",
+  "title": "DeepMind starts rolling out real-time security oversight for AI agents",
+  "summary": "Google DeepMind published an early assessment of a built-in security oversight agent that inspects what autonomous agents are about to do before they act, combining deterministic rules with selective model reasoning. DeepMind says it already checks tens of millions of internal developer actions and is rolling it out to individuals in Google Antigravity's Auto mode and to code execution in the Gemini app. In Gray Swan testing it cut successful prompt-injection attacks nearly threefold versus existing safeguards alone, while letting about 99% of routine actions pass.",
+  "category": "ai",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "Google DeepMind",
+      "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+      "publishedAt": "2026-12-21T00:00:00Z"
+    },
+    {
+      "publisher": "MLQ.ai",
+      "url": "https://mlq.ai/news/google-deepminds-oversight-agent-cuts-ai-agent-attacks-nearly-3x-in-tests",
+      "publishedAt": "2026-12-22T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "google",
+    "deepmind",
+    "ai-agents",
+    "prompt-injection"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-23T05:00:00Z",
+  "updatedAt": "2026-12-23T05:30:00Z",
+  "retrievedAt": "2026-12-23T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
