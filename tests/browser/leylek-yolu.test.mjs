@@ -101,6 +101,11 @@ test(
       await page.keyboard.press('Enter');
       await page.waitForSelector('.perk');
       await axeClean(page, 'advice');
+      assert.deepEqual(
+        await page.evaluate(() => JSON.parse(localStorage.getItem('leylek-yolu:v1')).reached.uludag?.perks),
+        [],
+        'the next leg is already open while the advice is still unread',
+      );
       await page.keyboard.press('ArrowRight');
       await page.keyboard.press('Enter');
       await page.waitForSelector('.map', { timeout: 60000 });

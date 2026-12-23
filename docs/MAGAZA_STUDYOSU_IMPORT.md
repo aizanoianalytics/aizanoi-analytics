@@ -10,7 +10,7 @@ Owner-supplied archive: `magaza-studyosu-2026-12-20.zip` (118,596 bytes, SHA256 
 
 ## Server and policy
 
-- The route is statically served from the release tree; `/etc/nginx/snippets/aizanoi-magaza-studyosu-security-headers.conf` (repo copy: `infra/nginx/snippets/aizanoi-magaza-studyosu-security-headers.conf.example`) scopes `script-src 'self'` with `style-src 'self' 'unsafe-inline'` for this route only.
+- The route is statically served from the release tree; `/etc/nginx/snippets/aizanoi-magaza-studyosu-security-headers.conf` (repo copy: `infra/nginx/snippets/aizanoi-magaza-studyosu-security-headers.conf.example`) scopes `script-src 'self'` and `style-src 'self'` for this route only; version 2 sets styles through the CSSOM and needs no inline styles.
 - `location = /arcade/magaza-studyosu` answers 301 to the directory form; `try_files $uri $uri/ =404` never serves the shell for a missing module.
 - No backend, no database, no account: saves live in `localStorage` and nothing leaves the browser.
 
@@ -21,13 +21,13 @@ Owner-supplied archive: `magaza-studyosu-2026-12-20.zip` (118,596 bytes, SHA256 
 - Chromium: 0 console errors, 0 page errors, 0 CSP violations; no horizontal overflow at 1280×800 and 390×844.
 - `nginx -t` clean before reload.
 
-## Local changes after the import
+## Version 2 (2026-12-23)
 
-The runtime is no longer byte-identical to the archive. Changed on 2026-12-22 (a default world still advances to the same save, checked over 500 days):
+The owner asked for the first version to be removed and the second package installed exactly as supplied, so the runtime is again unedited and the local changes made to version 1 on 2026-12-22 are gone with it. They were ported to version 2 on the branch `yedek/magaza-v2-tasima` (closing-day books, bounded inputs, save text without markup, keyboard and screen-reader access) but not merged.
 
-- Closing a store returns goods in transit and customers' baskets to the depot, books that day's sales, and reports the store for its closing month only.
-- One helper (`calismaSaatleri`) bounds the opening hours for the clock, the day length and the rota. Typed amounts are bounded before they enter the model or cost money (`sayiAl` in `engine/rng.js`).
-- Text in a loaded save cannot carry markup. The page opens when browser storage is blocked, and fast forward always lifts its curtain.
-- Keyboard and screen-reader access: named controls, focus kept across live refreshes, chart summaries, a proper help dialog, reduced motion, 44 px touch targets.
-- Behaviour checks: `tests/magaza-studyosu-sim.test.mjs` runs the engine and the interface.
-- Texts say what a player needs to know instead of naming the model behind them; shortened role codes have a key. Nobody in the starting staff joined before turning 18, so a new default world differs slightly from earlier ones (old saves load as before).
+Known in version 2, to be fixed in the owner's source package rather than here:
+
+- "17.00'ye sar" (wind to 17:00) runs into the next day when the shop clock is already past 17:00.
+- The help dialog does not take focus, keep Tab inside, or give focus back when it closes.
+- The faintest text colour is below 4.5:1 in both themes.
+- The 3D shop floor stays frozen, without falling back to the 2D plan, if the browser takes its WebGL context away.

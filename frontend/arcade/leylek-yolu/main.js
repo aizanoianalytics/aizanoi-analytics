@@ -395,6 +395,9 @@ class App {
       go(known.perks);
       return;
     }
+    // The next leg opens now, so closing the tab on the choice does not cost the flight.
+    this.state.reached[next.id] = { flock: r.flight.flock, perks: [...here.perks] };
+    this.save();
     const options = offer(here.perks, rng(r.flight.flock * 31 + i * 977 + Math.floor(r.flight.time)));
     this.screens.perk(options, (id) => {
       this.sound.play('choose');
