@@ -464,7 +464,7 @@
   @media (max-width:760px) { .az-labs-hero { flex-direction:column; } .az-labs-grid,.az-labs-footer-cards { grid-template-columns:1fr; } .az-labs-video-slot { min-height:230px; } }
 
   /* Textareas need to own their pointer focus instead of yielding it to the draggable window. */
-  .az-notepad-text { position:relative;z-index:1;pointer-events:auto;user-select:text;-webkit-user-select:text;cursor:text;caret-color:#25365c; }
+  .az-notepad-text { position:relative;z-index:1;pointer-events:auto;user-select:text;-webkit-user-select:text;cursor:text;caret-color:currentColor; }
   .az-notepad-text:focus { box-shadow:inset 0 0 0 2px rgba(82,101,219,.12); }
 
   /* Refine the active-app breadcrumb without duplicating the AizanoiOS wordmark. */
