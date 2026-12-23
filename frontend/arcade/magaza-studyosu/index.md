@@ -1,17 +1,13 @@
-# Mağaza Stüdyosu
+# Aizanoi Store Studio (Mağaza Stüdyosu)
 
-Standalone route `/arcade/magaza-studyosu/`. Owner-supplied Aizanoi Mağaza Stüdyosu: a client-only retail-store studio (pure ES modules + Canvas 2D) that needs no backend, no build step and no database. Provenance: [docs/MAGAZA_STUDYOSU_IMPORT.md](../../../docs/MAGAZA_STUDYOSU_IMPORT.md).
+Scope: owner-supplied static package; a simulation of a fictional clothing chain, in Turkish and English. All sample data is made up. Everything runs in the visitor's browser.
 
-## Contents
+- `index.html` — Turkish page shell; loads `ui/` and `engine/` as plain ES modules, no build step.
+- `engine/` — simulation, economy, experiments and calibration maths; `ui/` — screens, workers and the 3D shop floor.
+- `en/` — English copy of the page, engine and screens, generated from the Turkish source. It shares `ui/varlik/`, `ui/ucuncu/` and the stylesheet with the Turkish version, and both languages use the same browser save.
+- `ui/varlik/` — CC0 models, textures and baked light (about 100 MB); sources in [KAYNAK.md](ui/varlik/KAYNAK.md) (Turkish). Files ending in `.bin.gz` are decompressed by the page itself; do not add `Content-Encoding`.
+- `ui/ucuncu/three/` — three.js 0.181 with its MIT licence.
 
-- `index.html`: Turkish-language shell that loads `ui/stil.css` and the `ui/app.js` ES module; no inline script block and no remote reference.
-- `engine/`: deterministic store simulation — `engine/sim.js`, `engine/config.js`, `engine/takvim.js`, `engine/bordro.js`, `engine/insan.js`, `engine/rng.js`, `engine/yerlesim.js`.
-- `ui/`: rendering and panels — `ui/app.js`, `ui/cizim.js`, `ui/paneller.js`, `ui/grafik.js`, `ui/admin.js`, `ui/lab.js`, `ui/stil.css`.
-- `data/`: calibration constants (`data/kalibrasyon.js`, `data/kalibrasyon.json`) consumed by the simulation and the Deney Lab panel.
-- `README-IMPORT.md`, `VERIFICATION.md`: supplier import notes, shipped verbatim.
+No server side, account, telemetry or network call to another origin. Saves live in the visitor's IndexedDB. The site-wide CSP is enough; no route-scoped Nginx policy is needed.
 
-## Server and policy
-
-Static only. The route gets its own snippet — `infra/nginx/snippets/aizanoi-magaza-studyosu-security-headers.conf.example` — with `script-src 'self'` (inline styles are allowed on this route only because the shell uses `style` attributes for bar widths) and `try_files $uri $uri/ =404`, so a missing `.js` never falls back to the shell. The site-wide CSP is untouched.
-
-Tests: `tests/magaza-studyosu.test.mjs` (delivery, policy and catalog claims); the browser smoke was run against the live route before publication and is recorded in the import doc.
+To update, replace the whole folder with a new supplied package and keep this file; do not edit supplied files here.
