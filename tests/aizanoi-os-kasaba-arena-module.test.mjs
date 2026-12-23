@@ -16,9 +16,9 @@ test('Kasaba Arena registers as a desktop module with its own icon and shortcut'
   assert.equal(app.short, 'Kasaba');
   assert.equal(app.group, 'explore');
   assert.equal(app.module, '/js/v3/apps/kasaba-arena/src/index.js');
-  assert.equal(app.icon, '/assets/icons/aizanoi-kasaba-arena.svg');
+  assert.equal(app.icon, '/assets/app-icons/aizanoi-kasaba-arena.svg');
   assert.match(read('../frontend/js/v3/brand-platform.js'), /'games','factory','snake-royale','kasaba-arena'/);
-  assert.match(read('../frontend/assets/icons/aizanoi-kasaba-arena.svg'), /<svg[^>]*viewBox="0 0 64 64"/);
+  assert.match(read('../frontend/assets/app-icons/aizanoi-kasaba-arena.svg'), /<svg[^>]*viewBox="0 0 96 96"/);
 });
 
 test('the in-shell surface frames the standalone document and shares no game code', () => {

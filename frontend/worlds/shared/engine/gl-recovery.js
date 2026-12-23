@@ -4,51 +4,48 @@
  * iOS Safari and memory-pressured Android kill WebGL contexts without asking
  * (background the tab, open another heavy site, thermal pressure). The canvas
  * then goes black and every control dies silently — users report it as
- * "the world won't open". The WEBGL_lose_context extension aside, a lost
- * context on mobile Safari almost never restores cleanly, so the honest
- * recovery is: detect it, stop the loop, and surface a clear reload surface.
+ * "the world won't open". A lost context on mobile Safari almost never restores
+ * cleanly, so the honest recovery is: detect it, stop the world, and offer a
+ * reload.
  *
  * Dependency-free (DOM + renderer duck-type).
  */
 
 /**
- * Wire context-loss handlers onto the renderer's canvas.
+ * Wire the context-loss handler onto the renderer's canvas.
  * @param {object} renderer - WebGLRenderer (reads .domElement)
- * @param {object} [opts] { onLost?: () => void }
+ * @param {object} [opts] { onLost?: () => void } stop the loop, input and sound
  * @returns {() => void} detach function
  */
 export function installContextLossGuard(renderer, opts = {}) {
-  const canvas = renderer?.domElement || (typeof document !== 'undefined' ? document.getElementById('viewport') : null);
+  const canvas = renderer?.domElement;
   if (!canvas) return () => {};
 
   const onLost = (event) => {
-    // We never restore in place: pose blending, textures and GPU programs are
-    // gone; a half-restored context renders garbage. Reload is the fix.
     event.preventDefault();
-    const el = document.getElementById('loading-screen');
-    if (el && el.style.display !== 'none') {
-      // Reuse the loading surface if it is still up.
-      el.style.display = 'flex';
-      showLost(el);
-    } else {
-      const overlay = document.createElement('div');
-      overlay.id = 'gl-lost-overlay';
-      overlay.setAttribute('style',
-        'position:fixed;inset:0;z-index:120;background:rgba(10,8,6,0.92);display:flex;align-items:center;justify-content:center;color:#e8ddc4;font-family:Georgia,serif;text-align:center;');
-      showLost(overlay);
-      document.body.appendChild(overlay);
-    }
+    if (document.getElementById('gl-lost-overlay')) return;
     opts.onLost?.();
-  };
 
-  const showLost = (container) => {
-    container.innerHTML = `
-      <div role="alert" style="max-width:420px;padding:32px;">
-        <h2 style="margin:0 0 12px;font-weight:normal;letter-spacing:1px;">Graphics session ended</h2>
-        <p style="margin:0 0 20px;opacity:0.8;font-size:0.95rem;">The browser reclaimed the 3D context (memory or backgrounding). Reload to continue exploring.</p>
+    // Styled by .gl-lost in base-theme.css. It used to carry a style attribute,
+    // which the world's CSP discards: the notice then sat unstyled below the
+    // black canvas, where nobody could see it.
+    const overlay = document.createElement('div');
+    overlay.id = 'gl-lost-overlay';
+    overlay.className = 'gl-lost';
+    overlay.setAttribute('role', 'alertdialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'gl-lost-title');
+    overlay.innerHTML = `
+      <div class="gl-lost__card">
+        <h2 id="gl-lost-title" class="loading-title">Graphics session ended</h2>
+        <p class="loading-note">The browser took back the memory for the 3D view, usually after a while in the background. Reload to continue exploring.</p>
         <button type="button" id="btn-gl-reload" class="btn-primary">Reload World</button>
       </div>`;
-    container.querySelector('#btn-gl-reload')?.addEventListener('click', () => window.location.reload());
+    for (const node of Array.from(document.body.children)) node.inert = true;
+    document.body.appendChild(overlay);
+    const button = overlay.querySelector('#btn-gl-reload');
+    button?.addEventListener('click', () => window.location.reload());
+    button?.focus();
   };
 
   canvas.addEventListener('webglcontextlost', onLost, false);

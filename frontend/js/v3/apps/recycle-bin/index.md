@@ -20,7 +20,7 @@ The canonical shell resolves the manifest requirements through `../../capabiliti
 
 ## Lifecycle
 
-The public `mount()` result owns and removes the module click listener during cleanup.
+The public `mount()` result owns and removes the module click listener and the file-change subscription during cleanup.
 
 ## Storage
 
@@ -28,4 +28,4 @@ Recycle Bin owns no separate storage namespace. It operates only through the sha
 
 ## Tests
 
-Architecture wiring is covered by `../../../../../tests/aizanoi-os-recycle-bin-module.test.mjs`; real restore behavior remains covered by `../../../../../tests/browser/workspace-apps.test.mjs`.
+Behaviour is executed by `../../../../../tests/files-behavior.test.mjs`. Architecture wiring is covered by `../../../../../tests/aizanoi-os-recycle-bin-module.test.mjs`; real restore behavior remains covered by `../../../../../tests/browser/workspace-apps.test.mjs`.

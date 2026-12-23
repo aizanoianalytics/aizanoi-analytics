@@ -66,6 +66,10 @@ jobs:
             tests.test_markets_hardening \
             tests.test_markets_frontend_correctness \
             tests.validate_aizanoi_assets -v 2>&1 | tee artifacts/diagnostics/python-contract-tests.log
+      - name: Kasaba Arena API tests
+        run: |
+          set -o pipefail
+          python -B -m unittest discover -s services/kasaba/ops/kasaba -p 'test_*.py' 2>&1 | tee artifacts/diagnostics/kasaba-api-tests.log
       - name: Reject whitespace errors
         if: success()
         run: git diff --check HEAD^ HEAD
@@ -132,6 +136,9 @@ jobs:
           - arena: kasaba-arena
             suites: >-
               tests/browser/kasaba-arena.test.mjs
+          - arena: leylek-yolu
+            suites: >-
+              tests/browser/leylek-yolu.test.mjs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
@@ -203,17 +210,7 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 0.5; done
           cat /tmp/aizanoi-http.log; exit 1
       - name: Install production Nginx
-        run: |
-          for attempt in 1 2 3; do
-            if sudo apt-get update -qq; then break; fi
-            [ "$attempt" = 3 ] && exit 1
-            sleep 15
-          done
-          for attempt in 1 2 3; do
-            if sudo apt-get install -y --no-install-recommends nginx; then break; fi
-            [ "$attempt" = 3 ] && exit 1
-            sleep 15
-          done
+        run: bash scripts/ci/install-nginx.sh
       - name: Production-like Nginx policy gate
         env: { AIZANOI_NGINX_BASE_URL: 'http://127.0.0.1:4174' }
         run: |
@@ -355,18 +352,7 @@ jobs:
       - name: Build generated News surfaces
         run: node scripts/news/build-news.mjs
       - name: Install production Nginx
-        run: |
-          # Same transient-mirror retry as the validate job's Nginx install.
-          for attempt in 1 2 3; do
-            if sudo apt-get update -qq; then break; fi
-            [ "$attempt" = 3 ] && exit 1
-            echo "apt-get update failed (attempt $attempt), retrying..."; sleep 15
-          done
-          for attempt in 1 2 3; do
-            if sudo apt-get install -y --no-install-recommends nginx; then break; fi
-            [ "$attempt" = 3 ] && exit 1
-            echo "apt-get install failed (attempt $attempt), retrying..."; sleep 15
-          done
+        run: bash scripts/ci/install-nginx.sh
       - name: Enforce representative Lighthouse budgets
         env:
           AIZANOI_LIGHTHOUSE_DIR: 'artifacts/diagnostics/representative-lighthouse'

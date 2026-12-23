@@ -1,13 +1,13 @@
 {
   "id": "2026-09-21-weekly-economy-fed-ecb-synchronized-hike",
-  "title": "The Fed and ECB hike in the same week for the first time since 2023, putting real yields at the centre of every other trade",
-  "summary": "For the first time since July 2023 the Federal Reserve and the European Central Bank have moved in the same direction in the same week, with both raising their policy rates by 25 basis points and both pointing to additional tightening ahead. The Fed's move, Kevin Warsh's first as chair, took the federal funds rate to a range of 3.75 to 4.00 percent and signalled a median endpoint of 4 to 4.25 percent by year-end, with 16 of 18 officials projecting at least one more hike in 2026. The ECB cited continued pressure from the Middle East conflict on energy prices and inflation. The combined message.",
+  "title": "The Fed and ECB hike within a week for the first time since 2023, putting real yields at the centre of every other trade",
+  "summary": "For the first time since July 2023 the Federal Reserve and the European Central Bank have both raised rates within a week, the ECB on 10 September and the Fed on 16 September, each by 25 basis points and each leaving the door open to more. The Fed's move, Kevin Warsh's first hike as chair, took the federal funds rate to a range of 3.75 to 4.00 percent and signalled a median endpoint of 4 to 4.25 percent by year-end, with 16 of 18 officials projecting at least one more hike in 2026. The ECB cited continued pressure from the Middle East conflict on energy prices and inflation.",
   "category": "economy-markets",
   "priority": 80,
   "kind": "weekly",
   "week": "2026-W39",
   "publishedAt": "2026-09-21T06:30:00Z",
-  "updatedAt": "2026-09-21T06:30:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-21T07:45:00Z",
   "author": {
     "name": "News Desk"
@@ -16,7 +16,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item said the Fed and ECB hiked in the same week and that both pointed to more. The ECB moved on 10 September and the Fed on 16 September, and the ECB did not commit to a further move.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "federal-reserve",
     "ecb",
@@ -38,7 +43,7 @@
     {
       "publisher": "StoneX",
       "url": "https://www.stonex.com/en/insights/gold-prices-fall-as-safe-haven-trade-starts-to-unwind/",
-      "publishedAt": "2026-09-20T00:00:00Z"
+      "publishedAt": "2026-03-19T00:00:00Z"
     }
   ]
 }

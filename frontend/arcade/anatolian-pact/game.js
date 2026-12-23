@@ -27,6 +27,9 @@
   const selects = new Map();
   const previousChoices = new Map();
   let unitInput = null, actionInput = null;
+  const bar = document.querySelector('.ap-hud');
+  const stage = document.querySelector('.ap-stage');
+  const syncStage = ArenaStage.control(bar, $('ap-start'), endMatch);
   const renderer = PactMap.create($('ap-canvas'), { onProvince: pickProvince });
 
   function node(tag, text, className) {
@@ -198,7 +201,7 @@
     $('ap-order-hint').textContent = support ?
       support.target ? 'Choose a highlighted destination; choose the target again to support its hold.' :
         'Choose a highlighted unit to support.' :
-      selected ? 'Choose a highlighted destination, Hold or Support; or use the order selector.' :
+      selected ? 'Choose a highlighted destination, Hold or Support; or use the list of orders.' :
         'Select your unit on the map or below. Unordered units hold.';
     $('ap-hold').disabled = !selected;
     $('ap-support').disabled = !selected || !legal(active, selected).some(o => o.type === 'support');
@@ -307,7 +310,7 @@
       body.append(button('Done', () => commit(answers)));
       return;
     }
-    body.append(node('p', 'Send up to six proposals. Accepted deals are promises, not enforced rules.'));
+    body.append(node('p', 'Send up to six proposals. An accepted deal is a promise; nobody is forced to keep it.'));
     const fields = node('div', undefined, 'ap-fields');
     body.append(fields);
     const type = selectField(fields, 'Deal type',
@@ -395,7 +398,7 @@
     const delta = state.centresByPower[active] - own.length;
     body.append(node('p', delta >= 0 ?
       `You may build up to ${delta} units in empty owned home centres.` :
-      `Disband ${-delta} units, or leave blank for the farthest-from-home rule.`));
+      `Disband ${-delta} units, or leave this empty and the units farthest from home go.`));
     const inputs = [];
     if (delta > 0) {
       provinces.filter(p => p.home === active && state.owners[p.id] === active &&
@@ -479,7 +482,7 @@
         const broken = event.outcome === 'broken';
         log(`${event.power} ${broken ? 'broke' : 'kept'} ${event.promiseType} with ${event.partner}.`, broken);
       } else if (event.type === 'bot-fallback') {
-        log(`${event.power}: safe ${event.call} defaults (${event.reason}).`);
+        log(`${event.power}: the bot gave no valid answer (${event.reason}), so it played it safe.`);
       } else if (event.type === 'retreat') {
         log(`${event.power}: ${place(event.from)} ${event.to ? `retreats to ${place(event.to)}` : 'is disbanded'}.`);
       } else if (event.type === 'build' || event.type === 'disband') {
@@ -516,6 +519,7 @@
       `Shared victory: ${result.shared.join(', ')} · Year ${result.year}` :
       `${result.winner} wins with ${result.centres[result.winner]} centres · Year ${result.year}`;
     $('ap-result').hidden = false;
+    ArenaStage.reveal($('ap-result'), stage);
     ticker('The pact is settled. Start another game to change history.');
     match.stop();
   }
@@ -524,6 +528,7 @@
     selects.forEach(input => { input.disabled = value; });
     for (const id of ['ap-years', 'ap-random', 'ap-start']) $(id).disabled = value;
     $('ap-start').textContent = running ? 'Playing…' : 'Start';
+    syncStage(running);
   }
 
   function seatFor(id) {
@@ -596,6 +601,7 @@
     const token = ++generation;
     running = true;
     lock(true);
+    ArenaStage.show(bar, $('ap-canvas'));
     match?.stop();
     $('ap-log').replaceChildren();
     $('ap-result').hidden = true;
@@ -732,7 +738,7 @@
     clearPrivate();
     lock(false);
     draw();
-    ticker('Match ended. No private plans were shown. Press Start for a new match.');
+    ticker('Match ended. No private plans were shown.');
     $('ap-start').focus({ preventScroll: true });
   }
   $('ap-pass-end').addEventListener('click', () => {

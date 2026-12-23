@@ -13,3 +13,4 @@ add_header Cross-Origin-Resource-Policy "same-origin" always;
 # GLTFLoader resolves embedded GLB textures through origin-scoped blob URLs, so
 # connect-src permits blob: without widening network access beyond this origin.
 add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self' https:; frame-ancestors 'self'; worker-src 'self' blob:" always;
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;

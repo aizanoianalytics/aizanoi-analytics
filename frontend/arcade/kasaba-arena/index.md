@@ -6,7 +6,7 @@ Standalone route `/arcade/kasaba-arena/`. Owner-supplied Rust/WebAssembly town s
 - `player.js`: boots the wasm module, polls api/state (same origin) (gzip checkpoint, ETag-aware, bounded size, staleness by simulation tick), shows connection state in `#status`, and drives the admin dialog through api/admin/login and api/admin/commands (session cookie + `X-Kasaba-Admin` CSRF header).
 - `player.css`: authored dark cabinet styling for the bar, admin dialog and status pill.
 - `mq.js`: vendored miniquad/quad-net WebGL runtime, unmodified (LF-normalized).
-- `kb-view.wasm`: compiled first-party game binary (48.3 MB), served as application/wasm.
+- `kb-view.wasm`: compiled first-party game binary (5.9 MB), served as application/wasm.
 - `NOTICE.txt`: supplied third-party Rust dependency notices (unchanged from v1; quad-rand 0.2.3 declares `MIT` and ships no license file upstream — see [v1 provenance](../../../docs/KASABA_ARENA_IMPORT.md)).
 
 Server side ([`services/kasaba`](../../../services/kasaba/README.md)): one `kb-run` process owns `/srv/kasaba/world`; `ops/kasaba/service.py` exposes the loopback API that Nginx proxies at `location ^~ /arcade/kasaba-arena/api/`. World, command and secret files stay outside the web root.

@@ -21,11 +21,8 @@
   const CSRF_VALUE = "1";
 
   const tips = [
-    "İpuçları:",
-    "• Sayfayı yenileyip (Ctrl+F5) tekrar deneyin.",
-    "• HTTP durum kodunu kontrol edin; dosyalar 200 ile sunulmalı (404/403/500 hata verir).",
-    "• .wasm dosyası application/wasm MIME türüyle sunulmalıdır.",
-    "• CSP WebAssembly'yi veya wasm isteğini engelliyorsa izin verin (script-src 'wasm-unsafe-eval')."
+    "Sayfayı yenileyip (Ctrl+F5) yeniden deneyin.",
+    "Sorun sürerse tarayıcınızı güncelleyin ya da biraz sonra yeniden gelin."
   ].join("\n");
 
   const message = (e) => (e && e.message ? e.message : String(e || "Bilinmeyen hata"));
@@ -72,9 +69,35 @@
     }
     wasmReady = true;
     focusCanvas();
-    setStatus("Bağlanıyor… sunucudan ilk anlık görüntü bekleniyor");
+    setStatus("Kasabaya bağlanılıyor…");
+    startConnectDeadline();
     pollState();
   };
+
+  // Süre, oyun dosyası indikten sonra ve yalnız sekme görünürken işler: yavaş
+  // bağlantı ya da arka planda açılan sekme kalıcı hataya düşmesin.
+  const startConnectDeadline = () => {
+    clearTimeout(timer);
+    if (failed || connected || !wasmReady || document.hidden) return;
+    timer = setTimeout(() => {
+      // Sunucu hata veriyorsa bekleme sürer: servis dönünce sayfa kendiliğinden bağlanır.
+      if (stateFailures) { startConnectDeadline(); return; }
+      if (!connected) fail("Kasabanın son hâli 30 saniye içinde alınamadı. Sayfayı yenileyip yeniden deneyin.", false);
+    }, 30000);
+  };
+
+  // Gizli sekme sunucuyu 3 saniyede bir yoklamaz; dönünce hemen tazelenir.
+  document.addEventListener("visibilitychange", () => {
+    if (failed || !wasmReady) return;
+    if (document.hidden) {
+      clearTimeout(timer);
+      clearTimeout(stateTimer);
+      return;
+    }
+    if (lastTickAt) lastTickAt = Date.now(); // bekleme süresi bayatlık sayılmaz
+    startConnectDeadline();
+    pollState();
+  });
 
   const fullscreenOk = () => document.fullscreenEnabled !== false &&
     !!document.documentElement &&
@@ -140,7 +163,7 @@
     stale = true;
     stateEtag = null; // sonraki state isteği tam gövde çeker
     setStatus(
-      "Checkpoint ilerlemiyor; son anlık görüntü gösteriliyor (" +
+      "Kasabadan yeni haber gelmiyor; son görüntü duruyor (" +
       Math.round(waited / 1000) + " sn)", true);
   }
 
@@ -158,7 +181,7 @@
         if (connected) {
           if (status) status.hidden = true;
         } else {
-          setStatus("Anlık görüntü güncellendi; görüntü hazırlanıyor…");
+          setStatus("Kasaba yeniden akıyor; görüntü hazırlanıyor…");
         }
       }
     }
@@ -167,16 +190,16 @@
 
   const scheduleState = (delay) => {
     clearTimeout(stateTimer);
-    if (failed) return;
+    if (failed || document.hidden) return;
     stateTimer = setTimeout(pollState, delay);
   };
 
   async function readBoundedBody(res, max) {
     const declared = Number(res.headers.get("Content-Length") || "0");
-    if (declared > max) throw new Error("durum gövdesi çok büyük (" + declared + " bayt)");
+    if (declared > max) throw new Error("gelen veri çok büyük (" + declared + " bayt)");
     if (!res.body || typeof res.body.getReader !== "function") {
       const buf = await res.arrayBuffer();
-      if (buf.byteLength > max) throw new Error("durum gövdesi çok büyük");
+      if (buf.byteLength > max) throw new Error("gelen veri çok büyük");
       return new Uint8Array(buf);
     }
     const reader = res.body.getReader();
@@ -188,7 +211,7 @@
       total += value.byteLength;
       if (total > max) {
         await reader.cancel();
-        throw new Error("durum gövdesi sınırı aştı (" + total + " bayt)");
+        throw new Error("gelen veri çok büyük (" + total + " bayt)");
       }
       chunks.push(value);
     }
@@ -200,7 +223,7 @@
 
   async function gunzipBounded(bytes, max) {
     if (typeof DecompressionStream !== "function") {
-      throw new Error("Bu tarayıcı gzip açmayı desteklemiyor (DecompressionStream yok)");
+      throw new Error("Tarayıcınız bu oyun için çok eski; lütfen güncelleyin");
     }
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
     const reader = stream.getReader();
@@ -212,7 +235,7 @@
       total += value.byteLength;
       if (total > max) {
         await reader.cancel();
-        throw new Error("açılmış durum sınırı aştı (" + total + " bayt)");
+        throw new Error("gelen veri çok büyük (" + total + " bayt)");
       }
       chunks.push(value);
     }
@@ -227,15 +250,15 @@
     const mem = window.wasm_memory;
     if (!exp || !mem || typeof exp.kb_state_apply !== "function" ||
         typeof exp.kb_state_alloc !== "function") {
-      throw new Error("WASM köprüsü hazır değil");
+      throw new Error("oyun henüz hazır değil");
     }
     const bytes = new TextEncoder().encode(text);
-    if (bytes.byteLength > MAX_STATE_BYTES) throw new Error("durum JSON sınırı aştı");
+    if (bytes.byteLength > MAX_STATE_BYTES) throw new Error("gelen veri çok büyük");
     const ptr = exp.kb_state_alloc(bytes.byteLength);
-    if (!ptr) throw new Error("WASM belleği ayrılamadı");
+    if (!ptr) throw new Error("tarayıcıda yeterli bellek yok");
     new Uint8Array(mem.buffer, ptr, bytes.byteLength).set(bytes);
     const rc = exp.kb_state_apply(ptr, bytes.byteLength);
-    if (rc !== 0) throw new Error("WASM checkpoint'i reddetti (kod " + rc + ")");
+    if (rc !== 0) throw new Error("oyun gelen veriyi okuyamadı (kod " + rc + ")");
   }
 
   function checkConnected() {
@@ -269,11 +292,11 @@
         stateFailures = 0;
         markStaleIfNeeded();
         if (!connected && !stale) {
-          setStatus("Durum değişmedi; ilk gerçek anlık görüntü bekleniyor");
+          setStatus("Kasabanın ilk görüntüsü bekleniyor…");
         }
         return;
       }
-      if (!res.ok) throw new Error("durum isteği başarısız (HTTP " + res.status + ")");
+      if (!res.ok) throw new Error("sunucu yanıt vermedi (HTTP " + res.status + ")");
       const gz = await readBoundedBody(res, MAX_STATE_BYTES);
       const json = await gunzipBounded(gz, MAX_STATE_BYTES);
       applyState(json);
@@ -282,7 +305,7 @@
       stateFailures = 0;
       noteCheckpoint(json);
       if (!connected && !stale) {
-        setStatus("Anlık görüntü alındı; görüntü hazırlanıyor…");
+        setStatus("Kasaba geldi; görüntü hazırlanıyor…");
         if (!connectCheckStarted) {
           connectCheckStarted = true;
           checkConnected();
@@ -291,8 +314,10 @@
     } catch (e) {
       stateFailures += 1;
       setStatus(
-        (connected ? "Bağlantı koptu; son anlık görüntü gösteriliyor: " : "Sunucuya bağlanılamadı: ") +
-        message(e) + " · yeniden denenecek",
+        (connected
+          ? "Bağlantı koptu; son görüntü duruyor."
+          : "Sunucuya bağlanılamadı.") +
+        "\nKendiliğinden yeniden denenecek. Ayrıntı: " + message(e),
         true
       );
     } finally {
@@ -464,7 +489,7 @@
     const raw = data.status;
     if (!raw) return data.error ? "Sunucu: Hata — " + data.error : "Sunucu yanıtı alındı.";
     const map = {
-      queued: "Kuyruğa alındı",
+      queued: "Sıraya alındı",
       pending: "Bekliyor",
       applied: "Uygulandı",
       rejected: "Reddedildi",
@@ -473,7 +498,7 @@
       unknown: "Bilinmiyor"
     };
     const label = map[String(raw).toLowerCase()] || String(raw);
-    const tick = data.tick != null ? " (tick " + data.tick + ")" : "";
+    const tick = data.tick != null ? " (an " + data.tick + ")" : "";
     const extra = data.error || "";
     return "Sunucu: " + label + tick + (extra ? " — " + extra : "");
   }
@@ -508,7 +533,7 @@
         return;
       }
     }
-    setText(commandStatus, "Komut hâlâ kuyrukta olabilir; sonuç zaman aşımına uğradı.");
+    setText(commandStatus, "Yanıt gecikti; komut hâlâ sırada olabilir.");
   }
 
   async function submitCommand(payload) {
@@ -615,9 +640,7 @@
   }
 
   if (canvas) canvas.classList.add("waiting");
-  timer = setTimeout(() => {
-    if (!connected) fail("Sunucudan ilk anlık görüntü 30 saniye içinde alınamadı (zaman aşımı).", false);
-  }, 30000);
+  setStatus("Oyun dosyası indiriliyor… (yaklaşık 6 MB)");
   try {
     load("kb-view.wasm");
     if (!failed) ready();

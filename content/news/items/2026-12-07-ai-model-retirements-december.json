@@ -1,7 +1,7 @@
 {
   "id": "2026-12-07-ai-model-retirements-december",
   "title": "Thirteen AI models leave service in twelve days",
-  "summary": "OpenAI, Anthropic and Google will retire or reroute 13 models and API features between 30 November and 15 December, according to their deprecation pages. Anthropic's Claude Sonnet 4.5 has already left the API in favour of Sonnet 5.5, while OpenAI shuts Agent Builder and its Evals dashboard and ends GPT-5, o3 and their snapshots on 11 December. The clusters matter for production code: a pinned model id can stop answering with little more than a deprecation notice.",
+  "summary": "OpenAI, Anthropic and Google are retiring or rerouting 13 models between 30 November and 11 December, according to their deprecation pages. Anthropic's Claude Sonnet 4.5 has already left the API in favour of Sonnet 5.5, while OpenAI shut Agent Builder and its Evals dashboard on 30 November and ends GPT-5, o3 and their variants on 11 December. The clusters matter for production code: a pinned model id can stop answering with little more than a deprecation notice.",
   "category": "technology",
   "priority": 66,
   "sources": [
@@ -18,7 +18,7 @@
   ],
   "kind": "daily",
   "publishedAt": "2026-12-07T05:40:00Z",
-  "updatedAt": "2026-12-07T05:40:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-12-07T05:45:00Z",
   "author": {
     "name": "News Desk"
@@ -27,5 +27,10 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": []
+  "corrections": [
+    {
+      "note": "An earlier version counted 13 models and API features up to 15 December and dated the Agent Builder and Evals shutdowns to 11 December. The count covers 13 models from 30 November to 11 December, and both tools closed on 30 November.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ]
 }

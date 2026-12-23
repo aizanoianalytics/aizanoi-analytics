@@ -1,16 +1,21 @@
 {
   "id": "2026-08-29-openai-india-ads-launch",
   "title": "OpenAI rolls out ChatGPT ads in India starting with 50 brands",
-  "summary": "OpenAI said on Thursday it will begin running ads on the ChatGPT Free and Go tiers in India, the company's largest user market outside the United States with more than 100 million weekly active users. The first cohort spans 50 brands through agency partners WPP and Omnicom, with a self-serve ad manager scheduled to launch on September 4 carrying a daily minimum budget of about 7.60 dollars, marking OpenAI's first material step away from a pure subscription revenue model ahead of its planned 2027 listing.",
+  "summary": "OpenAI said on Thursday it will begin running ads on the ChatGPT Free and Go tiers in India, the company's largest user market outside the United States with more than 100 million weekly active users. The first cohort spans 50 brands through agency partners WPP and Omnicom, with a self-serve ad manager scheduled to launch on September 4 carrying a daily minimum budget of about 7.60 dollars, extending an ad business that began in the United States in February and reached Europe earlier in August.",
   "category": "ai",
   "priority": 82,
   "publishedAt": "2026-08-29T05:00:00Z",
-  "updatedAt": "2026-08-29T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-08-29T04:45:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version called this OpenAI's first material step away from subscriptions; ChatGPT ads had already launched in the United States in February and in Europe in August.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["OpenAI", "ChatGPT", "advertising", "India", "IPO"],
   "sources": [
     {

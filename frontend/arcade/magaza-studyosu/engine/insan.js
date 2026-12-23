@@ -30,9 +30,10 @@ export function kisiUret(rng, rol, opts = {}) {
   const kadin = rng.chance(opts.kadinPayi ?? 0.92);
   const r = ROLLER[rol];
   const yasMed = rol === 'MM' ? 36 : rol === 'MY' ? 30 : 25;
-  const yas = Math.round(clamp(rng.normal(yasMed, rol === 'SD' ? 4 : 5), 18, 58));
+  const yasTaslak = Math.round(clamp(rng.normal(yasMed, rol === 'SD' ? 4 : 5), 18, 58));
   const kidemMed = opts.yeni ? 0 : rol === 'MM' ? 20 : rol === 'MY' ? 19 : 8;
   const kidemGun = opts.yeni ? 0 : Math.round(Math.max(0, rng.lognormal(Math.max(1, kidemMed), 0.8)) * 30);
+  const yas = Math.max(yasTaslak, Math.min(58, 18 + Math.ceil(kidemGun / 365))); // işe 18 yaşından önce girilmiş olmasın
   const kalite = opts.kalite ?? 0.5;
   // Beceri: satış yeteneği, liderlik, süreç disiplini, koçluk. Saf tip yok; hepsi karışık.
   const yetenek = clamp(rng.normal(0.5 + (kalite - 0.5) * 0.5, 0.15), 0.05, 0.98);

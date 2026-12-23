@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mağaza Stüdyosu">
-  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#12263a"/><stop offset="1" stop-color="#07101c"/></linearGradient></defs>
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
-  <path d="M10 26h44l-4-9H14z" fill="#ffbd4a"/>
-  <path d="M14 26v22h36V26" fill="none" stroke="#55d6be" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M26 48V34h12v14" fill="none" stroke="#dce6f5" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M42 12h8M46 8v8" stroke="#ffbd4a" stroke-width="3" stroke-linecap="round"/>
-</svg>

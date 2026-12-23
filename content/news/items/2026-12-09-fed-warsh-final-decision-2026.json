@@ -1,7 +1,7 @@
 {
   "id": "2026-12-09-fed-warsh-final-decision-2026",
   "title": "Warsh's Fed is expected to raise rates again at its last decision of 2026",
-  "summary": "The Federal Reserve announces its final decision of 2026 at 2pm ET on Wednesday, with markets pricing a quarter-point rise that would leave the federal funds range at 4.00-4.25%. The S&P 500 fell 1.02% to 7,222.54 on Tuesday and the 10-year Treasury yield held near 4.99% as investors waited for Chair Kevin Warsh's guidance on 2027. Some economists expect only one further increase, in early 2027, citing a weak November payrolls report and a turbulent autumn for stocks.",
+  "summary": "The Federal Reserve announces its final decision of 2026 at 2pm ET on Wednesday, with markets pricing a quarter-point rise that would leave the federal funds range at 4.00-4.25%. The S&P 500 rose 0.5% to 7,257.08 on Tuesday after a 1.0% fall on Monday, and the 10-year Treasury yield held near 4.99% as investors waited for Chair Kevin Warsh's guidance on 2027. Some economists expect only one further increase, in early 2027, citing a weak November payrolls report and a turbulent autumn for stocks.",
   "category": "economy-markets",
   "priority": 88,
   "sources": [
@@ -24,7 +24,7 @@
   ],
   "kind": "daily",
   "publishedAt": "2026-12-09T05:00:00Z",
-  "updatedAt": "2026-12-09T05:12:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-12-09T05:12:00Z",
   "author": {
     "name": "News Desk"
@@ -33,5 +33,10 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": []
+  "corrections": [
+    {
+      "note": "An earlier version gave Monday's 1.02% fall in the S&P 500 to 7,222.54 as Tuesday's move. On Tuesday the index rose 0.5% to 7,257.08.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ]
 }

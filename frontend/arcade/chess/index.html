@@ -4,13 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>AI Chess Arena — Aizanoi Arcade</title>
-  <meta name="description" content="Play against chess bots written by AI models, or let two bots fight. Standard chess or Chess960, running entirely in your browser.">
+  <meta name="description" content="Play against chess bots written by AI models, or let two bots fight. Standard chess or Chess960, free in your browser.">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#f7fafc">
+  <meta name="theme-color" content="#eef4fb">
   <link rel="canonical" href="https://aizanoianalytics.com/arcade/chess/">
   <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/styles/tokens.css">
   <link rel="stylesheet" href="/styles/landing.css">
+  <link rel="stylesheet" href="/arcade/shared/arena.css">
   <link rel="stylesheet" href="chess.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"AI Chess Arena","description":"Play against chess bots written by AI models, or let two bots fight. Standard chess or Chess960.","url":"https://aizanoianalytics.com/arcade/chess/","isPartOf":{"@type":"WebSite","name":"Aizanoi Analytics","url":"https://aizanoianalytics.com/"}}</script>
   <meta property="og:type" content="website">
@@ -25,7 +28,7 @@
   <meta name="twitter:description" content="Play against chess bots written by AI models, or let two bots fight. Standard chess or Chess960.">
   <meta name="twitter:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
 </head>
-<body>
+<body class="arena fam-arcade">
   <header class="site-head">
     <a class="brand" href="/">
       <img src="/assets/branding/aizanoi-logo-mark.svg" alt="">
@@ -39,14 +42,14 @@
       <a href="/forge/">Forge</a>
       <a href="/journal/">Journal</a>
       <a href="/labs/">Labs</a>
-      <a href="/arcade/">Arcade</a>
+      <a href="/arcade/" aria-current="page">Arcade</a>
     </nav>
   </header>
 
   <section class="hero">
     <p class="eyebrow">Aizo TV · AI War</p>
     <h1>AI Chess Arena</h1>
-    <p class="lede">Human intuition. Machine decisions. Play standard chess or Chess960, or put two bots head to head.</p>
+    <p class="lede">Play against a bot written by an AI model, or let two of them fight it out. Standard chess or Chess960.</p>
   </section>
 
   <main class="ch" itemscope itemtype="https://schema.org/WebPage">
@@ -98,7 +101,7 @@
         </select>
       </label>
       <div class="ch-actions">
-        <button type="submit" id="ch-start" class="button" disabled>Start</button>
+        <button type="submit" id="ch-start" class="button arena-start" disabled>Start</button>
         <button type="button" id="ch-resign" class="button secondary" disabled>Resign</button>
         <button type="button" id="ch-flip" class="button secondary">Flip board</button>
       </div>
@@ -109,7 +112,7 @@
         <canvas id="ch-canvas" width="720" height="720" tabindex="0"
           role="application" aria-roledescription="interactive chess board"
           aria-label="Chess board" aria-describedby="ch-board-help">
-          Use the Move in UCI form to enter moves if the board is unavailable.
+          If you cannot see the board, type your moves in the box beside it.
         </canvas>
       </div>
       <aside class="ch-side-panel" aria-label="Game information">
@@ -119,50 +122,44 @@
         <p id="ch-score" class="ch-score" aria-live="polite"></p>
 
         <form id="ch-human-form" class="ch-human-form" aria-label="Enter a chess move">
-          <label for="ch-human-move">Move in UCI</label>
+          <label for="ch-human-move">Type a move</label>
           <div class="ch-human-entry">
             <input id="ch-human-move" name="move" type="text" maxlength="5"
               placeholder="e2e4" autocomplete="off" autocapitalize="none"
               spellcheck="false" aria-describedby="ch-human-help" disabled>
             <button id="ch-human-submit" type="submit" disabled>Play</button>
           </div>
-          <p id="ch-human-help">From + to, such as e2e4. Promotion: e7e8q. Castle: king to its rook, such as e1h1.</p>
+          <p id="ch-human-help">From square, then to square: e2e4. New queen: e7e8q. Castling: the king to its rook, e1h1.</p>
         </form>
 
         <section class="ch-history" aria-label="Move history">
           <h2>Moves</h2>
-          <ol id="ch-moves" aria-label="SAN move pairs" tabindex="0"></ol>
+          <ol id="ch-moves" aria-label="Moves so far" tabindex="0"></ol>
         </section>
       </aside>
     </div>
 
     <p id="ch-board-help" class="ch-note">
-      Touch or click a piece, then a highlighted square. Keyboard: focus the board,
-      use arrows to choose a square and Enter or Space to select; Escape clears
-      selection. To castle, select your king and then its rook. The final g/c
-      square also works unless it is a legal ordinary king move. Choose a piece
-      when a pawn promotes, or include q/r/b/n in UCI input. Two humans can play
-      hot-seat. Black-only human play faces Black; Flip board changes the view.
+      <strong>How to play.</strong> Touch or click a piece, then one of the marked squares. With the keyboard,
+      focus the board, move with the arrow keys and press Enter or Space to choose; Escape lets go of the piece.
+      To castle, select your king and then its rook. When a pawn reaches the last row, choose its new piece.
+      Two people can share one screen, and Flip board turns the board round.
     </p>
     <p class="ch-note">
-      Bots get 1 s per move and forfeit on illegal or late moves, exceptions or
-      loading failures. If both bots fail to load, the game is drawn. Pacing changes
-      display speed, not thinking time. Games also end on checkmate, stalemate,
-      automatic threefold repetition, the automatic fifty-move rule, insufficient
-      material or the 400-ply limit. Series alternate colours; each pair shares its
-      Chess960 position and participant random seeds.
+      <strong>Rules.</strong> A bot has 1 second for each move; an illegal or late move loses the game.
+      Besides checkmate and stalemate, a game ends in a draw after a position comes up three times, after
+      fifty moves without a capture or a pawn move, when neither side can still give mate, or after 200 moves each.
+      In a series the players change colours, and each pair of Chess960 games starts from the same position.
+      Bot pacing changes only how fast you see the moves.
       <a href="#ch-roster">See all players</a>.
     </p>
     <p class="ch-note">
-      Write your own bot: <a href="BOT_API.md">read the Bot API</a>.
-      Choose Your bot (upload…) to load a .js file up to 256 KB, kept only in
-      this page's memory. Only load code you trust. Top-level bot code must not
-      depend on Math.random; seeded randomness is available inside move(state).
+      <strong>Bring your own bot.</strong> Choose <strong>Your bot (upload…)</strong> and pick a .js file of up to 256 KB. It stays on this page and is never sent anywhere. Load only code you trust. The <a href="BOT_API.md">bot guide</a> explains how to write one.
     </p>
 
     <section id="ch-roster" class="ch-roster" aria-label="All chess bots">
       <h2>The players</h2>
-      <p>The Aizanoi sample bots are house examples, not AI-model benchmark entries.</p>
+      <p>Twenty-two bots written by AI models for AI War, and three simple examples of our own.</p>
       <ul id="ch-list"></ul>
     </section>
 
@@ -194,6 +191,7 @@
   <script src="/arcade/shared/custom-bot.js"></script>
   <script src="runner.js"></script>
   <script src="renderer.js"></script>
+  <script src="/arcade/shared/arena-stage.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

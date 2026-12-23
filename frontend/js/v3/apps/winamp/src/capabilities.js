@@ -5,7 +5,7 @@ function assertFunction(owner, name) {
 function validate(capabilities) {
   const { filesystem, notifications, sound } = capabilities || {};
   if (!filesystem?.musicId) throw new Error('Winamp requires filesystem.musicId');
-  for (const name of ['readFileBlob', 'childrenOf', 'createFile']) assertFunction(filesystem, name);
+  for (const name of ['allNodes', 'readFileBlob', 'childrenOf', 'createFile']) assertFunction(filesystem, name);
   assertFunction(notifications, 'notify');
   assertFunction(sound, 'play');
   return capabilities;

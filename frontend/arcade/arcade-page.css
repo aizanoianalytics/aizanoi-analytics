@@ -1,0 +1,24 @@
+/* /arcade/ only: pictures on the cards. Everything else comes from landing.css. */
+.fam-arcade .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 248px), 1fr)); }
+.fam-arcade .card { --shot-inset: clamp(14px, 1.8vw, 20px); padding: var(--shot-inset); overflow: hidden; }
+.shot {
+  display: block;
+  width: calc(100% + 2 * var(--shot-inset));
+  max-width: none;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  margin: calc(-1 * var(--shot-inset)) calc(-1 * var(--shot-inset)) 4px;
+  border-bottom: 1px solid var(--az-border);
+  background: #0e1522;
+}
+/* Kasaba Arena draws a town that lives on the server; the page shows its emblem, not a staged picture. */
+.shot.is-emblem { object-fit: contain; padding: 26px; background: radial-gradient(circle at 50% 35%, #1b2a45, #0a101b); }
+
+@media (max-width: 560px) {
+  /* Eighteen cards in one column: a thumbnail beside the text keeps the list short. */
+  .fam-arcade .card { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-content: start; gap: 6px 14px; }
+  .fam-arcade .card > :not(.shot) { grid-column: 2; }
+  .shot { grid-column: 1; grid-row: 1 / span 3; width: 104px; height: 104px; aspect-ratio: auto; margin: 0; border: 0; border-radius: 12px; }
+  .shot.is-emblem { padding: 12px; }
+}

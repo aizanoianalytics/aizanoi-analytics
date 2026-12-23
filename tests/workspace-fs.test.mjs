@@ -1,9 +1,9 @@
 /**
  * Workspace virtual file system contract tests.
  *
- * Browser QA exercises real IndexedDB behavior. This hermetic Node suite locks
- * the source-level invariants that protect initialization, atomic mutations,
- * migration repair and safe restore semantics.
+ * Browser QA exercises real IndexedDB behavior and workspace-storage.test.mjs runs
+ * the code against an in-memory database. This suite locks the source-level
+ * invariants: guarded initialization and one mutation gateway.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,10 +20,11 @@ function exportedBody(name) {
 
 test('fs.js guarantees initialization through guarded read helpers and one mutation gateway', () => {
   assert.match(fsSource, /async function mutateNodes\(mutator\)[\s\S]*?await ensureInitialized\(\)/);
-  for (const helper of ['allNodes', 'getNode', 'putNode']) {
+  for (const helper of ['allNodes', 'getNode']) {
     assert.match(exportedBody(helper), /await ensureInitialized\(\)/, `${helper} must guard initialization`);
   }
-  for (const name of ['createFile', 'createFolder', 'renameNode', 'updateFileContent', 'trashNode', 'deleteNode', 'restoreNode', 'emptyRecycleBin']) {
+  assert.doesNotMatch(fsSource, /export async function putNode/, 'no write may bypass the gateway');
+  for (const name of ['createFile', 'ensureFolder', 'createFolder', 'renameNode', 'moveNode', 'updateFileContent', 'trashNode', 'deleteNode', 'restoreNode', 'emptyRecycleBin']) {
     assert.match(exportedBody(name), /mutateNodes\(/, `${name} must use the initialized atomic mutation gateway`);
   }
   assert.match(exportedBody('childrenOf'), /await allNodes\(\)/);
@@ -45,7 +46,7 @@ test('trashNode preserves the original parent for restore', () => {
 test('restoreNode accepts only a usable previous folder and otherwise falls back to Documents', () => {
   assert.match(fsSource, /function usableRestoreParent\(map, id\)/);
   assert.match(fsSource, /node\.id === RECYCLE_ID/);
-  assert.match(fsSource, /cursor\.parent === RECYCLE_ID/);
+  assert.match(fsSource, /function usableRestoreParent[\s\S]{0,160}!isTrashed\(map, node\)/);
   const body = exportedBody('restoreNode');
   assert.match(body, /usableRestoreParent\(map, node\.previousParent\) \|\| map\.get\(DOCUMENTS_ID\)/);
 });

@@ -82,7 +82,23 @@
       el.id = 'fatal';
       document.getElementById('app').appendChild(el);
     }
-    el.textContent = 'Aizanoi Factory failed to start:\n' + msg;
+    el.setAttribute('role', 'alert');
+    const noGraphics = /webgl/i.test(msg);
+    el.textContent = noGraphics
+      ? 'Aizanoi Factory needs 3D graphics (WebGL 2), and this browser did not provide it.\nTurn on hardware acceleration in the browser settings, or open the page in another browser.'
+      : 'Aizanoi Factory could not start. Reload the page to try again.\n' + msg.split('\n')[0];
+    console.error('[factory]', err);
+  }
+
+  const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // The HUD is refreshed every frame: touch the page (and its live regions) only when a value changed.
+  const shown = new WeakMap();
+  function setText(el, value) {
+    if (!el) return;
+    const text = String(value);
+    if (shown.get(el) === text) return;
+    shown.set(el, text);
+    el.textContent = text;
   }
 
   const nextFrame = () => new Promise((r) => setTimeout(r, 0));
@@ -832,16 +848,19 @@
     return 'Dirt Courtyard';
   }
 
-  function drawMinimap(px, pz, yaw, enemiesList, missionMarkers) {
-    if (!minimapCtx) return;
+  const mapX = (x) => ((x + 32) / 83) * minimapCanvas.width;
+  const mapZ = (z) => ((z + 51) / 110) * minimapCanvas.height;
+  let minimapPlan = null;
+
+  // The site plan never changes: paint it once, then copy it under the moving markers.
+  function paintMinimapPlan() {
     const w = minimapCanvas.width;
     const h = minimapCanvas.height;
-    const ctx = minimapCtx;
-    ctx.clearRect(0, 0, w, h);
-
-    const minX = -32, maxX = 51, minZ = -51, maxZ = 59;
-    const sx = (x) => ((x - minX) / (maxX - minX)) * w;
-    const sz = (z) => ((z - minZ) / (maxZ - minZ)) * h;
+    const plan = document.createElement('canvas');
+    plan.width = w;
+    plan.height = h;
+    const ctx = plan.getContext('2d');
+    const sx = mapX, sz = mapZ;
     const fillRectW = (x0, z0, x1, z1, col, stroke) => {
       const rx = sx(x0), rz = sz(z0), rw = sx(x1) - rx, rh = sz(z1) - rz;
       ctx.fillStyle = col;
@@ -941,6 +960,15 @@
     ctx.fillText('LAWN', sx(10.0), sz(46.5));
     ctx.fillText('DODGE', sx(-23.2), sz(-27.8));
     ctx.fillText('CR-V', sx(-3.2), sz(-21.2));
+    return plan;
+  }
+
+  function drawMinimap(px, pz, yaw, enemiesList, missionMarkers) {
+    if (!minimapCtx) return;
+    const ctx = minimapCtx;
+    const sx = mapX, sz = mapZ;
+    minimapPlan ||= paintMinimapPlan();
+    ctx.drawImage(minimapPlan, 0, 0);
 
     if (missionMarkers && missionMarkers.length) {
       for (const mk of missionMarkers) {
@@ -1098,6 +1126,9 @@
     const laserMat = new THREE.MeshBasicMaterial({ color: 0xff2a38, transparent: true, opacity: 0.36, depthWrite: false });
     const tracerMat = new THREE.MeshBasicMaterial({ color: 0xff5a45, transparent: true, opacity: 0.94 });
 
+    const tracerGeo = new THREE.CylinderGeometry(0.022, 0.022, 1, 5);
+    tracerGeo.rotateX(Math.PI / 2);
+
     const list = [];
     const tracers = [];
     const tmpA = new THREE.Vector3();
@@ -1128,13 +1159,21 @@
     function spawnTracer(fromPos, toPos) {
       const dist = fromPos.distanceTo(toPos);
       if (dist < 0.2) return;
-      const geo = new THREE.CylinderGeometry(0.022, 0.022, Math.min(dist, 42), 5);
-      geo.rotateX(Math.PI / 2);
-      const mesh = new THREE.Mesh(geo, tracerMat);
+      const mesh = new THREE.Mesh(tracerGeo, tracerMat);
+      mesh.scale.z = Math.min(dist, 42);
       mesh.position.copy(fromPos).lerp(toPos, 0.5);
       mesh.lookAt(toPos);
       tracerRoot.add(mesh);
-      tracers.push({ mesh, geo, life: 0.11 });
+      tracers.push({ mesh, life: 0.11 });
+    }
+
+    // Every trooper is built from the same shapes: one GPU buffer per shape, not about seventy per trooper.
+    const shapes = new Map();
+    function geo(kind, ...args) {
+      const key = kind + args.join();
+      let shape = shapes.get(key);
+      if (!shape) shapes.set(key, shape = new THREE[kind](...args));
+      return shape;
     }
 
     function buildCyborgMesh() {
@@ -1144,18 +1183,18 @@
       // --- LEFT LEG (Armored Human Tactical Leg with Knee Pivot & Boot) ---
       const leftLeg = new THREE.Group();
       leftLeg.position.set(-0.15, 0.92, 0);
-      const lHip = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), darkRubberMat);
-      const lThigh = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.082, 0.42, 10), suitMat);
+      const lHip = new THREE.Mesh(geo('SphereGeometry', 0.105, 10, 8), darkRubberMat);
+      const lThigh = new THREE.Mesh(geo('CylinderGeometry', 0.095, 0.082, 0.42, 10), suitMat);
       lThigh.position.y = -0.22;
-      const lThighPlate = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.16), armorMat);
+      const lThighPlate = new THREE.Mesh(geo('BoxGeometry', 0.14, 0.24, 0.16), armorMat);
       lThighPlate.position.set(-0.02, -0.20, 0.03);
       const leftKnee = new THREE.Group();
       leftKnee.position.y = -0.44;
-      const lKneePad = new THREE.Mesh(new THREE.SphereGeometry(0.088, 10, 8), armorMat);
+      const lKneePad = new THREE.Mesh(geo('SphereGeometry', 0.088, 10, 8), armorMat);
       lKneePad.position.z = 0.03;
-      const lShin = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.068, 0.38, 10), armorMat);
+      const lShin = new THREE.Mesh(geo('CylinderGeometry', 0.078, 0.068, 0.38, 10), armorMat);
       lShin.position.y = -0.20;
-      const lBoot = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.11, 0.25), darkRubberMat);
+      const lBoot = new THREE.Mesh(geo('BoxGeometry', 0.13, 0.11, 0.25), darkRubberMat);
       lBoot.position.set(0, -0.42, 0.05);
       leftKnee.add(lKneePad, lShin, lBoot);
       leftLeg.add(lHip, lThigh, lThighPlate, leftKnee);
@@ -1163,26 +1202,26 @@
       // --- RIGHT LEG (Exposed Skeletal Robotic Cyber-Leg with Hydraulic Piston) ---
       const rightLeg = new THREE.Group();
       rightLeg.position.set(0.15, 0.92, 0);
-      const rHip = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.12, 10), chromeMat);
+      const rHip = new THREE.Mesh(geo('CylinderGeometry', 0.085, 0.085, 0.12, 10), chromeMat);
       rHip.rotation.z = Math.PI / 2;
-      const rThighCore = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, 0.42, 10), cyberMetalMat);
+      const rThighCore = new THREE.Mesh(geo('CylinderGeometry', 0.055, 0.048, 0.42, 10), cyberMetalMat);
       rThighCore.position.y = -0.22;
-      const rPiston = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.36, 8), chromeMat);
+      const rPiston = new THREE.Mesh(geo('CylinderGeometry', 0.022, 0.022, 0.36, 8), chromeMat);
       rPiston.position.set(0.055, -0.22, -0.04);
-      const rThighGuard = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.26, 0.11), armorMat);
+      const rThighGuard = new THREE.Mesh(geo('BoxGeometry', 0.13, 0.26, 0.11), armorMat);
       rThighGuard.position.set(0.01, -0.19, 0.055);
       const rightKnee = new THREE.Group();
       rightKnee.position.y = -0.44;
-      const rKneeDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.14, 12), darkRubberMat);
+      const rKneeDrum = new THREE.Mesh(geo('CylinderGeometry', 0.075, 0.075, 0.14, 12), darkRubberMat);
       rKneeDrum.rotation.z = Math.PI / 2;
-      const rKneeGlow = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.014, 6, 14), coreMat);
+      const rKneeGlow = new THREE.Mesh(geo('TorusGeometry', 0.068, 0.014, 6, 14), coreMat);
       rKneeGlow.rotation.y = Math.PI / 2;
       rKneeGlow.position.x = 0.072;
-      const rShinStrut = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.056, 0.38, 10), cyberMetalMat);
+      const rShinStrut = new THREE.Mesh(geo('CylinderGeometry', 0.046, 0.056, 0.38, 10), cyberMetalMat);
       rShinStrut.position.y = -0.20;
-      const rShinPiston = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.32, 8), chromeMat);
+      const rShinPiston = new THREE.Mesh(geo('CylinderGeometry', 0.018, 0.018, 0.32, 8), chromeMat);
       rShinPiston.position.set(0, -0.20, -0.055);
-      const rFoot = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.26), cyberMetalMat);
+      const rFoot = new THREE.Mesh(geo('BoxGeometry', 0.13, 0.09, 0.26), cyberMetalMat);
       rFoot.position.set(0, -0.42, 0.05);
       rightKnee.add(rKneeDrum, rKneeGlow, rShinStrut, rShinPiston, rFoot);
       rightLeg.add(rHip, rThighCore, rPiston, rThighGuard, rightKnee);
@@ -1191,136 +1230,136 @@
       const body = new THREE.Group();
       body.position.y = 0.92;
 
-      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.17, 0.18, 10), darkRubberMat);
+      const pelvis = new THREE.Mesh(geo('CylinderGeometry', 0.19, 0.17, 0.18, 10), darkRubberMat);
       pelvis.position.y = 0.06;
-      const belt = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.08, 0.27), armorMat);
+      const belt = new THREE.Mesh(geo('BoxGeometry', 0.43, 0.08, 0.27), armorMat);
       belt.position.y = 0.15;
       for (const px of [-0.15, 0.15]) {
-        const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.11, 0.07), suitMat);
+        const pouch = new THREE.Mesh(geo('BoxGeometry', 0.09, 0.11, 0.07), suitMat);
         pouch.position.set(px, 0.14, 0.15);
         body.add(pouch);
       }
 
-      const abdomen = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.24, 10), suitMat);
+      const abdomen = new THREE.Mesh(geo('CylinderGeometry', 0.18, 0.16, 0.24, 10), suitMat);
       abdomen.position.y = 0.27;
       // Cybernetic rib cabling on right abdomen
       for (let r = 0; r < 3; r++) {
-        const rib = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.014, 6, 14, Math.PI * 0.75), chromeMat);
+        const rib = new THREE.Mesh(geo('TorusGeometry', 0.165, 0.014, 6, 14, Math.PI * 0.75), chromeMat);
         rib.rotation.x = Math.PI / 2;
         rib.rotation.z = -0.4;
         rib.position.y = 0.22 + r * 0.055;
         body.add(rib);
       }
 
-      const chestCore = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.26), suitMat);
+      const chestCore = new THREE.Mesh(geo('BoxGeometry', 0.42, 0.34, 0.26), suitMat);
       chestCore.position.y = 0.50;
       // Angled multi-plate ballistic breastplate
-      const chestUpper = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.22, 0.30), armorMat);
+      const chestUpper = new THREE.Mesh(geo('BoxGeometry', 0.46, 0.22, 0.30), armorMat);
       chestUpper.position.set(0, 0.55, 0.02);
       chestUpper.rotation.x = -0.10;
-      const chestLower = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.28), cyberMetalMat);
+      const chestLower = new THREE.Mesh(geo('BoxGeometry', 0.38, 0.14, 0.28), cyberMetalMat);
       chestLower.position.set(0, 0.39, 0.015);
       // Recessed glowing reactor core in sternum
-      const reactorBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.078, 0.05, 12), darkRubberMat);
+      const reactorBezel = new THREE.Mesh(geo('CylinderGeometry', 0.072, 0.078, 0.05, 12), darkRubberMat);
       reactorBezel.rotation.x = Math.PI / 2;
       reactorBezel.position.set(0, 0.53, 0.165);
-      const reactorCore = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.056, 12), coreMat);
+      const reactorCore = new THREE.Mesh(geo('CylinderGeometry', 0.048, 0.048, 0.056, 12), coreMat);
       reactorCore.rotation.x = Math.PI / 2;
       reactorCore.position.set(0, 0.53, 0.168);
 
       // Rear Cybernetic Spine Power-Pack with twin glowing cells
-      const backPack = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.36, 0.16), armorMat);
+      const backPack = new THREE.Mesh(geo('BoxGeometry', 0.30, 0.36, 0.16), armorMat);
       backPack.position.set(0, 0.49, -0.19);
       for (const bx of [-0.08, 0.08]) {
-        const cell = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.24, 10), tealLedMat);
+        const cell = new THREE.Mesh(geo('CylinderGeometry', 0.036, 0.036, 0.24, 10), tealLedMat);
         cell.position.set(bx, 0.50, -0.26);
         body.add(cell);
       }
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.036, 8, 14), armorMat);
+      const collar = new THREE.Mesh(geo('TorusGeometry', 0.14, 0.036, 8, 14), armorMat);
       collar.rotation.x = Math.PI / 2;
       collar.position.set(0, 0.68, 0);
 
       // Asymmetric Pauldrons (Tactical Left + Heavy Cyber-Right with Antenna)
-      const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.135, 10, 8), armorMat);
+      const shoulderL = new THREE.Mesh(geo('SphereGeometry', 0.135, 10, 8), armorMat);
       shoulderL.scale.set(1.0, 0.85, 1.15);
       shoulderL.position.set(-0.29, 0.60, 0);
-      const shoulderR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.19, 0.24), cyberMetalMat);
+      const shoulderR = new THREE.Mesh(geo('BoxGeometry', 0.20, 0.19, 0.24), cyberMetalMat);
       shoulderR.position.set(0.30, 0.61, 0);
       shoulderR.rotation.z = -0.18;
-      const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.34, 6), chromeMat);
+      const antenna = new THREE.Mesh(geo('CylinderGeometry', 0.008, 0.012, 0.34, 6), chromeMat);
       antenna.position.set(0.34, 0.84, -0.06);
-      const antennaTip = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 6), visorMat);
+      const antennaTip = new THREE.Mesh(geo('SphereGeometry', 0.024, 8, 6), visorMat);
       antennaTip.position.set(0.34, 1.02, -0.06);
 
       // --- HALF-HUMAN / HALF-TERMINATOR HEAD (WEAKSPOT) ---
       const head = new THREE.Group();
       head.position.set(0, 0.82, 0.01);
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.078, 0.14, 10), darkRubberMat);
+      const neck = new THREE.Mesh(geo('CylinderGeometry', 0.065, 0.078, 0.14, 10), darkRubberMat);
       neck.position.y = -0.10;
-      const neckCable = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.15, 6), chromeMat);
+      const neckCable = new THREE.Mesh(geo('CylinderGeometry', 0.016, 0.016, 0.15, 6), chromeMat);
       neckCable.position.set(0.06, -0.09, 0.02);
       // Organic human skull & jawline
-      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.125, 14, 12), skinMat);
+      const cranium = new THREE.Mesh(geo('SphereGeometry', 0.125, 14, 12), skinMat);
       cranium.scale.set(0.92, 1.08, 1.0);
-      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.128, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat);
+      const hairCap = new THREE.Mesh(geo('SphereGeometry', 0.128, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat);
       hairCap.position.set(-0.01, 0.015, -0.01);
       // Right-side chrome-titanium cybernetic skull plate + mechanical jaw
-      const cyberSkull = new THREE.Mesh(new THREE.SphereGeometry(0.132, 12, 10, -Math.PI * 0.25, Math.PI * 0.95), cyberMetalMat);
+      const cyberSkull = new THREE.Mesh(geo('SphereGeometry', 0.132, 12, 10, -Math.PI * 0.25, Math.PI * 0.95), cyberMetalMat);
       cyberSkull.scale.set(0.96, 1.08, 1.02);
-      const cyberJaw = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.16), chromeMat);
+      const cyberJaw = new THREE.Mesh(geo('BoxGeometry', 0.11, 0.09, 0.16), chromeMat);
       cyberJaw.position.set(0.055, -0.065, 0.035);
       // Glowing crimson bionic eye + translucent wrap-around tactical visor
-      const bionicEye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), visorMat);
+      const bionicEye = new THREE.Mesh(geo('SphereGeometry', 0.024, 10, 8), visorMat);
       bionicEye.position.set(0.048, 0.022, 0.112);
-      const visorBand = new THREE.Mesh(new THREE.CylinderGeometry(0.134, 0.134, 0.062, 14, 1, true, -Math.PI * 0.38, Math.PI * 0.76), glassVisorMat);
+      const visorBand = new THREE.Mesh(geo('CylinderGeometry', 0.134, 0.134, 0.062, 14, 1, true, -Math.PI * 0.38, Math.PI * 0.76), glassVisorMat);
       visorBand.position.set(0, 0.028, 0.008);
-      const visorGlow = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.018, 0.02), visorMat);
+      const visorGlow = new THREE.Mesh(geo('BoxGeometry', 0.19, 0.018, 0.02), visorMat);
       visorGlow.position.set(0.01, 0.026, 0.134);
       head.add(neck, neckCable, cranium, hairCap, cyberSkull, cyberJaw, bionicEye, visorBand, visorGlow);
 
       // --- ARMS & HIGH-DETAIL CYBER PULSE RIFLE ---
       const leftArm = new THREE.Group();
       leftArm.position.set(-0.29, 0.56, 0.02);
-      const lUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.056, 0.30, 10), suitMat);
+      const lUpper = new THREE.Mesh(geo('CylinderGeometry', 0.064, 0.056, 0.30, 10), suitMat);
       lUpper.position.set(0.02, -0.14, 0.08);
       lUpper.rotation.x = -0.45;
-      const lForearm = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.048, 0.30, 10), armorMat);
+      const lForearm = new THREE.Mesh(geo('CylinderGeometry', 0.056, 0.048, 0.30, 10), armorMat);
       lForearm.position.set(0.16, -0.22, 0.26);
       lForearm.rotation.set(Math.PI / 2 - 0.15, 0, -0.58);
       leftArm.add(lUpper, lForearm);
 
       const rightArmGrp = new THREE.Group();
       rightArmGrp.position.set(0.28, 0.54, 0.04);
-      const rUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.046, 0.28, 10), cyberMetalMat);
+      const rUpper = new THREE.Mesh(geo('CylinderGeometry', 0.052, 0.046, 0.28, 10), cyberMetalMat);
       rUpper.position.set(0, -0.12, 0.06);
       rUpper.rotation.x = -0.35;
-      const rElbow = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), chromeMat);
+      const rElbow = new THREE.Mesh(geo('SphereGeometry', 0.055, 8, 6), chromeMat);
       rElbow.position.set(0, -0.23, 0.13);
-      const rForearm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.044, 0.28, 10), chromeMat);
+      const rForearm = new THREE.Mesh(geo('CylinderGeometry', 0.048, 0.044, 0.28, 10), chromeMat);
       rForearm.rotation.x = Math.PI / 2;
       rForearm.position.set(-0.04, -0.21, 0.26);
 
       // Multi-part Tactical Pulse Rifle
       const rifleGrp = new THREE.Group();
       rifleGrp.position.set(-0.08, -0.19, 0.34);
-      const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.12, 0.56), rifleMat);
-      const barrelShroud = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.36, 10), armorMat);
+      const receiver = new THREE.Mesh(geo('BoxGeometry', 0.075, 0.12, 0.56), rifleMat);
+      const barrelShroud = new THREE.Mesh(geo('CylinderGeometry', 0.032, 0.036, 0.36, 10), armorMat);
       barrelShroud.rotation.x = Math.PI / 2;
       barrelShroud.position.set(0, 0.015, 0.42);
-      const muzzleBrake = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.08, 8), chromeMat);
+      const muzzleBrake = new THREE.Mesh(geo('CylinderGeometry', 0.026, 0.026, 0.08, 8), chromeMat);
       muzzleBrake.rotation.x = Math.PI / 2;
       muzzleBrake.position.set(0, 0.015, 0.62);
-      const mag = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.18, 0.09), darkRubberMat);
+      const mag = new THREE.Mesh(geo('BoxGeometry', 0.045, 0.18, 0.09), darkRubberMat);
       mag.position.set(0, -0.13, 0.06);
       mag.rotation.x = 0.22;
-      const optic = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.055, 0.16), armorMat);
+      const optic = new THREE.Mesh(geo('BoxGeometry', 0.045, 0.055, 0.16), armorMat);
       optic.position.set(0, 0.085, -0.02);
-      const plasmaRail = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.022, 0.44), coreMat);
+      const plasmaRail = new THREE.Mesh(geo('BoxGeometry', 0.026, 0.022, 0.44), coreMat);
       plasmaRail.position.set(0, 0.052, 0.24);
-      const muzzleFlash = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), coreMat);
+      const muzzleFlash = new THREE.Mesh(geo('SphereGeometry', 0.13, 8, 6), coreMat);
       muzzleFlash.position.set(0, 0.015, 0.68);
       muzzleFlash.visible = false;
-      const laserBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 16, 4), laserMat);
+      const laserBeam = new THREE.Mesh(geo('CylinderGeometry', 0.005, 0.005, 16, 4), laserMat);
       laserBeam.rotation.x = Math.PI / 2;
       laserBeam.position.set(0, -0.01, 8.6);
       laserBeam.visible = false;
@@ -1395,14 +1434,16 @@
       return en;
     }
 
+    function discard(en) {
+      root.remove(en.parts.grp);
+      en.parts.visorMat.dispose(); // the only material a trooper owns
+    }
+
     function clear() {
-      for (const en of list) {
-        root.remove(en.parts.grp);
-      }
+      for (const en of list) discard(en);
       list.length = 0;
       for (const tr of tracers) {
         tracerRoot.remove(tr.mesh);
-        tr.geo.dispose();
       }
       tracers.length = 0;
     }
@@ -1449,7 +1490,6 @@
         tracers[i].life -= dt;
         if (tracers[i].life <= 0) {
           tracerRoot.remove(tracers[i].mesh);
-          tracers[i].geo.dispose();
           tracers.splice(i, 1);
         }
       }
@@ -1465,7 +1505,7 @@
           en.parts.grp.rotation.x = fall * (Math.PI / 2) * en.fallDir;
           en.parts.grp.position.y = Math.max(0, en.pos.y + (1 - fall) * 0.08);
           if (en.deadT > 14) {
-            root.remove(en.parts.grp);
+            discard(en);
             list.splice(i, 1);
           }
           continue;
@@ -1629,14 +1669,14 @@
     };
     window.__G = G;
 
-    await setBoot('Initializing Ultra HD engine', 0.10);
+    await setBoot('Starting up', 0.10);
     G.render = await E.createRender(G);
     G.renderer = G.render.renderer;
     G.scene = G.render.scene;
     G.camera = G.render.camera;
     G.viewCamera = G.render.viewCamera;
 
-    await setBoot('Mixing procedural PBR textures', 0.25);
+    await setBoot('Mixing the paints', 0.25);
     G.mats = await E.createMaterials(G);
     G.physics = E.createPhysics(G);
     G.props = E.createProps(G);
@@ -1645,13 +1685,13 @@
     const L = E.createLevelHelper(G);
     const interactives = [];
 
-    await setBoot('Constructing factory hall, kiln, and interior rooms', 0.44);
+    await setBoot('Building the hall, the kiln and the rooms', 0.44);
     const interior = window.AZ_FACTORY_INTERIOR.buildFactoryBuilding(G, L, interactives);
 
-    await setBoot('Building perimeter stone walls, lawns, garage, and gazebo', 0.62);
+    await setBoot('Building the walls, the lawn, the garage and the gazebo', 0.62);
     const exterior = buildExteriorCampus(G, L, interactives);
 
-    await setBoot('Preparing Honda CR-V, Dodge Truck, and Porsche 928S', 0.74);
+    await setBoot('Parking the cars', 0.74);
     // Honda CR-V with stepped climbable colliders (#14)
     const crv = window.AZ_VEHICLES.buildHondaCRV2005(G, G.mats);
     crv.position.set(-3.2, 0.0, -17.5);
@@ -1731,7 +1771,7 @@
       }
     };
 
-    await setBoot('Loading terrain, shadows, and reflections', 0.82);
+    await setBoot('Laying the ground and the shadows', 0.82);
     G.ground = await E.createGround(G);
     if (G.ground && G.ground.apron) {
       G.ground.apron.scale.set(1.6, 1, 1.6);
@@ -1749,13 +1789,14 @@
     G.audio = params.noaudio ? { update() {}, play() {}, resume() {}, setInterior() {}, setIntensity() {} } : E.createAudio(G);
 
     G.player = E.createPlayer(G);
+    if (reducedMotion) G.player.addShake = () => {};
     G.player.reset(G.level.playerStart);
     G.player.invulnerable = true;
     G.player.enabled = true;
     G.input.setGameplay(true);
 
     // Aizanoi Wars Combat Modules (Weapon, Combat Hitscan, Gull & Hound + Cyborg Trooper Enemies)
-    await setBoot('Arming PAC-9 rifle, Cyborg Troopers, and combat units', 0.90);
+    await setBoot('Waking the machines', 0.90);
     G.combat = E.createCombat ? E.createCombat(G) : { stats: { shots: 0, hits: 0, kills: 0 }, reset() {} };
     try {
       G.weapon = E.createWeapon ? await E.createWeapon(G) : null;
@@ -1775,10 +1816,13 @@
     const cyborgs = createCyborgSystem(G);
 
     // Unified enemy manager combining Aizanoi Wars Gulls/Hounds + Cyborg Troopers
+    const allEnemies = [];
     G.enemies = {
       get list() {
-        const baseList = (baseEnemies && baseEnemies.list) || [];
-        return baseList.concat(cyborgs.list);
+        allEnemies.length = 0;
+        for (const en of (baseEnemies && baseEnemies.list) || []) allEnemies.push(en);
+        for (const en of cyborgs.list) allEnemies.push(en);
+        return allEnemies;
       },
       spawn(type, pos, opts) {
         if (type === 'cyborg') return cyborgs.spawn(pos);
@@ -1840,7 +1884,8 @@
       grp.add(base, screen, beam);
       missionGroup.add(grp);
 
-      const term = { ...spec, grp, screen, beam, done: false };
+      const marker = { x: spec.pos[0], z: spec.pos[2], short: spec.short, kind: 'terminal' };
+      const term = { ...spec, grp, screen, beam, marker, done: false };
       interactives.push({
         id: spec.id,
         combatOnly: true,
@@ -1876,6 +1921,8 @@
     });
 
     const extractPos = new THREE.Vector3(7.85, 0.04, 33.4);
+    const extractMarker = { x: extractPos.x, z: extractPos.z, short: 'EX', kind: 'extract' };
+    const liveMarkers = [];
     const extractGroup = new THREE.Group();
     extractGroup.position.copy(extractPos);
     extractGroup.visible = false;
@@ -1944,11 +1991,23 @@
     flashlight.target = flashTarget;
     G.scene.add(G.camera);
 
+    function setPressed(btn, on) {
+      if (!btn) return;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    }
+
+    let activeInteract = null;
+    function useActive() {
+      const msg = activeInteract && activeInteract.trigger();
+      if (msg) showToast(msg);
+    }
+
     let flashOn = false;
     function setFlash(on) {
       flashOn = !!on;
       flashlight.intensity = flashOn ? 24 : 0;
-      btnFlash && btnFlash.classList.toggle('active', flashOn);
+      setPressed(btnFlash, flashOn);
     }
 
     let atmoIdx = 0;
@@ -1969,7 +2028,7 @@
       dodge.userData.setLightsOn && dodge.userData.setLightsOn(lightsOn);
       porsche.userData.setLightsOn && porsche.userData.setLightsOn(lightsOn);
       if (atmoLabelEl) atmoLabelEl.textContent = a.name;
-      showToast('Atmosphere: ' + a.name);
+      showToast('Light: ' + a.name);
     }
     applyAtmosphere(0);
 
@@ -2150,14 +2209,14 @@
       if (overTitleEl) overTitleEl.textContent = isVictory ? 'Extracted Safely' : 'Unit Offline';
       if (overSubEl) {
         overSubEl.textContent = isVictory
-          ? 'All 3 security terminals overridden and Porsche 928S extraction reached. Outstanding breach!'
-          : 'The cyborgs and machines overran the factory floor. Review your run and redeploy.';
+          ? 'All three terminals are off and you got out through the garage. Well done!'
+          : 'The machines took the factory this time. Look at your numbers and try again.';
       }
       if (overWaveEl) overWaveEl.textContent = `${combatState.terminalsDone} / ${missionTerminals.length}`;
       if (overKillsEl) overKillsEl.textContent = String(stats.kills || 0);
       if (overAccEl) overAccEl.textContent = acc;
       if (overTimeEl) overTimeEl.textContent = fmtTime(combatState.time);
-      if (combatOverModal) combatOverModal.hidden = false;
+      openDialog(combatOverModal, btnCombatRetry);
       G.audio && G.audio.setIntensity && G.audio.setIntensity(0.15);
     }
 
@@ -2177,12 +2236,30 @@
       showDebrief(false);
     });
 
-    function openModeModal() {
+    const dialogs = [helpModal, modeModal, combatOverModal].filter(Boolean);
+    const openDialogEl = () => dialogs.find((el) => !el.hidden) || null;
+    // One dialog at a time. It takes the keyboard, and the scene stands still behind it.
+    function openDialog(el, first) {
+      for (const other of dialogs) other.hidden = other !== el;
       if (document.pointerLockElement) document.exitPointerLock();
-      if (helpModal) helpModal.hidden = true;
-      if (combatOverModal) combatOverModal.hidden = true;
-      if (modeModal) modeModal.hidden = false;
       G.input.setGameplay && G.input.setGameplay(false);
+      if (first) first.focus({ preventScroll: true });
+    }
+    function backToScene({ requestLock = false } = {}) {
+      for (const el of dialogs) el.hidden = true;
+      G.input.setGameplay && G.input.setGameplay(true);
+      G.renderer.domElement.focus({ preventScroll: true });
+      if (requestLock && G.input.requestLock) G.input.requestLock();
+    }
+
+    function openModeModal() {
+      openDialog(modeModal, btnStartTour);
+    }
+    function closeModeModal() {
+      if (gameMode === 'select') return;
+      // A finished battle has nothing to go back to but its debrief
+      if (gameMode === 'combat' && (combatState.dead || combatState.victory)) openDialog(combatOverModal, btnCombatRetry);
+      else backToScene();
     }
 
     function enterTourMode() {
@@ -2192,10 +2269,8 @@
       combatState.queue.length = 0;
       combatState.nextWaveTimer = 0;
       document.body.classList.remove('mode-combat', 'is-ads');
-      if (modeModal) modeModal.hidden = true;
-      if (combatOverModal) combatOverModal.hidden = true;
       if (combatHudEl) combatHudEl.hidden = true;
-      if (brandKickerEl) brandKickerEl.textContent = '3D ARCHITECTURAL SPACE · ULTRA HD';
+      if (brandKickerEl) brandKickerEl.textContent = 'EXPLORE IN 3D';
       if (gameModeLabelEl) gameModeLabelEl.textContent = 'Free Tour';
       if (G.enemies && G.enemies.clear) G.enemies.clear();
       if (G.weapon && G.weapon.setVisible) G.weapon.setVisible(false);
@@ -2209,9 +2284,9 @@
       G.player.alive = true;
       G.player.health = G.player.maxHealth || 100;
       G.player.enabled = !droneMode;
-      G.input.setGameplay && G.input.setGameplay(true);
+      backToScene();
       G.audio && G.audio.setIntensity && G.audio.setIntensity(0.15);
-      showToast('Free Tour Mode — Explore freely');
+      showToast('Free Tour: look around as you like');
     }
 
     function enterCombatMode({ requestLock = false } = {}) {
@@ -2225,12 +2300,9 @@
       combatState.extractReady = false;
       combatState.queue.length = 0;
       if (modeLabelEl) modeLabelEl.textContent = 'Walk Mode';
-      btnMode && btnMode.classList.remove('active');
+      setPressed(btnMode, false);
       document.body.classList.add('mode-combat');
       document.body.classList.remove('is-ads');
-      if (modeModal) modeModal.hidden = true;
-      if (combatOverModal) combatOverModal.hidden = true;
-      if (helpModal) helpModal.hidden = true;
       if (combatHudEl) combatHudEl.hidden = false;
       if (brandKickerEl) brandKickerEl.textContent = 'FACTORY COMBAT · FACTORY BREACH';
       if (gameModeLabelEl) gameModeLabelEl.textContent = 'Battle Mode';
@@ -2271,8 +2343,7 @@
       G.player.reset({ pos: parachuteDrop.endPos.clone(), yaw: 0.38 });
       G.player.invulnerable = true;
       G.player.enabled = false;
-      G.input.setGameplay && G.input.setGameplay(true);
-      if (requestLock && G.input.requestLock) G.input.requestLock();
+      backToScene({ requestLock });
       try { G.audio && G.audio.resume && G.audio.resume(); } catch {}
       showWaveBanner('PARACHUTE INSERTION · GAZEBO → SOUTH-EAST LAWN', 4200);
     }
@@ -2297,7 +2368,7 @@
         droneYaw = G.player.yaw;
         dronePitch = G.player.pitch;
         G.player.enabled = false;
-        showToast('Free Flight (Drone) Mode — Use Space / C to ascend and descend');
+        showToast('Drone mode: Space to climb, C to descend');
       } else {
         const gx = Math.max(-90, Math.min(90, dronePos.x));
         const gz = Math.max(-85, Math.min(85, dronePos.z));
@@ -2307,10 +2378,10 @@
         G.player.yaw = droneYaw;
         G.player.pitch = dronePitch;
         G.player.enabled = true;
-        showToast('Walk Mode (FPS)');
+        showToast('Walk Mode');
       }
       if (modeLabelEl) modeLabelEl.textContent = droneMode ? 'Drone Flight' : 'Walk Mode';
-      btnMode && btnMode.classList.toggle('active', droneMode);
+      setPressed(btnMode, droneMode);
     }
 
     function jumpToBookmark(idx) {
@@ -2344,83 +2415,82 @@
       showToast('Quality: ' + (next.label || next.name));
     }
     const btnQuality = document.getElementById('btn-quality');
-    btnQuality && btnQuality.addEventListener('pointerup', (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
+    const nextQuality = () => {
       const idx = qualityLadder.indexOf(G.quality && G.quality.name);
       applyQuality(qualityLadder[(idx + 1) % qualityLadder.length]);
-    });
-    btnQuality && btnQuality.addEventListener('click', (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      const idx = qualityLadder.indexOf(G.quality && G.quality.name);
-      applyQuality(qualityLadder[(idx + 1) % qualityLadder.length]);
-    });
+    };
+    btnQuality && btnQuality.addEventListener('click', nextQuality);
 
     btnGameMode && btnGameMode.addEventListener('click', () => openModeModal());
     btnStartTour && btnStartTour.addEventListener('click', () => enterTourMode());
     const startCombat = () => enterCombatMode({ requestLock: !(typeof navigator !== 'undefined' && navigator.webdriver) });
-    btnStartCombat && btnStartCombat.addEventListener('pointerup', startCombat);
+    btnStartCombat && btnStartCombat.addEventListener('click', startCombat);
     btnCombatRetry && btnCombatRetry.addEventListener('click', () => enterCombatMode({ requestLock: true }));
     btnCombatToTour && btnCombatToTour.addEventListener('click', () => enterTourMode());
 
     btnMode && btnMode.addEventListener('click', () => toggleDroneMode());
     btnAtmo && btnAtmo.addEventListener('click', () => applyAtmosphere(atmoIdx + 1));
     btnFlash && btnFlash.addEventListener('click', () => setFlash(!flashOn));
+    // Phones start without the plan: there it lies over the view, so it opens on request.
+    if (matchMedia('(max-width: 900px)').matches) { minimapCard.classList.add('hidden'); setPressed(btnMap, false); }
     btnMap && btnMap.addEventListener('click', () => {
       const hidden = minimapCard.classList.toggle('hidden');
-      btnMap.classList.toggle('active', !hidden);
+      setPressed(btnMap, !hidden);
     });
     const toggleHelp = (show) => {
       const open = typeof show === 'boolean' ? show : helpModal.hidden;
-      helpModal.hidden = !open;
-      if (open && document.pointerLockElement) document.exitPointerLock();
+      if (open) openDialog(helpModal, btnHelpClose);
+      else if (!helpModal.hidden) backToScene({ requestLock: gameMode === 'combat' });
     };
-    btnHelp && btnHelp.addEventListener('pointerup', (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      if (document.pointerLockElement) document.exitPointerLock();
-      toggleHelp(true);
-    });
-    btnHelp && btnHelp.addEventListener('click', (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      toggleHelp(true);
-    });
+    btnHelp && btnHelp.addEventListener('click', () => toggleHelp(true));
     btnHelpClose && btnHelpClose.addEventListener('click', () => toggleHelp(false));
     document.querySelectorAll('.bm-btn').forEach((btn) => {
       btn.addEventListener('click', () => jumpToBookmark(+btn.dataset.bm));
     });
+    // A HUD button pressed with the mouse must not keep Space: the next jump would press it again.
+    document.getElementById('ui').addEventListener('click', (ev) => {
+      if (ev.detail > 0 && !openDialogEl() && ev.target.closest('.hud-btn, .bm-btn')) G.renderer.domElement.focus({ preventScroll: true });
+    });
+    // Esc lets go of the mouse in the middle of a fight: hold the battle, as the enemies would keep firing.
+    G.events.on('input:lock', ({ locked }) => {
+      if (!locked && gameMode === 'combat' && !openDialogEl()) toggleHelp(true);
+    });
 
     window.addEventListener('keydown', (ev) => {
-      if (ev.repeat) return;
-      if (ev.code === 'KeyG') {
-        if (modeModal && !modeModal.hidden && gameMode !== 'select') {
-          modeModal.hidden = true;
-          G.input.setGameplay && G.input.setGameplay(true);
-        } else {
-          openModeModal();
+      const dialog = openDialogEl();
+      if (dialog && ev.code === 'Tab') {
+        const stops = [...dialog.querySelectorAll('button')];
+        const at = stops.indexOf(document.activeElement);
+        if (ev.shiftKey ? at <= 0 : at === stops.length - 1) {
+          ev.preventDefault();
+          stops[ev.shiftKey ? stops.length - 1 : 0].focus();
         }
         return;
       }
-      if (modeModal && !modeModal.hidden) return;
-      if (combatOverModal && !combatOverModal.hidden) return;
+      if (ev.repeat || ev.altKey || ev.metaKey) return;
+      if (dialog && ev.code === 'Escape') {
+        if (dialog === helpModal) toggleHelp(false);
+        else if (dialog === modeModal) closeModeModal();
+        G.input.endFrame(); // Escape is also the pause key: it must not reopen what it just closed
+        return;
+      }
+      if (ev.code === 'KeyG') {
+        if (dialog === modeModal) closeModeModal();
+        else openModeModal();
+        return;
+      }
+      if (dialog) {
+        if (dialog === helpModal && ev.code === 'KeyH') toggleHelp(false);
+        return;
+      }
 
       if (ev.code === 'KeyV') toggleDroneMode();
       else if (ev.code === 'KeyT') applyAtmosphere(atmoIdx + 1);
       else if (ev.code === 'KeyF') setFlash(!flashOn);
       else if (ev.code === 'KeyM') btnMap && btnMap.click();
-      else if (ev.code === 'KeyQ') {
-        const idx = qualityLadder.indexOf(G.quality && G.quality.name);
-        applyQuality(qualityLadder[(idx + 1) % qualityLadder.length]);
-      }
+      else if (ev.code === 'KeyQ') nextQuality();
       else if (ev.code === 'KeyH') toggleHelp();
-      else if (ev.code === 'KeyE') {
-        if (activeInteract) {
-          const msg = activeInteract.trigger();
-          if (msg) showToast(msg);
-        }
-      } else if (ev.code.startsWith('Digit')) {
+      else if (ev.code.startsWith('Digit')) {
         const n = +ev.code.replace('Digit', '');
         if (n >= 1 && n <= BOOKMARKS.length) jumpToBookmark(n - 1);
       }
@@ -2432,7 +2502,7 @@
     window.addEventListener('pointerdown', resumeAudio, { once: true });
     window.addEventListener('keydown', resumeAudio, { once: true });
 
-    await setBoot('Compiling first frame', 0.96);
+    await setBoot('Almost there', 0.96);
     try {
       await G.render.onLevelReady();
     } catch (e) {
@@ -2452,7 +2522,6 @@
       openModeModal();
     }
 
-    let activeInteract = null;
     let lastT = performance.now();
     const tmpFwd = new THREE.Vector3();
     const tmpRight = new THREE.Vector3();
@@ -2469,7 +2538,8 @@
       G.time.frame++;
 
       G.input.update(dt);
-      const modalOpen = !helpModal.hidden || (modeModal && !modeModal.hidden) || (combatOverModal && !combatOverModal.hidden);
+      if (gameMode === 'combat' && G.input.pressed('pause') && !openDialogEl()) toggleHelp(true);
+      const modalOpen = !!openDialogEl();
       lockHintEl && lockHintEl.classList.toggle('hidden', modalOpen || G.input.locked || G.input.touch);
 
       if (modalOpen) {
@@ -2525,16 +2595,16 @@
 
           if (combatObjectiveBarEl) {
             combatObjectiveBarEl.classList.remove('extract');
-            if (combatObjTagEl) combatObjTagEl.textContent = 'AIRDROP';
-            if (combatObjTextEl) combatObjTextEl.textContent = 'Parachute Insertion · Gazebo → South-East Lawn';
-            if (combatObjDistEl) combatObjDistEl.textContent = `ALT ${Math.max(0, Math.round(py - 1.7))} m`;
+            setText(combatObjTagEl, 'AIRDROP');
+            setText(combatObjTextEl, 'Parachute Insertion · Gazebo → South-East Lawn');
+            setText(combatObjDistEl, `ALT ${Math.max(0, Math.round(py - 1.7))} m`);
           }
-          if (combatHpEl) combatHpEl.textContent = '100';
+          setText(combatHpEl, '100');
           if (combatHpFillEl) combatHpFillEl.style.width = '100%';
           if (G.weapon) {
-            if (combatAmmoEl) combatAmmoEl.textContent = String(G.weapon.ammo ?? 30);
-            if (combatReserveEl) combatReserveEl.textContent = String(G.weapon.reserve ?? 120);
-            if (combatWeaponStateEl) combatWeaponStateEl.textContent = 'INBOUND · STEER [WASD] · LOOK AROUND';
+            setText(combatAmmoEl, String(G.weapon.ammo ?? 30));
+            setText(combatReserveEl, String(G.weapon.reserve ?? 120));
+            setText(combatWeaponStateEl, G.input.touch ? 'INBOUND · STEER WITH THE LEFT THUMB' : 'INBOUND · STEER [WASD] · LOOK AROUND');
           }
 
           if (u >= 1) {
@@ -2625,11 +2695,11 @@
           const remaining = alive + combatState.queue.length;
           const hp = Math.max(0, Math.round(G.player.health || 0));
           const maxHp = G.player.maxHealth || 100;
-          if (combatObjectivesEl) combatObjectivesEl.textContent = `${combatState.terminalsDone} / ${missionTerminals.length}`;
-          if (combatWaveEl) combatWaveEl.textContent = String(combatState.wave || 1);
-          if (combatHostilesEl) combatHostilesEl.textContent = String(remaining);
-          if (combatKillsEl) combatKillsEl.textContent = String((G.combat && G.combat.stats && G.combat.stats.kills) || 0);
-          if (combatHpEl) combatHpEl.textContent = String(hp);
+          setText(combatObjectivesEl, `${combatState.terminalsDone} / ${missionTerminals.length}`);
+          setText(combatWaveEl, String(combatState.wave || 1));
+          setText(combatHostilesEl, String(remaining));
+          setText(combatKillsEl, String((G.combat && G.combat.stats && G.combat.stats.kills) || 0));
+          setText(combatHpEl, String(hp));
           if (combatHpFillEl) combatHpFillEl.style.width = Math.round((hp / maxHp) * 100) + '%';
           if (combatHealthCardEl) combatHealthCardEl.classList.toggle('low', hp <= 30);
 
@@ -2637,9 +2707,9 @@
             combatObjectiveBarEl.classList.toggle('extract', combatState.extractReady);
             if (combatState.extractReady) {
               const exDist = Math.hypot(G.player.pos.x - extractPos.x, G.player.pos.z - extractPos.z);
-              if (combatObjTagEl) combatObjTagEl.textContent = 'EXTRACT';
-              if (combatObjTextEl) combatObjTextEl.textContent = 'Reach 4-Post Garage · Porsche 928S';
-              if (combatObjDistEl) combatObjDistEl.textContent = `${Math.round(exDist)} m`;
+              setText(combatObjTagEl, 'EXTRACT');
+              setText(combatObjTextEl, 'Reach 4-Post Garage · Porsche 928S');
+              setText(combatObjDistEl, `${Math.round(exDist)} m`);
             } else {
               let nearest = null;
               let nearD = Infinity;
@@ -2651,22 +2721,22 @@
                   nearest = term;
                 }
               }
-              if (combatObjTagEl) combatObjTagEl.textContent = 'MISSION';
+              setText(combatObjTagEl, 'MISSION');
               if (nearest) {
-                if (combatObjTextEl) combatObjTextEl.textContent = `Override ${nearest.name} [E]`;
-                if (combatObjDistEl) combatObjDistEl.textContent = `${Math.round(nearD)} m`;
+                setText(combatObjTextEl, `Override ${nearest.name} [E]`);
+                setText(combatObjDistEl, `${Math.round(nearD)} m`);
               }
             }
           }
 
           if (G.weapon) {
-            if (combatAmmoEl) combatAmmoEl.textContent = String(G.weapon.ammo ?? 0);
-            if (combatReserveEl) combatReserveEl.textContent = String(G.weapon.reserve ?? 0);
+            setText(combatAmmoEl, String(G.weapon.ammo ?? 0));
+            setText(combatReserveEl, String(G.weapon.reserve ?? 0));
             if (combatWeaponStateEl) {
-              if (G.weapon.state === 'reload') combatWeaponStateEl.textContent = 'RELOADING...';
-              else if ((G.weapon.ammo ?? 0) === 0 && (G.weapon.reserve ?? 0) === 0) combatWeaponStateEl.textContent = 'EMPTY · FIND A SUPPLY CRATE [E]';
-              else if ((G.weapon.ammo ?? 0) <= 6) combatWeaponStateEl.textContent = 'LOW AMMO · PRESS [R] TO RELOAD';
-              else combatWeaponStateEl.textContent = 'READY · [R] RELOAD · RMB AIM';
+              if (G.weapon.state === 'reload') setText(combatWeaponStateEl, 'RELOADING...');
+              else if ((G.weapon.ammo ?? 0) === 0 && (G.weapon.reserve ?? 0) === 0) setText(combatWeaponStateEl, G.input.touch ? 'EMPTY · FIND A SUPPLY CRATE' : 'EMPTY · FIND A SUPPLY CRATE [E]');
+              else if ((G.weapon.ammo ?? 0) <= 6) setText(combatWeaponStateEl, G.input.touch ? 'LOW AMMO · RELOAD' : 'LOW AMMO · PRESS [R] TO RELOAD');
+              else setText(combatWeaponStateEl, G.input.touch ? 'READY' : 'READY · [R] RELOAD · RIGHT MOUSE BUTTON TO AIM');
             }
           }
         }
@@ -2713,32 +2783,32 @@
       }
       activeInteract = best;
       if (best) {
-        promptText.textContent = best.getLabel();
+        setText(promptText, G.input.touch ? best.getLabel().replace(' [E]', '') : best.getLabel());
         promptEl.classList.add('on');
         G.input.setPrompt && G.input.setPrompt(true);
       } else {
         promptEl.classList.remove('on');
         G.input.setPrompt && G.input.setPrompt(false);
       }
+      // Keyboard E, the touch USE button and the gamepad button all arrive here
+      if (G.input.pressed('interact')) useActive();
 
       const curYaw = parachuteDrop.active ? parachuteDrop.yaw : droneMode ? droneYaw : G.player.yaw;
-      if (zoneEl) zoneEl.textContent = getZoneName(camPos.x, camPos.y, camPos.z);
-      if (coordsEl) coordsEl.textContent = `X ${camPos.x.toFixed(1)} · Z ${camPos.z.toFixed(1)}`;
+      setText(zoneEl, getZoneName(camPos.x, camPos.y, camPos.z));
+      setText(coordsEl, `X ${camPos.x.toFixed(1)} · Z ${camPos.z.toFixed(1)}`);
       if (compassEl) {
         let deg = Math.round(((-curYaw * 180) / Math.PI) % 360);
         if (deg < 0) deg += 360;
         const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-        compassEl.textContent = `${dirs[Math.round(deg / 45) % 8]} ${deg}°`;
+        setText(compassEl, `${dirs[Math.round(deg / 45) % 8]} ${deg}°`);
       }
       if (!minimapCard.classList.contains('hidden')) {
         let missionMarkers = null;
         if (gameMode === 'combat') {
-          missionMarkers = missionTerminals
-            .filter((t) => !t.done)
-            .map((t) => ({ x: t.pos[0], z: t.pos[2], short: t.short, kind: 'terminal' }));
-          if (combatState.extractReady) {
-            missionMarkers.push({ x: extractPos.x, z: extractPos.z, short: 'EX', kind: 'extract' });
-          }
+          missionMarkers = liveMarkers;
+          liveMarkers.length = 0;
+          for (const term of missionTerminals) if (!term.done) liveMarkers.push(term.marker);
+          if (combatState.extractReady) liveMarkers.push(extractMarker);
         }
         drawMinimap(camPos.x, camPos.z, curYaw, gameMode === 'combat' && G.enemies ? G.enemies.list : null, missionMarkers);
       }

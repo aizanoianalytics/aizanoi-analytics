@@ -6,7 +6,9 @@
   const FONT = '"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",serif';
 
   function create(canvas, options = {}) {
-    const context = canvas.getContext('2d');
+    // Painted by the CPU: the board changes once a move, and a page that waits for a
+    // busy graphics driver cannot receive a bot's answer, so the bot lost on time.
+    const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) throw new Error('Canvas rendering is unavailable');
 
     let destroyed = false;
@@ -37,8 +39,8 @@
         `${square.name}, ${occupant}. ` +
         `${view.selected ? `Selected ${view.selected}. ` : ''}` +
         'Arrow keys move focus; Enter or Space selects. Escape clears selection. ' +
-        'For unambiguous castling select the king then its rook. ' +
-        'The Move in UCI form below is an alternative.');
+        'To castle, select the king, then its rook. ' +
+        'You can also type your move in the box beside the board.');
     }
 
     function checked(name, piece) {

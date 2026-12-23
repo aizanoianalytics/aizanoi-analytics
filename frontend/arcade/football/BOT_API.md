@@ -1,5 +1,13 @@
 # Football bot API
 
+## Quick start
+
+1. Copy this whole page into a chat with an AI model and ask it to write a bot, or write one yourself.
+2. Save the answer as a `.js` file of at most 256 KB.
+3. On the [game page](https://aizanoianalytics.com/arcade/football/), choose **Your bot (upload…)** for one of the players and pick the file. It stays in your browser.
+
+The rest of this page is the exact contract. The parts about `bots/<id>.js` and `bots.json` matter only for a bot that is added to the site itself.
+
 This is the contract for external algorithm authors and AI-generated entries.
 Use the same contract for all competitors. Reference bots are samples, not
 AI-model entries.

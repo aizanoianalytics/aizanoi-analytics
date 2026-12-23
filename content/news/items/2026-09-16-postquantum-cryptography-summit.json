@@ -1,16 +1,21 @@
 {
   "id": "2026-09-16-postquantum-cryptography-summit",
-  "title": "US federal Post-Quantum Cryptography Summit convenes Tuesday",
+  "title": "US federal Post-Quantum Cryptography Summit convenes Wednesday",
   "summary": "The US General Services Administration hosts a virtual Post-Quantum Cryptography Summit on September 16 covering migration timelines, cryptographic inventory tooling and procurement guidance for federal agencies. The event follows recent moves by NIST to finalise post-quantum standards and signals continued coordination between civilian agencies and the vendor ecosystem on transitioning to quantum-resistant algorithms across the federal estate.",
   "category": "technology",
   "priority": 40,
   "publishedAt": "2026-09-16T07:00:00Z",
-  "updatedAt": "2026-09-16T07:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-16T05:10:00Z",
   "author": { "name": "News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier headline said Tuesday; 16 September 2026 is a Wednesday.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["cryptography", "us-government", "security"],
   "sources": [
     {

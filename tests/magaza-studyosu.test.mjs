@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
 const repo = process.cwd();
@@ -48,16 +49,16 @@ test('the route-scoped snippet keeps scripts self-only and never widens the site
   assert.ok(block, 'example config must own the studio location');
   assert.match(block[0], /include snippets\/aizanoi-magaza-studyosu-security-headers\.conf;/);
   assert.match(block[0], /try_files \$uri \$uri\/ =404;/);
-  assert.match(read('scripts/ci/with-production-nginx.sh'), /aizanoi-magaza-studyosu-security-headers\.conf\.example/);
+  assert.match(execFileSync('bash', ['scripts/ci/with-production-nginx.sh', '--print-config', '4174'], { encoding: 'utf8' }), /aizanoi-magaza-studyosu-security-headers\.conf\.example/);
 });
 
 test('the arcade catalog, sitemap and docs advertise the studio', () => {
   const landing = read('frontend/arcade/index.html');
   assert.match(landing, /<h2>Mağaza Stüdyosu<\/h2>/);
   assert.match(landing, /href="\/arcade\/magaza-studyosu\/"/);
-  assert.match(landing, /Eighteen experiences that run locally in your browser/);
+  assert.match(landing, /Nineteen games and experiences that open straight in your browser/);
   assert.match(read('frontend/arcade/index.md'), /\[Mağaza Stüdyosu\]\(magaza-studyosu\/index\.md\)/);
   assert.match(read('frontend/sitemap.xml'), /<loc>https:\/\/aizanoianalytics\.com\/arcade\/magaza-studyosu\/<\/loc>/);
-  assert.match(read('scripts/news/build-news.mjs'), /\['\/arcade\/magaza-studyosu\/', '2026-12-20'\]/);
+  assert.match(read('scripts/news/build-news.mjs'), /\['\/arcade\/magaza-studyosu\/', '\d{4}-\d{2}-\d{2}'\]/);
   assert.match(read('docs/index.md'), /\[MAGAZA_STUDYOSU_IMPORT\.md\]\(MAGAZA_STUDYOSU_IMPORT\.md\)/);
 });

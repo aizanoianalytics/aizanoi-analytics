@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Winamp">
+<defs><linearGradient id="winampb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3b4d"/><stop offset="1" stop-color="#0e1722"/></linearGradient><linearGradient id="winamps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="wv" gradientUnits="userSpaceOnUse" x1="0" y1="22" x2="0" y2="74"><stop offset="0" stop-color="#ffd35c"/><stop offset=".45" stop-color="#58e6a0"/><stop offset="1" stop-color="#1fae86"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#winampb)"/>
+<path d="M23 41v14M34 31v34M45 23v50M56 36v24M67 28v40M78 42v12" transform="translate(-2.5 0)" stroke="url(#wv)" stroke-width="6.5" stroke-linecap="round"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#winamps)" stroke-width="1.5"/>
+</svg>

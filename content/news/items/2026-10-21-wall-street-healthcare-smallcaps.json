@@ -1,11 +1,11 @@
 {
   "id": "2026-10-21-wall-street-healthcare-smallcaps",
   "title": "Wall Street buys healthcare and small caps as tech takes a breather",
-  "summary": "The Dow rose 547.95 points, or 1.05%, to 52,513.98 on Tuesday while the S&P 500 added 0.31% to 7,714.52 and the Nasdaq slipped 0.03% to 26,421.84. Healthcare hit a record high, led by Eli Lilly, UnitedHealth, Merck and Amgen, while defensive sectors and the Russell 2000 outperformed and energy fell with oil. SpaceX and Netflix reported after the close, with Meta and Tesla due on Wednesday.",
+  "summary": "The Dow rose 529.85 points, or 1.02%, to 52,495.88 on Tuesday while the S&P 500 added 0.28% to 7,712.57 and the Nasdaq slipped 0.02% to 26,424.82. Healthcare hit a record high, led by Eli Lilly, UnitedHealth, Merck and Amgen, while defensive sectors and the Russell 2000 outperformed and energy fell with oil. SpaceX and Netflix reported after the close, with Meta and Tesla due on Wednesday.",
   "category": "economy-markets",
   "priority": 70,
   "publishedAt": "2026-10-21T05:10:00Z",
-  "updatedAt": "2026-10-21T05:10:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-10-21T05:10:00Z",
   "author": {
     "name": "News Desk"
@@ -14,7 +14,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version used preliminary index levels. The final closes were 52,495.88 for the Dow, 7,712.57 for the S&P 500 and 26,424.82 for the Nasdaq Composite.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [],
   "sources": [
     {

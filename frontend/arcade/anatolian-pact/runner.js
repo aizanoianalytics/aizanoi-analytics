@@ -6,6 +6,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (engine) {
   'use strict';
 
+  // Loading includes the download, so it is not held to the per-call thinking limit.
+  const LOAD_MS = 5000;
+  const CALL_MS = 2000;
   const calls = {
     'negotiate-propose': 'propose',
     'negotiate-answer': 'answer',
@@ -72,7 +75,7 @@
       if (x.w) x.w.terminate();
     }
 
-    function exchange(x, message, accepts) {
+    function exchange(x, message, accepts, limit = CALL_MS) {
       if (stopped || !x || !x.ok) return Promise.resolve(null);
       return new Promise(resolve => {
         let settled = false;
@@ -93,7 +96,7 @@
         };
         const cancel = () => settle(null);
         pending.add(cancel);
-        timer = setTimeout(fail, 2000);
+        timer = setTimeout(fail, limit);
         x.w.onmessage = event => {
           if (accepts(event.data)) settle(event.data);
           else if (event.data && event.data.type === 'fail') fail();
@@ -117,7 +120,7 @@
         type: 'init',
         id: entry.id,
         seed: (Math.imul(seed, 31) + (index >= 0 ? index : i)) >>> 0
-      }, data => data && data.type === 'ready');
+      }, data => data && data.type === 'ready', LOAD_MS);
     }
 
     function prepareCustom(x, entry, power, i) {
@@ -138,7 +141,7 @@
           settle(null);
         };
         pending.add(cancel);
-        timer = setTimeout(cancel, 2000);
+        timer = setTimeout(cancel, LOAD_MS);
 
         let creation;
         try {

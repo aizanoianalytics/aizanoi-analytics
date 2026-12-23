@@ -1,9 +1,10 @@
-// Theme: "light" (Aizanoi Analytics site palette, default) or "dark" (broadcast mode for watching races).
+// Theme: "light" or "dark". Until the visitor presses the arena's own switch it is the site's choice, which /js/theme.js
+// writes on <html> before the first paint.
 // Canvas and chart code read colours through css() so they follow the active theme.
-const KEY = 'trade-arena:theme';
+const KEY = 'trade-arena:look'; // the older 'trade-arena:theme' was written without anybody choosing
 export function getTheme() {
   try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') return t; } catch { /* storage blocked */ }
-  return 'light';
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 export function setTheme(t) {
   document.documentElement.dataset.theme = t;

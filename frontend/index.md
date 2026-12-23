@@ -26,7 +26,7 @@ Aizanoi is the primary interactive world of Aizanoi Analytics, not one entry in 
 - `worlds/shared/` — shared Three.js r174 engine, assets, styles and local vendor files;
 - `worlds/aizanoi-225/` — Aizanoi · Roman Phrygia, AD 225.
 
-The AizanoiOS launcher for the world lives at `js/v3/apps/aizanoi/`. `historic-world/`, `ancient-cities/` and `iga/` are compatibility redirects only; do not add runtime code there.
+The AizanoiOS launcher for the world lives at `js/v3/apps/aizanoi/`. `historic-world/` and `ancient-cities/` are compatibility redirects only; do not add runtime code there.
 
 ## Boundary
 

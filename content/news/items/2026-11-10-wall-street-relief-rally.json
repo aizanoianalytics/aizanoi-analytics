@@ -1,7 +1,7 @@
 {
   "id": "2026-11-10-wall-street-relief-rally",
   "title": "Wall Street stages a broad relief rally as chips rebound and oil slides",
-  "summary": "The S&P 500 rose 2.35 percent to 7,549.94 on 9 November, the Nasdaq Composite gained 2.74 percent to 25,253.14 and the Dow added 1,104.02 points to 52,389.75 as investors bought back last week's heavy losses. Chip names led the rebound: AMD rose 13.3 percent and the Philadelphia semiconductor index nearly 7 percent. Nvidia was the only S&P 500 decliner, falling 4.27 percent to $178.67 after its board opened an investigation into a foreign intelligence approach to chief executive Jensen Huang. The VIX fell 22 percent to 19.92.",
+  "summary": "The S&P 500 rose 2.35 percent to 7,549.94 on 9 November, the Nasdaq Composite gained 2.74 percent to 25,253.14 and the Dow added 1,104.02 points to 52,389.75 as investors bought back last week's heavy losses. Chip names led the rebound: AMD rose 13.3 percent and the Philadelphia semiconductor index nearly 7 percent. Nvidia was the only one of the Magnificent Seven to fall, losing 4.27 percent to $178.67 after its board opened an investigation into a foreign intelligence approach to chief executive Jensen Huang. The VIX fell 22 percent to 19.92.",
   "category": "economy-markets",
   "priority": 76,
   "tags": [
@@ -29,7 +29,7 @@
     }
   ],
   "publishedAt": "2026-11-10T05:00:00Z",
-  "updatedAt": "2026-11-10T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-11-10T05:30:00Z",
   "author": {
     "name": "News Desk"
@@ -38,6 +38,11 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item called Nvidia the only S&P 500 decliner; 80 stocks in the index fell that day, and Nvidia was the only Magnificent Seven stock to close lower.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "kind": "daily"
 }

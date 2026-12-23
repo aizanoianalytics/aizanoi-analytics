@@ -53,6 +53,8 @@ for (const [name, viewport, launcher] of [
       // The shared-world API is not present in the CI static server; the framed
       // document must still boot its shell and report that state truthfully.
       await frame.locator('#admin-open').waitFor({ state: 'visible', timeout: 60000 });
+      // The 6 MB download is announced first; the state after it is what matters here.
+      await frame.locator('#status').filter({ hasNotText: 'indiriliyor' }).waitFor({ state: 'attached', timeout: 120000 });
       assert.match(await frame.locator('#status').textContent(), /Bağlanıyor|Sunucuya bağlanılamadı|Oyun başlatılamadı/);
       await win.locator('a', { hasText: 'Full screen' }).waitFor({ state: 'visible' });
       assert.equal(await win.locator('a', { hasText: 'Full screen' }).getAttribute('href'), '/arcade/kasaba-arena/');

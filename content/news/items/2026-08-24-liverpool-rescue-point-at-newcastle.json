@@ -1,14 +1,19 @@
 {
   "id": "2026-08-24-liverpool-rescue-point-at-newcastle",
   "title": "Late Szoboszlai penalty earns Liverpool a point at Newcastle",
-  "summary": "Liverpool opened their Premier League season with a 2-2 draw at Newcastle after Dominik Szoboszlai converted a stoppage-time penalty. Cody Gakpo had cancelled out Harvey Barnes's opener before substitute Joe Willock restored Newcastle's lead.",
+  "summary": "Liverpool opened their Premier League season with a 2-2 draw at Newcastle after Dominik Szoboszlai converted a stoppage-time penalty. Cody Gakpo had cancelled out Anthony Elanga's opener before substitute Joe Willock restored Newcastle's lead.",
   "category": "football",
   "publishedAt": "2026-08-24T05:07:04Z",
-  "updatedAt": "2026-08-24T05:07:04Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-08-24T05:06:40Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version credited Newcastle's opening goal to Harvey Barnes; Anthony Elanga scored it.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Premier League", "Liverpool", "Newcastle United"],
   "sources": [
     {

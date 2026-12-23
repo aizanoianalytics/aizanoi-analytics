@@ -274,9 +274,11 @@
       drawOverlay(players, ball, width, height);
     }
 
-    function draw(state, seats, { alpha = 1 } = {}) {
+    // `from` is the step to interpolate from; without it the last drawn step is used.
+    function draw(state, seats, { alpha = 1, from = null } = {}) {
       if (destroyed) return;
-      if (!current || state.step !== current.step) {
+      if (from) previous = from;
+      else if (!current || state.step !== current.step) {
         previous = current && state.step > current.step ? current : state;
       }
       current = state;

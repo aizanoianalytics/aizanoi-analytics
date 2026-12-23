@@ -53,10 +53,13 @@ async function cabinet(options, run) {
 
 test('Kasaba Arena serves its five files and compiles the WebAssembly module under the route-scoped CSP', { timeout: 240000 }, async () => {
   await cabinet({ viewport: { width: 1280, height: 800 } }, async ({ page, pageErrors, requests }) => {
+    // Listen before opening the page: on a fast run the module arrives before `load`.
+    const wasmServed = page.waitForResponse((item) => item.url().split('?')[0].endsWith('/arcade/kasaba-arena/kb-view.wasm'), { timeout: 90000 });
+    wasmServed.catch(() => {});
     const response = await page.goto(route, { waitUntil: 'load', timeout: 90000 });
     assert.equal(response?.status(), 200, 'route must answer 200');
     assert.equal(await page.title(), 'Kasaba Arena');
-    await page.waitForResponse((item) => item.url().split('?')[0].endsWith('/arcade/kasaba-arena/kb-view.wasm'), { timeout: 90000 });
+    await wasmServed;
 
     for (const asset of ['player.css', 'player.js', 'mq.js', 'kb-view.wasm']) {
       const hit = requests.find((item) => item.url.includes(`/arcade/kasaba-arena/${asset}`));

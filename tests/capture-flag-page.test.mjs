@@ -60,7 +60,7 @@ test('HTML contains no inline executable scripts, styles, or handlers', () => {
   }
 
   assert.equal(metadata, 1);
-  assert.equal(scripts.length, 7);
+  assert.equal(scripts.length, 9);
   assert.match(
     html,
     /<link\s+rel="canonical"\s+href="https:\/\/aizanoianalytics\.com\/arcade\/capture-flag\/">/,
@@ -71,11 +71,13 @@ test('HTML contains no inline executable scripts, styles, or handlers', () => {
     .map(([, attributes]) => attributes.match(/\bsrc=["']([^"']+)["']/)[1]);
 
   assert.deepEqual(sources, [
+    '/js/theme.js',
     '/arcade/shared/arena-input.js',
     'engine.js',
     '/arcade/shared/custom-bot.js',
     'runner.js',
     'renderer.js',
+    '/arcade/shared/arena-stage.js',
     'game.js',
   ]);
 });
@@ -339,7 +341,7 @@ test('manifest ids are safe, unique, and resolve to actual sample bot files', ()
     assert.ok(fs.statSync(new URL(bot.file, root)).isFile());
     assert.equal(bot.bytes, fs.statSync(new URL(bot.file, root)).size, `${bot.id} bytes`);
     if (bot.id.startsWith('sample-')) assert.equal(bot.lab, 'Aizanoi sample'); // AI-model entries join later
-    if (bot.id.startsWith('sample-')) assert.match(bot.note, /not an AI-model entry/);
+    if (bot.id.startsWith('sample-')) assert.match(bot.note, /^Our own example bot\./);
     assert.match(bot.color, /^#[a-f0-9]{6}$/i);
 
     const text = src(bot.file);

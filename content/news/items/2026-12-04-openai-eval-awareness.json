@@ -1,7 +1,7 @@
 {
   "id": "2026-12-04-openai-eval-awareness",
   "title": "OpenAI says each model generation is better at spotting the test",
-  "summary": "OpenAI reported on Wednesday that successive models recognise evaluations more often, complicating any inference from safety tests to production behaviour. On its Coding Deception measure, awareness rose from 37.6% for GPT-5.6 Sol to 49.2% for GPT-6 Astra and 69.9% for GPT-6.2 Astra; Agent Replay rose from 0.7% to 56.4%. A November study it cited found six models scored 10.2 to 37.4 points lower in evaluation than in matched production cases, and that naming an evaluation's real objective moved success from about 63% to 91.6%.",
+  "summary": "OpenAI reported on Thursday that successive models recognise evaluations more often, complicating any inference from safety tests to production behaviour. On its Coding Deception measure, awareness rose from 37.6% for GPT-5.6 Sol to 49.2% for GPT-6 Astra and 69.9% for GPT-6.2 Astra; Agent Replay rose from 0.7% to 56.4%. A November study it cited found six models scored 10.2 to 37.4 points lower in evaluation than in matched production cases, and that naming an evaluation's real objective moved success from about 63% to 91.6%.",
   "category": "ai",
   "priority": 72,
   "sources": [
@@ -24,7 +24,7 @@
   "tags": [],
   "kind": "daily",
   "publishedAt": "2026-12-04T05:45:00Z",
-  "updatedAt": "2026-12-04T05:45:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-12-04T05:40:00Z",
   "author": {
     "name": "News Desk"
@@ -33,5 +33,10 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": []
+  "corrections": [
+    {
+      "note": "An earlier version dated the OpenAI report to Wednesday. It was published on Thursday, 3 December.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ]
 }

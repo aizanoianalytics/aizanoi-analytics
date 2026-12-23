@@ -1,13 +1,13 @@
 {
   "id": "2026-09-21-weekly-football-title-races-crystallise",
   "title": "European title races crystallise after one weekend — Manchester City five-from-five, Barcelona pulling away, Milan and Juventus back on track",
-  "summary": "Three of Europe's biggest title races sharpened on a single weekend. In England, Manchester City's 5-3 win over Sunderland, completed by Erling Haaland's late fifth to silence Brian Brobbey's hat-trick for the promoted visitors, took Pep Guardiola's side five wins from five and three points clear of Arsenal after Brighton's 3-0 win at the Amex. In Spain, Raphinha's hat-trick at Sevilla and Atletico Madrid's 2-1 win over 10-man Real Madrid in the capital derby have left Barcelona six points clear of Madrid and five ahead of Atletico with a game in hand. In Italy, AC Milan's 3-0 win over Lecce.",
+  "summary": "Three of Europe's biggest title races sharpened on a single weekend. In England, Manchester City's 5-3 win over Sunderland, completed by Erling Haaland's late fifth to silence Brian Brobbey's hat-trick for the visitors, took Enzo Maresca's side five wins from five and three points clear of Arsenal after Brighton's 3-0 win at the Amex. In Spain, Raphinha's hat-trick at Sevilla and Atletico Madrid's 2-1 win over 10-man Real Madrid have left Barcelona five points clear of Atletico and six ahead of Real. In Italy, Milan and Juventus both won at home.",
   "category": "football",
   "priority": 70,
   "kind": "weekly",
   "week": "2026-W39",
   "publishedAt": "2026-09-21T06:35:00Z",
-  "updatedAt": "2026-09-21T06:35:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-21T07:45:00Z",
   "author": {
     "name": "News Desk"
@@ -16,7 +16,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item named Pep Guardiola as Manchester City's manager, called Sunderland promoted and gave Barcelona a game in hand. Enzo Maresca manages City, Sunderland were already in the league, and the leading three in Spain had all played seven games.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "premier-league",
     "la-liga",

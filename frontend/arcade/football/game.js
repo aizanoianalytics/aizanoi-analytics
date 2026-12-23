@@ -4,6 +4,9 @@
   const $ = id => document.getElementById(id);
   const renderer = FootballRenderer.create($('fb-canvas'));
   const coarse = matchMedia('(pointer: coarse)');
+  const bar = document.querySelector('.fb-hud');
+  const stage = document.querySelector('.fb-stage');
+  const syncStage = ArenaStage.control(bar, $('fb-start'), stop);
   const touch = { x: 0, y: 0, kick: false };
   const teams = { red: [], blue: [] };
   const controls = ['fb-size', 'fb-time', 'fb-limit', 'fb-speed', 'fb-series', 'fb-random'];
@@ -128,6 +131,7 @@
     }
     $('fb-start').disabled = !ready || running || picking;
     $('fb-start').textContent = running ? 'Playing…' : 'Kick off';
+    syncStage(running);
     $('fb-pause').disabled = !running || !activeRun;
     $('fb-pause').textContent = paused ? 'Resume' : 'Pause';
     syncTouch();
@@ -260,8 +264,16 @@
     }));
   }
 
+  let cardsShown = '';
   function renderCards() {
     const box = $('fb-cards');
+    // Called on every animation frame; rebuild the list only when something on it changed.
+    const content = JSON.stringify(cardData.map(player => [
+      player.id, player.team, player.name, player.lab,
+      player.goals, player.kicks, player.touches, player.ownGoals
+    ]));
+    if (content === cardsShown && box.childElementCount === cardData.length) return;
+    cardsShown = content;
     box.replaceChildren();
     cardData.forEach(player => {
       const card = element('div', `fb-card fb-${player.team}`);
@@ -417,8 +429,7 @@
       run.start(frame => {
         if (my !== token) return;
         snapshot = frame.state;
-        renderer.draw(frame.previous, seats, { alpha: 1 });
-        renderer.draw(frame.state, seats, { alpha: frame.alpha });
+        renderer.draw(frame.state, seats, { alpha: frame.alpha, from: frame.previous });
         drawHud(frame.state);
         updateCards(frame.state, frame.events, frame.result);
         eventTicker(frame.events);
@@ -429,6 +440,16 @@
         }
       }).catch(reject);
     });
+  }
+
+  function stop() {
+    token++;
+    cleanup();
+    running = false;
+    paused = false;
+    activeSeats = null;
+    $('fb-ticker').textContent = 'Match stopped.';
+    syncControls();
   }
 
   async function kickOff() {
@@ -454,6 +475,7 @@
     $('fb-series-tally').textContent = '';
     $('fb-ticker').textContent = '';
     syncControls();
+    ArenaStage.show(bar, stage.firstElementChild);
     const count = Number($('fb-series').value);
     const wins = { red: 0, blue: 0, draws: 0 };
     const seed = crypto.getRandomValues(new Uint32Array(1))[0];
@@ -488,6 +510,7 @@
         else wins.draws++;
         $('fb-result').textContent = resultText(result);
         $('fb-result').hidden = false;
+        ArenaStage.reveal($('fb-result'), stage);
         if (count > 1) {
           $('fb-series-tally').textContent =
             `Series ${index + 1}/${count} · Original Red ${wins.red} – ${wins.blue} Original Blue · Draws ${wins.draws}`;

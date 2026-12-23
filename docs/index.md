@@ -13,7 +13,7 @@ Scope: maintained documentation and operator runbooks.
 - Mağaza Stüdyosu import scope, host verification and route policy → [MAGAZA_STUDYOSU_IMPORT.md](MAGAZA_STUDYOSU_IMPORT.md)
 - Accessibility release checks → `ACCESSIBILITY.md`
 - AizanoiOS field/system behavior → `FIELD_SYSTEM.md`
-- Tableau Dashboard Extensions (privacy/data policy, versioning) → `tableau-extensions/README.md`; planned IGA HR date-picker engineering specification → `igahranalytics_date_picker.md`
+- Tableau Dashboard Extensions (privacy/data policy, versioning) → `tableau-extensions/README.md`; original engineering specification of the IGA HR date picker, which has shipped since → `igahranalytics_date_picker.md`
 - Product, architecture, design, security and content constitutions → use `../index.md` to reach the canonical root documents.
 
 ## Documentation rule

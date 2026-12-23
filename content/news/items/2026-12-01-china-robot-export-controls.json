@@ -1,7 +1,7 @@
 {
   "id": "2026-12-01-china-robot-export-controls",
-  "title": "China puts humanoid robots and joint hardware under export control",
-  "summary": "A joint commerce and customs notice published late Monday requires licences from 29 December for legged and wheeled robots of 65kg or more without a battery, for machines with satellite links, 20km/h speeds or 30cm climbing ability, and for integrated joints and robot software including operating systems, simulation and navigation. Beijing cited national security. US firms including Tesla depend on Chinese components: Ars cites actuators at about $22,000 sourced in China against $58,000 elsewhere.",
+  "title": "China puts heavy legged robots and joint hardware under export control",
+  "summary": "A joint commerce and customs notice published late Monday requires licences from 29 December for legged robots of 65kg or more without a battery, or with satellite links, 20km/h speeds or 30cm climbing ability, and for integrated joints and robot software including operating systems, simulation and navigation. Two-legged machines are largely exempt from the hardware rule but not from the software controls. Beijing cited national security. US firms including Tesla depend on Chinese components: Ars cites actuators at about $22,000 sourced in China against $58,000 elsewhere.",
   "category": "technology",
   "priority": 84,
   "sources": [
@@ -23,12 +23,12 @@
     {
       "publisher": "CNBC",
       "url": "https://www.cnbc.com/2026/12/01/china-humanoid-robot-export-controls.html",
-      "publishedAt": "2026-11-30T00:00:00Z"
+      "publishedAt": "2026-12-01T00:00:00Z"
     }
   ],
   "kind": "daily",
   "publishedAt": "2026-12-01T05:00:00Z",
-  "updatedAt": "2026-12-01T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-12-01T05:20:00Z",
   "author": {
     "name": "News Desk"
@@ -37,6 +37,11 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said humanoid robots were put under export control. Two-legged robots are largely exempt from the hardware rule, while the software controls cover all legged robots.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": []
 }

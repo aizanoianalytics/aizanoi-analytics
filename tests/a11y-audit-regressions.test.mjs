@@ -35,7 +35,7 @@ test('Shell muted metric color meets WCAG AA on its light background', () => {
   const css = read('frontend/styles/shell.css');
   const block = css.match(/\.az-analytics-set-metrics span \{[^}]*\}/);
   assert.ok(block, 'set-metrics span rule missing');
-  assert.match(block[0], /color:#596579/);
+  assert.match(block[0], /color:var\(--az-text-2\)/); // measured in both themes by theme.test.mjs
   assert.doesNotMatch(block[0], /color:#68758a/);
 });
 

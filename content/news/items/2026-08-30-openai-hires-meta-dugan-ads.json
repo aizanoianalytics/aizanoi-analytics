@@ -1,22 +1,32 @@
 {
   "id": "2026-08-30-openai-hires-meta-dugan-ads",
-  "title": "OpenAI hires former Meta vice president Dave Dugan to lead global ad sales",
-  "summary": "OpenAI has named Dave Dugan, who stepped down earlier this month as Meta's vice president of global clients and agencies, as its new vice president of global ad solutions reporting to COO Brad Lightcap. The hire comes as OpenAI scales its first material advertising business, having launched ChatGPT ads in India with 50 brands through WPP and Omnicom and a self-serve manager scheduled for September 4, and follows a wave of senior departures from the company in 2026.",
+  "title": "Former Meta vice president Dave Dugan leads global ad sales at OpenAI after March hire",
+  "summary": "OpenAI hired Dave Dugan, previously Meta's vice president of global clients and agencies, in March 2026 to lead its global advertising sales. His brief has grown as OpenAI scales the business: ChatGPT ads started in the United States in February, reached Europe in August and are now launching in India with 50 brands through WPP and Omnicom, with a self-serve manager scheduled for September 4.",
   "category": "ai",
   "priority": 60,
   "publishedAt": "2026-08-30T05:00:00Z",
-  "updatedAt": "2026-08-30T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-08-30T04:35:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version presented Dave Dugan's hiring as late-August news; it was reported on 23 March 2026.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["OpenAI", "Meta", "advertising", "hiring", "Dave Dugan"],
   "sources": [
     {
       "publisher": "The Wall Street Journal",
       "url": "https://www.wsj.com/tech/ai/openai-taps-former-meta-executive-to-lead-ad-push-60d39af2",
-      "publishedAt": "2026-08-29T00:00:00Z"
+      "publishedAt": "2026-03-23T00:00:00Z"
+    },
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/08/27/openai-to-start-showing-ads-on-chatgpts-free-and-go-tiers-in-india/",
+      "publishedAt": "2026-08-27T00:00:00Z"
     }
   ]
 }

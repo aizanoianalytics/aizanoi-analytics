@@ -390,13 +390,19 @@ table.stats th button:focus-visible { outline: 2px solid var(--focus); outline-o
 @media (max-width: 1000px) {
   .top { height:auto; min-height:62px; flex-wrap:wrap; padding:10px 12px; gap:10px; }
   .top-right .pill { display:none; }
-  .nav { min-width:0; overflow-x:auto; }
+  /* The sections get a row of their own: beside the other controls a phone showed three letters of them. */
+  .nav { order: 3; flex: 1 0 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 }
 @media (max-width: 700px) {
   main { padding: 16px; }
-  .top { padding: 0 12px; gap: 10px; }
-  .nav { overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
-  .nav a { padding: 8px 9px; white-space: nowrap; }
+  .top { position: static; padding: 8px 12px 0; gap: 8px; }
+  .nav { gap: 0; margin: 0 -12px; padding: 0 6px 6px; flex-basis: calc(100% + 24px); }
+  .nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 10px; font-size: 14px; }
+  .hero-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+  /* The source line reads as a footer here instead of filling the first screen. */
+  body { display: flex; flex-direction: column; }
+  main { width: 100%; }
+  .provenance-note { order: 1; }
   .logo > span:last-child, .top-right .pill { display: none; }
   .kpis { grid-template-columns: repeat(3, 1fr); }
   .bots-grid { grid-template-columns: 1fr; }

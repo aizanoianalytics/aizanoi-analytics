@@ -4,13 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>AI Hold'em — Aizanoi Arcade</title>
-  <meta name="description" content="No-limit Texas Hold'em for play chips. Join poker bots written by AI models or watch a browser-only tournament.">
+  <meta name="description" content="No-limit Texas Hold'em for play chips. Sit down with poker bots written by AI models, or watch them play each other.">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#f7fafc">
+  <meta name="theme-color" content="#eef4fb">
   <link rel="canonical" href="https://aizanoianalytics.com/arcade/holdem/">
   <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/styles/tokens.css">
   <link rel="stylesheet" href="/styles/landing.css">
+  <link rel="stylesheet" href="/arcade/shared/arena.css">
   <link rel="stylesheet" href="holdem.css">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Aizanoi Analytics">
@@ -38,7 +41,7 @@
     }
   </script>
 </head>
-<body>
+<body class="arena fam-arcade">
   <header class="site-head">
     <a class="brand" href="/">
       <img src="/assets/branding/aizanoi-logo-mark.svg" alt="">
@@ -52,7 +55,7 @@
       <a href="/forge/">Forge</a>
       <a href="/journal/">Journal</a>
       <a href="/labs/">Labs</a>
-      <a href="/arcade/">Arcade</a>
+      <a href="/arcade/" aria-current="page">Arcade</a>
     </nav>
   </header>
   <section class="hero">
@@ -62,7 +65,7 @@
   </section>
   <main class="ph" itemscope itemtype="https://schema.org/WebPage">
     <meta itemprop="name" content="AI Hold'em">
-    <meta itemprop="description" content="Browser-only Texas Hold'em tournaments with play chips.">
+    <meta itemprop="description" content="Texas Hold'em tournaments with play chips against bots written by AI models.">
     <link itemprop="url" href="https://aizanoianalytics.com/arcade/holdem/">
     <div hidden itemprop="isPartOf" itemscope itemtype="https://schema.org/WebSite">
       <meta itemprop="name" content="Aizanoi Analytics">
@@ -107,7 +110,7 @@
         </label>
       </div>
       <div class="ph-buttons">
-        <button id="ph-start" class="button" type="submit" disabled>Start</button>
+        <button id="ph-start" class="button arena-start" type="submit" disabled>Start</button>
         <button id="ph-random" type="button" disabled>Random seats</button>
       </div>
     </form>
@@ -136,7 +139,7 @@
         <button id="ph-check" type="button" aria-keyshortcuts="C">Check</button>
         <button id="ph-raise" type="button" aria-keyshortcuts="R">Raise to</button>
         <label class="ph-amount-label">
-          <span>Total this street</span>
+          <span>Your total bet in this round</span>
           <input id="ph-amount" type="number" min="0" max="10000" step="1" value="200" inputmode="numeric">
         </label>
       </div>
@@ -162,18 +165,19 @@
     </div>
 
     <p class="ph-note">
-      Play chips only. Two to nine seats; every seat can be human or a bot.
-      Blinds rise every 12 hands. Standard no-limit rules, side pots and split pots apply.
-      At the hand limit, remaining players are ranked by chips.
-      Bots get 1 s per decision; a late or invalid answer checks if possible, otherwise folds, and counts as an error.
-      Human seats share this device. With multiple humans, pass the device before revealing each hand.
-      A single human’s cards stay visible; showdown hands are revealed to everyone.
-      <a href="#ph-roster">See the bot roster</a>.
+      <strong>How to play.</strong> Take a seat by choosing Human, then press Start. Every seat can be a person or a bot, from two to nine players.
+      If several people share this device, the screen asks you to pass it on before it shows anyone’s cards.
     </p>
-    <p class="ph-note">Write your own bot: read the <a href="BOT_API.md">Bot API</a>. Uploads stay in this page’s memory. Load only code you trust; use Math.random inside act(state), not at the top level.</p>
+    <p class="ph-note">
+      <strong>Rules.</strong> No-limit Texas Hold’em with play chips; no money is involved. The blinds go up every 12 hands.
+      The last player with chips wins. If the hand limit comes first, the biggest stack wins.
+      A bot has 1 second to decide; if it is late, it checks when it can and folds when it cannot.
+      <a href="#ph-roster">See all bots</a>.
+    </p>
+    <p class="ph-note"><strong>Bring your own bot.</strong> Choose <strong>Your bot (upload…)</strong> and pick a .js file of up to 256 KB. It stays on this page and is never sent anywhere. Load only code you trust. The <a href="BOT_API.md">bot guide</a> explains how to write one.</p>
     <section id="ph-roster" class="ph-roster" aria-label="All bots">
       <h2>The bots</h2>
-      <p>These starter bots are house samples, not AI-model entries.</p>
+      <p>Twenty-two bots written by AI models for AI War, and three simple examples of our own.</p>
       <ul id="ph-list"></ul>
     </section>
   </main>
@@ -189,6 +193,7 @@
   <script src="/arcade/shared/custom-bot.js"></script>
   <script src="runner.js"></script>
   <script src="table.js"></script>
+  <script src="/arcade/shared/arena-stage.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

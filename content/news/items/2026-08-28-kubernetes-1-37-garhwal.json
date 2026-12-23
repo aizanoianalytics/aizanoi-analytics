@@ -14,9 +14,9 @@
   "tags": ["Kubernetes", "CNCF", "cloud native", "open source"],
   "sources": [
     {
-      "publisher": "Wikipedia",
-      "url": "https://en.wikipedia.org/wiki/Kubernetes",
-      "publishedAt": "2026-08-20T00:00:00Z"
+      "publisher": "Kubernetes Blog",
+      "url": "https://kubernetes.io/blog/2026/08/26/kubernetes-v1-37-release/",
+      "publishedAt": "2026-08-26T00:00:00Z"
     }
   ]
 }

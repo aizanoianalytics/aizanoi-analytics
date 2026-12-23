@@ -13,8 +13,10 @@ import {
   parseSettings,
   serializeSettings,
   defaultSettings,
+  resolveWorksheet,
   SCHEMA_VERSION,
 } from './core/settings.js';
+import { connect } from './core/host.js';
 
 const SETTINGS_KEY = 'igahranalytics_date_picker';
 
@@ -25,12 +27,18 @@ const STRINGS = {
     hint: 'Yalnızca bu panodaki sayfalar listelenir. Her sayfa için kullanmak istediğiniz tarih alanını seçin; seçilmeyen sayfalara dokunulmaz.',
     save: 'Kaydet', cancel: 'Vazgeç', lang: 'Dil',
     resetLine: 'Temizle düğmesinden etkilensin',
-    ready: 'Hazır', missingField: 'Uygun tarih filtresi yok', stale: 'Eşleşme eskimiş — alan artık yok',
+    ready: 'Hazır', missingField: 'Uygun tarih filtresi yok', stale: 'Bu alan artık yok',
     metadataFailed: 'Filtre alanı türü okunamadı',
-    saved: 'Kaydedildi. İletişim kutusu kapanıyor…',
-    mockNote: 'Standalone deneme — sentetik pano. Kaydet, Tableau’ya yazmaz; kaydedilecek içeriği aşağıda gösterir.',
+    saveFailed: 'Kaydedilemedi: Tableau ayarları yazmadı. Çalışma kitabını düzenleme yetkinizi denetleyip yeniden deneyin.',
+    fieldNeeded: (names) => `Tarih alanı seçilmedi: ${names}. Bir alan seçin ya da sayfanın işaretini kaldırın.`,
+    chooseField: 'Tarih alanı seçin', notSelected: 'Seçilmedi', dateField: 'tarih alanı',
+    lost: (names) => `Kayıtlı eşleştirmesi bu panoda bulunamayan sayfalar: ${names}. Kaydederseniz bu eşleştirmeler silinir.`,
+    saved: 'Kaydedildi. Bu pencereyi kapatabilirsiniz.', savedPreview: 'Kaydedilecek ayarlar',
+    slow: 'Tableau henüz yanıt vermedi; bağlantı bekleniyor…', connecting: 'Bağlanıyor…',
+    handshakeFailed: 'Tableau bağlantısı kurulamadı. Pencereyi kapatıp yeniden açın.',
+    mockNote: 'Deneme kipi: örnek pano. Kaydet, Tableau’ya yazmaz; yalnızca kaydedilecek ayarları aşağıda gösterir.',
     noSheets: 'Bu panoda çalışma sayfası bulunamadı.',
-    privacy: 'Yalnızca sayfa adları ve alan başlıkları saklanır; satır verisi, kimlik bilgisi ve telemetri yoktur.',
+    privacy: 'Yalnızca sayfa ve alan adları saklanır. Satırlar okunmaz, hiçbir yere veri gönderilmez.',
   },
   'en-US': {
     title: 'Extension configuration',
@@ -38,23 +46,20 @@ const STRINGS = {
     hint: 'Only sheets on this dashboard are listed. Pick the date field to use per sheet; unselected sheets are never touched.',
     save: 'Save', cancel: 'Cancel', lang: 'Language',
     resetLine: 'Affected by Reset',
-    ready: 'Ready', missingField: 'No compatible date filter', stale: 'Mapping is stale — field no longer exists',
+    ready: 'Ready', missingField: 'No compatible date filter', stale: 'This field no longer exists',
     metadataFailed: 'Could not read filter field type',
-    saved: 'Saved. Closing the dialog…',
-    mockNote: 'Standalone mock — synthetic dashboard. Save does not write to Tableau; it previews the payload below.',
+    saveFailed: 'Not saved: Tableau did not write the settings. Check that you may edit this workbook and try again.',
+    fieldNeeded: (names) => `No date field chosen: ${names}. Choose a field or untick the worksheet.`,
+    chooseField: 'Choose a date field', notSelected: 'Not selected', dateField: 'date field',
+    lost: (names) => `Saved mappings whose worksheet is not on this dashboard: ${names}. Saving removes them.`,
+    saved: 'Saved. You can close this window.', savedPreview: 'Settings to be saved',
+    slow: 'Tableau has not answered yet; still waiting…', connecting: 'Connecting…',
+    handshakeFailed: 'Could not connect to Tableau. Close this window and open it again.',
+    mockNote: 'Demo mode: an example dashboard. Save writes nothing to Tableau; it shows below what would be saved.',
     noSheets: 'No worksheets found on this dashboard.',
-    privacy: 'Only sheet names and field captions are stored; no row data, credentials or telemetry.',
+    privacy: 'Only worksheet and field names are stored. It never reads rows and sends nothing anywhere.',
   },
 };
-
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 const els = {
   title: document.getElementById('dlg-title'),
@@ -81,6 +86,7 @@ const state = {
   discovery: [],
   settings: defaultSettings(),
   rows: new Map(),
+  lost: [],
 };
 
 function t() {
@@ -101,18 +107,17 @@ function renderStatic() {
   els.sheetsHint.textContent = s.hint;
   els.save.textContent = s.save;
   els.cancel.textContent = s.cancel;
+  els.savedH.textContent = s.savedPreview;
   els.privacy.textContent = s.privacy;
+  els.save.disabled = !['tableau', 'mock'].includes(state.mode);
   els.tr.setAttribute('aria-pressed', String(state.locale !== 'en-US'));
   els.en.setAttribute('aria-pressed', String(state.locale === 'en-US'));
-  if (state.mode === 'mock') {
-    els.mockNote.hidden = false;
-    els.mockNote.textContent = s.mockNote;
-  }
+  els.mockNote.hidden = state.mode !== 'mock';
+  els.mockNote.textContent = state.mode === 'mock' ? s.mockNote : '';
   renderList();
 }
 
 function healthFor(row, discovered) {
-  if (!row.enabled) return { key: 'ready', text: t().ready, off: true };
   if (discovered && discovered.fields.length === 0) {
     const d = discovered.diagnostics || {};
     const counts = Number.isInteger(d.filterCount)
@@ -124,7 +129,9 @@ function healthFor(row, discovered) {
     }
     return { key: 'missing', text: `${t().missingField}${counts}${types}` };
   }
-  if (discovered && row.caption && !discovered.fields.some((f) => f.caption === row.caption)) {
+  if (!row.enabled) return { key: 'off', text: t().notSelected };
+  if (!row.caption) return { key: 'missing', text: t().chooseField };
+  if (discovered && !discovered.fields.some((f) => f.caption === row.caption)) {
     return { key: 'stale', text: t().stale };
   }
   return { key: 'ready', text: t().ready };
@@ -132,9 +139,19 @@ function healthFor(row, discovered) {
 
 function renderList() {
   const s = t();
+  // The rows are redrawn after every change; keep the keyboard where it was.
+  const active = els.list.contains(document.activeElement) ? document.activeElement : null;
+  const focused = active && { sheet: active.closest('.mapping-row').dataset.sheet, control: active.dataset.control };
   els.list.innerHTML = '';
+  if (state.mode === 'boot') return;
+  if (state.lost.length) {
+    const lost = document.createElement('li');
+    lost.className = 'dp-mocknote';
+    lost.textContent = s.lost(state.lost.join(', '));
+    els.list.appendChild(lost);
+  }
   if (state.discovery.length === 0) {
-    const empty = document.createElement('p');
+    const empty = document.createElement('li');
     empty.className = 'dp-hint';
     empty.textContent = s.noSheets;
     els.list.appendChild(empty);
@@ -150,6 +167,7 @@ function renderList() {
     top.className = 'dp-sheet-row';
     const check = document.createElement('input');
     check.type = 'checkbox';
+    check.dataset.control = 'enabled';
     check.checked = row.enabled;
     check.setAttribute('aria-label', sheet.name);
     check.addEventListener('change', () => {
@@ -172,7 +190,8 @@ function renderList() {
     pickRow.className = 'dp-sheet-row';
     pickRow.style.marginTop = '8px';
     const select = document.createElement('select');
-    select.setAttribute('aria-label', `${sheet.name} date field`);
+    select.dataset.control = 'field';
+    select.setAttribute('aria-label', `${sheet.name}: ${s.dateField}`);
     select.disabled = !row.enabled;
     const placeholder = document.createElement('option');
     placeholder.value = '';
@@ -205,6 +224,7 @@ function renderList() {
     resetLine.className = 'dp-resetline';
     const resetCheck = document.createElement('input');
     resetCheck.type = 'checkbox';
+    resetCheck.dataset.control = 'reset';
     resetCheck.checked = row.resetEnabled !== false;
     resetCheck.disabled = !row.enabled;
     resetCheck.addEventListener('change', () => {
@@ -215,6 +235,9 @@ function renderList() {
 
     item.append(top, pickRow, resetLine);
     els.list.appendChild(item);
+    if (focused && focused.sheet === sheet.id) {
+      item.querySelector(`[data-control="${focused.control}"]`)?.focus();
+    }
   }
 }
 
@@ -247,6 +270,15 @@ function showError(text) {
 }
 
 async function onSave() {
+  const incomplete = state.discovery.filter((sheet) => {
+    const row = state.rows.get(sheet.id);
+    return row && row.enabled && !row.caption;
+  });
+  if (incomplete.length) {
+    showError(t().fieldNeeded(incomplete.map((sheet) => sheet.name).join(', ')));
+    return;
+  }
+  showError('');
   const payload = collectSettings();
   const text = serializeSettings(payload);
   if (state.mode !== 'tableau') {
@@ -259,13 +291,13 @@ async function onSave() {
     state.tableauApi.extensions.settings.set(SETTINGS_KEY, text);
     await state.tableauApi.extensions.settings.saveAsync();
   } catch {
-    showError(t().saved);
+    showError(t().saveFailed);
     return;
   }
   try {
     await state.tableauApi.extensions.ui.closeDialog('saved');
   } catch {
-    // The settings are saved; a stuck dialog is a minor Tableau-side issue.
+    els.mode.textContent = t().saved; // saved, but Tableau kept the window open
   }
 }
 
@@ -283,12 +315,17 @@ async function onCancel() {
 
 function seedRows() {
   state.rows.clear();
-  const byKey = new Map();
+  // Same rule as Apply: id first, then a unique name. Looking up by id alone
+  // hid working mappings after a workbook copy, and Save then deleted them.
+  const bySheet = new Map();
+  state.lost = [];
   for (const target of state.settings.targets) {
-    byKey.set(target.worksheetId || target.worksheetName, target);
+    const sheet = resolveWorksheet(target, state.discovery);
+    if (sheet) bySheet.set(sheet.id, target);
+    else state.lost.push(target.worksheetName);
   }
   for (const sheet of state.discovery) {
-    const existing = byKey.get(sheet.id) || byKey.get(sheet.name);
+    const existing = bySheet.get(sheet.id);
     if (existing) {
       state.rows.set(sheet.id, {
         enabled: existing.enabled !== false,
@@ -319,10 +356,9 @@ async function bootTableau() {
   const dashboard = tableau.extensions.dashboardContent &&
     tableau.extensions.dashboardContent.dashboard;
   if (!dashboard || !Array.isArray(dashboard.worksheets)) {
-    bootMock();
+    showError(t().handshakeFailed);
     return;
   }
-  state.mode = 'tableau';
   try {
     state.settings = parseSettings(tableau.extensions.settings.get(SETTINGS_KEY));
     if (state.settings.locale) state.locale = state.settings.locale;
@@ -330,13 +366,14 @@ async function bootTableau() {
     state.settings = parseSettings('');
   }
   state.discovery = await discoverWorksheets(dashboard.worksheets);
+  state.mode = 'tableau';
   seedRows();
   renderStatic();
 }
 
 function bootMock() {
   state.mode = 'mock';
-  els.mode.textContent = 'Standalone mock (synthetic dashboard)';
+  els.mode.textContent = 'Deneme kipi · Demo mode';
   state.discovery = mockDiscovery();
   state.settings = parseSettings(JSON.stringify({
     version: 1,
@@ -356,19 +393,17 @@ els.en.addEventListener('click', () => { state.locale = 'en-US'; renderStatic();
 
 if (sdkPresent()) {
   // A dialog page must use initializeDialogAsync (official docs). The real
-  // SDK leaves dashboardContent undefined until that handshake resolves, and
-  // a host-less page never resolves it — race it so plain-browser loads
-  // still fall back to the honest mock instead of hanging on "Loading…".
-  const handshake = Promise.race([
-    Promise.resolve().then(() => tableau.extensions.initializeDialogAsync()),
-    new Promise((_, reject) => {
-      setTimeout(() => reject(new Error('dialog-handshake-timeout')), 1500);
-    }),
-  ]);
-  void handshake.then(
-    () => bootTableau(),
-    () => bootMock(),
-  );
+  // SDK leaves dashboardContent undefined until that handshake resolves.
+  renderStatic();
+  els.mode.textContent = t().connecting;
+  void connect({
+    handshake: () => tableau.extensions.initializeDialogAsync(),
+    win: window,
+    onConnected: bootTableau,
+    onStandalone: bootMock,
+    onSlow: () => { els.mode.textContent = t().slow; },
+    onError: () => showError(t().handshakeFailed),
+  });
 } else {
   bootMock();
 }

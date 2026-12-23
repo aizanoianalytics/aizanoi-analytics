@@ -28,10 +28,10 @@ test('canonical registry cataloged Markets through moduleId and keeps Analytics 
   assert.equal(markets?.group, 'studio');
   assert.match(registry, /id:'markets', label:'Aizanoi Markets', short:'Markets'/);
   assert.match(registry, /moduleId:'markets'/);
-  assert.match(registry, /\/assets\/icons\/aizanoi-markets\.svg/);
+  assert.match(registry, /\/assets\/app-icons\/aizanoi-markets\.svg/);
   const analytics = appById('analytics');
   assert.equal(analytics?.label, 'Analytics');
-  assert.ok(existsSync('frontend/assets/icons/aizanoi-markets.svg'), 'icon must exist');
+  assert.ok(existsSync('frontend/assets/app-icons/aizanoi-markets.svg'), 'icon must exist');
 });
 
 test('Markets app mounts a real market surface driven by the static market shards', async () => {

@@ -3,7 +3,9 @@
  * All user-facing dates are local civil dates (YYYY-MM-DD components). Parsing
  * never goes through Date('YYYY-MM-DD') UTC parsing, so +03:00 (Turkey) and
  * other zones cannot shift a selected day. JavaScript Date objects are created
- * only at the Tableau boundary via explicit local components.
+ * only at the Tableau boundary, from UTC components: the Extensions API writes
+ * a Date to Tableau with getUTC*(), so a local midnight in Turkey would reach
+ * the filter as 21:00 of the previous day.
  */
 
 const MIN_YEAR = 1900;
@@ -77,8 +79,9 @@ export function formatCivilDate(civil, locale = 'tr-TR') {
 
 /**
  * Build the inclusive Tableau range for a civil start/end pair.
- * DATE fields filter on whole days (local midnight bounds); DATETIME fields
- * extend the final day to 23:59:59.999 local so late-day timestamps are kept.
+ * The UTC components carry the civil values Tableau must see. DATE fields
+ * filter on whole days; DATETIME fields extend the final day to 23:59:59.999
+ * so late-day timestamps are kept.
  */
 export function toTableauRange(startInput, endInput, fieldType = 'DATE') {
   const start = typeof startInput === 'string' ? parseCivilDate(startInput) : startInput;
@@ -86,11 +89,11 @@ export function toTableauRange(startInput, endInput, fieldType = 'DATE') {
   if (compareCivil(start, end) > 0) {
     throw new Error(`invalid date range: start ${civilToString(start)} is after end ${civilToString(end)}`);
   }
-  const min = new Date(start.year, start.month - 1, start.day, 0, 0, 0, 0);
+  const min = new Date(Date.UTC(start.year, start.month - 1, start.day));
   const type = String(fieldType || 'DATE').toUpperCase();
   const max = type === 'DATETIME'
-    ? new Date(end.year, end.month - 1, end.day, 23, 59, 59, 999)
-    : new Date(end.year, end.month - 1, end.day, 0, 0, 0, 0);
+    ? new Date(Date.UTC(end.year, end.month - 1, end.day, 23, 59, 59, 999))
+    : new Date(Date.UTC(end.year, end.month - 1, end.day));
   return { min, max };
 }
 

@@ -1,9 +1,9 @@
 {
   "id": "2026-11-25-microsoft-code-red-m365-outage",
-  "title": "Microsoft declares a Code Red over the twelve-hour collapse of Exchange Online",
+  "title": "Microsoft declares a Code Red over the day-long collapse of Exchange Online",
   "category": "technology",
   "priority": 80,
-  "summary": "Microsoft has declared a Code Red across Microsoft 365 after the 12-13 November outage, the internal memos reviewed by Reuters show. M365 Core president Jason Henderson called it the most customer-impacting incident in Exchange Online's history; a vice president, Amanda Silver, wrote that responders traded more than 11,000 messages across 11 Teams chats while diagnostic data stayed scattered. Microsoft's post-incident report blamed an undetected Windows scalability defect from July and a Teams failover onto infrastructure already short of capacity. It now targets one-hour worldwide resolution.",
+  "summary": "Microsoft has declared a Code Red across Microsoft 365 after the roughly 24-hour outage of 12-13 November, internal memos reviewed by Reuters show. M365 Core president Jason Henderson called it the most customer-impacting in Exchange Online's history; a vice president, Amanda Silver, wrote that responders traded more than 11,000 messages across 11 Teams chats while data stayed scattered. Microsoft's post-incident report blamed an undetected Windows scalability defect from July and a Teams failover onto infrastructure already short of capacity. It now targets one-hour worldwide resolution.",
   "tags": [
     "microsoft",
     "outage",
@@ -24,7 +24,7 @@
   ],
   "kind": "daily",
   "publishedAt": "2026-11-25T05:00:00Z",
-  "updatedAt": "2026-11-25T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-11-25T05:00:00Z",
   "author": {
     "name": "Aizanoi News Desk"
@@ -33,5 +33,10 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": []
+  "corrections": [
+    {
+      "note": "The headline called the Exchange Online outage twelve hours long; it lasted about 24 hours, and Microsoft's report puts it at 23 hours and 50 minutes.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ]
 }

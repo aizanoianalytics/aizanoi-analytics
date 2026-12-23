@@ -4,6 +4,8 @@ import { $, $$, esc, html, pct, compact, price, cls, fmtDate, avatar, ok, BASE }
 import { RaceChart } from './race-chart.js';
 import { monteCarlo, summarise, renderMonteCarlo } from './monte-carlo.js';
 import { css, reducedMotion } from './theme.js';
+import { parse, cleanHistory } from './saved.js';
+import { recentLoader } from '../engine/recent.js';
 
 const SPEEDS = [[1, '1'], [4, '4'], [12, '12'], [40, '40'], [150, '150'], [Infinity, 'Max']]; // bars per second
 const CASH = 100000;
@@ -37,9 +39,9 @@ export async function startRace(cfg, roster) {
   R.worker = worker;
   const me = R;
   const fail = message => { if (R !== me) return; clearTimeout(R.startup); worker.terminate(); R.error = message; renderStatus(); };
-  R.startup = setTimeout(() => fail('Race worker did not start within 15 seconds.'), 15000);
-  worker.onerror = event => { event.preventDefault(); fail(event.message || 'Race worker failed to load'); };
-  worker.onmessageerror = () => fail('Race worker returned an invalid message');
+  R.startup = setTimeout(() => fail('The race did not start within 15 seconds.'), 15000);
+  worker.onerror = event => { event.preventDefault(); fail(event.message || 'The race could not be loaded'); };
+  worker.onmessageerror = () => fail('The race sent an answer that could not be read');
   worker.onmessage = ({ data }) => {
     if (R !== me) return;
     clearTimeout(R.startup);
@@ -78,14 +80,14 @@ export function renderRace(view) {
   view.innerHTML = html`
   <div class="race-head">
     <div>
-      <div class="eyebrow">Historical simulation · ${bots.length === 1 ? 'solo vs benchmarks' : bots.map(b => esc(b.short)).join(' vs ')}</div>
+      <div class="eyebrow">Past prices, play money · ${bots.length === 1 ? 'solo vs benchmarks' : bots.map(b => esc(b.short)).join(' vs ')}</div>
       <h1>${esc(title(cfg))}</h1>
     </div>
     <div class="chips">
       <span class="chip">${cfg.market === 'bist' ? 'Borsa Istanbul · TRY' : cfg.market === 'mixed' ? 'BIST + US + crypto · USD' : cfg.market}</span><span class="chip">${cfg.tf} bars</span>
       <span class="chip">${cfg.start} → ${cfg.end} UTC</span>
-      ${cfg.market === 'mixed' ? '<span class="chip" title="ECB reference cross-rate, available the following UTC day and held all day. Daily decisions after all closes; next available session fills in crypto, Istanbul, New York order. Closed-session prices carry forward with FX revaluation. Not executable FX quotes.">Lagged historical FX · daily sessions</span>' : ''}
-      ${cfg.blind ? '<span class="chip blind">BLIND</span>' : ''}${cfg.short ? '<span class="chip">shorts</span>' : ''}${(cfg.gross || 1) > 1 ? `<span class="chip">${cfg.gross}× gross</span>` : ''}${cfg.noise ? '<span class="chip" title="Market noise: fill prices move inside each bar, slippage varies and some fills slip a bar. Same seed, same race.">market noise</span>' : ''}${cfg.seed && cfg.seed !== 7 ? `<span class="chip" title="Random seed: seeds market noise, the bots’ Math.random and blind aliases">seed ${cfg.seed}</span>` : ''}
+      ${cfg.market === 'mixed' ? '<span class="chip" title="Lira prices are converted with the European Central Bank’s rate of the day before. Orders wait for the next day each market is open.">Lira converted to dollars</span>' : ''}
+      ${cfg.blind ? '<span class="chip blind">BLIND</span>' : ''}${cfg.short ? '<span class="chip">shorts</span>' : ''}${(cfg.gross || 1) > 1 ? `<span class="chip">${cfg.gross}× invested</span>` : ''}${cfg.noise ? '<span class="chip" title="Market noise: orders are filled a little better or worse, and some a bar late.">market noise</span>' : ''}${cfg.seed && cfg.seed !== 7 ? `<span class="chip" title="Random seed: seeds market noise, the bots’ Math.random and blind aliases">seed ${cfg.seed}</span>` : ''}
     </div>
     <div class="controls">
       ${cfg.blind ? `<label class="toggle"><input type="checkbox" id="reveal" ${R.reveal ? 'checked' : ''}><i aria-hidden="true"></i>Show real names (viewer only)</label>` : ''}
@@ -103,7 +105,7 @@ export function renderRace(view) {
   </div>
   <div class="progress-note"><span id="calc-note">Preparing…</span><span>Speed in bars per second · ← → one bar · Page Up/Down ten percent · Home/End · Space play/pause</span></div>
   <div class="race-grid">
-    <div class="panel chart-panel"><canvas id="racecv"></canvas><div class="loading-veil" id="veil"><div class="loader" role="status"><div class="ring" id="vring"></div><div id="vtext">Starting…</div><div class="pbar" id="vpbar"><i id="vbar" data-layout="ta-s22"></i></div><div class="err-actions" id="verr" hidden><button type="button" class="btn primary" id="retry">Try again</button><a class="btn" href="#/">Back to the Arena</a></div></div></div></div>
+    <div class="panel chart-panel"><canvas id="racecv" role="img" aria-label="Line chart of every contestant’s return up to the current bar. The standings list the same values."></canvas><div class="loading-veil" id="veil"><div class="loader" role="status"><div class="ring" id="vring"></div><div id="vtext">Starting…</div><div class="pbar" id="vpbar"><i id="vbar" data-layout="ta-s22"></i></div><div class="err-actions" id="verr" hidden><button type="button" class="btn primary" id="retry">Try again</button><a class="btn" href="#/">Back to the Arena</a></div></div></div></div>
     <section class="panel board" aria-labelledby="h-stand"><div class="panel-h"><h2 id="h-stand">Standings</h2><span class="muted num">portfolio value</span></div><div id="rows"></div><p class="board-note">Ranked by total portfolio value at this bar. Dashed avatars are buy-and-hold benchmarks: they enter with the bots and pay the same costs.</p></section>
   </div>
   <div class="lower">
@@ -113,7 +115,7 @@ export function renderRace(view) {
       <p class="chart-foot">Arrows: each bot’s trades above $200 in this asset (latest 300). Bots decide at a bar’s close and fill at the next open.</p>
     </div>
     <div class="panel"><div class="panel-h"><h3>Portfolios</h3><span class="muted" data-layout="ta-s2">% of equity · short = −</span></div><div class="holdings" id="holdings"></div></div>
-    <div class="panel feed"><div class="panel-h"><h3>Race feed</h3><span class="muted" data-layout="ta-s23">quotes are the bots’ own notes, not verified reasons</span></div><ul id="feed" aria-label="Race events"></ul></div>
+    <div class="panel feed"><div class="panel-h"><h3>Race feed</h3><span class="muted" data-layout="ta-s23">the quotes are the bots’ own notes</span></div><ul id="feed" aria-label="Race events"></ul></div>
   </div>
   <div class="tape" id="tape-box" aria-hidden="true"><div class="tape-inner" id="tape"></div></div>`;
 
@@ -187,6 +189,7 @@ function onMeta(rebuild = false) {
     benches: Object.entries(meta.bench).map(([n, curve]) => ({ name: n, color: benchColors[n] || '#888', curve })),
   });
   R.chart.curves = R.bots.map((_, j) => R.frames.map(f => f.acc[j].e));
+  R.uiShown = null;
   $('#veil').hidden = true;
   if (!R.asset || !R.assetsById[R.asset]) {
     const pref = meta.assets.find(a => a.symbol === 'BTC') || meta.assets.find(a => a.symbol === 'NVDA') || meta.assets[0];
@@ -223,7 +226,7 @@ async function buildAssetChart() {
   const tfFile = a.market === 'stocks' && R.cfg.tf === '4h' ? '1h' : R.cfg.tf;
   try {
     const archiveMarket = a.exchange === 'BIST' ? 'bist' : a.market;
-    const raw = a.fx ? { t:[], o:[], h:[], l:[], c:[] } : await fetch(new URL(`data/raw/${archiveMarket}/${tfFile}/${a.symbol}.json`, BASE)).then(r => r.json());
+    const raw = a.fx ? { t:[], o:[], h:[], l:[], c:[] } : await recentLoader(url => fetch(new URL(url, BASE)).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }), Date.parse(R.cfg.start))(`data/raw/${archiveMarket}/${tfFile}/${a.symbol}.json`);
     if (R !== mine || R.ac !== ac) return;
     const t0 = R.meta.timeline[0], pre = [];
     const tfStep = { '1d': 86400000, '4h': 14400000, '1h': 3600000 }[R.cfg.tf];
@@ -282,7 +285,7 @@ function standings() {
   const k = Math.min(R.k, R.frames.length - 1);
   const f = R.frames[k];
   const rows = R.bots.map((b, j) => ({ key: b.id, b, e: f?.acc[j].e ?? CASH, prev: R.frames[Math.max(0, k - 1)]?.acc[j].e ?? CASH, dd: f?.acc[j].dd ?? 0, retired: f?.acc[j].retired, x: f?.acc[j].x ?? 0 }));
-  for (const [n, curve] of Object.entries(R.meta.bench)) rows.push({ key: 'b:' + n, b: { name: n, short: n, color: R.roster.benchmarks[n] || '#888', initials: n === 'BTC hold' ? '₿' : n === 'S&P 500 hold' ? 'SPX' : 'EW' }, bench: true, e: curve[k], prev: curve[Math.max(0, k - 1)], dd: 0 });
+  for (const [n, curve] of Object.entries(R.meta.bench)) rows.push({ key: 'b:' + n, b: { name: n, short: n, color: R.roster.benchmarks[n] || '#888', initials: { 'BTC hold': '₿', 'S&P 500 hold': 'SPX', 'BIST 100 hold': 'XU' }[n] || 'EW' }, bench: true, e: curve[k], prev: curve[Math.max(0, k - 1)], dd: 0 });
   return rows.sort((a, b) => b.e - a.e);
 }
 
@@ -397,9 +400,13 @@ function loop() {
       if (R.seeked) { R.seeked = false; R.k = Math.min(k, avail); R.feed = []; $('#feed').innerHTML = ''; R.leader = null; R.milestones = R.bots.map(() => new Set()); for (let j = Math.max(0, R.k - 3); j <= R.k; j++) frameEvents(j); syncAssetChart(true); }
       while (R.k < k) { R.k++; frameEvents(R.k); }
       R.chart.curves = R.bots.map((_, j) => { const cv = R.chart.curves[j]; for (let i = cv.length; i < R.frames.length; i++) cv.push(R.frames[i].acc[j].e); return cv; });
-      R.chart.set(R.k, R.speed === Infinity ? 0 : R.pos - Math.floor(R.pos));
-      if (now - R.lastUi > 110) {
-        R.lastUi = now;
+      const frac = R.speed === Infinity ? 0 : R.pos - Math.floor(R.pos);
+      // Paused or finished: nothing moves, so draw only until the axis has settled and then rest.
+      const drawable = Math.min(R.frames.length, R.k + 2); // the chart reads up to the bar after the current one
+      if (R.chart.k !== R.k || R.chart.frac !== frac || R.chart.drawable !== drawable || !R.chart.settled) { R.chart.drawable = drawable; R.chart.set(R.k, frac); }
+      const shown = `${R.k}/${R.frames.length}/${!!R.done}`;
+      if (now - R.lastUi > 110 && (R.playing || R.uiShown !== shown)) {
+        R.lastUi = now; R.uiShown = shown;
         renderBoard(); renderHoldings(); syncAssetChart();
         if (now - (R.lastTape || 0) > 2000) { R.lastTape = now; renderTape(); }
         const N = R.meta.timeline.length;
@@ -481,7 +488,7 @@ function showResults() {
   });
   d.showModal();
   $('#res-h').focus();
-  announce(`Race finished. ${headline.replace(/<[^>]+>/g, '')}: ${pct(w.totalReturn)}.`);
+  announce(`Race finished. ${$('#res-h').textContent.trim()}: ${pct(w.totalReturn)}.`);
   // Celebrate only a profitable result, never when the viewer asked for less motion.
   if (w.totalReturn > 0 && !reducedMotion()) confetti(w.b.color);
 }
@@ -504,7 +511,7 @@ function confetti(color) {
 
 function saveHistory() {
   try {
-    const hist = JSON.parse(localStorage.getItem('trade-arena:history') || '[]');
+    const hist = cleanHistory(parse(localStorage.getItem('trade-arena:history')));
     hist.unshift({ identityVersion: 2, at: Date.now(), cfg: R.cfg, stats: R.done.stats.map((s, j) => ({ id: R.bots[j].id, final: s.final, totalReturn: s.totalReturn, sharpe: s.sharpe, maxDrawdown: s.maxDrawdown })) });
     localStorage.setItem('trade-arena:history', JSON.stringify(hist.slice(0, 200)));
   } catch { /* storage unavailable */ }

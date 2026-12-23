@@ -1,11 +1,11 @@
 {
   "id": "2026-11-17-nations-league-quarter-final-draw-preview",
-  "title": "Six quarter-finalists are set and Friday's draw cannot repeat a group fixture",
-  "summary": "UEFA draws the Nations League quarter-finals on Friday at 12:00 CET in Nyon, pairing France, Germany, England and the Group A4 winner with Belgium, the Netherlands, Spain and the A4 runner-up. Teams that met in the group stage cannot be drawn together again, which rules out Germany against the Netherlands and England against Spain. The quarter-finals are played over two legs between 25 and 30 March; the finals host has not been announced.",
+  "title": "Seven quarter-finalists are set, and Friday's draw cannot repeat a group fixture",
+  "summary": "UEFA draws the Nations League quarter-finals on Friday at 12:00 CET in Nyon, pairing France, Germany, England and the Group A4 winner with Belgium, the Netherlands, Spain and the A4 runner-up. Portugal are already sure of one of the two A4 places. Teams that met in the group stage cannot be drawn together again, which rules out Germany against the Netherlands and England against Spain. The quarter-finals are played over two legs between 25 and 30 March; the finals host has not been announced.",
   "category": "football",
   "priority": 54,
   "publishedAt": "2026-11-17T05:00:00Z",
-  "updatedAt": "2026-11-17T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-11-17T05:40:00Z",
   "author": {
     "name": "News Desk"
@@ -14,7 +14,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The headline counted six quarter-finalists; seven were set, because Portugal had already qualified from Group A4.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "nations-league",
     "uefa",

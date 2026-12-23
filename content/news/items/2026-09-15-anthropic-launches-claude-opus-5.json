@@ -1,27 +1,37 @@
 {
   "id": "2026-09-15-anthropic-launches-claude-opus-5",
-  "title": "Anthropic launches Claude Opus 5, calls it 'thoughtful and proactive' for long-running agents",
-  "summary": "Anthropic unveiled Claude Opus 5 on Tuesday, describing the new flagship as a step-change for long-running agents with state-of-the-art results on Frontier-Bench and GDPval-AA at roughly half the price of Claude Fable 5. Alongside the model the company introduced Claude Tag, an evolution of Claude Code in which tagging @Claude triggers proactive work; Anthropic said 65% of its product team's code now flows through the tool. A separate post documents Claude agents independently running an open-ended AI safety research project end-to-end.",
+  "title": "Claude Opus 5, launched in July, offers near-Fable performance for long-running agents at half the price",
+  "summary": "Anthropic's Claude Opus 5, launched on 24 July 2026, posts state-of-the-art results on Frontier-Bench and GDPval-AA by the company's own account, at half the price of Claude Fable 5. It is aimed at long-running agents. A month earlier Anthropic had introduced Claude Tag, which lets teams assign work by tagging @Claude in Slack; the company said 65% of its product team's code goes through the tool.",
   "category": "ai",
   "priority": 60,
   "publishedAt": "2026-09-15T06:00:00Z",
-  "updatedAt": "2026-09-15T06:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-15T05:00:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said Claude Opus 5 was unveiled on Tuesday 15 September together with Claude Tag; Opus 5 launched on 24 July and Claude Tag on 23 June.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Anthropic", "Claude Opus 5", "Claude Tag", "AI safety", "agents"],
   "sources": [
     {
       "publisher": "Anthropic",
       "url": "https://www.anthropic.com/news/claude-opus-5",
-      "publishedAt": "2026-09-15T00:00:00Z"
+      "publishedAt": "2026-07-24T00:00:00Z"
     },
     {
-      "publisher": "Michael Nemtsev AI Field Notes #105",
-      "url": "https://michaelnemtsev.com/digest/2026-09-15",
-      "publishedAt": "2026-09-15T00:00:00Z"
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/07/24/anthropic-launches-opus-5/",
+      "publishedAt": "2026-07-24T00:00:00Z"
+    },
+    {
+      "publisher": "Fortune",
+      "url": "https://fortune.com/2026/06/23/anthropic-claude-tag-virtual-employee-tool-slack/",
+      "publishedAt": "2026-06-23T00:00:00Z"
     }
   ]
 }

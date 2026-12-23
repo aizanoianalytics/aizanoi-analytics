@@ -16,9 +16,9 @@ test('Mağaza Stüdyosu registers as a desktop module with its own icon and shor
   assert.equal(app.short, 'Mağaza');
   assert.equal(app.group, 'explore');
   assert.equal(app.module, '/js/v3/apps/magaza-studyosu/src/index.js');
-  assert.equal(app.icon, '/assets/icons/aizanoi-magaza-studyosu.svg');
+  assert.equal(app.icon, '/assets/app-icons/aizanoi-magaza-studyosu.svg');
   assert.match(read('../frontend/js/v3/brand-platform.js'), /'kasaba-arena','magaza-studyosu'/);
-  assert.match(read('../frontend/assets/icons/aizanoi-magaza-studyosu.svg'), /<svg[^>]*viewBox="0 0 64 64"/);
+  assert.match(read('../frontend/assets/app-icons/aizanoi-magaza-studyosu.svg'), /<svg[^>]*viewBox="0 0 96 96"/);
   assert.match(read('../frontend/arcade/index.html'), /href="\/\?app=magaza-studyosu"/);
 });
 

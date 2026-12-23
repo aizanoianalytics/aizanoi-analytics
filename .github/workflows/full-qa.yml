@@ -5,7 +5,10 @@ name: Aizanoi Full QA
 # only the fast release gates: validate, browser-smoke, lighthouse.
 #
 # This workflow is NOT a required status check. Schedule is weekly; it can also
-# be dispatched manually before a release or after a risky change.
+# be dispatched manually before a release or after a risky change. Every suite
+# step runs even when an earlier one failed, and a red scheduled run opens an
+# issue: from October to December 2026 the first failing step hid all later
+# suites for eleven weeks and nobody was told.
 
 on:
   workflow_dispatch:
@@ -49,11 +52,13 @@ jobs:
           node scripts/news/build-news.mjs
           node scripts/search/build-search-index.mjs
       - name: Start static frontend server
+        id: server
         run: |
           python3 -m http.server 4173 --directory frontend >/tmp/aizanoi-full-qa-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 0.5; done
           cat /tmp/aizanoi-full-qa-http.log; exit 1
       - name: Workspace, editor and identity browser suites
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         env: { ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173' }
         run: |
           set -o pipefail
@@ -65,6 +70,7 @@ jobs:
           node --test tests/browser/public-social-identity.test.mjs 2>&1 | tee artifacts/diagnostics/public-social-identity.log || status=1
           exit $status
       - name: App browser suites (calculator, camera, arcade, mobile home, shell contract, media lifecycle)
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         env: { ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173' }
         run: |
           set -o pipefail
@@ -77,6 +83,7 @@ jobs:
           node --test tests/browser/media-apps-lifecycle.test.mjs 2>&1 | tee artifacts/diagnostics/media-apps-lifecycle-browser.log || status=1
           exit $status
       - name: Aizanoi Markets browser suites
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         env: { ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173' }
         run: |
           set -o pipefail
@@ -87,6 +94,7 @@ jobs:
           node --test tests/browser/markets-shell-isolation.test.mjs 2>&1 | tee artifacts/diagnostics/markets-shell-isolation-browser.log || status=1
           exit $status
       - name: Tableau extension pilot browser suite
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         env: { ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173' }
         run: |
           set -o pipefail
@@ -99,6 +107,7 @@ jobs:
           node --test tests/browser/tableau-date-picker.test.mjs 2>&1 | tee artifacts/diagnostics/tableau-date-picker.log || status=1
           exit $status
       - name: New HR Collection browser QA (PACS + Recruitment Analytics)
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         env: { ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173', INTERN_PAGE_PASSWORD: '${{ secrets.INTERN_PAGE_PASSWORD }}' }
         run: |
           set -o pipefail
@@ -110,6 +119,7 @@ jobs:
           node tests/recruitment-intern-browser-qa.mjs 2>&1 | tee artifacts/diagnostics/recruitment-intern-browser-qa.log || status=1
           exit $status
       - name: PACS browser QA
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         # PACS is a large interactive standalone dashboard; this drives the real
         # visitor flows (period filter, organization/person selection, calendar
         # rules, settings save+reset, import view, narrow viewport) in Chromium.
@@ -119,6 +129,7 @@ jobs:
           set -o pipefail
           node tests/pacs-browser-qa.mjs 2>&1 | tee artifacts/diagnostics/pacs-browser-qa.log
       - name: Cross-device and static-search browser suites
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         env: { ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173' }
         run: |
           set -o pipefail
@@ -157,11 +168,13 @@ jobs:
           node scripts/ci/npm-audit-gate.mjs
           npx playwright install chromium
       - name: Start static frontend server
+        id: server
         run: |
           python3 -m http.server 4173 --directory frontend >/tmp/aizanoi-full-qa-worlds-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 0.5; done
           cat /tmp/aizanoi-full-qa-worlds-http.log; exit 1
       - name: Aizanoi world and AizanoiOS shell browser traversal
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         env: { ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173' }
         run: |
           set -o pipefail
@@ -173,6 +186,7 @@ jobs:
           node tests/aizanoi-browser-smoke.mjs 2>&1 | tee artifacts/diagnostics/aizanoi-browser-smoke.log || status=1
           exit $status
       - name: Labs interaction
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         env: { ANCIENT_WORLD_BASE_URL: 'http://127.0.0.1:4173' }
         run: |
           set -o pipefail
@@ -210,11 +224,13 @@ jobs:
       - name: Build generated News surfaces
         run: node scripts/news/build-news.mjs
       - name: Start static frontend server
+        id: server
         run: |
           python3 -m http.server 4173 --directory frontend >/tmp/aizanoi-full-qa-visual-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 0.5; done
           cat /tmp/aizanoi-full-qa-visual-http.log; exit 1
       - name: Capture visual review evidence
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         # Evidence capture, not pixel-perfect approval: the repository has no
         # deterministic image baselines, so a rendered PNG proves "it rendered",
         # not "it is visually correct". Review the uploaded artifacts.
@@ -235,3 +251,27 @@ jobs:
           name: aizanoi-full-qa-visual-review
           path: 'artifacts/'
           retention-days: 14
+
+  report-failure:
+    name: Full QA · report
+    needs: [browser-products, worlds-and-aizanoi, visual-captures]
+    if: ${{ failure() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      issues: write
+    steps:
+      - name: Open one issue, or add this run to the open one
+        env:
+          GH_TOKEN: '${{ github.token }}'
+          GH_REPO: '${{ github.repository }}'
+          RUN_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+        run: |
+          set -euo pipefail
+          title='Weekly Full QA is failing'
+          open="$(gh issue list --state open --search "in:title \"${title}\"" --json number --jq '.[0].number // empty')"
+          if [ -n "${open}" ]; then
+            gh issue comment "${open}" --body "Still failing: ${RUN_URL}"
+          else
+            gh issue create --title "${title}" --body "A scheduled Full QA run failed: ${RUN_URL}. Close this issue once a run is green."
+          fi

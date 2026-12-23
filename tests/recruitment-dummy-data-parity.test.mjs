@@ -22,6 +22,6 @@ test('Recruitment embedded payload and visible metadata identify the dummy datas
   assert.equal(payload.sheetName, 'db');
   assert.equal(payload.rows.length, 5000);
   assert.equal(payload.headers.length, 17);
-  assert.match(html, /ise_alim_dummy_data\.xlsx · 5,000 Records/);
+  assert.match(html, /ise_alim_dummy_data\.xlsx · 5\.000 kayıt/);
   assert.match(html, /visualizes 5,000 synthetic historical and active requisition lifecycle records/);
 });

@@ -1,16 +1,21 @@
 {
   "id": "2026-09-03-ballon-dor-nominees-september-8",
   "title": "Ballon d'Or 2026 shortlist of 30 men to be revealed on 8 September at ballondor.com",
-  "summary": "France Football and UEFA confirmed that the 30-man Ballon d'Or 2026 shortlist will be unveiled on 8 September 2026, with parallel shortlists for the women's awards, the Kopa Trophy, goalkeeper of the year, striker of the year, coach of the year and club of the year categories. The latest in-season reference points include Paris Saint-Germain's Ousmane Dembélé, Barcelona's Lamine Yamal and Viktor Gyökeres of Sporting CP, with last year's male forward of the year Harry Kane and male club of the year Real Madrid among the recent laureates.",
+  "summary": "France Football and UEFA confirmed that the 30-man Ballon d'Or 2026 shortlist will be unveiled on 8 September 2026, with parallel shortlists for the women's awards, the Kopa Trophy, goalkeeper of the year, striker of the year, coach of the year and club of the year categories. The 2025 winners included Paris Saint-Germain's Ousmane Dembélé (men's Ballon d'Or), Barcelona's Lamine Yamal (men's young talent), Viktor Gyökeres, for his season at Sporting CP (men's striker), and Paris Saint-Germain (men's club).",
   "category": "football",
   "priority": 68,
   "publishedAt": "2026-09-03T05:10:00Z",
-  "updatedAt": "2026-09-03T05:10:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-03T05:00:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version named Harry Kane and Real Madrid as last year's striker and club winners; the 2025 awards went to Viktor Gyökeres and Paris Saint-Germain.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Ballon d'Or", "France Football", "Lamine Yamal", "Dembélé", "Gyökeres"],
   "sources": [
     {

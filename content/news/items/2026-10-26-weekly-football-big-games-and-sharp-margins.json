@@ -1,11 +1,11 @@
 {
   "id": "2026-10-26-weekly-football-big-games-and-sharp-margins",
   "title": "Football’s weekend was defined by decisive individual moments",
-  "summary": "The weekend’s football results show how quickly elite matches can turn on a handful of moments. Hoffenheim’s 3–0 win over Leverkusen was emphatic, Mbappe’s double settled a Clasico headline, and Como’s preparation for Manchester United has made the upcoming tie a story before kick-off. The common thread is competitive volatility: reputations create the stage, but finishing, structure and execution decide the result.",
+  "summary": "The weekend’s football results show how quickly elite matches can turn on a handful of moments. Hoffenheim’s 3–0 win over Leverkusen was emphatic, Mbappe’s double settled a Clasico headline, and Como’s 4–1 Champions League win over Manchester United on 21 October had already upended expectations in midweek. The common thread is competitive volatility: reputations create the stage, but finishing, structure and execution decide the result.",
   "category": "football",
   "priority": 50,
   "publishedAt": "2026-10-26T05:00:00Z",
-  "updatedAt": "2026-10-26T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-10-26T05:00:00Z",
   "author": {
     "name": "News Desk"
@@ -14,7 +14,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version described Como v Manchester United as an upcoming tie. It was played on 21 October and Como won 4–1.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [],
   "sources": [
     {
@@ -31,6 +36,11 @@
       "publisher": "Yahoo Sports",
       "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNYVc4WHpORVV0bFd1YnhnRUJTbTkzc20yUE10VXlIV3Nxd1VQQ1VxX2IzdXh2WkRlVEgweVpUT2p5dXI0eHp6d1llRkp3R2ozNmdJSzhOZGh3VnNBM2RRdEdqMVNDdTlLUnVKYzBiTDRaR2RLRkRacTF5eE5RX04yU3ljUER2a2stOWM4?oc=5",
       "publishedAt": "2026-10-21T05:26:00Z"
+    },
+    {
+      "publisher": "Qatar Tribune",
+      "url": "https://www.qatar-tribune.com/article/260388/sports/paz-scores-brace-as-como-stun-manchester-united-4-1",
+      "publishedAt": "2026-10-22T00:00:00Z"
     }
   ],
   "kind": "weekly",

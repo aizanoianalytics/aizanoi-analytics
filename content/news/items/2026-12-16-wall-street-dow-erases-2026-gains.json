@@ -1,7 +1,7 @@
 {
   "id": "2026-12-16-wall-street-dow-erases-2026-gains",
   "title": "Dow wipes out 2026 gain as US stocks slide despite Oracle jump",
-  "summary": "US stocks closed lower on Tuesday, with the Dow Jones Industrial Average falling 786.04 points, or 1.62%, to 47,713.51 and turning negative for the year for the first time in 2026. The S&P 500 dropped 91.12 points, or 1.30%, to 6,893.46, and the Nasdaq Composite lost 0.87% to 23,106.43. Oracle surged 9.9% after strong cloud results and $42 billion of new contracts, but falling oil prices weighed on energy shares and investors remained wary of AI spending.",
+  "summary": "US stocks closed lower on Tuesday, with the Dow Jones Industrial Average falling 786.04 points, or 1.62%, to 47,713.51 and ending below its 2025 close, which wiped out the year's gain. The S&P 500 dropped 91.12 points, or 1.30%, to 6,893.46, and the Nasdaq Composite lost 0.87% to 23,106.43. Oracle surged 9.9% after strong cloud results and $42 billion of new contracts, but falling oil prices weighed on energy shares and investors remained wary of AI spending.",
   "category": "economy-markets",
   "priority": 80,
   "sources": [
@@ -25,7 +25,7 @@
   ],
   "kind": "daily",
   "publishedAt": "2026-12-16T05:00:00Z",
-  "updatedAt": "2026-12-16T05:20:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-12-16T05:20:00Z",
   "author": {
     "name": "News Desk"
@@ -34,5 +34,10 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": []
+  "corrections": [
+    {
+      "note": "An earlier version said the Dow turned negative for the year for the first time in 2026. It had already traded below its 2025 close in March.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ]
 }

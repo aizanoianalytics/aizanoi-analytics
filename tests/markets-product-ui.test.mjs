@@ -111,6 +111,6 @@ test('Markets compact UX keeps close-price framing and a single ranking block', 
   assert.match(dashboard, /data-drawer/);
   assert.match(dashboard, /More columns/);
   assert.match(css, /\.market-product\.is-compact/);
-  assert.match(css, /prefers-color-scheme: dark/);
+  assert.match(css, /html\[data-theme="dark"\]/);
   assert.doesNotMatch(dashboard, /Crypto trades continuously/);
 });

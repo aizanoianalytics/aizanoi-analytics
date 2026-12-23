@@ -7,7 +7,7 @@ const main=readFileSync(new URL('../frontend/js/v3/main.js',import.meta.url),'ut
 
 test('AizanoiOS skips the superseded legacy home render and yields workspace restoration',()=>{
   const mount=shell.slice(shell.indexOf('export function mountShell()'));
-  assert.match(mount,/root\.innerHTML=shellTemplate\(\);\s*renderShelf\(\);\s*renderClock\(\);/,
+  assert.match(mount,/root\.innerHTML=shellTemplate\(\);\s*renderShelf\(\);\s*runClock\(\);/,
     'Shell chrome must mount before the product platform is installed');
   assert.doesNotMatch(mount,/renderHome\(\)/,
     'The legacy generic home must not render during boot because installAizanoiOS immediately owns the home surface');

@@ -2,9 +2,9 @@
 <html lang="tr" data-theme="momentum"><head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Executive Talent Acquisition &amp; Recruitment Analytics Dashboard">
+  <meta name="description" content="İşe alım talepleri, teklifler, adaylar ve staj süreçleri için pano; uydurma örnek verilerle açılır, Excel dosyaları yalnızca tarayıcınızda okunur.">
   <link rel="canonical" href="https://aizanoianalytics.com/analytics/dashboards/new-hr-collection/recruitment-analytics/">
-  <title>Recruitment Analytics Dashboard</title>
+  <title>İşe Alım Analitiği — Aizanoi Analytics</title>
   <style>
 :root {
   --navy-950: #071426;
@@ -525,6 +525,8 @@ a { color: var(--blue-600); text-decoration: none; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.15rem 0.75rem;
+  flex-wrap: wrap;
   font-size: 0.8125rem;
 }
 .legend-left { display: flex; align-items: center; gap: 0.5rem; }
@@ -611,6 +613,7 @@ table thead th {
 }
 .data-table th.sortable { cursor: pointer; }
 .data-table th.sortable:hover { background: #e3d9f0; }
+.data-table th.sortable:focus-visible { outline: 2px solid var(--blue-600); outline-offset: -2px; }
 .data-table td {
   padding: 0.6rem 0.875rem;
   border-bottom: 1px solid var(--slate-100);
@@ -1252,9 +1255,18 @@ table thead th {
       .brand-group, .header-meta, .header-actions { width: 100%; min-width: 0; }
       .header-meta { justify-content: flex-start; }
       .status-pill { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+      .status-dot { flex: none; }
       #datasetMeta { min-width: 0; overflow-wrap: anywhere; }
+      .status-pill > #datasetMeta { flex: 1 1 0; }
       .header-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .header-actions .btn { width: 100%; min-width: 0; max-width: 100%; white-space: normal; }
+      .header-actions .btn-primary { grid-column: 1 / -1; }
+      .pivot-dims { width: 100%; }
+      .pivot-dims .btn { flex: 1 1 0; min-width: 0; justify-content: center; }
+      #cumulativeSearch { width: 100% !important; }
+      #cumulativeTable td:first-child { min-width: 190px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .6rem; }
+      .kpi-grid .kpi-card { padding: .8rem .85rem; min-width: 0; }
       .settings-transfer-grid { grid-template-columns: minmax(0, 1fr); min-width: 0; }
       .settings-transfer-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; min-width: 0; }
       .settings-transfer-actions .btn { width: auto; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
@@ -1399,7 +1411,7 @@ table thead th {
     .import-check { display: inline-flex; align-items: center; gap: .5rem; font-size: .78rem; color: var(--t-ink-2); margin-top: .75rem; cursor: pointer; }
     .import-check input { accent-color: var(--t-brand); width: 16px; height: 16px; }
 
-    /* Bottom utility dock (Excel Loader · Veri Sözleşmesi · Ayarlar) */
+    /* Bottom utility dock (Excel Loader · Veri Sözlüğü · Ayarlar) */
     .app-footer { position: sticky; bottom: 0; z-index: 40; background: rgba(255, 255, 255, .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--t-line); padding: .4rem 1.5rem; font-size: .72rem; color: var(--t-muted); }
     .footer-inner { gap: .75rem 1rem; flex-wrap: wrap; }
     .dock { display: flex; align-items: center; gap: .2rem; flex-wrap: wrap; }
@@ -1431,7 +1443,8 @@ table thead th {
     .vz-stack { width: 100%; max-width: 36px; display: flex; flex-direction: column-reverse; gap: 2px; }
     .vz-stack .vz-seg { width: 100%; height: auto; }
     .vz-stack .vz-seg:last-child { border-radius: 4px 4px 0 0; }
-    .vz-xlab { font-size: .62rem; color: var(--t-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .vz-xlab { font-size: .69rem; color: var(--t-muted); white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
+    .vz-xlab b { display: block; font-weight: 650; }
     .vz-note { font-size: .72rem; color: var(--t-muted); margin-top: .6rem; }
     .vz-empty { color: var(--t-muted); font-size: .8rem; text-align: center; padding: 1.5rem 0; }
     #vzTip { position: fixed; z-index: 1000; pointer-events: none; background: #15133a; color: #fff; font-size: .74rem; line-height: 1.35; padding: .4rem .6rem; border-radius: 8px; box-shadow: 0 10px 24px rgba(0, 0, 0, .25); max-width: 320px; opacity: 0; transition: opacity .08s; }
@@ -2056,13 +2069,13 @@ table thead th {
         <div class="brand-icon">RA</div>
         <div>
           <h1 class="brand-title">İşe Alım Analitiği Paneli</h1>
-          <p class="brand-subtitle">Talent Acquisition (TA) Operasyonları</p>
+          <p class="brand-subtitle">Talepten teklife, adaydan işe başlamaya</p>
         </div>
       </div>
       <div class="header-meta">
         <div class="status-pill">
           <span class="status-dot"></span>
-          <span id="datasetMeta">ise_alim_dummy_data.xlsx · 5,000 Records</span>
+          <span id="datasetMeta">ise_alim_dummy_data.xlsx · 5.000 kayıt</span>
         </div>
       </div>
       <div class="header-actions">
@@ -2083,7 +2096,7 @@ table thead th {
 
     <!-- NAVIGATION TABS -->
     <nav class="nav-tabs-container" id="navTabs">
-      <button type="button" class="nav-tab is-active" data-view="dashboard">
+      <button type="button" class="nav-tab is-active" data-view="dashboard" aria-current="page">
         <span>Yönetici Özeti</span>
       </button>
       <button type="button" class="nav-tab" data-view="cumulative">
@@ -2091,7 +2104,7 @@ table thead th {
         <span class="tab-badge">Tablo</span>
       </button>
       <button type="button" class="nav-tab" data-view="pipeline">
-        <span>Talep Pipeline'ı</span>
+        <span>Talep Aşamaları</span>
         <span class="tab-badge" id="pipelineTabBadge">0</span>
       </button>
       <button type="button" class="nav-tab" data-view="candidates">
@@ -2157,9 +2170,9 @@ table thead th {
             </div>
             <span class="uc-file" id="universityState" role="status">Dosya yüklenmedi</span>
           </div>
-          <p id="universityMigration" role="status" hidden>Önceki sürümün analitiği korundu. Ad, iletişim ve ek form alanları saklanmadığı için gösterilemiyor; tam aday kartları için Excel Yükleme Merkezi’nden yeniden yükleyin. Eksik kimlik veya tarih üretilmez.</p>
+          <p id="universityMigration" role="status" hidden>Önceki sürümün analitiği korundu. Ad, iletişim ve ek form alanları saklanmadığı için gösterilemiyor; tam aday kartları için Excel Yükleme Merkezi’nden yeniden yükleyin. Eksik bilgiler tahmin edilmez, boş kalır.</p>
           <div id="universityBody"></div>
-          <p class="uc-foot">Sheet1 · 37 sütun. Dosya hiçbir sunucuya gönderilmez; dışa aktarılan Excel tablo araması ve filtrelere uyan aday bilgilerini içerir, paylaşmadan önce erişim yetkisini kontrol edin. Taşınabilir HTML üniversitenin yerel aday verisini içermez; sentetik demo ile açılır. Aday bilgileri (ad, iletişim, form cevapları) yalnızca bu bilgisayardaki tarayıcıda saklanır. Ortak bilgisayarda kullanıyorsan işin bitince “Yerel üniversite verisini sil” ile temizle.</p>
+          <p class="uc-foot">Sheet1 · 37 sütun. Dosya hiçbir sunucuya gönderilmez; dışa aktarılan Excel tablo araması ve filtrelere uyan aday bilgilerini içerir, paylaşmadan önce erişim yetkisini kontrol edin. Taşınabilir HTML üniversitenin yerel aday verisini içermez; uydurma örnek veriyle açılır. Aday bilgileri (ad, iletişim, form cevapları) yalnızca bu bilgisayardaki tarayıcıda saklanır. Ortak bir bilgisayardaysanız işiniz bitince “Yerel üniversite verisini sil” ile temizleyin.</p>
         </div>
       </div>
     </section>
@@ -2257,7 +2270,7 @@ table thead th {
         <article class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">İşe Alım Pipeline Hunisi</h3>
+              <h3 class="card-title">İşe Alım Hunisi</h3>
               <p class="card-subtitle">Taleplerin 7 standart süreç aşamasına dağılımı</p>
             </div>
           </div>
@@ -2280,8 +2293,8 @@ table thead th {
         <article class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Recruiter İş Yükü &amp; Verimliliği</h3>
-              <p class="card-subtitle">TA uzmanı başına talepler, duruma göre · ortalama teklif süresi</p>
+              <h3 class="card-title">İşe Alım Uzmanlarının İş Yükü</h3>
+              <p class="card-subtitle">Uzman başına talepler, duruma göre · ortalama teklif süresi</p>
             </div>
           </div>
           <div class="bar-list" id="recruiterWorkload"></div>
@@ -2408,9 +2421,9 @@ table thead th {
 
         <!-- Dimension Controls & Quick Search -->
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; background: var(--slate-50); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--slate-200);">
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-width: 0; max-width: 100%;">
             <span style="font-size: 0.8125rem; font-weight: 600; color: var(--slate-700);">Gruplama:</span>
-            <div style="display: inline-flex; border: 1px solid var(--slate-300); border-radius: var(--radius-sm); overflow: hidden; background: #fff;">
+            <div class="pivot-dims" style="display: inline-flex; max-width: 100%; border: 1px solid var(--slate-300); border-radius: var(--radius-sm); overflow: hidden; background: #fff;">
               <button type="button" class="btn btn-white is-active" data-pivot-dim="unit" style="border: none; border-radius: 0; padding: 0.35rem 0.75rem;">Birim</button>
               <button type="button" class="btn btn-white" data-pivot-dim="responsible" style="border: none; border-radius: 0; border-left: 1px solid var(--slate-200); padding: 0.35rem 0.75rem;">İşe Alım Uzmanı</button>
               <button type="button" class="btn btn-white" data-pivot-dim="level_category" style="border: none; border-radius: 0; border-left: 1px solid var(--slate-200); padding: 0.35rem 0.75rem;">Seviye Kategorisi</button>
@@ -2427,14 +2440,14 @@ table thead th {
           <table class="data-table" id="cumulativeTable">
             <thead>
               <tr>
-                <th class="sortable" data-cum-sort="dim">Grup ↕</th>
-                <th class="sortable" data-cum-sort="total" style="text-align: right;">Toplam Talep ↕</th>
-                <th class="sortable" data-cum-sort="open" style="text-align: right;">Açık (Adet / %) ↕</th>
-                <th class="sortable" data-cum-sort="closed" style="text-align: right;">Kapanan / Dolan ↕</th>
-                <th class="sortable" data-cum-sort="cancelled" style="text-align: right;">İptal ↕</th>
-                <th class="sortable" data-cum-sort="hired" style="text-align: right;">İşe Alınan ↕</th>
-                <th class="sortable" data-cum-sort="offers" style="text-align: right;">Verilen Teklif ↕</th>
-                <th class="sortable" data-cum-sort="avg_time" style="text-align: right;">Ort. Teklif Süresi ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="dim">Grup ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="total" style="text-align: right;">Toplam Talep ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="open" style="text-align: right;">Açık (Adet / %) ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="closed" style="text-align: right;">Kapanan / Dolan ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="cancelled" style="text-align: right;">İptal ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="hired" style="text-align: right;">İşe Alınan ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="offers" style="text-align: right;">Verilen Teklif ↕</th>
+                <th class="sortable" tabindex="0" data-cum-sort="avg_time" style="text-align: right;">Ort. Teklif Süresi ↕</th>
                 <th>En Çok Kullanılan Kanal</th>
               </tr>
             </thead>
@@ -2454,11 +2467,11 @@ table thead th {
       <article class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Talep Aşama Pipeline'ı</h3>
-            <p class="card-subtitle">Açık ve sonuçlanan taleplerin aşama aşama Kanban görünümü</p>
+            <h3 class="card-title">Talep Aşamaları</h3>
+            <p class="card-subtitle">Açık ve sonuçlanan talepler, bulundukları aşamaya göre</p>
           </div>
         </div>
-        <div class="pipeline-board" id="pipelineBoard">
+        <div class="pipeline-board" id="pipelineBoard" role="group" aria-label="Talep aşamaları" tabindex="0">
           <!-- Injected via JS -->
         </div>
       </article>
@@ -2508,7 +2521,7 @@ table thead th {
           </div>
           <div style="display: flex; gap: 0.5rem; align-items: center;">
             <label style="font-size: 0.75rem; color: var(--slate-600);">Sayfa başına satır:</label>
-            <select class="filter-control" id="recordsPageSize" style="padding: 0.2rem 0.5rem;">
+            <select class="filter-control" id="recordsPageSize" aria-label="Sayfa başına satır" style="padding: 0.2rem 0.5rem;">
               <option value="25">25</option>
               <option value="50" selected="">50</option>
               <option value="100">100</option>
@@ -2551,15 +2564,15 @@ table thead th {
       <article class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Veri Sözleşmesi &amp; Metrik Sözlüğü (Data Contract)</h3>
-            <p class="card-subtitle">Verinin panele nasıl alındığını ve KPI'ların nasıl hesaplandığını tanımlayan teknik ve operasyonel kurallar</p>
+            <h3 class="card-title">Veri ve Metrik Sözlüğü</h3>
+            <p class="card-subtitle">Verinin panele nasıl alındığı ve göstergelerin nasıl hesaplandığı</p>
           </div>
         </div>
 
         <!-- Bölüm 1: Genel bakış -->
         <section class="doc-section">
           <h4 class="doc-title">1. Veri Setine Genel Bakış &amp; Teknik Özellikler</h4>
-          <p class="doc-desc">Dashboard, Talent Acquisition (TA) ekibinin işe alım takip çalışma kitabından gelen standart bir veri setiyle çalışır. Her satır bir talebin (PTF) yaşam döngüsünü temsil eder; veri tarayıcıda işlenir ve görselleştirilir.</p>
+          <p class="doc-desc">Pano, işe alım ekibinin takip kitabından gelen standart bir veri setiyle çalışır. Her satır bir talebin (PTF) yaşam döngüsünü temsil eder; veri tarayıcıda işlenir ve görselleştirilir.</p>
           <div class="spec-grid">
             <div class="spec-box">
               <h4>Kullanılan Sayfa</h4>
@@ -2604,7 +2617,7 @@ table thead th {
                 <tr><td><strong>E</strong></td><td><code>status</code></td><td>Talep Durumu</td><td>Metin</td><td>Zorunlu</td><td>Ana durum: <code>Açık</code>, <code>Kapatıldı</code> (doldu), <code>İptal Edildi</code>.</td></tr>
                 <tr><td><strong>F</strong></td><td><code>process_step</code></td><td>Süreç Adımı</td><td>Metin</td><td>Zorunlu</td><td>Güncel işe alım adımı: <code>Teklif Kabul</code>, <code>Ön Eleme</code>, <code>Teklif</code>, <code>Online &amp; Envanter</code>, <code>PSM &amp; Birim</code>.</td></tr>
                 <tr><td><strong>G</strong></td><td><code>hiring_manager</code></td><td>İşe Alım Yöneticisi (Hiring Manager)</td><td>Metin</td><td>Zorunlu</td><td>Rolü talep eden direktör ya da yöneticinin adı.</td></tr>
-                <tr><td><strong>H</strong></td><td><code>responsible</code></td><td>İşe Alım Uzmanı</td><td>Metin</td><td>Zorunlu</td><td>Talebi yürüten Talent Acquisition uzmanı / recruiter.</td></tr>
+                <tr><td><strong>H</strong></td><td><code>responsible</code></td><td>İşe Alım Uzmanı</td><td>Metin</td><td>Zorunlu</td><td>Talebi yürüten işe alım uzmanı.</td></tr>
                 <tr><td><strong>I</strong></td><td><code>comment</code></td><td>Operasyon Notu</td><td>Metin</td><td>İsteğe bağlı</td><td>İşe başlama tarihi, aday ilerlemesi ya da özel proje etiketleri gibi serbest notlar.</td></tr>
                 <tr><td><strong>J</strong></td><td><code>position_start_date</code></td><td>Açılış Tarihi</td><td>Tarih / Seri</td><td>Zorunlu</td><td>PTF'in onaylanıp aday aramaya açıldığı tarih.</td></tr>
                 <tr><td><strong>K</strong></td><td><code>position_level</code></td><td>Pozisyon Seviyesi</td><td>Metin</td><td>Zorunlu</td><td>Kurumsal seviye (ör. <em>Uzman</em>, <em>Uzman Yardımcısı</em>, <em>Sorumlu</em>, <em>Şef</em>).</td></tr>
@@ -2638,13 +2651,13 @@ table thead th {
                   <td><strong>Toplam Talep</strong></td>
                   <td><code>COUNT(records)</code> · aktif filtrelere uyan</td>
                   <td>Adet</td>
-                  <td>TA ekibinin yönettiği toplam işe alım talebini ölçer.</td>
+                  <td>İşe alım ekibinin yönettiği toplam işe alım talebini ölçer.</td>
                 </tr>
                 <tr>
                   <td><strong>Açık Talep</strong></td>
                   <td><code>COUNT(status == "Açık")</code></td>
                   <td>Adet &amp; toplama oranı (%)</td>
-                  <td>Şu an aday aranan ve recruiter takibi gerektiren talepler.</td>
+                  <td>Şu an aday aranan ve işe alım uzmanının takip ettiği talepler.</td>
                 </tr>
                 <tr>
                   <td><strong>Kapanan Talep</strong></td>
@@ -2689,8 +2702,8 @@ table thead th {
 
         <!-- Bölüm 4: Pipeline aşama eşleştirmesi -->
         <section class="doc-section">
-          <h4 class="doc-title">4. Standart Pipeline Hunisi Eşleştirmesi</h4>
-          <p class="doc-desc">Excel'deki Türkçe süreç adımlarının ve durumların 7 standart pipeline aşamasına nasıl eşlendiği:</p>
+          <h4 class="doc-title">4. Standart Huni Eşleştirmesi</h4>
+          <p class="doc-desc">Excel'deki Türkçe süreç adımlarının ve durumların 7 standart aşamaya nasıl eşlendiği:</p>
           <div class="data-table-container">
             <table class="data-table">
               <thead>
@@ -2704,12 +2717,12 @@ table thead th {
                 <tr>
                   <td><span class="pill pill-blue">Yeni &amp; Aday Arama</span></td>
                   <td><code>status == "Açık"</code> ve (<code>process_step == "Aday Arama"</code> ya da henüz aday yok)</td>
-                  <td>Talep onaylandı; recruiter aday havuzunda ve ilan sitelerinde aday arıyor.</td>
+                  <td>Talep onaylandı; işe alım uzmanı aday havuzunda ve ilan sitelerinde aday arıyor.</td>
                 </tr>
                 <tr>
                   <td><span class="pill pill-violet">Ön Eleme</span></td>
                   <td><code>process_step contains "Ön Eleme"</code></td>
-                  <td>Recruiter CV'leri inceliyor ve ilk tanışma görüşmelerini yapıyor.</td>
+                  <td>İşe alım uzmanı CV'leri inceliyor ve ilk tanışma görüşmelerini yapıyor.</td>
                 </tr>
                 <tr>
                   <td><span class="pill pill-violet">Değerlendirme &amp; Test</span></td>
@@ -2749,7 +2762,7 @@ table thead th {
         <div class="card-header settings-header">
           <div>
             <h3 class="card-title">İşe Alım Ayarları</h3>
-            <p class="card-subtitle">Kaynak Excel'i değiştirmeden analiz kapsamını yönetin. Hariç tutulan değerler paneldeki tüm KPI, grafik, pipeline ve tablolara uygulanır ve yalnızca bu tarayıcıda saklanır.</p>
+            <p class="card-subtitle">Kaynak Excel'i değiştirmeden analiz kapsamını yönetin. Hariç tutulan değerler paneldeki tüm gösterge, grafik, aşama ve tablolara uygulanır ve yalnızca bu tarayıcıda saklanır.</p>
           </div>
           <button type="button" class="btn btn-white" id="resetRecruitmentExclusions">Hariç tutmaları sıfırla</button>
         </div>
@@ -2872,14 +2885,14 @@ table thead th {
         <div class="card-header">
           <div>
             <h3 class="card-title">Excel Yükleme Merkezi</h3>
-            <p class="card-subtitle">Recruitment, staj başvuru ve üniversite iş birliği çalışma kitaplarını tek sayfadan yükleyin. Birden fazla Excel dosyasını aynı anda bırakabilirsiniz; her dosya yapısına göre ilgili bölüme işlenir.</p>
+            <p class="card-subtitle">İşe alım, staj başvuru ve üniversite iş birliği çalışma kitaplarını tek sayfadan yükleyin. Birden fazla Excel dosyasını aynı anda bırakabilirsiniz; her dosya yapısına göre ilgili bölüme işlenir.</p>
           </div>
         </div>
 
         <div class="dropzone" id="unifiedExcelDropzone" tabindex="0" role="button" aria-label="Birden fazla Excel dosyasını birlikte yükle">
           <div class="drop-icon">📦</div>
           <div class="drop-title">Birden fazla Excel dosyasını buraya bırakın</div>
-          <p class="drop-sub">veya tıklayıp bilgisayarınızdan seçin (.xlsx, .xlsm, .xls, en fazla 50MB). Dosyalar başlık yapısına göre otomatik ayrılır: işe alım dosyası Recruitment panosuna, staj başvuru dosyası Staj paneline, aday takip dosyası Aday Takip panosuna, 37 sütunlu Sheet1 üniversite dosyası Üniversite İş Birliği panosuna işlenir.</p>
+          <p class="drop-sub">veya tıklayıp bilgisayarınızdan seçin (.xlsx, .xlsm, .xls, en fazla 50MB). Dosyalar başlık yapısına göre otomatik ayrılır: işe alım dosyası İşe Alım panosuna, staj başvuru dosyası Staj paneline, aday takip dosyası Aday Takip panosuna, 37 sütunlu Sheet1 üniversite dosyası Üniversite İş Birliği panosuna işlenir.</p>
           <input type="file" id="unifiedExcelInput" accept=".xlsx,.xlsm,.xls" multiple="" style="display: none;">
         </div>
 
@@ -2908,8 +2921,8 @@ table thead th {
         <div class="intern-live-frame-wrap">
           <p class="drop-sub" style="margin: 0;">SharePoint gömülü önizlemeye izin vermiyor (X-Frame-Options: SAMEORIGIN). Kitabı SharePoint'te açın ya da indirip aşağıdan yükleyin.</p>
           <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
-            <a id="recruitmentLiveOpen" class="btn btn-white" href="https://igairportaero-my.sharepoint.com/:x:/g/personal/furkan_cakmak_igairport_aero/IQDHYNfzo2bAT7yoJKW6Q9cBARs_TyxhYtNL5vT7AvV4aO8?e=wSB2tT&amp;ovuser=5aa63893-b271-4562-b8b5-ddf329374aca%2Ceda.kartal%40igairport.aero" target="_blank" rel="noopener">🔗 SharePoint'te aç</a>
-            <a id="recruitmentLiveDownload" class="btn btn-white" href="https://igairportaero-my.sharepoint.com/:x:/g/personal/furkan_cakmak_igairport_aero/IQDHYNfzo2bAT7yoJKW6Q9cBARs_TyxhYtNL5vT7AvV4aO8?e=wSB2tT&amp;ovuser=5aa63893-b271-4562-b8b5-ddf329374aca%2Ceda.kartal%40igairport.aero&amp;download=1" rel="noopener">📥 Güncel Excel'i indir</a>
+            <a id="recruitmentLiveOpen" class="btn btn-white" href="https://igairportaero-my.sharepoint.com/:x:/g/personal/furkan_cakmak_igairport_aero/IQDHYNfzo2bAT7yoJKW6Q9cBARs_TyxhYtNL5vT7AvV4aO8?e=wSB2tT" target="_blank" rel="noopener">🔗 SharePoint'te aç</a>
+            <a id="recruitmentLiveDownload" class="btn btn-white" href="https://igairportaero-my.sharepoint.com/:x:/g/personal/furkan_cakmak_igairport_aero/IQDHYNfzo2bAT7yoJKW6Q9cBARs_TyxhYtNL5vT7AvV4aO8?e=wSB2tT&amp;download=1" rel="noopener">📥 Güncel Excel'i indir</a>
           </div>
         </div>
 
@@ -3044,7 +3057,7 @@ table thead th {
 
         <div class="dashboard-grid-3">
           <article class="card"><div class="card-header"><div><h3 class="card-title">Kaynak Etkinliği</h3><p class="card-subtitle">Kaynağa göre aday ve sonuç</p></div></div><div id="ctSources"></div></article>
-          <article class="card"><div class="card-header"><div><h3 class="card-title">Recruiter Performansı</h3><p class="card-subtitle">Aday hacmi, sonuç ve ortalama işe alım süresi</p></div></div><div id="ctRecruiters"></div></article>
+          <article class="card"><div class="card-header"><div><h3 class="card-title">İşe Alım Uzmanı Performansı</h3><p class="card-subtitle">Aday hacmi, sonuç ve ortalama işe alım süresi</p></div></div><div id="ctRecruiters"></div></article>
           <article class="card"><div class="card-header"><div><h3 class="card-title">Referans Kanalı</h3><p class="card-subtitle">Başvuru, departman ve referans veren kişiler</p></div></div><div id="ctRefs"></div></article>
         </div>
 
@@ -3239,7 +3252,7 @@ table thead th {
   <!-- APP FOOTER -->
   <div id="mrBg" class="mr-bg" hidden=""></div>
   <div id="mrModal" class="mr-modal" role="dialog" aria-modal="true" aria-labelledby="mrTitle" hidden="">
-    <header><div><h3 id="mrTitle">Dönem raporu</h3><p>Seçtiğiniz aylar için tek bir toplu PDF rapor hazırlanır. Dashboard'daki veriler değişmez.</p></div><button type="button" id="mrClose" class="mr-x" aria-label="Kapat">✕</button></header>
+    <header><div><h3 id="mrTitle">Dönem raporu</h3><p>Seçtiğiniz aylar için tek bir toplu PDF rapor hazırlanır. Panodaki veriler değişmez.</p></div><button type="button" id="mrClose" class="mr-x" aria-label="Kapat">✕</button></header>
     <div class="mr-body">
       <label class="mr-f" for="mrPeriod">Rapor dönemi</label>
       <select id="mrPeriod" class="filter-control"><option value="month">Aylık</option><option value="quarter">Çeyreklik</option><option value="year">Yıllık</option></select>
@@ -3261,7 +3274,7 @@ table thead th {
           <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M17 8l-5-5-5 5M12 3v12"></path></svg>Excel Yükleyici
         </button>
         <button type="button" class="dock-btn" data-view="contract" title="Alan sözlüğü ve metrik formülleri">
-          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>Veri Sözleşmesi
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>Veri Sözlüğü
         </button>
         <button type="button" class="dock-btn" data-view="settings" title="Analiz kapsamı ve hariç tutmalar">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>Ayarlar
@@ -3383,26 +3396,35 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         .replaceAll("'", "&#039;");
     }
 
+    // Filters, charts and counts fold the same few hundred status, unit and channel names again and again.
+    const FOLDED = new Map();
     function fold(val) {
-      return String(val == null ? "" : val)
+      const raw = String(val == null ? "" : val);
+      let folded = FOLDED.get(raw);
+      if (folded !== undefined) return folded;
+      folded = raw
         .trim()
         .toLocaleLowerCase("tr-TR")
         .replaceAll("ı", "i")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/\s+/g, " ");
+      if (FOLDED.size > 20000) FOLDED.clear();
+      FOLDED.set(raw, folded);
+      return folded;
     }
 
     function text(val) {
       if (val == null) return "";
-      if (val instanceof Date) return val.toISOString().slice(0, 10);
+      if (val instanceof Date) { const day = parseAnyDate(val); return day ? toIsoDay(day) : ""; }
       return String(val).trim().replace(/\s+/g, " ");
     }
 
+    const NUMBER_FORMATS = {};
     function formatNumber(val, digits = 0) {
       const num = Number(val);
       if (!Number.isFinite(num)) return "—";
-      return new Intl.NumberFormat("tr-TR", { maximumFractionDigits: digits }).format(num);
+      return (NUMBER_FORMATS[digits] ||= new Intl.NumberFormat("tr-TR", { maximumFractionDigits: digits })).format(num);
     }
 
     // ---- ORTAK TARİH AYRIŞTIRICI ----
@@ -3494,6 +3516,8 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       items.forEach(it => segs.forEach(s => { totals[s.key] = (totals[s.key] || 0) + (it.counts[s.key] || 0); }));
       return totals;
     }
+    // The segments show their figures on hover only; this gives the same text to assistive technology.
+    const vzSummary = (name, parts) => `role="img" aria-label="${escapeHtml(`${name}: ${parts.map(([s, n]) => `${s.label} ${formatNumber(n)}`).join(", ") || "0"}`)}"`;
     function vzStackedRows(items, segs, opts = {}) {
       if (!items.length) return `<div class="vz-empty">${escapeHtml(opts.empty || "Veri yok")}</div>`;
       const max = opts.max || Math.max(1, ...items.map(it => it.total));
@@ -3501,7 +3525,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       return legend + `<div class="vz-rows">${items.map(it => {
         const width = opts.percent ? 100 : (it.total / max * 100);
         const parts = segs.map(s => [s, it.counts[s.key] || 0]).filter(([, n]) => n > 0);
-        return `<div class="vz-row"><span class="vz-row-name" title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</span><span class="vz-row-val">${it.valueHtml != null ? it.valueHtml : formatNumber(it.total)}</span><div class="vz-track"><div class="vz-bar" style="width:${Math.max(0.6, width).toFixed(2)}%">${parts.map(([s, n]) => `<span class="vz-seg" style="flex:${n} 1 0;background:${s.color}" data-tip="${escapeHtml(`${it.name} · ${s.label}: ${formatNumber(n)} (%${formatNumber(n / (it.total || 1) * 100, 1)})`)}"></span>`).join("")}</div></div></div>`;
+        return `<div class="vz-row"><span class="vz-row-name" title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</span><span class="vz-row-val">${it.valueHtml != null ? it.valueHtml : formatNumber(it.total)}</span><div class="vz-track" ${vzSummary(it.name, parts)}><div class="vz-bar" style="width:${Math.max(0.6, width).toFixed(2)}%">${parts.map(([s, n]) => `<span class="vz-seg" style="flex:${n} 1 0;background:${s.color}" data-tip="${escapeHtml(`${it.name} · ${s.label}: ${formatNumber(n)} (%${formatNumber(n / (it.total || 1) * 100, 1)})`)}"></span>`).join("")}</div></div></div>`;
       }).join("")}</div>`;
     }
     function vzStackedCols(cols, segs, opts = {}) {
@@ -3509,10 +3533,10 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const height = opts.height || 170;
       const max = Math.max(1, ...cols.map(c => c.total));
       const legend = opts.legend === false ? "" : vzLegend(segs, vzTotals(cols, segs));
-      return legend + `<div class="vz-cols">${cols.map(c => {
+      return legend + `<div class="vz-cols" role="group" aria-label="Aylara göre sütunlar" tabindex="0">${cols.map(c => {
         const parts = segs.map(s => [s, c.counts[s.key] || 0]).filter(([, n]) => n > 0);
         const tipTotal = `${c.tipLabel || c.label}: toplam ${formatNumber(c.total)}`;
-        return `<div class="vz-col"><div class="vz-stack" style="height:${Math.max(c.total ? 3 : 0, c.total / max * height).toFixed(1)}px" data-tip="${escapeHtml(tipTotal)}">${parts.map(([s, n]) => `<span class="vz-seg" style="flex:${n} 1 0;background:${s.color}" data-tip="${escapeHtml(`${c.tipLabel || c.label} · ${s.label}: ${formatNumber(n)}`)}"></span>`).join("")}</div><span class="vz-xlab">${escapeHtml(c.label)}</span></div>`;
+        return `<div class="vz-col"><div class="vz-stack" ${vzSummary(c.tipLabel || c.label, parts)} style="height:${Math.max(c.total ? 3 : 0, c.total / max * height).toFixed(1)}px" data-tip="${escapeHtml(tipTotal)}">${parts.map(([s, n]) => `<span class="vz-seg" style="flex:${n} 1 0;background:${s.color}" data-tip="${escapeHtml(`${c.tipLabel || c.label} · ${s.label}: ${formatNumber(n)}`)}"></span>`).join("")}</div><span class="vz-xlab">${escapeHtml(c.label)}${c.year ? `<b>${escapeHtml(c.year)}</b>` : ""}</span></div>`;
       }).join("")}</div>`;
     }
     function vzBindTooltip() {
@@ -3520,7 +3544,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       if (!tip) {
         tip = document.createElement("div");
         tip.id = "vzTip";
-        tip.setAttribute("role", "tooltip");
+        tip.setAttribute("aria-hidden", "true"); // each bar already tells its figures in its own label
         document.body.appendChild(tip);
       }
       const place = event => {
@@ -3609,7 +3633,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       return `<div class="hm-legend">${labels.map((l, i) => `<span><i class="hm-c hm-${i + 1}"></i>${escapeHtml(l)}</span>`).join("")}</div>
         <div class="hm-wrap"><div class="hm" style="grid-template-columns: minmax(110px, 210px) repeat(${cols.length}, minmax(30px, 1fr))">
           <span></span>${cols.map((c, i) => `<span class="hm-col${opts.nowCol === i ? " hm-now" : ""}">${escapeHtml(c)}</span>`).join("")}
-          ${rows.map(r => `<span class="hm-row" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</span>${r.cells.map((n, i) => `<span class="hm-c hm-${level(n)}" data-tip="${escapeHtml(`${r.name} · ${tipCols[i]}: ${formatNumber(n)} ${opts.unit || ""}`.trim())}"></span>`).join("")}`).join("")}
+          ${rows.map(r => `<span class="hm-row" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</span>${r.cells.map((n, i) => { const tip = escapeHtml(`${r.name} · ${tipCols[i]}: ${formatNumber(n)} ${opts.unit || ""}`.trim()); return `<span class="hm-c hm-${level(n)}" role="img" aria-label="${tip}" data-tip="${tip}"></span>`; }).join("")}`).join("")}
         </div></div>${opts.note ? `<p class="vz-note">${opts.note}</p>` : ""}`;
     }
 
@@ -3638,12 +3662,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const records = filteredRecords();
       const open = records.filter(r => isOpenStatus(r.status)).length;
       const pending = records.filter(r => r.offer_pending).length;
-      const now = new Date();
-      const overdue = records.filter(r => {
-        if (!isOpenStatus(r.status)) return false;
-        const start = parseExcelDate(r.position_start_date);
-        return start && (now - start) / 86400000 > 60;
-      }).length;
+      const overdue = records.filter(r => isOpenStatus(r.status) && openAgeDays(r, today) > 60).length;
       const chips = [
         { n: formatNumber(open), l: "açık talep", go: "pipeline" },
         { n: formatNumber(pending), l: "bekleyen teklif", go: "records" },
@@ -3746,6 +3765,10 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       return `${d.getFullYear()}-${month}`;
     }
 
+    // İngilizce kitaplardaki durumlar ekranda Türkçe görünür; veri değişmez.
+    function statusTr(status) {
+      return { open: "Açık", closed: "Kapatıldı", cancelled: "İptal", canceled: "İptal" }[fold(status)] || status;
+    }
     function isOpenStatus(status) {
       const s = fold(status);
       return s === "acik" || s === "open" || s.includes("active");
@@ -3776,6 +3799,12 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       return "Ön Eleme";
     }
 
+    // Whole days a requisition has been open on the given day.
+    function openAgeDays(record, now = istanbulToday()) {
+      const start = parseExcelDate(record.position_start_date);
+      return start ? Math.round((now - start) / 86400000) : null;
+    }
+
     function calculateLeadTimeDays(startDateVal, offerDateVal) {
       const start = parseExcelDate(startDateVal);
       const offer = parseExcelDate(offerDateVal);
@@ -3787,6 +3816,11 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     function average(numbers) {
       const valid = numbers.filter(n => n != null && !isNaN(n));
       return valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
+    }
+
+    // Sortable headers work from the keyboard too (Enter / Space, see initEvents).
+    function setAriaSort(th, active, ascending) {
+      if (active) th.setAttribute("aria-sort", ascending ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
     }
 
     function toast(message, type = "info") {
@@ -3854,7 +3888,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       };
     }
 
-    function applyPayload(payload) {
+    function applyPayload(payload, { render = true } = {}) {
       const normalized = normalizePayload(payload);
       state.headers = normalized.headers;
       state.records = normalized.records;
@@ -3866,7 +3900,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
 
       populateFilterOptions();
       renderSettings();
-      renderAll();
+      if (render) renderAll();
     }
 
     function uniqueValues(field, records = state.records) {
@@ -3955,7 +3989,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       } else if (selected.length === 0) {
         label.textContent = "Seçim yok";
       } else if (selected.length === 1) {
-        label.textContent = selected[0];
+        label.textContent = field === "status" ? statusTr(selected[0]) : selected[0];
       } else {
         label.textContent = `${selected.length} seçili`;
       }
@@ -3971,14 +4005,14 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const draft = state.filterDrafts[field];
       const search = popover.querySelector("[data-multi-search]");
       const query = fold(search?.value || "");
-      const visible = options.filter(value => !query || fold(value).includes(query));
+      const visible = options.filter(value => !query || fold(value).includes(query) || (field === "status" && fold(statusTr(value)).includes(query)));
       const list = popover.querySelector("[data-multi-options]");
       const count = popover.querySelector("[data-multi-count]");
       if (list) {
         list.innerHTML = visible.length ? visible.map(value => `
           <label class="multi-filter-option">
             <input type="checkbox" data-multi-option value="${escapeHtml(value)}" ${draft.has(value) ? "checked" : ""}>
-            <span>${escapeHtml(value)}</span>
+            <span>${escapeHtml(field === "status" ? statusTr(value) : value)}</span>
           </label>
         `).join("") : '<div class="multi-filter-empty">Eşleşen değer yok.</div>';
       }
@@ -4175,14 +4209,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const avgWeeks = avgDays != null ? (avgDays / 7) : null;
 
       // SLA Alert: Open > 60 days
-      const now = new Date();
-      const overdue = records.filter(r => {
-        if (!isOpenStatus(r.status)) return false;
-        const start = parseExcelDate(r.position_start_date);
-        if (!start) return false;
-        const age = (now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
-        return age > 60;
-      }).length;
+      const overdue = records.filter(r => isOpenStatus(r.status) && openAgeDays(r) > 60).length;
 
       const kpiData = [
         { label: "Toplam Talep", val: formatNumber(total), sub: "Aktif filtrelere uyan", badge: "Kapsam", color: "var(--blue-500)" },
@@ -4191,7 +4218,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         { label: "İşe Alınanlar", val: formatNumber(hired), sub: `${formatNumber(hired)} aday işe başladı`, badge: "Yetenek", color: "var(--green-600)" },
         { label: "İptal / Düşen", val: formatNumber(cancelled), sub: `%${formatNumber(total ? cancelled/total*100 : 0, 1)} kayıp oranı`, badge: "İptal", color: "var(--red-500)" },
         { label: "Teklif Kabul Oranı", val: `%${formatNumber(acceptRate, 1)}`, sub: `${formatNumber(acceptedOffers)} kabul / ${formatNumber(offers)} teklif · ${formatNumber(pendingOffers)} bekliyor`, badge: "Dönüşüm", color: "var(--violet-500)" },
-        { label: "Ort. Teklif Süresi (Time-to-Offer)", val: avgDays != null ? `${Math.round(avgDays)} gün` : "—", sub: avgWeeks != null ? `≈ ${formatNumber(avgWeeks, 1)} hafta · PTF onayı → teklif` : "PTF onayı → teklif", badge: "Süre", color: "var(--amber-500)" },
+        { label: "Ort. Teklif Süresi", val: avgDays != null ? `${Math.round(avgDays)} gün` : "—", sub: avgWeeks != null ? `≈ ${formatNumber(avgWeeks, 1)} hafta · PTF onayı → teklif` : "PTF onayı → teklif", badge: "Süre", color: "var(--amber-500)" },
         { label: "SLA Aşımı (&gt;60 gün)", val: formatNumber(overdue), sub: "2 aydan uzun süredir açık talepler", badge: "SLA Riski", color: overdue > 0 ? "var(--red-600)" : "var(--slate-400)" }
       ];
 
@@ -4258,7 +4285,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
             <div class="legend-item">
               <div class="legend-left">
                 <span class="legend-swatch" style="background: ${donutColor(item.label)}"></span>
-                <span>${escapeHtml(item.label)}</span>
+                <span>${escapeHtml(statusTr(item.label))}</span>
               </div>
               <strong>${formatNumber(item.val)} (%${formatNumber(item.val / total * 100, 1)})</strong>
             </div>
@@ -4282,7 +4309,9 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         const avg = average(recs.map(r => r.lead_time_days));
         return `${formatNumber(recs.length)} <small>· ${formatNumber(counts.closed || 0)} kapandı${avg != null ? ` · ort. ${formatNumber(avg / 7, 1)} hf` : ""}</small>`;
       });
-      $("#recruiterWorkload").innerHTML = vzStackedRows(items, STATUS_SEGS, { empty: "Veri yok" });
+      const recruiterCount = new Set(records.map(r => text(r.responsible) || "Atanmamış")).size;
+      $("#recruiterWorkload").innerHTML = vzStackedRows(items, STATUS_SEGS, { empty: "Veri yok" }) +
+        (recruiterCount > items.length ? `<p class="vz-note">${recruiterCount} uzmandan talebi en çok olan ${items.length} kişi gösteriliyor.</p>` : "");
     }
 
     const GENDER_SEGS = [
@@ -4324,10 +4353,13 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const cols = keys.map(key => {
         const [y, m] = key.split("-").map(Number);
         const counts = map.get(key);
-        return { label: `${MONTH_SHORT_EN[m - 1]} ${String(y).slice(2)}`, tipLabel: `${MONTH_SHORT_EN[m - 1]} ${y}`, counts, total: Object.values(counts).reduce((a, b) => a + b, 0) };
+        return { label: MONTH_SHORT_EN[m - 1], year: m === 1 || key === keys[0] ? String(y) : "\u00a0", tipLabel: `${MONTH_SHORT_EN[m - 1]} ${y}`, counts, total: Object.values(counts).reduce((a, b) => a + b, 0) };
       });
-      $("#monthlyTrend").innerHTML = vzStackedCols(cols, STATUS_SEGS, { empty: "Tarih bilgisi yok" }) +
+      $("#monthlyTrend").innerHTML = vzStackedCols(cols, STATUS_SEGS, { empty: "Tarih bilgisi yok", height: 240 }) +
         (map.size > 18 ? `<p class="vz-note">${map.size} ayın son 18 ayı gösteriliyor.</p>` : "");
+      // A phone shows ten of the months at once: start with the newest.
+      const months = $("#monthlyTrend .vz-cols");
+      if (months) months.scrollLeft = months.scrollWidth;
     }
 
     function renderLevelOutcome(records) {
@@ -4381,7 +4413,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
           <td>${formatNumber(item.total)}</td>
           <td><span class="pill pill-blue">${formatNumber(item.open)}</span></td>
           <td><span class="pill pill-green">${formatNumber(item.hired)}</span></td>
-          <td>${item.avg ? `${formatNumber(item.avg / 7, 1)} hf` : "—"}</td>
+          <td>${item.avg != null ? `${formatNumber(item.avg / 7, 1)} hf` : "—"}</td>
         </tr>
       `).join("") : `<tr><td colspan="5" style="text-align: center; color: var(--slate-400);">Pozisyon kaydı yok</td></tr>`;
     }
@@ -4390,13 +4422,13 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       const missingPTF = records.filter(r => !text(r.ptf) || /^\*+$/.test(text(r.ptf))).length;
       const missingUnit = records.filter(r => !text(r.unit)).length;
       const missingResp = records.filter(r => !text(r.responsible)).length;
-      const missingDate = records.filter(r => !text(r.position_start_date)).length;
-      const missingOffer = records.filter(r => isClosedStatus(r.status) && !text(r.offer_date)).length;
+      const missingDate = records.filter(r => !parseExcelDate(r.position_start_date)).length;
+      const missingOffer = records.filter(r => isClosedStatus(r.status) && !r.has_offer).length;
 
       const items = [
         { label: "Maskeli / Genel PTF (***)", count: missingPTF, note: "Toplu güvenlik ve hizmet alımları" },
         { label: "Birimi Atanmamış", count: missingUnit, note: "Birim bilgisi eksik" },
-        { label: "İşe Alım Uzmanı Atanmamış", count: missingResp, note: "Recruiter alanı boş" },
+        { label: "İşe Alım Uzmanı Atanmamış", count: missingResp, note: "Uzman alanı boş" },
         { label: "Açılış Tarihi Eksik", count: missingDate, note: "Talep onay tarihi yok" },
         { label: "Teklif Tarihi Olmadan Kapanan", count: missingOffer, note: "Teklif süresi hesaplanamıyor" }
       ];
@@ -4413,27 +4445,13 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     }
 
     // VIEW 2: CUMULATIVE SUMMARY TABLE (PIVOT)
-    function renderCumulativeSummary() {
-      const records = filteredRecords();
+    function cumulativeGroups(records) {
       const dim = state.cumulativeDimension || "unit";
       const q = fold(state.cumulativeSearch);
-
       const groups = new Map();
       records.forEach(r => {
         const key = text(r[dim]) || "Belirtilmemiş";
-        if (!groups.has(key)) {
-          groups.set(key, {
-            key,
-            total: 0,
-            open: 0,
-            closed: 0,
-            cancelled: 0,
-            hired: 0,
-            offers: 0,
-            leadTimes: [],
-            channels: {}
-          });
-        }
+        if (!groups.has(key)) groups.set(key, { key, total: 0, open: 0, closed: 0, cancelled: 0, hired: 0, offers: 0, leadTimes: [], channels: {} });
         const g = groups.get(key);
         g.total += 1;
         if (isOpenStatus(r.status)) g.open += 1;
@@ -4442,40 +4460,31 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         if (hasHiredEmployee(r.hired_employee)) g.hired += 1;
         if (r.has_offer) g.offers += 1;
         if (r.lead_time_days != null) g.leadTimes.push(r.lead_time_days);
-
         const ch = text(r.resource) || "Belirtilmemiş";
         g.channels[ch] = (g.channels[ch] || 0) + 1;
       });
+      const list = Array.from(groups.values()).map(g => ({
+        ...g,
+        avgDays: average(g.leadTimes),
+        topChannel: Object.entries(g.channels).sort((a, b) => b[1] - a[1])[0]?.[0] || "—"
+      })).filter(g => !q || fold(g.key).includes(q) || fold(g.topChannel).includes(q));
 
-      let list = Array.from(groups.values()).map(g => {
-        let topChannel = "—";
-        let topChanCount = 0;
-        Object.entries(g.channels).forEach(([ch, count]) => {
-          if (count > topChanCount) { topChannel = ch; topChanCount = count; }
-        });
-        return {
-          ...g,
-          avgDays: average(g.leadTimes),
-          topChannel
-        };
+      const column = state.cumulativeSortCol || "total";
+      const sortKey = column === "dim" ? "key" : column === "avg_time" ? "avgDays" : column;
+      const direction = state.cumulativeSortAsc ? 1 : -1;
+      return list.sort((a, b) => {
+        const va = a[sortKey], vb = b[sortKey];
+        if (typeof va === "string") return va.localeCompare(vb, "tr") * direction;
+        // Groups without a value stay last in either direction.
+        if (va == null || vb == null) return (va == null) - (vb == null);
+        return (va - vb) * direction;
       });
+    }
 
-      if (q) {
-        list = list.filter(g => fold(g.key).includes(q) || fold(g.topChannel).includes(q));
-      }
-
-      // Sorting
-      const sortKey = state.cumulativeSortCol || "total";
-      const isAsc = state.cumulativeSortAsc;
-      list.sort((a, b) => {
-        let va = a[sortKey];
-        let vb = b[sortKey];
-        if (sortKey === "dim") { va = a.key; vb = b.key; }
-        if (typeof va === "string") return isAsc ? va.localeCompare(vb, "tr") : vb.localeCompare(va, "tr");
-        va = va == null ? -999999 : va;
-        vb = vb == null ? -999999 : vb;
-        return isAsc ? va - vb : vb - va;
-      });
+    function renderCumulativeSummary() {
+      const records = filteredRecords();
+      const list = cumulativeGroups(records);
+      $$("[data-cum-sort]").forEach(th => setAriaSort(th, th.dataset.cumSort === (state.cumulativeSortCol || "total"), state.cumulativeSortAsc));
 
       // Grand Totals
       const grandTotal = records.length;
@@ -4516,39 +4525,25 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       `;
     }
 
+    // Semicolon separated: what Excel opens as columns in Türkiye. Text that a spreadsheet
+    // would run as a formula gets a leading apostrophe.
+    function csvCell(value) {
+      if (typeof value === "number") return String(value).replace(".", ",");
+      let cell = String(value ?? "");
+      if (/^[=+\-@\t\r]/.test(cell)) cell = "'" + cell;
+      return /[;"\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell;
+    }
+
     function exportCumulativeCSV() {
-      const records = filteredRecords();
-      const dim = state.cumulativeDimension || "unit";
-      const groups = new Map();
-      records.forEach(r => {
-        const key = text(r[dim]) || "Belirtilmemiş";
-        if (!groups.has(key)) groups.set(key, { key, total: 0, open: 0, closed: 0, cancelled: 0, hired: 0, offers: 0, days: [] });
-        const g = groups.get(key);
-        g.total += 1;
-        if (isOpenStatus(r.status)) g.open += 1;
-        if (isClosedStatus(r.status)) g.closed += 1;
-        if (isCancelledStatus(r.status)) g.cancelled += 1;
-        if (hasHiredEmployee(r.hired_employee)) g.hired += 1;
-        if (r.has_offer) g.offers += 1;
-        if (r.lead_time_days != null) g.days.push(r.lead_time_days);
-      });
-
       const headers = ["Grup", "Toplam_Talep", "Acik_Talep", "Kapanan_Talep", "Iptal_Talep", "Ise_Alinan", "Verilen_Teklif", "Ort_Teklif_Suresi_Gun"];
-      const rows = Array.from(groups.values()).map(g => {
-        const avg = average(g.days);
-        return [
-          `"${g.key.replace(/"/g, '""')}"`,
-          g.total, g.open, g.closed, g.cancelled, g.hired, g.offers,
-          avg != null ? Math.round(avg) : ""
-        ].join(",");
-      });
-
-      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const rows = cumulativeGroups(filteredRecords()).map(g =>
+        [g.key, g.total, g.open, g.closed, g.cancelled, g.hired, g.offers, g.avgDays != null ? Math.round(g.avgDays) : ""]);
+      const csvContent = "\uFEFF" + [headers, ...rows].map(row => row.map(csvCell).join(";")).join("\r\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `IseAlim_Ozet_${dim}_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `IseAlim_Ozet_${state.cumulativeDimension || "unit"}_${toIsoDay(istanbulToday())}.csv`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -4583,8 +4578,8 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
               <span>${escapeHtml(stage)}</span>
               <span class="pipeline-count">${formatNumber(items.length)}</span>
             </div>
-            <div class="pipeline-stack">
-              ${cards || '<div style="color: var(--slate-400); text-align: center; margin-top: 1rem;">Talep yok</div>'}
+            <div class="pipeline-stack" role="group" aria-label="${escapeHtml(stage)}" tabindex="0">
+              ${cards || '<div style="color: var(--slate-600); text-align: center; margin-top: 1rem;">Talep yok</div>'}
               ${items.length > 35 ? `<div style="font-size: 0.725rem; text-align: center; color: var(--slate-500); padding: 0.5rem;">${formatNumber(items.length)} talebin 35'i gösteriliyor</div>` : ""}
             </div>
           </div>
@@ -4617,7 +4612,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         </tr>
       `).join("") : `<tr><td colspan="8" style="text-align: center; color: var(--slate-400); padding: 2rem;">Aktif filtrelerde işe alınan aday yok</td></tr>`;
 
-      $("#candidatesPageInfo").textContent = `${formatNumber(records.length)} işe alımdan ${start + 1}–${Math.min(start + size, records.length)} gösteriliyor`;
+      $("#candidatesPageInfo").textContent = `${formatNumber(records.length)} işe alımdan ${records.length ? start + 1 : 0}–${Math.min(start + size, records.length)} gösteriliyor`;
       renderPagination("#candidatesPagination", state.candidatePage, pages, p => {
         state.candidatePage = p;
         renderCandidates();
@@ -4641,7 +4636,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
           <td><code>${escapeHtml(text(r.ptf))}</code></td>
           <td>${escapeHtml(text(r.unit))}</td>
           <td><strong>${escapeHtml(text(r.position_name))}</strong></td>
-          <td><span class="pill ${isOpenStatus(r.status) ? "pill-blue" : (fold(r.status).includes("kapat") ? "pill-green" : "pill-red")}">${escapeHtml(text(r.status))}</span></td>
+          <td><span class="pill ${isOpenStatus(r.status) ? "pill-blue" : (isClosedStatus(r.status) ? "pill-green" : "pill-red")}">${escapeHtml(statusTr(text(r.status)))}</span></td>
           <td>${escapeHtml(text(r.process_step))}</td>
           <td>${escapeHtml(text(r.hiring_manager))}</td>
           <td>${escapeHtml(text(r.responsible))}</td>
@@ -4654,7 +4649,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         </tr>
       `).join("") : `<tr><td colspan="14" style="text-align: center; color: var(--slate-400); padding: 2rem;">Eşleşen kayıt yok</td></tr>`;
 
-      $("#recordsPageInfo").textContent = `${formatNumber(records.length)} kayıttan ${start + 1}–${Math.min(start + size, records.length)} gösteriliyor`;
+      $("#recordsPageInfo").textContent = `${formatNumber(records.length)} kayıttan ${records.length ? start + 1 : 0}–${Math.min(start + size, records.length)} gösteriliyor`;
       renderPagination("#recordsPagination", state.recordPage, pages, p => {
         state.recordPage = p;
         renderRecords();
@@ -4682,7 +4677,8 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     function renderAll() {
       renderGlobalFilterBadge();
       const filtered = filteredRecords();
-      $("#datasetMeta").textContent = `${state.sourceFile} · ${formatNumber(filtered.length)} / ${formatNumber(state.records.length)} kayıt`;
+      const sample = state.sourceFile === "ise_alim_dummy_data.xlsx" ? " · uydurma örnek veri, gerçek kişi yok" : "";
+      $("#datasetMeta").textContent = `${state.sourceFile} · ${formatNumber(filtered.length)} / ${formatNumber(state.records.length)} kayıt${sample}`;
       $("#footerDataset").textContent = `${state.sourceFile} · ${formatNumber(state.records.length)} satır yüklendi · Salt okunur tek sayfa uygulama`;
       $("#pipelineTabBadge").textContent = formatNumber(filtered.length);
 
@@ -4726,7 +4722,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         const blob = new Blob([output], { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+        const stamp = toIsoDay(istanbulToday()).replace(/-/g, "");
         link.href = url;
         link.download = `Recruitment_Dashboard_Portable_${stamp}.html`;
         document.body.appendChild(link);
@@ -4753,7 +4749,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
           ? sheet["!data"][row]?.[col]
           : sheet[XLSX.utils.encode_cell({ r: row, c: col })];
         if (headers.some((h, c) => headerText(cell(0, c)?.v) !== headerText(h))) {
-          throw new Error(`${name} başlık şeması beklenen sütunlarla eşleşmiyor.`);
+          throw new Error(`${name} başlıkları beklenen sütunlarla eşleşmiyor.`);
         }
         // !ref can be A1:V1048561 from formatting alone. Only cells with a name
         // determine the last record; never walk the million-row declared extent.
@@ -5013,7 +5009,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       for (const [id, field] of [["#referencedInterviewChart", "MÜLAKAT SONUCU"], ["#referencedFinalChart", "FİNAL"], ["#referencedMmpiChart", "MMPI"], ["#referencedWallChart", "WALL STREET"], ["#referencedContractChart", "SÖZLEŞME TÜRÜ"], ["#referencedCallbackChart", "GERİ DÖNÜŞ"]]) {
         chart(id, filtered.map(row => ({ value: row.cells[field]?.trim() || "" })), field, shown);
       }
-      const quality = analyzeReferencedQuality(filtered, { today: new Date().toISOString().slice(0, 10) });
+      const quality = analyzeReferencedQuality(filtered, { today: toIsoDay(istanbulToday()) });
       const summary = $("#referencedQualitySummary"); summary.replaceChildren();
       [[`Filtreli aday: ${formatNumber(shown)}`], [`Sorunlu kayıt: ${formatNumber(quality.counts.withIssues)}`], [`Eksik tarih: ${formatNumber(quality.counts.missing)}`], [`Geçersiz tarih: ${formatNumber(quality.counts.invalid)}`], [`Sıra dışı kronoloji: ${formatNumber(quality.counts.reversed)}`], [`Gelecek tarih: ${formatNumber(quality.counts.future)}`]].forEach(([text]) => {
         const chip = document.createElement("span"); chip.className = "ref-quality-chip"; chip.textContent = text; summary.append(chip);
@@ -5119,7 +5115,9 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         sourceFile: sourceName,
         sheetName: targetSheet,
         headers: matrix[0] || [],
-        rows: matrix.slice(1)
+        // Date cells become plain days. As Date objects the portable export would write them
+        // as UTC instants, which in Türkiye fall on the day before.
+        rows: matrix.slice(1).map(row => row.map(value => value instanceof Date ? text(value) : value))
       };
 
       applyPayload(payload);
@@ -5173,7 +5171,10 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         $("#referencedDropzone").classList.add("is-loaded");
         $("#referencedDropzone .drop-title").textContent = "Başka Excel yükle";
         $("#referenceRecentBadge").textContent = formatNumber(parsed[referencedName].rows.length);
-        $("#referencedSearch").value = "";
+        // A filter value of the previous file may not exist in this one.
+        referencedFilters = { position: "", result: "", year: "", ref: "" };
+        referencedQualityQuery = "";
+        ["#referencedSearch", "#referencedSearchTop", "#referencedQualitySearch"].forEach(id => { $(id).value = ""; });
         renderReferencedSheet();
         navigate("reference-recent");
         return { file: file.name, kind: "referenced", detail: Object.entries(parsed).map(([name, data]) => `${name}: ${formatNumber(data.rows.length)} aday`).join(" · ") };
@@ -5197,7 +5198,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         const count = loadCandidateTracking(detected.candidate, file.name);
         return { file: file.name, kind: "candidate", detail: `${formatNumber(count)} aday · sayfa "${detected.candidate.sheetName}"` };
       }
-      throw new Error(`${file.name} beklenen dört yapıdan birine uymuyor: işe alım A–Q şeması, staj başvuru sütunları, aday takip sütunları ya da Ref Adayları_28.09.2023 sonrası sayfası.`);
+      throw new Error(`${file.name} beklenen dört yapıdan birine uymuyor: işe alım A–Q sütunları, staj başvuru sütunları, aday takip sütunları ya da Ref Adayları_28.09.2023 sonrası sayfası.`);
     }
 
     let unifiedImportRunning = false;
@@ -5271,7 +5272,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         if (internLoaded) {
           const internCard = $("#internImportResult");
           if (internCard && target !== internCard) {
-            internCard.innerHTML = `<div class="import-result-line import-result-ok">✅ Staj paneli güncellendi (${formatNumber(internState.rows.length)} aday). Detay için Intern Recruitment sekmesine bakın.</div>`;
+            internCard.innerHTML = `<div class="import-result-line import-result-ok">✅ Staj paneli güncellendi (${formatNumber(internState.rows.length)} aday). Detay için Staj Yönetimi sekmesine bakın.</div>`;
           }
         }
         if (candidateLoaded) {
@@ -5347,7 +5348,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         if (!missing.length) return { sheetName, matrix };
         inspected.push(`${sheetName}: ${missing.length} eksik`);
       }
-      throw new Error(`Missing required columns. İncelenen sayfalar: ${inspected.join(", ") || "boş çalışma kitabı"}.`);
+      throw new Error(`Gerekli sütunlar eksik. İncelenen sayfalar: ${inspected.join(", ") || "boş çalışma kitabı"}.`);
     }
 
     async function handleInternRecruitmentFile(file) {
@@ -5507,7 +5508,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
 
     function parseWorkdays(value) {
       const days = new Set();
-      String(value ?? "").split(";").forEach(part => {
+      String(value ?? "").split(/[;,\n]/).forEach(part => {
         const key = part.trim().toLocaleLowerCase("tr");
         if (key in TR_WEEKDAYS) days.add(TR_WEEKDAYS[key]);
       });
@@ -5536,10 +5537,12 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       throw new RangeError("Staj bitiş tarihi hesaplanamadı.");
     }
 
+    let istanbulDay = null;
     function istanbulToday(now = new Date()) {
-      const parts = new Intl.DateTimeFormat("en-CA", {
+      istanbulDay ||= new Intl.DateTimeFormat("en-CA", {
         timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit"
-      }).formatToParts(now);
+      });
+      const parts = istanbulDay.formatToParts(now);
       const value = Object.fromEntries(parts.map(part => [part.type, part.value]));
       return new Date(Number(value.year), Number(value.month) - 1, Number(value.day));
     }
@@ -6580,12 +6583,13 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     }
     function ctMoney(value) {
       if (typeof value === "number") return Number.isFinite(value) && value > 0 ? value : null;
+      const thousands = /^\D*\d{1,3}([.,]\d+)?\s*(k|bin)\b/i.test(String(value ?? "")) ? 1000 : 1; // "60k", "45 bin"
       let t = String(value ?? "").replace(/[\s₺TLtl]/g, "").replace(/[^\d.,-]/g, "");
       if (!t) return null;
       if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
-      else if (/^\d+,\d+$/.test(t)) t = t.replace(",", ".");
       else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, "");
-      const num = Number(t);
+      else if (/^\d+,\d+$/.test(t)) t = t.replace(",", ".");
+      const num = Number(t) * thousands;
       return Number.isFinite(num) && num > 0 ? num : null;
     }
     function ctResultKey(value) {
@@ -6654,9 +6658,11 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         const stageIdx = ctStageIndex(stageRaw);
         let reached = result === "hired" ? 6 : Math.max(0, stageIdx);
         if (result !== "hired" && stageIdx < 0 && fold(reason).includes("teklif")) reached = 4;
-        const declined = result !== "hired" && reached === 4 && /(ret|red|reddet|kabul etmedi)/.test(fold(`${stageRaw} ${reason}`));
+        // The offer stage ends in an acceptance only for candidates who went on from it:
+        // a candidate who dropped out there declined or lost the offer, whatever the reason text says.
         const offered = reached >= 4;
-        const pending = result === "active" && reached === 4;
+        const declined = result === "rejected" && reached === 4;
+        const pending = reached === 4 && !declined;
         const firstDate = parseAnyDate(get(row, "İlk Görüşme Tarihi"));
         const startDate = parseAnyDate(get(row, "İş Başı Tarihi"));
         const tth = firstDate && startDate ? Math.round((startDate - firstDate) / 86400000) : null;
@@ -6986,7 +6992,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       ct.page = Math.min(ct.page, pages);
       const start = (ct.page - 1) * ct.pageSize;
       const slice = sorted.slice(start, start + ct.pageSize);
-      $("#ctTableHead").innerHTML = `<tr>${CT_TABLE_COLS.map(([k, label]) => `<th class="sortable" data-ct-sort="${k}">${label}${ct.sortKey === k ? (ct.sortAsc ? " ▲" : " ▼") : ""}</th>`).join("")}</tr>`;
+      $("#ctTableHead").innerHTML = `<tr>${CT_TABLE_COLS.map(([k, label]) => `<th class="sortable" tabindex="0" data-ct-sort="${k}"${ct.sortKey === k ? ` aria-sort="${ct.sortAsc ? "ascending" : "descending"}"` : ""}>${label}${ct.sortKey === k ? (ct.sortAsc ? " ▲" : " ▼") : ""}</th>`).join("")}</tr>`;
       const pill = r => `<span class="pill ${r.result === "hired" ? "pill-green" : r.result === "active" ? "pill-blue" : r.result === "rejected" ? "pill-red" : "pill-slate"}">${escapeHtml(r.resultRaw)}</span>`;
       $("#ctTableBody").innerHTML = slice.map(r => `<tr>
         <td><strong>${escapeHtml(r.name)}</strong></td><td>${escapeHtml(r.position)}</td><td>${escapeHtml(r.recruiter)}</td><td>${escapeHtml(r.source)}</td>
@@ -7041,7 +7047,9 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         if (sort) {
           const key = sort.dataset.ctSort;
           if (ct.sortKey === key) ct.sortAsc = !ct.sortAsc; else { ct.sortKey = key; ct.sortAsc = true; }
+          const hadFocus = document.activeElement === sort;
           renderCtTable(ctFiltered());
+          if (hadFocus) $(`[data-ct-sort="${key}"]`)?.focus();
           return;
         }
         if (event.target.closest("#ctReset")) {
@@ -7060,7 +7068,10 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     function navigate(view) {
       currentView = view;
       $$("[data-view-panel]").forEach(panel => panel.classList.toggle("is-active", panel.dataset.viewPanel === view));
-      $$("[data-view]").forEach(button => button.classList.toggle("is-active", button.dataset.view === view));
+      $$("[data-view]").forEach(button => {
+        button.classList.toggle("is-active", button.dataset.view === view);
+        if (button.dataset.view === view) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
+      });
       const showFilterBar = FILTER_VIEWS.has(view);
       $("#globalFilterBar").hidden = !showFilterBar;
       $("#globalFilterCollapseBar").hidden = !showFilterBar;
@@ -7246,7 +7257,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     // ---- Bölüm hesapları ----
     function mrRecruitment(key, useFilters) {
       const recs = useFilters ? filteredRecords() : state.records.filter(r => !recordExcluded(r));
-      const [m0, m1] = mrBounds(key);
+      const m1 = mrBounds(key)[1];
       const inM = (v, k) => mrInPeriod(parseExcelDate(v), Array.isArray(k) ? k : [k]);
       const calc = k => {
         const opened = recs.filter(r => inM(r.position_start_date, k));
@@ -7256,8 +7267,14 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         return { opened, offers, hired, accepted, lead: mrAvg(offers.map(r => r.lead_time_days)) };
       };
       const cur = calc(key), prev = calc(mrPreviousMonths(Array.isArray(key) ? key : [key]));
-      const openAtEnd = recs.filter(r => { const s = parseExcelDate(r.position_start_date); return isOpenStatus(r.status) && s && s <= m1; });
-      const sla = openAtEnd.filter(r => (m1 - parseExcelDate(r.position_start_date)) / 864e5 > 60);
+      // Backlog on the last selected month-end (today, for a month still running): what is open
+      // now plus what was filled only after that day. A cancellation carries no date to go by.
+      const asOf = new Date(Math.min(m1, Date.now()));
+      const openAtEnd = recs.filter(r => {
+        const s = parseExcelDate(r.position_start_date), offer = parseExcelDate(r.offer_date);
+        return s && s <= asOf && (isOpenStatus(r.status) || (offer && offer > asOf));
+      });
+      const sla = openAtEnd.filter(r => Math.floor((asOf - parseExcelDate(r.position_start_date)) / 864e5) > 60);
       const trend = []; for (let i = 11; i >= 0; i--) { const k = mrShift(key, -i); const c = calc(k); trend.push({ key: k, a: c.opened.length, b: c.hired.length }); }
       const byUnit = mrCount(cur.opened, r => text(r.unit) || "Birim belirtilmemiş");
       const chan = r => { const v = text(r.resource); const f = fold(v); if (!v) return "Belirtilmemiş"; if (f.includes("linked")) return "LinkedIn"; if (f.includes("kariyer")) return "Kariyer.net"; return v; };
@@ -7288,7 +7305,6 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
     }
     function mrInterns(key) {
       if (!internState.rows || !internState.rows.length) return null;
-      const [m0, m1] = mrBounds(key);
       const rows = internState.rows.map((_, i) => i).filter(i => !internRowCancelled(i)).map(i => ({ i, c: internRowComputedSafe(i) }));
       const active = rows.filter(x => x.c.start && x.c.end && key.some(k => { const [start, end] = mrBounds(k); return x.c.start <= end && x.c.end >= start; }));
       const started = rows.filter(x => x.c.start && mrInPeriod(x.c.start, key));
@@ -7462,6 +7478,8 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
       .meta div { border: 1px solid #DCE8EB; border-radius: 10px; padding: 8px 12px; } .meta span { display: block; font-size: 8.5pt; color: #5E6B75; text-transform: uppercase; letter-spacing: .08em; } .meta b { font-size: 10pt; }
       .note { margin-top: 14px; font-size: 9pt; color: #7A8790; }
+      /* Her bölüm tek A4 sayfaya sığmalı; ekrandaki aralıklar kâğıtta biraz daralır. */
+      @media print { .pg:not(.cover) .trend { height: 40mm; } .pg:not(.cover) .hb { gap: 4px; } .pg:not(.cover) .box { padding: 8px 12px; margin-bottom: 8px; } .pg:not(.cover) .box h3 { margin-bottom: 6px; } .pg:not(.cover) td { padding: 3px 4px; } }
       @media screen { body { background: #E9EEF1; } .pg { background: #fff; width: 210mm; min-height: 297mm; margin: 12px auto; padding: 12mm; box-shadow: 0 4px 18px rgba(0,0,0,.12); } }
     `;
 
@@ -7617,7 +7635,12 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         if (!event.target.closest(".multi-filter")) closeAllMultiFilters();
       });
       document.addEventListener("keydown", event => {
-        if (event.key === "Escape") closeAllMultiFilters();
+        if (event.key === "Escape") {
+          const open = document.activeElement?.closest?.(".multi-filter")?.querySelector("[data-multi-trigger]");
+          closeAllMultiFilters();
+          open?.focus();
+        }
+        if ((event.key === "Enter" || event.key === " ") && event.target.matches?.("th.sortable")) { event.preventDefault(); event.target.click(); }
       });
 
       $("#clearGlobalFilters").addEventListener("click", () => {
@@ -7763,10 +7786,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         referencedFilters = { position: "", result: "", year: "", ref: "" };
         referencedQualityQuery = "";
         referencedPage = 0;
-        referencedFilters = { position: "", result: "", year: "", ref: "" };
-        referencedQualityQuery = "";
         $("#referencedSearch").value = "";
-        $("#referencedQualitySearch").value = "";
         $("#referencedQualitySearch").value = "";
         renderReferencedSheet();
       });
@@ -7929,7 +7949,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
       injectTableScrollHints();
       try {
         const payload = readEmbeddedPayload();
-        if (payload) applyPayload(payload);
+        if (payload) applyPayload(payload, { render: false }); // drawn once, below, with theme and saved dates in place
       } catch (err) {
         toast(`Gömülü veri okunamadı: ${err.message}`, "error");
       }
@@ -7956,6 +7976,7 @@ parse_Primary(n.content)}catch(l){}a="/EncryptionInfo";n=Qe.find(e,a);if(!n||!n.
         hint.id = `table-scroll-hint-${index}`;
         hint.textContent = "Diğer sütunları görmek için yana kaydırın.";
         container.parentElement?.insertBefore(hint, container);
+        Object.entries({ tabindex: "0", role: "group", "aria-describedby": hint.id, "aria-label": "Tablo" }).forEach(([name, value]) => { if (!container.hasAttribute(name)) container.setAttribute(name, value); });
       });
     }
   }());

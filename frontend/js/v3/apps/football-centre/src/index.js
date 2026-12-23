@@ -50,7 +50,7 @@ export async function mount({ container }) {
 
   const note = document.createElement('p');
   note.className = 'fc-app-note';
-  note.textContent = 'League tables, Elo ratings, the season simulator, the time machine and the prediction arena for 38 leagues, computed from more than 260,000 matches since 2000.';
+  note.textContent = 'League tables, Elo ratings, the season simulator, the time machine and the prediction arena for 38 leagues, worked out from more than 260,000 matches since 2000.';
 
   root.append(head, frame, note);
   container.append(root);

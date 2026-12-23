@@ -8,19 +8,21 @@
  "files": [
   {
    "path": "index.html",
-   "sha256": "8a66820fdb3ba311961dd8506db9ddbaaab3cdc810b7c4b53cccf021d43e7c1c",
-   "sourceSha256": "8a66820fdb3ba311961dd8506db9ddbaaab3cdc810b7c4b53cccf021d43e7c1c"
+   "sha256": "506fad23a796f7345edec8354603f27f9349da3128d60d91b9be4ef665cec193",
+   "sourceSha256": "8a66820fdb3ba311961dd8506db9ddbaaab3cdc810b7c4b53cccf021d43e7c1c",
+   "transformation": "local change 2026-12-22: meta description and canonical link added"
   },
   {
    "path": "player.css",
-   "sha256": "24232c7e5b6e2169038383c2fcc9f9f9d7daa30e21e2906f5313951cf2aa049e",
-   "sourceSha256": "24232c7e5b6e2169038383c2fcc9f9f9d7daa30e21e2906f5313951cf2aa049e"
+   "sha256": "c9612b402a21da87b82ec1bf19724ddbdb8dd2703e68d63fbcf88efadb9d0946",
+   "sourceSha256": "24232c7e5b6e2169038383c2fcc9f9f9d7daa30e21e2906f5313951cf2aa049e",
+   "transformation": "local change 2026-12-22: one-row phone toolbar, readable status box"
   },
   {
    "path": "player.js",
-   "sha256": "b4e6540191f0b06243b43019b1dccb99e7f7cdb2eb39ee14a1bbd459c0f6dfc5",
+   "sha256": "70ce4238219a881fcf3bbbdb00ad4e0dc7424eafa991ba3e79c698525c37df8b",
    "sourceSha256": "54880faded29603ff2c2597bd2c1f6199bd677643edf8d566568479f207238ac",
-   "transformation": "CRLF normalized to LF on copy"
+   "transformation": "CRLF normalized to LF on copy; local change 2026-12-22: the 30 s connection limit starts after the wasm download and only while the tab is visible, a hidden tab stops polling, and a failing server is retried without a time limit"
   },
   {
    "path": "mq.js",

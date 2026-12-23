@@ -39,7 +39,7 @@ test('Forge private code owns source/project content and uses narrow app navigat
 
 test('retired shared brand hub cannot regain Forge ownership', () => {
   assert.equal(existsSync('frontend/js/v3/apps/brand-hubs.js'), false);
-  assert.match(privateApp, /Aizanoi Forge|SOURCE OF TRUTH|aizanoianalytics\/aizanoi-analytics/);
+  assert.match(privateApp, /Aizanoi Forge|SOURCE CODE|aizanoianalytics\/aizanoi-analytics/);
 });
 
 test('Forge cleanup removes its module-owned listener', () => {

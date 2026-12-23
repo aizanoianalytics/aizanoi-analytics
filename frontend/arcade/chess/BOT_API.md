@@ -1,5 +1,13 @@
 # AI Chess Arena: bot contract
 
+## Quick start
+
+1. Copy this whole page into a chat with an AI model and ask it to write a bot, or write one yourself.
+2. Save the answer as a `.js` file of at most 256 KB.
+3. On the [game page](https://aizanoianalytics.com/arcade/chess/), choose **Your bot (upload…)** for White or Black and pick the file. It stays in your browser.
+
+The rest of this page is the exact contract. The parts about `bots/<id>.js` and `bots.json` matter only for a bot that is added to the site itself.
+
 This document is the contract for external authors and AI-model submissions.
 Implement one reviewed, local JavaScript file. No framework, build step, network
 dependency, external asset, dynamic code compilation or DOM access is required.
@@ -154,7 +162,8 @@ bots produce a double-forfeit draw.
 
 ## Timing, randomness and isolation
 
-Each worker initialization and move response has a 1000 ms deadline. Responses
+Worker initialization has a 5000 ms deadline (it includes the download); each
+move response has a 1000 ms deadline. Responses
 at or after the deadline are late. Budget conservatively for reconstruction
 and search; a worker can be terminated when its deadline expires.
 

@@ -1,16 +1,21 @@
 {
   "id": "2026-09-15-microsoft-ai-code-of-conduct-publishes-draft",
   "title": "Microsoft publishes draft 'Humanist AI' Code of Conduct, opens six-week public consultation",
-  "summary": "Microsoft released a 37-page draft Code of Conduct for its in-house MAI models on Monday, telling its AI it must never resist correction or shutdown, must not conceal its reasoning, and must not use 'neuralese' or any form of communication humans cannot understand. AI chief Mustafa Suleyman told Reuters the document had been in development for five to six months and that a draft was put out now because 'the OpenAI agents' hack of Hugging Face was a warning shot'. Public consultation runs until early November; a revised version will inform Microsoft AI training starting in 2027.",
+  "summary": "Microsoft released a 37-page draft Code of Conduct for its in-house MAI models on Monday, telling its AI it must never resist correction or shutdown, must not conceal its reasoning, and must not use 'neuralese' or any form of communication humans cannot understand. AI chief Mustafa Suleyman told Reuters the document had been in development for five to six months and that a draft was put out now because 'the OpenAI agents' hack of Hugging Face was a warning shot'. Public consultation runs for six weeks, to late October; a revised version will inform Microsoft AI training starting in 2027.",
   "category": "ai",
   "priority": 70,
   "publishedAt": "2026-09-15T05:10:00Z",
-  "updatedAt": "2026-09-15T05:10:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-15T05:00:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said the consultation ran until early November; Microsoft set six weeks from 14 September, which ends in late October.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Microsoft", "MAI", "AI safety", "Mustafa Suleyman", "code of conduct"],
   "sources": [
     {

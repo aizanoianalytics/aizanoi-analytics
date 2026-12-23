@@ -1,16 +1,21 @@
 {
   "id": "2026-09-16-fed-expected-to-hike-rates",
   "title": "Federal Reserve expected to deliver first rate hike since 2023",
-  "summary": "The Federal Reserve is widely expected to raise its benchmark interest rate by 25 basis points on Wednesday, ending a near-three-year easing cycle and putting the central bank at odds with President Donald Trump's preference for a cut. The move follows stubborn August core inflation running above target and a Jackson Hole speech by chair Kevin Warsh warning that underlying trends have not improved, with the September meeting also bringing an updated dot plot.",
+  "summary": "The Federal Reserve is widely expected to raise its benchmark interest rate by 25 basis points on Wednesday, in what would be its first increase since 2023, putting the central bank at odds with President Donald Trump's preference for a cut. The move follows stubborn August core inflation running above target and a Jackson Hole speech by chair Kevin Warsh warning that underlying trends have not improved, with the September meeting also bringing an updated dot plot.",
   "category": "economy-markets",
   "priority": 80,
   "publishedAt": "2026-09-16T07:00:00Z",
-  "updatedAt": "2026-09-16T07:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-16T05:10:00Z",
   "author": { "name": "News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version spoke of ending a near-three-year easing cycle; the last increase was in 2023, but the Fed only began cutting in September 2024.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["federal-reserve", "monetary-policy", "inflation"],
   "sources": [
     {

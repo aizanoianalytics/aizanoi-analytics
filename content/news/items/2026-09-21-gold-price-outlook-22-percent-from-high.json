@@ -1,11 +1,11 @@
 {
   "id": "2026-09-21-gold-price-outlook-22-percent-from-high",
-  "title": "Gold slips back toward a 22 percent drawdown from its record high as the safe-haven trade unwinds",
-  "summary": "Gold is on track to close September down roughly 22 percent from the $5,589.38 an ounce record reached earlier this year, with StoneX analysts describing the move as the safe-haven trade starting to unwind alongside shifting US rate expectations. The Federal Reserve's first rate hike since 2023 and the prospect of additional tightening have lifted real yields, reducing the appeal of non-yielding bullion, even as Middle East conflict keeps geopolitical risk premium elevated. Spot gold last traded near $4,530 an ounce after touching almost $5,100 in January and is up about 18 percent year to.",
+  "title": "Gold trades about 22 percent below its record high as rate expectations shift",
+  "summary": "Gold is trading roughly 22 percent below the $5,589.38 an ounce record reached earlier this year, with spot metal at $4,352.39 an ounce on 18 September, up 0.3 percent on the day. The Federal Reserve's first rate hike since 2023 and the prospect of additional tightening have lifted real yields, reducing the appeal of non-yielding bullion, even as Middle East conflict keeps the geopolitical risk premium elevated.",
   "category": "economy-markets",
   "priority": 60,
   "publishedAt": "2026-09-21T06:00:00Z",
-  "updatedAt": "2026-09-21T06:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-21T07:45:00Z",
   "author": {
     "name": "News Desk"
@@ -14,7 +14,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item quoted a gold price of $4,530 and analyst comments from a StoneX article published on 19 March. Spot gold was $4,352.39 on 18 September.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "gold",
     "safe-haven",
@@ -24,9 +29,9 @@
   ],
   "sources": [
     {
-      "publisher": "StoneX",
-      "url": "https://www.stonex.com/en/insights/gold-prices-fall-as-safe-haven-trade-starts-to-unwind/",
-      "publishedAt": "2026-09-20T00:00:00Z"
+      "publisher": "The Nation Thailand",
+      "url": "https://www.nationthailand.com/business/40071226",
+      "publishedAt": "2026-09-18T00:00:00Z"
     },
     {
       "publisher": "Hindustan Times",

@@ -1,7 +1,7 @@
 {
   "id": "2026-12-11-bundesliga-hsv-schalke-friday",
   "title": "Hamburg and Schalke open matchday 13 with contrasting seasons",
-  "summary": "Bundesliga matchday 13 opens on Friday with Hamburger SV hosting Schalke 04 at the Volksparkstadion at 19:30 CET. Hamburg are 11th with 16 points from 12 games, five of them wins, and a goal difference of minus 13. Schalke are 16th on seven points with a single victory, six goals scored and minus 14.",
+  "summary": "Bundesliga matchday 13 opens on Friday with Hamburger SV hosting Schalke 04 at the Volksparkstadion at 20:30 CET. Hamburg are 11th with 16 points from 12 games, five of them wins, and a goal difference of minus 13. Schalke are 16th on seven points with a single victory, six goals scored and minus 14.",
   "category": "football",
   "priority": 52,
   "sources": [
@@ -24,7 +24,7 @@
   ],
   "kind": "daily",
   "publishedAt": "2026-12-11T05:00:00Z",
-  "updatedAt": "2026-12-11T05:20:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-12-11T05:20:00Z",
   "author": {
     "name": "News Desk"
@@ -33,5 +33,10 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": []
+  "corrections": [
+    {
+      "note": "An earlier version gave the kick-off as 19:30 CET. It was 20:30 CET, which is 19:30 UTC.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ]
 }

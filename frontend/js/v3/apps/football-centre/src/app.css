@@ -6,5 +6,6 @@
 .fc-app-frame{flex:1;min-height:0;width:100%;border:1px solid #26334d;border-radius:8px;background:#070a11}
 .fc-app-note{margin:0;flex:none;color:#8b9bb5;font-size:11px}
 .fc-app :is(a):focus-visible{outline:2px solid #55d6be;outline-offset:2px}
+@media(pointer:coarse){.fc-app-head a{min-height:44px;padding:0 12px}}
 @media(max-width:650px){.fc-app{padding:6px;gap:6px}.fc-app-head h2{font-size:15px}.fc-app-note{display:none}}
 @media(max-height:520px){.fc-app-note{display:none}.fc-app{padding:6px;gap:6px}}

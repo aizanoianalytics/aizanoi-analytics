@@ -1,12 +1,12 @@
 {
   "id": "2026-10-05-weekly-ai-accountability-reckoning",
   "kind": "weekly",
-  "title": "The safety bill comes due: an insider's exit, a regulator's probe and a rigged election",
-  "summary": "Three stories this week pointed the same way. David Robinson, who wrote OpenAI's launch safety reports, resigned and argued the company's culture cannot keep pace with its release schedule. The U.S. Federal Trade Commission opened a probe into OpenAI, Anthropic and others over potential consumer harms. And Anthropic disclosed an operation that used Claude to build fake voter profiles and a bogus outlet aimed at Malaysia. An insider's critique, a regulator's questions and a documented abuse: accountability for frontier AI is moving from voluntary statements to outside scrutiny.",
+  "title": "The safety bill comes due: an insider's exit, a regulator's probe and an influence operation",
+  "summary": "Three stories this week pointed the same way. David Robinson, who wrote OpenAI's launch safety reports, resigned and argued the company's culture cannot keep pace with its release schedule. The U.S. Federal Trade Commission opened a probe into OpenAI, Anthropic and others over potential consumer harms. And a September case from Anthropic drew fresh attention: an operation that used Claude to profile voters in Malaysia. An insider's critique, a regulator's questions and a documented abuse: accountability for frontier AI is moving from voluntary statements to outside scrutiny.",
   "category": "ai",
   "priority": 82,
   "publishedAt": "2026-10-05T05:20:00Z",
-  "updatedAt": "2026-10-05T05:20:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-10-05T05:00:00Z",
   "author": {
     "name": "News Desk"
@@ -15,7 +15,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The headline spoke of a rigged election. Anthropic described an influence operation aimed at Malaysia that it shut down and judged ineffective, and it disclosed the case on 10 September, not that week.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "analysis",
     "ai-safety",

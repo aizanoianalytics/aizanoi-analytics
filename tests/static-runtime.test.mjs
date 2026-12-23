@@ -72,11 +72,10 @@ test('service worker core precache includes the adaptive shell and remains compl
 });
 
 test('mutable static requests are network-first with cache fallback for offline use', () => {
-  assert.match(sw, /async function networkFirstStatic\(request\)/);
-  assert.match(sw, /const response\s*=\s*await fetch\(request\)/);
-  assert.match(sw, /if\s*\(response\.ok\)\s*await cache\.put\(request,\s*response\.clone\(\)\)/);
-  assert.match(sw, /const cached\s*=\s*await cache\.match\(request\)/);
-  assert.match(sw, /event\.respondWith\(networkFirstStatic\(request\)\)/);
+  // Executed in service-worker-storage.test.mjs; this keeps the order visible: network, then the stored copy.
+  assert.match(sw, /async function networkFirstStatic\(request,event\)\{[^}]*response=await fetch\(request\);\}catch\(error\)\{const cached=await \(await caches\.open\(CACHE\)\)\.match\(request\);if\(cached\)return cached;throw error;\}/);
+  assert.match(sw, /if\(response\.status===200&&isCacheable\(request\)\)storeBeside\(event,cacheStatic\(request,response\.clone\(\)\)\);return response;/);
+  assert.match(sw, /event\.respondWith\(networkFirstStatic\(request,event\)\)/);
 });
 
 test('nginx fails closed for historical API paths', () => {

@@ -43,9 +43,10 @@ Browser
    |     +-- /worlds/aizanoi-225/
    |
 Nginx -> static HTML/CSS/JS/JSON/assets
+   +-- /arcade/kasaba-arena/api/ -> loopback game service (the one exception)
 ```
 
-There is no visitor-facing backend. The former Fly telemetry service has been removed.
+There is no general visitor-facing backend. The one owner-approved exception is the Kasaba Arena shared-world API (`services/kasaba/ops/kasaba/service.py`, loopback only, scoped to `/arcade/kasaba-arena/api/`); see `docs/KASABA_ARENA_V2.md`. It is not a precedent for a second one. The former Fly telemetry service has been removed.
 
 Do not introduce a visitor-facing Node/Express app, remote shell, secret-bearing browser code or general public backend merely because Aizanoi Analytics covers multiple subjects. Build-time/private automation may exist outside the visitor runtime.
 

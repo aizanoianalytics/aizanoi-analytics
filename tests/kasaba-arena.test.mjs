@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 
@@ -88,6 +89,9 @@ test('the route-scoped CSP is the only place WebAssembly compilation is allowed'
   }
 });
 
+// The CI server is generated from the example; look at what it really runs.
+const renderedFixture = () => execFileSync('bash', ['scripts/ci/with-production-nginx.sh', '--print-config', '4174'], { cwd: repo, encoding: 'utf8' });
+
 test('nginx example and CI fixture scope the policy to the route, proxy its API and keep MIME/cache behavior', () => {
   const example = read('infra/nginx/aizanoianalytics.com.conf.example');
   assert.match(example, /location = \/arcade\/kasaba-arena \{ return 301 \/arcade\/kasaba-arena\/; \}/);
@@ -98,15 +102,15 @@ test('nginx example and CI fixture scope the policy to the route, proxy its API 
   assert.match(block[0], /expires -1;/, 'the unversioned cabinet must revalidate');
   assert.match(example, /gzip_types [^;]*application\/wasm[^;]*;/, 'the wasm binary must be compressed');
 
-  for (const [name, source] of [['example', example], ['ci fixture', read('scripts/ci/with-production-nginx.sh')]]) {
+  for (const [name, source] of [['example', example], ['ci fixture', renderedFixture()]]) {
     const api = source.match(/location \^~ \/arcade\/kasaba-arena\/api\/ \{[\s\S]*?\n {4}\}/);
     assert.ok(api, `${name} must proxy the shared-world API`);
     assert.match(api[0], /proxy_pass http:\/\/127\.0\.0\.1:8642;/, `${name}: proxy_pass must carry no trailing URI so the full path passes through`);
     assert.doesNotMatch(api[0], /proxy_pass http:\/\/127\.0\.0\.1:8642\//, `${name}: a trailing slash would rewrite the API path`);
     assert.match(api[0], /client_max_body_size 16k;/, `${name}: admin requests stay tiny`);
   }
-  const fixture = read('scripts/ci/with-production-nginx.sh');
-  const fixtureBlock = fixture.match(/location \^~ \/arcade\/kasaba-arena\/ \{[\s\S]*?\n {4}\}/);
+  const fixture = renderedFixture();
+  const fixtureBlock = fixture.match(/location \^~ \/arcade\/kasaba-arena\/ \{[^\n]*\}/);
   assert.ok(fixtureBlock, 'CI nginx fixture must mirror the route scope');
   assert.match(fixtureBlock[0], /aizanoi-kasaba-arena-security-headers\.conf\.example/);
   assert.match(fixture, /location = \/arcade\/kasaba-arena \{ return 301 \/arcade\/kasaba-arena\/; \}/);
@@ -135,12 +139,12 @@ test('the arcade catalog advertises the cabinet and the sitemap carries the rout
   assert.match(landing, /<h2>Kasaba Arena<\/h2>/);
   assert.match(landing, /href="\/arcade\/kasaba-arena\/"/);
   assert.match(landing, /href="\/\?app=kasaba-arena"/);
-  assert.match(landing, /Eighteen experiences that run locally in your browser/);
+  assert.match(landing, /Nineteen games and experiences that open straight in your browser/);
   for (const meta of landing.match(/<meta (?:property="og:description"|name="twitter:description"|name="description") content="[^"]*"/g)) {
-    assert.match(meta, /[Ee]ighteen/, meta);
+    assert.match(meta, /[Nn]ineteen/, meta);
   }
   assert.match(read('frontend/sitemap.xml'), /<loc>https:\/\/aizanoianalytics\.com\/arcade\/kasaba-arena\/<\/loc>/);
-  assert.match(read('scripts/news/build-news.mjs'), /\['\/arcade\/kasaba-arena\/', '2026-12-15'\]/, 'the sitemap generator must own the route');
+  assert.match(read('scripts/news/build-news.mjs'), /\['\/arcade\/kasaba-arena\/', '\d{4}-\d{2}-\d{2}'\]/, 'the sitemap generator must own the route');
   assert.match(read('frontend/arcade/index.md'), /\[Kasaba Arena\]\(kasaba-arena\/index\.md\)/);
 });
 

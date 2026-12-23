@@ -169,8 +169,8 @@ for (const [name, css] of Object.entries({shell,components,deviceShell,apps})) {
 }
 
 const registry = await import(pathToFileURL(path.join(frontend, 'js/v3/registry.js')).href + `?t=${Date.now()}`);
-assert.equal(registry.APPS.length, 23, 'public catalog keeps Factory, Snake Royale, Kasaba Arena, Mağaza Stüdyosu, Football Centre and Trade Arena without retired Dungeon or Flowerseller');
-assert.equal(registry.ALL_APPS.length, 23, 'combined public app catalog must match the registry exactly');
+assert.equal(registry.APPS.length, 24, 'public catalog keeps Factory, Snake Royale, Kasaba Arena, Mağaza Stüdyosu, Football Centre, Leylek Yolu and Trade Arena without retired Dungeon or Flowerseller');
+assert.equal(registry.ALL_APPS.length, 24, 'combined public app catalog must match the registry exactly');
 assert.ok(!registry.APPS.some(app => app.id === 'dungeon'), 'retired Dungeon must not return to the catalog');
 assert.ok(registry.APPS.some(app => app.id === 'trade-arena'), 'Trade Arena must remain an independent public app');
 assert.equal('WORKBENCH_APPS' in registry, false, 'retired Workbench catalog export returned');
@@ -199,8 +199,8 @@ assert.doesNotMatch(product, /Aizanoi Workbench/);
 assert.match(contentPolicy, /source links are mandatory/i);
 assert.match(newsBuild, /at least one source is required/);
 for (const category of ['ai','technology','economy-markets','football']) assert.match(newsBuild,new RegExp(`'${category}'`));
-assert.match(registrySource, /AI, Technology, Economy \/ Markets and Football/i);
-assert.match(brandJs, /AI, Technology, Economy \/ Markets and Football/i);
+assert.match(registrySource, /AI, technology, the economy, markets and football/i);
+assert.match(brandJs, /AI, technology, markets and football in one short edition/);
 assert.doesNotMatch(`${registrySource}\n${brandJs}`, /world, sports and culture/i);
 assert.ok(existsSync(path.join(root,'frontend/news/index.json')),'generated News feed baseline missing');
 

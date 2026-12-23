@@ -9,6 +9,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import * as THREE from '../frontend/worlds/shared/vendor/three.module.js';
+import { buildGroundRelief, buildRiverbank, westBankX } from '../frontend/worlds/shared/engine/fabric.js';
+import { compactAizanoiLayout } from '../frontend/worlds/aizanoi-225/js/city-data.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -16,32 +19,52 @@ const fabric = read('frontend/worlds/shared/engine/fabric.js');
 const main = read('frontend/worlds/aizanoi-225/js/main.js');
 const city = read('frontend/worlds/aizanoi-225/js/city-data.js');
 
-test('the ground is a graded valley, not a flat plane', () => {
-  // A dead-level floor is why the world read as monuments on a table.
-  assert.match(fabric, /export function buildGroundRelief/,
-    'the ground must be built as terrain, not a PlaneGeometry literal');
-  assert.doesNotMatch(main, /new THREE\.PlaneGeometry\(\s*BOUNDS\.maxX - BOUNDS\.minX/,
-    'main.js must not build a flat world-sized plane any more');
-  assert.match(main, /buildGroundRelief\(BOUNDS/, 'the relief geometry must be used');
+const { REGIONS, STREETS, BUILDINGS, WATERS, BOUNDS, LAYOUT } = compactAizanoiLayout();
+
+test('the ground is level where people walk and terraced beyond', () => {
+  const ground = buildGroundRelief(BOUNDS, WATERS[0].points).attributes.position;
+  let inside = 0;
+  let highest = -Infinity;
+  for (let i = 0; i < ground.count; i++) {
+    const [x, y, z] = [ground.getX(i), ground.getY(i), ground.getZ(i)];
+    highest = Math.max(highest, y);
+    if (x < BOUNDS.minX || x > BOUNDS.maxX || z < BOUNDS.minZ || z > BOUNDS.maxZ) continue;
+    inside += 1;
+    // Streets lie at 0.02 and the river at 0.05. Relief that rose through them
+    // used to bury the river between the bridges and the east bank's paving.
+    assert.ok(y < 0, `ground at (${x.toFixed(0)}, ${z.toFixed(0)}) rises to ${y.toFixed(2)}, above the paving`);
+  }
+  assert.ok(inside > 500, 'the test must look at the walkable area');
+  assert.ok(highest > 1.5, `the horizon must still have relief, highest point is ${highest.toFixed(2)}`);
   assert.match(main, /groundMesh\.name = 'ground-terrain'/,
     'the terrain must be named so the audit can find and measure it');
-  // The relief must be terraced toward the river, not random noise.
-  assert.match(fabric, /riverX[\s\S]{0,200}?Math\.tanh\(/,
-    'the ground must fall away from the river course');
-  // And the amplitude must stay gentle: a rough terrain would fight the
-  // collision system and the arrival framing.
-  assert.match(fabric, /\* 1\.9/, 'the terrace amplitude must remain gentle');
 });
 
-test('the riverbank is treated as built structure, not a painted stripe', () => {
-  assert.match(fabric, /export function buildRiverbank/);
-  // An embankment wall plus coping, and steps down to the water at a regular
-  // interval: a planned riverfront a visitor can read.
-  assert.match(fabric, /BoxGeometry\(2\.2, 2\.6, len\)/, 'there must be an embankment wall');
-  assert.match(fabric, /coping/i, 'the wall needs a coping course to read as built');
-  assert.match(fabric, /for \(let s = 0; s < stepCount; s\+\+\)/, 'steps must be at a fixed interval');
-  assert.match(main, /buildRiverbank\(scene, quayStreet/,
-    'the riverbank must be built from the real quay street, not a hard-coded line');
+test('the embankment follows the west bank, clear of monuments and streets', () => {
+  const material = new THREE.MeshBasicMaterial();
+  const quay = STREETS.find((s) => s.id === 'quay');
+  const near = (x, z) => BUILDINGS.some((b) => Math.abs(x - b.x) < b.w / 2 + 0.5 && Math.abs(z - b.z) < b.d / 2 + 0.5);
+  const group = buildRiverbank(new THREE.Scene(), WATERS[0], quay, { bank: material }, { scale: LAYOUT.fit, isBlocked: near });
+  const parts = (name) => group.children.filter((m) => m.name === name);
+  assert.ok(parts('quay-embankment').length > 30, 'the wall must run the length of the quay');
+  assert.equal(parts('quay-coping').length, parts('quay-embankment').length, 'every stretch of wall is coped');
+  assert.ok(parts('quay-step').length >= 10, 'there must be flights of steps');
+  for (const wall of parts('quay-embankment')) {
+    const gap = wall.position.x - westBankX(WATERS[0], wall.position.z);
+    assert.ok(Math.abs(gap) < 0.1, `wall at z=${wall.position.z.toFixed(0)} is ${gap.toFixed(1)} off the bank`);
+    assert.ok(!near(wall.position.x, wall.position.z), 'the wall must not run through a monument');
+  }
+  // From the street the visitor must see over it, eye height being 1.7.
+  const box = new THREE.Box3().setFromObject(group);
+  assert.ok(box.max.y < 1.3, `the embankment hides the river (top ${box.max.y.toFixed(2)})`);
+});
+
+test('the river is as wide as the plan it was compacted with', () => {
+  const [river] = WATERS;
+  for (const bridge of BUILDINGS.filter((b) => b.type === 'bridge')) {
+    assert.ok(river.width < bridge.w * 0.5, `the river (${river.width.toFixed(1)}) must fit under ${bridge.id} (${bridge.w.toFixed(1)})`);
+  }
+  assert.ok(REGIONS.length > 0);
 });
 
 test('monument courtyards give each building a readable plan', () => {

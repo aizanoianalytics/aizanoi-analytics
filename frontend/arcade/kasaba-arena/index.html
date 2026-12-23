@@ -4,14 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kasaba Arena</title>
+<meta name="description" content="Herkesin aynı anda izlediği, 16 kat hızla akan ortak bir kasaba. Haneleri, parayı, havayı ve olayları tarayıcınızdan izleyin.">
+<meta property="og:title" content="Kasaba Arena">
+<meta property="og:description" content="Herkesin aynı anda izlediği, 16 kat hızla akan ortak bir kasaba.">
+<meta property="og:locale" content="tr_TR">
+<link rel="canonical" href="/arcade/kasaba-arena/">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="player.css">
 </head>
 <body>
 <header class="bar">
-  <strong class="brand">Kasaba <b>Arena</b></strong>
+  <strong class="brand" role="heading" aria-level="1">Kasaba <b>Arena</b></strong>
   <nav class="keys" aria-label="Oyun kısayolları">
-    <button type="button" data-code="Space" disabled title="Ortak dünya sunucuda 16× akar">Duraklat/Oynat</button>
+    <button type="button" data-code="Space" disabled title="Kasaba herkes için ortak akar; duraklatılamaz">Duraklat/Oynat</button>
     <button type="button" data-code="KeyM">Harita</button>
     <button type="button" data-code="KeyK" title="Harita kipi: Servet, Ruh hâli, Sağlık, İtibar, Soy (K)">Kip</button>
     <button type="button" data-code="KeyC" title="Olaylar biriktikçe kroniği açar (C)">Kronik</button>
@@ -23,7 +28,7 @@
   </nav>
   <button type="button" id="full">Tam ekran</button>
   <button type="button" id="admin-open" aria-haspopup="dialog" aria-controls="admin">Yönetim</button>
-  <span class="hint">Yatay ekran önerilir · Ortak kasaba sunucuda 16× akar.</span>
+  <span class="hint">Yatay ekran önerilir · Kasaba 16 kat hızla, herkes için aynı anda akar.</span>
 </header>
 <main class="stage">
   <canvas id="glcanvas" tabindex="0" aria-label="Kasaba Arena oyun alanı"></canvas>
@@ -58,7 +63,7 @@
         <button type="button" data-preset="Clear,31,45">Kuraklık</button>
         <button type="button" data-preset="Fog,8,2">Sis</button>
       </div>
-      <p class="admin-hint">Sıcaklık mutlak °C'dir; mevsim normaline göre etki eder (ilkbahar ~11, yaz ~23, sonbahar ~13, kış ~1). Normalden çok sapma kuraklık ya da sert kış doğurur: hasat, mera ve hayvanlar etkilenir.</p>
+      <p class="admin-hint">Sıcaklığın etkisi mevsim normaline göre değişir (ilkbahar ~11 °C, yaz ~23 °C, sonbahar ~13 °C, kış ~1 °C). Normalden çok uzaklaşınca kuraklık ya da sert kış olur; hasat, meralar ve hayvanlar etkilenir.</p>
       <form id="weather-form" class="admin-form">
         <label for="weather-kind">Hava</label>
         <select id="weather-kind">
@@ -74,12 +79,12 @@
         <input id="weather-temp" type="number" min="-50" max="60" step="1" value="12" required>
         <label for="weather-days">Süre (gün)</label>
         <input id="weather-days" type="number" min="0" max="3650" step="1" value="1" required>
-        <button type="submit">Hava komutunu gönder</button>
+        <button type="submit">Havayı değiştir</button>
       </form>
     </section>
 
     <section aria-labelledby="immigrate-title">
-      <h3 id="immigrate-title">Hane / kişi kur</h3>
+      <h3 id="immigrate-title">Yeni hane ekle</h3>
       <form id="immigrate-form" class="admin-form">
         <label for="house-name">Hane adı</label>
         <input id="house-name" type="text" maxlength="80" value="Kaya" required>
@@ -99,15 +104,15 @@
               </select>
             </label>
             <fieldset class="genome">
-              <legend>Genom</legend>
-              <label><input data-field="random-genome" type="checkbox" checked> Rastgele bırak (sunucu doğal değer üretir)</label>
+              <legend>Kişilik ve yetenekler</legend>
+              <label><input data-field="random-genome" type="checkbox" checked> Rastgele olsun</label>
               <div data-field="genome-fields" class="genome-fields"></div>
             </fieldset>
             <button type="button" data-action="remove-member">Kişiyi kaldır</button>
           </fieldset>
         </template>
         <button type="button" id="add-member">Kişi ekle</button>
-        <button type="submit">Göç komutunu gönder</button>
+        <button type="submit">Haneyi kasabaya gönder</button>
       </form>
     </section>
     <p id="command-status" class="admin-status" role="status" aria-live="polite"></p>

@@ -6,7 +6,7 @@ Owner-supplied archive: `magaza-studyosu-2026-12-20.zip` (118,596 bytes, SHA256 
 
 - Route `/arcade/magaza-studyosu/`, static files copied from the archive into `frontend/arcade/magaza-studyosu/` (19 files; the supplier manifest itself is not published).
 - Files that arrived with CRLF (`index.html`, `ui/app.js`, `ui/cizim.js`, `engine/bordro.js`) were normalized to LF on copy; no content changed.
-- Supplier notes `README-IMPORT.md` and `VERIFICATION.md` ship verbatim next to the runtime files.
+- Supplier notes `README-IMPORT.md` and `VERIFICATION.md` are kept verbatim next to the runtime files in Git; the deployment leaves them out of the public site.
 
 ## Server and policy
 
@@ -20,3 +20,14 @@ Owner-supplied archive: `magaza-studyosu-2026-12-20.zip` (118,596 bytes, SHA256 
 - HTTP: `/arcade/magaza-studyosu/` 200 `text/html`; `engine/sim.js` and `data/kalibrasyon.js` 200 `application/javascript`; `olmayan.js` 404; CSP header as above.
 - Chromium: 0 console errors, 0 page errors, 0 CSP violations; no horizontal overflow at 1280×800 and 390×844.
 - `nginx -t` clean before reload.
+
+## Local changes after the import
+
+The runtime is no longer byte-identical to the archive. Changed on 2026-12-22 (a default world still advances to the same save, checked over 500 days):
+
+- Closing a store returns goods in transit and customers' baskets to the depot, books that day's sales, and reports the store for its closing month only.
+- One helper (`calismaSaatleri`) bounds the opening hours for the clock, the day length and the rota. Typed amounts are bounded before they enter the model or cost money (`sayiAl` in `engine/rng.js`).
+- Text in a loaded save cannot carry markup. The page opens when browser storage is blocked, and fast forward always lifts its curtain.
+- Keyboard and screen-reader access: named controls, focus kept across live refreshes, chart summaries, a proper help dialog, reduced motion, 44 px touch targets.
+- Behaviour checks: `tests/magaza-studyosu-sim.test.mjs` runs the engine and the interface.
+- Texts say what a player needs to know instead of naming the model behind them; shortened role codes have a key. Nobody in the starting staff joined before turning 18, so a new default world differs slightly from earlier ones (old saves load as before).

@@ -3,16 +3,21 @@
   "kind": "weekly",
   "week": "2026-W37",
   "title": "Weekly Economy: Three central banks, one oil shock — ECB, Fed and BoJ are all tightening into a Hormuz premium",
-  "summary": "The week of 7 September frames the most synchronised monetary tightening cycle of 2026. The ECB's 9 September meeting is priced at 100% for a 25-basis-point hike to 2.75%, with futures implying a 75% chance of a follow-up to 3.0% by December. The 162,000 August payrolls print pushed Fed September hike odds to 58.4% and the 2-year Treasury yield to 4.377%, its highest since January 2025. The Bank of Japan is now seen at 75% probability of a quarter-point hike on 18 September. The common driver is energy: Brent crude is near USD 96.80 after US strikes on three Iranian tankers.",
+  "summary": "The week of 7 September frames the most synchronised monetary tightening cycle of 2026. The ECB's 10 September decision is priced at 100% for a 25-basis-point hike to 2.50%, with futures implying a 75% chance of a follow-up to 2.75% by December. The 162,000 August payrolls print pushed Fed September hike odds to 58.4% and the 2-year Treasury yield to 4.377%, its highest since January 2025. The Bank of Japan is now seen at 75% probability of a quarter-point hike on 18 September. The common driver is energy: Brent crude is near USD 96.80 after US strikes on three Iranian tankers.",
   "category": "economy-markets",
   "priority": 72,
   "publishedAt": "2026-09-07T07:30:00Z",
-  "updatedAt": "2026-09-07T07:30:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-07T07:20:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said the ECB hike would take the deposit rate to 2.75% on 9 September; a quarter point on the 2.25% rate gives 2.50%, and the decision was due on 10 September.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["ECB", "Fed", "Bank of Japan", "Strait of Hormuz", "Brent crude", "Treasury yields"],
   "sources": [
     {
