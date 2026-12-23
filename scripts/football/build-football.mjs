@@ -14,7 +14,10 @@ import { DATA, LEAGUE, byText, parseCsv, readMatches, readSeasons, root, seasonN
 
 const OUT = path.join(root, 'frontend/analytics/football/data');
 const source = JSON.parse(readFileSync(path.join(DATA, 'source.json'), 'utf8'));
-const round = (value, digits = 0) => (value === null ? null : Math.round(value * 10 ** digits) / 10 ** digits);
+// Ratings land exactly on a half now and then, and the last bits of Math.log and Math.exp differ between JavaScript
+// engines. Dropping what is smaller than a billionth first gives the same file everywhere.
+const settle = (value) => Math.round(value * 1e9) / 1e9;
+const round = (value, digits = 0) => (value === null ? null : Math.round(settle(value * 10 ** digits)) / 10 ** digits);
 
 const { matches, clubs, repairs, overlay } = readMatches();
 const grouped = readSeasons(matches);
