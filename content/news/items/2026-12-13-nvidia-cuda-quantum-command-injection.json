@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-13-nvidia-cuda-quantum-command-injection",
+  "title": "Nvidia patches a 9.8-severity command-injection flaw in CUDA-Quantum",
+  "summary": "Nvidia's security bulletin 5934, updated on 8 December, records CVE-2026-24224 in CUDA-Quantum: an OS command injection that an attacker can reach over the network without privileges or user interaction, scored 9.8 under CVSS 3.1 and classed as CWE-829. Versions 0 through 0.14.2 are affected and the fixed releases are 0.15.0 and 0.16.0. Nvidia lists possible code execution, privilege escalation, information disclosure, data tampering and denial of service; no in-the-wild exploitation has been reported.",
+  "category": "ai",
+  "priority": 48,
+  "sources": [
+    {
+      "publisher": "NVIDIA Product Security",
+      "url": "https://github.com/NVIDIA/product-security/blob/main/2026/5934/5934.md",
+      "publishedAt": "2026-12-08T00:00:00Z"
+    },
+    {
+      "publisher": "MITRE CVE record",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-24224",
+      "publishedAt": "2026-12-08T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "nvidia",
+    "cuda-quantum",
+    "vulnerability",
+    "security"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-13T05:00:00Z",
+  "updatedAt": "2026-12-13T05:00:00Z",
+  "retrievedAt": "2026-12-13T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

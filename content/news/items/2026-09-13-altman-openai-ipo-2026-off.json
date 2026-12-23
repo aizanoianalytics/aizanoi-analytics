@@ -1,16 +1,21 @@
 {
   "id": "2026-09-13-altman-openai-ipo-2026-off",
   "title": "Altman tells Fortune OpenAI will not pursue an IPO in 2026, calls the moment 'ill-advised' on AI safety",
-  "summary": "OpenAI CEO Sam Altman told Fortune in an interview published Friday that the company will not go public this year, calling the current moment 'ill-advised' given the intensity of the AI safety debate. The decision pushes back what the New York Times had reported could have been a $1 trillion listing and comes a day after Anthropic CEO Dario Amodei's essay calling on AI labs to slow frontier development. OpenAI is instead continuing to push enterprise products such as ChatGPT for Financial Services while staff debate the appropriate pace of capability gains.",
+  "summary": "OpenAI CEO Sam Altman told Fortune in an interview on Friday, published on Saturday, that the company will not go public this year, calling the current moment 'ill-advised' given the intensity of the AI safety debate. The decision pushes back what the New York Times had reported could have been a $1 trillion listing and was published on the same day as Anthropic CEO Dario Amodei's essay calling on AI labs to slow frontier development. OpenAI is instead continuing to push enterprise products such as ChatGPT for Financial Services while staff debate the appropriate pace of capability gains.",
   "category": "ai",
   "priority": 88,
   "publishedAt": "2026-09-13T08:20:00+03:00",
-  "updatedAt": "2026-09-13T08:20:00+03:00",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-13T08:20:00+03:00",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said the interview was published on Friday, a day after Dario Amodei's essay; both were published on Saturday 12 September.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["openai", "altman", "ipo", "ai-safety", "wall-street"],
   "sources": [
     {

@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-02-ntt-optical-path-controller",
+  "title": "NTT and partners manage a million optical paths from one controller",
+  "summary": "NTT, Fujitsu group company 1Finity and NEC said a trial from 26 August to 20 November showed a single controller managing a million optical paths across transmission equipment from different vendors, and recovering from a simulated disaster-scale failure with 50% less operational work than manual methods. The system uses open interfaces and an NEC workflow linked through the Transport API, and the IOWN Global Forum certified it as a Recognized PoC. Commercial systems are due from 2027.",
+  "category": "technology",
+  "priority": 48,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "NTT",
+      "url": "https://group.ntt/en/newsrelease/2026/12/01/261201a.html",
+      "publishedAt": "2026-12-01T06:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-02T05:00:00Z",
+  "updatedAt": "2026-12-02T05:00:00Z",
+  "retrievedAt": "2026-12-02T04:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

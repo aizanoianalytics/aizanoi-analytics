@@ -56,15 +56,17 @@ test('HTML loads generated data before engine and has only external executable s
   // Preserve the original game-script order with the required shared dependency
   // inserted immediately before runner.js.
   assert.deepEqual(executable, [
+    '/js/theme.js',
     'map-data.js',
     'engine.js',
     '/arcade/shared/custom-bot.js',
     'runner.js',
     'map.js',
+    '/arcade/shared/arena-stage.js',
     'game.js'
   ]);
   assert.match(html, /https:\/\/aizanoianalytics\.com\/arcade\/anatolian-pact\//);
-  assert.match(html, /armies cannot cross the straits/i);
+  assert.match(html, /only fleets can pass between them/i);
 });
 test('generated data and engine load in the same realm without require', () => {
   assert.ok(engine.MAP.powers.length === 6);
@@ -90,7 +92,7 @@ test('manifest IDs, paths and exact byte counts', () => {
     // AI-model entries (aiwar-*) carry their own lab and note
     if (bot.id.startsWith('sample-')) {
       assert.equal(bot.lab, 'Aizanoi sample');
-      assert.ok(bot.note.includes('not an AI-model entry'));
+      assert.ok(bot.note.startsWith('Our own example bot.'));
     }
     const file = new URL(bot.file, base);
     assert.ok(fs.existsSync(file), `Missing companion bot: ${bot.file}`);

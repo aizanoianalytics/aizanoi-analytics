@@ -2,11 +2,11 @@
   "id": "2026-10-02-consumer-ai-economics",
   "kind": "daily",
   "title": "Consumer AI still has few paying customers, and the maths is unforgiving",
-  "summary": "An analysis of Andreessen Horowitz and PNC data published by TechCrunch found that as of May only 2.2% of consumers were paying for AI services, spending an average of $31 a month. Taking Netflix as a benchmark for a saturated online service, the piece calculated that 325 million subscribers at about $34 each would yield roughly $11 billion a year, less than a third of OpenAI's operating costs. Major labs have pivoted toward enterprise contracts, and OpenAI's enterprise bookings have reportedly doubled since July.",
+  "summary": "An analysis of Andreessen Horowitz and PNC data published by TechCrunch found that as of May only 2.2% of consumers were paying for AI services, spending an average of $31 a month. Taking Netflix as a benchmark for a saturated online service, the piece calculated that 325 million subscribers at $34 a head would yield $11 billion a year (a sum that only works if the $34 is annual, not monthly), less than a third of OpenAI's operating costs. Major labs have pivoted toward enterprise contracts, and OpenAI's enterprise bookings have reportedly doubled since July.",
   "category": "economy-markets",
   "priority": 54,
   "publishedAt": "2026-10-02T05:20:00Z",
-  "updatedAt": "2026-10-02T05:20:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-10-02T05:35:00Z",
   "author": {
     "name": "News Desk"
@@ -15,7 +15,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item set a $34 figure beside a $31 monthly average without saying that the $11 billion total only works if $34 is a yearly amount. The source article does not state the period.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "consumer-ai",
     "monetisation",

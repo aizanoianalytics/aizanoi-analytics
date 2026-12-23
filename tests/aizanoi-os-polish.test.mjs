@@ -56,8 +56,8 @@ test('desktop shell includes active app chrome, snapping and window motion', () 
 });
 
 test('app captions and empty states use explicit readable text colors', () => {
-  assert.match(apps, /\.az-app-caption\s*\{[^}]*color:#4f5d73/s);
-  assert.match(read('frontend/styles/components.css'), /\.az-empty-state p\s*\{[^}]*color:\s*#5b6678/s);
+  assert.match(apps, /\.az-app-caption\s*\{[^}]*color:var\(--az-text-2\)/s);
+  assert.match(read('frontend/styles/components.css'), /\.az-empty-state p\s*\{[^}]*color:\s*var\(--az-text-2\)/s);
 });
 
 test('window controls are neutral glyph buttons; only Close turns to a danger tone', () => {

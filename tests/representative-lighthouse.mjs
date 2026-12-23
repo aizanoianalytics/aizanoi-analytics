@@ -53,8 +53,12 @@ const summaries=[];
 for(const spec of routes){
   const reports=[];
   const failedLaunches=[];
-  const targetRuns=Math.max(requiredRuns,(spec.profile==='shell'||spec.profile==='webgl')?2:1);
-  const maxLaunches=targetRuns+1;
+  // The shell sits within ten points of its budget and one slow run moved the
+  // average of two below it, so it gets a real median of three.
+  const targetRuns=Math.max(requiredRuns,{shell:3,webgl:2}[spec.profile]??1);
+  // A launch that ends without a report measured nothing (Chrome did not start or
+  // connect). It never counts as a pass; it only gets more than one more chance.
+  const maxLaunches=targetRuns+3;
   let launch=0;
   while(reports.length<targetRuns&&launch<maxLaunches){
     launch+=1;
@@ -71,7 +75,8 @@ for(const spec of routes){
     writeFileSync(logPath,`${run.stdout||''}${run.stderr||''}${run.error?`\n${run.error.stack||run.error.message}`:''}`);
     if(run.status!==0){
       failedLaunches.push({launch,status:run.status,logPath});
-      console.warn(`[lighthouse] ${spec.id}: transient launch ${launch} failed with status ${run.status}; retrying (${reports.length}/${targetRuns} successful)`);
+      console.warn(`[lighthouse] ${spec.id}: transient launch ${launch} failed with status ${run.status}; retrying (${reports.length}/${targetRuns} successful)\n${readFileSync(logPath,'utf8').trim().split('\n').slice(-6).join('\n')}`);
+      spawnSync('sleep',['5']);
       continue;
     }
     reports.push(JSON.parse(readFileSync(reportPath,'utf8')));
@@ -108,4 +113,4 @@ for(const spec of routes){
 }
 
 writeFileSync(join(outputDir,'summary.json'),`${JSON.stringify({routes:summaries},null,2)}\n`);
-console.log(`Representative Lighthouse gate passed across ${routes.length} routes using one run for stable static routes and two for shell/WebGL routes.`);
+console.log(`Representative Lighthouse gate passed across ${routes.length} routes using one run for stable static routes, two for WebGL and three for the shell.`);

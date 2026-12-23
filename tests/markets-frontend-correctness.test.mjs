@@ -260,7 +260,7 @@ test('Audit — dashboard load failures route to showError', () => {
 
 test('Audit — empty export writes a visible status message', () => {
   assert.match(dashboard, /\[data-export-status\]/);
-  assert.match(dashboard, /No instruments match the current filters — nothing to export/);
+  assert.match(dashboard, /Nothing matches the current filters, so there is nothing to export/);
   assert.match(dashboard, /role="status"/);
 });
 

@@ -1,7 +1,7 @@
 import { APPS, appById } from './registry.js';
 
 const PINNED=Object.freeze(['news','videos','analytics','aizanoi','forge']);
-const DESKTOP=Object.freeze([...PINNED,'labs','markets','browser','notepad','web-editor','calculator','camera','winamp','games','aizanoi-wars','factory','snake-royale','recycle-bin','workspace']);
+const DESKTOP=Object.freeze([...PINNED,'labs','markets','browser','notepad','web-editor','calculator','camera','winamp','games','factory','snake-royale','kasaba-arena','magaza-studyosu','football-centre','leylek-yolu','recycle-bin','workspace']);
 const PUBLIC_APPS=Object.freeze(APPS.map((app)=>app.id));
 const PHONE_DOCK=Object.freeze(['news','videos','analytics','aizanoi']);
 const PLATFORM_STYLE_HREF='/styles/shell.css';
@@ -19,17 +19,19 @@ function ensurePlatformStyles(){
   link.dataset.azPlatformPolish='true';
   document.head.appendChild(link);
 }
+// The name voice control hears has to contain the label people read (Workspace is shown as "Files").
+const openName=(app)=>`Open ${app.label}${app.label.toLowerCase().includes(String(app.short||'').toLowerCase())?'':` (${app.short})`}`;
 function appButton(id,className='az-desktop-shortcut'){
   const app=appById(id);if(!app)return '';
-  return `<button class="${className}" type="button" data-app="${esc(app.id)}" aria-label="Open ${esc(app.label)}"><span class="az-desktop-icon"><img src="${esc(app.icon)}" alt=""></span><span class="az-desktop-label">${esc(app.short||app.label)}</span></button>`;
+  return `<button class="${className}" type="button" data-app="${esc(app.id)}" aria-label="${esc(openName(app))}"><span class="az-desktop-icon"><img src="${esc(app.icon)}" alt=""></span><span class="az-desktop-label">${esc(app.short||app.label)}</span></button>`;
 }
 function deviceAppButton(id,className){
   const app=appById(id);if(!app)return '';
-  return `<button class="az-device-app ${className}" type="button" data-app="${esc(app.id)}" aria-label="Open ${esc(app.label)}"><span class="az-device-app-icon"><img src="${esc(app.icon)}" alt=""></span><span class="az-device-app-label">${esc(app.short||app.label)}</span></button>`;
+  return `<button class="az-device-app ${className}" type="button" data-app="${esc(app.id)}" aria-label="${esc(openName(app))}"><span class="az-device-app-icon"><img src="${esc(app.icon)}" alt=""></span><span class="az-device-app-label">${esc(app.short||app.label)}</span></button>`;
 }
 function dockButton(id){
   const app=appById(id);if(!app)return '';
-  return `<button class="az-shelf-button az-shelf-app" type="button" data-app="${esc(app.id)}" data-dock-app="${esc(app.id)}" aria-label="Open ${esc(app.label)}"><img src="${esc(app.icon)}" alt=""><span class="az-dock-tooltip">${esc(app.short||app.label)}</span></button>`;
+  return `<button class="az-shelf-button az-shelf-app" type="button" data-app="${esc(app.id)}" data-dock-app="${esc(app.id)}" aria-label="${esc(openName(app))}"><img src="${esc(app.icon)}" alt=""><span class="az-dock-tooltip">${esc(app.short||app.label)}</span></button>`;
 }
 function runningButton(id){
   const app=appById(id);if(!app)return '';
@@ -64,7 +66,7 @@ function renderPhoneHome(){
       <div>
         <time class="az-device-date" datetime="${esc(date.iso)}">${esc(date.short)}</time>
         <h1>Aizanoi Analytics</h1>
-        <p>Media · analytics · software · Aizanoi</p>
+        <p>News, data, games and a Roman city</p>
       </div>
       <button class="az-phone-search" type="button" data-shell-action="search" aria-label="Search Aizanoi Analytics">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="m20 20-4.4-4.4m2.4-5.1a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/></svg>
@@ -72,7 +74,7 @@ function renderPhoneHome(){
     </header>
     <div class="az-phone-widgets">
       <article class="az-phone-widget az-phone-news-widget">
-        <div><span class="az-device-kicker">AIZANOI NEWS</span><h2>Briefings with sources</h2><p>AI, Technology, Economy / Markets and Football in one concise edition.</p></div>
+        <div><span class="az-device-kicker">AIZANOI NEWS</span><h2 data-today-title>Briefings with sources</h2><p data-today-note>AI, technology, markets and football in one short edition.</p></div>
         <button class="az-device-widget-action" type="button" data-app="news">Read</button>
       </article>
       <article class="az-phone-widget az-phone-aizo-widget">
@@ -95,7 +97,7 @@ function renderTabletHome(){
         <time class="az-device-date" datetime="${esc(date.iso)}">${esc(date.full)}</time>
         <img src="/assets/branding/aizanoi-logo-mark.svg" alt="">
         <h1>Aizanoi Analytics</h1>
-        <p>Everything we publish, build, analyze and explore.</p>
+        <p>News, dashboards, games and a Roman city you can walk through.</p>
         <div class="az-tablet-quick-actions">
           <button class="az-button az-button-primary" type="button" data-app="news">Open News</button>
           <button class="az-button" type="button" data-shell-action="search">Search</button>
@@ -105,19 +107,19 @@ function renderTabletHome(){
     </aside>
     <section class="az-tablet-main" aria-label="Aizanoi Analytics tablet applications">
       <header class="az-tablet-section-head">
-        <div><span class="az-device-kicker">AIZANOIOS</span><h2>Your apps</h2><p>Focused products and public experiences, arranged for a larger touch screen.</p></div>
-        <button class="az-tablet-apps-button" type="button" data-shell-action="switcher" data-os-launcher aria-label="Open Applications">All apps</button>
+        <div><span class="az-device-kicker">AIZANOIOS</span><h2>Your apps</h2><p>Everything on the site, one tap away.</p></div>
+        <button class="az-tablet-apps-button" type="button" data-shell-action="switcher" data-os-launcher>All apps</button>
       </header>
       <section class="az-tablet-app-grid" aria-label="Aizanoi Analytics applications">
         ${PUBLIC_APPS.map((id)=>deviceAppButton(id,'az-tablet-app')).join('')}
       </section>
       <section class="az-tablet-feature-grid" aria-label="Aizanoi Analytics highlights">
         <article class="az-tablet-feature az-tablet-feature-news">
-          <span class="az-device-kicker">READ</span><h3>Aizanoi Journal</h3><p>Long-form analysis, commentary and research beyond the daily briefing.</p>
+          <span class="az-device-kicker">READ</span><h3>Aizanoi Journal</h3><p>Longer essays, coming when they are ready.</p>
           <button type="button" data-app="journal">Open Journal</button>
         </article>
         <article class="az-tablet-feature az-tablet-feature-labs">
-          <span class="az-device-kicker">BUILD</span><h3>Forge & Labs</h3><p>Open projects, prototypes and experiments live alongside the finished products.</p>
+          <span class="az-device-kicker">BUILD</span><h3>Forge & Labs</h3><p>See how the site is built, and try our experiments.</p>
           <div><button type="button" data-app="forge">Forge</button><button type="button" data-app="labs">Labs</button></div>
         </article>
       </section>
@@ -127,8 +129,9 @@ function renderTabletHome(){
 
 function rewriteDesktop(){
   const desktop=document.querySelector('.az-desktop');if(!desktop)return;
-  desktop.innerHTML=`<div class="az-desktop-signature" aria-hidden="true"><strong>AizanoiOS</strong><span>Aizanoi Analytics · media · data · software · Aizanoi</span></div>
+  desktop.innerHTML=`<div class="az-desktop-signature" aria-hidden="true"><strong>AizanoiOS</strong><span>Aizanoi Analytics · news, data, games, history</span></div>
     <section class="az-desktop-shortcuts" aria-label="Aizanoi Analytics shortcuts">${DESKTOP.map((id)=>appButton(id)).join('')}</section>
+    <aside class="az-today" data-today aria-label="Today in Aizanoi News" hidden></aside>
     ${renderAizoCard('az-desktop-aizo-card')}
     ${renderPhoneHome()}
     ${renderTabletHome()}`;
@@ -192,6 +195,24 @@ function updateDeviceDates(){
   });
 }
 
+/** Today's real headlines on the home screen. Without them (offline, no edition yet) the home simply looks as before. */
+async function renderToday(){
+  const response=await fetch('/news/index.json',{cache:'no-cache'});
+  if(!response.ok)return;
+  const items=(await response.json()).items;
+  const daily=(Array.isArray(items)?items:[]).filter((item)=>item.kind!=='weekly'&&item.title&&/^\d{4}-\d{2}-\d{2}-[\w-]+$/.test(item.id||'')&&item.id.startsWith(String(item.publishedAt).slice(0,10)));
+  if(!daily.length)return;
+  const day=daily[0].publishedAt.slice(0,10),stories=daily.filter((item)=>item.publishedAt.startsWith(day));
+  const label=new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+  const card=document.querySelector('[data-today]');
+  if(card){
+    card.innerHTML=`<span class="az-aizo-kicker">AIZANOI NEWS · ${esc(label.toUpperCase())}</span><ul>${stories.slice(0,3).map((item)=>`<li><a href="/news/${day}/${esc(item.id.slice(11))}/">${esc(item.title)}</a></li>`).join('')}</ul><button class="az-aizo-action" type="button" data-app="news">All ${stories.length} stories</button>`;
+    card.hidden=false;
+  }
+  const title=document.querySelector('[data-today-title]'),note=document.querySelector('[data-today-note]');
+  if(title&&note){title.textContent=stories[0].title;note.textContent=`${stories.length} stories · ${label}`;}
+}
+
 export function installBrandPlatform(api){
   ensurePlatformStyles();
   rewriteDesktop();
@@ -200,6 +221,7 @@ export function installBrandPlatform(api){
   watchLauncher();
   updateDeviceDates();
   setInterval(updateDeviceDates,60_000);
+  renderToday().catch((error)=>console.info('Today card skipped.',error?.message));
   api.store.subscribe(()=>syncDock(api));
   document.documentElement.dataset.azProduct='aizanoi-platform';
   document.documentElement.dataset.azDeviceShell='adaptive';

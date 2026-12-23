@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-11-time-amodei-person-of-the-year",
+  "title": "TIME names Dario Amodei its Person of the Year for 2026",
+  "summary": "TIME named Anthropic chief executive Dario Amodei its 2026 Person of the Year, citing his role in \"pioneering a new form of intelligence\" and in giving voice to both the promise and the risks of the technology. Editor-in-chief Sam Jacobs called him \"the author of this dizzying moment\". The profile follows Anthropic's November Nasdaq debut and a year in which Amodei warned repeatedly about catastrophic risk while continuing to push frontier models.",
+  "category": "ai",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "TIME",
+      "url": "https://time.com/person-of-the-year-2026/",
+      "publishedAt": "2026-12-10T12:38:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://m.economictimes.com/tech/artificial-intelligence/anthropic-ceo-dario-amodei-named-times-person-of-the-year/amp_articleshow/136627106.cms",
+      "publishedAt": "2026-12-10T14:17:00Z"
+    }
+  ],
+  "tags": [
+    "anthropic",
+    "dario-amodei",
+    "media",
+    "artificial-intelligence"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-11T05:00:00Z",
+  "updatedAt": "2026-12-11T05:20:00Z",
+  "retrievedAt": "2026-12-11T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

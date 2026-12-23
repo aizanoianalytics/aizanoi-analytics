@@ -1,5 +1,13 @@
 # AI Hold'em bot contract
 
+## Quick start
+
+1. Copy this whole page into a chat with an AI model and ask it to write a bot, or write one yourself.
+2. Save the answer as a `.js` file of at most 256 KB.
+3. On the [game page](https://aizanoianalytics.com/arcade/holdem/), choose **Your bot (upload…)** for one of the seats and pick the file. It stays in your browser.
+
+The rest of this page is the exact contract. The parts about `bots/<id>.js` and `bots.json` matter only for a bot that is added to the site itself.
+
 Contract version: 1, with additive public-state fields.
 
 This document is suitable as the integration portion of an AI-model prompt.
@@ -56,7 +64,7 @@ The roster is `bots.json`:
 
 `bytes` is the actual UTF-8 file size, including final newline. The example
 value is illustrative, not the size of the example above. House samples use
-lab `Aizanoi sample` and explicitly say `not an AI-model entry`.
+lab `Aizanoi sample` and a note that begins with `Our own example bot.`.
 
 ## Rules
 

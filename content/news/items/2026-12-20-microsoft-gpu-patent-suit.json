@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-20-microsoft-gpu-patent-suit",
+  "title": "Neural AI sues Microsoft over GPU accelerator patents in Texas",
+  "summary": "Neural AI sued Microsoft in the Western District of Texas over three patents covering graphics-processor accelerator systems, alleging that Azure virtual machines and Copilot's use of GPT models infringe them. The complaint, filed on December 17, says Microsoft knew of the patents since at least 2017 and chose to keep using the technology rather than buy or license it, and seeks a jury trial and enhanced damages. Microsoft has not publicly responded to the filing.",
+  "category": "technology",
+  "priority": 62,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/legal/legalindustry/microsoft-sued-over-technology-used-ai-processing-chips-2026-12-18",
+      "publishedAt": "2026-12-18T18:00:00Z"
+    },
+    {
+      "publisher": "Patent Litigator",
+      "url": "https://patentlitigator.com/analysis/neural-ai-v-microsoft-gpu-accelerator-patents-wdtx/",
+      "publishedAt": "2026-12-18T12:00:00Z"
+    }
+  ],
+  "tags": [
+    "microsoft",
+    "patents",
+    "courts",
+    "gpu"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-20T05:00:00Z",
+  "updatedAt": "2026-12-20T05:05:00Z",
+  "retrievedAt": "2026-12-20T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

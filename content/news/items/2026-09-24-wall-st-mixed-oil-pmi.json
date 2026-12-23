@@ -1,21 +1,31 @@
 {
   "id": "2026-09-24-wall-st-mixed-oil-pmi",
-  "title": "Wall Street points to a flat open as oil extends its slide and traders brace for S&P Global flash PMIs",
-  "summary": "S&P 500 futures were little changed in early Wednesday trade after the benchmark closed flat at 7,764.64 on Tuesday, the Nasdaq held at 27,244.28 after Monday's record, and the Dow eased 0.36% to 51,863.69 with UnitedHealth, Caterpillar and Goldman Sachs each down about 1%. Brent held below $99 a barrel and WTI under $90 as Saudi Arabia confirmed the East-West pipeline restart and Iraq raised exports. Traders awaited S&P Global and HSBC flash manufacturing, services and composite PMIs due later in the session.",
+  "title": "Wall Street falls as Treasury yields hit their highest since 2007 and oil rebounds",
+  "summary": "US stocks fell on Wednesday as bond yields and oil climbed together. The S&P 500 lost 0.8% to 7,706.03, the Dow Jones Industrial Average 0.7% to 51,511.59 and the Nasdaq Composite 1.1% to 26,936.04. The 10-year Treasury yield reached its highest since 2007 after a survey showed US business activity at a more than five-year high in September, lifting bets on another Fed hike in October. Oil rose almost 4% on renewed US-Iran tension, while Alphabet dropped 3.8% and Amazon 2.2%.",
   "category": "economy-markets",
   "priority": 68,
   "publishedAt": "2026-09-24T04:00:00Z",
-  "updatedAt": "2026-09-24T04:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-24T09:00:00Z",
   "author": { "name": "News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
-  "tags": ["Wall Street", "S&P 500", "oil prices", "PMI", "Trump Xi"],
+  "corrections": [
+    {
+      "note": "The item repeated the previous morning's preview of a flat open. It now reports Wednesday's close, when the main US indexes fell.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
+  "tags": ["Wall Street", "S&P 500", "oil prices", "PMI", "Treasury yields"],
   "sources": [
     {
-      "publisher": "Charles Schwab",
-      "url": "https://www.schwab.com/learn/story/stock-market-update-open",
+      "publisher": "Associated Press via ABC News",
+      "url": "https://abcnews.com/Business/wireStory/major-us-stock-indexes-fared-wednesday-9232026-136697299",
+      "publishedAt": "2026-09-23T00:00:00Z"
+    },
+    {
+      "publisher": "Virginia Business",
+      "url": "https://virginiabusiness.com/wall-street-falls-oil-prices-treasury-yields-middle-east/",
       "publishedAt": "2026-09-23T00:00:00Z"
     }
   ]

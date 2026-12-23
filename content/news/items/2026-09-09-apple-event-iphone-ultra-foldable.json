@@ -1,16 +1,21 @@
 {
   "id": "2026-09-09-apple-event-iphone-ultra-foldable",
-  "title": "Apple opens the Ternus era with the iPhone Ultra, the company's first foldable, on a $2,000 starting line",
-  "summary": "Apple's 'Surprise and Shine' event at 10am Pacific on September 9 opens the John Ternus era with the iPhone Ultra, Apple's first foldable, alongside the iPhone 18 Pro and Pro Max. Reporting puts the Ultra at a 5.5-inch outer display opening to a 7.8-inch inner panel, 4.5mm thin unfolded, Touch ID in the side button, dual 48MP rear cameras, an A20 Pro chip, 12GB of RAM and a starting price around $2,199 that Bloomberg's Gurman expects to push past $2,500 on higher storage. Pre-orders are likely on Saturday September 12 with retail availability on Friday September 18.",
+  "title": "Apple opens the Ternus era with its first foldable iPhone expected on a $2,000 starting line",
+  "summary": "Apple's 'Surprise and Shine' event at 10am Pacific on September 9 opens the John Ternus era with Apple's first foldable, reported as iPhone Ultra, launched as iPhone Duo, alongside the iPhone 18 Pro and Pro Max. Reports put it at a 5.5-inch outer display opening to a 7.8-inch inner panel, 4.5mm thin unfolded, Touch ID in the side button, dual 48MP rear cameras, an A20 Pro chip, 12GB of RAM and a starting price around $2,199 that Bloomberg's Gurman expects to push past $2,500 on higher storage. Pre-orders are likely on Saturday September 12 with retail availability on Friday September 18.",
   "category": "technology",
   "priority": 95,
   "publishedAt": "2026-09-09T05:10:00Z",
-  "updatedAt": "2026-09-09T05:10:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-09T05:00:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version, written before the event, gave the name iPhone Ultra as fact; Apple launched the device as iPhone Duo, from $1,999, with availability on 23 October.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Apple", "iPhone Ultra", "foldable", "John Ternus", "Tim Cook", "iPhone 18 Pro"],
   "sources": [
     {

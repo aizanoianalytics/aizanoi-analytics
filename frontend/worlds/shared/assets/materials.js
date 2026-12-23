@@ -19,7 +19,7 @@ function createProceduralTexture(name, drawFn, size = 512) {
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }); // painted by the CPU: the upload reads it anyway
 
   drawFn(ctx, size);
 
@@ -41,7 +41,7 @@ function createBumpTexture(name, drawFn, size = 512) {
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }); // painted by the CPU: the upload reads it anyway
   drawFn(ctx, size);
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -106,14 +106,11 @@ function getMarbleTexture() {
 
 function getMarbleBump() {
   return createBumpTexture('marble_bump', (ctx, s) => {
-    ctx.fillStyle = '#808080';
-    ctx.fillRect(0, 0, s, s);
-    const imgData = ctx.getImageData(0, 0, s, s);
+    // Written, never read back: fetching pixels from a canvas can cost a second.
+    const imgData = ctx.createImageData(s, s);
     for (let i = 0; i < imgData.data.length; i += 4) {
-      const n = (Math.random() - 0.5) * 16;
-      imgData.data[i] = 128 + n;
-      imgData.data[i + 1] = 128 + n;
-      imgData.data[i + 2] = 128 + n;
+      imgData.data[i] = imgData.data[i + 1] = imgData.data[i + 2] = 120 + Math.random() * 16;
+      imgData.data[i + 3] = 255;
     }
     ctx.putImageData(imgData, 0, 0);
   });
@@ -239,21 +236,108 @@ function getRoofTileTexture() {
   });
 }
 
-// Cobblestone height field — deep joints between stones, gentle per-stone dome.
-// Gives roads real depth under raking light; the color map alone read flat.
+/** Uneven courses of slabs that wrap at the edges: the colour and the height map must agree. */
+function pavingSlabs(s) {
+  const slabs = [];
+  const rows = 14;
+  for (let r = 0; r < rows; r++) {
+    const y = (r * s) / rows;
+    const count = 9 + Math.floor(pavingNoise(r, 3) * 4);
+    const cuts = Array.from({ length: count }, (_, i) => ((i + 0.55 * (pavingNoise(i, r * 7) - 0.5) + (r % 2) * 0.5) * s) / count);
+    cuts.forEach((x, i) => {
+      const w = (i + 1 < count ? cuts[i + 1] : cuts[0] + s) - x;
+      slabs.push([x, y, w, s / rows]);
+      if (x + w > s) slabs.push([x - s, y, w, s / rows]);
+      if (x < 0) slabs.push([x + s, y, w, s / rows]);
+    });
+  }
+  return slabs;
+}
+
+/** Repeatable 0..1 value for a pair of numbers. */
+function pavingNoise(a, b) {
+  const v = Math.sin((Math.floor(a) + 512) % 512 * 12.9898 + Math.floor(b) * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+/** Fine light and dark grain, so a surface still has detail an arm's length away. */
+function speckle(ctx, s, count, strength) {
+  for (let i = 0; i < count; i++) {
+    const light = Math.random() > 0.5;
+    ctx.fillStyle = `rgba(${light ? '255,250,238' : '70,58,42'},${Math.random() * strength})`;
+    ctx.fillRect(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 1 + Math.random() * 2);
+  }
+}
+
+// Dry plateau soil with worn patches and tufts of summer grass.
+function getGroundTexture() {
+  return createProceduralTexture('ground', (ctx, s) => {
+    ctx.fillStyle = '#ab9a78';
+    ctx.fillRect(0, 0, s, s);
+    const blot = (x, y, r, rgb, alpha) => {
+      // Drawn on the neighbouring tiles too, so the repeat has no seam.
+      for (const ox of [-s, 0, s]) for (const oy of [-s, 0, s]) {
+        if (x + ox + r < 0 || x + ox - r > s || y + oy + r < 0 || y + oy - r > s) continue;
+        const g = ctx.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+        g.addColorStop(0, `rgba(${rgb},${alpha})`);
+        g.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+      }
+    };
+    for (let i = 0; i < 70; i++) {
+      blot(Math.random() * s, Math.random() * s, 20 + Math.random() * 70, ['128,116,74', '196,178,142', '118,98,70'][i % 3], 0.22);
+    }
+    for (let i = 0; i < 2600; i++) {
+      const x = Math.random() * s, y = Math.random() * s;
+      ctx.strokeStyle = `rgba(${Math.random() > 0.4 ? '112,112,62' : '176,160,108'},${0.25 + Math.random() * 0.3})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (Math.random() - 0.5) * 5, y - 2 - Math.random() * 4);
+      ctx.stroke();
+    }
+    speckle(ctx, s, 7000, 0.16);
+  });
+}
+
+// Ashlar limestone: quiet courses, no veins (those belong to marble).
+function getLimestoneTexture() {
+  return createProceduralTexture('limestone', (ctx, s) => {
+    ctx.fillStyle = '#f0ead9';
+    ctx.fillRect(0, 0, s, s);
+    const rows = 10;
+    for (let r = 0; r < rows; r++) {
+      const y = (r * s) / rows;
+      for (let i = 0; i < 6; i++) {
+        const x = ((i + (r % 2) * 0.5) * s) / 6;
+        const tone = pavingNoise(i + 40, r + 9);
+        for (const ox of [0, -s]) {
+          ctx.fillStyle = tone > 0.5 ? `rgba(255,250,236,${(tone - 0.5) * 0.5})` : `rgba(150,130,98,${(0.5 - tone) * 0.4})`;
+          ctx.fillRect(x + ox, y, s / 6, s / rows);
+          ctx.fillStyle = 'rgba(96,82,60,0.32)';
+          ctx.fillRect(x + ox, y, 1.5, s / rows);
+        }
+      }
+      ctx.fillStyle = 'rgba(96,82,60,0.36)';
+      ctx.fillRect(0, y, s, 1.5);
+    }
+    speckle(ctx, s, 9000, 0.14);
+  });
+}
+
+// Paving height field — deep joints between stones, gentle per-stone dome.
+// Gives streets depth under raking light.
 function getRoadBump() {
   return createBumpTexture('road_bump', (ctx, s) => {
     ctx.fillStyle = '#404040'; // deep mortar
     ctx.fillRect(0, 0, s, s);
-    const blockSize = 32;
-    for (let y = 0; y < s; y += blockSize) {
-      for (let x = 0; x < s; x += blockSize) {
-        const tone = 140 + (Math.random() * 50 - 10);
-        ctx.fillStyle = `rgb(${tone},${tone},${tone})`;
-        ctx.beginPath();
-        ctx.ellipse(x + blockSize / 2, y + blockSize / 2, blockSize * 0.42, blockSize * 0.38, Math.random() * 0.6 - 0.3, 0, Math.PI * 2);
-        ctx.fill();
-      }
+    for (const [x, y, w, h] of pavingSlabs(s)) {
+      const tone = 160 + pavingNoise(x, y) * 40;
+      ctx.fillStyle = `rgb(${tone},${tone},${tone})`;
+      ctx.beginPath();
+      ctx.roundRect(x + 2, y + 2, w - 4, h - 4, 5);
+      ctx.fill();
     }
   });
 }
@@ -261,22 +345,16 @@ function getRoadBump() {
 // 5. Cobblestone / Roman Road Paving
 function getRoadTexture() {
   return createProceduralTexture('road_stone', (ctx, s) => {
-    ctx.fillStyle = '#3a342c'; // Dark soil/mortar between stones
+    ctx.fillStyle = '#857a66'; // Dust-filled joints
     ctx.fillRect(0, 0, s, s);
-
-    const blockSize = 32;
-    for (let y = 0; y < s; y += blockSize) {
-      for (let x = 0; x < s; x += blockSize) {
-        const tone = Math.random() * 24 - 12;
-        const gray = Math.min(240, Math.max(120, 185 + tone));
-        ctx.fillStyle = `rgb(${gray},${gray - 10},${gray - 20})`;
-        ctx.beginPath();
-        // Slightly irregular polygon stones
-        const pad = 3;
-        ctx.roundRect(x + pad, y + pad, blockSize - pad * 2, blockSize - pad * 2, 4);
-        ctx.fill();
-      }
+    for (const [x, y, w, h] of pavingSlabs(s)) {
+      const tone = pavingNoise(x, y);
+      ctx.fillStyle = `rgb(${182 + tone * 26 | 0},${171 + tone * 25 | 0},${150 + tone * 26 | 0})`;
+      ctx.beginPath();
+      ctx.roundRect(x + 1.5, y + 1.5, w - 3, h - 3, 4);
+      ctx.fill();
     }
+    speckle(ctx, s, 5200, 0.10);
   });
 }
 
@@ -376,6 +454,8 @@ export function applyColumnFluting(mesh, { flutes = 20 } = {}) {
     mesh.material.bumpScale = 0.05;
     mesh.material.needsUpdate = true;
   }
+  // The grooves follow the shaft's own unwrapped surface, not a grid in metres.
+  for (const m of [mesh.material].flat()) m.userData.tile = undefined;
   if (bump) {
     // One full wrap of the shaft = exactly `flutes` grooves.
     bump.repeat.set(1, 1);
@@ -386,22 +466,25 @@ export function applyColumnFluting(mesh, { flutes = 20 } = {}) {
 
 export const MATERIAL_DEFINITIONS = {
   // ──── Greek Classical Palette ────
-  marble:          { roughness: 0.30, metalness: 0.05, color: 0xf4eee2, bumpScale: 0.02 },
-  limestone:       { roughness: 0.65, metalness: 0.00, color: 0xdcd0b4, bumpScale: 0.04 },
+  marble:          { roughness: 0.48, metalness: 0.00, color: 0xfaf3e6, bumpScale: 0.02 },
+  limestone:       { roughness: 0.80, metalness: 0.00, color: 0xe6dabf },
   poros:           { roughness: 0.88, metalness: 0.00, color: 0xc8b894, bumpScale: 0.06 },
   plaster:         { roughness: 0.70, metalness: 0.00, color: 0xe8e0d4 },
   plasterAged:     { roughness: 0.82, metalness: 0.00, color: 0xc8bca6 },
   terracotta:      { roughness: 0.74, metalness: 0.00, color: 0xba663e },
-  roofTile:        { roughness: 0.68, metalness: 0.00, color: 0xb08a70, bumpScale: 0.05 },
-  bronze:          { roughness: 0.26, metalness: 0.88, color: 0xb58234 },
+  roofTile:        { roughness: 0.78, metalness: 0.00, color: 0xf0d8c4, bumpScale: 0.05 },
+  // Metals reflect their surroundings and nothing else; the scene has no
+  // reflection map, so a true metal is black. Half metal keeps the hue.
+  bronze:          { roughness: 0.42, metalness: 0.35, color: 0xa87a3c },
   bronzePatina:    { roughness: 0.52, metalness: 0.58, color: 0x628268 },
   verdigrisBronze: { roughness: 0.65, metalness: 0.38, color: 0x42735d },
-  goldLeaf:        { roughness: 0.16, metalness: 0.94, color: 0xd8aa38 },
+  coal:            { roughness: 0.90, metalness: 0.00, color: 0xff4400, emissive: 0xff2200, emissiveIntensity: 0.9 },
+  goldLeaf:        { roughness: 0.34, metalness: 0.35, color: 0xd8aa38 },
 
   // ──── Roman Imperial Palette ────
   travertine:          { roughness: 0.58, metalness: 0.02, color: 0xdfd6c2, bumpScale: 0.04 },
-  romanBrick:          { roughness: 0.78, metalness: 0.00, color: 0xb55c3c, bumpScale: 0.06 },
-  romanBrickWeathered: { roughness: 0.86, metalness: 0.00, color: 0x8a5a44, bumpScale: 0.06 },
+  romanBrick:          { roughness: 0.86, metalness: 0.00, color: 0xf2dccb, bumpScale: 0.06 },
+  romanBrickWeathered: { roughness: 0.90, metalness: 0.00, color: 0xc4a894, bumpScale: 0.06 },
   scorchedBrick:       { roughness: 0.88, metalness: 0.00, color: 0x4a342e, bumpScale: 0.08 },
   charredWood:     { roughness: 0.95, metalness: 0.00, color: 0x221f1c },
   rubbleStone:     { roughness: 0.92, metalness: 0.00, color: 0x9a8f82, bumpScale: 0.06 },
@@ -415,20 +498,27 @@ export const MATERIAL_DEFINITIONS = {
 
   // ──── Contemporary Architectural ────
   glassCurtain:    { roughness: 0.08, metalness: 0.15, color: 0x82c6de, transparent: true, opacity: 0.45 },
-  structuralSteel: { roughness: 0.32, metalness: 0.86, color: 0x4a5460 },
+  structuralSteel: { roughness: 0.45, metalness: 0.35, color: 0x4a5460 },
   aluminumAnodized:{ roughness: 0.22, metalness: 0.72, color: 0xc8d0d8 },
   sailFabric:      { roughness: 0.88, metalness: 0.00, color: 0xeae2cf },
   altarStone:      { roughness: 0.50, metalness: 0.02, color: 0xd6cbb8, bumpScale: 0.04 },
 
   // ──── Shared Environmental ────
-  ground:          { roughness: 0.95, metalness: 0.00, color: 0xa49474, bumpScale: 0.05 },
-  road:            { roughness: 0.85, metalness: 0.00, color: 0xb8a88a, bumpScale: 0.06 },
-  wood:            { roughness: 0.75, metalness: 0.00, color: 0x624630, bumpScale: 0.04 },
-  woodPlanks:      { roughness: 0.72, metalness: 0.00, color: 0x6e5238, bumpScale: 0.05 },
+  ground:          { roughness: 1.00, metalness: 0.00, color: 0xffffff, vertexColors: true },
+  road:            { roughness: 0.92, metalness: 0.00, color: 0xe8dcc4, bumpScale: 0.06 },
+  wood:            { roughness: 0.80, metalness: 0.00, color: 0xe8d6c4, bumpScale: 0.04 },
+  woodPlanks:      { roughness: 0.80, metalness: 0.00, color: 0xfff0e0, bumpScale: 0.05 },
   foliage:         { roughness: 0.80, metalness: 0.00, color: 0x587844 },
   foliageDark:     { roughness: 0.82, metalness: 0.00, color: 0x2e5330, emissive: 0x2e5330, emissiveIntensity: 0.30 },
   trunk:           { roughness: 0.92, metalness: 0.00, color: 0x54402c, bumpScale: 0.06 },
   waterSurface:    { roughness: 0.08, metalness: 0.20, color: 0x3a6a7a, transparent: true, opacity: 0.75 },
+};
+
+/** Size of one texture tile in metres: course height, brick and cobble read at eye level. */
+const TILE_METRES = {
+  marble: 6, limestone: 6, travertine: 5, marbleColosseum: 5,
+  romanBrick: 4, romanBrickWeathered: 4, roofTile: 7,
+  road: 8, wood: 2.4, woodPlanks: 2.4, plaster: 6, plasterAged: 6,
 };
 
 const cache = new Map();
@@ -447,7 +537,11 @@ export function getMaterial(name, overrides = {}) {
   const mat = new THREE.MeshStandardMaterial({ ...def, ...overrides });
 
   // Attach procedural texture maps and bump maps where applicable
-  if (name === 'marble' || name === 'limestone') {
+  if (name === 'ground') {
+    mat.map = getGroundTexture();
+  } else if (name === 'limestone') {
+    mat.map = getLimestoneTexture();
+  } else if (name === 'marble') {
     mat.map = getMarbleTexture();
     mat.bumpMap = getMarbleBump();
     mat.bumpScale = def.bumpScale || 0.02;
@@ -475,10 +569,8 @@ export function getMaterial(name, overrides = {}) {
   }
 
   if (mat.map) {
-    // Large-ground planes strobe/moire at grazing angles when the texture
-    // repeats too densely. Roads/ground get a wider, calmer tile.
-    const repeat = (name === 'road' || name === 'ground') ? 2 : 4;
-    mat.map.repeat.set(repeat, repeat);
+    // Everything static is laid out in metres when it is batched (engine/batch.js).
+    mat.userData.tile = TILE_METRES[name];
   }
 
   cache.set(cacheKey, mat);

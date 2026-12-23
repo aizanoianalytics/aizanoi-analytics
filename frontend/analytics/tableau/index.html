@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tableau Extensions — Aizanoi Analytics</title>
-  <meta name="description" content="Aizanoi Hello, the Aizanoi Analytics Tableau Dashboard Extension connectivity pilot: installation, requirements and privacy policy.">
+  <meta name="description" content="Two free Tableau dashboard extensions from Aizanoi Analytics: a date picker that filters many worksheets at once, and a small connection test. How to install them and what they read.">
   <meta name="theme-color" content="#f0f2f7">
   <link rel="canonical" href="https://aizanoianalytics.com/analytics/tableau/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Aizanoi Analytics">
   <meta property="og:title" content="Tableau Extensions — Aizanoi Analytics">
-  <meta property="og:description" content="Aizanoi Hello and the IGA HR Analytics date picker: Tableau Dashboard Extensions with install steps, requirements and privacy notes.">
+  <meta property="og:description" content="A date picker that filters many worksheets at once, and a small connection test. How to install them and what they read.">
   <meta property="og:url" content="https://aizanoianalytics.com/analytics/tableau/">
   <meta property="og:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Tableau Extensions — Aizanoi Analytics">
-  <meta name="twitter:description" content="Tableau Dashboard Extensions by Aizanoi Analytics: install, requirements and privacy.">
+  <meta name="twitter:description" content="A date picker that filters many worksheets at once, and a small connection test.">
   <meta name="twitter:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
   <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/analytics/tableau/catalog.css">
@@ -29,34 +29,33 @@
     </nav>
 
     <header class="analytics-hero">
-      <p class="analytics-eyebrow">EXTENSION PILOT · TABLEAU DASHBOARD EXTENSION</p>
+      <p class="analytics-eyebrow">TABLEAU · DASHBOARD EXTENSIONS</p>
       <h1>Tableau Extensions</h1>
       <p class="analytics-lede">
-        Aizanoi Hello is a connectivity pilot for Tableau Dashboard Extensions. It proves that a
-        web application published by Aizanoi Analytics loads, initializes and can be added from
-        Tableau Desktop. It reads no dashboard, worksheet or data source information.
+        Two free extensions for Tableau dashboards. The date picker sets one date range for many
+        worksheets at once. Aizanoi Hello is a small test: add it to a dashboard to see whether
+        extensions work on your computer.
       </p>
       <div class="analytics-cta-row">
-        <a class="analytics-btn" href="https://aizanoianalytics.com/analytics/tableau/hello/">Open pilot app</a>
-        <a class="analytics-btn analytics-btn-ghost" href="https://aizanoianalytics.com/analytics/tableau/hello/aizanoi-hello.trex" download>Download .trex manifest</a>
+        <a class="analytics-btn" href="https://aizanoianalytics.com/analytics/tableau/hello/">Open Aizanoi Hello</a>
+        <a class="analytics-btn analytics-btn-ghost" href="https://aizanoianalytics.com/analytics/tableau/hello/aizanoi-hello.trex" download>Download Aizanoi Hello</a>
       </div>
     </header>
 
     <section class="analytics-section" id="date-picker">
-      <h2>Featured: IGA HR Analytics — Date Picker</h2>
+      <h2>IGA HR Analytics — Date Picker</h2>
       <p>
-        The date picker is a Tableau Dashboard Extension that applies one
-        inclusive date range to every explicitly configured worksheet at
-        once — even when those worksheets use differently named date fields
+        Pick a start and an end date once, and every worksheet you chose is
+        filtered to that range, even when their date fields have different names
         (for example <code>processing_time</code>,
         <code>duzeltilmis_max_date</code> and <code>exit_date</code>).
-        Turkish default with an English option, presets plus custom range,
-        per-sheet opt-in mapping, honest partial-failure reporting, and no
-        row-level data access.
+        It speaks Turkish and English, has ready ranges such as “last month”,
+        tells you which worksheets were updated and which were not, and never
+        reads the rows in your workbook.
       </p>
       <div class="analytics-cta-row">
-        <a class="analytics-btn" href="https://aizanoianalytics.com/analytics/tableau/igahranalytics_date_picker/">Open date picker app</a>
-        <a class="analytics-btn analytics-btn-ghost" href="https://aizanoianalytics.com/analytics/tableau/igahranalytics_date_picker/igahranalytics_date_picker.trex" download>Download date picker .trex</a>
+        <a class="analytics-btn" href="https://aizanoianalytics.com/analytics/tableau/igahranalytics_date_picker/">Try it in the browser</a>
+        <a class="analytics-btn analytics-btn-ghost" href="https://aizanoianalytics.com/analytics/tableau/igahranalytics_date_picker/igahranalytics_date_picker.trex" download>Download the date picker</a>
       </div>
       <h3>Install on Tableau Desktop 2023.1.22</h3>
       <ol class="analytics-steps">
@@ -65,84 +64,79 @@
         <li>Drag <strong>Extension</strong> from the Objects panel onto the dashboard.</li>
         <li>Choose <strong>Access Local Extensions</strong> and select the downloaded file.</li>
         <li>Approve the extension dialog. The extension shows
-            <strong>Tableau connected</strong> when the handshake succeeds.</li>
+            <strong>Tableau connected</strong> when it is ready.</li>
       </ol>
       <h3>Configure, Apply, Reset</h3>
       <ol class="analytics-steps">
-        <li>Right-click the extension zone and choose <strong>Configure…</strong> to opt in
-            worksheets and map each sheet's own DATE/DATETIME field caption.</li>
-        <li>Pick a preset or a custom start/end range, then press <strong>Apply</strong>.
-            Draft edits never touch Tableau until Apply.</li>
-        <li><strong>Reset</strong> clears only mapped fields that opted into reset; it does
-            not restore previous filter state.</li>
+        <li>Right-click the extension and choose <strong>Configure…</strong>. Tick the
+            worksheets you want and pick the date field of each one.</li>
+        <li>Pick a ready range or your own dates, then press <strong>Apply</strong>.
+            Nothing changes in Tableau before that.</li>
+        <li><strong>Reset</strong> clears the date filter on the worksheets you marked for it.
+            It does not bring back an earlier filter.</li>
       </ol>
-      <p class="analytics-note">Corporate validation is still <strong>pending manual testing</strong> —
-      manual verification pending on a corporate Tableau Desktop 2023.1 machine:
-      this extension has <strong>not yet been validated on corporate Tableau Desktop 2023.1</strong>.
-      Use synthetic/demo dates only until the owner completes the
-      acceptance checklist. Blocked network or policy outcomes are documented, never bypassed.</p>
+      <p class="analytics-note"><strong>Not tested everywhere yet.</strong> Our automated tests pass, but a
+      trial on a corporate computer with Tableau Desktop 2023.1 is still to come (manual verification pending).
+      Until then, please try it with sample data first.</p>
     </section>
 
     <section class="analytics-section" id="how-to-install">
-      <h2>How to Install</h2>
+      <h2>How to Install Aizanoi Hello</h2>
       <ol class="analytics-steps">
         <li>In Tableau Desktop, create or open a dashboard.</li>
         <li>Drag <strong>Extension</strong> from the Objects panel onto the dashboard.</li>
         <li>Choose <strong>Access Local Extensions</strong> and select the downloaded
             <code>aizanoi-hello.trex</code> file.</li>
-        <li>Approve the extension dialog. The pilot shows
-            <strong>Tableau connected</strong> when the handshake succeeds.</li>
+        <li>Approve the extension dialog. The extension shows
+            <strong>Tableau connected</strong> when it works.</li>
       </ol>
-      <p class="analytics-note">On a plain browser the same URL shows
-      <strong>Demo / Tableau not detected</strong> — that state is expected outside Tableau.</p>
+      <p class="analytics-note">In an ordinary browser the same page says
+      <strong>Demo / Tableau not detected</strong>. That is how it should be.</p>
     </section>
 
     <section class="analytics-section" id="requirements">
       <h2>Requirements</h2>
       <ul class="analytics-list">
-        <li>Tableau Desktop 2018.2 or newer (Extensions API 1.10.0 dashboard extensions). Compatibility is based on the API documentation plus automated and mock-API checks; it is <strong>not yet confirmed</strong> on a corporate Tableau Desktop 2023.1 machine.</li>
-        <li>Tableau Server 2018.2 or Tableau Cloud.</li>
+        <li>Tableau Desktop 2018.2 or newer. We go by Tableau’s documentation and our own automated tests; it is <strong>not yet confirmed</strong> on a corporate computer with Tableau Desktop 2023.1.</li>
+        <li>Or Tableau Server 2018.2 or newer, or Tableau Cloud.</li>
         <li>Network access to <code>https://aizanoianalytics.com</code> from the machine running Tableau.</li>
-        <li>A modern Chromium-based browser engine (the Tableau embedded browser).</li>
+        <li>Nothing else: Tableau brings its own browser.</li>
       </ul>
     </section>
 
     <section class="analytics-section" id="privacy-security">
       <h2>Privacy &amp; Security</h2>
       <ul class="analytics-list">
-        <li><strong>No data access in this code</strong> — the pilot calls only <code>initializeAsync()</code>; it requests no optional Full Data permission and invokes no dashboard, worksheet or data source API.</li>
-        <li><strong>No telemetry</strong> — the extension makes no analytics, tracking or error-reporting calls.</li>
-        <li><strong>No third-party requests</strong> — all assets (HTML, CSS, JS, the pinned Extensions API library) load from this origin only.</li>
-        <li><strong>No credentials</strong> — the extension stores and transmits nothing.</li>
-        <li>Only dummy/demo content is used; <strong>no real corporate data</strong> is read, copied, stored or sent.</li>
+        <li><strong>No data access</strong> in Aizanoi Hello: it only says hello to Tableau (<code>initializeAsync()</code>). The date picker reads the names of worksheets and date filters, never the rows. Neither asks for the Full Data permission.</li>
+        <li><strong>No telemetry</strong>: no analytics, no tracking, no error reports.</li>
+        <li><strong>No third-party requests</strong>: everything loads from aizanoianalytics.com.</li>
+        <li><strong>No passwords</strong>. Aizanoi Hello stores nothing; the date picker saves your worksheet choices inside your own workbook.</li>
+        <li>What you see outside Tableau is dummy content; <strong>no real corporate data</strong> is copied or sent anywhere.</li>
       </ul>
-      <h3>Known risk of hosted extensions</h3>
+      <h3>One thing to know about hosted extensions</h3>
       <p>
-        A dashboard extension is a web page that runs inside Tableau. Once loaded, any future
-        change to the public JavaScript could alter what an extension can do inside your
-        Tableau session. This pilot does not request the optional <em>Full Data</em> permission
-        and its audited code calls only <code>initializeAsync()</code>. <strong>Full Data permission
-        is not a universal API sandbox</strong>: dashboard metadata and some summary/aggregated
-        APIs may remain available without it, so the privacy guarantee depends on the published
-        code continuing to avoid those APIs. Future Aizanoi extensions that need workbook data
-        will ship with a separate permission model, pinned versions and a security review before
-        publication.
+        A dashboard extension is a web page that runs inside Tableau, so whoever publishes the page
+        can change what it does. Ours do not ask for the optional <em>Full Data</em> permission, but
+        the <strong>Full Data permission
+        is not a universal API sandbox</strong>: an extension without it can still read some
+        dashboard details and summary figures. The promise that ours do not rests on the code we
+        publish, which you can read on GitHub. If you need a stronger guarantee, host the files on
+        a server of your own.
       </p>
-      <h3>Not a validated deployment yet</h3>
+      <h3>On a company computer</h3>
       <p>
-        This pilot has <strong>not yet been validated on a corporate Tableau Desktop 2023.1
-        machine</strong>. Corporate proxy, TLS inspection or extension policy may still block
-        it; those limits will be documented rather than bypassed.
+        A company network or an extension policy may block extensions. If that happens, ask your
+        Tableau administrator; the extension does not try to get around it.
       </p>
     </section>
 
     <section class="analytics-section" id="version-source">
       <h2>Version &amp; Source</h2>
       <dl class="analytics-kv">
-        <div><dt>Version</dt><dd>0.1.0 (pilot)</dd></div>
+        <div><dt>Version</dt><dd>0.1.0 (Aizanoi Hello)</dd></div>
         <div><dt>Extension ID</dt><dd><code>com.aizanoianalytics.tableau.hello</code></dd></div>
-        <div><dt>Extensions API</dt><dd>1.10.0 (vendored locally, MIT © Tableau)</dd></div>
-        <div><dt>Manifest</dt><dd><a href="https://aizanoianalytics.com/analytics/tableau/hello/aizanoi-hello.trex">aizanoi-hello.trex</a></dd></div>
+        <div><dt>Extensions API</dt><dd>1.10.0 (MIT licence, © Tableau)</dd></div>
+        <div><dt>Extension file</dt><dd><a href="https://aizanoianalytics.com/analytics/tableau/hello/aizanoi-hello.trex">aizanoi-hello.trex</a></dd></div>
         <div><dt>Source code</dt><dd><a href="https://github.com/aizanoianalytics/aizanoi-analytics/tree/main/frontend/analytics/tableau">frontend/analytics/tableau</a></dd></div>
       </dl>
     </section>

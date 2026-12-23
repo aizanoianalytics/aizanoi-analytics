@@ -1,7 +1,7 @@
 {
   "id": "2026-10-18-imf-world-economic-outlook-resilience-under-strain",
-  "title": "IMF keeps 2026 growth view at 3.1% as resilience narrows",
-  "summary": "The IMF’s October World Economic Outlook projects global growth of 3.1% in 2026 and 3.4% in 2027, while headline inflation is expected to rise to 4.7% this year before easing. Its central warning is uneven resilience: AI-related investment supports some economies while energy shocks and trade friction weigh more heavily on others.",
+  "title": "IMF nudges its 2026 growth forecast up to 3.1% as resilience narrows",
+  "summary": "The IMF’s October World Economic Outlook projects global growth of 3.1% in 2026, up from 3.0% in its July update, and 3.4% in 2027, while headline inflation is expected to rise to 4.7% this year before easing. Its central warning is uneven resilience: AI-related investment supports some economies while energy shocks and trade friction weigh more heavily on others.",
   "category": "economy-markets",
   "priority": 84,
   "publishedAt": "2026-10-18T05:01:03Z",
@@ -12,7 +12,7 @@
       "publishedAt": "2026-10-13T00:00:00Z"
     }
   ],
-  "updatedAt": "2026-10-18T05:01:03Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-10-18T05:01:03Z",
   "author": {
     "name": "Aizanoi News Desk"
@@ -21,6 +21,11 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier headline said the IMF kept its 2026 growth forecast at 3.1%. The October outlook raised it by 0.1 percentage point from July's 3.0%.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": []
 }

@@ -49,5 +49,5 @@ test('supplied dashboard keeps the original workbook routes alongside referenced
   assert.match(html, /if \(outcome\.kind === "recruitment"\) recruitmentLoaded = true/);
   assert.match(html, /if \(outcome\.kind === "intern"\) internLoaded = true/);
   assert.match(html, /if \(outcome\.kind === "candidate"\) candidateLoaded = true/);
-  assert.match(html, /const KIND_LABEL = \{ recruitment: "İşe alım panosu", intern: "Staj paneli", candidate: "Aday Takip panosu", referenced: "Referanslı Adaylar" \}/);
+  assert.match(html, /const KIND_LABEL = \{ university: "Üniversite İş Birliği", recruitment: "İşe alım panosu", intern: "Staj paneli", candidate: "Aday Takip panosu", referenced: "Referanslı Adaylar" \}/);
 });

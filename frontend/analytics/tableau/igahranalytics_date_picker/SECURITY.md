@@ -11,19 +11,20 @@
 - `worksheet.applyRangeFilterAsync(caption, { min, max, nullOption })` and
   `worksheet.clearFilterAsync(caption)` — only for explicitly mapped
   captions; unmapped sheets and unrelated filters are never touched.
-`- Own workbook settings under the single key
+- Own workbook settings under the single key
   `igahranalytics_date_picker` (sheet ids/names, captions, locale, UI
   preferences). Written exclusively from the configuration dialog.
 
 No full-data permission is requested: the manifest carries no
 `<permissions>` element at all.
 
-## What it cannot do (even if hosted code changed, without new review)
+## What the published code does not do
 
 - Read row-level data: `getUnderlyingDataAsync`, `getSummaryDataAsync`,
   extracts and table APIs are absent from the code (contract-tested), and
   the manifest requests **no `<permissions>`**, so Tableau does not
-  authorize full-data access.
+  authorize full-data access. Summary data needs no such permission, so the
+  absence of those calls is a property of the code, not a Tableau barrier.
 - Exfiltrate: no `fetch`/XHR/WebSocket/pixels/fonts/CDN — every byte loads
   from the hosting origin. Contract tests fail the build on any external
   URL or network call.

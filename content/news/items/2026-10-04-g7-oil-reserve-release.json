@@ -1,12 +1,12 @@
 {
   "id": "2026-10-04-g7-oil-reserve-release",
   "kind": "daily",
-  "title": "G7 agrees to release 100 million barrels as oil slides below $90",
-  "summary": "The G7 agreed on Friday to release up to 100 million barrels of crude and refined products from emergency reserves over four months, coordinated through the International Energy Agency, with a substantial diesel release front-loaded into the first 20 days. The move heads off a threatened US diesel export ban after Washington pressed European allies to open their stockpiles. The IEA said on Saturday that about 325 million barrels of the 400 million pledged in March have now been released. WTI crude fell about 2.5% on Friday.",
+  "title": "G7 agrees to release up to 100 million barrels, sending WTI crude lower",
+  "summary": "The G7 agreed on Friday to release up to 100 million barrels of crude and refined products from emergency reserves over four months, coordinated through the International Energy Agency, with a substantial diesel release front-loaded into the first 20 days. The move heads off a threatened US diesel export ban after Washington pressed European allies to open their stockpiles. The IEA said on Saturday that about 325 million barrels of the 400 million pledged in March have now been released. WTI crude settled 1.9% lower at $91.11 on Friday, while Brent was almost flat at $102.25.",
   "category": "economy-markets",
   "priority": 86,
   "publishedAt": "2026-10-04T05:10:00Z",
-  "updatedAt": "2026-10-04T05:10:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-10-04T05:00:00Z",
   "author": {
     "name": "News Desk"
@@ -15,7 +15,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The headline said oil had slid below $90 and the item gave WTI's fall as 2.5%. WTI settled at $91.11, down 1.9%, and Brent at $102.25.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "g7",
     "oil",

@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-17-boe-ecb-rate-hikes",
+  "title": "Bank of England and ECB expected to raise rates on Thursday",
+  "summary": "Markets expect the Bank of England to lift Bank Rate to 4.25% and the European Central Bank to raise its deposit rate to 2.75%, a third increase this year, CNBC reported before the decisions. UK inflation held at 3.6% in November, while euro-area inflation was 3.7% with core at 2.4%. S&P Global's flash euro-zone composite PMI slipped to 51.3 in December, and ING argued the ECB's hike this week could be the last of its cycle.",
+  "category": "economy-markets",
+  "priority": 68,
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/16/bank-of-england-ecb-interest-rate-decisions-december-2026.html",
+      "publishedAt": "2026-12-17T00:01:00Z"
+    }
+  ],
+  "tags": [
+    "ecb",
+    "bank-of-england",
+    "rates",
+    "inflation"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-17T05:00:00Z",
+  "updatedAt": "2026-12-17T05:05:00Z",
+  "retrievedAt": "2026-12-17T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

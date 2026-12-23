@@ -2,8 +2,9 @@
  * builders.js — Blender-kit placement for Compact Aizanoi (AD 225).
  * Every monument resolves to studio-authored CC0 GLB pieces
  * (../assets/*.glb) via the shared asset-kit runtime. No procedural
- * monument geometry remains; collision footprints still derive from
- * city-data.js so walkability contracts are unchanged.
+ * monument geometry remains except the temple colonnade and the bridge
+ * approaches. Collision is read off the finished geometry (see
+ * shared/engine/collision.js), so what blocks the visitor is what they see.
  */
 
 import * as THREE from '../../shared/vendor/three.module.js';
@@ -60,8 +61,10 @@ function streetColonnades() {
   const list = [];
   for (let k = 0; k < 6; k++) {
     const dz = -62.5 + k * 25;
-    list.push(P('stoa_seg', -6, dz, Math.PI / 2, 1));
-    list.push(P('stoa_seg', 6, dz, -Math.PI / 2, 1));
+    // Columns towards the street, back walls away from it. Turned the other way
+    // the two back walls crossed on the axis and there was no street to walk.
+    list.push(P('stoa_seg', -6, dz, -Math.PI / 2, 1));
+    list.push(P('stoa_seg', 6, dz, Math.PI / 2, 1));
   }
   return list;
 }
@@ -91,18 +94,21 @@ const PLACEMENTS = {
     P('arch_gate', -17, 0, Math.PI / 2, 1),
   ],
   macellum: macellumRing(),
-  theatre: [...theatreFan(10, 18, -81, 1), P('scaenae', 0, -16, 0, 1)],
+  // The fan's seats rise towards -z (north), so the stage building closes the
+  // open south side, facing them. It used to stand at dz -16, in the back rows.
+  theatre: [...theatreFan(10, 18, -81, 1), P('scaenae', 0, 16, 0, 1)],
+  // Seats rise away from the track on both sides.
   stadium: [
-    P('stadium_stand', -11, -30, Math.PI / 2, 1),
-    P('stadium_stand', -11, 0, Math.PI / 2, 1),
-    P('stadium_stand', -11, 30, Math.PI / 2, 1),
+    P('stadium_stand', -11, -30, -Math.PI / 2, 1),
+    P('stadium_stand', -11, 0, -Math.PI / 2, 1),
+    P('stadium_stand', -11, 30, -Math.PI / 2, 1),
     P('stadium_stand', 11, -30, Math.PI / 2, 1),
     P('stadium_stand', 11, 0, Math.PI / 2, 1),
     P('stadium_stand', 11, 30, Math.PI / 2, 1),
   ],
   greatbath: [P('bath_hall', -8.75, 0, 0, 1), P('bath_hall', 8.75, 0, 0, 1)],
   mosaicbath: [P('bath_hall', 0, 0, 0, 0.8)],
-  odeon: [...theatreFan(5, 18, -36, 0.55), P('scaenae', 0, -9, 0, 0.35)],
+  odeon: [...theatreFan(5, 18, -36, 0.55), P('scaenae', 0, 7, 0, 0.35)],
   'colonnaded-street': streetColonnades(),
   bridge2: bridgeDeck(),
   bridge3: bridgeDeck(),
@@ -130,15 +136,45 @@ export function buildStructure(building) {
         scale: piece.scale * fitScale,
       }));
     } catch (e) {
-      // Never fail the whole monument for one missing piece.
+      // One missing piece must not cost the visitor the whole monument.
+      console.warn(`Aizanoi: ${building.id} is missing kit piece ${piece.asset}:`, e);
     }
   }
-  if (building.rot) group.rotation.y = building.rot;
+  if (building.type === 'bridge') group.add(buildBridgeApproaches(fitScale));
   if (building.id === 'temple') {
     try {
       group.add(buildTemplePeristasis(group));
     } catch (e) {
       // The kit mass still stands on its own; never fail the monument.
+    }
+  }
+  return group;
+}
+
+/**
+ * Stepped approaches at both ends of a bridge. The kit deck starts 2.4 units
+ * above the ground with nothing leading up to it; the old walk surface simply
+ * teleported the visitor onto the deck. Treads stay below the engine's step
+ * height, so the bridge is climbed, not jumped to.
+ */
+function buildBridgeApproaches(fitScale) {
+  const group = new THREE.Group();
+  group.name = 'bridge-approach';
+  const deckTop = 6.15 * fitScale;
+  const deckHalf = 20.4 * fitScale;
+  const width = 4.6 * fitScale;
+  const treads = 7;
+  const run = 0.75;
+  const material = getMaterial('travertine');
+  for (const end of [-1, 1]) {
+    for (let i = 1; i < treads; i++) {
+      const height = (deckTop * i) / treads;
+      const tread = new THREE.Mesh(new THREE.BoxGeometry(run, height, width), material);
+      tread.name = 'bridge-approach-tread';
+      tread.position.set(end * (deckHalf + (treads - i - 0.5) * run), height / 2, 0);
+      tread.castShadow = true;
+      tread.receiveShadow = true;
+      group.add(tread);
     }
   }
   return group;

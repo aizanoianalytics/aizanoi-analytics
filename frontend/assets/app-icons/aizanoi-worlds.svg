@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Aizanoi, the Roman city">
+<defs><linearGradient id="worldsb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b36b"/><stop offset="1" stop-color="#b85c39"/></linearGradient><linearGradient id="worldss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#worldsb)"/>
+<circle cx="69" cy="25" r="9" fill="#ffe9bd"/><path d="M48 21 18 38v5h60v-5z" fill="#fff8ea"/><path d="M24 46h8v23h-8zM37 46h8v23h-8zM51 46h8v23h-8zM64 46h8v23h-8z" fill="#fff8ea"/><path d="M17 71h62v5H17z" fill="#fff8ea"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#worldss)" stroke-width="1.5"/>
+</svg>

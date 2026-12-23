@@ -1,5 +1,13 @@
 # Maze Chase bot contract
 
+## Quick start
+
+1. Copy this whole page into a chat with an AI model and ask it to write a bot, or write one yourself.
+2. Save the answer as a `.js` file of at most 256 KB.
+3. On the [game page](https://aizanoianalytics.com/arcade/maze-chase/), choose **Your bot (upload…)** for a runner or a ghost and pick the file. It stays in your browser.
+
+The rest of this page is the exact contract. The parts about `bots/<id>.js` and `bots.json` matter only for a bot that is added to the site itself.
+
 Write one reviewed, local, synchronous JavaScript file that plays either role.
 Choose behavior from `state.you.role`, not from your filename or seat ID.
 

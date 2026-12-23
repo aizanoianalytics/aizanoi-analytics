@@ -42,10 +42,10 @@ Hermes may also implement engineering changes when asked, but must obey the same
 6. Set `priority` only when making a real editorial prominence decision; do not let source prestige, source count or political viewpoint set it automatically.
 7. Add `image` only when provenance/rights satisfy `CONTENT_POLICY.md`. No image is preferable to invented or unclear rights metadata.
 8. For daily editions, target at least 15 original items across AI, Technology, Economy / Markets and Football, balanced roughly AI 5, Technology 4, Economy / Markets 3, Football 3. Do not manufacture quantity when source quality is weak. For weekly analysis (Mondays) target 4–6 longer pieces (≥ 240 characters each) with `"kind": "weekly"` and a matching `"week": "YYYY-Www"` label.
-9. Run `node scripts/news/build-news.mjs`.
+9. Run `node scripts/news/build-news.mjs`, read any `Aizanoi News warning:` line it prints, then run `node scripts/search/build-search-index.mjs`.
  The compiler must acquire its exclusive lock and complete staged validation; never copy a partially generated tree into production. The same build refreshes the News feed, daily edition/weekly edition/category pages, permanent article pages, `/news/about/`, RSS, `/news/sitemap.xml` and the root discovery sitemap.
 10. Run `node --test tests/*.test.mjs` or the repository's current release gate.
-11. Inspect the generated `frontend/news/index.json`, permanent article/edition/category tree, RSS and sitemap diffs.
+11. Inspect the generated `frontend/news/index.json` (current editions only), permanent article/edition/category tree, RSS and sitemap diffs.
 12. Commit with a meaningful message such as `content: publish 2026-08-21 news briefing`.
 13. Push to GitHub before production deployment.
 
@@ -79,7 +79,8 @@ Do not treat a merge as a deployment.
  aborts with exit code 2 before any staging work. This is the canonical
  allowlist boundary; do not replace it with a repo-root copy or ad-hoc
  rsync, and do not bypass the gate with an empty/unset env var.
-6. Confirm source-to-production checksum/SHA parity where the deployment tooling supports it.
+ What the script publishes is exactly the set of files Git tracks under `frontend/`, minus agent notes (`*.md` except the linked `BOT_API.md`), workbooks, build tools and local extension manifests; ignored local files never go live, and a tracked dotfile or key stops the release. If anything moves the checkout while it is being copied (for example the football job at 07:00 on Monday or Thursday), the release is refused: run it again. Unchanged files are hard links into the previous release, so **never edit a file inside a release directory**: the change would appear in older releases too.
+6. Confirm the live commit: `https://aizanoianalytics.com/release.txt` must show the approved SHA (the script checks it too).
 7. Smoke-check `/`, `/?app=news`, `/?app=videos`, `/?app=analytics`, `/?app=aizanoi`, `/?app=forge`, `/analytics/`, `/news/about/`, one current permanent News article, `/news/sitemap.xml`, the Aizanoi product landing `/worlds/`, the Aizanoi runtime `/worlds/aizanoi-225/` and representative static assets. `/analytics/`, app id `analytics` and visible label **Analytics** remain aligned. The canonical app id for Aizanoi is `aizanoi`; the retired `worlds` app id no longer resolves and must not be smoke-tested.
  - When an AizanoiOS utility changed, also smoke-check the affected app route(s), including `/?app=browser`, `/?app=camera`, `/?app=calculator`, `/?app=notepad`, `/?app=workspace`, `/?app=recycle-bin`, `/?app=winamp` and `/?app=games` as applicable. For Browser changes, verify direct HTTPS navigation, the sandbox boundary and the **Open external** fallback; destination sites may independently refuse iframe embedding. For Camera changes, verify the start/permission flow and effective production `Permissions-Policy`; do not claim real camera/microphone capture unless it was actually observed on a capable client.
 8. Verify the effective production security headers on both HTML and static-asset responses. For the current Browser/Camera contract, the installed Nginx policy must retain `frame-src 'self' https:`, `media-src 'self' blob:` and `Permissions-Policy: geolocation=(), microphone=(self), camera=(self)` unless a later approved security contract explicitly changes them.

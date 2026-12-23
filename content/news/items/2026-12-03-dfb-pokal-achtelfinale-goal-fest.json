@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-03-dfb-pokal-achtelfinale-goal-fest",
+  "title": "Leipzig win a nine-goal cup tie as Dortmund and Leverkusen exit",
+  "summary": "RB Leipzig reached the DFB-Pokal quarter-finals by beating Bayer Leverkusen 5-4 after extra time, with Christopher Nkunku scoring the decider in a tie that had finished 3-3 in normal time. Eintracht Frankfurt thrashed Borussia Dortmund 5-2, Freiburg won 2-1 at Kaiserslautern and Augsburg beat Bochum 2-1 in the other last-16 ties. Leverkusen and Dortmund both leave the competition in the same round, days before the Bundesliga's weekend programme.",
+  "category": "football",
+  "priority": 64,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "DFB Datencenter",
+      "url": "https://datencenter.dfb.de/datencenter/dfb-pokal/2026-27/achtelfinale/bayer-leverkusen-rb-leipzig-2431932",
+      "publishedAt": "2026-12-02T19:30:00Z"
+    },
+    {
+      "publisher": "Sportschau",
+      "url": "https://www.sportschau.de/live-und-ergebnisse/fussball/deutschland-dfb-pokal/ma12102624/bayer-leverkusen_rb-leipzig/spiel-spiele-und-ergebnisse",
+      "publishedAt": "2026-12-02T22:45:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-03T04:38:00Z",
+  "updatedAt": "2026-12-03T04:38:00Z",
+  "retrievedAt": "2026-12-03T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

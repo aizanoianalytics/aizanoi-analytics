@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import axeCore from 'axe-core';
+import {ALL_APPS} from '../frontend/js/v3/registry.js';
+import {desktopAppIds} from './fixtures/desktop-shortcuts.mjs';
 
 const { source: axeSource } = axeCore;
 const base = process.env.ANCIENT_WORLD_BASE_URL || 'http://127.0.0.1:4173';
@@ -33,9 +35,8 @@ async function axe(page,label) {
 
 function appModuleRequests(requests){return requests.filter((path)=>path.includes('/js/v3/apps/'));}
 
-const retiredIds=['workbench','archive','notes','data-lab','source-reader','artifact-viewer','projects','terminal','monitor','flowerseller'];
-const publicAppIds=['news','videos','analytics','markets','aizanoi','forge','journal','labs','games','aizanoi-wars','snake-royale','workspace','notepad','web-editor','calculator','browser','camera','winamp','recycle-bin'];
-const desktopAppIds=['news','videos','analytics','aizanoi','forge','labs','markets','browser','notepad','web-editor','calculator','camera','winamp','games','aizanoi-wars','snake-royale','recycle-bin','workspace'];
+const retiredIds=['workbench','archive','notes','data-lab','source-reader','artifact-viewer','projects','terminal','monitor','flowerseller','aizanoi-wars'];
+const publicAppIds=ALL_APPS.map((app)=>app.id);
 
 // Desktop: sparse wallpaper desktop, curated product + utility shortcuts, freeform window lifecycle.
 {
@@ -94,10 +95,10 @@ const desktopAppIds=['news','videos','analytics','aizanoi','forge','labs','marke
   await page.mouse.down();
   await page.mouse.move(2,barBox.y+barBox.height/2,{steps:8});
   await page.mouse.up();
-  await page.waitForTimeout(220);
-  const snapped=await page.locator('.az-window[data-app-id="analytics"]').boundingBox();
-  const snapStage=await page.locator('.az-stage').boundingBox();
-  assert.ok(snapped&&snapStage&&snapped.x<=10,'desktop: left-edge snap did not align the window');
+  await page.waitForFunction(()=>{
+    const win=document.querySelector('.az-window[data-app-id="analytics"]').getBoundingClientRect(),stage=document.querySelector('.az-stage').getBoundingClientRect();
+    return Math.abs(win.x-stage.x-12)<=1&&Math.abs(win.width-stage.width/2)<=24;
+  },null,{timeout:5000}).catch(()=>assert.fail('desktop: left-edge snap did not align the window'));
 
   await page.locator('.az-window[data-app-id="analytics"] [data-action="minimize"]').click();
   await page.waitForSelector('.az-window[data-app-id="analytics"]',{state:'hidden'});
@@ -159,7 +160,7 @@ const desktopAppIds=['news','videos','analytics','aizanoi','forge','labs','marke
   assert.equal(await page.locator('.az-phone-home').isVisible(),true,'mobile: phone home missing');
   assert.equal(await page.locator('.az-tablet-home').isVisible(),false,'mobile: tablet home leaked into compact layout');
   assert.equal(await page.locator('.az-phone-app').count(),publicAppIds.length,'mobile: public app grid incomplete');
-  assert.equal(await page.locator('.az-phone-widget').count(),1,'mobile: only the News glanceable widget should remain');
+  assert.deepEqual(await page.locator('.az-phone-widget').evaluateAll((els)=>els.map((el)=>el.classList[1])),['az-phone-news-widget','az-phone-aizo-widget'],'mobile: News and Aizo TV should be the only glanceable widgets');
   assert.equal(await page.locator('[data-home-action="continue-world"],.az-device-session').count(),0,'mobile: Historical Worlds continue card returned');
   assert.equal(await page.locator('.az-task-shelf [data-dock-app="forge"]').isVisible(),false,'mobile: compact dock should not include Forge');
   assert.equal(await page.locator('.az-task-shelf .az-shelf-running').isVisible(),false,'mobile: running-app strip should not expand compact dock');

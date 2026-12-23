@@ -23,7 +23,7 @@ export async function mount({ container }) {
   const head = document.createElement('header'); head.className = 'ta-shell-head';
   const copy = document.createElement('div');
   const title = document.createElement('h2'); title.textContent = 'AI Trade Arena';
-  const note = document.createElement('p'); note.textContent = 'Historical paper-trading simulation. No real money, no live markets.';
+  const note = document.createElement('p'); note.textContent = 'Trading bots race through real past prices with play money. Nothing is bought or sold.';
   copy.append(title, note);
   const link = document.createElement('a'); link.href = '/arcade/trade-arena/'; link.className = 'az-button';
   link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Open full Trade Arena ↗';

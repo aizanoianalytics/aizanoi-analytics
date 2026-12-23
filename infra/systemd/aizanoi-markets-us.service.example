@@ -2,11 +2,28 @@
 Description=Aizanoi Markets US daily refresh (Fintable)
 Wants=network-online.target
 After=network-online.target
+OnFailure=aizanoi-unit-failed@%n.service
 
 [Service]
 Type=oneshot
 # Real working directory on the production host
 WorkingDirectory=/opt/aizanoi-analytics-public
+# The job only fetches public data and writes its own data directory.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/aizanoi-markets
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
 # Explicit interpreter; no venv activation required
 ExecStart=/usr/bin/python3 /opt/aizanoi-analytics-public/scripts/markets/update_markets.py --mode us-daily --data-root /var/lib/aizanoi-markets/public --allow-partial
 # Sane timeout: full focused US universe should finish well below this
@@ -15,6 +32,6 @@ TimeoutStartSec=3600
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=aizanoi-markets-us
-# No secrets needed for the public provider endpoints
+# No secrets needed for the public provider endpoints.
 # Non-overlap protection: systemd refuses to start a second instance while
 # the first is running (Type=oneshot semantics)

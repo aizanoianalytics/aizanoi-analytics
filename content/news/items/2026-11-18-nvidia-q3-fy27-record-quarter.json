@@ -1,11 +1,11 @@
 {
   "id": "2026-11-18-nvidia-q3-fy27-record-quarter",
   "title": "Nvidia's first post-Huang quarter beats by $7bn and guides to $130bn",
-  "summary": "Revenue reached $115.8bn in the quarter to 25 October, up 103% from a year earlier and roughly $7bn above the company's own $108bn guidance, with data centre sales of $107.6bn. Non-GAAP earnings were $2.68 a share against about $2.47 expected. Nvidia guided the January quarter to $130bn while assuming no data centre compute revenue from China, and its board added $150bn to the buyback. The shares rose about 5% after hours.",
+  "summary": "Revenue reached $115.8bn in the quarter to 25 October, up 103% from a year earlier roughly $7bn above analysts' $109bn estimate and $7.8bn above the company's own $108bn guidance, with data centre sales of $107.6bn. Non-GAAP earnings were $2.68 a share against about $2.47 expected. Nvidia guided the January quarter to $130bn while assuming no data centre compute revenue from China, after its board added $150bn to the buyback in September. The shares rose about 5% after hours.",
   "category": "ai",
   "priority": 88,
   "publishedAt": "2026-11-18T05:00:00Z",
-  "updatedAt": "2026-11-18T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-11-18T05:30:00Z",
   "author": {
     "name": "News Desk"
@@ -14,7 +14,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item gave a $7bn beat against Nvidia's own $108bn guidance and implied a new buyback; the beat was $7.8bn against guidance and about $7bn against analysts' estimates, and the $150bn buyback increase dates from September.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "nvidia",
     "earnings",

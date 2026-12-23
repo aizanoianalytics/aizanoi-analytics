@@ -426,6 +426,8 @@ html, body {
 
 .help-card {
   width: min(680px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
   background: var(--plate-solid);
   border: 1px solid var(--line);
   border-top: 3px solid var(--signal);
@@ -611,6 +613,14 @@ body.mode-combat .t-reload {
   color: var(--signal);
 }
 
+body.mode-combat .t-pause {
+  display: block;
+  width: 44px;
+  height: 44px;
+  right: 14px;
+  bottom: 256px;
+}
+
 .t-jump {
   width: 60px;
   height: 60px;
@@ -660,6 +670,8 @@ body.mode-combat .t-reload {
 
 .mode-card {
   width: min(760px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
   background: var(--plate-solid);
   border: 1px solid var(--line);
   border-top: 3px solid var(--signal);
@@ -722,7 +734,11 @@ body.mode-combat .t-reload {
   transform: translateY(-2px);
   border-color: var(--teal);
   background: rgba(88, 196, 184, 0.12);
-  outline: none;
+}
+
+#ui button:focus-visible {
+  outline: 2px solid var(--signal-hot);
+  outline-offset: 2px;
 }
 
 .mode-option-combat {
@@ -849,6 +865,55 @@ body.mode-combat.is-ads #crosshair {
   font: 700 16px/1 var(--f-mono);
   font-variant-numeric: tabular-nums;
   color: var(--bone);
+}
+
+.combat-objective-bar {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: var(--plate);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(88, 196, 184, 0.45);
+  border-left: 3px solid var(--teal);
+  font: 600 12px/1 var(--f-sans);
+  color: var(--bone);
+  white-space: nowrap;
+}
+
+.combat-objective-bar.extract {
+  border-color: rgba(255, 179, 71, 0.8);
+  border-left-color: var(--signal);
+  background: rgba(34, 24, 10, 0.82);
+}
+
+.ob-tag {
+  font: 700 10px/1 var(--f-mono);
+  letter-spacing: 0.14em;
+  color: var(--teal);
+}
+
+.combat-objective-bar.extract .ob-tag {
+  color: var(--signal);
+}
+
+.ob-dist {
+  font: 700 11px/1 var(--f-mono);
+  color: var(--signal-hot);
+  padding-left: 8px;
+  border-left: 1px solid rgba(235, 230, 220, 0.22);
+}
+
+.combat-over-card.victory {
+  border-top-color: var(--teal);
+}
+
+.combat-over-card.victory .mode-kicker {
+  color: var(--teal);
 }
 
 .wave-banner {
@@ -1120,10 +1185,27 @@ body.mode-combat.is-ads #crosshair {
   #touch-dock { display: flex; }
 }
 html.is-touch #touch-dock { display: flex; }
+body.mode-combat #touch-dock { bottom: 122px; }
+/* The hint explains the thumbs once; after the first touch the real buttons are on screen. */
+#ui:has(.touch.on) #touch-dock { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .lock-hint { display: none; }
+}
 
 @media (max-width: 900px) {
   .minimap-card {
+    left: auto;
+    right: 8px;
+    top: 168px;
+    bottom: auto;
+    padding: 6px;
+  }
+  .minimap-card.hidden {
     display: none;
+  }
+  #minimap {
+    width: 148px;
+    height: 148px;
   }
   .bookmark-bar {
     bottom: 8px;
@@ -1137,14 +1219,118 @@ html.is-touch #touch-dock { display: flex; }
     bottom: 92px;
   }
   .combat-health-card {
-    left: 12px;
+    left: 8px;
     right: auto;
-    width: 150px;
+    width: 132px;
     bottom: 12px;
   }
   .combat-ammo-card {
-    right: 12px;
-    min-width: 158px;
+    right: 8px;
+    min-width: 0;
+    max-width: calc(100vw - 156px);
     bottom: 12px;
+  }
+}
+
+/* Phones and small tablets: the action buttons sit in one row under the title that scrolls sideways. */
+@media (max-width: 900px) {
+  .hud-top {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hud-brand {
+    flex: none;
+    padding: 6px 10px;
+  }
+  .brand-kicker, .btn-key {
+    display: none;
+  }
+  .brand-title {
+    margin-top: 0;
+    font-size: 13px;
+  }
+  .hud-actions {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    max-width: 100%;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+  #btn-help {
+    position: relative;
+    top: auto;
+    right: auto;
+    z-index: 31;
+  }
+  .hud-btn {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .toast-msg {
+    top: 122px;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+  }
+  /* One row that scrolls sideways: nine wrapped buttons covered the thumb controls. */
+  .bookmark-bar {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+  .bm-btn {
+    flex: none;
+    min-height: 44px;
+  }
+  .bm-btn kbd {
+    display: none;
+  }
+  .combat-wave-strip {
+    top: 104px;
+    bottom: auto;
+    max-width: calc(100vw - 16px);
+  }
+  .cw-cell {
+    min-width: 0;
+    padding: 5px 9px;
+  }
+  body.mode-combat .hud-brand {
+    display: none;
+  }
+  .combat-objective-bar {
+    top: 62px;
+    max-width: calc(100vw - 16px);
+  }
+  .ob-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wave-banner {
+    top: 156px;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    font-size: 17px;
+    text-align: center;
+  }
+  .help-modal, .mode-modal {
+    padding: 10px;
+  }
+  .mode-card, .help-card {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app *, #app *::before, #app *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .damage-flash.on {
+    opacity: 0.35;
   }
 }

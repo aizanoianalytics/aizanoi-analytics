@@ -1,5 +1,13 @@
 # Snake Royale bot API
 
+## Quick start
+
+1. Copy this whole page into a chat with an AI model and ask it to write a bot, or write one yourself.
+2. Save the answer as a `.js` file of at most 256 KB.
+3. On the [game page](https://aizanoianalytics.com/arcade/snake-royale/), press **Load your bot** and pick the file. It stays in your browser.
+
+The rest of this page is the exact contract. The parts about `bots/<id>.js` and `bots.json` matter only for a bot that is added to the site itself.
+
 This is the contract for external algorithm authors and AI-model bot prompts. It describes the published benchmark engine, including its nonstandard rules. It is not the official Battlesnake API.
 
 The engine rules and RNG order are unchanged. Browser runner safeguards do not change how a given sequence of actions resolves.

@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-20-prime-intellect-intellect-4",
+  "title": "Prime Intellect releases INTELLECT-4, a 284B open model built for long-running agents",
+  "summary": "Prime Intellect published INTELLECT-4, a 284-billion-parameter mixture-of-experts model with 13 billion active parameters and a 1-million-token context window, post-trained from DeepSeek-V4-Flash-Base under an MIT license. The company designed it as a recursive language model that writes Python in a persistent kernel, calls tools from code and delegates subtasks to sub-agents. It reports 81.0 on Terminal-Bench 2.1 and 58.0 on DeepSWE, evaluated in its own Prime Agent harness; independent results were not yet available.",
+  "category": "ai",
+  "priority": 64,
+  "sources": [
+    {
+      "publisher": "Prime Intellect",
+      "url": "https://www.primeintellect.ai/blog/intellect-4",
+      "publishedAt": "2026-12-18T23:00:00Z"
+    },
+    {
+      "publisher": "Hugging Face (PrimeIntellect)",
+      "url": "https://huggingface.co/PrimeIntellect/INTELLECT-4",
+      "publishedAt": "2026-12-18T23:00:00Z"
+    }
+  ],
+  "tags": [
+    "open-weights",
+    "agents",
+    "mixture-of-experts",
+    "prime-intellect"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-20T05:00:00Z",
+  "updatedAt": "2026-12-20T05:05:00Z",
+  "retrievedAt": "2026-12-20T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -22,6 +22,17 @@ async function launch(page, app, device) {
   }
   await page.locator(`.az-window[data-app-id="${app}"]`).waitFor();
 }
+// Market figures are published on the server only, so the test brings three rows of its own.
+async function marketFixtures(page) {
+  const data = '**/analytics/markets/data/';
+  const row = (market, i) => ({ market, ticker:`T${i}`, name:`Test ${i}`, exchange:'NASDAQ', slug:`t${i}`, memberships:['S&P 500'], latestPrice:100 + i, price1w:101, price1y:105, return1d:0.01 * i, return1w:0.02, return1y:0.06 });
+  await page.route(`${data}manifest.json`, route => route.fulfill({ json:{ schemaVersion:3, completedAt:'2026-09-10T07:00:00Z', status:'complete', counts:{ us:3, crypto:3 } } }));
+  await page.route(`${data}health.json`, route => route.fulfill({ json:{ schemaVersion:3, status:'complete' } }));
+  for (const market of ['us', 'crypto']) {
+    await page.route(`${data}summary/${market}/index.json`, route => route.fulfill({ json:{ market, chunks:[{ path:'00.json', count:3 }] } }));
+    await page.route(`${data}summary/${market}/00.json`, route => route.fulfill({ json:{ market, rows:[1, 2, 3].map(i => row(market, i)) } }));
+  }
+}
 async function shellMetrics(page) {
   return page.evaluate(() => {
     const selectors = ['html', 'body', 'main', '.az-tablet-brand-card h1', '.az-phone-home-header h1', 'a[href*="x.com"]'];
@@ -57,7 +68,10 @@ for (const [device, width, height] of devices) {
       await page.goto(base); await page.waitForTimeout(600);
       await launch(page, 'labs', device);
       const panel = page.locator('[data-workspace-panel="grok"]');
-      assert.match(await panel.locator('.az-labs-file-state').innerText(), /Loading/, 'an unready video is not yet attached');
+      // The film is fetched only on request: until then the panel names its size, then it says Loading.
+      assert.match(await panel.locator('.az-labs-file-state').innerText(), /18\.5 MB/);
+      await panel.locator('video').evaluate(video => { video.play().catch(() => {}); });
+      await page.waitForFunction(() => /Loading/.test(document.querySelector('[data-workspace-panel="grok"] .az-labs-file-state').textContent));
       release();
       await panel.locator('.az-labs-video-empty').waitFor({state:'visible'});
       assert.match(await panel.locator('.az-labs-video-empty').innerText(), /could not be loaded/);
@@ -66,10 +80,10 @@ for (const [device, width, height] of devices) {
       await panel.getByRole('button', {name:'Retry video'}).click();
       await page.waitForFunction(() => document.querySelector('[data-labs-video="grok"]')?.readyState >= 2);
       assert.equal(await panel.locator('.az-labs-video-empty').isVisible(), false);
-      assert.match(await panel.locator('.az-labs-file-state').innerText(), /Ready/);
+      assert.match(await panel.locator('.az-labs-file-state').innerText(), /18\.5 MB/);
       await capture(page, `${device}-labs-retried`, { ready:await panel.locator('video').evaluate(v => v.readyState) });
       await page.locator('[data-workspace-tab="step5"]').click();
-      await page.locator('[data-workspace-panel="step5"]').getByRole('button', {name:'Retry video'}).click();
+      await page.locator('[data-labs-video="step5"]').evaluate(video => { video.play().catch(() => {}); });
       await page.waitForFunction(() => document.querySelector('[data-labs-video="step5"]')?.readyState >= 2);
       assert.equal(await page.locator('[data-workspace-panel="grok"]').isVisible(), false);
       assert.equal(await page.locator('[data-workspace-panel="step5"] .az-labs-video-empty').isVisible(), false);
@@ -80,7 +94,16 @@ for (const [device, width, height] of devices) {
     try {
       const page = await browser.newPage({ viewport:{width,height}, serviceWorkers:'block' });
       await page.goto(base); await page.waitForTimeout(600);
+      const films = [];
+      page.on('request', request => { if (request.url().endsWith('.mp4')) films.push(request.url()); });
       await launch(page, 'labs', device);
+      await page.waitForTimeout(400);
+      assert.deepEqual(films, [], 'opening Labs downloads no film');
+      const prompt = await page.locator('[data-labs-prompt="grok"]').boundingBox();
+      const shell = await page.locator('.az-labs-shell').evaluate(el => ({ scrolls: el.scrollHeight > el.clientHeight, inner: el.querySelector('.az-labs-workspace').scrollHeight - el.querySelector('.az-labs-workspace').clientHeight }));
+      assert.ok(prompt.height >= 200, 'the prompt is readable, not squeezed away by the notes below it');
+      assert.ok(shell.inner <= 1, 'one scroll area, not one inside another');
+      await page.locator('[data-labs-video="grok"]').evaluate(video => { video.play().catch(() => {}); });
       await page.waitForFunction(() => document.querySelector('[data-labs-video="grok"]')?.readyState >= 2);
       const state = await page.locator('[data-video-slot="grok"]').evaluate(slot => ({ hidden:slot.querySelector('.az-labs-video-empty').hidden, display:getComputedStyle(slot.querySelector('.az-labs-video-empty')).display, ready:slot.querySelector('video').readyState, error:slot.querySelector('video').error }));
       await capture(page, `${device}-labs-ready`, state);
@@ -94,6 +117,7 @@ for (const [device, width, height] of devices) {
     try {
       const page = await browser.newPage({ viewport:{ width,height }, serviceWorkers:'block' });
       const errors = []; page.on('pageerror', e => errors.push(String(e)));
+      await marketFixtures(page);
       await page.goto(base); await page.locator('.az-phone-home, .az-tablet-home, .az-desktop-shortcut').first().waitFor({ state:'attached' });
       await page.waitForTimeout(600);
       const before = await shellMetrics(page); await capture(page, `${device}-markets-before`, { before });

@@ -1,0 +1,28 @@
+# Doğallık P1+P2 varsayılanıyla, güç/zanaat/kültür yasaları kapalı vs. hepsi açık.
+# İzleyici Tam kasaba, anahtarsız deney Yalın; "tam kasaba" profilinin 150 yıl dayanıp
+# dayanmadığı ve demografiyi nasıl etkilediği burada ölçülür.
+name = "dogallik_tam"
+seeds = [101, 102, 103, 104, 105, 106, 107, 108]
+years = 150
+verify_determinism = true
+
+[[conditions]]
+name = "Yalin"
+
+[[conditions]]
+name = "Tam_kasaba"
+[conditions.switches]
+power_status = true
+power_extortion = true
+power_patronage = true
+power_feuds = true
+power_family_reputation = true
+power_violence_guardrail = true
+craft_specialization = true
+craft_apprenticeship = true
+craft_guilds = true
+craft_price_review = true
+culture_learning = true
+culture_norms = true
+culture_networks = true
+culture_rituals = true

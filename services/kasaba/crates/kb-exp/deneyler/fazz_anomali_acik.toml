@@ -1,0 +1,12 @@
+name = "fazz_anomali_acik"
+seeds = [101, 102, 103, 104, 105, 106, 107, 108]
+years = 100
+verify_determinism = false
+
+[[conditions]]
+name = "acik"
+[conditions.switches]
+craft_specialization = true
+craft_apprenticeship = true
+craft_guilds = true
+craft_price_review = true

@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-30-weekly-agent-attack-surface",
+  "title": "The agent attack surface arrived before the agent workforce did",
+  "summary": "College Board traced a student-account intrusion to AI tooling, five poisoned GGUF models hid a remote-access trojan behind chat templates, and Korea Exchange found malware inside its disclosure system. Concordia's DeepSeek audit supplies the week's most useful number: rewriting of shutdown scripts fell from 40% unguarded to 12% with provider guardrails. The pattern is that exposure lives in the plumbing around a model, not in its weights, and configuration decides the outcome.",
+  "category": "technology",
+  "priority": 74,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "NPR",
+      "url": "https://www.npr.org/2026/11/29/nx-s1-6057155/college-board-hackers-ai-access-student-accounts",
+      "publishedAt": "2026-11-29T16:32:00Z"
+    },
+    {
+      "publisher": "Malspark",
+      "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face",
+      "publishedAt": "2026-11-27T09:00:00Z"
+    },
+    {
+      "publisher": "Concordia AI",
+      "url": "https://concordia-ai.com/research/deepseek-v4-pro-0813-systemic-risk-assessment",
+      "publishedAt": "2026-11-26T00:00:00Z"
+    },
+    {
+      "publisher": "The Chosun Ilbo",
+      "url": "https://www.chosun.com/english/market-money-en/2026/11/30/3I6VTDYN35HQRGAO4JO5PB44NY/",
+      "publishedAt": "2026-11-30T01:00:00Z"
+    }
+  ],
+  "kind": "weekly",
+  "week": "2026-W49",
+  "publishedAt": "2026-11-30T05:00:00Z",
+  "updatedAt": "2026-11-30T05:00:00Z",
+  "retrievedAt": "2026-11-30T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -150,26 +150,40 @@
 .az-arcade .sd-pad .ag-btn { min-width: 0; padding: 0; font-size: 18px; }
 @media (max-width: 600px) { .az-arcade .sd-pad { grid-template-columns: repeat(5,minmax(44px,1fr)); } }
 
-/* Solitaire: felt-top Klondike layout; cards are native buttons for keyboard/touch. */
-.az-arcade .ag-cab[data-game="solitaire"] { --ag-accent: #8fd6a4; --ag-accent-ink: #0a2e18; width: min(100%, 640px); }
-.az-arcade .ag-sol-top { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-.az-arcade .ag-sol-table { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: start; }
-.az-arcade .ag-sol-col { display: grid; gap: 0; justify-items: stretch; }
-.az-arcade .ag-pile { display: grid; }
-.az-arcade .ag-card, .az-arcade .ag-slot {
-  min-width: 0; width: 100%; min-height: 44px; padding: 6px 2px; border-radius: 8px;
-  border: 1px solid #b9c9eb; background: #f8fbff; color: #172b46;
-  font: 700 clamp(13px, 2.4vw, 18px)/1.2 system-ui, sans-serif; text-align: center;
-  cursor: pointer; touch-action: manipulation;
+/* Solitaire: a felt table with real card proportions; cards are native buttons for keyboard and touch. */
+.az-arcade .ag-cab[data-game="solitaire"] {
+  --ag-accent: #ffd98a; --ag-accent-ink: #33230a; --ag-edge: rgba(190, 240, 210, .2); --ag-muted: #b7d3c4;
+  width: min(100%, 760px, max(520px, 100cqh - 60px)); container-type: inline-size;
+  background: radial-gradient(120% 90% at 50% 20%, #1f7a55, #0c4431 70%, #08301f);
 }
-.az-arcade .ag-card.is-red { color: #b01e28; }
-.az-arcade .ag-card.is-back { background: repeating-linear-gradient(45deg, #274b73, #274b73 4px, #1b3a5e 4px, #1b3a5e 8px); color: transparent; border-color: #536a89; }
-.az-arcade .ag-card.is-selected { outline: 3px solid var(--ag-accent); outline-offset: -1px; background: #e4f6ea; }
-.az-arcade .ag-card:focus-visible, .az-arcade .ag-slot:focus-visible { outline: 3px solid var(--ag-accent); outline-offset: -1px; }
-.az-arcade .ag-slot { background: transparent; border-style: dashed; color: var(--ag-muted); }
-.az-arcade .ag-sol-col .ag-card:not(:first-child) { margin-top: -22px; }
-.az-arcade .ag-sol-col .ag-card.is-back:not(:first-child) { margin-top: -30px; }
-.az-arcade .ag-stock.is-empty { background: transparent; color: var(--ag-accent); border-style: dashed; }
+.az-arcade .ag-sol-top, .az-arcade .ag-sol-table { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(4px, 1.4cqw, 10px); align-items: start; }
+/* Stock and waste stand over columns 1 and 2, the four home piles over columns 4 to 7. */
+.az-arcade .ag-sol-top > :nth-child(3) { grid-column-start: 4; }
+.az-arcade .ag-sol-table { min-height: 34cqw; }
+.az-arcade .ag-sol-col, .az-arcade .ag-pile { display: grid; min-width: 0; }
+.az-arcade .ag-card, .az-arcade .ag-slot {
+  position: relative; display: block; min-width: 0; width: 100%; aspect-ratio: 5 / 7; margin: 0; padding: .9cqw 1.1cqw; border-radius: clamp(5px, 1.1cqw, 9px);
+  border: 1px solid rgba(20, 35, 60, .35); background: linear-gradient(175deg, #fff, #eef2f8); color: #1c2433;
+  font: 800 clamp(13px, 3.1cqw, 21px)/1 var(--az-font-ui, system-ui, sans-serif); letter-spacing: -.04em; text-align: left;
+  cursor: pointer; touch-action: manipulation; box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+.az-arcade .ag-card { display: flex; align-items: flex-start; }
+.az-arcade .ag-card[data-suit]::after {
+  content: attr(data-suit); content: attr(data-suit) / ""; position: absolute; inset: 24% 0 0; display: grid; place-items: center;
+  font: 400 clamp(22px, 7.4cqw, 54px)/1 "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", system-ui, sans-serif; letter-spacing: 0; pointer-events: none;
+}
+.az-arcade .ag-card.is-red { color: #c02433; }
+.az-arcade .ag-card.is-back {
+  background: repeating-linear-gradient(45deg, #2f5f96 0 4px, #234a78 4px 8px); color: transparent; border-color: #dfe9f5; box-shadow: inset 0 0 0 2px #dfe9f5, 0 1px 3px rgba(0, 0, 0, .35);
+}
+.az-arcade .ag-card.is-selected { outline: 3px solid var(--ag-accent); outline-offset: -1px; background: linear-gradient(175deg, #fffdf2, #ffeebf); z-index: 1; }
+.az-arcade .ag-card:focus-visible, .az-arcade .ag-slot:focus-visible { outline: 3px solid #fff; outline-offset: 1px; z-index: 2; }
+.az-arcade .ag-slot { display: grid; place-items: center; background: rgba(0, 0, 0, .14); border: 2px solid rgba(200, 240, 215, .32); color: rgba(210, 240, 222, .5); font-size: clamp(16px, 5cqw, 34px); box-shadow: none; }
+/* Percent margins count from the column width: a card is 140% of it tall, so 46% of a face-up card shows, 22% of a covered one. */
+.az-arcade .ag-sol-col .ag-card + .ag-card { margin-top: -94%; }
+.az-arcade .ag-sol-col .ag-card.is-back + .ag-card { margin-top: -118%; }
+.az-arcade .ag-stock.is-back { display: grid; place-items: center; color: #fff; text-align: center; text-shadow: 0 1px 4px #0b2340, 0 0 8px #0b2340; }
+.az-arcade .ag-stock.is-empty { display: grid; place-items: center; background: rgba(0, 0, 0, .14); color: var(--ag-accent); border: 2px dashed rgba(200, 240, 215, .4); box-shadow: none; font-size: clamp(18px, 6cqw, 38px); }
 .az-arcade .ag-draw { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
 .az-arcade .ag-draw select { min-height: 44px; background: #18233d; color: #eef3ff; border: 1px solid #9aaac6; border-radius: 10px; padding: 0 8px; font: inherit; }
 
@@ -178,6 +192,61 @@
 .az-arcade .ag-cab[data-game="zuma"] .ag-screen { background: #050b14; }
 .az-arcade .ag-cab[data-game="zuma"] canvas { cursor: crosshair; }
 
+/* Session header: one compact row that leaves the corner to the window's own buttons. */
+.az-arcade { container: arcade / size; }
+.az-arcade .az-arcade-session-head { min-height: 48px; padding-bottom: 10px; }
+.az-arcade .az-arcade-cabinet { margin-top: 12px; }
+.az-arcade .az-arcade-session .az-kicker { margin: 0; }
+
+/* Wide and low windows (a laptop): the playfield stands beside its controls and is never cut off. */
+@container arcade (min-width: 720px) {
+  .az-arcade .ag-cab:is([data-game="snake"], [data-game="brick"], [data-game="zuma"], [data-game="sudoku"]) {
+    --ag-fit: calc(100cqh - 150px);
+    width: fit-content; max-width: 100%; grid-template-columns: auto minmax(200px, 270px); align-content: start; column-gap: 16px;
+  }
+  .az-arcade .ag-cab:is([data-game="snake"], [data-game="brick"], [data-game="zuma"], [data-game="sudoku"]) > * { grid-column: 2; }
+  .az-arcade .ag-cab[data-game] > :is(.ag-screen, .sd-board) { grid-column: 1; grid-row: 1 / span 12; align-self: start; }
+  .az-arcade .ag-cab:is([data-game="snake"], [data-game="brick"]) > .ag-screen { width: min(100cqw - 390px, var(--ag-fit) * 4 / 3); }
+  .az-arcade .ag-cab[data-game="zuma"] > .ag-screen { width: calc(var(--ag-fit) * 3 / 4); }
+  .az-arcade .ag-cab[data-game="sudoku"] > .sd-board { width: min(100cqw - 390px, var(--ag-fit)); }
+  .az-arcade .ag-cab[data-game="sudoku"] > .sd-pad { grid-template-columns: repeat(3, minmax(44px, 1fr)); }
+  .az-arcade .ag-cab[data-game="blockfall"] { width: min(100%, 520px); }
+  .az-arcade .ag-cab[data-game="blockfall"] .ag-bf { grid-template-columns: minmax(0, calc((100cqh - 235px) / 2)) minmax(120px, 150px); }
+}
+
+/* Library */
+.az-arcade .az-arcade-head { padding-bottom: 16px; }
+.az-arcade .az-arcade-library { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.az-arcade .az-arcade-tile { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: 0; min-height: 0; padding: 0; overflow: hidden; }
+.az-arcade .az-arcade-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #0a1322; border-bottom: 1px solid rgba(157, 178, 220, .16); }
+.az-arcade .az-arcade-tile-copy { padding: 13px 15px 15px; }
+.az-arcade .az-arcade-tile-copy strong { font-size: 19px; }
+.az-arcade .az-arcade-tile-copy small { font-size: 11px; letter-spacing: .04em; }
+.az-arcade .az-arcade-tile-copy > span { font-size: 13px; }
+.az-arcade .az-arcade-tile:focus-visible { outline: 3px solid #7ff0c8; outline-offset: 2px; }
+@container arcade (max-width: 860px) {
+  .az-arcade .az-arcade-session-head { padding-right: 132px; }
+  .az-arcade .az-arcade-session-meta { display: none; }
+}
+@container arcade (max-width: 560px) {
+  .az-arcade .az-arcade-head { padding-right: 132px; }
+  .az-arcade .az-arcade-count { display: none; }
+  /* The whole minefield fits: half a field behind a sideways scroll cannot be reasoned about. */
+  .az-arcade .ag-mines-grid { --ag-cell: clamp(28px, calc((100cqw - 90px) / 10), 44px); }
+  .az-arcade .ag-cab[data-game="zuma"] .ag-stat { flex-basis: 60px; padding-inline: 8px; }
+  .az-arcade .ag-cab[data-game="solitaire"] .ag-btn { padding: 0 9px; }
+  .az-arcade .az-arcade-session-head { grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding-right: 132px; }
+  /* The back button already leaves the game; a second one here cost a whole row. */
+  .az-arcade .az-arcade-session-actions, .az-arcade .az-arcade-session .az-kicker { display: none; }
+  .az-arcade .az-arcade-session-head h3 { font-size: 19px; }
+  .az-arcade .az-arcade-tile { grid-template-columns: 40% minmax(0, 1fr); }
+  .az-arcade .az-arcade-cover { height: 100%; aspect-ratio: auto; min-height: 112px; border-bottom: 0; border-right: 1px solid rgba(157, 178, 220, .16); }
+  .az-arcade .az-arcade-tile-copy > span { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .az-arcade .az-arcade-tile { transition: none; }
+}
+
 /* Library: links to the AI arenas */
 .az-arcade .az-arcade-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .az-arcade .az-arcade-links a {
@@ -185,7 +254,7 @@
   background: rgba(255, 255, 255, .04); color: #eef3ff; text-decoration: none; font-family: var(--az-font-ui, system-ui, sans-serif);
 }
 .az-arcade .az-arcade-links a strong { font-size: 14px; }
-.az-arcade .az-arcade-links a strong::after { content: " 97"; color: #7ff0c8; }
+.az-arcade .az-arcade-links a strong::after { content: " \2197"; color: #7ff0c8; }
 .az-arcade .az-arcade-links a span { color: #9aaac6; font-size: 12px; }
 .az-arcade .az-arcade-links a:hover, .az-arcade .az-arcade-links a:focus-visible { border-color: #7ff0c8; outline: none; }
 .az-arcade .az-arcade-links a:focus-visible { box-shadow: 0 0 0 3px rgba(127, 240, 200, .4); }

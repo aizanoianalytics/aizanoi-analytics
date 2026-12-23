@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-14-oracle-quarter-credit-market-test",
+  "title": "Oracle reports into a credit market that is pricing it like a risky borrower",
+  "summary": "Oracle reports fiscal second-quarter results after the US close on Monday, with consensus near $21.3bn of revenue and $1.89 of adjusted earnings. Morningstar expects cloud infrastructure revenue to grow 122% to more than $9bn, but calls the $20bn financing plan for the build-out questionable because it leans on vendor financing and on customers buying hardware for Oracle to install. Its five-year credit default swaps trade near 400 basis points while S&P rates it one notch above junk.",
+  "category": "economy-markets",
+  "priority": 72,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "earnings",
+    "credit",
+    "oracle",
+    "ai-capex"
+  ],
+  "sources": [
+    {
+      "publisher": "Morningstar",
+      "url": "https://www.morningstar.com/stocks/what-watch-oracle-earnings-amid-ai-financing-worries",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    },
+    {
+      "publisher": "InvestingLive",
+      "url": "https://investinglive.com/stocks/oracle-earnings-are-the-most-important-event-next-week-as-the-market-focuses-on-data-center-capex/",
+      "publishedAt": "2026-12-13T00:00:00Z"
+    }
+  ]
+}

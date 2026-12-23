@@ -288,6 +288,7 @@ const TRADE_ARENA_JSON = new Set([
 ]);
 
 const ALLOWED_JSON = [
+  /^frontend\/js\/v3\/apps\/winamp\/assets\/library\.json$/, // Owner-authorized shipped music metadata.
   /\/js\/v3\/apps\/trade-arena\/manifest\.json$/,
   /\/manifest\.webmanifest$/,
   /\/sitemap\.xml$/,
@@ -295,17 +296,31 @@ const ALLOWED_JSON = [
   /\/news\/index\.json$/,
   /\/news\/.+\/index\.json$/,
   /\/analytics\/.+\/data\.json$/,
+  // Generated football-centre shards; scripts/football/build-football.mjs --check pins the exact set and bytes.
+  /^frontend\/analytics\/football\/data\/(?:index|clubs|trends|odds)\.json$/,
+  /^frontend\/analytics\/football\/data\/m\/[A-Z0-9]{2,3}\/\d{4}(?:-\d{2})?\.json$/,
+  /^frontend\/analytics\/football\/data\/c\/[a-z0-9-]+\.json$/,
+  /^frontend\/analytics\/football\/data\/elo\/(?:\d{4}|history|scale|current)\.json$/,
+  /^frontend\/analytics\/football\/data\/r\/[A-Z0-9]{2,3}\.json$/,
+  // Football lab: scripts/football/lab/build-lab.mjs --check pins these.
+  /^frontend\/analytics\/football\/lab\/data\/(?:model|simulator|start\/[A-Z0-9]{2,3}|era\/(?:[A-Z0-9]{2,3}|top))\.json$/,
+  // Prediction arena: public forecasts and results; scripts/football/arena/arena.mjs check guards them.
+  /^frontend\/analytics\/football\/arena\/(?:index|entrants|ledger)\.json$/,
+  /^frontend\/analytics\/football\/arena\/rounds\/[a-z0-9-]+\/(?:round|results|p\/[a-z0-9.-]+)\.json$/,
   /\/js\/v3\/apps\/analytics\/manifest\.json$/,
   /\/js\/v3\/apps\/aizanoi\/manifest\.json$/,
   /\/js\/v3\/apps\/browser\/manifest\.json$/,
   /\/js\/v3\/apps\/calculator\/manifest\.json$/,
   /\/js\/v3\/apps\/camera\/manifest\.json$/,
-  /\/js\/v3\/apps\/aizanoi-wars\/manifest\.json$/,
   /\/js\/v3\/apps\/factory\/manifest\.json$/,
+  /\/js\/v3\/apps\/football-centre\/manifest\.json$/,
   /\/js\/v3\/apps\/forge\/manifest\.json$/,
   /\/js\/v3\/apps\/games\/manifest\.json$/,
   /\/js\/v3\/apps\/markets\/manifest\.json$/,
   /\/js\/v3\/apps\/journal\/manifest\.json$/,
+  /\/js\/v3\/apps\/kasaba-arena\/manifest\.json$/,
+  /\/js\/v3\/apps\/magaza-studyosu\/manifest\.json$/,
+  /\/js\/v3\/apps\/leylek-yolu\/manifest\.json$/,
   /\/js\/v3\/apps\/labs\/manifest\.json$/,
   /\/js\/v3\/apps\/news\/manifest\.json$/,
   /\/js\/v3\/apps\/notepad\/manifest\.json$/,
@@ -325,6 +340,8 @@ const ALLOWED_JSON = [
   /\/arcade\/anatolian-pact\/bots\.json$/,
   // Authored static geography consumed by the Anatolian Pact map renderer.
   /\/arcade\/anatolian-pact\/data\/anatolia-geo\.json$/,
+  // Baked light-map index consumed by the Mağaza Stüdyosu shop floor (keys map to .bin.gz files).
+  /\/arcade\/magaza-studyosu\/ui\/varlik\/isik\/dizin\.json$/,
 ];
 
 test('denylist: no source or workbook files enter frontend', () => {
@@ -347,7 +364,8 @@ test('JSON allow-list: every JSON inside frontend/ is on the public list', () =>
   const files = listDir(path.join(repoRoot, 'frontend')).filter((p) => p.endsWith('.json'));
   const offenders = files
     .map((p) => path.relative(repoRoot, p).replaceAll(path.sep, '/'))
-    .filter((rel) => !TRADE_ARENA_JSON.has(rel) && !ALLOWED_JSON.some((re) => re.test(rel)));
+    // A short copy (data/recent) may exist only for an archive file that is itself on the list.
+    .filter((rel) => !TRADE_ARENA_JSON.has(rel.replace('/trade-arena/data/recent/', '/trade-arena/data/raw/')) && !ALLOWED_JSON.some((re) => re.test(rel)));
   assert.deepEqual(offenders, [], `Unexpected JSON files inside frontend/: ${offenders.join(', ')}`);
 });
 
@@ -378,34 +396,18 @@ test('deploy blocks ignored backup/editor artifacts before transfer and scrubs s
   }
 });
 
-test('deploy is cwd-independent: same frontend/ → staging result from different cwds', { skip: process.platform === 'win32' }, async () => {
-  const { mkdtempSync, rmSync } = await import('node:fs');
-  const { tmpdir } = await import('node:os');
+// The copy itself, its exclusions and its independence from the caller's working
+// directory are executed in tests/deploy-public-release.test.mjs; this check
+// keeps the two standalone products inside what Git hands to that copy.
+test('the published file list contains the standalone Analytics products', async () => {
   const { execFileSync } = await import('node:child_process');
-  const stagingA = mkdtempSync(path.join(tmpdir(), 'aizanoi-staging-a-'));
-  const stagingB = mkdtempSync(path.join(tmpdir(), 'aizanoi-staging-b-'));
-  const unrelated = mkdtempSync(path.join(tmpdir(), 'aizanoi-unrelated-'));
-  try {
-    const source = path.join(repoRoot, 'frontend');
-    // Use execFileSync with an explicit argv (no shell interpolation). The test
-    // builds the rsync command with literal `${tmpdir}/...` paths that the test
-    // itself controls; passing them as separate argv entries means no shell
-    // parsing happens, so js/shell-command-injection-from-environment does not
-    // see any environment-derived data flowing into a command sink.
-    execFileSync('rsync', ['-a', '--delete', `${source}/`, `${stagingA}/`], { cwd: repoRoot });
-    execFileSync('rsync', ['-a', '--delete', `${source}/`, `${stagingB}/`], { cwd: unrelated });
-    const list = (root) => execFileSync('find', ['.', '-type', 'f'], { cwd: root, encoding: 'utf8' });
-    const sortLines = (s) => s.split('\n').filter(Boolean).sort().join('\n');
-    const a = sortLines(list(stagingA));
-    const b = sortLines(list(stagingB));
-    assert.equal(a, b, 'Publish must be cwd-independent: staging trees differ');
-    assert.match(a, /analytics\/markets\/index\.html/, 'Staging must contain Aizanoi Markets');
-    assert.match(a, /analytics\/dashboards\/new-hr-collection\/index\.html/, 'Staging must contain New HR Collection');
-  } finally {
-    rmSync(stagingA, { recursive: true, force: true });
-    rmSync(stagingB, { recursive: true, force: true });
-    rmSync(unrelated, { recursive: true, force: true });
+  const tracked = execFileSync('git', ['-C', path.join(repoRoot, 'frontend'), 'ls-files', '-z'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\0');
+  for (const rel of ['index.html', 'release.js', 'service-worker.js', 'analytics/markets/index.html', 'analytics/dashboards/new-hr-collection/index.html']) {
+    assert.ok(tracked.includes(rel), `${rel} would not be published`);
   }
+  const body = readFileSync(path.join(repoRoot, 'scripts', 'deploy-public.sh'), 'utf8');
+  assert.match(body, /git -C "\$\{SOURCE\}" ls-files -z/, 'only tracked files may be published');
+  assert.match(body, /--files-from="\$\{FILE_LIST\}"/);
 });
 
 test('webroot smoke: current Analytics public routes exist under frontend/', () => {

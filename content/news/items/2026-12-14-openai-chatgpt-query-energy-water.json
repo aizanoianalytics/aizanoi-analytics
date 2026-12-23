@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-14-openai-chatgpt-query-energy-water",
+  "title": "OpenAI puts a number on a ChatGPT query: 0.33 watt-hours",
+  "summary": "OpenAI published estimates drawn from just over a quarter of its inference capacity. In July the median ChatGPT or Codex query used 0.33 watt-hours of electricity and 0.002 millilitres of water at the data centre, while the average query used 2.9 watt-hours because a small share of long jobs dominates the total. Average energy per query fell 27% and on-site water 49% between March and July. Training, API traffic and chip manufacturing are excluded.",
+  "category": "ai",
+  "priority": 58,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "energy",
+    "data-centres",
+    "openai"
+  ],
+  "sources": [
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use/",
+      "publishedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "publisher": "ABC News",
+      "url": "https://abcnews.com/Technology/energy-water-chatgpt-answer-openai-depends-heavily-request/story?id=138820788",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    }
+  ]
+}

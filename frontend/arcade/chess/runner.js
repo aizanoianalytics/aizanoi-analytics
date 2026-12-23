@@ -2,6 +2,8 @@
   'use strict';
 
   const TIMEOUT_MS = 1000;
+  // Loading waits for the network, not the bot's thinking; a slow phone must not forfeit.
+  const LOAD_TIMEOUT_MS = 5000;
 
   function start(options) {
     const seats = [options.white, options.black].map(seat => ({
@@ -40,12 +42,12 @@
       }
     }
 
-    function exchange(seat, message, accept) {
+    function exchange(seat, message, accept, limit = TIMEOUT_MS) {
       return new Promise(resolve => {
         let settled = false;
         let timer;
         const worker = seat.worker;
-        const deadline = performance.now() + TIMEOUT_MS;
+        const deadline = performance.now() + limit;
 
         function settle(value) {
           if (settled) return;
@@ -61,12 +63,12 @@
         const cancel = () => settle({ type: 'stopped' });
         pending.add(cancel);
         timer = setTimeout(() => {
-          settle({ type: 'fail', detail: 'timed out (1000 ms)' });
-        }, TIMEOUT_MS);
+          settle({ type: 'fail', detail: `timed out (${limit} ms)` });
+        }, limit);
 
         worker.onmessage = event => {
           if (performance.now() >= deadline) {
-            settle({ type: 'fail', detail: 'timed out (1000 ms)' });
+            settle({ type: 'fail', detail: `timed out (${limit} ms)` });
           } else if (accept(event.data)) {
             settle(event.data);
           }
@@ -93,7 +95,7 @@
         type: 'init',
         id: entry.id,
         seed: (seed ^ Math.imul(participant + 1, 0x9e3779b9)) >>> 0
-      }, data => data && (data.type === 'ready' || data.type === 'fail'));
+      }, data => data && (data.type === 'ready' || data.type === 'fail'), LOAD_TIMEOUT_MS);
     }
 
     function prepareCustom(seat, entry, index) {
@@ -113,8 +115,8 @@
         pending.add(cancel);
         // Creation includes asynchronous fetches; it must also be bounded.
         timer = setTimeout(() => {
-          settle({ type: 'fail', detail: 'worker creation timed out (1000 ms)' });
-        }, TIMEOUT_MS);
+          settle({ type: 'fail', detail: `worker creation timed out (${LOAD_TIMEOUT_MS} ms)` });
+        }, LOAD_TIMEOUT_MS);
 
         let creation;
         try {

@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-21-state-department-nemesiis-offline",
+  "title": "State Department takes systems offline over 'potential security incident'",
+  "summary": "The US State Department has taken some systems offline while its Cyber Incident Response Team investigates an undisclosed 'potential security incident', according to an internal memo reported by Reuters and cited by Ars Technica. The report follows disclosure of NemesIIS, a Windows IIS vulnerability rated 9.8 out of 10 that Microsoft patched on December 8; CISA added it to its exploited-vulnerabilities catalog a day later, and Microsoft reported a self-propagating worm targeting internet-facing servers. A spokesperson said the department had been 'extremely aggressive' in patching.",
+  "category": "technology",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "Ars Technica",
+      "url": "https://arstechnica.com/gadgets/2026/12/state-department-takes-systems-offline-amid-cybersecurity-investigation/",
+      "publishedAt": "2026-12-18T20:48:59Z"
+    }
+  ],
+  "tags": [
+    "cybersecurity",
+    "state-department",
+    "microsoft",
+    "vulnerability"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-21T05:00:00Z",
+  "updatedAt": "2026-12-21T05:30:00Z",
+  "retrievedAt": "2026-12-21T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

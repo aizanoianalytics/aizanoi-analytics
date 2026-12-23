@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-23-openai-safety-cases-inference",
+  "title": "OpenAI requires an approved safety case for every inference research job",
+  "summary": "OpenAI said all research jobs involving inference must now be covered by an approved safety case before they run, enforced automatically by its Control Room workload-tracking system. The company published a redacted safety case for a frontier reinforcement-learning run of an unreleased model, IM2, under which an unresolved top-severity alert must pause model output within 30 minutes. OpenAI reported at least 41 pauses from September through November, 33 of them tied to monitoring or control failures.",
+  "category": "ai",
+  "priority": 84,
+  "sources": [
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/openai-safety-cases-update/",
+      "publishedAt": "2026-12-22T00:00:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://money.usnews.com/investing/news/articles/2026-12-22/openai-mandates-safety-cases-for-inference-research-after-hugging-face-incident",
+      "publishedAt": "2026-12-22T17:25:00Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "safety-cases",
+    "ai-safety",
+    "control-room"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-23T05:00:00Z",
+  "updatedAt": "2026-12-23T05:30:00Z",
+  "retrievedAt": "2026-12-23T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

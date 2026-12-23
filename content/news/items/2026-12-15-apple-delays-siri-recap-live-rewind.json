@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-apple-delays-siri-recap-live-rewind",
+  "title": "Apple holds back Siri Recap and Live Rewind from public release",
+  "summary": "Apple delayed the public release of Siri Recap and Live Rewind, the Apple Watch Audio Intelligence features it promoted in September, saying it needs to refine them and address feedback. The tools summarize conversations and the last 15 seconds of speech using on-device processing. They stay in developer and public betas, with no new release date; the delay follows privacy criticism of always-listening wearables.",
+  "category": "technology",
+  "priority": 62,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "apple",
+    "wearables",
+    "privacy"
+  ],
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/14/apple-delays-siri-recap-live-rewind-apple-watch.html",
+      "publishedAt": "2026-12-14T19:45:00Z"
+    },
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/news/1055729/apple-is-delaying-siri-recap-and-live-rewind",
+      "publishedAt": "2026-12-14T18:16:00Z"
+    }
+  ]
+}

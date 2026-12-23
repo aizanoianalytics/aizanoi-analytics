@@ -1,9 +1,8 @@
 /**
- * intro.js — Cinematic Flyover & Opening Sequence (per-world shared runtime)
- * Default curve targets Athens; each world overrides .curve/.lookAtCurve in main.js.
+ * intro.js — Cinematic Flyover & Opening Sequence
+ *
+ * The world owns the path: main.js sets .curve and .lookAtCurve before start().
  */
-
-import * as THREE from '../vendor/three.module.js';
 
 export class IntroSequence {
   constructor(camera, scene, controls, opts = {}) {
@@ -13,7 +12,9 @@ export class IntroSequence {
 
     // Per-world overlay text (defaults to Aizanoi, the only product using this shared runtime).
     this.heading  = opts.heading  || 'AIZANOI';
-    this.subtitle = opts.subtitle || '450–430 BCE · THE PERICLEAN GOLDEN AGE';
+    this.subtitle = opts.subtitle || '';
+    /** Cut straight to the arrival for visitors who asked for less motion. */
+    this.reducedMotion = Boolean(opts.reducedMotion);
 
     this.isComplete = false;
     this.isRunning = false;
@@ -21,23 +22,8 @@ export class IntroSequence {
     this.progress = 0;
     this.duration = 7.5; // 7.5 second cinematic flyover
 
-    // 3D camera trajectory: High Acropolis overlook -> sweep through Agora -> arrive at Dipylon
-    this.curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-50, 220, -330),  // High above Parthenon
-      new THREE.Vector3(20, 110, -180),   // Descending over Acropolis north slope
-      new THREE.Vector3(120, 45, 30),     // Sweeping past Agora & Stoa Poikile
-      new THREE.Vector3(250, 18, 180),    // Following the Panathenaic route
-      new THREE.Vector3(340, 1.7, 280),   // Touchdown at Dipylon Gate (SPAWN)
-    ]);
-
-    // Target focal points corresponding to each phase
-    this.lookAtCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-50, 16, -330),   // Looking down at Parthenon
-      new THREE.Vector3(110, 8, 10),      // Looking toward the Agora civic center
-      new THREE.Vector3(60, 8, 140),      // Looking at Hephaisteion
-      new THREE.Vector3(360, 8, 260),     // Looking toward the Dipylon Gate towers
-      new THREE.Vector3(240, 1.7, 200),   // Looking inward along the Panathenaic Way
-    ]);
+    this.curve = null;
+    this.lookAtCurve = null;
 
     this._createIntroOverlay();
   }
@@ -47,9 +33,9 @@ export class IntroSequence {
     this.overlay.id = 'cinematic-title';
     this.overlay.className = 'cinematic-title';
     this.overlay.innerHTML = `
-      <h1 class="cinematic-title__heading"></h1>
+      <p class="cinematic-title__heading"></p>
       <p class="cinematic-title__subtitle"></p>
-      <div class="cinematic-title__skip">[Press ESC or tap to skip intro]</div>
+      <div class="cinematic-title__skip">[Press Esc, click or tap to skip]</div>
     `;
     // The overlay itself is pointer-events:none (it must never block the HUD).
     // The skip listener is installed by start(), after the Enter button's own
@@ -73,15 +59,10 @@ export class IntroSequence {
       window.addEventListener('pointerdown', this._skipHandler);
     }
 
-    const onUserAction = () => {
-      this.skipIntro();
-    };
-    window.addEventListener('player-movement-start', onUserAction, { once: true });
-    window.addEventListener('keydown', (e) => {
-      if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Escape','w','a','s','d'].includes(e.code) || ['w','a','s','d'].includes(e.key?.toLowerCase())) {
-        this.skipIntro();
-      }
-    }, { once: true });
+    // Controls announces a movement key even while it is disabled. (A second,
+    // one-shot keydown listener here was used up by the first key of any kind.)
+    this._moveHandler = () => this.skipIntro();
+    window.addEventListener('player-movement-start', this._moveHandler);
 
     // Apply per-world text on each start() so the same instance can be reused
     if (this.overlay) {
@@ -90,7 +71,12 @@ export class IntroSequence {
       if (h) h.textContent = this.heading;
       if (s) s.textContent = this.subtitle;
       this.overlay.style.display = 'block';
-      setTimeout(() => { if (this.overlay) this.overlay.style.opacity = '1'; }, 200);
+      setTimeout(() => { if (this.isRunning) this.overlay.style.opacity = '1'; }, 200);
+    }
+
+    if (this.reducedMotion || !this.curve) {
+      this.skipIntro();
+      return true;
     }
 
     // Hard fallback: if the render loop's rAF is throttled/paused (headless
@@ -112,7 +98,7 @@ export class IntroSequence {
   }
 
   update(dt) {
-    if (this.isComplete) return;
+    if (!this.isRunning) return;
 
     // Frame-rate independence: advance by wall-clock time, not raw frame delta.
     // On slow renderers (software GL, throttled Safari tabs) clamped per-frame dt
@@ -158,6 +144,7 @@ export class IntroSequence {
       window.removeEventListener('pointerdown', this._skipHandler);
       this._skipHandler = null;
     }
+    window.removeEventListener('player-movement-start', this._moveHandler);
     if (this._fallbackTimer) {
       clearTimeout(this._fallbackTimer);
       this._fallbackTimer = null;
@@ -166,16 +153,6 @@ export class IntroSequence {
     if (this.overlay) {
       this.overlay.style.opacity = '0';
       setTimeout(() => { if (this.overlay) this.overlay.style.display = 'none'; }, 800);
-    }
-
-    // Final position at end of curve (the world's actual spawn point)
-    const endPoint = this.curve.points[this.curve.points.length - 1];
-    if (endPoint) {
-      this.camera.position.copy(endPoint);
-    }
-    const endLook = this.lookAtCurve.points[this.lookAtCurve.points.length - 1];
-    if (endLook) {
-      this.camera.lookAt(endLook);
     }
 
     if (this.onComplete) {

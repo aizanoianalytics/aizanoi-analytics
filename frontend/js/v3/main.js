@@ -15,9 +15,12 @@ const UTILITY_WINDOW_PREFS=Object.freeze({
   games:Object.freeze({width:920,height:700,migrateWidth:1040,migrateHeight:800}),
   'recycle-bin':Object.freeze({width:860,height:560,migrateWidth:940,migrateHeight:660}),
   markets:Object.freeze({width:960,height:720,migrateWidth:1040,migrateHeight:800}),
-  'aizanoi-wars':Object.freeze({width:1060,height:740,migrateWidth:1160,migrateHeight:820}),
   'factory':Object.freeze({width:1060,height:740,migrateWidth:1160,migrateHeight:820}),
     'snake-royale':Object.freeze({width:940,height:740,migrateWidth:1040,migrateHeight:820}),
+    'kasaba-arena':Object.freeze({width:1080,height:720,migrateWidth:1120,migrateHeight:780}),
+    'magaza-studyosu':Object.freeze({width:1080,height:720,migrateWidth:1120,migrateHeight:780}),
+    'football-centre':Object.freeze({width:1120,height:760,migrateWidth:1200,migrateHeight:860}),
+    'leylek-yolu':Object.freeze({width:1180,height:760,migrateWidth:1240,migrateHeight:860}),
   aizanoi:Object.freeze({width:1120,height:820,migrateWidth:1220,migrateHeight:900})
 });
 

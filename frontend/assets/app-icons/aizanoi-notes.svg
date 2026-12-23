@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Notepad">
+<defs><linearGradient id="notepadb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbd76a"/><stop offset="1" stop-color="#f0a52e"/></linearGradient><linearGradient id="notepads" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#notepadb)"/>
+<path d="M26 20h44a6 6 0 0 1 6 6v36L62 78H26a6 6 0 0 1-6-6V26a6 6 0 0 1 6-6z" fill="#fffdf5"/><path d="M76 62H66a4 4 0 0 0-4 4v12z" fill="#e8b64f"/><path d="M31 36h34M31 47h34M31 58h20" stroke="#b98a35" stroke-width="4.5" stroke-linecap="round"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#notepads)" stroke-width="1.5"/>
+</svg>

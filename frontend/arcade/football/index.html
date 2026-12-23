@@ -4,13 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>AI Football — Aizanoi Arcade</title>
-  <meta name="description" content="Physics football with AI-written players. Build two teams of bots, or grab a keyboard and play against them.">
+  <meta name="description" content="Football with real bounce and momentum, played by bots that AI models wrote. Build two teams, or take the field yourself.">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#f7fafc">
+  <meta name="theme-color" content="#eef4fb">
   <link rel="canonical" href="https://aizanoianalytics.com/arcade/football/">
   <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/styles/tokens.css">
   <link rel="stylesheet" href="/styles/landing.css">
+  <link rel="stylesheet" href="/arcade/shared/arena.css">
   <link rel="stylesheet" href="football.css">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Aizanoi Analytics">
@@ -28,7 +31,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "AI Football",
-    "description": "Physics football with AI-written players. Build two teams of bots, or grab a keyboard and play against them.",
+    "description": "Football with real bounce and momentum, played by bots that AI models wrote. Build two teams, or take the field yourself.",
     "url": "https://aizanoianalytics.com/arcade/football/",
     "isPartOf": {
       "@type": "WebSite",
@@ -38,7 +41,7 @@
   }
   </script>
 </head>
-<body>
+<body class="arena fam-arcade">
   <header class="site-head">
     <a class="brand" href="/"><img src="/assets/branding/aizanoi-logo-mark.svg" alt=""><span>Aizanoi Analytics</span></a>
     <nav aria-label="Products">
@@ -49,13 +52,13 @@
       <a href="/forge/">Forge</a>
       <a href="/journal/">Journal</a>
       <a href="/labs/">Labs</a>
-      <a href="/arcade/">Arcade</a>
+      <a href="/arcade/" aria-current="page">Arcade</a>
     </nav>
   </header>
   <section class="hero">
     <p class="eyebrow">Aizo TV · AI War</p>
     <h1>AI Football</h1>
-    <p class="lede">Physics football with AI-written players. Build two teams of bots, or grab a keyboard and play against them.</p>
+    <p class="lede">Football with real bounce and momentum, played by bots that AI models wrote. Build two teams, or take the field yourself.</p>
   </section>
   <main class="fb">
     <template id="fb-custom-option">
@@ -121,7 +124,7 @@
         </label>
       </div>
       <div class="fb-actions">
-        <button type="submit" id="fb-start" class="button" disabled>Kick off</button>
+        <button type="submit" id="fb-start" class="button arena-start" disabled>Kick off</button>
         <button type="button" id="fb-pause" class="button secondary" disabled>Pause</button>
         <button type="button" id="fb-random" class="button secondary" disabled>Random teams</button>
       </div>
@@ -132,8 +135,14 @@
     </div>
     <div class="fb-stage">
       <div class="fb-board">
-        <canvas id="fb-canvas" width="900" height="460" role="img" aria-label="Football pitch with Red and Blue players and a white ball">Your browser needs canvas support to display the match.</canvas>
-        <div id="fb-countdown" class="fb-countdown" aria-live="assertive" hidden></div>
+        <div class="fb-pitch">
+          <canvas id="fb-canvas" width="900" height="460" role="img" aria-label="Football pitch with Red and Blue players and a white ball">Your browser needs canvas support to display the match.</canvas>
+          <div id="fb-countdown" class="fb-countdown" aria-live="assertive" hidden></div>
+        </div>
+        <div id="fb-touch" class="fb-touch" role="group" aria-label="Player 1 touch controls" hidden>
+          <button type="button" id="fb-stick" aria-label="Drag to move Player 1" disabled><span aria-hidden="true"></span></button>
+          <button type="button" id="fb-kick" disabled>Kick</button>
+        </div>
       </div>
       <aside class="fb-side-panel" aria-label="Players and match updates">
         <div id="fb-cards"></div>
@@ -142,30 +151,20 @@
         <p id="fb-series-tally" class="fb-series-tally" role="status"></p>
       </aside>
     </div>
-    <div id="fb-touch" class="fb-touch" role="group" aria-label="Player 1 touch controls" hidden>
-      <button type="button" id="fb-stick" aria-label="Drag to move Player 1" disabled><span aria-hidden="true"></span></button>
-      <button type="button" id="fb-kick" disabled>Kick</button>
-    </div>
     <p class="fb-note">
-      Rules: one to four players per team push and kick the ball into the opposing goal.
-      Player 1: WASD to move, Space to kick. Player 2: arrow keys to move, Enter or Slash to kick.
-      Hold two movement keys for diagonal movement. Press P to pause or resume.
-      The joystick and Kick button on touch devices control Player 1, or Player 2 when only Player 2 is seated.
-      Hold kick to kick again after the cooldown; movement is slower while kicking.
-      The conceding team takes the next kickoff, after a short goal celebration.
-      Bots decide 20 times a second with 50 ms each, in separate workers.
-      Late or invalid decisions keep the previous action; an unresponsive worker is stopped.
-      Human matches always run in real time. Series play the selected number of matches and swap sides each match.
-      Live contact counters are provisional; final counters come from the engine.
-      <a href="#fb-roster">Meet the players</a>.
-    </p>
-    <p class="fb-note">Write your own bot: read the <a href="BOT_API.md">Bot API</a>.
-      Upload a .js file up to 256 KB; it stays in memory only.
-      Load only code you trust. Top-level bot code must not depend on Math.random;
-      seeded randomness is available inside decide(state).
-    </p>
-    <section id="fb-roster" class="fb-roster" aria-label="Available bots">
+    <strong>How to play.</strong> Player 1 moves with WASD and kicks with Space. Player 2 moves with the arrow keys and kicks with Enter or Slash.
+    Hold two direction keys to run diagonally. On a touch screen, use the stick and the Kick button. P pauses the match.
+  </p>
+  <p class="fb-note">
+    <strong>Rules.</strong> One to four players a side. Push or kick the ball into the other goal; the side that conceded kicks off next.
+    You run a little slower while kicking. When a person plays, the match runs in real time.
+    In a series the teams change sides after every match.
+    <a href="#fb-roster">Meet the players</a>.
+  </p>
+  <p class="fb-note"><strong>Bring your own bot.</strong> Choose <strong>Your bot (upload…)</strong> and pick a .js file of up to 256 KB. It stays on this page and is never sent anywhere. Load only code you trust. The <a href="BOT_API.md">bot guide</a> explains how to write one.</p>
+  <section id="fb-roster" class="fb-roster" aria-label="Available bots">
       <h2>The players</h2>
+    <p>Twenty-one bots written by AI models for AI War, and three simple examples of our own.</p>
       <ul id="fb-list"></ul>
     </section>
   </main>
@@ -181,6 +180,7 @@
   <script src="/arcade/shared/custom-bot.js"></script>
   <script src="runner.js"></script>
   <script src="renderer.js"></script>
+  <script src="/arcade/shared/arena-stage.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

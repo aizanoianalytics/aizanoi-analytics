@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-06-aisi-zero-energy-solved",
+  "title": "Britain's AI Security Institute says GPT-6 Astra broke its hardest cyber range",
+  "summary": "Britain's AI Security Institute said GPT-6.2 Astra and GPT-6 Astra solved Zero Energy, its hardest cyber range, with safeguards switched off. The range simulates a hardened company network with no planted attack path and took five months to build; it was solved on first use. GPT-6.2 Astra succeeded in all 12 runs, with a median cost of $168 and a fastest solve of 5 hours 18 minutes. GPT-6 Astra solved all 11 runs it completed; GPT-5.6 Sol failed every attempt. AISI said a misconfiguration gave the models an initial foothold.",
+  "category": "ai",
+  "priority": 82,
+  "sources": [
+    {
+      "publisher": "UK AI Security Institute",
+      "url": "https://www.aisi.gov.uk/blog/gpt-6-astra-and-gpt-6-2-astra-solve-zero-energy-our-hardest-cyber-range-to-date",
+      "publishedAt": "2026-12-01T09:00:00Z"
+    },
+    {
+      "publisher": "UK AI Security Institute",
+      "url": "https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/6b0f0232e65ca0fe164a66ee_Zero_Energy_Cyber_Report.pdf",
+      "publishedAt": "2026-12-01T09:00:00Z"
+    }
+  ],
+  "tags": [
+    "cybersecurity",
+    "ai-safety",
+    "evaluation"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-06T05:40:00Z",
+  "updatedAt": "2026-12-06T05:40:00Z",
+  "retrievedAt": "2026-12-06T05:50:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-05-mistral-crashtral",
+  "title": "Mistral's Crashtral predicts a full car crash in seconds, not hours",
+  "summary": "Mistral AI introduced Crashtral, a physics foundation model that predicts how a vehicle deforms in a frontal impact in seconds instead of the hours or days needed for detailed finite-element runs. Trained on 40,000 simulations across eight vehicles, its 1.5-billion-parameter version beat vehicle-specific specialists by 2.7% on displacement and 4.8% on plastic strain. Mistral calls it an early preview; open weights are promised on Hugging Face in January 2027.",
+  "category": "ai",
+  "priority": 64,
+  "sources": [
+    {
+      "publisher": "Mistral AI",
+      "url": "https://mistral.ai/news/mistral-crash-dynamics/",
+      "publishedAt": "2026-12-03T12:00:00Z"
+    },
+    {
+      "publisher": "Hugging Face Papers",
+      "url": "https://huggingface.co/papers/2612.04257",
+      "publishedAt": "2026-12-03T12:00:00Z"
+    }
+  ],
+  "tags": [
+    "mistral",
+    "physics",
+    "foundation-models"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-05T05:45:00Z",
+  "updatedAt": "2026-12-05T05:45:00Z",
+  "retrievedAt": "2026-12-05T05:35:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

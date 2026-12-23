@@ -1,11 +1,11 @@
 {
   "id": "2026-11-04-champions-league-matchday-four-results",
   "title": "Bayern and Inter win away as the Champions League's fourth round opens",
-  "summary": "Bayern Munich won 2-0 at Atletico Madrid through Lennart Karl and Konrad Laimer, Barcelona beat Aston Villa 3-0 with two Raphinha goals, and Inter won 3-0 at Feyenoord on a night of away wins. LASK routed Slovan Bratislava 4-0, Galatasaray beat Stuttgart 2-0 and Sporting won 1-0 at Shakhtar Donetsk. Bodo/Glimt and Lille drew 0-0, while Manchester United and Paris Saint-Germain completed the visitors' sweep.",
+  "summary": "Bayern Munich won 2-0 at Atletico Madrid through Lennart Karl and Konrad Laimer, Barcelona beat Aston Villa 3-0 with two Raphinha goals, and Inter won 3-0 at Feyenoord. LASK routed Slovan Bratislava 4-0, Galatasaray beat Stuttgart 2-0 and Sporting won 1-0 at Shakhtar Donetsk. Bodo/Glimt and Lille drew 0-0, while Manchester United beat Roma 3-2 at Old Trafford and Paris Saint-Germain won 6-0 at Villarreal.",
   "category": "football",
   "priority": 60,
   "publishedAt": "2026-11-04T05:40:00Z",
-  "updatedAt": "2026-11-04T05:40:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-11-04T05:35:00Z",
   "author": {
     "name": "News Desk"
@@ -14,7 +14,12 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version counted Manchester United among the away winners. United beat Roma 3-2 at home at Old Trafford.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [
     "champions-league",
     "bayern",

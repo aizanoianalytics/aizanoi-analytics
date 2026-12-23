@@ -1,7 +1,7 @@
 {
   "id": "2026-09-21-microsoft-maia-300-tsmc-300k",
   "title": "Microsoft eyes September Maia 300 reveal and TSMC talks for more than 300,000 units of capacity",
-  "summary": "Microsoft is preparing to unveil its third-generation Maia 300 AI accelerator as early as this month and is in talks with TSMC to secure manufacturing capacity for more than 300,000 units for 2027 delivery, The Information reported on Monday. Microsoft is also courting major cloud customers including Anthropic to adopt the chip, which is claimed to offer more than a 30 percent improvement in token-per-dollar efficiency over the latest Nvidia silicon in Microsoft's fleet. The longer-term ambition is capacity for more than one million units, though component supplies and TSMC packaging.",
+  "summary": "Microsoft is preparing to unveil its third-generation Maia 300 AI accelerator as early as this month and is in talks with TSMC to secure manufacturing capacity for more than 300,000 units for 2027 delivery, The Information reported on 10 August. Microsoft is also courting major cloud customers including Anthropic to adopt the chip, which is claimed to offer more than a 30 percent improvement in token-per-dollar efficiency over the latest Nvidia silicon in Microsoft's fleet. The longer-term ambition is capacity for more than one million units, though component supply is a limit.",
   "category": "technology",
   "priority": 75,
   "publishedAt": "2026-09-21T05:30:00Z",

@@ -6,13 +6,9 @@
 }
 
 .ph {
-  --ph-ink: #15243b;
-  --ph-border: #d6e0ec;
-  width: min(1320px, 100%);
-  margin: 0 auto;
-  padding: 0 20px 48px;
+  --ph-ink: var(--az-text);
+  --ph-border: var(--az-border-strong);
   color: var(--ph-ink);
-  font-family: system-ui, sans-serif;
 }
 
 .ph [hidden] { display: none !important; }
@@ -30,13 +26,13 @@
 
 .ph button {
   padding: 9px 15px;
-  background: #edf3f9;
-  color: #15243b;
+  background: var(--az-surface-3);
+  color: var(--az-text);
   cursor: pointer;
   font-weight: 650;
 }
 
-.ph button:hover:not(:disabled) { background: #dfeaf5; }
+.ph button:hover:not(:disabled) { background: var(--az-surface-3); }
 .ph button:disabled { opacity: 0.55; cursor: default; }
 .ph :focus-visible { outline: 3px solid #147dcc; outline-offset: 3px; }
 
@@ -44,8 +40,8 @@
 .ph input[type='number'] {
   width: 100%;
   padding: 8px 10px;
-  background: #fff;
-  color: #15243b;
+  background: var(--az-surface-solid);
+  color: var(--az-text);
 }
 
 .ph label {
@@ -61,7 +57,7 @@
   padding: 20px;
   border: 1px solid var(--ph-border);
   border-radius: 18px;
-  background: #fff;
+  background: var(--az-surface-2);
 }
 
 .ph fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -88,13 +84,11 @@
 }
 
 .ph-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-#ph-start { background: #124b85; color: #fff; }
-#ph-start:hover:not(:disabled) { background: #0b3a69; }
 
 .ph-hud {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  justify-content: space-between;
   gap: 8px;
   margin: 18px 0 10px;
   font-size: 0.85rem;
@@ -106,10 +100,10 @@
   padding: 7px 10px;
   border: 1px solid var(--ph-border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--az-surface-2);
 }
 
-#ph-street { color: #096450; }
+#ph-street { color: var(--az-text-2); }
 
 .ph-stage {
   display: grid;
@@ -125,7 +119,8 @@
   isolation: isolate;
   grid-column: 1;
   min-width: 0;
-  height: clamp(600px, 49vw, 720px);
+  /* Leaves room for the action bar, so cards and buttons are on screen together. */
+  height: clamp(520px, min(49vw, calc(100dvh - 330px)), 720px);
   overflow: hidden;
   border: 1px solid #33445f;
   border-radius: 22px;
@@ -147,8 +142,10 @@
 .ph-seat {
   position: absolute;
   left: var(--x);
-  top: var(--y);
+  /* Half a plate from the edge at least, however low the table is. */
+  top: clamp(var(--plate-edge, 86px), var(--y), calc(100% - var(--plate-edge, 86px)));
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   width: 124px;
   min-width: 0;
@@ -310,7 +307,7 @@
   padding: 16px;
   border: 1px solid var(--ph-border);
   border-radius: 16px;
-  background: #fff;
+  background: var(--az-surface-2);
 }
 
 .ph-sidebar h2 { margin: 0 0 10px; font-size: 1rem; }
@@ -323,7 +320,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 8px 0;
-  border-bottom: 1px solid #e8eef5;
+  border-bottom: 1px solid var(--az-border-strong);
   font-size: 0.85rem;
 }
 
@@ -335,7 +332,7 @@
   padding: 12px;
   border: 1px solid #91cab9;
   border-radius: 10px;
-  background: #e6f8f1;
+  background: var(--az-surface-3);
   font-weight: 750;
 }
 
@@ -346,7 +343,7 @@
   font-size: 0.8rem;
 }
 
-#ph-log li { padding: 6px 0; overflow-wrap: anywhere; border-bottom: 1px solid #e8eef5; }
+#ph-log li { padding: 6px 0; overflow-wrap: anywhere; border-bottom: 1px solid var(--az-border-strong); }
 
 .ph-actions {
   position: relative;
@@ -356,18 +353,18 @@
   gap: 10px;
   min-width: 0;
   padding: 14px;
-  border: 1px solid #afc8df;
+  border: 1px solid var(--az-border-strong);
   border-radius: 14px;
-  background: #f8fbff;
+  background: var(--az-surface-solid);
   box-shadow: 0 3px 20px #17345112;
 }
 
-#ph-check { background: #124b85; color: #fff; }
-#ph-check:hover:not(:disabled) { background: #0b3a69; }
+#ph-check { background: var(--arena-cta); color: #fff; }
+#ph-check:hover:not(:disabled) { background: var(--arena-cta-hover); }
 #ph-allin { border-color: #d4b661; background: #fff4ce; color: #5b420b; }
 .ph-amount-label { width: 160px; }
 .ph-slider-label input { width: 100%; margin: 0; accent-color: #124b85; }
-.ph-actions small { color: #50627a; }
+.ph-actions small { color: var(--az-text-2); }
 
 .ph-pass {
   position: fixed;
@@ -395,7 +392,7 @@
 .ph-pass-card .ph-end { display: block; margin: 10px auto 0; width: 100%; background: transparent; color: #f4c6d0; border: 1px solid #6b819e; }
 .ph-pass-card h2 { margin: 0 0 14px; }
 .ph-pass-card p { color: #d2dfee; }
-.ph-note { margin: 22px 0; color: #53647a; font-size: 0.9rem; line-height: 1.65; }
+.ph-note { margin: 22px 0; color: var(--az-text-2); font-size: 0.9rem; line-height: 1.65; }
 .ph-roster h2 { margin-bottom: 8px; }
 
 #ph-list {
@@ -410,12 +407,17 @@
   border: 1px solid var(--ph-border);
   border-top: 4px solid var(--bot-color);
   border-radius: 12px;
-  background: #fff;
+  background: var(--az-surface-2);
 }
 
 #ph-list b,
 #ph-list small { display: block; overflow-wrap: anywhere; }
-#ph-list small { margin-top: 7px; color: #52637a; }
+#ph-list small { margin-top: 7px; color: var(--az-text-2); }
+
+@media (min-width: 601px) {
+  .ph-actions { grid-template-columns: auto minmax(0, 1fr); align-items: end; }
+  .ph-actions > :last-child { grid-column: 1 / -1; }
+}
 
 @media (max-width: 1000px) {
   .ph-stage { grid-template-columns: minmax(0, 1fr); }
@@ -424,7 +426,6 @@
 }
 
 @media (max-width: 600px) {
-  .ph { padding-right: 10px; padding-left: 10px; }
   .ph-picker { padding: 12px; }
   #ph-seats { grid-template-columns: minmax(0, 1fr); }
   .ph-options { gap: 7px; }
@@ -436,7 +437,7 @@
   .ph-table {
     --card-width: 26px;
     --card-height: 36px;
-    height: 610px;
+    height: clamp(480px, calc(100dvh - 256px), 610px);
     border-radius: 16px;
   }
 
@@ -445,7 +446,7 @@
   .ph-table[data-seats='9'] { height: 720px; }
 
   .ph-felt { inset: 10% 5%; border-width: 3px; }
-  .ph-seat { width: 80px; padding: 5px 3px; border-radius: 9px; font-size: 10px; }
+  .ph-seat { --plate-edge: 66px; width: 80px; padding: 5px 3px; border-radius: 9px; font-size: 10px; }
   .ph-stack { font-size: 12px; }
   .ph-status { min-height: 16px; font-size: 9px; line-height: 16px; }
   .ph-card { font-size: 14px; border-radius: 4px; }
@@ -460,17 +461,24 @@
   .ph-pot-layers { font-size: 10px; }
   .ph-table-action { font-size: 11px; }
 
+  /* Three short rows, so that the player's own cards stay above the bar. */
   .ph-actions {
     position: sticky;
     bottom: 0;
-    padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 6px;
+    padding: 8px 8px max(8px, env(safe-area-inset-bottom));
     border-radius: 12px;
   }
 
-  .ph-actions .ph-buttons { gap: 6px; }
-  .ph-actions button { padding-right: 10px; padding-left: 10px; }
-  .ph-amount-label { flex: 1 1 100px; width: 100px; font-size: 0.75rem; }
-  .ph-actions small { flex-basis: 100%; font-size: 0.7rem; }
+  .ph-actions .ph-buttons { display: contents; }
+  .ph-actions button { padding-right: 6px; padding-left: 6px; }
+  .ph-actions #ph-fold, .ph-actions #ph-check, .ph-actions #ph-raise { order: 1; }
+  .ph-actions .ph-slider-label { order: 2; grid-column: span 2; font-size: 0.72rem; }
+  .ph-actions .ph-amount-label { order: 2; width: auto; font-size: 0.72rem; }
+  .ph-actions #ph-half, .ph-actions #ph-pot, .ph-actions #ph-allin { order: 3; }
+  .ph-actions small { display: none; }
   #ph-list { grid-template-columns: minmax(0, 1fr); }
 }
 

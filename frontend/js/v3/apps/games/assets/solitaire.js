@@ -176,8 +176,19 @@
     const stack = from.splice(startIndex);
     for (const item of stack) to.push(item);
     state.moves += 1;
-    if (stack.length > 1 || state.waste.length) state.score += 5;
+    // No points for shuffling between columns (it could be repeated for ever); a flipped card pays.
     flipExposed(state, fromCol);
+    return true;
+  }
+
+  function foundationToTableau(state, index, col) {
+    const pile = state.foundations[index];
+    const target = state.tableau[col];
+    if (state.over === 'win' || !pile || !target || !canTableau(tableauTop(pile), target)) return false;
+    commit(state);
+    target.push(pile.pop());
+    state.moves += 1;
+    state.score = Math.max(0, state.score - 15);
     return true;
   }
 
@@ -226,13 +237,9 @@
       for (let start = 0; start < pile.length; start++) {
         if (!pile[start].up) continue;
         for (let dest = 0; dest < 7; dest++) {
-          if (dest !== col && canTableau(pile[start], state.tableau[dest])) return true;
-        }
-        break;
-      }
-      if (top && !top.up && pile.length === 1) {
-        for (let dest = 0; dest < 7; dest++) {
-          if (dest !== col && canTableau(top, state.tableau[dest])) return true;
+          // Carrying a whole column to an empty one only relabels the columns.
+          if (dest === col || (start === 0 && !state.tableau[dest].length)) continue;
+          if (canTableau(pile[start], state.tableau[dest])) return true;
         }
       }
     }
@@ -245,7 +252,7 @@
 
   function statusText(state) {
     if (isWon(state)) return `You win! ${state.moves} moves, score ${state.score}. Deal a new game to play again.`;
-    if (!hasAnyMove(state)) return 'No more moves. Undo a move or deal a new game.';
+    if (!hasAnyMove(state)) return 'No useful moves left. Undo a move or deal a new game.';
     const found = state.foundations.flat().length;
     return `${found} of 52 cards home. ${state.moves} moves, score ${state.score}.`;
   }
@@ -254,7 +261,14 @@
     return `${RANKS[item.r - 1]}${SUIT_MARKS[item.s]}`;
   }
 
+  /** Rank and suit in the corner, a large suit (drawn by CSS from data-suit) in the middle. */
+  function face(button, item) {
+    button.textContent = cardLabel(item);
+    button.dataset.suit = SUIT_MARKS[item.s];
+  }
+
   function mount(host) {
+    const utils = window.AizanoiGames;
     let game = createGame(Math.random, { drawCount: 1 });
     let selected = null;
     let disposed = false;
@@ -262,9 +276,9 @@
     host.innerHTML = [
       '<div class="ag-cab" data-game="solitaire">',
       '<div class="ag-hud">',
-      '<div class="ag-stat"><span>Moves</span><output data-sol-moves>0</output></div>',
-      '<div class="ag-stat"><span>Score</span><output data-sol-score>0</output></div>',
-      '<div class="ag-stat"><span>Home</span><output data-sol-home>0/52</output></div>',
+      '<div class="ag-stat"><span>Moves</span><output data-sol-moves aria-live="off">0</output></div>',
+      '<div class="ag-stat"><span>Score</span><output data-sol-score aria-live="off">0</output></div>',
+      '<div class="ag-stat"><span>Home</span><output data-sol-home aria-live="off">0/52</output></div>',
       '</div>',
       '<div class="ag-toolbar"><label class="ag-draw">Draw <select data-sol-draw aria-label="Cards drawn from stock"><option value="1">1</option><option value="3">3</option></select></label>',
       '<span class="ag-spacer"></span>',
@@ -274,7 +288,7 @@
       '<div class="ag-sol-top" data-sol-top></div>',
       '<div class="ag-sol-table" data-sol-table></div>',
       '<p class="ag-status" data-sol-status role="status"></p>',
-      '<p class="ag-hint">Tap stock to draw · tap a card then its destination · double-tap sends home · <kbd>S</kbd> draw · <kbd>F</kbd> auto-home · <kbd>U</kbd> undo · <kbd>N</kbd> new game.</p>',
+      '<p class="ag-hint">Tap stock to draw · tap a card then its destination · tap it again to send it home · <kbd>Esc</kbd> deselects · <kbd>S</kbd> draw · <kbd>F</kbd> auto-home · <kbd>U</kbd> undo · <kbd>N</kbd> new game.</p>',
       '</div>',
     ].join('');
     const cab = host.querySelector('.ag-cab');
@@ -290,12 +304,39 @@
       return `${RANKS[item.r - 1]} of ${SUIT_NAMES[item.s]}`;
     }
 
+    /** Every render replaces the cards, so remember which place held the keyboard focus. */
+    function focusedPlace() {
+      const node = document.activeElement;
+      if (!node || (!top.contains(node) && !table.contains(node))) return null;
+      for (const name of ['data-sol-stock', 'data-sol-waste', 'data-sol-foundation']) {
+        if (node.hasAttribute(name)) return { name, value: node.getAttribute(name) };
+      }
+      return { name: 'data-sol-col', value: node.getAttribute('data-sol-col'), index: node.getAttribute('data-sol-index') };
+    }
+
+    function restoreFocus(place) {
+      if (!place) return;
+      const find = (selector) => cab.querySelector(selector);
+      let node;
+      if (place.name === 'data-sol-col') {
+        const column = [...cab.querySelectorAll(`[data-sol-col="${place.value}"]`)].filter((item) => !item.disabled);
+        node = column.find((item) => item.getAttribute('data-sol-index') === place.index) || column[column.length - 1];
+      } else node = find(`[${place.name}="${place.value}"]`);
+      (node || find('[data-sol-stock]'))?.focus({ preventScroll: true });
+    }
+
     function render() {
       if (disposed) return;
+      const place = focusedPlace();
+      paint();
+      restoreFocus(place);
+    }
+
+    function paint() {
       top.innerHTML = '';
       const stockBtn = document.createElement('button');
       stockBtn.type = 'button';
-      stockBtn.className = 'ag-card ag-stock' + (game.stock.length ? '' : ' is-empty');
+      stockBtn.className = 'ag-card ag-stock' + (game.stock.length ? ' is-back' : ' is-empty');
       stockBtn.setAttribute('data-sol-stock', '');
       stockBtn.setAttribute('aria-label', game.stock.length ? `Stock, ${game.stock.length} cards. Activate to draw.` : 'Stock is empty. Activate to recycle the waste.');
       stockBtn.textContent = game.stock.length ? `${game.stock.length}` : '\u21BB';
@@ -310,13 +351,15 @@
         btn.type = 'button';
         btn.className = 'ag-card' + (RED.has(wasteTopCard.s) ? ' is-red' : '') + (isSelected({ zone: 'waste' }) ? ' is-selected' : '');
         btn.setAttribute('data-sol-waste', '');
-        btn.setAttribute('aria-label', `Waste: ${describe(wasteTopCard)}. Activate to select.`);
-        btn.textContent = cardLabel(wasteTopCard);
+        btn.setAttribute('aria-pressed', String(isSelected({ zone: 'waste' })));
+        btn.setAttribute('aria-label', `Waste: ${describe(wasteTopCard)}`);
+        face(btn, wasteTopCard);
         waste.appendChild(btn);
       } else {
         const empty = document.createElement('span');
         empty.className = 'ag-slot';
-        empty.textContent = 'W';
+        empty.setAttribute('aria-hidden', 'true');
+        empty.textContent = '';
         waste.appendChild(empty);
       }
       top.appendChild(waste);
@@ -328,10 +371,12 @@
         if (topCard) {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'ag-card' + (RED.has(topCard.s) ? ' is-red' : '');
+          const picked = isSelected({ zone: 'foundation', index });
+          btn.className = 'ag-card' + (RED.has(topCard.s) ? ' is-red' : '') + (picked ? ' is-selected' : '');
           btn.setAttribute('data-sol-foundation', String(index));
-          btn.setAttribute('aria-label', `Foundation ${index + 1}: ${describe(topCard)}.`);
-          btn.textContent = cardLabel(topCard);
+          btn.setAttribute('aria-pressed', String(picked));
+          btn.setAttribute('aria-label', `Foundation ${index + 1}: ${describe(topCard)}`);
+          face(btn, topCard);
           slot.appendChild(btn);
         } else {
           const empty = document.createElement('button');
@@ -366,8 +411,9 @@
           btn.type = 'button';
           if (item.up) {
             btn.className = 'ag-card' + (RED.has(item.s) ? ' is-red' : '') + (isSelected({ zone: 'tableau', col, index }) ? ' is-selected' : '');
-            btn.textContent = cardLabel(item);
-            btn.setAttribute('aria-label', `Tableau column ${col + 1}: ${describe(item)}. Activate to select.`);
+            face(btn, item);
+            btn.setAttribute('aria-pressed', String(isSelected({ zone: 'tableau', col, index })));
+            btn.setAttribute('aria-label', `Tableau column ${col + 1}: ${describe(item)}`);
           } else {
             btn.className = 'ag-card is-back';
             btn.textContent = '\u00B7';
@@ -389,8 +435,10 @@
 
     function isSelected(sel) {
       if (!selected) return false;
-      if (selected.zone === 'waste') return sel.zone === 'waste';
-      return sel.zone === 'tableau' && sel.col === selected.col && sel.index === selected.index;
+      if (sel.zone !== selected.zone) return false;
+      if (sel.zone === 'waste') return true;
+      if (sel.zone === 'foundation') return sel.index === selected.index;
+      return sel.col === selected.col && sel.index === selected.index;
     }
 
     function clearSelection() {
@@ -401,6 +449,7 @@
       let moved = false;
       if (selected && selected.zone === 'waste') moved = toTableauFromWaste(game, col);
       else if (selected && selected.zone === 'tableau') moved = tableauToTableau(game, selected.col, col, selected.index);
+      else if (selected && selected.zone === 'foundation') moved = foundationToTableau(game, selected.index, col);
       if (moved) {
         clearSelection();
         render();
@@ -412,7 +461,7 @@
     function tryMoveToFoundation() {
       let moved = false;
       if (selected && selected.zone === 'waste') moved = toFoundationFromWaste(game);
-      else if (selected && selected.zone === 'tableau') moved = toFoundationFromTableau(game, selected.col);
+      else if (selected && selected.zone === 'tableau' && selected.index === game.tableau[selected.col].length - 1) moved = toFoundationFromTableau(game, selected.col);
       if (moved) {
         clearSelection();
         render();
@@ -429,17 +478,23 @@
         return;
       }
       if (target.hasAttribute('data-sol-waste')) {
-        if (selected && selected.zone === 'waste') clearSelection();
-        else selected = { zone: 'waste' };
+        if (selected && selected.zone === 'waste') {
+          if (tryMoveToFoundation()) return;
+          clearSelection();
+        } else selected = { zone: 'waste' };
         render();
         return;
       }
       if (target.hasAttribute('data-sol-foundation')) {
-        if (selected && !tryMoveToFoundation()) {
-          status.textContent = 'That card cannot go home yet. ' + statusText(game);
-        } else if (!selected) {
-          render();
+        const index = Number(target.getAttribute('data-sol-foundation'));
+        if (selected && selected.zone !== 'foundation') {
+          if (!tryMoveToFoundation()) status.textContent = 'That card cannot go home yet. ' + statusText(game);
+          return;
         }
+        // With nothing else in hand, a home card can be picked up to go back to the table.
+        if (isSelected({ zone: 'foundation', index }) || !game.foundations[index].length || game.over) clearSelection();
+        else selected = { zone: 'foundation', index };
+        render();
         return;
       }
       if (target.hasAttribute('data-sol-col')) {
@@ -447,19 +502,15 @@
         const index = Number(target.getAttribute('data-sol-index'));
         const pile = game.tableau[col];
         if (index === -1 || !pile.length) {
-          if (selected && !tryMoveToTableau(col)) status.textContent = 'Only a king (or a red-black descending stack from a king) fits there. ' + statusText(game);
+          if (selected && !tryMoveToTableau(col)) status.textContent = 'That card does not fit there. An empty column takes only a king. ' + statusText(game);
           return;
         }
         const item = pile[index];
         if (!item.up) return;
         if (selected && selected.zone === 'tableau' && selected.col === col && selected.index === index) {
-          if (!toFoundationFromTableau(game, col)) {
-            clearSelection();
-            render();
-          } else {
-            clearSelection();
-            render();
-          }
+          if (tryMoveToFoundation()) return;
+          clearSelection();
+          render();
           return;
         }
         if (selected) {
@@ -505,27 +556,18 @@
       handleActivate(target);
     }
 
-    function handleDoubleClick(event) {
-      const target = event.target.closest('button');
-      if (!target || !cab.contains(target)) return;
-      if (target.hasAttribute('data-sol-waste')) {
-        clearSelection();
-        selected = { zone: 'waste' };
-        tryMoveToFoundation();
-      } else if (target.hasAttribute('data-sol-col') && target.getAttribute('data-sol-index') !== '-1') {
-        const col = Number(target.getAttribute('data-sol-col'));
-        const index = Number(target.getAttribute('data-sol-index'));
-        if (index === game.tableau[col].length - 1) {
-          clearSelection();
-          selected = { zone: 'tableau', col, index };
-          tryMoveToFoundation();
-        }
-      }
+    /** Runs before the launcher's own Escape handler, which would close the game. */
+    function handleEscape(event) {
+      if (event.key !== 'Escape' || !selected) return;
+      event.preventDefault();
+      clearSelection();
+      render();
     }
 
     function handleKeydown(event) {
-      if (!cab.contains(document.activeElement) && document.activeElement !== document.body) return;
+      if (!utils.acceptsKey(host, event, null)) return;
       const key = event.key.toLowerCase();
+      if (event.repeat && 'unf'.includes(key)) return;
       if (key === 's') {
         event.preventDefault();
         clearSelection();
@@ -546,9 +588,6 @@
           clearSelection();
           render();
         }
-      } else if (key === 'escape') {
-        clearSelection();
-        render();
       }
     }
 
@@ -567,7 +606,7 @@
     }
 
     cab.addEventListener('click', handleClick);
-    cab.addEventListener('dblclick', handleDoubleClick);
+    cab.addEventListener('keydown', handleEscape);
     document.addEventListener('keydown', handleKeydown);
     drawSelect.addEventListener('change', handleDrawChange);
     render();
@@ -575,7 +614,7 @@
     return function cleanup() {
       disposed = true;
       cab.removeEventListener('click', handleClick);
-      cab.removeEventListener('dblclick', handleDoubleClick);
+      cab.removeEventListener('keydown', handleEscape);
       document.removeEventListener('keydown', handleKeydown);
       drawSelect.removeEventListener('change', handleDrawChange);
     };
@@ -591,6 +630,7 @@
     toTableauFromWaste,
     toFoundationFromTableau,
     tableauToTableau,
+    foundationToTableau,
     autoFoundation,
     undo,
     isWon,

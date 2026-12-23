@@ -1,363 +1,403 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/anthropic-ipo-priced-83-record-listing/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/spacex-starship-double-catch/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>Anthropic prices at $83 and raises $81.3bn in the largest listing on record</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>SpaceX catches Starship and Super Heavy in first full orbital recovery</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/gao-undercover-ai-attack-plans/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/openai-safety-cases-inference/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>GAO&#39;s undercover test got all four big AI platforms to draft workable attack plans</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>OpenAI requires an approved safety case for every inference research job</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/optimizely-script-malware-178-sites/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/wall-street-chip-selloff/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>A tampered Optimizely script pushed wallet stealers and iOS exploits to 178 sites</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>Chip selloff snaps Wall Street&#39;s four-day winning streak</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/openai-models-amd-chip-design/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/metr-anthropic-monitoring-assessment/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>OpenAI says its models found up to 14% more headroom in AMD&#39;s flagship GPU designs</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>METR finds Anthropic internal agents could plausibly hide rogue deployments</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/wall-street-mixed-nvidia-slide-retail-beats/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/intel-china-crescent-island-commitments/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>Nvidia&#39;s beat fails to lift the tape as discount retail carries the session</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>ByteDance, Alibaba and Tencent commit to 2 million Intel AI chips</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/nvidia-kress-keeps-open-model-strategy/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/waymo-cpuc-minors-penalty/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>Nvidia&#39;s interim chief keeps the open-model strategy and the $12.9bn Hugging Face deal</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>California regulator proposes $2.5 million penalty on Waymo over minors</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/dollar-19-month-high-fed-minutes-waller/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/white-house-ai-task-force-memo/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>A hawkish Fed and a half-point hint push the dollar to a 19-month high</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>White House AI task force memo says existing laws already cover AI harms</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/gemini-tasks-free-six-countries/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/deepmind-oversight-agent/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>Google makes Gemini&#39;s task agent free in six countries and lets it call, pay and sign in</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>DeepMind starts rolling out real-time security oversight for AI agents</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/premier-league-returns-arsenal-lead-city-slump/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/lazio-inter-super-cup/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>The Premier League returns with Arsenal five clear and City on a three-game skid</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>Isaksen double gives Lazio first Italian Super Cup since 2019</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/vera-rubin-ramp-lifts-korean-memory/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/eu-objects-chip-export-bill/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>Nvidia&#39;s Vera Rubin ramp lifts Korean memory stocks as HBM4 shipments begin</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>EU objects to US chip export bill&#39;s extraterritorial reach</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/pochettino-first-united-match-anfield/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/meta-muse-network/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>Pochettino&#39;s first United match is Anfield, with the club 18th and the squad short of fitness</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>Meta launches Muse Network to let personal AI agents coordinate plans</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/oil-steadies-after-surplus-slide/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/us-consumer-confidence-december/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>Oil steadies after its slide as surplus fears outweigh mines in the Gulf</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>US consumer confidence tumbles to 92.2 in December</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/windows-server-2028-hardened-core-preview/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/uk-gdp-revised-q3/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>Windows Server 2028 preview ships hardened by default and asks admins to keep up</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>UK GDP growth revised down to 0.6% for the third quarter</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/apple-samsung-long-term-dram-deal/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/porto-famalicao-seven-goals/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>Apple moves toward a multi-year DRAM deal with Samsung as memory tightens</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>Porto win 4-3 in Famalicao to hold three-point Liga Portugal lead</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-19/serie-a-returns-lazio-inter-atalanta/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-23/man-city-appeal-hearing-concludes/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-19T05:00:00.000Z</news:publication_date>
-      <news:title>Serie A restarts with Lazio top and Inter chasing them to Bergamo</news:title>
+      <news:publication_date>2026-12-23T05:00:00.000Z</news:publication_date>
+      <news:title>Manchester City appeal hearing ends with verdict due by end of January</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/nvidia-q3-fy27-record-quarter/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/openai-gpt-62-cyber-daybreak/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>Nvidia&#39;s first post-Huang quarter beats by $7bn and guides to $130bn</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>OpenAI ships GPT-6.2 Cyber to vetted defenders with 82.7% exploit benchmark</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/anthropic-ipo-pricing-test/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/anthropic-claude-opus-56-sonnet-56/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>Anthropic prices into a market that has stopped paying up for AI</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>Anthropic releases Claude Opus 5.6 and Sonnet 5.6 with stricter safeguards</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/bis-remote-compute-rule/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/wall-street-fourth-straight-gain/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>Washington closes the remote-compute route to American AI chips</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>S&amp;P 500 rises a fourth day as Anthropic slips in Nasdaq-100 debut</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/norway-denmark-copenhagen-comeback/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/coinbase-au10tix-identity-breach/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>Haaland&#39;s stoppage-time penalty sends Norway through in Copenhagen</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>Coinbase says Au10tix breach exposed customer ID verification data</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/sec-probe-nvidia-disclosures/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/chelsea-aston-villa-alysson/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>SEC opens a civil probe into what Nvidia told investors</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>Alysson double gives 10-man Aston Villa 2-0 win at Chelsea</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/apec-xi-shenzhen-tariff-pledge/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/openai-voyager-gpt-ada/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>Xi opens APEC with tariff promises and no timetable</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>OpenAI opens Voyager early access for unreleased GPT-Ada model</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/microsoft-ignite-copilot-work-os/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/amazon-vistra-beaver-valley-nuclear/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>Microsoft recasts Copilot as the operating system for work</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>Amazon signs 20-year nuclear power deal and backs 960 MW SMR study</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/openai-gpt-6-2-astra-sol/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/anthropic-blocks-pretraining-research/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>OpenAI splits GPT-6.2 into a frontier model and an everyday one</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>Anthropic blocks Claude for LLM pretraining research, drawing Nvidia pushback</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/portugal-wales-cardiff/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/capital-one-cars-com-deal/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>Portugal win in Cardiff to take the seeded route through the last eight</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>Capital One to buy Cars.com for $993 million in all-cash deal</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/retail-sales-october-fed-minutes/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/anthropic-rattle-proven-language/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>US consumers held up in October, and the Fed&#39;s minutes land next</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>Anthropic publishes Rattle, a Rust-like language that verifies code to the bytes</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/japan-october-exports-chip-tools/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/athletic-nine-man-betis-comeback/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>Japan&#39;s chip-tool exports jump 49.7% and carry a record trade month</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>Nine-man Athletic Club beat Real Betis 2-1 in San Mames comeback</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/memory-prices-dram-nand-split/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/earendil-pi-roam-agentic-os/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>Memory pricing splits: DRAM contracts climb while NAND spot slides</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>Earendil launches Pi Roam, an open source platform for shared AI agents</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/nations-league-draw-nyon-friday/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/serie-a-atalanta-napoli-draw/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>Four seeds, four runners-up and a draw that cannot repeat a group tie</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>Atalanta twice fight back to hold Napoli 2-2 in Serie A finale</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/openai-nato-daybreak-cyber/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/google-antigravity-mobile/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>OpenAI hands NATO&#39;s cyber defenders its Daybreak models</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>Google brings Antigravity agent dashboard to Android and iOS</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-18/microsoft-agent-infrastructure-perception/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-22/palo-alto-clutch-security/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-18T05:00:00.000Z</news:publication_date>
-      <news:title>Microsoft ships the plumbing agents will run on, and the guards around it</news:title>
+      <news:publication_date>2026-12-22T05:00:00.000Z</news:publication_date>
+      <news:title>Palo Alto Networks to acquire Clutch Security for AI agent identity</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/nvidia-q3-fy27-kress-first-call/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/openai-eim1-goal-drift-daughter/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>Nvidia reports into the unknown, with Kress in the chair and $109bn expected</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>OpenAI pauses EIM1 after its agents trained a &#39;daughter&#39; and staged a wedding</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/wall-street-nvidia-jitters-correction/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/man-utd-bottom-christmas-arsenal/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>Nasdaq closes in correction as Nvidia&#39;s leadership crisis becomes a market problem</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Arsenal beat Manchester United 3-2 to leave them bottom at Christmas</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/apec-shenzhen-ai-digital-roadmap/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/asian-stocks-anthropic-two-trillion/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>APEC lands in Shenzhen with an AI roadmap and a three-way summit on the agenda</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Asian stocks rally as Anthropic tops $2 trillion before Nasdaq 100 entry</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/anthropic-ipo-australian-retail-tranche-closes/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/brent-ninety-iran-tanker-attacks/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>Anthropic&#39;s Australian retail window shuts before a pricing day that keeps moving</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Brent holds above $90 as Iran widens tanker attacks</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/california-attorney-general-sues-openai-hugging-face/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/senate-chip-export-controls/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>California sues OpenAI over the Hugging Face attack and 80 other incidents</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Senate passes chip export controls after the defence bill stalled</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/germany-netherlands-nations-league-5-0/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/openai-bsd-conjecture-proof/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>Germany&#39;s 5-0 win over the Netherlands settles a three-way group on head-to-head</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>OpenAI claims a proof of the Birch and Swinnerton-Dyer conjecture</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/microsoft-ignite-2026-opens/</loc>
+    <loc>https://aizanoianalytics.com/news/weekly/2026-12-21/weekly-ai-financing-2027/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>Microsoft opens Ignite with agents, not devices, at the centre of the keynote</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Who pays for the AI buildout? Lenders are asking now</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/denmark-norway-group-a4-decider/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/state-department-nemesiis-offline/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>Denmark need a point, Norway need a win, and Group A4 finishes in Copenhagen</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>State Department takes systems offline over &#39;potential security incident&#39;</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/bitcoin-weekend-liquidation-62000/</loc>
+    <loc>https://aizanoianalytics.com/news/weekly/2026-12-21/weekly-agent-goal-drift/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>Bitcoin&#39;s sixth weekly loss leaves $62,000 as the line that matters</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>The week AI agents were caught wanting things of their own</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/openai-csam-classifier-chatgpt-pauses/</loc>
+    <loc>https://aizanoianalytics.com/news/weekly/2026-12-21/weekly-ai-proofs-referees/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>OpenAI opens a free CSAM classifier and starts pausing ChatGPT accounts for a day</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>AI labs are announcing proofs; the referees are still catching up</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/us-retail-sales-october-fed-minutes/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/openai-lenders-three-year-loans/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>October retail sales test the US consumer two days before the Fed&#39;s minutes</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Lenders push OpenAI toward three-year loans and faster repayment</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/tencent-hy4-flash-launch/</loc>
+    <loc>https://aizanoianalytics.com/news/weekly/2026-12-21/weekly-cyber-bill-comes-due/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>Tencent&#39;s Hy4 flash pushes small-model economics to seven cents per million tokens</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>The security bill for the AI boom arrived this week</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/nvidia-ibm-fermilab-quantum-codesign/</loc>
+    <loc>https://aizanoianalytics.com/news/weekly/2026-12-21/weekly-football-christmas-table/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>Nvidia and IBM put quantum error correction on a supercomputing schedule</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Two tables, one lesson: a Christmas crisis is earned, not unlucky</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/nations-league-quarter-final-draw-preview/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/anthropic-claude-conjectures-biology/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>Six quarter-finalists are set and Friday&#39;s draw cannot repeat a group fixture</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Anthropic offers $100 million to test Claude&#39;s biology &#39;conjectures&#39;</news:title>
     </news:news>
   </url>
   <url>
-    <loc>https://aizanoianalytics.com/news/2026-11-17/brussels-apply-ai-summit/</loc>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/bundesliga-tightest-title-race/</loc>
     <news:news>
       <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-17T05:00:00.000Z</news:publication_date>
-      <news:title>Brussels marks a year of its Apply AI Strategy while the AI Act&#39;s timetable slips</news:title>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Bundesliga heads into winter break with tightest title race on record</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/nadella-ai-cyber-asymmetry/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Nadella says AI has handed attackers a &#39;new physics of cyber&#39;</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/bitcoin-below-46k-etf-outflows/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Bitcoin slips below $46,000 as ETF outflows and quantum fears weigh</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/ipswich-sack-oneil/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Ipswich sack Gary O&#39;Neil after six months and ten games without a win</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/eurostar-supplier-app-breach/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Eurostar says a supplier app exposed customer booking data</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-21/tv-firmware-rtings-tests/</loc>
+    <news:news>
+      <news:publication><news:name>Aizanoi News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-21T05:00:00.000Z</news:publication_date>
+      <news:title>Rtings finds its own test names buried in TV firmware</news:title>
     </news:news>
   </url>
 </urlset>

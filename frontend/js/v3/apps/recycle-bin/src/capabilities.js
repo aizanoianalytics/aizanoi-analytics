@@ -5,7 +5,7 @@ function assertFunction(owner, name) {
 function validate(capabilities) {
   const { filesystem, dialog, notifications, sound } = capabilities || {};
   if (!filesystem?.recycleId) throw new Error('Recycle Bin requires filesystem.recycleId');
-  for (const name of ['childrenOf', 'formatSize', 'emptyRecycleBin', 'restoreNode', 'getNode', 'deleteNode']) {
+  for (const name of ['childrenOf', 'formatSize', 'emptyRecycleBin', 'restoreNode', 'getNode', 'deleteNode', 'locateNode', 'onChange']) {
     assertFunction(filesystem, name);
   }
   assertFunction(dialog, 'confirm');

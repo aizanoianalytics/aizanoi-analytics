@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-05-chrome-p256-2027",
+  "title": "Chrome sets a March 2027 deadline for P-256 certificate authorities",
+  "summary": "Google's Chrome Security Team said Chrome intends to stop trusting certificate authority keys that use ECDSA P-256 from March 15, 2027, and will show a full-page warning on sites whose certificate chains rely on one. The rule covers root and intermediate CA keys, not a site's own leaf key. Google recommends replacing affected chains with CNSA 1.0-compliant keys and moving to hybrid ML-KEM key agreement, framing the change as part of the push toward post-quantum cryptography.",
+  "category": "technology",
+  "priority": 68,
+  "sources": [
+    {
+      "publisher": "Google Chrome Security Team",
+      "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+      "publishedAt": "2026-12-03T22:26:00Z"
+    },
+    {
+      "publisher": "Ars Technica",
+      "url": "https://arstechnica.com/security/2026/12/chrome-will-stop-trusting-popular-https-certificates-in-march/",
+      "publishedAt": "2026-12-04T12:00:00Z"
+    }
+  ],
+  "tags": [
+    "chrome",
+    "security",
+    "post-quantum"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-05T05:45:00Z",
+  "updatedAt": "2026-12-05T05:45:00Z",
+  "retrievedAt": "2026-12-05T05:35:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-01-strategic-petroleum-reserve-1982-low",
+  "title": "The Strategic Petroleum Reserve is a whisker from its 1982 record low",
+  "summary": "Crude in the SPR fell 3 million barrels to 270.5 million in the week to 27 November, just above the 270.455 million recorded in the first weekly reading in August 1982. November withdrawals total 11.7 million barrels as Washington runs down the 172-million-barrel release tied to the Iran conflict, part of a 400-million-barrel IEA action. The EIA expects a trough slightly above 240 million barrels early next year, under 12 days of US consumption, before any refill.",
+  "category": "economy-markets",
+  "priority": 68,
+  "sources": [
+    {
+      "publisher": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/article/the-strategic-petroleum-reserve-is-nearly-at-its-lowest-level-since-records-began-165409645.html",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    },
+    {
+      "publisher": "US Department of Energy",
+      "url": "https://energy.gov/articles/united-states-energy-department-continues-execution-strategic-reserve-release-commitments",
+      "publishedAt": "2026-09-29T00:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-01T05:00:00Z",
+  "updatedAt": "2026-12-01T05:00:00Z",
+  "retrievedAt": "2026-12-01T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": []
+}

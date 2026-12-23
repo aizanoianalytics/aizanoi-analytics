@@ -62,7 +62,7 @@ test('mobile Snake and Blockfall use playfield taps instead of direction-button 
 
   assert.doesNotMatch(blockfall, /az-blockfall-touch|data-bf-left|data-bf-right|data-bf-rotate|data-bf-down|data-bf-drop/);
   assert.match(blockfall, /canvas\.addEventListener\('pointerdown', pointerdown\)/);
-  assert.match(blockfall, /now - lastTouchAt < 320/);
+  assert.match(blockfall, /inDropZone && now - lastDropTapAt < 320/);
   assert.match(blockfall, /double tap/i);
 });
 

@@ -2,7 +2,7 @@
 
 Standalone Ultra HD 3D glass-gilding factory space with two modes: **Free Tour**
 exploration (loading ramp, courtyard vehicles, 87 pallet climb course, offices,
-kitchen, gilding benches, kiln, and WCs) and **Battle Mode** (Aizanoi Wars
+kitchen, gilding benches, kiln, and WCs) and **Battle Mode** (Factory-owned
 PAC-9 rifle combat against escalating Gull drone and Hound machine waves with
 tactical resupply crates). AizanoiOS mounts the standalone `/arcade/factory/`
 route in a same-origin iframe; iframe removal on app close releases its

@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-oracle-q2-backlog-falls",
+  "title": "Oracle beats estimates but its $638 billion backlog shrinks",
+  "summary": "Oracle reported fiscal second-quarter revenue of $22.1 billion, up 38 percent, and cloud revenue of $14.3 billion, up 80 percent, beating expectations and lifting shares after hours. But remaining performance obligations fell $26 billion from August to $638 billion, below the roughly $692 billion consensus, after Oracle removed contracts tied to new US limits on advanced AI chip access. Capital spending reached $30.8 billion and free cash flow was negative $24.4 billion.",
+  "category": "economy-markets",
+  "priority": 86,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "oracle",
+    "earnings",
+    "ai-infrastructure"
+  ],
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html",
+      "publishedAt": "2026-12-14T23:30:00Z"
+    },
+    {
+      "publisher": "Oracle",
+      "url": "https://prnewswire.com/news-releases/oracle-announces-strong-q2-results-beating-revenue-guidance-by-nearly-1-billion-302966986.html",
+      "publishedAt": "2026-12-14T21:05:00Z"
+    }
+  ]
+}

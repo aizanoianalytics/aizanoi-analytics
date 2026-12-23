@@ -7,10 +7,11 @@ function assertFunction(owner, name) {
 function validate(capabilities) {
   const { filesystem, dialog, notifications, sound } = capabilities || {};
   if (!filesystem?.documentsId) throw new Error('Notepad requires filesystem.documentsId');
-  for (const name of ['getNode', 'readFileBlob', 'childrenOf', 'createFile', 'updateFileContent', 'formatSize']) {
+  for (const name of ['locateNode', 'readFileText', 'childrenOf', 'createFile', 'updateFileContent', 'formatSize', 'createDraftKeeper']) {
     assertFunction(filesystem, name);
   }
   assertFunction(dialog, 'confirm');
+  assertFunction(dialog, 'prompt');
   assertFunction(notifications, 'notify');
   assertFunction(sound, 'play');
   return capabilities;

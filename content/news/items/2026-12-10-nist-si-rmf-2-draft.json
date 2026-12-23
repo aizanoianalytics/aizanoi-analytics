@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-10-nist-si-rmf-2-draft",
+  "title": "NIST opens comment on a renamed, agent-aware risk framework",
+  "summary": "NIST published a draft Super Intelligence Risk Management Framework 2.0 on Wednesday, the first revision of the voluntary AI Risk Management Framework it issued in 2023. The draft keeps the four core functions and 72 subcategories, answers the July 2025 White House AI Action Plan and adds guidance for agentic systems. Comments run to 8 February 2027, with a public webinar on 15 December.",
+  "category": "ai",
+  "priority": 56,
+  "sources": [
+    {
+      "publisher": "NIST",
+      "url": "https://www.nist.gov/news-events/news/2026/12/nist-drafts-updated-super-intelligence-risk-management-framework-seeks",
+      "publishedAt": "2026-12-09T15:00:00Z"
+    },
+    {
+      "publisher": "Unite.AI",
+      "url": "https://unite.ai/nist-seeks-feedback-on-draft-super-intelligence-risk-framework",
+      "publishedAt": "2026-12-09T18:00:00Z"
+    }
+  ],
+  "tags": [
+    "nist",
+    "ai-governance",
+    "standards",
+    "policy"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-10T05:00:00Z",
+  "updatedAt": "2026-12-10T05:55:00Z",
+  "retrievedAt": "2026-12-10T05:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

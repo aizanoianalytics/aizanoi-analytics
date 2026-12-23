@@ -1,11 +1,11 @@
 {
   "id": "2026-10-26-fabregas-como-manchester-united",
-  "title": "Fabregas and Como prepare for a historic Manchester United tie",
-  "summary": "Cesc Fabregas and Como are preparing for a historic meeting with Manchester United. The fixture has drawn attention because of the clubs’ contrasting profiles, but the sporting story will be decided by the match rather than the occasion around it.",
+  "title": "Fabregas’s Como beat Manchester United 4–1 in a historic tie",
+  "summary": "Cesc Fabregas’s Como beat Manchester United 4–1 in the Champions League on 21 October. Nicolas Paz scored twice, with Tasos Douvikas and Jacobo Ramon adding the others before Joshua Zirkzee’s stoppage-time consolation. The fixture had drawn attention for the clubs’ contrasting profiles.",
   "category": "football",
   "priority": 58,
   "publishedAt": "2026-10-26T05:00:00Z",
-  "updatedAt": "2026-10-26T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-10-26T05:00:00Z",
   "author": {
     "name": "News Desk"
@@ -14,13 +14,23 @@
     "name": "Editorial Desk"
   },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version, published on 26 October, described the match as still to come. It was played on 21 October and Como won 4–1.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": [],
   "sources": [
     {
       "publisher": "Yahoo Sports",
       "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNYVc4WHpORVV0bFd1YnhnRUJTbTkzc20yUE10VXlIV3Nxd1VQQ1VxX2IzdXh2WkRlVEgweVpUT2p5dXI0eHp6d1llRkp3R2ozNmdJSzhOZGh3VnNBM2RRdEdqMVNDdTlLUnVKYzBiTDRaR2RLRkRacTF5eE5RX04yU3ljUER2a2stOWM4?oc=5",
       "publishedAt": "2026-10-21T05:26:00Z"
+    },
+    {
+      "publisher": "Qatar Tribune",
+      "url": "https://www.qatar-tribune.com/article/260388/sports/paz-scores-brace-as-como-stun-manchester-united-4-1",
+      "publishedAt": "2026-10-22T00:00:00Z"
     }
   ],
   "kind": "daily"

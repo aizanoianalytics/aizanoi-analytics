@@ -18,8 +18,8 @@ test('shell supports pointer window snapping with a ghost preview', () => {
 });
 
 test('command palette uses fuzzy matching instead of plain substring search', () => {
-  assert.match(shell, /function fuzzyMatch\(/);
-  assert.match(shell, /fuzzyMatch\(/);
+  assert.match(shell, /import \{ searchRows \} from '\.\/search\.js'/);
+  assert.match(shell, /return searchRows\(/);
 });
 
 test('command palette exposes system commands for sound, fullscreen, close, motion and fps', () => {

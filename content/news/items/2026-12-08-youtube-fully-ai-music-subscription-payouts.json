@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-08-youtube-fully-ai-music-subscription-payouts",
+  "title": "YouTube stops paying subscription money to songs that are entirely AI-generated",
+  "summary": "YouTube said on 4 December that tracks it classes as fully AI will be excluded from YouTube Music and Premium subscription payouts, while partly AI-assisted songs stay eligible. It is also extending likeness detection to singing voices, letting artists scan for imitations and request removal, and says recommendations will favour human-made music. Fully AI tracks remain on the platform and may still earn advertising revenue. YouTube has not published a test for fully AI, leaving the line between assisted and generated material to partner declarations and its own signals.",
+  "category": "technology",
+  "priority": 56,
+  "sources": [
+    {
+      "publisher": "YouTube Blog",
+      "url": "https://blog.youtube/news-and-events/youtube-ai-music-artist-protections",
+      "publishedAt": "2026-12-04T00:00:00Z"
+    },
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/05/youtube-says-its-cutting-off-fully-ai-tracks-from-subscription-payouts/",
+      "publishedAt": "2026-12-05T18:00:00Z"
+    }
+  ],
+  "tags": [
+    "youtube",
+    "ai-music",
+    "platform-policy",
+    "copyright"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-08T04:45:00Z",
+  "updatedAt": "2026-12-08T05:02:00Z",
+  "retrievedAt": "2026-12-08T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

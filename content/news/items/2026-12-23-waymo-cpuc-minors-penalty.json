@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-23-waymo-cpuc-minors-penalty",
+  "title": "California regulator proposes $2.5 million penalty on Waymo over minors",
+  "summary": "The California Public Utilities Commission's enforcement staff proposed a $2.5 million penalty against Waymo for 387 alleged violations of rules barring autonomous vehicles from transporting unaccompanied minors. Investigators say 355 violations involved trips chartered through accounts opened by minors and 32 involved transporting minors alone between August 2023 and July 2025. Waymo has 30 days to agree to pay or request a hearing; the proposal goes to the commission's February 4 voting meeting.",
+  "category": "technology",
+  "priority": 76,
+  "sources": [
+    {
+      "publisher": "California Public Utilities Commission",
+      "url": "https://www.cpuc.ca.gov/news-and-updates/all-news/cpuc-staff-issue-proposal-penalizing-waymo-millions-for-violations",
+      "publishedAt": "2026-12-22T00:00:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/legal/litigation/california-proposes-25-million-penalty-waymo-over-transporting-minors-2026-12-23/",
+      "publishedAt": "2026-12-23T03:51:00Z"
+    }
+  ],
+  "tags": [
+    "waymo",
+    "cpuc",
+    "robotaxi",
+    "regulation"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-23T05:00:00Z",
+  "updatedAt": "2026-12-23T05:30:00Z",
+  "retrievedAt": "2026-12-23T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

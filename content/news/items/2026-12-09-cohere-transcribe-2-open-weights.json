@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-09-cohere-transcribe-2-open-weights",
+  "title": "Cohere puts a 2B speech model and a 450M edge version under Apache 2.0",
+  "summary": "Cohere released Transcribe 2 and Transcribe 2 Nano on 7 December, publishing the weights on Hugging Face under Apache 2.0. The company reports a 4.39% average word error rate on seven public English sets for the 2B model, which covers 14 languages and returns word-level timestamps with automatic language detection; the 450M variant is aimed at laptops, phones and high-volume work. The models run in transformers and vLLM and are also sold through Cohere's API and Model Vault.",
+  "category": "ai",
+  "priority": 46,
+  "sources": [
+    {
+      "publisher": "Cohere",
+      "url": "https://cohere.com/blog/transcribe-2",
+      "publishedAt": "2026-12-07T14:00:00Z"
+    },
+    {
+      "publisher": "Hugging Face",
+      "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
+      "publishedAt": "2026-12-07T14:00:00Z"
+    }
+  ],
+  "tags": [
+    "cohere",
+    "speech-recognition",
+    "open-weights",
+    "asr"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-09T05:00:00Z",
+  "updatedAt": "2026-12-09T05:12:00Z",
+  "retrievedAt": "2026-12-09T05:12:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

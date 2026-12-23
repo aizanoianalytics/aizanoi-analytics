@@ -1,0 +1,43 @@
+{
+  "id": "2026-12-16-wall-street-dow-erases-2026-gains",
+  "title": "Dow wipes out 2026 gain as US stocks slide despite Oracle jump",
+  "summary": "US stocks closed lower on Tuesday, with the Dow Jones Industrial Average falling 786.04 points, or 1.62%, to 47,713.51 and ending below its 2025 close, which wiped out the year's gain. The S&P 500 dropped 91.12 points, or 1.30%, to 6,893.46, and the Nasdaq Composite lost 0.87% to 23,106.43. Oracle surged 9.9% after strong cloud results and $42 billion of new contracts, but falling oil prices weighed on energy shares and investors remained wary of AI spending.",
+  "category": "economy-markets",
+  "priority": 80,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/business/wall-st-futures-rebound-oracle-results-ease-ai-nervousness-2026-12-15/",
+      "publishedAt": "2026-12-15T21:30:00Z"
+    },
+    {
+      "publisher": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/live/stock-market-today-dow-erases-2026-gains-sp-500-and-nasdaq-sink-as-nvidia-stock-falls-fed-angst-grips-markets-213218523.html",
+      "publishedAt": "2026-12-15T22:28:00Z"
+    }
+  ],
+  "tags": [
+    "stocks",
+    "dow-jones",
+    "s-and-p-500",
+    "oracle",
+    "markets"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-16T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
+  "retrievedAt": "2026-12-16T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [
+    {
+      "note": "An earlier version said the Dow turned negative for the year for the first time in 2026. It had already traded below its 2025 close in March.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ]
+}

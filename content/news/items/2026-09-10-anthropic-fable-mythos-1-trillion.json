@@ -1,16 +1,21 @@
 {
   "id": "2026-09-10-anthropic-fable-mythos-1-trillion",
   "title": "Anthropic's $965B valuation and 2028 revenue projections become the IPO reference frame",
-  "summary": "Wall Street banks preparing Anthropic's late-September or October listing are anchoring valuation discussions to a $190-200 billion 2028 revenue projection rather than its current $47 billion run rate, two people familiar with the company's financials told Reuters. The May Series H priced Anthropic at $965 billion post-money, with total private funding now past $130 billion, and the IPO is being positioned to clear close to $2 trillion in a tight-float offering.",
+  "summary": "Wall Street banks preparing Anthropic's autumn listing are anchoring valuation discussions to a $190-200 billion 2028 revenue projection rather than the $47 billion run rate it had reached by May, two people familiar with the company's financials told Reuters. The May Series H priced Anthropic at $965 billion post-money, with total private funding now past $130 billion, and the IPO is being positioned to clear close to $2 trillion in a tight-float offering.",
   "category": "ai",
   "priority": 70,
   "publishedAt": "2026-09-10T05:30:00+03:00",
-  "updatedAt": "2026-09-10T05:30:00+03:00",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-10T05:30:00+03:00",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version called $47 billion the current run rate and gave a late-September or October listing; the run rate was above $65 billion by the end of July, and marketing had moved to mid-October at the earliest.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["anthropic", "ipo", "valuation", "ai-listing"],
   "sources": [
     {

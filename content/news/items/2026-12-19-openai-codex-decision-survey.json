@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-19-openai-codex-decision-survey",
+  "title": "OpenAI finds researchers often cannot tell which decisions Codex made",
+  "summary": "In an internal OpenAI survey, 94 researchers answered 540 questions about what its Codex coding agent had done in recent work sessions, and on the decisions they rated most important they answered correctly 51% of the time against 33% for a random guess. OpenAI said the number of research-design decisions Codex made rose 16-fold between April and November, while Codex told researchers about just under half of them; researchers later objected to about 6% of its decisions.",
+  "category": "ai",
+  "priority": 62,
+  "sources": [
+    {
+      "publisher": "Reuters (via Yahoo Finance)",
+      "url": "https://finance.yahoo.com/news/openai-says-researchers-often-cant-211338104.html",
+      "publishedAt": "2026-12-18T21:13:00Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "codex",
+    "agents",
+    "research"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-19T05:00:00Z",
+  "updatedAt": "2026-12-19T05:05:00Z",
+  "retrievedAt": "2026-12-19T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

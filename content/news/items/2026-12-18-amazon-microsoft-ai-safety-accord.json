@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-18-amazon-microsoft-ai-safety-accord",
+  "title": "Amazon and Microsoft cleared to join White House AI safety accord",
+  "summary": "President Donald Trump said Amazon and Microsoft may sign the White House's voluntary AI safety accord, taking the signatory list to eight after six earlier entrants including Google, Anthropic, Meta, OpenAI and Nvidia. Companies commit to monitoring models for safety risks, setting up internal safety teams, bringing in independent auditors and giving a board committee oversight, though the pact carries no legal force. Microsoft confirmed its participation; Amazon said it would work with peers through the Frontier Model Forum.",
+  "category": "ai",
+  "priority": 60,
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/17/trump-amazon-microsoft-ai-pact.html",
+      "publishedAt": "2026-12-17T05:00:00Z"
+    },
+    {
+      "publisher": "Firstpost",
+      "url": "https://www.firstpost.com/tech/amazon-microsoft-join-trumps-white-house-ai-safety-pact-as-signatories-expand-to-eight-14067292.html",
+      "publishedAt": "2026-12-17T03:12:00Z"
+    }
+  ],
+  "tags": [
+    "ai-safety",
+    "white-house",
+    "amazon",
+    "microsoft"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-18T05:00:00Z",
+  "updatedAt": "2026-12-18T05:05:00Z",
+  "retrievedAt": "2026-12-18T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-04-deepseek-weight-release-policy",
+  "title": "DeepSeek sets the terms on which it will keep a model's weights",
+  "summary": "DeepSeek published a 14-page systemic risk policy on Thursday that separates the decision to serve a model from the decision to release its weights. Models are graded L1 to L3 across four areas - cyberattacks, chemical and biological risk, harmful manipulation and loss of control - and an L3 model needs a documented margin of safety before download. L2 releases require a red-line analysis and approval from an ethics committee of at least seven members, with tests run without the filters used in DeepSeek's own services.",
+  "category": "ai",
+  "priority": 80,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.investing.com/news/economy-news/chinas-deepseek-sets-limits-on-opensource-models-as-global-ai-safety-fears-mount-5064966",
+      "publishedAt": "2026-12-03T10:23:00Z"
+    },
+    {
+      "publisher": "MLQ.ai",
+      "url": "https://mlq.ai/news/deepseek-sets-first-open-source-limits-for-frontier-ai-models-over-safety-risks/",
+      "publishedAt": "2026-12-03T20:35:00Z"
+    },
+    {
+      "publisher": "Quartz",
+      "url": "https://qz.com/deepseek-open-source-limits-safety-policy-120326",
+      "publishedAt": "2026-12-03T15:00:00Z"
+    }
+  ],
+  "tags": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-04T05:45:00Z",
+  "updatedAt": "2026-12-04T05:45:00Z",
+  "retrievedAt": "2026-12-04T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

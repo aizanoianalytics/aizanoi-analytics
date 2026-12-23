@@ -33,7 +33,7 @@ function valueCandidates(dataValue) {
 
 function dateShape(value) {
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
-    return value.getHours() || value.getMinutes() || value.getSeconds() || value.getMilliseconds()
+    return value.getUTCHours() || value.getUTCMinutes() || value.getUTCSeconds() || value.getUTCMilliseconds()
       ? 'DATETIME' : 'DATE';
   }
   if (typeof value !== 'string') return null;

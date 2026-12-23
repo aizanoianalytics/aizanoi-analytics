@@ -2,16 +2,25 @@
  * water.js — Living Water System
  * Aizanoi Analytics unified worlds runtime
  *
- * Renders the Penkalas river (Aizanoi), Ilissos & Eridanos (Athens),
- * Tiber river (Rome), and freshwater springs/pools with bank-parallel
- * current animation, surface drift, solar shimmer, and proximity audio sampling.
+ * Renders the Penkalas and any springs or pools with a bank-parallel current,
+ * surface drift, solar shimmer, and sample points for proximity audio.
  */
 
 import * as THREE from '../vendor/three.module.js';
 
+/*
+ * The world renders with a logarithmic depth buffer (three.js material chunks
+ * write it). A ShaderMaterial that leaves the chunks out writes ordinary depth,
+ * about 0.99 for water 20 units away, against 0.4 for everything around it, so
+ * the depth test rejected the river wherever there was ground behind it: always.
+ * The chunks compile to nothing when the renderer has no logarithmic buffer.
+ */
+
 /* ── River surface shaders (bank-parallel flow & shimmer) ─── */
 
 const WATER_VERTEX = /* glsl */`
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
   uniform float uTime;
   uniform float uAmplitude;
   uniform float uFlowSpeed;
@@ -43,10 +52,12 @@ const WATER_VERTEX = /* glsl */`
     vec4 worldPos = modelMatrix * vec4(pos, 1.0);
     vWorldPos = worldPos.xyz;
     gl_Position = projectionMatrix * viewMatrix * worldPos;
+    #include <logdepthbuf_vertex>
   }
 `;
 
 const WATER_FRAGMENT = /* glsl */`
+  #include <logdepthbuf_pars_fragment>
   uniform vec3 uWaterColor;
   uniform vec3 uSkyColor;
   uniform vec3 uSunDir;
@@ -60,6 +71,7 @@ const WATER_FRAGMENT = /* glsl */`
   varying float vBankDamp;
 
   void main() {
+    #include <logdepthbuf_fragment>
     vec3 viewDir = normalize(cameraPosition - vWorldPos);
     vec3 normal = normalize(vNormal);
 
@@ -103,6 +115,8 @@ const WATER_FRAGMENT = /* glsl */`
 /* ── Spring / Pool circular water shaders ─────────────────── */
 
 const POOL_VERTEX = /* glsl */`
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
   uniform float uTime;
   uniform float uAmplitude;
   varying vec2 vUv;
@@ -126,10 +140,12 @@ const POOL_VERTEX = /* glsl */`
     vec4 worldPos = modelMatrix * vec4(pos, 1.0);
     vWorldPos = worldPos.xyz;
     gl_Position = projectionMatrix * viewMatrix * worldPos;
+    #include <logdepthbuf_vertex>
   }
 `;
 
 const POOL_FRAGMENT = /* glsl */`
+  #include <logdepthbuf_pars_fragment>
   uniform vec3 uWaterColor;
   uniform vec3 uSkyColor;
   uniform vec3 uSunDir;
@@ -141,6 +157,7 @@ const POOL_FRAGMENT = /* glsl */`
   varying vec3 vNormal;
 
   void main() {
+    #include <logdepthbuf_fragment>
     vec3 viewDir = normalize(cameraPosition - vWorldPos);
     vec3 normal = normalize(vNormal);
 
@@ -165,6 +182,13 @@ const POOL_FRAGMENT = /* glsl */`
     gl_FragColor = vec4(color, uOpacity * rim);
   }
 `;
+
+/**
+ * These shaders write their colour straight to the screen, like the sky does, so
+ * an authored hex must reach them unconverted. Through the usual linear working
+ * space the river's 0x3e686c came out as near-black.
+ */
+const displayColor = (hex) => new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace);
 
 /* ── Water body class (River / Stream) ────────────────────── */
 
@@ -376,7 +400,7 @@ export class WaterSystem {
     const body = new WaterBody(this.scene, points, waterData.width, {
       amplitude: waterData.width > 20 ? 0.11 : 0.06,
       flowSpeed: waterData.flowSpeed ?? (waterData.width > 20 ? 0.52 : 0.40),
-      color: new THREE.Color(waterData.color || 0x3a6a7a),
+      color: displayColor(waterData.color || 0x3a6a7a),
     });
     this.bodies.push(body);
     return body;
@@ -388,7 +412,7 @@ export class WaterSystem {
    */
   addPool(poolData) {
     const pool = new WaterPool(this.scene, { x: poolData.x, z: poolData.z }, poolData.radius, {
-      color: poolData.color ? new THREE.Color(poolData.color) : undefined,
+      color: poolData.color ? displayColor(poolData.color) : undefined,
     });
     this.pools.push(pool);
     return pool;

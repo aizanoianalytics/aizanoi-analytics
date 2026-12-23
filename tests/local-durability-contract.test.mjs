@@ -21,16 +21,16 @@ test('Workspace exposes versioned backup, restore, quota and persistence control
   assert.match(workspaceApp, /data-ws-export/);
   assert.match(workspaceApp, /data-ws-restore/);
   assert.match(workspaceApp, /data-ws-persist/);
-  assert.match(workspaceApp, /Origin storage/);
+  assert.match(workspaceApp, /used of \$\{quota\}/);
 });
 
 test('Workspace validates a backup before opening the destructive restore transaction', () => {
   const validateIndex = backupModule.indexOf('const nodes = validateArchive(parsed);');
-  const clearIndex = backupModule.indexOf('store.clear();');
+  const clearIndex = backupModule.indexOf('await replaceAllNodes(nodes);');
   assert.ok(validateIndex >= 0, 'restore must validate the archive');
-  assert.ok(clearIndex > validateIndex, 'restore must not clear IndexedDB before archive validation completes');
-  assert.match(backupModule, /parent\/child relationship is inconsistent/);
-  assert.match(backupModule, /missing required system folders/);
+  assert.ok(clearIndex > validateIndex, 'restore must not replace IndexedDB before archive validation completes');
+  assert.match(backupModule, /does not say clearly which folder/);
+  assert.match(backupModule, /main folders are missing/);
 });
 
 test('Workspace omits action menus for locked system folders', () => {
@@ -42,7 +42,7 @@ test('Workspace omits action menus for locked system folders', () => {
 test('Camera photo flow cannot request microphone access', () => {
   assert.match(cameraApp, /getUserMedia\(\{video:\{facingMode:'user'\},audio:false\}\)/);
   assert.doesNotMatch(cameraApp, /audio:true|microphoneActive|requestOptionalMicrophone/);
-  assert.match(cameraApp, /Audio is not requested, recorded or uploaded/);
+  assert.match(cameraApp, /No sound is recorded, and nothing is uploaded/);
 });
 
 test('Workspace HTML escaping keeps complete entities for attribute-safe labels', () => {

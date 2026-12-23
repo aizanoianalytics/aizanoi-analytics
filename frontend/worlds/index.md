@@ -9,6 +9,12 @@ interactive world of Aizanoi Analytics, and the only one.
 
 - `aizanoi-225/` — the Aizanoi runtime itself. Owns the scene, its data, its
   procedural builders, its evidence records and its assets.
+- `aizanoi-225/js/city-data.js` is written in the survey frame (+x east, +z
+  NORTH). `compactAizanoiLayout()` is the only place that converts to the scene
+  (+z south) and to its compressed scale. Collision is read off the finished
+  geometry, never typed in.
+- `aizanoi-225/js/module-list.js` names every script the world loads; add new
+  modules there (a test compares it with the import graph).
 - `shared/` — the Three.js/runtime infrastructure the Aizanoi world still
   requires: controls, collision, UI, environment, water, vegetation, particles,
   audio, common procedural assets and the locally vendored Three.js r174 stack.
@@ -27,8 +33,10 @@ reintroduce it as a route.
 
 ## Evidence and source ownership
 
-Every structure carries an evidence classification — documented, archaeological
-or inferred. Those distinctions are owned by the Aizanoi scene/evidence data and
+Everything drawn carries an evidence level: `archaeological` (excavated or
+standing remains), `documented` (written record), `plausible` (inferred, such as
+every house and the street that is attested only later) or `atmospheric` (set
+dressing). Evidence mode tints all four. Those distinctions are owned by the Aizanoi scene/evidence data and
 must stay distinguishable. **Never upgrade an inferred element to documented
 because it renders well.** See `CONTENT_POLICY.md` at the repository root for the
 broader sourcing rules.
@@ -53,5 +61,7 @@ world's own `assets/` folder, and are loaded exclusively through
 - Blender asset-kit tooling and its licensing/sourcing rules → [`tools/blender/README.md`](tools/blender/README.md) and `tools/blender/ASSET_SOURCES.md`
 - AizanoiOS launcher behavior → `../js/v3/apps/aizanoi/index.md`
 - Aizanoi architecture and security policy → `../../ARCHITECTURE.md`, `../../SECURITY.md`
-- Validation and QA ownership → `../../../tests/index.md`
+- Validation and QA ownership → `../../tests/index.md`
 - Content/sourcing policy → `../../CONTENT_POLICY.md`
+
+`worlds-page.css` and `pictures/` belong to the `/worlds/` landing page only: views captured in the running world at eye level. The caption must keep saying that complete buildings are reconstructions.

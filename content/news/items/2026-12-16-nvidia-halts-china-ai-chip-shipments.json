@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-16-nvidia-halts-china-ai-chip-shipments",
+  "title": "Nvidia suspends China shipments even of export-compliant AI chips",
+  "summary": "Nvidia told Chinese customers it is suspending shipments of four AI chip products that still comply with US export rules, including the L20, RTX Pro 5000 and RTX Pro 6000D, Reuters reported, citing two people. The company also cancelled planned December shipments of its newer RTX Pro 5500 and a rack system linking 256 of the cards. Sources did not give a reason or duration for the halt, which reverses Nvidia's strategy of selling lower-performance chips to China.",
+  "category": "technology",
+  "priority": 82,
+  "sources": [
+    {
+      "publisher": "Reuters (via Yahoo Finance)",
+      "url": "https://finance.yahoo.com/technology/ai/articles/exclusive-nvidia-halts-china-shipments-050918960.html",
+      "publishedAt": "2026-12-15T05:09:00Z"
+    },
+    {
+      "publisher": "Tom's Hardware (via Yahoo Finance)",
+      "url": "https://finance.yahoo.com/technology/ai/articles/nvidia-suspends-china-shipments-ai-115526807.html",
+      "publishedAt": "2026-12-15T11:55:00Z"
+    }
+  ],
+  "tags": [
+    "nvidia",
+    "china",
+    "export-controls",
+    "ai-chips"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-16T05:00:00Z",
+  "updatedAt": "2026-12-16T05:20:00Z",
+  "retrievedAt": "2026-12-16T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

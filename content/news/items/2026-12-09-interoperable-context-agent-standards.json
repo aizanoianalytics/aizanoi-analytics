@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-09-interoperable-context-agent-standards",
+  "title": "OpenAI, Microsoft, Nvidia and Notion back a shared format for what agents carry",
+  "summary": "A letter last updated on 7 December and signed by the four companies commits them to adopt and extend common standards for what it calls interoperable context: the instructions, skills, plugins, documents and knowledge bases an agent works from. It builds on MCP, AGENTS.md, Agent Skills and Agent Plugins and invites other firms to join. The signatories draw a limit at conversation histories, memories and personalisation, which they say may reasonably stay inside one platform.",
+  "category": "ai",
+  "priority": 58,
+  "sources": [
+    {
+      "publisher": "Interoperable Context",
+      "url": "https://interoperable-context.org/letter",
+      "publishedAt": "2026-12-07T18:00:00Z"
+    },
+    {
+      "publisher": "Technology Record",
+      "url": "https://www.technologyrecord.com/article/microsoft-openai-nvidia-and-notion-back-portable-ai-context-standards",
+      "publishedAt": "2026-12-08T09:00:00Z"
+    }
+  ],
+  "tags": [
+    "ai-agents",
+    "standards",
+    "mcp",
+    "openai"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-09T05:00:00Z",
+  "updatedAt": "2026-12-09T05:12:00Z",
+  "retrievedAt": "2026-12-09T05:12:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

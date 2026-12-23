@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-01-aws-quick-docs-sheets-slides",
+  "title": "AWS puts agents inside the file with Quick Docs, Sheets and Slides",
+  "summary": "Announced at re:Invent, the three apps join AWS Quick and are built for agents and people editing together: agents can make tracked edits, comment, answer feedback and refresh live data, with a cursor of their own so users can see where they are working. Quick Docs enters preview in December, Sheets and Slides in January 2027, and Microsoft Office files can be imported and exported. AWS executives said AI coding agents cut development time; Quick starts at $20 per user a month.",
+  "category": "technology",
+  "priority": 76,
+  "sources": [
+    {
+      "publisher": "Amazon",
+      "url": "https://www.aboutamazon.com/news/aws/aws-quick-ai-for-work",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    },
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/tech/1046293/amazon-aws-quick-workspace-apps-docs-sheets-slides",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    },
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/11/30/amazon-launches-ai-native-docs-sheets-and-slides-to-challenge-microsoft-and-google/",
+      "publishedAt": "2026-11-30T00:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-01T05:00:00Z",
+  "updatedAt": "2026-12-01T05:00:00Z",
+  "retrievedAt": "2026-12-01T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": []
+}

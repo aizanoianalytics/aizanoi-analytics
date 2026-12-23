@@ -30,8 +30,10 @@ test('Signal Snake keeps keyboard restart available and renders a legible New Ga
 test('Mines cancels a pending long-press when touch movement begins', () => {
   const source = read('frontend/js/v3/apps/games/assets/mines.js');
   assert.match(source, /function cancelLongPress\(\) \{ if \(longPressTimer\) clearTimeout\(longPressTimer\)/);
-  assert.match(source, /grid\.addEventListener\('pointermove', cancelLongPress\)/);
-  assert.match(source, /grid\.removeEventListener\('pointermove', cancelLongPress\)/);
+  // A resting finger trembles by a pixel or two: only a real move (over 10 px) cancels.
+  assert.match(source, /longPressTimer && Math\.hypot\(event\.clientX - pressX, event\.clientY - pressY\) > 10\) cancelLongPress\(\)/);
+  assert.match(source, /grid\.addEventListener\('pointermove', onPointerMove\)/);
+  assert.match(source, /grid\.removeEventListener\('pointermove', onPointerMove\)/);
 });
 
 test('desktop exposes Workspace and Workspace opens at the local root with Photos, Music, Text and Editor', () => {
@@ -40,7 +42,7 @@ test('desktop exposes Workspace and Workspace opens at the local root with Photo
   assert.match(platform, /'recycle-bin','workspace'/);
   assert.match(workspace, /node\?\.id===fs\.documentsId\?'Text'/);
   assert.match(workspace, /node\?\.id===fs\.picturesId\?'Photos'/);
-  assert.match(workspace, /createFolder\(\{name:'Editor',parent:rootId\}\)/);
+  assert.match(workspace, /ensureFolder\(\{name:'Editor',parent:rootId\}\)/);
   assert.match(workspace, /if\(!cwd\)cwd=rootId/);
 });
 

@@ -46,7 +46,7 @@ test('Web Editor fills its window and keeps Run accessible while Open Apps stays
     });
     assert.equal(visuallyDistinct,true,'Run should remain visually distinguishable from a secondary toolbar action');
 
-    await page.addScriptTag({content:axeCore.source});
+    await page.evaluate(axeCore.source); // a script tag would be refused by the page's own policy
     const contrastViolations=await page.evaluate(async()=>{
       const target=document.querySelector('.az-window[data-app-id="web-editor"] [data-web-action="run"]');
       const result=await axe.run(target,{runOnly:{type:'rule',values:['color-contrast']}});

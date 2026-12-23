@@ -1,0 +1,15 @@
+name = "fazz_pilot"
+seeds = [101, 102, 103, 104, 105, 106, 107, 108]
+years = 150
+verify_determinism = true
+
+[[conditions]]
+name = "kapali"
+
+[[conditions]]
+name = "acik"
+[conditions.switches]
+craft_specialization = true
+craft_apprenticeship = true
+craft_guilds = true
+craft_price_review = true

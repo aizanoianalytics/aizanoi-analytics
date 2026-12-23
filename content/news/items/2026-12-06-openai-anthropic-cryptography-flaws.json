@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-06-openai-anthropic-cryptography-flaws",
+  "title": "OpenAI and Anthropic report flaws in internet cryptography found by unreleased models",
+  "summary": "OpenAI and Anthropic said researchers at each company, testing unreleased models, separately found weaknesses in the mathematics underlying some of the cryptography that protects the internet. In a joint statement on 5 December they said the flaws have always existed, do not affect NIST's post-quantum standards and are not an immediate threat to the public. Both reported the findings to the US government, withheld their methods, restricted access and are moving their own post-quantum migration to the first half of 2027.",
+  "category": "ai",
+  "priority": 90,
+  "sources": [
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/joint-statement-recent-advances-cryptography/",
+      "publishedAt": "2026-12-05T17:21:00Z"
+    },
+    {
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/news/joint-statement-cryptography",
+      "publishedAt": "2026-12-05T17:21:00Z"
+    }
+  ],
+  "tags": [
+    "cryptography",
+    "post-quantum",
+    "ai-safety"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-06T05:40:00Z",
+  "updatedAt": "2026-12-06T05:40:00Z",
+  "retrievedAt": "2026-12-06T05:50:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

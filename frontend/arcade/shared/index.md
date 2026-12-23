@@ -14,12 +14,30 @@ Each controller provides:
 - `reset(direction)`: sets both the current and committed direction.
 - `enable(boolean)`: enables or disables keyboard and attached-pad input.
 - `attachPad(element)`: handles buttons with `data-dir="up|down|left|right"`.
+  It acts when the finger goes down; a click without a pointer (keyboard, screen reader) works too.
+- `attachSwipe(element)`: turns on a touch or pen swipe over the element, several times per stroke.
 - `onKey(callback)`: subscribes to direction/action events; returns an unsubscribe function.
 - `destroy()`: removes listeners and subscriptions.
 
 WASD uses Space for action; arrows use Enter. Input ignores editable controls
 and modified/composing keyboard events. Call `reset` with the engine's committed
 direction after each simulation step.
+
+## arena.css
+
+What the seven AI War pages have in common: page width, a compact hero, the start
+button and `.arena-control`. Link it after `/styles/landing.css`; the page's own
+stylesheet follows. Colours outside the dark stage use `--az-*` tokens only.
+
+## arena-stage.js
+
+Exposes `window.ArenaStage`; load it before `game.js`.
+
+- `show(first, last)`: when a match starts, scrolls the scoreboard (`first`) to the
+  top unless everything down to `last` is already on screen.
+- `reveal(result, stage)`: scrolls to the result unless the visitor left the stage.
+- `control(bar, startButton, stop)`: adds one Stop / Play again button to the
+  scoreboard and returns `sync(isRunning)`. Call `sync` wherever the start button changes.
 
 ## custom-bot.js
 
@@ -58,5 +76,9 @@ that arrives afterward. Forgetting an upload does not affect already-running
 workers or seat snapshots.
 
 CSP requires `script-src 'self'` and `worker-src 'self' blob:`. Page code does
-not compile JavaScript strings. Workers isolate computation, but are not a
-sandbox for hostile JavaScript: load only bot code you trust.
+not compile JavaScript strings. Before the bot's code runs, its worker loses
+every global that reaches the network, same-origin storage, other workers or
+other tabs (`fetch`, `importScripts`, `indexedDB`, `caches`, `navigator`,
+`BroadcastChannel`, `Worker` and the rest of `SEVERED`), so a pasted bot cannot
+read or wipe AizanoiOS files. A name that cannot be removed stops the bot from
+starting. It can still burn CPU until the runner's deadline terminates it.

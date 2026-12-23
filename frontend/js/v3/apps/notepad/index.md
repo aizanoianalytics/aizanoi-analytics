@@ -11,8 +11,8 @@ Everything else under `src/` is private to this module.
 
 ## Required capabilities
 
-- `filesystem` — Documents folder access, text-file read/write/list operations and size formatting
-- `dialog` — asynchronous Save / Discard dialog
+- `filesystem` — Documents folder access, decoded text reads, versioned writes and the draft keeper
+- `dialog` — asynchronous Save / Discard dialog and name prompt
 - `notifications` — shell notifications
 - `sound` — shell interaction/notification sounds
 
@@ -24,8 +24,10 @@ The public `mount()` contract returns `cleanup`, `onOpen` and `beforeClose` hook
 
 ## Storage
 
-Notepad owns no separate database. Documents are stored through the injected filesystem capability in the canonical Documents folder.
+Notepad owns no separate database. Documents are stored through the injected filesystem capability in the canonical Documents folder. Unsaved text is kept as a draft in this tab's `sessionStorage` (`aizanoi-draft-notepad-v1`) until it is saved or discarded.
+
+Saving never overwrites a version written elsewhere, a recycled or deleted file, or another document's name without asking. File type and CRLF line endings are preserved; text that is not UTF-8 is read as Windows-1254 and saved as UTF-8.
 
 ## Tests
 
-Architecture/runtime wiring is covered by `../../../../../tests/aizanoi-os-notepad-module.test.mjs` and the shared resolver contract by `../../../../../tests/aizanoi-os-capabilities.test.mjs`.
+Behaviour (save, conflict, recovery, encoding, cleanup) is executed by `../../../../../tests/notepad-behavior.test.mjs`. Architecture/runtime wiring is covered by `../../../../../tests/aizanoi-os-notepad-module.test.mjs` and the shared resolver contract by `../../../../../tests/aizanoi-os-capabilities.test.mjs`.

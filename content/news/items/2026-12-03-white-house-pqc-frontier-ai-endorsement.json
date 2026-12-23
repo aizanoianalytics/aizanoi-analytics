@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-03-white-house-pqc-frontier-ai-endorsement",
+  "title": "Eight technology groups back a faster move to post-quantum cryptography",
+  "summary": "Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle endorsed a joint statement from the White House cyber office, the NSA and CISA urging organisations to migrate to NIST's post-quantum cryptography standards quickly. The December 2 statement says recent frontier-model advances do not pose an immediate, widespread threat to deployed cryptography, but argues that government and industry must harden infrastructure now under Executive Order 14412. It follows Anthropic's theoretical lattice research, which US and UK agencies said leaves current standards usable.",
+  "category": "ai",
+  "priority": 80,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "The White House",
+      "url": "https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf",
+      "publishedAt": "2026-12-02T00:00:00Z"
+    },
+    {
+      "publisher": "CNBC-TV18",
+      "url": "https://www.cnbctv18.com/world/anthropic-openai-google-and-other-ai-companies-endorse-us-post-quantum-encryption-guidance-20047098.htm",
+      "publishedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "publisher": "UK National Cyber Security Centre",
+      "url": "https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research",
+      "publishedAt": "2026-12-01T00:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-03T04:20:00Z",
+  "updatedAt": "2026-12-03T04:20:00Z",
+  "retrievedAt": "2026-12-03T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

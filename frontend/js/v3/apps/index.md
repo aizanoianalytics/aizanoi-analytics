@@ -9,11 +9,14 @@ Scope: lazy public application modules used by the canonical AizanoiOS registry.
 - [`browser/index.md`](browser/index.md) — sandboxed HTTPS browser surface
 - [`calculator/index.md`](calculator/index.md) — Calculator
 - [`camera/index.md`](camera/index.md) — local Camera with explicit media capability
-- [`aizanoi-wars/index.md`](aizanoi-wars/index.md) — independent first-person harbor-action game
 - [`factory/index.md`](factory/index.md) — free-roam 3D glass-gilding factory and courtyard space
+- [`football-centre/index.md`](football-centre/index.md) — Football centre framed analytics surface
 - [`forge/index.md`](forge/index.md) — Aizanoi Forge
 - [`games/index.md`](games/index.md) — Aizanoi Arcade launcher and games
 - [`journal/index.md`](journal/index.md) — Aizanoi Journal
+- [`kasaba-arena/index.md`](kasaba-arena/index.md) — Kasaba Arena framed WebAssembly town simulation
+- [`leylek-yolu/index.md`](leylek-yolu/index.md) — Leylek Yolu framed stork-migration flight game
+- [`magaza-studyosu/index.md`](magaza-studyosu/index.md) — Mağaza Stüdyosu framed retail store studio
 - [`labs/index.md`](labs/index.md) — Aizanoi Labs
 - [`markets/index.md`](markets/index.md) — Aizanoi Markets market-intelligence surface
 - [`news/index.md`](news/index.md) — Aizanoi News

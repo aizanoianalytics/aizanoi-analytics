@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-22-anthropic-blocks-pretraining-research",
+  "title": "Anthropic blocks Claude for LLM pretraining research, drawing Nvidia pushback",
+  "summary": "Anthropic said its next Opus model will block external work on LLM pretraining data, tokenizers, architectures, optimizers and scaling, with blocked requests visibly routed to an older model; API developers can opt in. Anthropic's Sam McCandlish said internal research models remain exempt and that the company delayed its next major pretraining run by at least six weeks. Axios reported Nvidia shared a clip of CEO Jensen Huang saying 'Trying to restrict research confuses us,' and Elon Musk replied 'Good point.'",
+  "category": "ai",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+      "publishedAt": "2026-12-18T00:00:00Z"
+    },
+    {
+      "publisher": "Axios",
+      "url": "https://www.axios.com/2026/12/20/anthropic-claude-research-nvidia-musk-ai",
+      "publishedAt": "2026-12-20T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "anthropic",
+    "pretraining",
+    "ai-policy",
+    "nvidia"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-22T05:00:00Z",
+  "updatedAt": "2026-12-22T05:30:00Z",
+  "retrievedAt": "2026-12-22T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

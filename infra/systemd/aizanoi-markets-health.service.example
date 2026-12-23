@@ -1,10 +1,28 @@
 [Unit]
 Description=Aizanoi Markets local data-health audit
 After=aizanoi-markets-us.service aizanoi-markets-crypto.service
+OnFailure=aizanoi-unit-failed@%n.service
 
 [Service]
 Type=oneshot
 WorkingDirectory=/opt/aizanoi-analytics-public
+# The audit only reads local shards.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/aizanoi-markets
+PrivateNetwork=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
 ExecStart=/usr/bin/python3 /opt/aizanoi-analytics-public/scripts/markets/update_markets.py --mode health-check --data-root /var/lib/aizanoi-markets/public
 TimeoutStartSec=120
 StandardOutput=journal

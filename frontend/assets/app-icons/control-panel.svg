@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Calculator">
+<defs><linearGradient id="controlpanelb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#59637a"/><stop offset="1" stop-color="#2b3245"/></linearGradient><linearGradient id="controlpanels" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#controlpanelb)"/>
+<rect x="22" y="17" width="52" height="16" rx="5" fill="#c9f7dd"/><g fill="#fff"><rect x="22" y="40" width="13" height="11" rx="4"/><rect x="41.5" y="40" width="13" height="11" rx="4"/><rect x="22" y="55" width="13" height="11" rx="4"/><rect x="41.5" y="55" width="13" height="11" rx="4"/><rect x="22" y="70" width="32.5" height="11" rx="4"/></g><rect x="61" y="40" width="13" height="11" rx="4" fill="#9fb0ff"/><rect x="61" y="55" width="13" height="26" rx="4" fill="#ff9d4d"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#controlpanels)" stroke-width="1.5"/>
+</svg>

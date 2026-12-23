@@ -48,7 +48,7 @@ Analytics uses `/analytics/` as its stable public route and `analytics` as its i
 On `>=1200px`:
 1. compact top system bar;
 2. wallpaper desktop;
-3. seven focused shortcuts — the five core destinations plus Arcade and Recycle Bin;
+3. curated shortcuts, the five core destinations first (the list lives in `frontend/js/v3/brand-platform.js`);
 4. one small contextual widget;
 5. freeform windows;
 6. centered translucent dock;
@@ -74,7 +74,7 @@ Mobile is a **phone-like AizanoiOS home screen**.
 
 On `<600px`:
 - show a clear Aizanoi Analytics header and real local date;
-- provide two small glanceable widgets with direct actions;
+- provide one small glanceable News widget with a direct action;
 - expose every public app in a four-column icon grid when space allows;
 - keep a compact bottom dock for Home + the most important destinations + Applications;
 - hide nonessential running-app clutter from the dock;
@@ -85,7 +85,8 @@ On `<600px`:
 ## App icons
 
 - Keep primary symbols centered and simple.
-- Use one consistent rounded-square container language across phone and tablet.
+- App icons live in `frontend/assets/app-icons/`. The browser keeps images for a week, so a redrawn set needs new file names or a new folder.
+- The artwork fills the whole tile: a 96×96 square with a 23 px corner radius, a vertical two-tone ground and one white or warm symbol. No tile inside a tile.
 - Use canonical product asset names rather than retired Workbench names.
 - Avoid text inside the icon itself when the label already appears below.
 - Avoid tiny illustrative detail that becomes unreadable at mobile sizes.
@@ -122,6 +123,8 @@ Mobile:
 
 Canonical tokens remain `--az-*`.
 
+Two themes share one set of tokens (`frontend/styles/tokens.css`): the bright day look below, and a night look in deep blue slate taken from the blue-hour picture of the temple. `frontend/js/theme.js` sets `html[data-theme]` before the first paint, from the visitor's choice in Settings or, by default, from the device. Surfaces use the channel tokens (`--az-glass-rgb`, `--az-tint-rgb`, `--az-line-rgb`, `--az-edge-rgb`) with their own opacity; a hard-coded light colour in a themed file is a bug. Objects with a look of their own (the Winamp deck, game screens, the paper volumes of the News library) keep it in both themes.
+
 Default shell colors are light:
 - cool sky/ice canvas;
 - translucent white/pale blue-grey surfaces;
@@ -140,7 +143,8 @@ News/TV/Analytics/Forge should not inherit evidence colors merely for decoration
 
 ## Typography
 
-- shell/UI: system sans / Inter-class sans;
+- shell/UI: Inter, self-hosted;
+- display headings (home, product pages, News, Football Centre): Source Serif 4, self-hosted;
 - long-form Journal: serif is allowed;
 - data/instrumentation/metadata: system monospace.
 
@@ -164,6 +168,8 @@ Video/series presentation may be cinematic, but companion research/source links 
 
 ### Analytics
 Data products should prioritize information hierarchy, clarity and usable controls over decorative dashboard density.
+
+The football centre has its own type and palette (Source Serif 4 and Source Sans 3, one accent, light and dark): see [`frontend/analytics/football/index.md`](frontend/analytics/football/index.md).
 
 ### Forge
 Project/source cards should make Launch / Source / Documentation / Version states obvious where applicable.

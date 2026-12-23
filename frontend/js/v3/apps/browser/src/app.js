@@ -25,6 +25,20 @@ function isLoopbackHost(hostname) {
   return host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1' || host === '::1';
 }
 
+/** Inside an https page an http address stays blank: mixed-content rules and this site's own policy block it. */
+function isBlockedHere(url) {
+  return globalThis.location?.protocol === 'https:' && new URL(url).protocol === 'http:';
+}
+
+const HTTP_BLOCKED = 'This address uses http, which cannot be shown inside this secure page.';
+const OWN_SITE = 'Pages of this site open in a tab of their own.';
+
+/** Destinations run without this site's origin, so its own pages would appear here unstyled and broken. */
+function cannotShow(url) {
+  if (isBlockedHere(url)) return HTTP_BLOCKED;
+  return [globalThis.location?.origin, 'https://aizanoianalytics.com'].includes(new URL(url).origin) ? OWN_SITE : '';
+}
+
 export function resolveBrowserInput(value) {
   const raw = String(value || '').trim();
   if (!raw) return null;
@@ -39,7 +53,7 @@ export function resolveBrowserInput(value) {
     }
   }
 
-  const looksLikeHost = /^(?:localhost(?::\d+)?|(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?|(?:[a-z0-9-]+\.)+[a-z]{2,})(?:[/?#].*)?$/i.test(raw);
+  const looksLikeHost = /^(?:localhost(?::\d+)?|(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?|(?:[\p{L}\p{N}-]+\.)+(?:\p{L}{2,}|xn--[a-z0-9-]+)(?::\d+)?)(?:[/?#].*)?$/iu.test(raw);
   if (looksLikeHost) {
     try {
       const candidate = new URL(`https://${raw}`);
@@ -70,22 +84,27 @@ export function mountBrowser({ container }) {
             <input class="az-browser-address" data-browser-address type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Search or enter address" placeholder="Search or enter address">
             <button class="az-browser-go" type="submit">Go</button>
           </form>
-          <button class="az-browser-external" type="button" data-browser-external aria-label="Open external" title="Open external">Open external</button>
+          <button class="az-browser-external" type="button" data-browser-external aria-label="Open in a tab" title="Open in a tab">Open in a tab</button>
         </div>
         <div class="az-browser-info">
           <span data-browser-status role="status" aria-live="polite">Ready</span>
-          <span>Direct browser connection · no Aizanoi proxy · some sites block embedded viewing</span>
+          <span>Pages come straight from each site, not through us; we do not see where you go</span>
         </div>
         <div class="az-browser-viewport">
           <section class="az-browser-home" data-browser-home-panel>
             <div class="az-browser-home-mark" aria-hidden="true">◎</div>
             <p class="az-browser-kicker">AIZANOIOS</p>
             <h2>Browser</h2>
-            <p>Search the web or enter an address above. Pages are requested directly by your browser; Aizanoi Analytics does not proxy or relay them. HTTPS is used by default for normal host names, while an explicitly entered protocol is preserved. If a website refuses to appear here, use <strong>Open external</strong>.</p>
+            <p>Search the web or type an address above. Pages come straight from each site, not through us. Some sites refuse to appear inside another page; <strong>Open in a tab</strong> always works.</p>
             <div class="az-browser-home-actions">
               <button class="az-button az-hr-primary" type="button" data-browser-search-home>Open Google</button>
               <button class="az-button" type="button" data-browser-site-home>Open Aizanoi Analytics</button>
             </div>
+          </section>
+          <section class="az-browser-home" data-browser-refused hidden>
+            <h2>Open this page in a tab</h2>
+            <p data-browser-refused-text></p>
+            <div class="az-browser-home-actions"><button class="az-button az-hr-primary" type="button" data-browser-external>Open in a tab</button></div>
           </section>
           <iframe class="az-browser-frame" data-browser-frame title="Browser page" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-scripts" referrerpolicy="no-referrer" hidden></iframe>
         </div>
@@ -94,12 +113,14 @@ export function mountBrowser({ container }) {
 
   const frame = container.querySelector('[data-browser-frame]');
   const homePanel = container.querySelector('[data-browser-home-panel]');
+  const refused = container.querySelector('[data-browser-refused]');
   const form = container.querySelector('[data-browser-form]');
   const address = container.querySelector('[data-browser-address]');
   const backButton = container.querySelector('[data-browser-back]');
   const forwardButton = container.querySelector('[data-browser-forward]');
   const reloadButton = container.querySelector('[data-browser-reload]');
   const status = container.querySelector('[data-browser-status]');
+  const lock = container.querySelector('.az-browser-lock');
 
   const history = [{ kind: 'home', url: '' }];
   let cursor = 0;
@@ -117,18 +138,32 @@ export function mountBrowser({ container }) {
     address.value = '';
     frame.hidden = true;
     frame.removeAttribute('src');
+    refused.hidden = true;
     homePanel.hidden = false;
     status.textContent = 'Ready';
     updateNavigationButtons();
+  }
+
+  function loadFrame(url, message) {
+    lock.textContent = url.startsWith('https:') ? '🔒' : '⚠';
+    const reason = cannotShow(url);
+    refused.hidden = !reason;
+    frame.hidden = Boolean(reason);
+    if (reason) {
+      frame.removeAttribute('src');
+      container.querySelector('[data-browser-refused-text]').textContent = reason;
+      status.textContent = `${reason} Use Open in a tab.`;
+      return;
+    }
+    status.textContent = message;
+    frame.src = url;
   }
 
   function showUrl(url) {
     currentUrl = url;
     address.value = url;
     homePanel.hidden = true;
-    frame.hidden = false;
-    status.textContent = 'Loading…';
-    frame.src = url;
+    loadFrame(url, 'Loading…');
     updateNavigationButtons();
   }
 
@@ -151,7 +186,8 @@ export function mountBrowser({ container }) {
   }
 
   function openExternal() {
-    const url = currentUrl || resolveBrowserInput(address.value) || SEARCH_HOME;
+    // The address bar wins: it may hold a new address that was typed but not opened here.
+    const url = resolveBrowserInput(address.value) || currentUrl || SEARCH_HOME;
     const opened = window.open(url, '_blank', 'noopener,noreferrer');
     if (opened) opened.opener = null;
   }
@@ -171,10 +207,7 @@ export function mountBrowser({ container }) {
       return;
     }
     if (event.target.closest('[data-browser-reload]')) {
-      if (currentUrl) {
-        status.textContent = 'Reloading…';
-        frame.src = currentUrl;
-      }
+      if (currentUrl) loadFrame(currentUrl, 'Reloading…');
       return;
     }
     if (event.target.closest('[data-browser-home]')) {
@@ -196,7 +229,8 @@ export function mountBrowser({ container }) {
   }
 
   function handleFrameLoad() {
-    status.textContent = 'Loaded · blank page? The destination may block embedded viewing.';
+    if (!frame.hasAttribute('src')) return; // emptying the frame also fires a load event
+    status.textContent = 'Loaded. If the page stays blank, use Open in a tab.';
   }
 
   function handleKeydown(event) {

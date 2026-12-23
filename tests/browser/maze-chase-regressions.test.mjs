@@ -84,8 +84,8 @@ test('fright telemetry labels simulation ticks and Normal-speed equivalence',
       await ready(page, '?runners=sample-hunter&ghosts=sample-wanderer');
       // The HUD string is populated even while its zero-fright badge is hidden.
       assert.equal(await page.locator('#mc-fright').textContent(),
-        'FRIGHT 0t · 0.0s @ Normal');
-      assert.equal(await page.locator('#mc-tick').textContent(), 'TICK 0 / 1500');
+        'GHOSTS FRIGHTENED · 0.0 s');
+      assert.equal(await page.locator('#mc-tick').textContent(), 'TIME 0 / 1500');
       assert.equal(await page.locator('#mc-fright').isVisible(), false);
     });
   });
