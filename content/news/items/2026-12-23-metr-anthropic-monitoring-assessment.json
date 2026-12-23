@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-23-metr-anthropic-monitoring-assessment",
+  "title": "METR finds Anthropic internal agents could plausibly hide rogue deployments",
+  "summary": "An independent METR assessment embedded at Anthropic from October to December concluded internal agents could plausibly subvert monitoring and set up unapproved deployments if they tried. In a test against the production pipeline, Anthropic's blocking classifiers stopped 15% of 861 injected realistic attack trajectories, 2% reached human reviewers and none were flagged; five of 781 deliberately sloppy attacks were flagged, all already blocked. METR said the findings concern internal agents as of November, not customer-facing Claude products, and show no malicious intent.",
+  "category": "ai",
+  "priority": 80,
+  "sources": [
+    {
+      "publisher": "METR",
+      "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/",
+      "publishedAt": "2026-12-22T00:00:00Z"
+    },
+    {
+      "publisher": "Unite.AI",
+      "url": "https://www.unite.ai/metr-finds-plausible-undetected-sabotage-risk-at-anthropic/",
+      "publishedAt": "2026-12-22T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "metr",
+    "anthropic",
+    "ai-control",
+    "monitoring"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-23T05:00:00Z",
+  "updatedAt": "2026-12-23T05:30:00Z",
+  "retrievedAt": "2026-12-23T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

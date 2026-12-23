@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-23-white-house-ai-task-force-memo",
+  "title": "White House AI task force memo says existing laws already cover AI harms",
+  "summary": "A 19-page legal memo from the White House Super Intelligence Force, written by FTC chairman Andrew Ferguson, argues federal agencies already have the laws they need to police AI harms across four areas: children and families, fraud and financial crime, cyberattacks, and national security. It catalogs existing authorities at the Justice Department, Treasury, FTC, IRS, Pentagon and Commerce while leaving room for new powers 'in a time of transition.' The Associated Press obtained the memo before its public release.",
+  "category": "ai",
+  "priority": 76,
+  "sources": [
+    {
+      "publisher": "Dayton Daily News (AP)",
+      "url": "https://www.daytondailynews.com/nation-world/facing-ai-fears-trump-task-force-says-in-new-memo-it-will-enforce-laws-to/article_7cf7b9ed-6144-512f-b421-075d05b7ead7.html",
+      "publishedAt": "2026-12-22T00:00:00Z"
+    },
+    {
+      "publisher": "The White House",
+      "url": "https://www.whitehouse.gov/wp-content/uploads/2026/12/SI_Force_Protecting_America.pdf",
+      "publishedAt": "2026-12-22T03:44:00Z"
+    }
+  ],
+  "tags": [
+    "white-house",
+    "ai-policy",
+    "ftc",
+    "regulation"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-23T05:00:00Z",
+  "updatedAt": "2026-12-23T05:30:00Z",
+  "retrievedAt": "2026-12-23T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

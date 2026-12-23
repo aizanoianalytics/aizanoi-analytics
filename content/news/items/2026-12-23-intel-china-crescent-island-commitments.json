@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-23-intel-china-crescent-island-commitments",
+  "title": "ByteDance, Alibaba and Tencent commit to 2 million Intel AI chips",
+  "summary": "ByteDance, Alibaba and Tencent are among customers that have committed to buy more than 2 million of Intel's Crescent Island AI chips, potentially worth over $20 billion, people familiar with the matter told Reuters and SCMP, though no firm orders have been placed. Intel has told customers it can supply more than 500,000 chips a year and is targeting annual output of 1 million, pitching the chip as an alternative to Nvidia's RTX Pro 5500.",
+  "category": "technology",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "South China Morning Post",
+      "url": "https://www.scmp.com/tech/tech-war/article/3378992/bytedance-alibaba-tencent-pledge-buy-2-million-intel-ai-chips-nvidia-falters",
+      "publishedAt": "2026-12-22T08:45:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/world/china/intel-wins-major-china-ai-chip-commitments-nvidia-falters-2026-12-22/",
+      "publishedAt": "2026-12-22T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "intel",
+    "chips",
+    "china",
+    "nvidia"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-23T05:00:00Z",
+  "updatedAt": "2026-12-23T05:30:00Z",
+  "retrievedAt": "2026-12-23T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

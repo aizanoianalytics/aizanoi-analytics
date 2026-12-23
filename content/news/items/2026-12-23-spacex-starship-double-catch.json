@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-23-spacex-starship-double-catch",
+  "title": "SpaceX catches Starship and Super Heavy in first full orbital recovery",
+  "summary": "SpaceX's 16th Starship test flight ended with both the Super Heavy booster and the upper stage back in the launch tower's arms, the first time an orbital rocket has been recovered in full. The booster returned minutes after Monday's liftoff from Starbase, Texas, and the ship came back roughly 22 hours later after deploying 24 Starlink satellites. SpaceX called it the 'holy grail of rocketry'; engineers still must show both vehicles can fly again without costly refurbishment.",
+  "category": "technology",
+  "priority": 88,
+  "sources": [
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/22/spacex-recovered-starship-and-its-booster-together-for-the-first-time/",
+      "publishedAt": "2026-12-22T20:30:00Z"
+    },
+    {
+      "publisher": "Los Angeles Times",
+      "url": "https://www.latimes.com/science/story/2026-12-22/spacex-scores-its-first-double-catch-of-starship-as-musk-pushes-for-full-rocket-reusability",
+      "publishedAt": "2026-12-22T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "spacex",
+    "starship",
+    "reusable-rockets",
+    "starlink"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-23T05:00:00Z",
+  "updatedAt": "2026-12-23T05:30:00Z",
+  "retrievedAt": "2026-12-23T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
