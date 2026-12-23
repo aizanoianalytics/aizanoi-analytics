@@ -46,12 +46,14 @@ async function boot() {
     pill.title = `${DATA_END > ARCHIVE_END ? `Archive to ${ARCHIVE_END}, with newer closing prices added (updated ${state.live.generated}).` : 'Past prices only.'} Play money: nothing is bought or sold.`;
     pill.dataset.live = String(DATA_END > ARCHIVE_END);
   }
-  const theme = getTheme();
-  setTheme(theme); applyBotColors(state.roster, theme); paintThemeSwitch();
-  $$('[data-theme-set]').forEach(b => b.addEventListener('click', () => {
-    const t = b.dataset.themeSet; setTheme(t); applyBotColors(state.roster, t); paintThemeSwitch();
-    if (location.hash.startsWith('#/race')) rethemeRace(); else route(false);
-  }));
+  const wear = () => {
+    const t = getTheme();
+    document.documentElement.dataset.theme = t; applyBotColors(state.roster, t); paintThemeSwitch();
+  };
+  const rewear = () => { wear(); if (location.hash.startsWith('#/race')) rethemeRace(); else route(false); };
+  wear();
+  $$('[data-theme-set]').forEach(b => b.addEventListener('click', () => { setTheme(b.dataset.themeSet); rewear(); }));
+  document.addEventListener('aizanoi:theme', rewear); // the device or the site's own setting changed
   addEventListener('hashchange', () => route());
   route(false);
 }
