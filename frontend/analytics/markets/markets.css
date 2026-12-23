@@ -522,6 +522,8 @@ body:has(> .market-head) .method { margin-top: 48px; padding-top: 28px; border-t
 body:has(> .market-head) .method a { color: var(--blue); }
 
 .market-loading { color: var(--muted); }
+/* The table is long: keep its room free while it loads, so nothing below it jumps. */
+[data-markets-root]:has(> .market-loading) { min-height: 100svh; }
 
 @media (max-width: 1080px) {
   .instrument-control-bar { grid-template-columns: 1fr; }

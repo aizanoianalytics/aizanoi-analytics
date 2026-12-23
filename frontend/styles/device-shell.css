@@ -334,7 +334,8 @@
       backdrop-filter:blur(26px) saturate(145%);
       -webkit-backdrop-filter:blur(26px) saturate(145%);
     }
-    .az-phone-news-widget h2 { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; font-family:var(--az-font-display); }
+    .az-phone-news-widget h2 { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; min-height:3lh; font-family:var(--az-font-display); }
+    .az-phone-news-widget p { min-height:2lh; }
     .az-phone-widget h2 {
       margin:5px 0 5px;
       color:var(--az-text);

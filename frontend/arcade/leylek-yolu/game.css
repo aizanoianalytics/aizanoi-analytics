@@ -19,6 +19,13 @@
 }
 @font-face {
   font-family: 'Source Sans 3';
+  src: url(/assets/fonts/source-sans-3/source-sans-3-turkish-wght-normal.woff2) format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+011E-011F, U+0130, U+015E-015F, U+20BA;
+}
+@font-face {
+  font-family: 'Source Sans 3';
   src: url(/assets/fonts/source-sans-3/source-sans-3-latin-wght-normal.woff2) format('woff2');
   font-weight: 200 900;
   font-display: swap;
