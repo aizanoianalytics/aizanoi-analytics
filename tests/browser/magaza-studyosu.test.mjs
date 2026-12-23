@@ -47,7 +47,7 @@ async function settled(page) {
     const curtain = () => document.getElementById('ilerleme').classList.contains('gizli');
     if (!curtain() || !document.getElementById('icerik').innerText.trim()) return false;
     const day = app.sim.d.gun;
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => { setTimeout(r, 400); });
     return curtain() && !app.hazirlaniyor && app.sim.d.gun === day;
   }, null, { timeout: 120000, polling: 250 });
 }
