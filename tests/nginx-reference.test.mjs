@@ -80,7 +80,7 @@ test('every route receives the complete security header set exactly once', () =>
 
 test('script and style relaxations stay on the one route that needs them', () => {
   const allowed = {
-    kasaba: ['wasm-unsafe-eval'], studio: ['unsafe-inline'], hr: ['unsafe-inline'], preview: ['unsafe-inline', 'unsafe-eval'],
+    kasaba: ['wasm-unsafe-eval'], hr: ['unsafe-inline'], preview: ['unsafe-inline', 'unsafe-eval'],
   };
   for (const [name, uri] of Object.entries(SAMPLES)) {
     const policy = resolve(uri).headers['content-security-policy'];

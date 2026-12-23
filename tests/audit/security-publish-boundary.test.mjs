@@ -340,8 +340,8 @@ const ALLOWED_JSON = [
   /\/arcade\/anatolian-pact\/bots\.json$/,
   // Authored static geography consumed by the Anatolian Pact map renderer.
   /\/arcade\/anatolian-pact\/data\/anatolia-geo\.json$/,
-  // Authored static calibration constants consumed by the Mağaza Stüdyosu simulation.
-  /\/arcade\/magaza-studyosu\/data\/kalibrasyon\.json$/,
+  // Baked light-map index consumed by the Mağaza Stüdyosu shop floor (keys map to .bin.gz files).
+  /\/arcade\/magaza-studyosu\/ui\/varlik\/isik\/dizin\.json$/,
 ];
 
 test('denylist: no source or workbook files enter frontend', () => {
