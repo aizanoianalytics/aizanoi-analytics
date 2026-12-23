@@ -9,7 +9,7 @@ The archive carries its own `SHA256SUMS` manifest. Every supplied byte was verif
 - Route: [`frontend/arcade/kasaba-arena/`](../frontend/arcade/kasaba-arena/index.md) — the five supplied runtime files (`index.html`, `player.css`, `player.js`, `mq.js`, `kb-view.wasm`) keep their names and case, plus the supplied `NOTICE.txt` and a repository-convention `index.md` router. The HTML is not inlined into a template.
 - Catalog: the Arcade landing at `/arcade/` gains a **Kasaba Arena** card linking directly to `/arcade/kasaba-arena/` on the same origin, and the arcade experience count moves from sixteen to seventeen.
 - In-shell entry: [`frontend/js/v3/apps/kasaba-arena/`](../frontend/js/v3/apps/kasaba-arena/index.md) frames the standalone document in a same-origin `iframe` and grants only `fullscreen` delegation. It shares no game code, script or storage with the standalone page; the standalone route is unchanged by it and a refresh resets the session.
-- Icon: `frontend/assets/icons/aizanoi-kasaba-arena.svg`.
+- Icon: `frontend/assets/app-icons/aizanoi-kasaba-arena.svg`.
 - Discovery: `/arcade/kasaba-arena/` is in the sitemap generator's static route table (`scripts/news/build-news.mjs`), so the generated `frontend/sitemap.xml` carries it and the next news rebuild keeps it.
 
 ## Deliberate transformations

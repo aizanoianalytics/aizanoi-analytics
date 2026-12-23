@@ -27,7 +27,7 @@ None. Browser is a zero-capability module and does not receive filesystem, media
 ## Owned assets
 
 - `assets/browser.css` — module-local Browser UI styles.
-- `/assets/icons/browser.svg` — public launcher icon referenced by the canonical registry.
+- `/assets/app-icons/browser.svg` — public launcher icon referenced by the canonical registry.
 
 ## Lifecycle
 

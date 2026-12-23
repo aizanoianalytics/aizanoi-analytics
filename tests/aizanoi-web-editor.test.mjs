@@ -17,8 +17,8 @@ test('Aizanoi Web Editor is a discoverable capability-scoped desktop module',()=
   assert.equal(manifest.entry,'./src/index.js');
   assert.deepEqual(manifest.requires,['filesystem','dialog','notifications','sound']);
   assert.match(generated,/id: "web-editor"[\s\S]*entry: "\/js\/v3\/apps\/web-editor\/src\/index\.js"/);
-  assert.match(registry,/id:'web-editor'.*icon:'\/assets\/icons\/web-editor\.svg'/s);
-  assert.ok(existsSync('frontend/assets/icons/web-editor.svg'));
+  assert.match(registry,/id:'web-editor'.*icon:'\/assets\/app-icons\/web-editor\.svg'/s);
+  assert.ok(existsSync('frontend/assets/app-icons/web-editor.svg'));
   for(const method of ['allNodes','childrenOf','createDraftKeeper','createFile','ensureFolder','getNode','locateNode','readFileText','updateFileContent'])assert.match(capabilities,new RegExp(`['"]${method}['"]`));
 });
 

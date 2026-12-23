@@ -85,6 +85,7 @@ On `<600px`:
 ## App icons
 
 - Keep primary symbols centered and simple.
+- App icons live in `frontend/assets/app-icons/`. The browser keeps images for a week, so a redrawn set needs new file names or a new folder.
 - The artwork fills the whole tile: a 96×96 square with a 23 px corner radius, a vertical two-tone ground and one white or warm symbol. No tile inside a tile.
 - Use canonical product asset names rather than retired Workbench names.
 - Avoid text inside the icon itself when the label already appears below.

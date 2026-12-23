@@ -12,7 +12,7 @@
 - **Manifest path:** `manifest.json` (`manifestVersion: 1`, `type: "desktop-app"`)
 - **Public world route:** `/worlds/aizanoi-225/`
 - **Public product landing:** `/worlds/`
-- **Desktop & favicon icon:** `assets/icons/aizanoi-worlds.svg`
+- **Desktop & favicon icon:** `assets/app-icons/aizanoi-worlds.svg`
 
 ---
 

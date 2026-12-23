@@ -54,7 +54,7 @@ function analyticsEntries(){
       label:set.title,
       description:set.description||set.summary,
       href:set.landing,
-      icon:'/assets/icons/aizanoi-dashboards.svg',
+      icon:'/assets/app-icons/aizanoi-dashboards.svg',
       keywords:['analytics','dashboard',set.title,set.accent,set.interfaceLanguage].filter(Boolean),
     });
     for(const [index,dashboard] of set.dashboards.entries()){
@@ -65,7 +65,7 @@ function analyticsEntries(){
         label:dashboard.title,
         description:dashboard.summary,
         href:dashboard.href,
-        icon:'/assets/icons/aizanoi-dashboards.svg',
+        icon:'/assets/app-icons/aizanoi-dashboards.svg',
         keywords:['analytics','dashboard',set.title,dashboard.title],
       });
     }
@@ -88,7 +88,7 @@ ${lines(news)}
 ];
 const newsEntry=([path,id,category,label,description,keywords])=>({
   type:'content',kind:'News',id:\`news:\${id||path.replace('weekly/','').replace('/','-')}\`,label,description,
-  href:\`/news/\${path}/\`,icon:'/assets/icons/aizanoi-news.svg',keywords:['news',category,...(keywords?keywords.split('|'):[])],
+  href:\`/news/\${path}/\`,icon:'/assets/app-icons/aizanoi-news.svg',keywords:['news',category,...(keywords?keywords.split('|'):[])],
 });
 export const STATIC_SEARCH_ENTRIES=Object.freeze([...ANALYTICS,...NEWS.map(newsEntry)]);
 `;
