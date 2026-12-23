@@ -75,7 +75,7 @@ jobs:
         run: git diff --check HEAD^ HEAD
       - name: Upload validate diagnostics
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with: { name: aizanoi-validate-diagnostics, path: 'artifacts/diagnostics/*', retention-days: 3 }
 
   # Isolate arena matches from the existing 12-minute WebGL/shell smoke.
@@ -177,7 +177,7 @@ jobs:
           node --test --test-concurrency=1 "${suites[@]}" 2>&1 | tee "artifacts/diagnostics/arcade-${ARCADE_ARENA}.log"
       - name: Upload arcade diagnostics
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: aizanoi-arcade-${{ matrix.arena }}-diagnostics
           path: 'artifacts/diagnostics/*'
@@ -254,7 +254,7 @@ jobs:
           node --test tests/browser/analytics-football-lab.test.mjs 2>&1 | tee artifacts/diagnostics/analytics-football-lab.log
       - name: Upload browser diagnostics
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with: { name: aizanoi-browser-diagnostics, path: 'artifacts/diagnostics/*', retention-days: 3 }
 
   # Factory dominated eight recent runs (110-198s); world smoke is 19-39s.
@@ -318,7 +318,7 @@ jobs:
           node --test tests/browser/aizanoi-os-launch.test.mjs 2>&1 | tee artifacts/diagnostics/aizanoi-os-launch.log
       - name: Upload render diagnostics
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: aizanoi-render-${{ matrix.surface }}-diagnostics
           path: 'artifacts/diagnostics/*'
@@ -366,5 +366,5 @@ jobs:
           bash scripts/ci/with-production-nginx.sh 4177 node tests/representative-lighthouse.mjs 2>&1 | tee artifacts/diagnostics/representative-lighthouse.log
       - name: Upload Lighthouse diagnostics
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with: { name: aizanoi-lighthouse-diagnostics, path: 'artifacts/diagnostics/*', retention-days: 3 }
