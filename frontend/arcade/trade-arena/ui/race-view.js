@@ -488,7 +488,7 @@ function showResults() {
   });
   d.showModal();
   $('#res-h').focus();
-  announce(`Race finished. ${headline.replace(/<[^>]+>/g, '')}: ${pct(w.totalReturn)}.`);
+  announce(`Race finished. ${$('#res-h').textContent.trim()}: ${pct(w.totalReturn)}.`);
   // Celebrate only a profitable result, never when the viewer asked for less motion.
   if (w.totalReturn > 0 && !reducedMotion()) confetti(w.b.color);
 }

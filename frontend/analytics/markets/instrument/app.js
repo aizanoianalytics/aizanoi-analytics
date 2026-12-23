@@ -717,6 +717,16 @@ if (!symbol) {
     render();
   }).catch(error => {
     const root = document.querySelector('[data-instrument-root]');
-    if (root) root.innerHTML = `<h1>${esc(symbol.toUpperCase())}</h1><p class="market-no-data">${/\(404\)/.test(error.message) ? 'There is no price history for this symbol.' : 'The price history could not be loaded. Try again in a moment.'} <a href="/analytics/markets/?market=${market}">Back to the Markets overview</a></p>`;
+    if (!root) return;
+    // The address bar decides the symbol and the market, so they go in as text, never as markup.
+    const title = document.createElement('h1');
+    title.textContent = symbol.toUpperCase();
+    const text = document.createElement('p');
+    text.className = 'market-no-data';
+    const back = document.createElement('a');
+    back.href = `/analytics/markets/?market=${encodeURIComponent(market)}`;
+    back.textContent = 'Back to the Markets overview';
+    text.append(/\(404\)/.test(error.message) ? 'There is no price history for this symbol. ' : 'The price history could not be loaded. Try again in a moment. ', back);
+    root.replaceChildren(title, text);
   });
 }
