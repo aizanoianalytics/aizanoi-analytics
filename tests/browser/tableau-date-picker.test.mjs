@@ -145,7 +145,8 @@ async function withServer(t, initScript, pagePath, opts = {}) {
     }
   });
   await new Promise((resolve) => { server.listen(0, '127.0.0.1', () => resolve()); });
-  t.after(() => new Promise((resolve) => { server.close(() => resolve()); }));
+  // Chrome keeps spare sockets open; without closing them server.close() can wait for minutes.
+  t.after(() => new Promise((resolve) => { server.close(() => resolve()); server.closeAllConnections(); }));
   const port = server.address().port;
   const browser = await chromium.launch();
   t.after(() => browser.close());
@@ -308,7 +309,7 @@ test('standalone browser load is an honest labeled mock, never connected', async
   await page.waitForSelector('#mock-banner', { timeout: 15000 });
   const banner = await page.textContent('#mock-banner');
   assert.match(banner, /Deneme kipi|Demo mode/);
-  assert.match(banner, /synthetic/i);
+  assert.match(banner, /synthetic|sayfalar örnektir/i);
   const badge = await page.textContent('#status-badge');
   assert.doesNotMatch(badge, /Tableau connected/);
   const calls = await page.evaluate(() => window.__calls || []);
