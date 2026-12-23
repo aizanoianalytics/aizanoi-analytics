@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-10-claude-dwarf-planet-tess-tno-2",
+  "title": "A single Claude prompt turned up a dwarf planet candidate in old telescope images",
+  "summary": "Anthropic says Nolan Koblischke, a University of Toronto PhD student, asked Claude Fable 5.2 to look for Planet Nine and got a bright dwarf-planet candidate in under five hours. The object, estimated at 700-900 km across, appeared in TESS images from 2019, 2022 and 2023 and at its predicted position in a 2019 Subaru frame. An MIT team found the same body independently; it is catalogued as TESS TNO-2 and remains a candidate.",
+  "category": "ai",
+  "priority": 76,
+  "sources": [
+    {
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data",
+      "publishedAt": "2026-12-08T18:00:00Z"
+    },
+    {
+      "publisher": "Scientific American",
+      "url": "https://www.scientificamerican.com/article/astronomer-discovers-new-dwarf-planet-with-anthropics-claude/",
+      "publishedAt": "2026-12-09T14:00:00Z"
+    }
+  ],
+  "tags": [
+    "anthropic",
+    "claude",
+    "astronomy",
+    "research"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-10T05:00:00Z",
+  "updatedAt": "2026-12-10T05:55:00Z",
+  "retrievedAt": "2026-12-10T05:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

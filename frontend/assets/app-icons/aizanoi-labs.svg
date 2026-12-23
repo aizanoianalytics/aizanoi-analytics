@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Aizanoi Labs">
+<defs><linearGradient id="labsb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43c0bd"/><stop offset="1" stop-color="#11707d"/></linearGradient><linearGradient id="labss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#labsb)"/>
+<path d="M40 20h16M43 20v20L25 69a6 6 0 0 0 5 9h36a6 6 0 0 0 5-9L53 40V20" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 56h24l9 15a3 3 0 0 1-2.5 4.5h-37A3 3 0 0 1 27 71z" fill="#fff"/><circle cx="45" cy="66" r="3" fill="#17818a"/><circle cx="54" cy="62" r="2.2" fill="#17818a"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#labss)" stroke-width="1.5"/>
+</svg>

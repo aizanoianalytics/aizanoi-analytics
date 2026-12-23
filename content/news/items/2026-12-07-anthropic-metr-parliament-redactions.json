@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-07-anthropic-metr-parliament-redactions",
+  "title": "Anthropic tells UK MPs it will not hand over the full METR safety report",
+  "summary": "Anthropic refused a House of Commons committee's request for an unredacted copy of METR's evaluation of how AI is accelerating its own research, saying the withheld material contains trade secrets that could help rivals. Committee chair Liam Byrne has asked again on a confidential basis and argues the standoff shows voluntary disclosure is not enough. METR's November report estimated AI had roughly doubled the pace of improvement on well-specified tasks, but said most of its supporting evidence was redacted.",
+  "category": "ai",
+  "priority": 84,
+  "sources": [
+    {
+      "publisher": "The Decoder",
+      "url": "https://the-decoder.com/anthropic-refuses-to-give-the-uk-parliament-an-unredacted-metr-safety-report",
+      "publishedAt": "2026-12-05T12:00:00Z"
+    },
+    {
+      "publisher": "Crypto Briefing",
+      "url": "https://cryptobriefing.com/anthropic-refuses-uk-parliament-unredacted-metr-report/",
+      "publishedAt": "2026-12-05T10:17:00Z"
+    }
+  ],
+  "tags": [
+    "anthropic",
+    "metr",
+    "ai-governance"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-07T05:40:00Z",
+  "updatedAt": "2026-12-07T05:40:00Z",
+  "retrievedAt": "2026-12-07T05:45:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -2,16 +2,21 @@
   "id": "2026-09-07-everton-manchester-united-maitland-niles",
   "kind": "daily",
   "title": "Maitland-Niles curls a 25-yard stoppage-time stunner on his Everton debut to rescue a 2-2 draw with Manchester United",
-  "summary": "Manchester United twice led at Hill Dickinson Stadium through Bryan Mbeumo and Benjamin Sesko, whose 88th-minute header looked to have won the game, but Everton substitute Ainsley Maitland-Niles curled a 25-yard shot into the top corner in the 95th minute to make it 2-2. The GBP 4.3 million deadline-day signing from Arsenal, who had joined Everton the previous Monday, became the first player to score on his Premier League debut for the club since August 2024. The draw keeps Everton one point ahead of United; United had beaten Ipswich 5-2 the previous weekend.",
+  "summary": "Manchester United twice led at Hill Dickinson Stadium through Bryan Mbeumo and Benjamin Sesko, whose 88th-minute header looked to have won the game, but Everton substitute Ainsley Maitland-Niles curled a 25-yard shot into the top corner in the 95th minute to make it 2-2. The deadline-day signing from Lyon, who had joined Everton for about GBP 4 million the previous Tuesday, became the first player to score on his Premier League debut for the club since August 2024. The draw keeps Everton one point ahead of United; United had beaten Ipswich 5-2 the previous weekend.",
   "category": "football",
   "priority": 68,
   "publishedAt": "2026-09-07T07:10:00Z",
-  "updatedAt": "2026-09-07T07:10:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-07T07:00:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said Maitland-Niles had joined from Arsenal on a Monday; he is a former Arsenal player who signed from Lyon on deadline day, Tuesday 1 September.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Everton", "Manchester United", "Ainsley Maitland-Niles", "Premier League", "Hill Dickinson Stadium"],
   "sources": [
     {

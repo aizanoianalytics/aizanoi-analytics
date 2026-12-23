@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Aizanoi Markets">
+<defs><linearGradient id="marketsb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fae86"/><stop offset="1" stop-color="#07705a"/></linearGradient><linearGradient id="marketss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#marketsb)"/>
+<path d="M29 28v44M49 22v40M69 18v36" stroke="#fff" stroke-opacity=".75" stroke-width="3.5" stroke-linecap="round"/><rect x="22" y="38" width="14" height="24" rx="4" fill="#0a4f42"/><rect x="42" y="30" width="14" height="22" rx="4" fill="#fff"/><rect x="62" y="24" width="14" height="20" rx="4" fill="#fff"/><path d="M20 78h56" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#marketss)" stroke-width="1.5"/>
+</svg>

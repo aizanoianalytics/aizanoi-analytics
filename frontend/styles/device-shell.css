@@ -4,7 +4,7 @@
 
   .az-device-date {
     display:block;
-    color:rgba(29,43,66,.66);
+    color:var(--az-text-2);
     font-size:12px;
     font-weight:650;
     letter-spacing:.01em;
@@ -12,7 +12,7 @@
 
   .az-device-kicker {
     display:block;
-    color:#67758a;
+    color:var(--az-text-3);
     font:700 11px/1.25 var(--az-font-mono);
     letter-spacing:.07em;
     text-transform:uppercase;
@@ -30,41 +30,37 @@
     border:0;
     border-radius:18px;
     background:transparent;
-    color:#17243a;
+    color:var(--az-text);
     text-align:center;
     cursor:pointer;
     -webkit-tap-highlight-color:transparent;
     transition:transform var(--az-motion-fast),background var(--az-motion-fast);
   }
   .az-device-app:active { transform:scale(.96); }
-  .az-device-app:hover { background:rgba(255,255,255,.22); }
+  .az-device-app:hover { background:rgb(var(--az-glass-rgb) / .22); }
   .az-device-app-icon {
-    width:64px;
-    height:64px;
+    width:62px;
+    height:62px;
     display:grid;
-    place-items:center;
-    border:1px solid rgba(255,255,255,.78);
-    border-radius:19px;
-    background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(229,237,249,.73));
-    box-shadow:0 11px 26px rgba(41,55,82,.16),inset 0 1px rgba(255,255,255,.84);
-    backdrop-filter:blur(18px) saturate(135%);
-    -webkit-backdrop-filter:blur(18px) saturate(135%);
+    border-radius:24%;
+    box-shadow:0 9px 20px rgba(18,28,52,.27),0 1px 3px rgba(18,28,52,.2);
   }
-  .az-device-app-icon img {
-    width:40px;
-    height:40px;
-    filter:drop-shadow(0 4px 6px rgba(37,50,74,.13));
-  }
+  .az-device-app-icon img { width:100%;height:100%;display:block; }
   .az-device-app-label {
     max-width:100%;
+    padding:2px 7px;
+    border-radius:8px;
+    background:var(--az-wall-label-bg);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
     overflow:hidden;
     text-overflow:ellipsis;
-    color:#17243a;
+    color:var(--az-wall-ink);
     font-size:11px;
     font-weight:690;
     line-height:1.15;
     white-space:nowrap;
-    text-shadow:0 1px 4px rgba(255,255,255,.78);
+    text-shadow:var(--az-wall-ink-glow);
   }
 
   .az-device-widget-action,
@@ -72,10 +68,10 @@
   .az-tablet-apps-button {
     min-height:44px;
     padding:8px 13px;
-    border:1px solid rgba(49,67,96,.12);
+    border:1px solid rgb(var(--az-line-rgb) / .12);
     border-radius:13px;
-    background:rgba(255,255,255,.58);
-    color:#27354b;
+    background:rgb(var(--az-glass-rgb) / .58);
+    color:var(--az-text);
     font-size:12px;
     font-weight:700;
     cursor:pointer;
@@ -90,8 +86,8 @@
     }
     .az-desktop-signature,
     .az-desktop-shortcuts,
-    .az-session-widget,
     .az-desktop-aizo-card,
+    .az-today,
     .az-phone-home { display:none; }
     .az-tablet-home .az-tablet-aizo-card { position:static;width:100%;display:block; }
 
@@ -110,11 +106,10 @@
       gap:16px;
     }
     .az-tablet-brand-card,
-    .az-tablet-widget,
     .az-tablet-main {
-      border:1px solid rgba(255,255,255,.72);
-      background:rgba(249,252,255,.46);
-      box-shadow:0 18px 46px rgba(39,52,78,.12),inset 0 1px rgba(255,255,255,.78);
+      border:1px solid rgb(var(--az-edge-rgb) / calc(.72 * var(--az-edge-strength)));
+      background:rgb(var(--az-tint-rgb) / .46);
+      box-shadow:0 18px 46px rgba(39,52,78,.12),inset 0 1px rgb(var(--az-edge-rgb) / calc(.78 * var(--az-edge-strength)));
       backdrop-filter:blur(30px) saturate(145%);
       -webkit-backdrop-filter:blur(30px) saturate(145%);
     }
@@ -135,14 +130,14 @@
     }
     .az-tablet-brand-card h1 {
       margin:0;
-      color:#17243a;
-      font:760 clamp(34px,5vw,50px)/.96 var(--az-font-ui);
-      letter-spacing:-.05em;
+      color:var(--az-text);
+      font:600 clamp(34px,5vw,50px)/1 var(--az-font-display);
+      letter-spacing:-.02em;
     }
     .az-tablet-brand-card p {
       max-width:24ch;
       margin:9px 0 0;
-      color:#5b6980;
+      color:var(--az-text-3);
       font-size:13px;
       line-height:1.45;
     }
@@ -153,30 +148,6 @@
       margin-top:18px;
     }
     .az-tablet-quick-actions .az-button { min-height:44px; }
-
-    .az-tablet-widget {
-      min-height:178px;
-      display:flex;
-      flex-direction:column;
-      justify-content:space-between;
-      gap:16px;
-      padding:19px;
-      border-radius:22px;
-    }
-    .az-tablet-widget h2 {
-      margin:5px 0 5px;
-      color:#1f2c43;
-      font-size:20px;
-      line-height:1.08;
-      letter-spacing:-.025em;
-    }
-    .az-tablet-widget p {
-      margin:0;
-      color:#617087;
-      font-size:12px;
-      line-height:1.48;
-    }
-    .az-tablet-widget .az-device-widget-action { align-self:flex-start; }
 
     .az-tablet-main {
       min-width:0;
@@ -192,14 +163,14 @@
     }
     .az-tablet-section-head h2 {
       margin:3px 0 4px;
-      color:#18263c;
+      color:var(--az-text);
       font:740 28px/1 var(--az-font-ui);
       letter-spacing:-.035em;
     }
     .az-tablet-section-head p {
       max-width:54ch;
       margin:0;
-      color:#68758a;
+      color:var(--az-text-3);
       font-size:12px;
       line-height:1.45;
     }
@@ -213,9 +184,7 @@
     .az-tablet-app .az-device-app-icon {
       width:72px;
       height:72px;
-      border-radius:22px;
     }
-    .az-tablet-app .az-device-app-icon img { width:44px;height:44px; }
 
     .az-tablet-feature-grid {
       display:grid;
@@ -229,19 +198,19 @@
       flex-direction:column;
       align-items:flex-start;
       padding:17px;
-      border:1px solid rgba(255,255,255,.7);
+      border:1px solid rgb(var(--az-edge-rgb) / calc(.7 * var(--az-edge-strength)));
       border-radius:21px;
-      background:rgba(255,255,255,.38);
+      background:rgb(var(--az-glass-rgb) / .38);
     }
     .az-tablet-feature h3 {
       margin:5px 0 5px;
-      color:#223149;
+      color:var(--az-text);
       font-size:18px;
       letter-spacing:-.02em;
     }
     .az-tablet-feature p {
       margin:0 0 16px;
-      color:#69768a;
+      color:var(--az-text-3);
       font-size:12px;
       line-height:1.45;
     }
@@ -288,8 +257,8 @@
     }
     .az-desktop-signature,
     .az-desktop-shortcuts,
-    .az-session-widget,
     .az-desktop-aizo-card,
+    .az-today,
     .az-tablet-home { display:none; }
     .az-phone-home .az-phone-aizo-card { position:static;width:auto;display:flex;grid-column:1/-1;flex-direction:column; }
     .az-phone-aizo-card .az-aizo-actions { display:grid; }
@@ -313,13 +282,15 @@
     }
     .az-phone-home-header h1 {
       margin:3px 0 2px;
-      color:#16243a;
-      font:760 clamp(33px,10vw,44px)/.96 var(--az-font-ui);
-      letter-spacing:-.055em;
+      color:var(--az-wall-ink);
+      text-shadow:var(--az-wall-ink-glow);
+      font:600 clamp(35px,10.5vw,46px)/1 var(--az-font-display);
+      letter-spacing:-.02em;
     }
     .az-phone-home-header p {
       margin:0;
-      color:#66748a;
+      color:var(--az-wall-ink-soft);
+      text-shadow:var(--az-wall-ink-glow);
       font-size:12px;
       font-weight:570;
     }
@@ -330,10 +301,10 @@
       display:grid;
       place-items:center;
       padding:0;
-      border:1px solid rgba(255,255,255,.74);
+      border:1px solid rgb(var(--az-edge-rgb) / calc(.74 * var(--az-edge-strength)));
       border-radius:16px;
-      background:rgba(250,252,255,.48);
-      color:#30415d;
+      background:rgb(var(--az-tint-rgb) / .48);
+      color:var(--az-text);
       box-shadow:0 10px 24px rgba(43,57,84,.12);
       backdrop-filter:blur(22px) saturate(145%);
       -webkit-backdrop-filter:blur(22px) saturate(145%);
@@ -356,23 +327,25 @@
       justify-content:space-between;
       gap:12px;
       padding:15px;
-      border:1px solid rgba(255,255,255,.72);
+      border:1px solid rgb(var(--az-edge-rgb) / calc(.72 * var(--az-edge-strength)));
       border-radius:22px;
-      background:rgba(249,252,255,.47);
-      box-shadow:0 14px 34px rgba(40,54,82,.12),inset 0 1px rgba(255,255,255,.78);
+      background:rgb(var(--az-tint-rgb) / .47);
+      box-shadow:0 14px 34px rgba(40,54,82,.12),inset 0 1px rgb(var(--az-edge-rgb) / calc(.78 * var(--az-edge-strength)));
       backdrop-filter:blur(26px) saturate(145%);
       -webkit-backdrop-filter:blur(26px) saturate(145%);
     }
+    .az-phone-news-widget h2 { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; min-height:3lh; font-family:var(--az-font-display); }
+    .az-phone-news-widget p { min-height:2lh; }
     .az-phone-widget h2 {
       margin:5px 0 5px;
-      color:#1e2c43;
+      color:var(--az-text);
       font-size:17px;
       line-height:1.05;
       letter-spacing:-.025em;
     }
     .az-phone-widget p {
       margin:0;
-      color:#657289;
+      color:var(--az-text-3);
       font-size:11px;
       line-height:1.42;
     }
@@ -381,6 +354,9 @@
       align-self:flex-start;
       padding-inline:12px;
     }
+    .az-phone-aizo-widget .az-device-widget-action { display:inline-flex; align-items:center; text-decoration:none; }
+    /* The full social/contact card follows the app grid so apps stay above the fold. */
+    .az-phone-home > .az-phone-aizo-card { margin-top:6px; }
 
     .az-phone-apps {
       display:grid;
@@ -397,16 +373,11 @@
     .az-phone-app .az-device-app-icon {
       width:62px;
       height:62px;
-      border-radius:19px;
-    }
-    .az-phone-app .az-device-app-icon img {
-      width:39px;
-      height:39px;
     }
 
     .az-system-bar {
-      border-bottom-color:rgba(255,255,255,.34);
-      background:rgba(247,250,255,.48);
+      border-bottom-color:rgb(var(--az-edge-rgb) / calc(.34 * var(--az-edge-strength)));
+      background:rgb(var(--az-tint-rgb) / .48);
     }
     .az-brand-button strong { font-size:12px; }
     .az-system-action[data-shell-action="settings"] { display:none; }
@@ -458,11 +429,15 @@
     }
   }
 
+  .az-phone-home .az-device-date { color:var(--az-wall-ink-soft); text-shadow:var(--az-wall-ink-glow); }
+
   @media (max-width:350px) {
     .az-phone-home { padding-inline:10px; }
     .az-phone-widgets { grid-template-columns:1fr; }
-    .az-phone-app .az-device-app-icon { width:57px;height:57px;border-radius:17px; }
-    .az-phone-app .az-device-app-icon img { width:35px;height:35px; }
+    /* 23 apps are six rows here: keep them tight enough that the Aizo card starts within two screens. */
+    .az-phone-apps { gap:5px 3px; }
+    .az-phone-app { min-height:84px;gap:4px;padding-block:3px; }
+    .az-phone-app .az-device-app-icon { width:57px;height:57px; }
   }
 }
 
@@ -473,7 +448,6 @@
       max-height:calc(100dvh - 88px);
     }
     .az-launchpad-grid { grid-template-columns:repeat(4,minmax(110px,1fr)); }
-    .az-launchpad-worlds { grid-template-columns:repeat(3,minmax(130px,1fr)); }
   }
 
   @media (max-width:599px), (max-height:500px) and (max-width:899px) {
@@ -487,20 +461,18 @@
       max-height:84dvh;
       border-width:1px 0 0;
       border-radius:28px 28px 0 0;
-      background:rgba(247,250,255,.86);
+      background:rgb(var(--az-tint-rgb) / .86);
     }
     .az-launchpad .az-dialog-header { min-height:54px; }
     .az-launchpad .az-dialog-body { padding:14px 13px max(24px,env(safe-area-inset-bottom)); }
     .az-launchpad-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px 2px; }
-    .az-launchpad-worlds { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
     .az-launchpad-item {
       min-height:96px;
       padding:8px 3px;
       border-radius:15px;
     }
     .az-launchpad-item small { display:none; }
-    .az-launchpad-icon { width:58px;height:58px;border-radius:18px; }
-    .az-launchpad-icon img { width:36px;height:36px; }
+    .az-launchpad-icon { width:58px;height:58px; }
     .az-launchpad-item strong { font-size:11px; }
     .az-launchpad-search {
       width:100%;

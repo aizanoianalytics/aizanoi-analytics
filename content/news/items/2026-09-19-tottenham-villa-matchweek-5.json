@@ -1,16 +1,21 @@
 {
   "id": "2026-09-19-tottenham-villa-matchweek-5",
   "title": "Tottenham and Aston Villa chase first Premier League wins of season in Saturday lunchtime kickoff",
-  "summary": "Tottenham host Aston Villa at Tottenham Hotspur Stadium at 12:30 BST on Saturday in a Premier League Matchweek 5 fixture between the only two sides still without a league win this season. Spurs sit 17th on two points from four matches with zero goals scored, while Villa are 19th on one point having shipped seven. Tottenham are without Dejan Kulusevski, Xavi Simons, Wilson Odobert and Mykhaylo Mudryk, with Pedro Porro and Sandro Tonali doubts, while Joao Gomes and Matty Cash are fitness concerns for the visitors.",
+  "summary": "Tottenham host Aston Villa at Tottenham Hotspur Stadium at 12:30 BST on Saturday in a Premier League Matchweek 5 fixture between two of the four sides still without a league win this season, along with Coventry and Fulham. Spurs sit 17th on two points from four matches with zero goals scored, while Villa are 19th on one point having shipped seven. Tottenham are without Dejan Kulusevski, Xavi Simons, Wilson Odobert and Mykhaylo Mudryk, with Pedro Porro and Sandro Tonali doubts, while Joao Gomes and Matty Cash are fitness concerns for the visitors.",
   "category": "football",
   "priority": 65,
   "publishedAt": "2026-09-19T10:15:00Z",
-  "updatedAt": "2026-09-19T10:15:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-19T06:25:00Z",
   "author": { "name": "News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item said Tottenham and Aston Villa were the only sides without a league win. Coventry City and Fulham were also winless after four games.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["tottenham", "aston-villa", "premier-league", "matchweek-5"],
   "sources": [
     {

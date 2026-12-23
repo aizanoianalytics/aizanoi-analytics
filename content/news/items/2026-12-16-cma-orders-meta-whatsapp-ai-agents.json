@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-16-cma-orders-meta-whatsapp-ai-agents",
+  "title": "UK watchdog orders Meta to keep rival AI agents on WhatsApp",
+  "summary": "The UK Competition and Markets Authority imposed interim measures requiring Meta to let third-party AI assistants and agents message UK WhatsApp users on terms no less favourable than other businesses had on the WhatsApp Business Platform on December 8. Meta has five working days to change its terms and must report compliance within 15 working days; the order bars retaliation and lets affected agents tell users their services are restored. The CMA opened its investigation on December 9 and said the directions do not prejudge the outcome.",
+  "category": "technology",
+  "priority": 68,
+  "sources": [
+    {
+      "publisher": "Competition and Markets Authority",
+      "url": "https://www.gov.uk/government/news/cma-orders-meta-to-allow-rival-ai-agents-access-to-whatsapp",
+      "publishedAt": "2026-12-14T19:00:00Z"
+    },
+    {
+      "publisher": "Reuters (via Euronext)",
+      "url": "https://live.euronext.com/en/financial-news/british-competition-watchdog-orders-meta-allow-rival-ai-agents-operate-whatsapp",
+      "publishedAt": "2026-12-15T08:37:00Z"
+    }
+  ],
+  "tags": [
+    "meta",
+    "whatsapp",
+    "regulation",
+    "ai-agents",
+    "uk"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-16T05:00:00Z",
+  "updatedAt": "2026-12-16T05:20:00Z",
+  "retrievedAt": "2026-12-16T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "2026-11-29-sakana-sawara-japan-foundation-model",
+  "title": "Sakana AI bets on a made-in-Japan foundation model for industry and defence",
+  "category": "ai",
+  "priority": 62,
+  "summary": "Sakana AI will begin work this month on Sawara, its first in-house foundation model, aiming to train and release a small version in early 2027 and a larger one after that. Chief executive David Ha told TechCrunch the model targets manufacturing and physical AI first, but that Japanese agencies also want auditable, on-premises systems for cybersecurity and disinformation work. Sakana already holds a research contract with Japan's defence ministry; Ha said foreign models alone cannot meet those requirements.",
+  "tags": [
+    "sakana-ai",
+    "japan",
+    "foundation-models",
+    "sovereign-ai"
+  ],
+  "sources": [
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/11/28/sakana-ais-ceo-says-its-homegrown-models-are-about-more-than-japans-national-security",
+      "publishedAt": "2026-11-28T14:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-11-29T05:40:00Z",
+  "updatedAt": "2026-11-29T05:40:00Z",
+  "retrievedAt": "2026-11-29T05:40:00Z",
+  "author": {
+    "name": "Aizanoi News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

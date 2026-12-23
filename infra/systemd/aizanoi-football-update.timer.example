@@ -1,0 +1,14 @@
+[Unit]
+Description=Aizanoi Football centre data refresh timer
+
+[Timer]
+# Monday and Thursday at 07:00 Europe/Istanbul (04:00 UTC on this host; the
+# zone is written out so the two never drift apart).
+OnCalendar=Mon,Thu *-*-* 07:00:00 Europe/Istanbul
+# A missed run fires after boot or after the timer is next enabled.
+Persistent=true
+RandomizedDelaySec=0
+Unit=aizanoi-football-update.service
+
+[Install]
+WantedBy=timers.target

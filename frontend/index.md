@@ -1,6 +1,6 @@
 # Frontend
 
-The public product is **Aizanoi** (flagship interactive historical reconstruction) and **Aizanoi Dungeon** (flagship browser game).
+The public product is **Aizanoi** (flagship interactive historical reconstruction).
 
 Scope: production static application served to visitors.
 
@@ -11,7 +11,7 @@ Before changing frontend behavior, read root `AGENTS.md`, `ARCHITECTURE.md`, `DE
 - AizanoiOS shell, registry, device composition or public app runtime → [`js/v3/index.md`](js/v3/index.md)
 - Tableau Dashboard Extensions (pilot + catalog route under `/analytics/tableau/`) → [`../docs/tableau-extensions/README.md`](../docs/tableau-extensions/README.md)
 - Site-wide visual styles → `styles/` (read `DESIGN.md` first)
-- Analytics → `analytics/`; News → `news/`; TV → `tv/`; Journal → `journal/`; Forge → `forge/`; Labs → `labs/`; Arcade → `arcade/` (the AI Snake Royale arena is its own module: [`arcade/snake-royale/index.md`](arcade/snake-royale/index.md))
+- Analytics → `analytics/`; News → `news/`; TV → `tv/`; Journal → `journal/`; Forge → `forge/`; Labs → `labs/`; Arcade → [`arcade/index.md`](arcade/index.md) (standalone AI arenas, shared browser adapters and bot-author contracts)
 - Aizanoi product landing and the flagship world runtime → [`worlds/index.md`](worlds/index.md) (the world router: scene, engine, evidence and asset-kit ownership)
 - Web Editor isolated preview runner → `web-editor-preview/`
 - Static media/branding assets → `assets/`
@@ -26,7 +26,7 @@ Aizanoi is the primary interactive world of Aizanoi Analytics, not one entry in 
 - `worlds/shared/` — shared Three.js r174 engine, assets, styles and local vendor files;
 - `worlds/aizanoi-225/` — Aizanoi · Roman Phrygia, AD 225.
 
-The AizanoiOS launcher for the world lives at `js/v3/apps/aizanoi/`. `historic-world/`, `ancient-cities/` and `iga/` are compatibility redirects only; do not add runtime code there.
+The AizanoiOS launcher for the world lives at `js/v3/apps/aizanoi/`. `historic-world/` and `ancient-cities/` are compatibility redirects only; do not add runtime code there.
 
 ## Boundary
 

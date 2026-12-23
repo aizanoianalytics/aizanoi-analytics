@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-10-hochul-ai-regulatory-reset",
+  "title": "New York used AI to scan 18 million words of rules and found 516 to rewrite",
+  "summary": "Governor Kathy Hochul published 516 proposed regulatory changes across 42 state agencies after her office used AI to sift 18 million words of New York statute and regulation. The draft, part of a Regulatory Reset ordered in July, would retire rules requiring telegraph notice, in-person appeals of campus parking tickets and four separate $25 fees on frozen-dessert vendors. Agencies still need formal rulemaking, and officials did not say how many ideas came from the models.",
+  "category": "ai",
+  "priority": 60,
+  "sources": [
+    {
+      "publisher": "Office of Governor Kathy Hochul",
+      "url": "https://governor.ny.gov/news/cutting-red-tape-governor-hochul-announces-over-500-reforms-part-nation-leading-regulatory",
+      "publishedAt": "2026-12-09T17:00:00Z"
+    },
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1052708/new-york-governor-kathy-hochul-ai-reforms",
+      "publishedAt": "2026-12-09T18:00:00Z"
+    }
+  ],
+  "tags": [
+    "ai-policy",
+    "new-york",
+    "regulation",
+    "government"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-10T05:00:00Z",
+  "updatedAt": "2026-12-10T05:55:00Z",
+  "retrievedAt": "2026-12-10T05:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

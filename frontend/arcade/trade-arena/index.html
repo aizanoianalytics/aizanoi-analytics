@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Trade Arena — Aizanoi Arcade</title>
+<meta name="description" content="Trading bots written by AI models race through years of real crypto and stock prices with play money. No live orders, nothing to lose.">
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="ui/app.css">
+<link rel="icon" href="/assets/app-icons/trade-arena.svg">
+<script src="ui/vendor/lightweight-charts.js"></script>
+<link rel="canonical" href="https://aizanoianalytics.com/arcade/trade-arena/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aizanoi Analytics">
+<meta property="og:title" content="AI Trade Arena — Aizanoi Arcade">
+<meta property="og:description" content="Trading bots written by AI models race through years of real crypto and stock prices with play money. No live orders, nothing to lose.">
+<meta property="og:url" content="https://aizanoianalytics.com/arcade/trade-arena/">
+<meta property="og:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AizanoiHQ">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header class="top">
+  <a class="logo" href="#/" aria-label="AI Trade Arena home">
+    <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></span>
+    <span>AI TRADE ARENA<small>AIZANOI ARCADE</small></span>
+  </a>
+  <a class="back-link" href="/arcade/">← Aizanoi Arcade</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#/" data-r="">Arena</a>
+    <a href="#/race" data-r="race">Race</a>
+    <a href="#/basket" data-r="basket">Basket</a>
+    <a href="#/advisor" data-r="advisor">Advisor</a>
+    <a href="#/league" data-r="league">League</a>
+    <a href="#/bots" data-r="bots">Bots</a>
+    <a href="#/data" data-r="data">Market data</a>
+  </nav>
+  <div class="top-right">
+    <span class="pill" id="data-pill" data-live="false" title="Bots trade on recorded market history. No real money, no live orders.">Paper · archive</span>
+    <div class="theme-switch" role="group" aria-label="Theme">
+      <button type="button" data-theme-set="light">Light</button>
+      <button type="button" data-theme-set="dark">Dark</button>
+    </div>
+  </div>
+</header>
+<p class="provenance-note">Play money on past prices: a game, not investment advice. The prices are an archive, and newer closing prices are added when available. The league shows finished results, not a live ranking, and nobody outside Aizanoi has checked them. TradingView Lightweight Charts™ · Copyright (с) 2023 TradingView, Inc. Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a>.</p>
+<main id="view" tabindex="-1"></main>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+<script type="module" src="ui/app.js"></script>
+</body>
+</html>

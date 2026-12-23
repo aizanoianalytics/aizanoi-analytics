@@ -13,10 +13,12 @@ Scope: the AizanoiOS Analytics launcher surface for the public Analytics product
 
 ## What the launcher exposes
 
-The Analytics launcher surfaces every collection registered in the canonical public catalog. Today the catalog (`frontend/analytics/catalog.js`) exposes two sets:
+The Analytics launcher surfaces every collection registered in the canonical public catalog. Today the catalog (`frontend/analytics/catalog.js`) exposes four sets:
 
 - **Aizanoi Markets** — `id: 'aizanoi-markets'` (US + crypto daily close intelligence)
+- **Football Centre** — `id: 'football-centre'` (league tables, clubs, matches and Elo ratings since 2000)
 - **New HR Collection** — `id: 'new-hr-collection'` (PACS + Recruitment Analytics)
+- **Tableau Extensions** — `id: 'tableau-extensions'` (dashboard-extension pilot)
 
 Each set has its own landing page, source link, methodology description and download surface. New sets are registered by adding an entry to `frontend/analytics/catalog.js`; both `/analytics/` and the AizanoiOS Analytics app consume the same catalog.
 

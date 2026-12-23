@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-14-ai-attack-agents-distracted-by-games",
+  "title": "A video game cut an AI attacker's progress by a fifth, researchers say",
+  "summary": "Security firm Tracebit gave offensive AI agents two hours to assess a vulnerable AWS environment and planted games, including an impossible NetHack level, that promised an access key. Across 74 game assessments against 65 controls, agents confirmed 21% fewer objectives, 1.81 against 2.29, and took 2.7 times longer, 74.2 minutes against 27.6, while reported model spend roughly doubled. All seven models played at least once, and some agents wrote the game into their own plan as the main objective.",
+  "category": "ai",
+  "priority": 57,
+  "publishedAt": "2026-12-14T05:00:00Z",
+  "updatedAt": "2026-12-14T05:00:00Z",
+  "retrievedAt": "2026-12-14T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "security",
+    "agents",
+    "research"
+  ],
+  "sources": [
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/13/researchers-found-that-video-games-like-tetris-can-hinder-ai-cyberattacks/",
+      "publishedAt": "2026-12-13T15:00:00Z"
+    },
+    {
+      "publisher": "Tracebit",
+      "url": "https://agentic.tracebit.com/agents-play-games/",
+      "publishedAt": "2026-12-13T00:00:00Z"
+    }
+  ]
+}

@@ -1,26 +1,31 @@
 {
   "id": "2026-09-10-us-ppi-august-preview-fed-cut",
-  "title": "US August PPI prints Thursday with market split on whether a softer print unlocks a Fed cut",
-  "summary": "The Bureau of Labor Statistics releases the August Producer Price Index at 8:30 a.m. Eastern on Thursday, with consensus expecting a 0.3% monthly rise before Wednesday's Fed September meeting on September 16-17. A softer-than-expected print would reinforce Federal Reserve doves' case for a 25 basis point cut next week, while a hot reading would complicate Chair Jerome Powell's task as President Donald Trump continues to demand immediate easing in public.",
+  "title": "US August PPI due Thursday as markets weigh a September Fed hike",
+  "summary": "The Bureau of Labor Statistics releases the August Producer Price Index at 8:30 a.m. Eastern on Thursday, with consensus expecting a 0.4% monthly rise and an annual rate of 5.3%, up from 4.7% in July. It is one of the last inflation readings before the Federal Reserve's September 15-16 meeting, where markets are pricing a possible quarter-point hike under Chair Kevin Warsh. A softer print would support the case for holding rates, while a hot one would add to the pressure to raise them.",
   "category": "economy-markets",
   "priority": 70,
   "publishedAt": "2026-09-10T05:30:00+03:00",
-  "updatedAt": "2026-09-10T05:30:00+03:00",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-10T05:30:00+03:00",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version described the September 2025 situation, with a 0.3% consensus, a possible rate cut, a 16-17 September meeting and Jerome Powell as chair; it now covers the August 2026 release.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["ppi", "us-economy", "fed", "inflation"],
   "sources": [
     {
-      "publisher": "WEEX",
-      "url": "https://www.weex.com/news/detail/the-us-august-ppi-unexpectedly-decreases-reinforcing-the-feds-justification-for-rate-cuts-164320",
+      "publisher": "Trading Economics",
+      "url": "https://tradingeconomics.com/united-states/producer-price-inflation-mom/news/582656",
       "publishedAt": "2026-09-10T00:00:00Z"
     },
     {
-      "publisher": "Sigmanomics",
-      "url": "https://sigmanomics.com/stocks-hit-record-highs",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/news.release/archives/ppi_09102026.pdf",
       "publishedAt": "2026-09-10T00:00:00Z"
     }
   ]

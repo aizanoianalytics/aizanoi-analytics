@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-07-wsts-chip-market-2027",
+  "title": "Chip industry forecasts a $2.59 trillion market as memory prices reset",
+  "summary": "The World Semiconductor Trade Statistics group expects the global chip market to reach $2.59 trillion in 2027, 44% above its 2026 forecast of about $1.8 trillion, Nikkei Asia reported. WSTS attributed the upgrade mainly to AI-driven demand for memory and logic, with memory accounting for most of the increase. The forecast lands as HBM contract prices rise and equipment billings climb, leaving open how much of the growth is volume rather than price.",
+  "category": "technology",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "Nikkei Asia",
+      "url": "https://asia.nikkei.com/business/tech/semiconductors/global-chip-market-to-grow-44-to-2.6tn-next-year-on-ai-demand-wsts",
+      "publishedAt": "2026-12-01T17:05:00Z"
+    }
+  ],
+  "tags": [
+    "semiconductors",
+    "memory",
+    "forecast"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-07T05:40:00Z",
+  "updatedAt": "2026-12-07T05:40:00Z",
+  "retrievedAt": "2026-12-07T05:45:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

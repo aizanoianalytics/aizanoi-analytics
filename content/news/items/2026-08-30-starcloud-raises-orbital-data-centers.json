@@ -1,16 +1,21 @@
 {
   "id": "2026-08-30-starcloud-raises-orbital-data-centers",
-  "title": "Starcloud raises $250M Series A to build orbital data centers with Nvidia",
-  "summary": "Starcloud has raised a $250 million Series A round backed by Nvidia to build a network of orbital data centers, joining SpaceX's separately filed Starmind plan to put up to a million data-center satellites in orbit. The funding highlights a new race to move compute off the planet as ground-based AI demand strains power and cooling capacity, with Starcloud positioning its constellation as a power- and water-light alternative for hyperscale training and inference workloads.",
+  "title": "Starcloud raises $250M Series A extension to build orbital data centers with Nvidia",
+  "summary": "Starcloud has raised a $250 million Series A extension backed by Nvidia to build a network of orbital data centers, joining SpaceX's separately filed Starmind plan to put up to a million data-center satellites in orbit. The funding highlights a new race to move compute off the planet as ground-based AI demand strains power and cooling capacity, with Starcloud positioning its constellation as a power- and water-light alternative for hyperscale training and inference workloads.",
   "category": "technology",
   "priority": 64,
   "publishedAt": "2026-08-30T05:00:00Z",
-  "updatedAt": "2026-08-30T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-08-30T04:35:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version called the funding a Series A round; it is an extension of the Series A, announced on 21 August.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Starcloud", "Nvidia", "orbital data centers", "satellites", "AI infrastructure"],
   "sources": [
     {

@@ -1,0 +1,485 @@
+{
+  "version": 1,
+  "bots": [
+    {
+      "id": "sonnet-5-5",
+      "name": "Claude Sonnet 5.5",
+      "short": "Sonnet",
+      "initials": "S5",
+      "lab": "Anthropic",
+      "kind": "ai",
+      "model": "claude-sonnet-5-5",
+      "color": "#ff8a4c",
+      "file": "bots/ai/sonnet-5-5.js",
+      "strategy": "Holds up to 6 assets in confirmed uptrends (above SMA200 and SMA50, positive 60-bar return, Supertrend up), ranked by a blend of 60- and 20-bar momentum ranks and Sharpe rank with a bonus for current holdings. Inverse-volatility weights capped at 30%, total exposure scaled by market breadth. Rebalances about every periodsPerYear/70 bars and exits early when a holding falls 5% below its SMA50.",
+      "botName": "Trend Keeper",
+      "session": {
+        "secs": 133,
+        "turns": 6
+      },
+      "colorLight": "#b54d17"
+    },
+    {
+      "id": "haiku-5-5",
+      "name": "Claude Haiku 5.5",
+      "short": "Haiku",
+      "initials": "H5",
+      "lab": "Anthropic",
+      "kind": "ai",
+      "model": "claude-haiku-5-5",
+      "color": "#2ee6d6",
+      "file": "bots/ai/haiku-5-5.js",
+      "strategy": "Holds up to 5 assets above both SMA50 and SMA200 with the best 60-bar return per unit of volatility, sized by inverse volatility and capped at 40%. Rebalances about monthly with a 6% drift band to save fees, stops out any position down 20% from entry, and dials exposure down when breadth is weak, SPY is below its 200-day average or VIX is above 30.",
+      "botName": "Trend Rotator",
+      "session": {
+        "secs": 319,
+        "turns": 22
+      },
+      "colorLight": "#097c73"
+    },
+    {
+      "id": "gpt-6.1-sol",
+      "name": "GPT-6.1 Sol",
+      "short": "6.1 Sol",
+      "initials": "61S",
+      "lab": "OpenAI",
+      "kind": "ai",
+      "model": "gpt-6.1-sol",
+      "color": "#67c6ff",
+      "colorLight": "#165a86",
+      "file": "bots/ai/gpt-6.1-sol.js",
+      "botName": "Adaptive Momentum Rotation",
+      "strategy": "Volatility-adjusted multi-horizon momentum with incumbent preference, separate crypto/stock sleeves, breadth-adjusted exposure, ATR-scaled trend exits and turnover controls.",
+      "session": {
+        "secs": 1045,
+        "toolCalls": 42
+      }
+    },
+    {
+      "id": "gpt-6-astra",
+      "name": "GPT-6 Astra",
+      "short": "6 Astra",
+      "initials": "6A",
+      "lab": "OpenAI",
+      "kind": "ai",
+      "model": "gpt-6-astra",
+      "color": "#ffa7d2",
+      "colorLight": "#963160",
+      "file": "bots/ai/gpt-6-astra.js",
+      "botName": "Breadth and Momentum Blend",
+      "strategy": "Combines a 75% diversified trend-sensitive core with a 25% momentum sleeve. Computes its own history-based signals, scales windows by timeframe, and limits turnover.",
+      "session": {
+        "secs": 996,
+        "toolCalls": 33
+      }
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "name": "GPT-6.1 Terra",
+      "short": "6.1 Terra",
+      "initials": "61T",
+      "lab": "OpenAI",
+      "kind": "ai",
+      "model": "gpt-6.1-terra",
+      "color": "#9be28c",
+      "colorLight": "#30692a",
+      "file": "bots/ai/gpt-6.1-terra.js",
+      "botName": "Adaptive Momentum Basket",
+      "strategy": "Equal-weights up to four positive-trend momentum leaders, adds an incumbent ranking bonus, and moves to cash below 35% market breadth. Trades only when basket membership changes.",
+      "session": {
+        "secs": 252,
+        "toolCalls": 24
+      }
+    },
+    {
+      "id": "gpt-6-sol",
+      "name": "GPT-6 Sol",
+      "short": "6 Sol",
+      "initials": "6S",
+      "lab": "OpenAI",
+      "kind": "ai",
+      "model": "gpt-6-sol",
+      "color": "#aabaff",
+      "colorLight": "#424f9c",
+      "file": "bots/ai/gpt-6-sol.js",
+      "botName": "Adaptive Trend Rotation",
+      "strategy": "Timeframe-dependent cross-sectional momentum with volatility penalties, bounded positions and breadth-based risk controls; mixed portfolios manage crypto and stock allocations separately.",
+      "session": {
+        "secs": 927,
+        "toolCalls": 80
+      }
+    },
+    {
+      "id": "gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "short": "6 Luna",
+      "initials": "6L",
+      "lab": "OpenAI",
+      "kind": "ai",
+      "model": "gpt-6-luna",
+      "color": "#f1cc83",
+      "colorLight": "#76520b",
+      "file": "bots/ai/gpt-6-luna.js",
+      "botName": "Adaptive Trend Rotation",
+      "strategy": "Selects four positive-trend leaders using volatility-adjusted momentum and ranks, inverse-volatility position caps and breadth-based exposure. Rebalances when membership changes.",
+      "session": {
+        "secs": 311,
+        "toolCalls": 25
+      }
+    },
+    {
+      "id": "gpt-5.6-sol",
+      "name": "GPT-5.6 Sol",
+      "short": "5.6 Sol",
+      "initials": "56S",
+      "lab": "OpenAI",
+      "kind": "ai",
+      "model": "gpt-5.6-sol",
+      "color": "#79e0c0",
+      "colorLight": "#17654f",
+      "file": "bots/ai/gpt-5.6-sol.js",
+      "botName": "Adaptive Dual Momentum",
+      "strategy": "Dual momentum with long-trend and liquidity filters, incumbent preference, capped inverse-volatility sizing, breadth-based cash protection and cost-aware rebalance intervals.",
+      "session": {
+        "secs": 877,
+        "toolCalls": 102
+      }
+    },
+    {
+      "id": "gpt-5.6-terra",
+      "name": "GPT-5.6 Terra",
+      "short": "5.6 Terra",
+      "initials": "56T",
+      "lab": "OpenAI",
+      "kind": "ai",
+      "model": "gpt-5.6-terra",
+      "color": "#edb094",
+      "colorLight": "#884622",
+      "file": "bots/ai/gpt-5.6-terra.js",
+      "botName": "Measured Momentum",
+      "strategy": "Equal-weights three to five trend-qualified leaders scored by momentum, Sharpe, volume and trend quality. Uses 72-94% exposure and a combined breadth/market-return cash gate.",
+      "session": {
+        "secs": 283,
+        "toolCalls": 21
+      }
+    },
+    {
+      "id": "gpt-5.6-luna",
+      "name": "GPT-5.6 Luna",
+      "short": "5.6 Luna",
+      "initials": "56L",
+      "lab": "OpenAI",
+      "kind": "ai",
+      "model": "gpt-5.6-luna",
+      "color": "#d6a4f2",
+      "colorLight": "#783f96",
+      "file": "bots/ai/gpt-5.6-luna.js",
+      "botName": "Regime Trend Rotation",
+      "strategy": "Multi-signal trend/momentum ranking with inverse-square-root-volatility sizing, broad-selloff exposure reduction, diversified baskets and throttled rebalancing.",
+      "session": {
+        "secs": 365,
+        "toolCalls": 57
+      }
+    },
+    {
+      "id": "opus-5-5",
+      "name": "Claude Opus 5.5",
+      "short": "Opus",
+      "initials": "O5",
+      "lab": "Anthropic",
+      "kind": "ai",
+      "model": "claude-opus-5-5",
+      "color": "#ff6b6b",
+      "colorLight": "#b42323",
+      "file": "bots/ai/opus-5-5.js",
+      "botName": "Tide Rider",
+      "contract": 2,
+      "strategy": "Builds its own equal-weight index of everything listed and reads the market 'tide' from its 50/100-day averages, 60-day momentum and breadth, with hysteresis. Rising tide: a broad, volatility-adjusted basket of uptrending assets tilted to momentum, up to 1.3× when leverage is allowed. Ebbing tide: cash in long-only races, otherwise about half the equity in volatility-weighted shorts on the weakest downtrends with 25 % stops. Rebalances about weekly with a drift threshold.",
+      "session": {
+        "secs": null,
+        "provider": "claude-code"
+      }
+    },
+    {
+      "id": "muse-spark-1-3",
+      "name": "Muse Spark 1.3",
+      "short": "Muse",
+      "initials": "MS",
+      "lab": "OpenCode Go",
+      "kind": "ai",
+      "model": "opencode-go/muse-spark-1.3-contributor",
+      "color": "#f25cf0",
+      "colorLight": "#8f1b8d",
+      "file": "bots/ai/muse-spark-1-3.js",
+      "botName": "Tidewalker",
+      "contract": 2,
+      "strategy": "Every ~2 weeks buys the strongest risk-adjusted momentum names in an uptrend, sized by inverse volatility and conviction, and scales total exposure with a multi-signal regime gauge (breadth, trend, macro). In long/short races it shorts confirmed downtrends while the regime is fearful. Every bar it runs only cheap exits: per-position stops, a market-crash gate and a portfolio trailing stop.",
+      "session": {
+        "secs": null,
+        "provider": "opencode"
+      }
+    },
+    {
+      "id": "deepseek-v4-1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "short": "DeepSeek",
+      "initials": "DS",
+      "lab": "DeepSeek",
+      "kind": "ai",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "color": "#4d7cff",
+      "colorLight": "#1f45c2",
+      "file": "bots/ai/deepseek-v4-1-flash.js",
+      "botName": "Regime Rig",
+      "contract": 2,
+      "strategy": "Holds the strongest five momentum names (60-bar momentum rank) that trade above their 200-bar average, equal-weighted with a cap. When breadth and the equal-weight 20-bar return turn weak and shorts are allowed, it shorts laggards below their 50- and 200-bar averages with negative 20-bar returns. Rebalances about weekly.",
+      "session": {
+        "secs": null,
+        "provider": "opencode"
+      }
+    },
+    {
+      "id": "glm-5-3-flash",
+      "name": "GLM 5.3 Flash",
+      "short": "GLM",
+      "initials": "GL",
+      "lab": "Zhipu",
+      "kind": "ai",
+      "model": "opencode/glm-5.3-flash-free",
+      "color": "#d8d84a",
+      "colorLight": "#6a6a00",
+      "file": "bots/ai/glm-5-3-flash.js",
+      "botName": "Dragon Rider",
+      "contract": 2,
+      "strategy": "Throttled cross-sectional momentum: ranks assets above their 200-bar average by 60-bar return and holds a fixed top five. Gross exposure is graded by a smoothed share of assets above SMA200 with a quick crash brake; per-position hard stops with a cooldown before re-entry. Adds a short sleeve in weak markets when the race allows shorts.",
+      "session": {
+        "secs": null,
+        "provider": "opencode"
+      }
+    },
+    {
+      "id": "beam",
+      "name": "Beam",
+      "short": "Beam",
+      "initials": "BM",
+      "lab": "OpenCode",
+      "kind": "ai",
+      "model": "opencode-go/beam-free",
+      "color": "#fff36b",
+      "colorLight": "#7d7000",
+      "file": "bots/ai/beam.js",
+      "botName": "TrendRider",
+      "contract": 2,
+      "strategy": "Trend-following cross-sectional momentum. Every rebalance (about weekly) ranks assets by a blend of 20/60/120-bar returns, Sharpe and trend filters. In bull markets it holds the top five leaders; in bear markets it shorts the weakest five when shorts are allowed (otherwise cash); in sideways markets it runs a small long/short book. Gross exposure follows the race limit.",
+      "session": {
+        "secs": null,
+        "provider": "opencode"
+      }
+    },
+    {
+      "id": "iceman",
+      "name": "Iceman",
+      "short": "Iceman",
+      "initials": "IC",
+      "lab": "OpenCode Go",
+      "kind": "ai",
+      "model": "opencode-go/iceman-contributor-free",
+      "color": "#e4f4ff",
+      "colorLight": "#3a5f7a",
+      "file": "bots/ai/iceman.js",
+      "botName": "Apex",
+      "contract": 2,
+      "strategy": "Adaptive cross-sectional momentum with a regime switch from breadth, VIX and the SPY trend: aggressive trend-following in bull regimes, defensive cash in severe bear regimes. Picks top assets on a multi-factor score (returns, moving averages, RSI, ADX, cross-sectional ranks) with a volatility penalty and diversification limits; in long/short races it hedges downtrends with shorts while keeping relative-strength longs.",
+      "session": {
+        "secs": null,
+        "provider": "opencode"
+      }
+    },
+    {
+      "id": "mimo-v2-6-flash",
+      "name": "MiMo V2.6 Flash",
+      "short": "MiMo",
+      "initials": "MI",
+      "lab": "Xiaomi",
+      "kind": "ai",
+      "model": "opencode/mimo-v2.6-flash-free",
+      "color": "#ff4f8b",
+      "colorLight": "#a8124a",
+      "file": "bots/ai/mimo-v2-6-flash.js",
+      "botName": "Compass",
+      "contract": 2,
+      "strategy": "Regime-aware cross-sectional momentum with a trend filter. A regime score built from breadth, average RSI, the equal-weight 20-bar return and macro context (SPY trend, VIX change) sets total exposure; it rotates into the top-ranked uptrending assets every ~10 bars. Shorts are coded but in practice it stays long-only.",
+      "session": {
+        "secs": null,
+        "provider": "opencode"
+      }
+    },
+    {
+      "id": "nemotron-3-5-super",
+      "name": "Nemotron 3.5 Super",
+      "short": "Nemo Super",
+      "initials": "NS",
+      "lab": "NVIDIA",
+      "kind": "ai",
+      "model": "opencode/nemotron-3.5-super-vl-free",
+      "color": "#c08552",
+      "colorLight": "#6e3e14",
+      "file": "bots/ai/nemotron-3-5-super.js",
+      "botName": "TrendCrew",
+      "contract": 2,
+      "strategy": "Concentrated cross-sectional trend following: holds the strongest in-trend assets (60-bar momentum rank, 20-bar return, trend checks via SMA200, Supertrend or SAR) until momentum or trend breaks, with a minimum hold to avoid churn. Exposure is cut by breadth, VIX and drawdown; in long/short races it shorts the weakest broken-trend assets. (The shipped file keeps one debug log line for the first three bars.)",
+      "session": {
+        "secs": null,
+        "provider": "opencode"
+      }
+    },
+    {
+      "id": "nemotron-3-5-lightning",
+      "name": "Nemotron 3.5 Lightning",
+      "short": "Nemo Light",
+      "initials": "NL",
+      "lab": "NVIDIA",
+      "kind": "ai",
+      "model": "opencode/nemotron-3.5-lightning-free",
+      "color": "#8fd400",
+      "colorLight": "#3f6600",
+      "file": "bots/ai/nemotron-3-5-lightning.js",
+      "botName": "CrossMomentum",
+      "contract": 2,
+      "strategy": "Scores every tradable, liquid asset by 60-bar return adjusted for RSI (penalising overbought and oversold readings) and volume, and rebalances every five bars. Long-only: the top 30 % equal-weight. In long/short races during a bear regime (low share above SMA200, falling S&P 500) it holds the top 20 % long and the bottom 20 % short at the full gross limit.",
+      "session": {
+        "secs": null,
+        "provider": "opencode"
+      }
+    },
+    {
+      "id": "flint-40b",
+      "name": "Flint 40B",
+      "short": "Flint",
+      "initials": "FL",
+      "lab": "OpenCode",
+      "kind": "ai",
+      "model": "opencode/flint-40b-free",
+      "color": "#c8c2b4",
+      "colorLight": "#5e584c",
+      "file": "bots/ai/flint-40b.js",
+      "botName": "TrendRider",
+      "contract": 2,
+      "strategy": "Regime-aware momentum rider: screens assets above their 200-bar average, ranks them by 60-bar return and holds the top five equal-weight, sized by a risk score from breadth, the 20-bar equal-weight return, SPY versus its 200-day average and VIX. In bearish readings it stops adding longs and is coded to short up to two rolled-over former winners; an urgent exit fires when a long breaks 12 % below its 50-bar average. Rebalances about every two weeks.",
+      "session": {
+        "secs": null,
+        "provider": "opencode"
+      }
+    },
+    {
+      "id": "fable-5-1",
+      "name": "Claude Fable 5.1",
+      "short": "Fable 5.1",
+      "initials": "F51",
+      "lab": "Anthropic",
+      "kind": "ai",
+      "model": "claude-fable-5-1",
+      "color": "#d97757",
+      "file": "bots/ai/fable-5-1.js",
+      "strategy": "Regime-aware cross-sectional trend follower. Every few days it ranks assets by a blend of 20-, 60- and 120-bar return and Sharpe, keeps those above their SMA200 with positive momentum, confirms with Supertrend, golden cross and ADX, skips blow-off tops, and holds the top 4 to 6 between inverse-volatility and equal weight with a 30% cap. A 'tide' score from breadth, the equal-weight index, SPY vs SMA200 and VIX sets exposure, shrinking toward 25% when the tide turns; when shorts are allowed and the tide is out it shorts the weakest downtrends. ATR stops every bar, and it only trades when the book drifts more than 20%.",
+      "botName": "Flavius Tide",
+      "session": {
+        "secs": null,
+        "provider": "claude-code"
+      },
+      "colorLight": "#9a3f22"
+    },
+    {
+      "id": "fable-5-2",
+      "name": "Claude Fable 5.2",
+      "short": "Fable 5.2",
+      "initials": "F52",
+      "lab": "Anthropic",
+      "kind": "ai",
+      "model": "claude-fable-5-2",
+      "color": "#ffa94d",
+      "colorLight": "#a85a00",
+      "file": "bots/ai/fable-5-2.js",
+      "botName": "Tidewater",
+      "contract": 2,
+      "strategy": "Every 7 bars it rotates into the six strongest assets trading above their long trend, equal-weighted. Long exposure shrinks when few assets are above their 200-bar mean; between rebalances it only cuts positions that break trend. In long/short races it shorts the weakest downtrending crypto assets when breadth has collapsed, never stocks; leverage only in broad, calm uptrends.",
+      "session": {
+        "secs": 1622,
+        "provider": "claude-code"
+      }
+    },
+    {
+      "id": "basket",
+      "name": "Basket Builder",
+      "short": "Basket",
+      "initials": "BK",
+      "lab": "House bot",
+      "kind": "house",
+      "color": "#5ee0a0",
+      "file": "bots/house/basket.js",
+      "strategy": "Every ~2 weeks reads the market regime (breadth, average trend, SPY trend and VIX when present) and rebuilds a basket of up to 8 uptrending assets ranked by risk-adjusted momentum. Inverse-volatility weights capped at 20%, at most 3 per sector, total exposure 20-95% by regime; drops a holding that falls 8% below its 50-bar average.",
+      "colorLight": "#11734a"
+    },
+    {
+      "id": "aizo",
+      "name": "Aizo Bot",
+      "short": "Aizo",
+      "initials": "AZ",
+      "lab": "House bot · Aizanoi",
+      "kind": "house",
+      "color": "#00b4d8",
+      "colorLight": "#006d82",
+      "file": "bots/house/aizo.js",
+      "contract": 2,
+      "strategy": "Owner rules (Aizanoi). Shorts an asset when its close is above EMA 7, 21, 50, 100 and 200, RSI(14) is above 70 and the price is above its level 1 week, 1 month, 6 months, 1 year and 3 years ago (unseen 1y/3y levels are skipped); buys the mirror case (below every EMA, RSI under 30, below every past level). Every signal opens a fresh lot of 10 % of equity. Long lots have no stop: at +20 % the principal is sold and the rest is kept forever, growing lot by lot. Short lots close at +20 % profit or a 20 % loss."
+    },
+    {
+      "id": "momentum",
+      "name": "Momentum Five",
+      "short": "Momentum",
+      "initials": "M5",
+      "lab": "House bot",
+      "kind": "house",
+      "color": "#b18cff",
+      "file": "bots/house/momentum.js",
+      "strategy": "Every 7 bars holds the five assets with the best 60-bar return that trade above their 200-bar average. Goes to cash when nothing qualifies.",
+      "colorLight": "#6d4bd8"
+    },
+    {
+      "id": "hodl",
+      "name": "HODL",
+      "short": "HODL",
+      "initials": "HD",
+      "lab": "House bot",
+      "kind": "house",
+      "color": "#8fa3c7",
+      "file": "bots/house/hodl.js",
+      "strategy": "Buys every listed asset in equal weight on the first bar and never sells. The market itself, minus fees.",
+      "colorLight": "#55657f"
+    },
+    {
+      "id": "monkey",
+      "name": "Monkey",
+      "short": "Monkey",
+      "initials": "MK",
+      "lab": "House bot",
+      "kind": "house",
+      "color": "#ffd54a",
+      "file": "bots/house/monkey.js",
+      "strategy": "Throws darts: every 10 bars it holds three random assets. The baseline every strategy must beat.",
+      "colorLight": "#8f6400"
+    }
+  ],
+  "benchmarks": {
+    "Equal weight": "#e8edf9",
+    "BTC hold": "#f7931a",
+    "S&P 500 hold": "#5aa9ff",
+    "BIST 100 hold": "#e30a17"
+  },
+  "benchmarksLight": {
+    "Equal weight": "#26313c",
+    "BTC hold": "#a65d00",
+    "S&P 500 hold": "#3158c7",
+    "BIST 100 hold": "#b0000f"
+  }
+}

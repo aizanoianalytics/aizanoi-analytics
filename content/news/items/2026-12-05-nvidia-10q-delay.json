@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-05-nvidia-10q-delay",
+  "title": "Nvidia misses its 10-Q deadline and opens a board investigation",
+  "summary": "Nvidia told the SEC on Friday that it could not file its quarterly 10-Q on time, the first missed deadline since 2006. The board began investigating in November whether CEO Jensen Huang's relationship with a former Megaspeed executive broke US law or company policy, and is also reviewing a former executive vice-president's ties to a former Super Micro sales leader and possible export-control violations. Nvidia said it found material weaknesses in financial reporting and expects to file by Wednesday.",
+  "category": "technology",
+  "priority": 82,
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/04/nvidia-says-quarterly-earnings-filing-will-be-delayed.html",
+      "publishedAt": "2026-12-04T21:50:00Z"
+    },
+    {
+      "publisher": "BBC News",
+      "url": "https://www.bbc.com/news/articles/cqgm340l8x41o",
+      "publishedAt": "2026-12-04T23:41:00Z"
+    }
+  ],
+  "tags": [
+    "nvidia",
+    "semiconductors",
+    "governance"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-05T05:45:00Z",
+  "updatedAt": "2026-12-05T05:45:00Z",
+  "retrievedAt": "2026-12-05T05:35:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

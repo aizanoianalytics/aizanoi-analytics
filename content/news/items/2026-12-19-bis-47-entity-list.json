@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-19-bis-47-entity-list",
+  "title": "US adds 47 companies and people to export blacklist over chip diversion risk",
+  "summary": "The Commerce Department's Bureau of Industry and Security added 47 companies and people across 12 destinations to the Entity List, a day after senators questioned Secretary Howard Lutnick about the pace of listings. The rule took effect on Friday and was scheduled for Federal Register publication on December 22. Listed parties need a licence for all items subject to export rules, reviewed under a presumption of denial. Targets include the Indonesian unit of Megaspeed, Singapore's Novagate Cloud and 19 China-linked firms.",
+  "category": "technology",
+  "priority": 76,
+  "sources": [
+    {
+      "publisher": "Kharon",
+      "url": "https://www.kharon.com/brief/bis-entity-list-megaspeed-howard-lutnick",
+      "publishedAt": "2026-12-18T22:00:00Z"
+    },
+    {
+      "publisher": "The File",
+      "url": "https://thefile.news/story/commerce-adds-47-entity-list-chip-diversion-dec18",
+      "publishedAt": "2026-12-18T19:15:00Z"
+    }
+  ],
+  "tags": [
+    "export-controls",
+    "chips",
+    "bis",
+    "entity-list"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-19T05:00:00Z",
+  "updatedAt": "2026-12-19T05:05:00Z",
+  "retrievedAt": "2026-12-19T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

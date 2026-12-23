@@ -20,7 +20,8 @@ test('Labs video fallback honors hidden and reports loading, failure and retry',
   assert.match(app, /data-video-retry/, 'a failed video must offer an explicit retry control');
   assert.match(app, /Loading · MP4/, 'an unready video must not claim to be attached');
   assert.match(app, /Unavailable · MP4/, 'a failed video must say so in its status');
-  assert.match(app, /Ready · MP4/, 'a loaded video must confirm readiness');
+  assert.match(app, /\['loadedmetadata', showReady\]/, 'a loaded video must leave the loading state');
+  assert.match(app, /showReady = \(\) => showVideo\(workspace\.fileInfo\)/, 'and then says what the file is');
   assert.match(app, /video\.load\(\)/, 'retry must reload the media element');
   assert.match(app, /mediaCleanup/, 'media listeners must be released on unmount');
 });

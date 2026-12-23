@@ -12,9 +12,9 @@ test('Snake Royale is a first-party desktop module with its own icon', () => {
   const app = APPS.find(item => item.id === 'snake-royale');
   assert.equal(app.label, 'AI Snake Royale');
   assert.equal(app.module, '/js/v3/apps/snake-royale/src/index.js');
-  assert.equal(app.icon, '/assets/icons/aizanoi-snake-royale.svg');
-  assert.match(readFileSync(new URL('../frontend/js/v3/brand-platform.js', import.meta.url), 'utf8'), /'games','dungeon','snake-royale'/);
-  assert.match(readFileSync(new URL('../frontend/assets/icons/aizanoi-snake-royale.svg', import.meta.url), 'utf8'), /<svg/);
+  assert.equal(app.icon, '/assets/app-icons/aizanoi-snake-royale.svg');
+  assert.match(readFileSync(new URL('../frontend/js/v3/brand-platform.js', import.meta.url), 'utf8'), /'games','factory','snake-royale'/);
+  assert.match(readFileSync(new URL('../frontend/assets/app-icons/aizanoi-snake-royale.svg', import.meta.url), 'utf8'), /<svg/);
 });
 
 test('in-shell game uses no iframe, inline style or external scripts and owns a cleanup function', () => {

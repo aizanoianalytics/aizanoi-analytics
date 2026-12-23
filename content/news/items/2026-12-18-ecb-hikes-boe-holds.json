@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-18-ecb-hikes-boe-holds",
+  "title": "ECB raises rates to 2.75% as Bank of England surprises with a hold",
+  "summary": "The European Central Bank raised its deposit rate by 25 basis points to 2.75%, its third increase this year, and lifted its 2027 inflation forecast to 3.1% from 2.5%, projecting a return to its 2% goal only in 2029. Hours earlier the Bank of England voted 5-4 to keep Bank Rate at 4%, defying market odds of an increase, and said a hike as soon as February remained possible. UK inflation stood at 3.6% in November; the BoE expects it to peak around 4% by mid-2027.",
+  "category": "economy-markets",
+  "priority": 72,
+  "sources": [
+    {
+      "publisher": "European Central Bank",
+      "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html",
+      "publishedAt": "2026-12-17T13:15:00Z"
+    },
+    {
+      "publisher": "Bank of England",
+      "url": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026",
+      "publishedAt": "2026-12-17T12:00:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/17/boe-ecb-fed-interest-rates.html",
+      "publishedAt": "2026-12-17T12:02:00Z"
+    }
+  ],
+  "tags": [
+    "ecb",
+    "bank-of-england",
+    "rates",
+    "inflation"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-18T05:00:00Z",
+  "updatedAt": "2026-12-18T05:05:00Z",
+  "retrievedAt": "2026-12-18T05:05:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

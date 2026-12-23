@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const dashboardPath = 'frontend/analytics/dashboards/new-hr-collection/recruitment-analytics/index.html';
 const html = readFileSync(dashboardPath, 'utf8');
-const SHAREPOINT = 'https://igairportaero-my.sharepoint.com/:x:/g/personal/furkan_cakmak_igairport_aero/IQDHYNfzo2bAT7yoJKW6Q9cBARs_TyxhYtNL5vT7AvV4aO8?e=wSB2tT&ovuser=5aa63893-b271-4562-b8b5-ddf329374aca%2Ceda.kartal%40igairport.aero';
+const SHAREPOINT = 'https://igairportaero-my.sharepoint.com/:x:/g/personal/furkan_cakmak_igairport_aero/IQDHYNfzo2bAT7yoJKW6Q9cBARs_TyxhYtNL5vT7AvV4aO8?e=wSB2tT';
 const DOWNLOAD = `${SHAREPOINT}&download=1`;
 
 test('Excel Import Center hosts both workbooks with their approved SharePoint actions', () => {
@@ -43,7 +43,7 @@ test('Unified multi-file dropzone routes every workbook by header schema', () =>
   assert.match(html, /async function routeSingleWorkbook\(file\)/);
   assert.match(html, /RECRUITMENT_WORKBOOK_HEADERS\.every/);
   assert.match(html, /INTERN_REQUIRED_HEADERS\.every/);
-  assert.match(html, /beklenen üç yapıdan birine uymuyor/);
+  assert.match(html, /beklenen dört yapıdan birine uymuyor/);
   assert.match(html, /bindImportDropzone\("#unifiedExcelDropzone", "#unifiedExcelInput", "#unifiedImportResult"\)/);
   assert.match(html, /bindImportDropzone\("#excelDropzone", "#excelFileInput", "#importResult"\)/);
   assert.match(html, /bindImportDropzone\("#internRecruitmentDropzone", "#internRecruitmentFileInput", "#internImportResult"\)/);

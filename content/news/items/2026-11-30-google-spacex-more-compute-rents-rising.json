@@ -1,0 +1,37 @@
+{
+  "id": "2026-11-30-google-spacex-more-compute-rents-rising",
+  "title": "Google wants more SpaceX compute, and large training blocks are getting dearer",
+  "summary": "Elon Musk said on X that Google has expressed interest in renting additional capacity from SpaceX beyond a contract worth $920m a month for about 110,000 Nvidia GPUs running from October 2026 to June 2029. No volume, price or start date was disclosed, and Google has not confirmed talks. Musk added that rents for large, tightly linked training clusters are rising, sometimes sharply, while blocks under about 5,000 GPUs are getting cheaper.",
+  "category": "ai",
+  "priority": 60,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://money.usnews.com/investing/news/articles/2026-11-28/musk-says-google-is-interested-in-renting-more-computing-capacity-from-spacex",
+      "publishedAt": "2026-11-28T20:00:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/11/28/musk-says-google-wants-to-rent-more-computing-capacity-from-spacex.html",
+      "publishedAt": "2026-11-28T21:00:00Z"
+    },
+    {
+      "publisher": "The Business Times",
+      "url": "https://www.businesstimes.com.sg/companies-markets/telcos-media-tech/elon-musk-says-google-interested-renting-more-computing-capacity-spacex",
+      "publishedAt": "2026-11-29T03:29:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-11-30T05:00:00Z",
+  "updatedAt": "2026-11-30T05:00:00Z",
+  "retrievedAt": "2026-11-30T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

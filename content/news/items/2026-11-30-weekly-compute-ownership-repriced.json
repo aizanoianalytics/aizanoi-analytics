@@ -1,0 +1,38 @@
+{
+  "id": "2026-11-30-weekly-compute-ownership-repriced",
+  "title": "Compute stopped being a utility this week and became something companies own",
+  "summary": "Amazon will sell Trainium outside AWS from late 2027, Google is asking SpaceX for more of a $920m-a-month GPU block, and Nvidia's chief executive spends Tuesday answering to Congress while the president previews two new chips and calls Blackwell obsolete. The common thread is ownership: whoever holds silicon, power contracts and the software layer sets the price everyone else pays. Musk's own tell is the split market, with big training blocks dearer and small clusters cheaper.",
+  "category": "ai",
+  "priority": 78,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "Bloomberg Law",
+      "url": "https://news.bloomberglaw.com/ip-law/amazon-angles-to-take-on-nvidia-with-new-ai-chip-business",
+      "publishedAt": "2026-11-29T22:00:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://money.usnews.com/investing/news/articles/2026-11-28/musk-says-google-is-interested-in-renting-more-computing-capacity-from-spacex",
+      "publishedAt": "2026-11-28T20:00:00Z"
+    },
+    {
+      "publisher": "Business Today",
+      "url": "https://www.businesstoday.in/technology/news/story/nvidias-jensen-huang-faces-congress-why-the-ai-chip-scandal-could-reshape-us-china-tech-relations-570137-2026-11-29",
+      "publishedAt": "2026-11-29T10:52:00Z"
+    }
+  ],
+  "kind": "weekly",
+  "week": "2026-W49",
+  "publishedAt": "2026-11-30T05:00:00Z",
+  "updatedAt": "2026-11-30T05:00:00Z",
+  "retrievedAt": "2026-11-30T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

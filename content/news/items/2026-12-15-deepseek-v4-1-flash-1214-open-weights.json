@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-deepseek-v4-1-flash-1214-open-weights",
+  "title": "DeepSeek swaps in V4.1-Flash-1214 with MIT-licensed weights",
+  "summary": "DeepSeek published DeepSeek-V4.1-Flash-1214 on Monday, replacing the October checkpoint behind its deepseek-flash API at unchanged prices. The company reports Terminal-Bench 4.1 rising from 39.2 to 61.1 and OSWorld V2.1 from 74.9 to 83.3, with parallel tool calling shortening agent task times. The model card lists a 1M-token context window and MIT-licensed weights on Hugging Face.",
+  "category": "ai",
+  "priority": 64,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "deepseek",
+    "open-weights",
+    "models"
+  ],
+  "sources": [
+    {
+      "publisher": "DeepSeek API Docs",
+      "url": "https://api-docs.deepseek.com/updates",
+      "publishedAt": "2026-12-14T11:39:00Z"
+    },
+    {
+      "publisher": "Hugging Face",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "publishedAt": "2026-12-14T11:39:00Z"
+    }
+  ]
+}

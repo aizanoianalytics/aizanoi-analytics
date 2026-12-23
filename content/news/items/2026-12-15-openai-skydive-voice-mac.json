@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-openai-skydive-voice-mac",
+  "title": "OpenAI's Skydive turns ChatGPT for macOS into a voice-controlled computer",
+  "summary": "OpenAI released Skydive on Monday, an interface in the ChatGPT desktop app for macOS that lets users speak or type instructions while the model sees the screen and clicks, types and navigates across desktop apps. OpenAI says it is more than 10 times faster than its earlier computer-use capability and is built on the GPT-6 model family. It rolled out to Pro users outside the EEA, UK and Switzerland and to Business Premium users globally.",
+  "category": "ai",
+  "priority": 82,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "openai",
+    "computer-use",
+    "skydive"
+  ],
+  "sources": [
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/meet-skydive/",
+      "publishedAt": "2026-12-14T17:00:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/14/openai-rolls-out-skydive-lets-users-control-computer-by-talking-to-it.html",
+      "publishedAt": "2026-12-14T18:00:00Z"
+    }
+  ]
+}

@@ -23,8 +23,6 @@ Current public families are:
 
 **Aizanoi** is the flagship interactive historical reconstruction and the primary interactive world of the Aizanoi Analytics brand. It is not one world in a catalog — it is the singular flagship experience.
 
-**Aizanoi Dungeon: Aizo's Awakening** is the flagship browser game within the Aizanoi universe.
-
 **Analytics** is the user-facing data-product area. Its stable route is `/analytics/` and its internal AizanoiOS app id is `analytics`; dashboards are one format within this product family.
 
 The former Workbench/power-tool product is retired from the visitor-facing catalog. Do not add Archive, Notes, Data Lab, Source Reader, Artifact Viewer, Projects, Terminal or Workspace Monitor back to navigation, search, deep-link routing or public product documentation without an explicit owner decision.
@@ -44,13 +42,11 @@ Browser
    +-- Aizanoi (flagship interactive world)
    |     +-- /worlds/aizanoi-225/
    |
-   +-- Aizanoi Dungeon (flagship game)
-   |     +-- /dungeon/
-   |
 Nginx -> static HTML/CSS/JS/JSON/assets
+   +-- /arcade/kasaba-arena/api/ -> loopback game service (the one exception)
 ```
 
-There is no visitor-facing backend. The former Fly telemetry service has been removed.
+There is no general visitor-facing backend. The one owner-approved exception is the Kasaba Arena shared-world API (`services/kasaba/ops/kasaba/service.py`, loopback only, scoped to `/arcade/kasaba-arena/api/`); see `docs/KASABA_ARENA_V2.md`. It is not a precedent for a second one. The former Fly telemetry service has been removed.
 
 Do not introduce a visitor-facing Node/Express app, remote shell, secret-bearing browser code or general public backend merely because Aizanoi Analytics covers multiple subjects. Build-time/private automation may exist outside the visitor runtime.
 
@@ -103,10 +99,6 @@ Primary public language is English.
 ## Aizanoi
 
 Aizanoi is the flagship interactive historical reconstruction. `frontend/worlds/aizanoi-225/` is the canonical scene/data/assets/builders. `frontend/worlds/shared/` owns shared Three.js/runtime infrastructure. Evidence/source ownership remains strict: documented, inferred, and reconstructed elements must remain visually and structurally distinct.
-
-## Aizanoi Dungeon
-
-Aizanoi Dungeon: Aizo's Awakening is the flagship browser game. The canonical module is `frontend/js/v3/apps/dungeon/`. The standalone route `/dungeon/` must remain a first-class fullscreen experience.
 
 Never present plausible, inferred or atmospheric reconstruction as verified fact.
 

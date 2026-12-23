@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-20-japan-chip-materials-capacity",
+  "title": "Japan's chip materials makers expand capacity for AI packaging",
+  "summary": "Japanese suppliers of wafer-processing tapes and insulating materials are adding capacity for advanced AI chip packaging, with new lines scheduled to come online in 2027 and 2028, DigiTimes reported. The expansions respond to demand for multi-chip packages used in complex AI processors. Fujifilm has raised its 2030 back-end materials sales target to 150 billion yen, while Maxell plans to roughly double dicing and backgrinding tape capacity at its Kyoto plant by May 2027.",
+  "category": "technology",
+  "priority": 58,
+  "sources": [
+    {
+      "publisher": "DigiTimes",
+      "url": "https://www.digitimes.com/news/a20261218VL230/materials-packaging-capacity-production-manufacturing.html",
+      "publishedAt": "2026-12-19T16:25:00Z"
+    },
+    {
+      "publisher": "SEMICON.TODAY",
+      "url": "https://semicon.today/archives/18673",
+      "publishedAt": "2026-12-19T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "semiconductors",
+    "advanced-packaging",
+    "japan",
+    "materials"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-20T05:00:00Z",
+  "updatedAt": "2026-12-20T05:05:00Z",
+  "retrievedAt": "2026-12-20T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

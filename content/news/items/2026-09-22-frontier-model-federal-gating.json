@@ -1,22 +1,32 @@
 {
   "id": "2026-09-22-frontier-model-federal-gating",
-  "title": "Anthropic, OpenAI and Google deepen their federal-frontier-model gating regime as analysts watch open weights",
-  "summary": "Following the limited customer-by-customer release of OpenAI's GPT-5.6 to US-vetted partners and Anthropic's clearance of Claude Mythos 5 to roughly 100 trusted US organisations, analysts are now framing the two-tier release pattern as a de facto US frontier-model gate. The conversation has expanded to whether open-weight releases above a defined capability line will face the same preclearance regime, with a Stack Futures tracker counting two labs gated within a single seven-day window under voluntary White House review.",
+  "title": "The gated June releases from OpenAI and Anthropic leave open-weight models as the next question",
+  "summary": "The restricted releases of OpenAI's GPT-5.6 and Anthropic's Claude Mythos 5 in June, both shaped by the US government, are being framed by analysts as a de facto US gate for frontier models. GPT-5.6 went first to a small group of trusted partners at the administration's request before its general release in July. The open question is whether open-weight models above a defined capability line will face the same preclearance; a Stack Futures tracker counted two labs gated within a single seven-day window.",
   "category": "technology",
   "priority": 74,
   "publishedAt": "2026-09-22T05:05:00Z",
-  "updatedAt": "2026-09-22T05:05:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-22T04:50:00Z",
   "author": { "name": "News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
-  "tags": ["Anthropic", "OpenAI", "Google", "frontier models", "AI policy", "federal review"],
+  "corrections": [
+    {
+      "note": "The item presented the restricted releases of GPT-5.6 and Claude Mythos 5 as current and included Google. They date from June, GPT-5.6 has been generally available since July, and no Google release was involved.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
+  "tags": ["Anthropic", "OpenAI", "frontier models", "AI policy", "federal review"],
   "sources": [
     {
       "publisher": "Stack Futures",
       "url": "https://stackfutures.com/page/32",
       "publishedAt": "2026-09-22T00:00:00Z"
+    },
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/06/26/openai-limits-gpt-5-6-rollout-after-government-request-says-restrictions-shouldnt-be-the-norm/",
+      "publishedAt": "2026-06-26T00:00:00Z"
     }
   ]
 }

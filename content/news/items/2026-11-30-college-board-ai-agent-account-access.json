@@ -1,0 +1,32 @@
+{
+  "id": "2026-11-30-college-board-ai-agent-account-access",
+  "title": "College Board says attackers likely used AI tools to reach student accounts",
+  "summary": "The SAT and AP administrator disclosed unauthorised activity in the systems students use to create accounts and file CSS Profile financial-aid applications, exposing the names and email addresses of some users, and has taken a key aid form offline during application season. NPR reports the organisation believes AI tools were probably involved in the intrusion. The FBI has warned that the ARTEX agentic attack tool has been used since August against companies and government agencies.",
+  "category": "ai",
+  "priority": 78,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "NPR",
+      "url": "https://www.npr.org/2026/11/29/nx-s1-6057155/college-board-hackers-ai-access-student-accounts",
+      "publishedAt": "2026-11-29T16:32:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/world/us/cyberattack-sat-administrator-college-board-exposed-user-data-organization-says-2026-11-28/",
+      "publishedAt": "2026-11-28T18:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-11-30T05:00:00Z",
+  "updatedAt": "2026-11-30T05:00:00Z",
+  "retrievedAt": "2026-11-30T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

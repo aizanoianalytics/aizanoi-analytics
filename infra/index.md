@@ -6,6 +6,7 @@ Scope: sanitized deployment and infrastructure references.
 
 - Infrastructure overview and reference inventory → [`README.md`](README.md)
 - Nginx site configuration and scoped security snippets → `nginx/`
+- Scheduled data jobs, their sandbox and failure alerts → `systemd/` (Kasaba Arena units: `../services/kasaba/ops/kasaba/systemd/`)
 - Hermes/server/deployment operator procedure → `../docs/HERMES_OPERATIONS.md`
 
 ## Before changing infrastructure

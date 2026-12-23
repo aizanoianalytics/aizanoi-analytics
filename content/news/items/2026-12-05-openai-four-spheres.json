@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-05-openai-four-spheres",
+  "title": "OpenAI publishes six papers claiming a disproof of the smooth 4D Poincaré conjecture",
+  "summary": "OpenAI's public maths repository added six manuscripts, led by a 177-page paper titled 'Exotic four-spheres detected by Khovanov homology', that claim to build four-spheres homeomorphic but not diffeomorphic to the standard one. The work, produced by an unreleased internal model and accompanied by Lean files, also claims infinitely many exotic four-spheres and a counterexample to the smooth unknotting conjecture for two-knots. OpenAI calls the papers raw research data, and no independent topologist had publicly assessed them by early Saturday.",
+  "category": "ai",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "OpenAI Math repository",
+      "url": "https://github.com/openai/math",
+      "publishedAt": "2026-12-04T16:00:00Z"
+    },
+    {
+      "publisher": "MLQ.ai",
+      "url": "https://mlq.ai/news/openai-posts-a-claimed-disproof-of-the-smooth-4d-poincare-conjecture/",
+      "publishedAt": "2026-12-05T03:15:00Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "mathematics",
+    "research"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-05T05:45:00Z",
+  "updatedAt": "2026-12-05T05:45:00Z",
+  "retrievedAt": "2026-12-05T05:35:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "2026-11-30-hugging-face-malicious-gguf-models",
+  "title": "Five poisoned GGUF models sat on Hugging Face and were downloaded thousands of times",
+  "summary": "Malspark scanned all 3.27 million public Hugging Face repositories and 572,184 chat templates without executing them, finding five malicious GGUF models with 2,428 downloads as of 27 November. Two carried a Windows remote-access trojan appended after the final tensor, armed by a chat template that printed a PowerShell line to extract it. The repositories were disabled by 29 November, after downloads passed 2,800. The platform counts downloads, not distinct people.",
+  "category": "technology",
+  "priority": 66,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "Malspark",
+      "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face",
+      "publishedAt": "2026-11-27T09:00:00Z"
+    },
+    {
+      "publisher": "MA-NO",
+      "url": "https://ma-no.org/en/security/five-malicious-gguf-models-amassed-2-428-downloads-on-hugging-face",
+      "publishedAt": "2026-11-29T12:00:00Z"
+    },
+    {
+      "publisher": "ITlab",
+      "url": "https://itlab.cl/en/gguf-models-malware-hugging-face-ollie",
+      "publishedAt": "2026-11-29T15:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-11-30T05:00:00Z",
+  "updatedAt": "2026-11-30T05:00:00Z",
+  "retrievedAt": "2026-11-30T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,26 @@
+# Şema-2 CSV/özet duman testi (iş 05): 1 tohum × 2 profil × 1 yıl.
+name = "kosu_v2"
+seeds = [102]
+years = 1
+verify_determinism = true
+
+[[conditions]]
+name = "Yalin"
+
+[[conditions]]
+name = "Tam_kasaba"
+[conditions.switches]
+power_status = true
+power_extortion = true
+power_patronage = true
+power_feuds = true
+power_family_reputation = true
+power_violence_guardrail = true
+craft_specialization = true
+craft_apprenticeship = true
+craft_guilds = true
+craft_price_review = true
+culture_learning = true
+culture_norms = true
+culture_networks = true
+culture_rituals = true

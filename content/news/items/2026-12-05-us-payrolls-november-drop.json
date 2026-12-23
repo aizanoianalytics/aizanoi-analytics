@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-05-us-payrolls-november-drop",
+  "title": "US employers shed 6,000 jobs in November as revisions cut deeper",
+  "summary": "Nonfarm payrolls fell by 6,000 in November, against expectations of an increase near 85,000, the Bureau of Labor Statistics reported. September and October were revised down by a combined 78,000, leaving the prior two months at 3,000 and 144,000. The unemployment rate slipped to 4.0% as the labour force shrank, average hourly earnings rose 0.2% on the month and 3.0% on the year, and manufacturing added 13,000 jobs while leisure and hospitality lost 31,000.",
+  "category": "economy-markets",
+  "priority": 80,
+  "sources": [
+    {
+      "publisher": "Fox Business",
+      "url": "https://www.foxbusiness.com/economy/us-jobs-report-november-2026",
+      "publishedAt": "2026-12-04T13:33:00Z"
+    },
+    {
+      "publisher": "Haver Analytics",
+      "url": "https://www.haver.com/articles/u-s-nonfarm-payrolls-unexpectedly-fell-in-november",
+      "publishedAt": "2026-12-04T15:00:00Z"
+    }
+  ],
+  "tags": [
+    "us-economy",
+    "jobs",
+    "federal-reserve"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-05T05:45:00Z",
+  "updatedAt": "2026-12-05T05:45:00Z",
+  "retrievedAt": "2026-12-05T05:35:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

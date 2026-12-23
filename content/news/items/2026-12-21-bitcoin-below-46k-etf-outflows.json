@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-21-bitcoin-below-46k-etf-outflows",
+  "title": "Bitcoin slips below $46,000 as ETF outflows and quantum fears weigh",
+  "summary": "Bitcoin fell 2.1% to $45,535 in Asian trading on Monday, leaving it down nearly 48% for the year. Investing.com reported US spot bitcoin ETFs lost about $902 million in the week ended December 18, ending a six-session outflow streak only with a small $12.6 million inflow on Friday. Traders also cited tighter monetary policy, with the Federal Reserve raising rates, and concern that quantum computing could eventually threaten the cryptography behind bitcoin. BusinessKorea put the CoinMarketCap fear-and-greed index at 13, in 'extreme fear' territory.",
+  "category": "economy-markets",
+  "priority": 64,
+  "sources": [
+    {
+      "publisher": "Investing.com",
+      "url": "https://www.investing.com/news/cryptocurrency-news/bitcoin-falls-below-46000-as-etf-outflows-security-fears-weigh-5097449",
+      "publishedAt": "2026-12-21T03:10:00Z"
+    },
+    {
+      "publisher": "BusinessKorea",
+      "url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=284236",
+      "publishedAt": "2026-12-21T00:41:11Z"
+    }
+  ],
+  "tags": [
+    "bitcoin",
+    "crypto",
+    "etf",
+    "markets"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-21T05:00:00Z",
+  "updatedAt": "2026-12-21T05:30:00Z",
+  "retrievedAt": "2026-12-21T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-04-news-corp-brave-dismissal",
+  "title": "News Corp and Brave drop their AI-scraping suit without a fair-use ruling",
+  "summary": "News Corp and Brave asked a San Francisco federal court on Wednesday to dismiss their lawsuit with prejudice, ending a dispute over whether the browser maker could scrape Wall Street Journal and New York Post articles and resell them for AI training. Brave sued first, arguing fair use, after a cease-and-desist letter; News Corp countersued in July and sought up to $150,000 per infringement. Neither a payment nor a licensing deal was disclosed, leaving the fair-use question unsettled.",
+  "category": "technology",
+  "priority": 64,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://money.usnews.com/investing/news/articles/2026-12-03/news-corp-brave-end-us-copyright-dispute-over-news-article-scraping-for-ai",
+      "publishedAt": "2026-12-03T23:00:00Z"
+    },
+    {
+      "publisher": "Channel NewsAsia",
+      "url": "https://www.channelnewsasia.com/business/news-corp-brave-end-us-copyright-dispute-over-news-article-scraping-ai-6603601",
+      "publishedAt": "2026-12-03T23:00:00Z"
+    },
+    {
+      "publisher": "MLQ.ai",
+      "url": "https://mlq.ai/news/news-corp-and-brave-end-their-court-fight-over-ai-scraping/",
+      "publishedAt": "2026-12-04T00:22:00Z"
+    }
+  ],
+  "tags": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-04T05:45:00Z",
+  "updatedAt": "2026-12-04T05:45:00Z",
+  "retrievedAt": "2026-12-04T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

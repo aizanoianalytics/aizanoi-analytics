@@ -1,0 +1,32 @@
+{
+  "id": "2026-11-29-iran-starlink-drone-operations-report",
+  "title": "Report says Iran used Starlink to help run drone attacks on US forces",
+  "category": "technology",
+  "priority": 60,
+  "summary": "The Washington Post reported that a classified assessment shared with US defence secretary Pete Hegseth described Iran using SpaceX's Starlink as a fallback communications link after American strikes degraded its networks, including to help oversee drone operations. TechCrunch reported the account, which links the service to a March drone strike on a base in Kuwait that killed six US service members. A Pentagon spokesperson said he was not aware the report existed; SpaceX tightened Starlink sales rules and paused its indirect reseller programme after the episode.",
+  "tags": [
+    "spacex",
+    "starlink",
+    "iran",
+    "satellite-internet"
+  ],
+  "sources": [
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/11/28/iran-reportedly-used-starlink-in-military-operations-against-u-s",
+      "publishedAt": "2026-11-28T22:28:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-11-29T05:40:00Z",
+  "updatedAt": "2026-11-29T05:40:00Z",
+  "retrievedAt": "2026-11-29T05:40:00Z",
+  "author": {
+    "name": "Aizanoi News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

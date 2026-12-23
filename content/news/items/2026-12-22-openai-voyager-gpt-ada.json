@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-22-openai-voyager-gpt-ada",
+  "title": "OpenAI opens Voyager early access for unreleased GPT-Ada model",
+  "summary": "OpenAI introduced Voyager, a program giving selected companies and research organizations access to unreleased models, starting with GPT-Ada. OpenAI says GPT-Ada designed a 64-bit RISC-V CPU core from a specification, meeting its performance, area and correctness criteria in 90% of runs, and wrote a JavaScript engine in two days with one engineer. Companies it cited include AMD, Shopify, Epic Games and Diode Computers. Axios reported Voyager involves multimillion-dollar access deals for frontier capabilities not yet public.",
+  "category": "ai",
+  "priority": 76,
+  "sources": [
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/voyager/",
+      "publishedAt": "2026-12-21T00:00:00Z"
+    },
+    {
+      "publisher": "Axios",
+      "url": "https://www.axios.com/2026/12/21/scoop-openai-anthropic-deals-unreleased-models",
+      "publishedAt": "2026-12-21T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "gpt-ada",
+    "voyager",
+    "models"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-22T05:00:00Z",
+  "updatedAt": "2026-12-22T05:30:00Z",
+  "retrievedAt": "2026-12-22T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

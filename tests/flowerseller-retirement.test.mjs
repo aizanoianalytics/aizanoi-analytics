@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { appById, canonicalAppId, searchableEntries } from '../frontend/js/v3/registry.js';
@@ -27,7 +28,9 @@ test('offline caches cannot resurrect Flowerseller static assets', () => {
   const worker = read('frontend/service-worker.js');
   assert.match(worker, /'\/js\/v3\/apps\/flowerseller'/);
   assert.match(worker, /'\/assets\/icons\/aizanoi-flowerseller\.svg'/);
-  assert.match(worker, /async function networkFirstStatic\(request\)[\s\S]*?isRetiredPath\(new URL\(request\.url\)\.pathname\)/);
+  assert.match(worker, /async function networkFirstStatic\(request,event\)[\s\S]*?isRetiredPath\(new URL\(request\.url\)\.pathname\)/);
   assert.match(worker, /if\(isRetiredPath\(url\.pathname\)\)throw error/);
-  assert.match(read('frontend/release.js'), /CACHE: 'aizanoi-os-shell-v4\.6\.1'/);
+  const context={};runInNewContext(read('frontend/release.js'),context);
+  assert.match(context.AIZANOI_RELEASE.VERSION,/^\d+\.\d+\.\d+$/);
+  assert.equal(context.AIZANOI_RELEASE.CACHE,`aizanoi-os-shell-v${context.AIZANOI_RELEASE.VERSION}`);
 });

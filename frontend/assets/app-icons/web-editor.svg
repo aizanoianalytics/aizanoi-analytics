@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Web Editor">
+<defs><linearGradient id="webeditorb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#343c55"/><stop offset="1" stop-color="#141827"/></linearGradient><linearGradient id="webeditors" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#webeditorb)"/>
+<rect x="15" y="23" width="66" height="50" rx="9" fill="#fff" fill-opacity=".1"/><path d="M15 32a9 9 0 0 1 9-9h48a9 9 0 0 1 9 9v4H15z" fill="#fff" fill-opacity=".28"/><path d="m35 46-9 8 9 8M61 46l9 8-9 8" fill="none" stroke="#6ce0ff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m51 43-7 22" stroke="#ffc46b" stroke-width="5" stroke-linecap="round"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#webeditors)" stroke-width="1.5"/>
+</svg>

@@ -48,7 +48,7 @@ test('Winamp keeps its playlist namespace module-owned', () => {
 test('Winamp capability adapter validates injection without concrete imports', () => {
   assert.doesNotMatch(adapter, /workspace\/(?:fs|dialog|sounds)\.js/);
   assert.match(adapter, /filesystem\.musicId/);
-  for (const method of ['readFileBlob', 'childrenOf', 'createFile']) {
+  for (const method of ['allNodes', 'readFileBlob', 'childrenOf', 'createFile']) {
     assert.match(adapter, new RegExp(`['"]${method}['"]`));
   }
 });

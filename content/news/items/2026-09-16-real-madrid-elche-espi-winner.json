@@ -1,16 +1,21 @@
 {
   "id": "2026-09-16-real-madrid-elche-espi-winner",
   "title": "Espi stoppage-time winner lifts Real Madrid level with Barcelona",
-  "summary": "Carlos Espi scored a 91st-minute winner to give Real Madrid a 3-2 victory at Elche on Tuesday and move the reigning La Liga champions level on points with Barcelona at the top of the table. Elche goalkeeper Matías Dituro's own goal and a Kylian Mbappé strike put Madrid two up before Abiel Osorio and Fer Niño equalised, only for Espi to tap in from Mbappé's cross at the back post to extend José Mourinho's side's winning start to the league campaign.",
+  "summary": "Carlos Espi scored a 91st-minute winner to give Real Madrid a 3-2 victory at Elche on Tuesday and move level on points at the top of La Liga with champions Barcelona, who have a game in hand. Elche goalkeeper Matías Dituro's own goal and a Kylian Mbappé strike put Madrid two up before Abiel Osorio and Fer Niño equalised, only for Espi to tap in from Mbappé's cross at the back post for José Mourinho's side, who had lost at Real Betis on 4 September.",
   "category": "football",
   "priority": 50,
   "publishedAt": "2026-09-16T08:30:00Z",
-  "updatedAt": "2026-09-16T08:30:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-16T08:25:00Z",
   "author": { "name": "News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version called Real Madrid the reigning champions with a winning start to the season; Barcelona won the 2025-26 title, and Madrid had lost at Real Betis on 4 September.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["football", "la-liga", "real-madrid", "elche"],
   "sources": [
     {

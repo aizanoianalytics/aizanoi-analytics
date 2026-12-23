@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-07-nsa-ai-cryptography-curbs",
+  "title": "NSA weighs clearances and review for AI cryptography research",
+  "summary": "The US National Security Agency has circulated draft rules that would tighten control of AI-assisted cryptography research, including security clearances for researchers, limits on what commercial models may attempt and pre-publication review of significant findings, Reuters reported. Google, OpenAI and Anthropic have already paused or restricted such work at the agency's request. The proposals follow the labs' 5 December disclosure of weaknesses in some internet cryptography found by unreleased models.",
+  "category": "ai",
+  "priority": 88,
+  "sources": [
+    {
+      "publisher": "Digital Today",
+      "url": "https://www.digitaltoday.co.kr/en/view/135947/us-nsa-tightens-controls-on-ai-cryptography-research-google-openai-anthropic-halt-or-pause",
+      "publishedAt": "2026-12-07T03:59:00Z"
+    },
+    {
+      "publisher": "OnchainBeat",
+      "url": "https://onchainbeat.com/news/2026/12/nsa-weighs-curbs-on-ai-cryptography-research-reuters-says",
+      "publishedAt": "2026-12-06T12:00:00Z"
+    }
+  ],
+  "tags": [
+    "nsa",
+    "cryptography",
+    "ai-safety"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-07T05:40:00Z",
+  "updatedAt": "2026-12-07T05:40:00Z",
+  "retrievedAt": "2026-12-07T05:45:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -85,7 +85,7 @@ test('Camera module requests video only, reveals live preview and stops all medi
     ], 'photo capture must never request microphone permission');
     assert.ok(active.liveTracks > 0, 'Camera start must create a live video track');
     assert.match(active.status, /^Camera active/);
-    assert.match(active.privacy, /Audio is not requested, recorded or uploaded/i);
+    assert.match(active.privacy, /No sound is recorded, and nothing is uploaded/i);
     assert.equal(active.offPanelHidden, true, 'Camera off panel must carry the hidden state after the stream attaches');
     assert.equal(active.offPanelDisplay, 'none', 'Camera off panel must not cover the live preview');
     assert.equal(active.offPanelHasDisplayClass, false, 'Camera off display class must be removed while live');

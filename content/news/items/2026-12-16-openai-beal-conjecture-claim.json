@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-16-openai-beal-conjecture-claim",
+  "title": "OpenAI posts model-produced proof claim for Beal's conjecture",
+  "summary": "OpenAI posted a manuscript dated December 14 claiming a proof of Beal's conjecture, a 1993 number-theory problem with a $1 million prize, alongside a Lean formalization that its repository says proves the result and derives Fermat's Last Theorem. OpenAI described the release as raw research data and cautioned that unformalized results could have issues; the Lean proof follows a different argument from the paper. No independent check of the Lean formalization had been posted as of December 15 morning.",
+  "category": "ai",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "OpenAI (GitHub)",
+      "url": "https://github.com/openai/math",
+      "publishedAt": "2026-12-15T07:46:00Z"
+    },
+    {
+      "publisher": "Unite.AI",
+      "url": "https://www.unite.ai/openai-releases-model-generated-proof-of-beals-conjecture/",
+      "publishedAt": "2026-12-15T12:00:00Z"
+    },
+    {
+      "publisher": "MLQ.ai",
+      "url": "https://mlq.ai/news/openai-posts-a-claimed-proof-of-beals-conjecture-a-1m-prize-problem/",
+      "publishedAt": "2026-12-15T10:00:00Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "mathematics",
+    "formal-verification",
+    "ai-research"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-16T05:00:00Z",
+  "updatedAt": "2026-12-16T05:20:00Z",
+  "retrievedAt": "2026-12-16T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

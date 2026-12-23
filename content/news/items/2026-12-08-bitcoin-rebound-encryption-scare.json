@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-08-bitcoin-rebound-encryption-scare",
+  "title": "Bitcoin steadies near $47,500 after its worst week since 2022",
+  "summary": "Bitcoin rebounded to about $47,500 on Monday after touching $40,953 on Saturday, its lowest since January 2024 and a fall of more than 20% on the week, the steepest since Three Arrows Capital collapsed in 2022. Weekend futures liquidations reached $5.6 billion, on-chain realised losses hit a record $8.1 billion and US spot ETFs shed about $536 million on Friday. The trigger was the encryption scare around frontier AI models, which OpenAI and Anthropic partly calmed on Saturday. Standard Chartered cut its 2027 target to $100,000.",
+  "category": "economy-markets",
+  "priority": 70,
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/5f374b32b07b/world/china/bitcoin-hovers-lowest-almost-3-years-hurt-by-ai-threat-encryption-2026-12-07/",
+      "publishedAt": "2026-12-07T01:41:00Z"
+    },
+    {
+      "publisher": "CoinDesk",
+      "url": "https://www.coindesk.com/markets/2026/12/07/bitcoin-selloff-triggers-biggest-liquidations-since-2021-as-losses-hit-records",
+      "publishedAt": "2026-12-07T16:47:00Z"
+    }
+  ],
+  "tags": [
+    "bitcoin",
+    "crypto",
+    "liquidations",
+    "encryption"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-08T04:45:00Z",
+  "updatedAt": "2026-12-08T05:02:00Z",
+  "retrievedAt": "2026-12-08T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

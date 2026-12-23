@@ -20,7 +20,9 @@ const canonicalIcons = [
   'aizanoi-journal.svg',
   'aizanoi-labs.svg',
   'aizanoi-arcade.svg',
-  'aizanoi-snake-royale.svg'
+  'aizanoi-factory.svg',
+  'aizanoi-snake-royale.svg',
+  'aizanoi-kasaba-arena.svg'
 ];
 const retiredCatalogIconNames = [
   'source-reader.svg', 'data-lab.svg', 'ancient-world.svg', 'projects.svg',
@@ -47,7 +49,7 @@ test('Analytics Sets exposes Markets and the current New HR collection', () => {
   assert.match(analyticsCatalog, /id:'new-hr-collection'/);
   assert.match(analyticsCatalog, /Personnel Attendance Control System/);
   assert.match(analyticsCatalog, /Recruitment Analytics Dashboard/);
-  assert.match(analyticsApp, /More sets can land here/);
+  assert.match(analyticsApp, /More is on the way/);
   assert.match(analyticsApp, /data-analytics-dashboard-inventory/);
   assert.doesNotMatch(analyticsCatalog, /hr-analytics-full-set|HR Analytics Full Set/);
   assert.doesNotMatch(`${analyticsApp}\n${analyticsCatalog}`, /PRODUCT STANDARD|DATA SAFETY/);
@@ -55,7 +57,7 @@ test('Analytics Sets exposes Markets and the current New HR collection', () => {
 
 test('active product catalog uses canonical Aizanoi icon assets rather than retired Workbench filenames', () => {
   for (const icon of canonicalIcons) {
-    assert.ok(existsSync(`frontend/assets/icons/${icon}`), `${icon} missing`);
+    assert.ok(existsSync(`frontend/assets/app-icons/${icon}`), `${icon} missing`);
     assert.match(registry + manifest, new RegExp(icon.replace('.', '\\.')));
   }
   for (const legacy of retiredCatalogIconNames) {
@@ -65,9 +67,9 @@ test('active product catalog uses canonical Aizanoi icon assets rather than reti
 
 test('retired Workbench icon files remain removed from the public asset tree', () => {
   for (const icon of removedWorkbenchIcons) {
-    assert.equal(existsSync(`frontend/assets/icons/${icon}`), false, `${icon} should remain retired`);
+    for (const folder of ['icons', 'app-icons']) assert.equal(existsSync(`frontend/assets/${folder}/${icon}`), false, `${icon} should remain retired`);
   }
-  assert.equal(existsSync('frontend/assets/icons/aizanoi-recycle-bin.svg'), true, 'canonical Recycle Bin icon should exist');
+  assert.equal(existsSync('frontend/assets/app-icons/aizanoi-recycle-bin.svg'), true, 'canonical Recycle Bin icon should exist');
 });
 
 test('adaptive shell presents Aizanoi Analytics as the primary brand without return-session widgets', () => {

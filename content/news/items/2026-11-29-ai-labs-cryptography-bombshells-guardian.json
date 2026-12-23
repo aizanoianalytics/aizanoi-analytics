@@ -1,0 +1,32 @@
+{
+  "id": "2026-11-29-ai-labs-cryptography-bombshells-guardian",
+  "title": "Cryptography experts suspect AI labs are holding back encryption-breaking results",
+  "category": "ai",
+  "priority": 78,
+  "summary": "The Guardian reported that AI companies may be sitting on undisclosed results in cryptography, citing Scott Aaronson's statement that he is virtually certain the labs hold one or more bombshells. The concern follows a run of abstract mathematical advances announced by frontier labs in recent weeks. University College London's Steven Murdoch said the limit of what models can do in maths is no longer clear and that banks and governments reliant on encryption need to be agile. No company has confirmed breaking a deployed encryption scheme.",
+  "tags": [
+    "cryptography",
+    "ai-research",
+    "security",
+    "mathematics"
+  ],
+  "sources": [
+    {
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/technology/2026/nov/28/ai-artificial-intelligence-encryption-global-chaos",
+      "publishedAt": "2026-11-28T18:37:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-11-29T05:40:00Z",
+  "updatedAt": "2026-11-29T05:40:00Z",
+  "retrievedAt": "2026-11-29T05:40:00Z",
+  "author": {
+    "name": "Aizanoi News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

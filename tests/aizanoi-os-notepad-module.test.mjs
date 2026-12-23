@@ -32,7 +32,7 @@ test('canonical registry loads Notepad only through its module public entry and 
 
 test('private Notepad logic depends on capabilities rather than Workspace implementation paths', () => {
   assert.doesNotMatch(privateApp, /workspace\/(?:fs|dialog|sounds)\.js/);
-  assert.match(privateApp, /filesystem\.getNode/);
+  assert.match(privateApp, /filesystem\.locateNode/);
   assert.match(privateApp, /dialog\.confirm/);
   assert.match(privateApp, /notifications\.notify/);
   assert.match(privateApp, /sound\.play/);

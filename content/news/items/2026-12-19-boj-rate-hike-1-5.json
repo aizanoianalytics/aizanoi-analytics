@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-19-boj-rate-hike-1-5",
+  "title": "Bank of Japan raises its policy rate to 1.5%, a 31-year high",
+  "summary": "The Bank of Japan raised its target for the unsecured overnight call rate by a quarter point to around 1.5% on a 7-2 vote, its third increase of the year after moves in June and September and the highest level in 31 years. The decision closed a year in which the central bank declared an end to deflation. The dollar eased against the yen, with USD/JPY down 0.22% at 161.79 in late trading.",
+  "category": "economy-markets",
+  "priority": 74,
+  "sources": [
+    {
+      "publisher": "Central Banking",
+      "url": "https://www.centralbanking.com/central-banks/monetary-policy/monetary-policy-decisions/7978250/boj-tightens-policy-as-expected-rounding-out-historic-year",
+      "publishedAt": "2026-12-18T06:00:00Z"
+    },
+    {
+      "publisher": "AP (via Yahoo Finance)",
+      "url": "https://ca.finance.yahoo.com/news/japans-central-bank-raises-benchmark-031008427.html",
+      "publishedAt": "2026-12-18T04:00:00Z"
+    }
+  ],
+  "tags": [
+    "bank-of-japan",
+    "rates",
+    "yen",
+    "monetary-policy"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-19T05:00:00Z",
+  "updatedAt": "2026-12-19T05:05:00Z",
+  "retrievedAt": "2026-12-19T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

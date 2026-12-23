@@ -21,13 +21,13 @@ const root = read('frontend/index.html');
 const serviceWorker = read('frontend/service-worker.js');
 
 test('desktop keeps the five core apps and promotes a curated utility set', () => {
-  assert.match(brandPlatform, /const DESKTOP=Object\.freeze\(\[\.\.\.PINNED,'labs','markets','browser','notepad','web-editor','calculator','camera','winamp','games','dungeon','snake-royale','recycle-bin','workspace'\]\)/);
-  assert.match(registry, /id:'recycle-bin'.*icon:'\/assets\/icons\/aizanoi-recycle-bin\.svg'/s);
-  assert.match(registry, /id:'camera'.*icon:'\/assets\/icons\/camera\.svg'/s);
-  assert.match(registry, /id:'winamp'.*icon:'\/assets\/icons\/winamp\.svg'/s);
-  assert.match(registry, /id:'browser'.*icon:'\/assets\/icons\/browser\.svg'/s);
+  assert.match(brandPlatform, /const DESKTOP=Object\.freeze\(\[\.\.\.PINNED,'labs','markets','browser','notepad','web-editor','calculator','camera','winamp','games','factory','snake-royale','kasaba-arena','magaza-studyosu','football-centre','leylek-yolu','recycle-bin','workspace'\]\)/);
+  assert.match(registry, /id:'recycle-bin'.*icon:'\/assets\/app-icons\/aizanoi-recycle-bin\.svg'/s);
+  assert.match(registry, /id:'camera'.*icon:'\/assets\/app-icons\/camera\.svg'/s);
+  assert.match(registry, /id:'winamp'.*icon:'\/assets\/app-icons\/winamp\.svg'/s);
+  assert.match(registry, /id:'browser'.*icon:'\/assets\/app-icons\/browser\.svg'/s);
   assert.match(registry, /id:'web-editor'.*label:'Aizanoi Web Editor'/s);
-  for (const icon of ['aizanoi-recycle-bin.svg', 'camera.svg', 'winamp.svg', 'browser.svg']) assert.ok(existsSync(`frontend/assets/icons/${icon}`));
+  for (const icon of ['aizanoi-recycle-bin.svg', 'camera.svg', 'winamp.svg', 'browser.svg']) assert.ok(existsSync(`frontend/assets/app-icons/${icon}`));
 });
 
 test('Analytics has one canonical catalog consumed by both public surfaces', () => {
@@ -97,7 +97,7 @@ test('Winamp play resumes a persisted playlist by resolving the first track', ()
 
 test('Workspace multi-node writes use one serialized read-write mutation transaction', () => {
   assert.match(workspaceFs, /async function mutateNodes\(mutator\)/);
-  assert.match(workspaceFs, /db\.transaction\(STORE, 'readwrite'\)/);
+  assert.match(workspaceFs, /transact\('readwrite', \(store/);
   assert.match(workspaceFs, /return mutateNodes\(\(map, ops\) =>/);
 });
 

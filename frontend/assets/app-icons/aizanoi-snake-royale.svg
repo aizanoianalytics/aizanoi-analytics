@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="AI Snake Royale">
+<defs><linearGradient id="snakeroyaleb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3348"/><stop offset="1" stop-color="#0a1826"/></linearGradient><linearGradient id="snakeroyales" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="96" height="96" rx="23" fill="url(#snakeroyaleb)"/>
+<path d="M25 70h34a11 11 0 0 0 0-22H39a11 11 0 0 1 0-22h27" fill="none" stroke="#4fe3a4" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="67" cy="23.5" r="2.6" fill="#0a1826"/><circle cx="24" cy="38" r="5.5" fill="#ff6b5e"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22.25" fill="none" stroke="url(#snakeroyales)" stroke-width="1.5"/>
+</svg>

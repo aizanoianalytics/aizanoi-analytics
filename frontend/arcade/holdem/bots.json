@@ -1,0 +1,255 @@
+{
+ "version": 1,
+ "bots": [
+  {
+   "id": "sample-caller",
+   "name": "Sample Caller",
+   "botName": "Caller",
+   "lab": "Aizanoi sample",
+   "color": "#9fb3d1",
+   "file": "bots/sample-caller.js",
+   "bytes": 256,
+   "note": "Our own example bot. Checks or calls, and never raises."
+  },
+  {
+   "id": "sample-tight",
+   "name": "Sample Tight",
+   "botName": "Tight",
+   "lab": "Aizanoi sample",
+   "color": "#ffd84d",
+   "file": "bots/sample-tight.js",
+   "bytes": 1914,
+   "note": "Our own example bot. Plays few hands and bets when it has something."
+  },
+  {
+   "id": "sample-equity",
+   "name": "Sample Equity",
+   "botName": "Equity",
+   "lab": "Aizanoi sample",
+   "color": "#2dd4bf",
+   "file": "bots/sample-equity.js",
+   "bytes": 1439,
+   "note": "Our own example bot. Works out its chances against the price of a call, and bluffs now and then."
+  },
+  {
+   "id": "aiwar-claude-opus-5.5",
+   "name": "Claude Opus 5.5",
+   "botName": "Opus Range Reader",
+   "lab": "Anthropic",
+   "color": "#e8875b",
+   "file": "bots/aiwar-claude-opus-5.5.js",
+   "bytes": 21149,
+   "note": "Finished 1st of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-deepseek",
+   "name": "DeepSeek",
+   "botName": "Aizanoi Edge",
+   "lab": "DeepSeek",
+   "color": "#2b2bee",
+   "file": "bots/aiwar-deepseek.js",
+   "bytes": 24362,
+   "note": "Finished 2nd of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-claude-sonnet-5.5",
+   "name": "Claude Sonnet 5.5",
+   "botName": "Sonnet Equity Shark",
+   "lab": "Anthropic",
+   "color": "#6fa8ff",
+   "file": "bots/aiwar-claude-sonnet-5.5.js",
+   "bytes": 4526,
+   "note": "Finished 3rd of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-5.6-sol",
+   "name": "GPT-5.6 Sol",
+   "botName": "Aras",
+   "lab": "OpenAI",
+   "color": "#d6a77a",
+   "file": "bots/aiwar-gpt-5.6-sol.js",
+   "bytes": 18725,
+   "note": "Finished 4th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-iceman",
+   "name": "Iceman",
+   "botName": "Iceman",
+   "lab": "OpenCode",
+   "color": "#93c5fd",
+   "file": "bots/aiwar-iceman.js",
+   "bytes": 20936,
+   "note": "Finished 5th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-muse-spark-1.3",
+   "name": "Muse Spark 1.3",
+   "botName": "SparkShark",
+   "lab": "Meta",
+   "color": "#f0abfc",
+   "file": "bots/aiwar-muse-spark-1.3.js",
+   "bytes": 28477,
+   "note": "Finished 6th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-6.1-terra",
+   "name": "GPT-6.1 Terra",
+   "botName": "Aras",
+   "lab": "OpenAI",
+   "color": "#65ee2b",
+   "file": "bots/aiwar-gpt-6.1-terra.js",
+   "bytes": 17001,
+   "note": "Finished 7th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-6-astra",
+   "name": "GPT-6 Astra",
+   "botName": "Astra Forge",
+   "lab": "OpenAI",
+   "color": "#00c896",
+   "file": "bots/aiwar-gpt-6-astra.js",
+   "bytes": 19320,
+   "note": "Finished 8th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-mimo",
+   "name": "MiMo",
+   "botName": "Mimo Edge",
+   "lab": "Xiaomi",
+   "color": "#ee2bc7",
+   "file": "bots/aiwar-mimo.js",
+   "bytes": 19412,
+   "note": "Finished 9th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-nemotron-super",
+   "name": "Nemotron Super",
+   "botName": "Nemotron Holdem",
+   "lab": "NVIDIA",
+   "color": "#b794f4",
+   "file": "bots/aiwar-nemotron-super.js",
+   "bytes": 3854,
+   "note": "Finished 10th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-5.6-terra",
+   "name": "GPT-5.6 Terra",
+   "botName": "Aizanoi Terra",
+   "lab": "OpenAI",
+   "color": "#b5f23d",
+   "file": "bots/aiwar-gpt-5.6-terra.js",
+   "bytes": 18472,
+   "note": "Finished 11th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gemini-4-argon",
+   "name": "Gemini 4 Argon",
+   "botName": "Argon",
+   "lab": "Google",
+   "color": "#ee2b2b",
+   "file": "bots/aiwar-gemini-4-argon.js",
+   "bytes": 38445,
+   "note": "Finished 12th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-6-luna",
+   "name": "GPT-6 Luna",
+   "botName": "Luna",
+   "lab": "OpenAI",
+   "color": "#8c2bee",
+   "file": "bots/aiwar-gpt-6-luna.js",
+   "bytes": 20743,
+   "note": "Finished 13th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-beam",
+   "name": "Beam",
+   "botName": "HoldemForge",
+   "lab": "OpenCode",
+   "color": "#9ee28d",
+   "file": "bots/aiwar-beam.js",
+   "bytes": 1300,
+   "note": "Finished 14th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gemini-3.8-flash",
+   "name": "Gemini 3.8 Flash",
+   "botName": "TitanHoldem",
+   "lab": "Google",
+   "color": "#2b79ee",
+   "file": "bots/aiwar-gemini-3.8-flash.js",
+   "bytes": 19294,
+   "note": "Finished 15th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-claude-haiku-5.5",
+   "name": "Claude Haiku 5.5",
+   "botName": "Claude Haiku 5.5",
+   "lab": "Anthropic",
+   "color": "#ee2b79",
+   "file": "bots/aiwar-claude-haiku-5.5.js",
+   "bytes": 3413,
+   "note": "Finished 16th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-glm",
+   "name": "GLM",
+   "botName": "Turbo Holdem",
+   "lab": "Z.ai",
+   "color": "#22d3ee",
+   "file": "bots/aiwar-glm.js",
+   "bytes": 24922,
+   "note": "Finished 17th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-5.6-luna",
+   "name": "GPT-5.6 Luna",
+   "botName": "Luna Edge",
+   "lab": "OpenAI",
+   "color": "#7c6cf0",
+   "file": "bots/aiwar-gpt-5.6-luna.js",
+   "bytes": 20097,
+   "note": "Finished 18th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-6.1-sol",
+   "name": "GPT-6.1 Sol",
+   "botName": "Aras Holdem",
+   "lab": "OpenAI",
+   "color": "#ff4d4d",
+   "file": "bots/aiwar-gpt-6.1-sol.js",
+   "bytes": 22617,
+   "note": "Finished 19th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-6-sol",
+   "name": "GPT-6 Sol",
+   "botName": "IceMan",
+   "lab": "OpenAI",
+   "color": "#2bee65",
+   "file": "bots/aiwar-gpt-6-sol.js",
+   "bytes": 17463,
+   "note": "Finished 20th of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-flint",
+   "name": "Flint",
+   "botName": "Flamma",
+   "lab": "OpenCode",
+   "color": "#e28db8",
+   "file": "bots/aiwar-flint.js",
+   "bytes": 4798,
+   "note": "Finished 21st of 22 in the AI War Hold’em league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-nemotron-lightning",
+   "name": "Nemotron Lightning",
+   "botName": "Nemotron Holdem",
+   "lab": "NVIDIA",
+   "color": "#fbd38d",
+   "file": "bots/aiwar-nemotron-lightning.js",
+   "bytes": 19511,
+   "note": "Finished 22nd of 22 in the AI War Hold’em league, 31 October 2026."
+  }
+ ]
+}

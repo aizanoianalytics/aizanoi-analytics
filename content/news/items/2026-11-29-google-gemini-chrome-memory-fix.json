@@ -1,0 +1,32 @@
+{
+  "id": "2026-11-29-google-gemini-chrome-memory-fix",
+  "title": "Google says it has fixed the Gemini memory bug that ate gigabytes in Chrome",
+  "category": "technology",
+  "priority": 56,
+  "summary": "Google's support account confirmed that a long-running fault which caused Gemini's web app to consume several gigabytes of memory in Chrome has been resolved, after users posted screenshots of single tabs using more than 5GB. Reports described memory climbing with session time rather than conversation length. Google did not explain the cause or the fix, and independent verification of the change is still lacking; users were asked to report any remaining high memory use.",
+  "tags": [
+    "google",
+    "gemini",
+    "chrome",
+    "software-quality"
+  ],
+  "sources": [
+    {
+      "publisher": "9to5Google",
+      "url": "https://9to5google.com/2026/11/27/google-gemini-chrome-ram-usage-error",
+      "publishedAt": "2026-11-27T00:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-11-29T05:40:00Z",
+  "updatedAt": "2026-11-29T05:40:00Z",
+  "retrievedAt": "2026-11-29T05:40:00Z",
+  "author": {
+    "name": "Aizanoi News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

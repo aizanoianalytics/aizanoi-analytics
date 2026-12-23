@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-04-f5-zenity-agent-security",
+  "title": "F5 pays about $700 million to police what AI agents actually do",
+  "summary": "F5 said on Thursday it will buy Zenity, an AI agent security and governance firm, for about $700 million on a cash-free, debt-free basis, plus retention equity. The deal is expected to close in F5's fiscal second quarter and will be funded with cash and a term loan of up to $500 million. F5 lifted fiscal 2027 revenue growth guidance to 9-10% but cut adjusted earnings guidance to $17.25-$17.55 a share, citing roughly a one-point hit to operating margin.",
+  "category": "technology",
+  "priority": 66,
+  "sources": [
+    {
+      "publisher": "F5",
+      "url": "https://www.f5.com/company/news/press-releases/f5-to-acquire-ai-agent-security-leader-zenity",
+      "publishedAt": "2026-12-03T21:00:00Z"
+    },
+    {
+      "publisher": "MarketWatch",
+      "url": "https://www.marketwatch.com/story/f5-agrees-to-buy-zenity-for-about-700m-in-ai-agent-security-deal-02129b7d",
+      "publishedAt": "2026-12-03T23:19:00Z"
+    },
+    {
+      "publisher": "MLQ.ai",
+      "url": "https://mlq.ai/news/f5-to-buy-ai-agent-security-firm-zenity-for-700m-cuts-profit-outlook/",
+      "publishedAt": "2026-12-04T04:13:00Z"
+    }
+  ],
+  "tags": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-04T05:45:00Z",
+  "updatedAt": "2026-12-04T05:45:00Z",
+  "retrievedAt": "2026-12-04T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

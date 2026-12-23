@@ -1,0 +1,260 @@
+/* Aizanoi Arcade cabinets. Loaded by games/src/app.js while Arcade is open and removed on close.
+   Every rule is scoped to .az-arcade; nothing here may touch :root, html, body or *. */
+.az-arcade .ag-cab {
+  --ag-accent: #7ff0c8;
+  --ag-accent-ink: #052a1f;
+  --ag-edge: rgba(157, 178, 220, .22);
+  --ag-text: #eef3ff;
+  --ag-muted: #9aaac6;
+  width: min(100%, 460px);
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--ag-edge);
+  border-radius: 20px;
+  background: linear-gradient(160deg, #18233d, #0d1426 78%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .28), inset 0 1px rgba(255, 255, 255, .06);
+  color: var(--ag-text);
+  font-family: var(--az-font-ui, system-ui, sans-serif);
+}
+.az-arcade .ag-cab[data-game="mines"] { --ag-accent: #ffc15f; --ag-accent-ink: #321f00; width: fit-content; }
+.az-arcade .ag-cab[data-game="brick"] { --ag-accent: #7cc7ff; --ag-accent-ink: #04233d; }
+.az-arcade .ag-cab[data-game="blockfall"] { --ag-accent: #c7a2ff; --ag-accent-ink: #25104a; width: min(100%, 500px); }
+
+.az-arcade .ag-hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.az-arcade .ag-stat {
+  flex: 1 1 88px;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--ag-edge);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .04);
+}
+.az-arcade .ag-stat > span { color: var(--ag-muted); font: 650 11px/1.2 var(--az-font-ui, system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
+.az-arcade .ag-stat > output {
+  color: var(--ag-accent);
+  font: 750 22px/1.1 var(--az-font-mono, ui-monospace, "SFMono-Regular", Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+
+.az-arcade .ag-screen {
+  position: relative;
+  border: 1px solid var(--ag-edge);
+  border-radius: 14px;
+  background: #050a12;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .03), 0 0 28px color-mix(in srgb, var(--ag-accent) 14%, transparent);
+}
+.az-arcade .ag-screen canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.az-arcade .ag-screen canvas:focus-visible { outline: 3px solid var(--ag-accent); outline-offset: -3px; }
+
+.az-arcade .ag-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ag-muted); font: 600 12px/1.2 var(--az-font-ui, system-ui, sans-serif); }
+.az-arcade .ag-best b { margin-right: 4px; color: var(--ag-muted); font-weight: 650; letter-spacing: .06em; text-transform: uppercase; font-size: 11px; }
+.az-arcade .ag-best [data-game-best] { color: var(--ag-text); font: 700 14px var(--az-font-mono, ui-monospace, Consolas, monospace); }
+.az-arcade .ag-spacer { flex: 1 1 0; }
+
+.az-arcade .ag-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--ag-edge);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .07);
+  color: var(--ag-text);
+  font: 700 13px/1 var(--az-font-ui, system-ui, sans-serif);
+  cursor: pointer;
+  transition: background var(--az-motion-fast, .15s), border-color var(--az-motion-fast, .15s), transform var(--az-motion-fast, .15s);
+}
+.az-arcade .ag-btn:hover { border-color: var(--ag-accent); background: rgba(255, 255, 255, .12); }
+.az-arcade .ag-btn:active { transform: translateY(1px); }
+.az-arcade .ag-btn:focus-visible { outline: 3px solid var(--ag-accent); outline-offset: 2px; }
+.az-arcade .ag-btn[aria-pressed="true"] { background: var(--ag-accent); border-color: var(--ag-accent); color: var(--ag-accent-ink); }
+
+.az-arcade .ag-status { margin: 0; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); color: var(--ag-muted); font: 500 13px/1.45 var(--az-font-ui, system-ui, sans-serif); }
+.az-arcade .ag-status strong { color: var(--ag-text); }
+.az-arcade .ag-status[data-tone="good"] strong { color: #7ff0c8; }
+.az-arcade .ag-status[data-tone="bad"] strong { color: #ff9b8f; }
+.az-arcade .ag-cab kbd {
+  display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1px solid var(--ag-edge); border-bottom-width: 2px; border-radius: 6px;
+  background: rgba(255, 255, 255, .06); color: var(--ag-text); font: 600 11px/1.4 var(--az-font-mono, ui-monospace, Consolas, monospace); text-align: center;
+}
+.az-arcade .ag-hint { margin: 0; color: var(--ag-muted); font: 500 12px/1.5 var(--az-font-ui, system-ui, sans-serif); text-align: center; }
+.az-arcade .ag-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+.az-arcade .ag-loading { display: grid; place-items: center; min-height: 220px; color: var(--ag-muted, #9aaac6); font: 600 14px var(--az-font-ui, system-ui, sans-serif); }
+
+/* Survey Mines */
+.az-arcade .ag-mines-board { max-width: 100%; overflow: auto; padding: 6px; border: 1px solid var(--ag-edge); border-radius: 14px; background: #0a1020; overscroll-behavior: contain; }
+.az-arcade .ag-mines-grid { --ag-cell: 34px; display: grid; grid-template-columns: repeat(var(--ag-cols), var(--ag-cell)); gap: 3px; width: max-content; margin: 0 auto; touch-action: manipulation; }
+@media (pointer: coarse) { .az-arcade .ag-mines-grid { --ag-cell: 44px; } }
+.az-arcade .ag-cell {
+  width: var(--ag-cell); height: var(--ag-cell); padding: 0; display: grid; place-items: center;
+  border: 1px solid rgba(157, 178, 220, .28); border-radius: 8px; background: linear-gradient(160deg, #31405f, #222e48);
+  color: #ff8a7a; font: 800 17px/1 var(--az-font-mono, ui-monospace, Consolas, monospace); cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.az-arcade .ag-cell:hover:not([data-open]) { border-color: var(--ag-accent); background: linear-gradient(160deg, #3b4c70, #28365a); }
+.az-arcade .ag-cell:focus-visible { outline: 3px solid var(--ag-accent); outline-offset: 1px; z-index: 1; }
+.az-arcade .ag-cell[data-flag] { background: linear-gradient(160deg, #5b4720, #3c2f15); border-color: #ffc15f; }
+.az-arcade .ag-cell[data-open] { background: #0f1729; border-color: rgba(157, 178, 220, .1); cursor: default; }
+.az-arcade .ag-cell[data-mine] { background: radial-gradient(circle, #ff7770 0, #b32231 78%); border-color: #ff9b8f; color: #2a0509; }
+.az-arcade .ag-cell[data-n="1"] { color: #6db5ff; }
+.az-arcade .ag-cell[data-n="2"] { color: #6ee59b; }
+.az-arcade .ag-cell[data-n="3"] { color: #ff8a7a; }
+.az-arcade .ag-cell[data-n="4"] { color: #b9a4ff; }
+.az-arcade .ag-cell[data-n="5"] { color: #ffb86b; }
+.az-arcade .ag-cell[data-n="6"] { color: #5fe3e3; }
+.az-arcade .ag-cell[data-n="7"] { color: #e6ecf8; }
+.az-arcade .ag-cell[data-n="8"] { color: #9aaac6; }
+
+/* Blockfall */
+.az-arcade .ag-bf { display: grid; grid-template-columns: minmax(0, calc(min(52vh, 520px) / 2)) minmax(104px, 128px); justify-content: center; gap: 12px; align-items: start; }
+.az-arcade .ag-side { display: grid; gap: 8px; align-content: start; }
+.az-arcade .ag-next { padding: 8px; border: 1px solid var(--ag-edge); border-radius: 12px; background: rgba(255, 255, 255, .04); display: grid; gap: 6px; justify-items: center; }
+.az-arcade .ag-next > span { color: var(--ag-muted); font: 650 11px/1.2 var(--az-font-ui, system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
+.az-arcade .ag-next canvas { width: 80px; height: 80px; }
+.az-arcade .ag-side .ag-btn { width: 100%; padding: 0 8px; }
+.az-arcade .ag-side .ag-stat { flex: none; }
+@media (max-width: 420px) {
+  .az-arcade .ag-cab { padding: 10px; border-radius: 16px; }
+  .az-arcade .ag-bf { grid-template-columns: minmax(0, calc(min(52vh, 520px) / 2)) 96px; gap: 8px; }
+  .az-arcade .ag-btn { padding: 0 12px; }
+  .az-arcade .ag-next canvas { width: 64px; height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .az-arcade .ag-btn { transition: none; }
+  .az-arcade .ag-btn:active { transform: none; }
+}
+
+/* Sudoku: a compact, semantic 9×9 board with a separate large touch keypad. */
+.az-arcade .sd-cab { width: min(100%, 500px); }
+.az-arcade .sd-toolbar, .az-arcade .sd-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.az-arcade .sd-toolbar label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #eef3ff; font-size: 14px; }
+.az-arcade .sd-toolbar select { min-height: 44px; background: #18233d; color: #eef3ff; border: 1px solid #9aaac6; border-radius: 10px; padding: 0 8px; font: inherit; }
+.az-arcade .sd-board { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); border: 3px solid #b9c9eb; width: 100%; aspect-ratio: 1; background: #fff; }
+.az-arcade .sd-row { display: contents; }
+.az-arcade .sd-cell { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-right: 1px solid #aebcce; border-bottom: 1px solid #aebcce; border-radius: 0; background: #f8fbff; color: #174b9d; font: 600 clamp(16px, 3vw, 25px)/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+.az-arcade .sd-cell[data-fixed="true"] { background: #dfe8f4; color: #172b46; font-weight: 800; }
+.az-arcade .sd-cell.sd-right { border-right: 3px solid #536a89; }
+.az-arcade .sd-cell.sd-bottom { border-bottom: 3px solid #536a89; }
+.az-arcade .sd-cell[aria-selected="true"] { background: #c8dcff; box-shadow: inset 0 0 0 3px #2161bb; }
+.az-arcade .sd-cell:focus-visible { outline: 3px solid #174b9d; outline-offset: -3px; z-index: 1; }
+.az-arcade .sd-cell[aria-invalid="true"] { background: #ffe0dc; color: #951e23; }
+.az-arcade .sd-cell[aria-invalid="true"]::after { content: "×"; position: absolute; right: 1px; top: 0; font: 700 12px/1 system-ui, sans-serif; }
+.az-arcade .sd-pad { display: grid; grid-template-columns: repeat(9, minmax(0,1fr)); gap: 4px; }
+.az-arcade .sd-pad .ag-btn { min-width: 0; padding: 0; font-size: 18px; }
+@media (max-width: 600px) { .az-arcade .sd-pad { grid-template-columns: repeat(5,minmax(44px,1fr)); } }
+
+/* Solitaire: a felt table with real card proportions; cards are native buttons for keyboard and touch. */
+.az-arcade .ag-cab[data-game="solitaire"] {
+  --ag-accent: #ffd98a; --ag-accent-ink: #33230a; --ag-edge: rgba(190, 240, 210, .2); --ag-muted: #b7d3c4;
+  width: min(100%, 760px, max(520px, 100cqh - 60px)); container-type: inline-size;
+  background: radial-gradient(120% 90% at 50% 20%, #1f7a55, #0c4431 70%, #08301f);
+}
+.az-arcade .ag-sol-top, .az-arcade .ag-sol-table { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(4px, 1.4cqw, 10px); align-items: start; }
+/* Stock and waste stand over columns 1 and 2, the four home piles over columns 4 to 7. */
+.az-arcade .ag-sol-top > :nth-child(3) { grid-column-start: 4; }
+.az-arcade .ag-sol-table { min-height: 34cqw; }
+.az-arcade .ag-sol-col, .az-arcade .ag-pile { display: grid; min-width: 0; }
+.az-arcade .ag-card, .az-arcade .ag-slot {
+  position: relative; display: block; min-width: 0; width: 100%; aspect-ratio: 5 / 7; margin: 0; padding: .9cqw 1.1cqw; border-radius: clamp(5px, 1.1cqw, 9px);
+  border: 1px solid rgba(20, 35, 60, .35); background: linear-gradient(175deg, #fff, #eef2f8); color: #1c2433;
+  font: 800 clamp(13px, 3.1cqw, 21px)/1 var(--az-font-ui, system-ui, sans-serif); letter-spacing: -.04em; text-align: left;
+  cursor: pointer; touch-action: manipulation; box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+.az-arcade .ag-card { display: flex; align-items: flex-start; }
+.az-arcade .ag-card[data-suit]::after {
+  content: attr(data-suit); content: attr(data-suit) / ""; position: absolute; inset: 24% 0 0; display: grid; place-items: center;
+  font: 400 clamp(22px, 7.4cqw, 54px)/1 "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", system-ui, sans-serif; letter-spacing: 0; pointer-events: none;
+}
+.az-arcade .ag-card.is-red { color: #c02433; }
+.az-arcade .ag-card.is-back {
+  background: repeating-linear-gradient(45deg, #2f5f96 0 4px, #234a78 4px 8px); color: transparent; border-color: #dfe9f5; box-shadow: inset 0 0 0 2px #dfe9f5, 0 1px 3px rgba(0, 0, 0, .35);
+}
+.az-arcade .ag-card.is-selected { outline: 3px solid var(--ag-accent); outline-offset: -1px; background: linear-gradient(175deg, #fffdf2, #ffeebf); z-index: 1; }
+.az-arcade .ag-card:focus-visible, .az-arcade .ag-slot:focus-visible { outline: 3px solid #fff; outline-offset: 1px; z-index: 2; }
+.az-arcade .ag-slot { display: grid; place-items: center; background: rgba(0, 0, 0, .14); border: 2px solid rgba(200, 240, 215, .32); color: rgba(210, 240, 222, .5); font-size: clamp(16px, 5cqw, 34px); box-shadow: none; }
+/* Percent margins count from the column width: a card is 140% of it tall, so 46% of a face-up card shows, 22% of a covered one. */
+.az-arcade .ag-sol-col .ag-card + .ag-card { margin-top: -94%; }
+.az-arcade .ag-sol-col .ag-card.is-back + .ag-card { margin-top: -118%; }
+.az-arcade .ag-stock.is-back { display: grid; place-items: center; color: #fff; text-align: center; text-shadow: 0 1px 4px #0b2340, 0 0 8px #0b2340; }
+.az-arcade .ag-stock.is-empty { display: grid; place-items: center; background: rgba(0, 0, 0, .14); color: var(--ag-accent); border: 2px dashed rgba(200, 240, 215, .4); box-shadow: none; font-size: clamp(18px, 6cqw, 38px); }
+.az-arcade .ag-draw { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.az-arcade .ag-draw select { min-height: 44px; background: #18233d; color: #eef3ff; border: 1px solid #9aaac6; border-radius: 10px; padding: 0 8px; font: inherit; }
+
+/* Marble Serpent: portrait canvas cabinet; all art is procedural canvas paint. */
+.az-arcade .ag-cab[data-game="zuma"] { --ag-accent: #ffd47e; --ag-accent-ink: #3a2404; width: min(100%, 520px); }
+.az-arcade .ag-cab[data-game="zuma"] .ag-screen { background: #050b14; }
+.az-arcade .ag-cab[data-game="zuma"] canvas { cursor: crosshair; }
+
+/* Session header: one compact row that leaves the corner to the window's own buttons. */
+.az-arcade { container: arcade / size; }
+.az-arcade .az-arcade-session-head { min-height: 48px; padding-bottom: 10px; }
+.az-arcade .az-arcade-cabinet { margin-top: 12px; }
+.az-arcade .az-arcade-session .az-kicker { margin: 0; }
+
+/* Wide and low windows (a laptop): the playfield stands beside its controls and is never cut off. */
+@container arcade (min-width: 720px) {
+  .az-arcade .ag-cab:is([data-game="snake"], [data-game="brick"], [data-game="zuma"], [data-game="sudoku"]) {
+    --ag-fit: calc(100cqh - 150px);
+    width: fit-content; max-width: 100%; grid-template-columns: auto minmax(200px, 270px); align-content: start; column-gap: 16px;
+  }
+  .az-arcade .ag-cab:is([data-game="snake"], [data-game="brick"], [data-game="zuma"], [data-game="sudoku"]) > * { grid-column: 2; }
+  .az-arcade .ag-cab[data-game] > :is(.ag-screen, .sd-board) { grid-column: 1; grid-row: 1 / span 12; align-self: start; }
+  .az-arcade .ag-cab:is([data-game="snake"], [data-game="brick"]) > .ag-screen { width: min(100cqw - 390px, var(--ag-fit) * 4 / 3); }
+  .az-arcade .ag-cab[data-game="zuma"] > .ag-screen { width: calc(var(--ag-fit) * 3 / 4); }
+  .az-arcade .ag-cab[data-game="sudoku"] > .sd-board { width: min(100cqw - 390px, var(--ag-fit)); }
+  .az-arcade .ag-cab[data-game="sudoku"] > .sd-pad { grid-template-columns: repeat(3, minmax(44px, 1fr)); }
+  .az-arcade .ag-cab[data-game="blockfall"] { width: min(100%, 520px); }
+  .az-arcade .ag-cab[data-game="blockfall"] .ag-bf { grid-template-columns: minmax(0, calc((100cqh - 235px) / 2)) minmax(120px, 150px); }
+}
+
+/* Library */
+.az-arcade .az-arcade-head { padding-bottom: 16px; }
+.az-arcade .az-arcade-library { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.az-arcade .az-arcade-tile { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: 0; min-height: 0; padding: 0; overflow: hidden; }
+.az-arcade .az-arcade-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #0a1322; border-bottom: 1px solid rgba(157, 178, 220, .16); }
+.az-arcade .az-arcade-tile-copy { padding: 13px 15px 15px; }
+.az-arcade .az-arcade-tile-copy strong { font-size: 19px; }
+.az-arcade .az-arcade-tile-copy small { font-size: 11px; letter-spacing: .04em; }
+.az-arcade .az-arcade-tile-copy > span { font-size: 13px; }
+.az-arcade .az-arcade-tile:focus-visible { outline: 3px solid #7ff0c8; outline-offset: 2px; }
+@container arcade (max-width: 860px) {
+  .az-arcade .az-arcade-session-head { padding-right: 132px; }
+  .az-arcade .az-arcade-session-meta { display: none; }
+}
+@container arcade (max-width: 560px) {
+  .az-arcade .az-arcade-head { padding-right: 132px; }
+  .az-arcade .az-arcade-count { display: none; }
+  /* The whole minefield fits: half a field behind a sideways scroll cannot be reasoned about. */
+  .az-arcade .ag-mines-grid { --ag-cell: clamp(28px, calc((100cqw - 90px) / 10), 44px); }
+  .az-arcade .ag-cab[data-game="zuma"] .ag-stat { flex-basis: 60px; padding-inline: 8px; }
+  .az-arcade .ag-cab[data-game="solitaire"] .ag-btn { padding: 0 9px; }
+  .az-arcade .az-arcade-session-head { grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding-right: 132px; }
+  /* The back button already leaves the game; a second one here cost a whole row. */
+  .az-arcade .az-arcade-session-actions, .az-arcade .az-arcade-session .az-kicker { display: none; }
+  .az-arcade .az-arcade-session-head h3 { font-size: 19px; }
+  .az-arcade .az-arcade-tile { grid-template-columns: 40% minmax(0, 1fr); }
+  .az-arcade .az-arcade-cover { height: 100%; aspect-ratio: auto; min-height: 112px; border-bottom: 0; border-right: 1px solid rgba(157, 178, 220, .16); }
+  .az-arcade .az-arcade-tile-copy > span { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .az-arcade .az-arcade-tile { transition: none; }
+}
+
+/* Library: links to the AI arenas */
+.az-arcade .az-arcade-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.az-arcade .az-arcade-links a {
+  flex: 1 1 220px; min-height: 44px; display: grid; gap: 2px; padding: 10px 14px; border: 1px solid rgba(157, 178, 220, .2); border-radius: 14px;
+  background: rgba(255, 255, 255, .04); color: #eef3ff; text-decoration: none; font-family: var(--az-font-ui, system-ui, sans-serif);
+}
+.az-arcade .az-arcade-links a strong { font-size: 14px; }
+.az-arcade .az-arcade-links a strong::after { content: " \2197"; color: #7ff0c8; }
+.az-arcade .az-arcade-links a span { color: #9aaac6; font-size: 12px; }
+.az-arcade .az-arcade-links a:hover, .az-arcade .az-arcade-links a:focus-visible { border-color: #7ff0c8; outline: none; }
+.az-arcade .az-arcade-links a:focus-visible { box-shadow: 0 0 0 3px rgba(127, 240, 200, .4); }

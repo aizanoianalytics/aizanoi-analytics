@@ -113,10 +113,9 @@ test('shell has no renderWorldCards function', () => {
 // Resume/session copy
 // ---------------------------------------------------------------------------
 
-test('shell resume copy says Aizanoi, not Historical World', () => {
+test('the shell world command says Aizanoi, not Historical World', () => {
   const shell = readFileSync(path.join(frontend, 'js/v3/shell.js'), 'utf8');
-  assert.match(shell, /Return to Aizanoi/);
-  assert.match(shell, /Resume your Aizanoi exploration/);
+  assert.match(shell, /Walk through Aizanoi/);
   assert.doesNotMatch(shell, /Historical World/, 'shell must not use Historical World copy');
 });
 
@@ -161,7 +160,6 @@ test('operations docs do not impose retired-world smoke or deploy obligations', 
     assert.doesNotMatch(doc, /\?app=worlds\b/, `${name} must not smoke-test the retired worlds app id`);
     // Current Aizanoi routes must be listed instead.
     assert.match(doc, /\/worlds\/aizanoi-225\//, `${name} must name the canonical Aizanoi runtime route`);
-    assert.match(doc, /\/dungeon\//, `${name} must name the Dungeon route`);
   }
   assert.match(hermes, /\?app=aizanoi\b/, 'Hermes operations must smoke-test the canonical aizanoi app id');
 });
@@ -200,8 +198,8 @@ test('public Forge page advertises Aizanoi only, never four worlds', () => {
   assert.doesNotMatch(forge, /Rome|Athens|İGA|Istanbul Airport/i, 'Forge must not advertise retired worlds');
   assert.doesNotMatch(forge, /four worlds|Unified Worlds/i, 'Forge must not claim a four-world product');
   assert.doesNotMatch(forge, /Explore worlds/i, 'Forge demo must not offer retired world-catalog browsing');
-  assert.match(forge, /Evidence-aware interactive reconstruction of Roman Aizanoi/i);
-  assert.match(forge, /Active · flagship reconstruction/);
+  assert.match(forge, /walkable reconstruction of Roman Aizanoi/i);
+  assert.match(forge, /Active · our flagship world/);
   assert.match(forge, /Enter Aizanoi/, 'Forge must offer the canonical Aizanoi entry');
   assert.match(forge, /href="\/worlds\/aizanoi-225\/"/, 'Forge demo must point at the canonical runtime');
   assert.doesNotMatch(forge, /Active · four worlds/i, 'Forge must not claim a four-world product');

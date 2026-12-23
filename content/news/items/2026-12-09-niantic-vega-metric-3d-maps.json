@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-09-niantic-vega-metric-3d-maps",
+  "title": "Niantic Spatial's Vega turns phone and drone footage into metric 3D maps",
+  "summary": "Vega, unveiled on Tuesday by the Pokemon Go spinout, builds neural maps of real places from phone video, drone surveys, lidar and satellite imagery, then locates a new photograph inside them. The company says it reconstructs a minute of 360-degree video in about a minute, roughly 15 times faster than earlier pipelines, built a 15-billion-point model of San Francisco over a weekend and places images to within about 17 centimetres. An early-access API is open, with robotics as the target customer.",
+  "category": "technology",
+  "priority": 38,
+  "sources": [
+    {
+      "publisher": "Niantic Spatial",
+      "url": "https://www.nianticspatial.com/blog/vega",
+      "publishedAt": "2026-12-08T14:00:00Z"
+    },
+    {
+      "publisher": "MIT Technology Review",
+      "url": "https://www.technologyreview.com/2026/12/08/1151617/creator-pokemon-go-ai-model-real-world",
+      "publishedAt": "2026-12-08T15:00:00Z"
+    }
+  ],
+  "tags": [
+    "niantic",
+    "robotics",
+    "spatial-computing",
+    "world-models"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-09T05:00:00Z",
+  "updatedAt": "2026-12-09T05:12:00Z",
+  "retrievedAt": "2026-12-09T05:12:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

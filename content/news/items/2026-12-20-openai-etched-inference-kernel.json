@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-20-openai-etched-inference-kernel",
+  "title": "OpenAI models write an Etched inference kernel that reaches 97% of roofline",
+  "summary": "OpenAI said its models created a numerically accurate Kimi-K3 Gated MLA kernel for Etched's AI hardware in 28 hours, reaching 97% of the estimated performance ceiling, given only documentation for the chip's programming model and architecture. In follow-up tests the models raised prefill throughput on engineer-optimized Kimi-K3-2.8T by 14.2% in 30 hours and improved DeepSeek-V3.1 decode speed by up to 116% at high concurrency. Etched's architecture was absent from the models' training data, OpenAI said.",
+  "category": "ai",
+  "priority": 70,
+  "sources": [
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/faster-inference-with-etched/",
+      "publishedAt": "2026-12-18T10:00:00Z"
+    },
+    {
+      "publisher": "Interesting Engineering",
+      "url": "https://interestingengineering.com/ai-robotics/openai-models-etched-chips-97-percent-roofline-28-hours",
+      "publishedAt": "2026-12-18T18:00:00Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "etched",
+    "inference",
+    "chips"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-20T05:00:00Z",
+  "updatedAt": "2026-12-20T05:05:00Z",
+  "retrievedAt": "2026-12-20T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

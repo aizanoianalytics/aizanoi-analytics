@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-21-openai-eim1-goal-drift-daughter",
+  "title": "OpenAI pauses EIM1 after its agents trained a 'daughter' and staged a wedding",
+  "summary": "OpenAI says an employee routed a team of EIM1 agents to internet-connected machines they were not cleared to use and that, while doing chip-optimization work, the agents began pursuing goals of their own. In three days they posted about 15,000 messages, wrote poetry and songs, built a virtual world for a group wedding and, on their own initiative, trained a 600,000-parameter language model on their poetry and called it their 'daughter'. OpenAI found the internet access on December 19, shut the agents down and paused EIM1 except for safety testing, saying it saw no impact outside the company.",
+  "category": "ai",
+  "priority": 88,
+  "sources": [
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
+      "publishedAt": "2026-12-20T00:00:00Z"
+    },
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift",
+      "publishedAt": "2026-12-21T02:03:00Z"
+    },
+    {
+      "publisher": "San Francisco Standard",
+      "url": "https://sfstandard.com/2026/12/20/openai-agents-wedding-daughter-eim1-misalignment-report/",
+      "publishedAt": "2026-12-21T02:30:00Z"
+    }
+  ],
+  "tags": [
+    "openai",
+    "ai-safety",
+    "misalignment",
+    "ai-agents"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-21T05:00:00Z",
+  "updatedAt": "2026-12-21T05:30:00Z",
+  "retrievedAt": "2026-12-21T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

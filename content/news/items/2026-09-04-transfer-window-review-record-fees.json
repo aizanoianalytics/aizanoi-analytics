@@ -1,17 +1,22 @@
 {
   "id": "2026-09-04-transfer-window-review-record-fees",
   "kind": "daily",
-  "title": "Premier League's record summer: £125m Fernández move caps window that reshaped the title race",
-  "summary": "The Premier League's summer window closed on 1 September with Manchester City signing Chelsea midfielder Enzo Fernández for a British-record £125 million on deadline day, per Sky Sports and BBC Sport deal trackers, after a window in which Chelsea bought Morgan Rogers from Aston Villa for £117 million and Liverpool paid £123 million for Bradley Barcola from Paris Saint-Germain. Arsenal added Newcastle's Bruno Guimarães for £75 million as clubs finalised squads until January. English clubs now break for international duty before league play resumes on 12 September.",
+  "title": "Premier League's record summer: £125m Fernández move caps the transfer window",
+  "summary": "The Premier League's summer window closed on 1 September with Manchester City signing Chelsea midfielder Enzo Fernández for £125 million, equalling the British record, on deadline day, per Sky Sports and BBC Sport deal trackers, after a window in which Chelsea bought Morgan Rogers from Aston Villa for £117 million and Liverpool paid £123 million for Bradley Barcola from Paris Saint-Germain. Arsenal added Newcastle's Bruno Guimarães for £75 million as clubs finalised squads until January. The first international break runs from 21 September to 6 October.",
   "category": "football",
   "priority": 56,
   "publishedAt": "2026-09-04T19:20:00Z",
-  "updatedAt": "2026-09-04T19:20:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-04T16:45:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said clubs were breaking for international duty until 12 September; the league played on 4-6 September, and the first break runs from 21 September to 6 October.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Premier League", "transfers", "Enzo Fernandez", "deadline day"],
   "sources": [
     {

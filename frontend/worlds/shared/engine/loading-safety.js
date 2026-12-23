@@ -43,6 +43,10 @@ export async function retryWorldEntry(button) {
   }
 }
 
+/**
+ * Replace the loading screen with what went wrong and two ways on. Styling lives
+ * in base-theme.css: the world's CSP refuses inline styles.
+ */
 export function showFatalInitError(err, worldName = 'this world') {
   const el = document.getElementById('loading-screen');
   if (!el) return;
@@ -50,47 +54,61 @@ export function showFatalInitError(err, worldName = 'this world') {
   el.innerHTML = `
     <div class="loading-content" role="alert">
       <h2 class="loading-title">${escapeHtml(worldName)} could not start</h2>
-      <p style="color:#c8b894;margin:0 0 18px;font-size:0.95rem;">
-        Your browser or device refused part of the 3D engine
-        (graphics context, memory or a blocked resource).
+      <p class="loading-note">
+        Your browser or device refused part of the 3D engine, or the connection
+        dropped while it was loading.
       </p>
-      <button type="button" id="btn-retry-entry" class="btn-primary" style="margin-bottom:16px;">Try Again</button>
-      <details style="text-align:left;opacity:0.7;font-size:0.78rem;max-width:400px;">
-        <summary style="cursor:pointer;">Technical details</summary>
-        <pre style="white-space:pre-wrap;color:#9a8f82;">${escapeHtml(message)}</pre>
+      <button type="button" id="btn-retry-entry" class="btn-primary">Try Again</button>
+      <p class="loading-note"><a class="loading-exit" href="/worlds/">Back to the Aizanoi page</a></p>
+      <details class="loading-details">
+        <summary>Technical details</summary>
+        <pre>${escapeHtml(message)}</pre>
       </details>
     </div>`;
+  revealLoadingScreen(el);
   const btn = document.getElementById('btn-retry-entry');
-  if (btn) btn.addEventListener('click', () => retryWorldEntry(btn));
+  if (btn) {
+    btn.addEventListener('click', () => retryWorldEntry(btn));
+    btn.focus();
+  }
 }
 
-export function installLoadingWatchdog({ ready, worldName = 'This world', graceMs = 30000 } = {}) {
+/** The loading screen may already have faded out, or be covered by inert. */
+export function revealLoadingScreen(el = document.getElementById('loading-screen')) {
+  if (!el) return;
+  document.body.classList.remove('pre-entry');
+  el.classList.remove('fade-out');
+  el.style.display = 'flex';
+  el.inert = false;
+  el.removeAttribute('inert');
+}
+
+export function installLoadingWatchdog({ ready, graceMs = 30000 } = {}) {
   if (typeof ready !== 'function') return { cancel() {} };
-  const startedAt = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const startedAt = performance.now();
   const el = document.getElementById('loading-screen');
-  let notified = false;
+  let note = null;
   const timer = setInterval(() => {
     let isReady = false;
     try { isReady = Boolean(ready()); } catch { isReady = false; }
     if (isReady) {
       clearInterval(timer);
+      note?.remove();
       return;
     }
-    const elapsed = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - startedAt;
-    if (elapsed >= graceMs && !notified && el) {
-      notified = true;
-      // Append a non-destructive note; the spinner/progress stay as they are.
-      const note = document.createElement('div');
-      note.id = 'loading-watchdog-note';
-      note.setAttribute('style', 'margin-top:18px;text-align:center;');
-      note.innerHTML = `
-        <p style="color:#c8b894;font-size:0.9rem;margin:0 0 10px;">Still loading — this device is slower than expected.</p>
-        <button type="button" id="btn-retry-entry" class="btn-primary" style="padding:10px 26px;font-size:1rem;">Try Again</button>`;
-      el.appendChild(note);
-      document.getElementById('btn-retry-entry')?.addEventListener('click', (event) => retryWorldEntry(event.currentTarget));
-    }
+    if (performance.now() - startedAt < graceMs || note || !el) return;
+    // Append a non-destructive note; the spinner/progress stay as they are.
+    note = document.createElement('div');
+    note.id = 'loading-watchdog-note';
+    note.className = 'loading-watchdog';
+    note.setAttribute('role', 'status');
+    note.innerHTML = `
+      <p class="loading-note">Still loading. Your connection or device needs more time than usual.</p>
+      <button type="button" id="btn-retry-entry" class="btn-primary">Try Again</button>`;
+    el.appendChild(note);
+    document.getElementById('btn-retry-entry')?.addEventListener('click', (event) => retryWorldEntry(event.currentTarget));
   }, WATCHDOG_POLL_MS);
-  return { cancel() { clearInterval(timer); } };
+  return { cancel() { clearInterval(timer); note?.remove(); } };
 }
 
 function escapeHtml(s) {

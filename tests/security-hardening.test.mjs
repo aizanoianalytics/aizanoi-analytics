@@ -59,7 +59,10 @@ test('shell escapes dynamic notification and command content',()=>{
 test('public runtime is fully static-first with no application reverse proxy',()=>{
   assert.match(nginx,/location = \/api\/chat[\s\S]*return 410;/);
   assert.match(nginx,/location \^~ \/api\/[\s\S]*return 404;/);
-  assert.deepEqual(nginxProxyTargets,[],'no application reverse proxy may exist after the Fly retirement');
+  // Only the route-scoped Kasaba Arena shared-world API may be proxied; it is a
+  // loopback stdlib service under /arcade/kasaba-arena/api/ and grants nothing else.
+  assert.deepEqual(nginxProxyTargets,['http://127.0.0.1:8642'],'only the route-scoped Kasaba Arena world API may be proxied after the Fly retirement');
+  assert.match(nginx,/location \^~ \/arcade\/kasaba-arena\/api\/ \{[\s\S]*?proxy_pass http:\/\/127\.0\.0\.1:8642;/, 'the loopback API proxy must stay scoped to its own location');
   assert.doesNotMatch(nginx,/127\.0\.0\.1:3001/);
   assert.doesNotMatch(nginx,/127\.0\.0\.1:8787/);
   assert.doesNotMatch(browserApp,/proxy_pass|127\.0\.0\.1:3001/);
@@ -89,7 +92,8 @@ test('Web Editor executes user code only inside an opaque-origin sandbox route',
   assert.match(webEditorApp,/sandbox="allow-scripts"/);
   assert.doesNotMatch(webEditorApp,/allow-same-origin|allow-top-navigation|allow-popups|allow-forms|srcdoc/);
   assert.match(webEditorApp,/PREVIEW_ROUTE='\/web-editor-preview\/'/);
-  assert.match(webEditorRunner,/new Function/);
+  assert.match(webEditorRunner,/window\.origin==='null'/);
+  assert.match(webEditorRunner,/event\.source!==parent/);
   assert.doesNotMatch(webEditorRunner,/indexedDB|localStorage|sessionStorage/);
   assert.match(nginx,/location = \/web-editor-preview\/[\s\S]*include snippets\/aizanoi-web-editor-preview-headers\.conf;/);
   assert.match(nginx,/location \^~ \/web-editor-preview\/[\s\S]*include snippets\/aizanoi-web-editor-preview-headers\.conf;/);
@@ -111,6 +115,9 @@ test('cache locations preserve security headers and revalidate mutable unversion
   assert.match(nginx,/location \^~ \/web-editor-preview\/[\s\S]*expires -1;/);
   assert.match(nginx,/location \^~ \/worlds\/aizanoi-225\/[\s\S]*expires -1;/);
   assert.match(nginx,/location \^~ \/assets\/[\s\S]*expires 7d;/);
+  // Unversioned arcade bundles and the generic fallback must revalidate, or browsers mix stale and new files (heuristic caching).
+  assert.match(nginx,/^\s*location \^~ \/arcade\/ \{[^}]*expires -1; \}/m);
+  assert.match(nginx,/^\s*location \/ \{[^}]*expires -1; \}/m);
   assert.match(staticHeaders,/X-Content-Type-Options/);
   assert.match(staticHeaders,/Content-Security-Policy/);
   assert.match(webEditorPreviewHeaders,/X-Content-Type-Options/);

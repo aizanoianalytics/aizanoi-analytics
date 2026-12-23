@@ -23,12 +23,12 @@ The expensive real-browser, per-product interaction and visual capture suites ar
 Before every production frontend rollout:
 
 1. record the exact Git commit SHA;
-2. create a timestamped rollback snapshot outside the active webroot;
-3. verify the snapshot is readable;
-4. deploy only the intended static runtime files;
-5. verify source ↔ production checksums for changed files;
+2. note the active release directory (`readlink -f` of the webroot): it is the rollback target. `scripts/deploy-public.sh` keeps it, plus five older ones, and switches back by itself when a check fails;
+3. verify that directory is readable;
+4. deploy with `scripts/deploy-public.sh` only;
+5. verify that `/release.txt` shows the deployed commit;
 6. run `nginx -t` before reloading any production Nginx configuration;
-7. test `/`, the core AizanoiOS apps, the Aizanoi product landing `/worlds/`, the Aizanoi runtime `/worlds/aizanoi-225/`, the Dungeon route `/dungeon/` and the analytics products that are still published;
+7. test `/`, the core AizanoiOS apps, the Aizanoi product landing `/worlds/`, the Aizanoi runtime `/worlds/aizanoi-225/` and the analytics products that are still published;
 8. verify historical API fail-closed behavior;
 9. verify security headers on both HTML and static-asset responses;
 10. verify mutable HTML/JS/CSS revalidate rather than remaining fresh under an old release;
@@ -48,7 +48,8 @@ Production Nginx should be verified for:
 - `/.well-known/security.txt`;
 - CSP matching the actual active browser runtime without permissions retained solely for retired Workbench tools;
 - security headers remaining present on responses that also carry cache policy headers;
-- no application `proxy_pass` or listener on the retired visitor backend;
+- no application `proxy_pass` other than `/arcade/kasaba-arena/api/` → `127.0.0.1:8642`, and no listener on the retired visitor backend;
+- `.glb` as `model/gltf-binary` and gzipped, linked `.md` guides as `text/plain`;
 - `/api/chat -> 410` and other `/api/* -> 404`.
 
 The reference config intentionally uses Nginx `expires` inside cache-specific locations rather than location-level `add_header Cache-Control`; on common Nginx versions, a location-level `add_header` would otherwise stop inheritance of the server-level security headers.

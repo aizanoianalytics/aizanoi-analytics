@@ -26,9 +26,9 @@ test('Markets landing exposes simplified Markets and Aizanoi Picks navigation', 
   const dashboard = read('frontend/analytics/markets/dashboard.js');
   assert.match(html, /<title>Aizanoi Markets — Aizanoi Analytics<\/title>/);
   assert.match(html, /data-markets-root/);
-  assert.match(html + dashboard, /data-nav="main"/);
-  assert.match(html + dashboard, /data-nav="picks"/);
-  assert.match(html, /Close-price intelligence/);
+  assert.match(html + dashboard, /data-nav="\$\{view\}"/);
+  assert.match(dashboard, /\['main', 'picks'\]\.map/);
+  assert.match(html, /closing prices for the companies in the major US indexes/);
   assert.match(html, /name="twitter:site" content="@AizanoiHQ"/);
   assert.match(html, /application\/ld\+json/);
   assert.match(html, /not investment advice/i);
@@ -67,13 +67,13 @@ test('dashboard labels publication and observation separately in the status stri
   // Compact close-price framing labels observation as "As of close" alongside
   // the published snapshot timestamp.
   assert.match(dashboard, /As of close/);
-  assert.match(dashboard, /Snapshot published/);
+  assert.match(dashboard, /<span>Published <strong>/);
   assert.match(dashboard, /Source/);
 });
 
 test('Markets is included in canonical sitemap generation', () => {
   const builder = read('scripts/news/build-news.mjs');
-  assert.match(builder, /\['\/analytics\/markets\/', '2026-09-10'\]/);
+  assert.match(builder, /\['\/analytics\/markets\/', '\d{4}-\d{2}-\d{2}'\]/);
   assert.match(read('frontend/sitemap.xml'), /https:\/\/aizanoianalytics\.com\/analytics\/markets\//);
 });
 

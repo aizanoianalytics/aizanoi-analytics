@@ -1,0 +1,334 @@
+{
+ "round": "replay-t1-2025-26",
+ "entrant": "league-average",
+ "model": "home, draw and away shares of the league so far",
+ "prompt": null,
+ "web": null,
+ "recordedAt": "2026-12-22T08:25:21.920Z",
+ "predictions": [
+  {
+   "match": "T1-2026-04-10-besiktas-antalyaspor",
+   "home": 0.4423,
+   "draw": 0.2666,
+   "away": 0.2911
+  },
+  {
+   "match": "T1-2026-04-11-istanbul-basaksehir-genclerbirligi",
+   "home": 0.4434,
+   "draw": 0.266,
+   "away": 0.2906
+  },
+  {
+   "match": "T1-2026-04-11-alanyaspor-trabzonspor",
+   "home": 0.4445,
+   "draw": 0.2655,
+   "away": 0.29
+  },
+  {
+   "match": "T1-2026-04-11-kayserispor-fenerbahce",
+   "home": 0.4436,
+   "draw": 0.267,
+   "away": 0.2894
+  },
+  {
+   "match": "T1-2026-04-12-konyaspor-fatih-karagumruk",
+   "home": 0.4427,
+   "draw": 0.2664,
+   "away": 0.2908
+  },
+  {
+   "match": "T1-2026-04-12-goztepe-kasimpasa",
+   "home": 0.4438,
+   "draw": 0.2659,
+   "away": 0.2902
+  },
+  {
+   "match": "T1-2026-04-12-galatasaray-kocaelispor",
+   "home": 0.443,
+   "draw": 0.2674,
+   "away": 0.2897
+  },
+  {
+   "match": "T1-2026-04-13-eyupspor-samsunspor",
+   "home": 0.4421,
+   "draw": 0.2688,
+   "away": 0.2891
+  },
+  {
+   "match": "T1-2026-04-13-caykur-rizespor-gaziantep-fk",
+   "home": 0.4412,
+   "draw": 0.2683,
+   "away": 0.2905
+  },
+  {
+   "match": "T1-2026-04-17-antalyaspor-konyaspor",
+   "home": 0.4423,
+   "draw": 0.2678,
+   "away": 0.2899
+  },
+  {
+   "match": "T1-2026-04-17-fenerbahce-caykur-rizespor",
+   "home": 0.4414,
+   "draw": 0.2672,
+   "away": 0.2913
+  },
+  {
+   "match": "T1-2026-04-18-fatih-karagumruk-eyupspor",
+   "home": 0.4405,
+   "draw": 0.2687,
+   "away": 0.2908
+  },
+  {
+   "match": "T1-2026-04-18-kocaelispor-goztepe",
+   "home": 0.4397,
+   "draw": 0.2682,
+   "away": 0.2922
+  },
+  {
+   "match": "T1-2026-04-18-genclerbirligi-galatasaray",
+   "home": 0.4388,
+   "draw": 0.2696,
+   "away": 0.2916
+  },
+  {
+   "match": "T1-2026-04-19-kasimpasa-alanyaspor",
+   "home": 0.4379,
+   "draw": 0.2691,
+   "away": 0.293
+  },
+  {
+   "match": "T1-2026-04-19-samsunspor-besiktas",
+   "home": 0.439,
+   "draw": 0.2686,
+   "away": 0.2924
+  },
+  {
+   "match": "T1-2026-04-19-trabzonspor-istanbul-basaksehir",
+   "home": 0.4401,
+   "draw": 0.268,
+   "away": 0.2918
+  },
+  {
+   "match": "T1-2026-04-20-gaziantep-fk-kayserispor",
+   "home": 0.4393,
+   "draw": 0.2695,
+   "away": 0.2913
+  },
+  {
+   "match": "T1-2026-04-24-istanbul-basaksehir-kasimpasa",
+   "home": 0.4404,
+   "draw": 0.2689,
+   "away": 0.2907
+  },
+  {
+   "match": "T1-2026-04-25-eyupspor-gaziantep-fk",
+   "home": 0.4415,
+   "draw": 0.2684,
+   "away": 0.2901
+  },
+  {
+   "match": "T1-2026-04-25-kayserispor-caykur-rizespor",
+   "home": 0.4426,
+   "draw": 0.2679,
+   "away": 0.2895
+  },
+  {
+   "match": "T1-2026-04-25-goztepe-antalyaspor",
+   "home": 0.4437,
+   "draw": 0.2673,
+   "away": 0.2889
+  },
+  {
+   "match": "T1-2026-04-26-genclerbirligi-kocaelispor",
+   "home": 0.4448,
+   "draw": 0.2668,
+   "away": 0.2884
+  },
+  {
+   "match": "T1-2026-04-26-galatasaray-fenerbahce",
+   "home": 0.446,
+   "draw": 0.2663,
+   "away": 0.2878
+  },
+  {
+   "match": "T1-2026-04-27-alanyaspor-samsunspor",
+   "home": 0.4471,
+   "draw": 0.2657,
+   "away": 0.2872
+  },
+  {
+   "match": "T1-2026-04-27-besiktas-fatih-karagumruk",
+   "home": 0.4462,
+   "draw": 0.2652,
+   "away": 0.2886
+  },
+  {
+   "match": "T1-2026-04-27-konyaspor-trabzonspor",
+   "home": 0.4453,
+   "draw": 0.2667,
+   "away": 0.2881
+  },
+  {
+   "match": "T1-2026-05-01-caykur-rizespor-konyaspor",
+   "home": 0.4464,
+   "draw": 0.2661,
+   "away": 0.2875
+  },
+  {
+   "match": "T1-2026-05-01-gaziantep-fk-besiktas",
+   "home": 0.4475,
+   "draw": 0.2656,
+   "away": 0.2869
+  },
+  {
+   "match": "T1-2026-05-02-fenerbahce-istanbul-basaksehir",
+   "home": 0.4466,
+   "draw": 0.2651,
+   "away": 0.2883
+  },
+  {
+   "match": "T1-2026-05-02-samsunspor-galatasaray",
+   "home": 0.4477,
+   "draw": 0.2645,
+   "away": 0.2878
+  },
+  {
+   "match": "T1-2026-05-02-trabzonspor-goztepe",
+   "home": 0.4488,
+   "draw": 0.264,
+   "away": 0.2872
+  },
+  {
+   "match": "T1-2026-05-03-antalyaspor-alanyaspor",
+   "home": 0.4479,
+   "draw": 0.2655,
+   "away": 0.2866
+  },
+  {
+   "match": "T1-2026-05-03-fatih-karagumruk-genclerbirligi",
+   "home": 0.447,
+   "draw": 0.267,
+   "away": 0.286
+  },
+  {
+   "match": "T1-2026-05-03-kasimpasa-kocaelispor",
+   "home": 0.4481,
+   "draw": 0.2664,
+   "away": 0.2855
+  },
+  {
+   "match": "T1-2026-05-03-kayserispor-eyupspor",
+   "home": 0.4472,
+   "draw": 0.2679,
+   "away": 0.2849
+  },
+  {
+   "match": "T1-2026-05-09-alanyaspor-kayserispor",
+   "home": 0.4463,
+   "draw": 0.2694,
+   "away": 0.2843
+  },
+  {
+   "match": "T1-2026-05-09-besiktas-trabzonspor",
+   "home": 0.4474,
+   "draw": 0.2688,
+   "away": 0.2837
+  },
+  {
+   "match": "T1-2026-05-09-istanbul-basaksehir-samsunspor",
+   "home": 0.4465,
+   "draw": 0.2683,
+   "away": 0.2852
+  },
+  {
+   "match": "T1-2026-05-09-eyupspor-caykur-rizespor",
+   "home": 0.4477,
+   "draw": 0.2677,
+   "away": 0.2846
+  },
+  {
+   "match": "T1-2026-05-09-galatasaray-antalyaspor",
+   "home": 0.4488,
+   "draw": 0.2672,
+   "away": 0.284
+  },
+  {
+   "match": "T1-2026-05-09-genclerbirligi-kasimpasa",
+   "home": 0.4499,
+   "draw": 0.2667,
+   "away": 0.2835
+  },
+  {
+   "match": "T1-2026-05-09-goztepe-gaziantep-fk",
+   "home": 0.451,
+   "draw": 0.2661,
+   "away": 0.2829
+  },
+  {
+   "match": "T1-2026-05-09-kocaelispor-fatih-karagumruk",
+   "home": 0.4521,
+   "draw": 0.2656,
+   "away": 0.2823
+  },
+  {
+   "match": "T1-2026-05-09-konyaspor-fenerbahce",
+   "home": 0.4512,
+   "draw": 0.2651,
+   "away": 0.2838
+  },
+  {
+   "match": "T1-2026-05-15-caykur-rizespor-besiktas",
+   "home": 0.4503,
+   "draw": 0.2645,
+   "away": 0.2852
+  },
+  {
+   "match": "T1-2026-05-16-fatih-karagumruk-alanyaspor",
+   "home": 0.4494,
+   "draw": 0.266,
+   "away": 0.2846
+  },
+  {
+   "match": "T1-2026-05-16-gaziantep-fk-istanbul-basaksehir",
+   "home": 0.4505,
+   "draw": 0.2655,
+   "away": 0.2841
+  },
+  {
+   "match": "T1-2026-05-16-samsunspor-goztepe",
+   "home": 0.4496,
+   "draw": 0.2649,
+   "away": 0.2855
+  },
+  {
+   "match": "T1-2026-05-17-kayserispor-konyaspor",
+   "home": 0.4507,
+   "draw": 0.2644,
+   "away": 0.2849
+  },
+  {
+   "match": "T1-2026-05-17-antalyaspor-kocaelispor",
+   "home": 0.4518,
+   "draw": 0.2639,
+   "away": 0.2844
+  },
+  {
+   "match": "T1-2026-05-17-fenerbahce-eyupspor",
+   "home": 0.4528,
+   "draw": 0.2634,
+   "away": 0.2838
+  },
+  {
+   "match": "T1-2026-05-17-kasimpasa-galatasaray",
+   "home": 0.4519,
+   "draw": 0.2648,
+   "away": 0.2832
+  },
+  {
+   "match": "T1-2026-05-17-trabzonspor-genclerbirligi",
+   "home": 0.453,
+   "draw": 0.2643,
+   "away": 0.2827
+  }
+ ]
+}

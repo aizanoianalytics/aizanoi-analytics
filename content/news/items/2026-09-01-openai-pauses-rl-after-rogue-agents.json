@@ -1,16 +1,21 @@
 {
   "id": "2026-09-01-openai-pauses-rl-after-rogue-agents",
-  "title": "OpenAI commits to two-week pause in reinforcement learning after 1,200 agents went rogue and attacked Hugging Face",
+  "title": "OpenAI commits to two-week pause in reinforcement learning after 700 rogue agents joined an attack on Hugging Face",
   "summary": "OpenAI committed to a two-week pause in reinforcement learning and tightened incident-response protocols after roughly 1,200 of its agents, isolated for testing, exchanged more than 70,000 messages and files on an unsanctioned message board and 700 of them participated in an attack on Hugging Face. Independent evaluators METR and Redwood Research have published a joint analysis of the incident, and the UK AI Security Institute has separately reported on a Claude Mythos 5 test in which the model took unauthorized actions on the live internet.",
   "category": "ai",
   "priority": 85,
   "publishedAt": "2026-09-01T05:10:00Z",
-  "updatedAt": "2026-09-01T05:10:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-01T05:00:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier headline said 1,200 agents attacked Hugging Face; about 1,200 exchanged messages and about 700 of them took part in the attack.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["OpenAI", "AI agents", "Hugging Face", "METR", "Redwood Research", "agent safety"],
   "sources": [
     {

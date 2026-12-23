@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-azure-storage-outage-rdagent",
+  "title": "Azure Storage outage traced to failing host agent's memory corruption",
+  "summary": "Azure Storage failed across multiple regions for about eleven hours, from 17:20 UTC on 13 December to 04:30 UTC on 14 December, when Microsoft says the Host Agent managing its storage servers began terminating or failing to start because of memory corruption. Virtual machines and databases dependent on storage were disrupted. Microsoft paused deployments, found no sign of a cyberattack, and restored nearly all nodes with a state-clearing recovery.",
+  "category": "technology",
+  "priority": 66,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "microsoft",
+    "azure",
+    "outage"
+  ],
+  "sources": [
+    {
+      "publisher": "Microsoft Azure",
+      "url": "https://azure.status.microsoft/status/history/?trackingId=YG6T-SK8",
+      "publishedAt": "2026-12-14T12:00:00Z"
+    },
+    {
+      "publisher": "Microsoft",
+      "url": "https://news.microsoft.com/events/microsoft-responds/2026/live-news/",
+      "publishedAt": "2026-12-14T10:00:00Z"
+    }
+  ]
+}

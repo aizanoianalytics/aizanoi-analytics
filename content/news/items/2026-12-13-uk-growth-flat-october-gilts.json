@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-13-uk-growth-flat-october-gilts",
+  "title": "UK growth stalls in October as ten-year gilt yields hold above 5%",
+  "summary": "UK gross domestic product was flat in October against expectations of 0.1% growth, after a 0.2% rise in September, with services output down 0.1% while production rose 0.3% and construction 0.7%. Growth across the three months to October was still 0.6%. The reading, summarised in T. Rowe Price's weekly markets note, leaves the Bank of England's decision next week in question while the 10-year gilt yield holds above 5%. The same week the Federal Reserve raised rates to 4.00%-4.25% and projected about 4.6% by the end of 2027.",
+  "category": "economy-markets",
+  "priority": 54,
+  "sources": [
+    {
+      "publisher": "T. Rowe Price",
+      "url": "https://www.troweprice.com/en/us/insights/global-markets-weekly-update",
+      "publishedAt": "2026-12-11T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "uk-economy",
+    "gdp",
+    "gilts",
+    "bank-of-england"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-13T05:00:00Z",
+  "updatedAt": "2026-12-13T05:00:00Z",
+  "retrievedAt": "2026-12-13T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-12-nvidia-lease-ownership-model",
+  "title": "Nvidia to keep ownership of the AI systems it supplies to overseas clouds",
+  "summary": "Nvidia will stop selling complete AI systems outright to regional cloud providers outside the United States and keep ownership of them for their entire useful life, chief executive Jensen Huang told the House Intelligence Committee in a classified hearing on December 10. Huang said the model gives Nvidia visibility into where every system sits and who uses it, because a provider cannot resell equipment it does not own. Lawmakers from both parties said the session left them with more questions than answers.",
+  "category": "ai",
+  "priority": 78,
+  "sources": [
+    {
+      "publisher": "NPR",
+      "url": "https://www.npr.org/2026/12/10/nx-s1-6070743/nvidia-jensen-huang-house-intelligence-hearing",
+      "publishedAt": "2026-12-10T20:19:00Z"
+    },
+    {
+      "publisher": "BBC News",
+      "url": "https://www.bbc.com/news/articles/cmglr31p7w87o",
+      "publishedAt": "2026-12-10T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "nvidia",
+    "export-controls",
+    "jensen-huang",
+    "ai-chips",
+    "congress"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-12T05:00:00Z",
+  "updatedAt": "2026-12-12T05:00:00Z",
+  "retrievedAt": "2026-12-12T05:10:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

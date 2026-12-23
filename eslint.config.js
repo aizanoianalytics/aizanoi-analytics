@@ -5,7 +5,6 @@ export default [
       'frontend/analytics/dashboards/**',
       'frontend/vendor/**',
       'frontend/worlds/shared/vendor/**',
-      'frontend/dungeon/vendor/**',
       '**/vendor/**',
       'analytics/**',
       'artifacts/**',
@@ -17,9 +16,9 @@ export default [
   {
     files:[
       'frontend/js/v3/**/*.js',
+      'frontend/arcade/trade-arena/**/*.js',
       'frontend/analytics/*.js',
       'frontend/analytics/**/*.js',
-      'frontend/dungeon/**/*.js',
       'frontend/worlds/**/*.js',
       'frontend/service-worker.js',
       'frontend/web-editor-preview/runner.js',

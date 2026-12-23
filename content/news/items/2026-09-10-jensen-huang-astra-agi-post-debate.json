@@ -1,16 +1,21 @@
 {
   "id": "2026-09-10-jensen-huang-astra-agi-post-debate",
-  "title": "Huang's 'AGI has arrived' X post keeps Anthropic-OpenAI frontier debate alive a week on",
-  "summary": "Nvidia CEO Jensen Huang's September 4 X post that 'AGI has arrived' continues to shape the narrative around GPT-6 Astra and Anthropic's Claude Fable 5.1 a week later, with Greg Brockman reframing AGI as 'a mission concept or spiritual concept' rather than a milestone. The exchange underlines how frontier labs and chip vendors are converging on benchmark-based marketing rather than agreed technical thresholds, and keeps enterprise buyers guessing on which model to standardise around through year-end.",
+  "title": "Huang's 'AGI has arrived' X post keeps Anthropic-OpenAI frontier debate alive days later",
+  "summary": "Nvidia CEO Jensen Huang's September 6 X post that 'AGI has arrived' continues to shape the narrative around GPT-6 Astra and Anthropic's Claude Fable 5.1 days later, with Greg Brockman reframing AGI as 'a mission concept or spiritual concept' rather than a milestone. The exchange underlines how frontier labs and chip vendors are converging on benchmark-based marketing rather than agreed technical thresholds, and keeps enterprise buyers guessing on which model to standardise around through year-end.",
   "category": "ai",
   "priority": 60,
   "publishedAt": "2026-09-10T05:30:00+03:00",
-  "updatedAt": "2026-09-10T05:30:00+03:00",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-10T05:30:00+03:00",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version dated Jensen Huang's post to 4 September; it was published on 6 September.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["agi", "nvidia", "openai", "anthropic"],
   "sources": [
     {

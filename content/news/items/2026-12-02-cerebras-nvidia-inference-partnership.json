@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-02-cerebras-nvidia-inference-partnership",
+  "title": "Cerebras shares jump 17% on a multiyear inference deal with Nvidia",
+  "summary": "Cerebras and Nvidia said they will pair Nvidia systems with Cerebras hardware to speed agentic inference for developers, with the combined workflow due in Cerebras Cloud this year and already running in some data centres. The partners plan to add Nvidia's Vera Rubin chip later. Cerebras shares closed 17.29% higher on Tuesday, extending a run of agreements the company has signed with chipmakers and cloud providers.",
+  "category": "ai",
+  "priority": 62,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/01/cerebras-stock-nvidia-partnership.html",
+      "publishedAt": "2026-12-01T18:23:00Z"
+    },
+    {
+      "publisher": "Cerebras",
+      "url": "https://www.cerebras.ai/press-release/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference",
+      "publishedAt": "2026-12-01T13:00:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-02T05:00:00Z",
+  "updatedAt": "2026-12-02T05:00:00Z",
+  "retrievedAt": "2026-12-02T04:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

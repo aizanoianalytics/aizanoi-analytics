@@ -1,16 +1,21 @@
 {
   "id": "2026-09-17-iphone-18-pro-launch-friday",
   "title": "iPhone 18 Pro and Pro Max reach stores Friday amid shipping slippage",
-  "summary": "Apple's iPhone 18 Pro and iPhone 18 Pro Max launch in stores on Friday 19 September in more than 65 countries after pre-orders opened on Saturday 13 September, but shipping estimates have slipped across major US carriers. Apple's own online store lists iPhone 18 Pro delivery dates of 30 September to 7 October and Pro Max dates of 7 to 14 October across all colours and storage tiers, while Verizon is shipping 18 September through 6 October for nearly every configuration. Pro and Pro Max come in black, silver, glacier and a new burgundy finish, from $1,199 and $1,299.",
+  "summary": "Apple's iPhone 18 Pro and iPhone 18 Pro Max launch in stores on Friday 18 September in more than 65 countries after pre-orders opened on Saturday 12 September, but shipping estimates have slipped across major US carriers. Apple's own online store lists iPhone 18 Pro delivery dates of 30 September to 7 October and Pro Max dates of 7 to 14 October across all colours and storage tiers, while Verizon is shipping 18 September through 6 October for nearly every configuration. Pro and Pro Max come in black, silver, glacier and a new burgundy finish, from $1,199 and $1,299.",
   "category": "technology",
   "priority": 60,
   "publishedAt": "2026-09-17T07:45:00Z",
-  "updatedAt": "2026-09-17T07:45:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-17T05:50:00Z",
   "author": { "name": "News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version gave 19 September for the launch and 13 September for pre-orders; the dates are 18 and 12 September.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["apple", "iphone-18-pro", "smartphones"],
   "sources": [
     {

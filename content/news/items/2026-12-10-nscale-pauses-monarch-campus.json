@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-10-nscale-pauses-monarch-campus",
+  "title": "Nscale pauses work on its flagship AI campus while it hunts for financing",
+  "summary": "Nscale is winding down construction at its 2,250-acre Monarch campus in West Virginia and expects work to resume once financing closes, which it puts in the first quarter of 2027. The site is meant to host capacity for Anthropic, which has committed $45 billion over six years for the first phase. The London-based neocloud is still negotiating a bridge loan backed by Nvidia credit guarantees, and its planned $35 billion listing has slipped.",
+  "category": "economy-markets",
+  "priority": 68,
+  "sources": [
+    {
+      "publisher": "AFP (via Yahoo Finance)",
+      "url": "https://finance.yahoo.com/technology/ai/articles/nscale-funding-squeeze-halts-giant-040414614.html",
+      "publishedAt": "2026-12-10T04:04:00Z"
+    },
+    {
+      "publisher": "Investing.com (via Yahoo Finance)",
+      "url": "https://finance.yahoo.com/technology/ai/articles/nscale-temporarily-pause-construction-anthropic-030017825.html",
+      "publishedAt": "2026-12-10T03:00:00Z"
+    }
+  ],
+  "tags": [
+    "data-centres",
+    "nscale",
+    "anthropic",
+    "financing"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-10T05:00:00Z",
+  "updatedAt": "2026-12-10T05:55:00Z",
+  "retrievedAt": "2026-12-10T05:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

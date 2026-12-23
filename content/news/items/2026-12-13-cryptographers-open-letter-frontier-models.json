@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-13-cryptographers-open-letter-frontier-models",
+  "title": "Cryptographers ask OpenAI and Anthropic to reopen frontier models to defenders",
+  "summary": "An open letter dated 11 December and signed by more than 100 cryptography researchers asks OpenAI and Anthropic to give the cryptography community access to state-of-the-art models under narrow safeguards against misuse. Signatories include Turing Award winner Martin Hellman, AES designers Joan Daemen and Vincent Rijmen, PGP creator Phil Zimmermann and Bruce Schneier. It responds to the companies' 5 December statement that their models had found weaknesses in deployed cryptography and to Anthropic's 8 December policy barring Claude from developing new attacks on widely used cryptography.",
+  "category": "ai",
+  "priority": 58,
+  "sources": [
+    {
+      "publisher": "The Register",
+      "url": "https://www.theregister.com/ai-and-ml/2026/12/11/crypto-wizards-beg-openai-and-anthropic-for-access-to-latest-super-models/5316228",
+      "publishedAt": "2026-12-11T00:00:00Z"
+    },
+    {
+      "publisher": "Cryptography researchers' open letter",
+      "url": "https://cryptography-letter.ai/",
+      "publishedAt": "2026-12-11T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "ai-policy",
+    "cryptography",
+    "openai",
+    "anthropic"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-13T05:00:00Z",
+  "updatedAt": "2026-12-13T05:00:00Z",
+  "retrievedAt": "2026-12-13T05:20:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

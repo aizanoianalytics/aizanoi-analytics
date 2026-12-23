@@ -1,17 +1,22 @@
 {
   "id": "2026-09-05-euro-area-inflation-confirmed-3-3",
   "kind": "daily",
-  "title": "Eurostat confirms August euro zone inflation at 3.3% on energy, ahead of Thursday's ECB meeting",
-  "summary": "Eurostat confirmed on 1 September that euro area annual inflation reached 3.3 percent in August, the highest since September 2023, driven by energy inflation jumping to 14.3 percent from 10.3 percent in July amid the Middle East war, with services inflation easing to a four-month low of 3.0 percent and core inflation at 2.4 percent. The full HICP release for August is scheduled for 17 September, between the European Central Bank's 9-10 September meeting in Berlin and the next round of national data. The figures cement market expectations for a quarter-point ECB hike to 2.5 percent.",
+  "title": "Eurostat flash estimate puts August euro zone inflation at 3.3% on energy, ahead of Thursday's ECB meeting",
+  "summary": "Eurostat's flash estimate on 1 September put euro area annual inflation at 3.3 percent in August, the highest since September 2023, driven by energy inflation jumping to 14.3 percent from 10.3 percent in July amid the Middle East war, with services inflation easing to a four-month low of 3.0 percent and core inflation at 2.4 percent. The full HICP release for August is scheduled for 17 September, between the European Central Bank's 9-10 September meeting in Berlin and the next round of national data. The figures cement market expectations for a quarter-point ECB hike to 2.5 percent.",
   "category": "economy-markets",
   "priority": 62,
   "publishedAt": "2026-09-05T07:30:00Z",
-  "updatedAt": "2026-09-05T07:30:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-05T06:30:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said Eurostat had confirmed the 3.3 percent rate; the 1 September release was a flash estimate, with the full figures due on 17 September.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Eurostat", "euro zone", "inflation", "ECB", "energy prices"],
   "sources": [
     {

@@ -24,6 +24,9 @@ const manifest = read('frontend/manifest.webmanifest');
 const sw = read('frontend/service-worker.js');
 const worldsIndex = read('frontend/worlds/index.html');
 const nginx = read('infra/nginx/aizanoianalytics.com.conf.example');
+// The only permitted reverse proxy: the loopback Kasaba Arena shared-world API,
+// scoped to its own route. Every historical proxy target stays forbidden.
+const allowedProxyTargets = ['http://127.0.0.1:8642'];
 const nginxProxyTargets = [...nginx.matchAll(/proxy_pass\s+([^;]+);/g)].map((match) => match[1]);
 const product = read('PRODUCT.md');
 const contentPolicy = read('CONTENT_POLICY.md');
@@ -166,8 +169,10 @@ for (const [name, css] of Object.entries({shell,components,deviceShell,apps})) {
 }
 
 const registry = await import(pathToFileURL(path.join(frontend, 'js/v3/registry.js')).href + `?t=${Date.now()}`);
-assert.equal(registry.APPS.length, 19, 'public AizanoiOS catalog includes the in-shell Snake Royale app and no retired Flowerseller entry');
-assert.equal(registry.ALL_APPS.length, 19, 'combined public app catalog must match the registry exactly');
+assert.equal(registry.APPS.length, 24, 'public catalog keeps Factory, Snake Royale, Kasaba Arena, Mağaza Stüdyosu, Football Centre, Leylek Yolu and Trade Arena without retired Dungeon or Flowerseller');
+assert.equal(registry.ALL_APPS.length, 24, 'combined public app catalog must match the registry exactly');
+assert.ok(!registry.APPS.some(app => app.id === 'dungeon'), 'retired Dungeon must not return to the catalog');
+assert.ok(registry.APPS.some(app => app.id === 'trade-arena'), 'Trade Arena must remain an independent public app');
 assert.equal('WORKBENCH_APPS' in registry, false, 'retired Workbench catalog export returned');
 assert.equal('WORLDS' in registry, false, 'retired WORLDS catalog export returned');
 for (const id of ['news','videos','analytics','aizanoi','forge','journal','labs','games']) {
@@ -194,8 +199,8 @@ assert.doesNotMatch(product, /Aizanoi Workbench/);
 assert.match(contentPolicy, /source links are mandatory/i);
 assert.match(newsBuild, /at least one source is required/);
 for (const category of ['ai','technology','economy-markets','football']) assert.match(newsBuild,new RegExp(`'${category}'`));
-assert.match(registrySource, /AI, Technology, Economy \/ Markets and Football/i);
-assert.match(brandJs, /AI, Technology, Economy \/ Markets and Football/i);
+assert.match(registrySource, /AI, technology, the economy, markets and football/i);
+assert.match(brandJs, /AI, technology, markets and football in one short edition/);
 assert.doesNotMatch(`${registrySource}\n${brandJs}`, /world, sports and culture/i);
 assert.ok(existsSync(path.join(root,'frontend/news/index.json')),'generated News feed baseline missing');
 
@@ -219,7 +224,8 @@ assert.doesNotMatch(sw, /os-(?:platform|unified|product-polish|v2)\.js/);
 assert.match(worldsIndex, /\/worlds\/aizanoi-225\//);
 assert.match(nginx, /location = \/api\/chat[\s\S]*return 410;/);
 assert.match(nginx, /location \^~ \/api\/[\s\S]*return 404;/);
-assert.deepEqual(nginxProxyTargets, [], 'the retired Fly telemetry proxy must not remain in the nginx topology');
+assert.deepEqual(nginxProxyTargets, allowedProxyTargets, 'only the route-scoped Kasaba Arena world API may be proxied; the retired Fly telemetry proxy must not remain');
+assert.match(nginx, /location \^~ \/arcade\/kasaba-arena\/api\/ \{[\s\S]*?proxy_pass http:\/\/127\.0\.0\.1:8642;/, 'the loopback proxy must stay scoped to the kasaba api location');
 assert.doesNotMatch(nginx, /127\.0\.0\.1:3001/);
 
 const canonicalFiles = walk(frontend).filter((file) => /\.(?:html|css|js|json|webmanifest|svg|xml|txt)$/i.test(file));

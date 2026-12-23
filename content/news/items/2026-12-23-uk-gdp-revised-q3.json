@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-23-uk-gdp-revised-q3",
+  "title": "UK GDP growth revised down to 0.6% for the third quarter",
+  "summary": "The Office for National Statistics cut its estimate of UK third-quarter GDP growth to 0.6% from 0.7%, though output was still 1.8% higher than a year earlier. Services grew 0.8% while construction fell 1.3% and production rose 0.3%. Real household disposable income per head was flat and the saving ratio slipped to 7.9%. The ONS said services led growth, with computer programming and consultancy the biggest contributor.",
+  "category": "economy-markets",
+  "priority": 64,
+  "sources": [
+    {
+      "publisher": "Office for National Statistics",
+      "url": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/quarterlynationalaccounts/julytoseptember2026",
+      "publishedAt": "2026-12-22T07:00:00Z"
+    },
+    {
+      "publisher": "Euronews",
+      "url": "https://www.euronews.com/2026/12/22/uk-economy-grows-less-than-thought-in-third-quarter-as-growth-outlook-weakens",
+      "publishedAt": "2026-12-22T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "uk",
+    "gdp",
+    "ons",
+    "economy"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-23T05:00:00Z",
+  "updatedAt": "2026-12-23T05:30:00Z",
+  "retrievedAt": "2026-12-23T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-google-free-gemini-agent",
+  "title": "Google opens its free Gemini agent to four countries",
+  "summary": "Google began rolling out a free Gemini agent in the United States, Canada, Australia and South Korea on Monday, living in a new Agent tab that keeps one continuous conversation across Gmail, Calendar, Drive and the web. It can draft replies, compare prices, call businesses and pay through Google Pay in the US, with background tasks running in isolated virtual machines. Gemini Live also gained tasks that continue after a call ends in more than 70 languages.",
+  "category": "ai",
+  "priority": 70,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "google",
+    "gemini",
+    "agents"
+  ],
+  "sources": [
+    {
+      "publisher": "Google",
+      "url": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/",
+      "publishedAt": "2026-12-14T17:00:00Z"
+    },
+    {
+      "publisher": "Ars Technica",
+      "url": "https://arstechnica.com/ai/2026/12/the-free-gemini-agent-begins-rolling-out-in-gemini-app-today/",
+      "publishedAt": "2026-12-14T17:00:04Z"
+    }
+  ]
+}

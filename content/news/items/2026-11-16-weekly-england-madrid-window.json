@@ -1,0 +1,49 @@
+{
+  "id": "2026-11-16-weekly-england-madrid-window",
+  "title": "England's night in Madrid reframes what the November window is for",
+  "summary": "Three goals in 57 minutes in Madrid, then half an hour with ten men after Elliot Anderson's red card as a 3-0 lead shrank to one: England's 3-2 win over Spain did more for Thomas Tuchel than the autumn matches before it. Spain had arrived on a 43-match unbeaten run, the longest by any European nation, and had not lost an international in Madrid for 39 years. The same window produced Denmark's 4-1 win in Braga in Portugal's first match after retiring Ronaldo's number 7.",
+  "category": "football",
+  "priority": 62,
+  "publishedAt": "2026-11-16T05:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
+  "retrievedAt": "2026-11-16T05:35:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [
+    {
+      "note": "The item said Spain had been beaten once in their previous 43 games and that England defended a one-goal lead from the red card; Spain were unbeaten in 43, and England led 3-0 when Anderson was sent off.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
+  "tags": [
+    "weekly",
+    "england",
+    "spain",
+    "nations-league",
+    "portugal"
+  ],
+  "sources": [
+    {
+      "publisher": "England Football (The FA)",
+      "url": "https://www.englandfootball.com/england/mens-senior-team/fixtures-results/2026-27/nations-league/spain-v-england-uefa-nations-league-sunday-15-november-2026-match-centre",
+      "publishedAt": "2026-11-15T22:15:00Z"
+    },
+    {
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/football/2026/nov/15/spain-england-nations-league-match-report",
+      "publishedAt": "2026-11-15T21:56:00Z"
+    },
+    {
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/football/2026/nov/14/clinical-norway-dent-wales-nations-league-top-tier-hopes-with-victory-in-oslo",
+      "publishedAt": "2026-11-14T22:23:00Z"
+    }
+  ],
+  "kind": "weekly",
+  "week": "2026-W47"
+}

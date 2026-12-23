@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-20-x-humanoid-tianyi-3",
+  "title": "Beijing's X-Humanoid unveils TianYi 3.0 and a 3bn yuan ecosystem plan",
+  "summary": "At its Global Ecosystem Conference in Beijing, X-Humanoid launched TianYi 3.0, a mass-production wheeled humanoid rated for thousand-hour-class reliability, an 11kg single-arm payload and a two-meter working envelope for factories, warehouses and power-grid inspection. The centre also announced a five-year, 3 billion yuan Symbiosis Plan that includes 1,000 robot bodies for universities and 100,000 GPU hours for developers. It said its production line has automated seven core assembly steps, including bearing press-fitting and chip installation.",
+  "category": "ai",
+  "priority": 68,
+  "sources": [
+    {
+      "publisher": "The Robot Daily",
+      "url": "https://therobotdaily.com/x-humanoid-tianyi-3-ecosystem-3b-yuan",
+      "publishedAt": "2026-12-19T10:00:00Z"
+    },
+    {
+      "publisher": "China On China",
+      "url": "https://chinaonchina.com/article/beijing-humanoid-plan-to-invest-3-billion-yuan-over-five-years-to-support",
+      "publishedAt": "2026-12-19T08:00:00Z"
+    }
+  ],
+  "tags": [
+    "robotics",
+    "humanoids",
+    "china",
+    "embodied-ai"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-20T05:00:00Z",
+  "updatedAt": "2026-12-20T05:05:00Z",
+  "retrievedAt": "2026-12-20T05:00:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

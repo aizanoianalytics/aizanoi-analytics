@@ -1,16 +1,21 @@
 {
   "id": "2026-09-20-nottingham-forest-coventry-dasilva",
   "title": "Coventry beat Nottingham Forest 1-0 at the City Ground to claim their first Premier League win in 25 years",
-  "summary": "Jay Dasilva scored the only goal in the 55th minute, assisted by goalkeeper Carl Rushworth, as Coventry City beat Nottingham Forest 1-0 at the City Ground on Saturday for a first Premier League victory since the 2000-01 season. Substitute Igor Jesus had an 86th-minute equaliser ruled out by VAR for offside, the second Forest goal chalked off at home this term after Neco Williams against Tottenham. Frank Lampard's side, promoted from the Championship, climbed off the bottom of the table with three points after four games.",
+  "summary": "Jay Dasilva scored the only goal in the 55th minute, assisted by goalkeeper Carl Rushworth, as Coventry City beat Nottingham Forest 1-0 at the City Ground on Saturday for a first Premier League victory since the 2000-01 season. Substitute Igor Jesus had an 86th-minute equaliser ruled out for a foul after a VAR review, the second Forest goal chalked off at home this term after Neco Williams against Tottenham. Frank Lampard's side, promoted from the Championship, climbed off the bottom of the table with three points after five games.",
   "category": "football",
   "priority": 60,
   "publishedAt": "2026-09-20T08:00:00Z",
-  "updatedAt": "2026-09-20T08:00:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-20T05:00:00Z",
   "author": { "name": "News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "The item said Igor Jesus's equaliser was ruled out for offside and that Coventry had played four games. It was disallowed for a foul, and Coventry had played five.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["nottingham-forest", "coventry-city", "premier-league", "matchweek-5", "var", "jay-dasilva"],
   "sources": [
     {

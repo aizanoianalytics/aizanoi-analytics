@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-05-oil-slides-supply-glut",
+  "title": "Oil slips as US inventories and weak jobs outweigh Gulf risk",
+  "summary": "Brent settled at $91.63 a barrel, down 1.4%, and US crude at about $83.15, down 1.4%, as rising US inventories and a surprise drop in November payrolls reinforced oversupply concerns. Brent lost roughly 4% over the week. US commercial crude stocks rose for a fourth straight week, while Gulf loadings recovered to more than 80% of pre-war levels even as attacks on tankers in the Strait of Hormuz continued.",
+  "category": "economy-markets",
+  "priority": 62,
+  "sources": [
+    {
+      "publisher": "Reuters (via LSE.co.uk)",
+      "url": "https://lse.co.uk/news/oil-extends-decline-as-rising-us-supply-offsets-middle-east-disruptions-lme8rfyx61fdipj.html",
+      "publishedAt": "2026-12-04T20:15:00Z"
+    },
+    {
+      "publisher": "Trading Economics",
+      "url": "https://tradingeconomics.com/commodity/crude-oil",
+      "publishedAt": "2026-12-04T21:00:00Z"
+    }
+  ],
+  "tags": [
+    "oil",
+    "commodities",
+    "energy"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-05T05:45:00Z",
+  "updatedAt": "2026-12-05T05:45:00Z",
+  "retrievedAt": "2026-12-05T05:35:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

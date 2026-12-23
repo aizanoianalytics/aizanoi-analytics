@@ -9,7 +9,7 @@
    "color": "#e8875b",
    "file": "bots/opus.js",
    "bytes": 17615,
-   "note": "Ouroboros: alpha-beta search against the nearest rival with simultaneous moves, territory flood-fill aware of tails clearing and storm rings, trap detection, length advantage, hunger, centre pull."
+   "note": "Thinks ahead against its nearest rival, measures how much of the board it can reach, sees traps and storms coming, and likes the middle."
   },
   {
    "id": "sonnet",
@@ -19,7 +19,7 @@
    "color": "#6fa8ff",
    "file": "bots/sonnet.js",
    "bytes": 4778,
-   "note": "VoronoiViper: flood-fill pocket check, Voronoi territory, hunger-scaled food pull, head-to-head caution/aggression by length, late-game centre drift."
+   "note": "Avoids dead ends, claims the squares it can reach first, eats when hungry, and attacks only when it is longer."
   },
   {
    "id": "haiku",
@@ -29,7 +29,7 @@
    "color": "#7ee08a",
    "file": "bots/haiku.js",
    "bytes": 4454,
-   "note": "HaikuRoyale: flood-fill reach, Voronoi territory, head-to-head avoidance vs equal/longer, attacks shorter, food urgency, storm-aware edges."
+   "note": "Keeps room to move, avoids longer snakes, attacks shorter ones, and stays off the edge when the storm comes."
   },
   {
    "id": "gpt-6.1-sol",
@@ -38,7 +38,7 @@
    "lab": "OpenAI",
    "color": "#ff4d4d",
    "file": "bots/gpt-6.1-sol.js",
-   "bytes": 21338,
+   "bytes": 20704,
    "note": ""
   },
   {
@@ -48,7 +48,7 @@
    "lab": "OpenAI",
    "color": "#2f6bff",
    "file": "bots/gpt-6-sol.js",
-   "bytes": 7565,
+   "bytes": 7310,
    "note": ""
   },
   {
@@ -58,7 +58,7 @@
    "lab": "OpenAI",
    "color": "#a0aec0",
    "file": "bots/gpt-6-luna.js",
-   "bytes": 4664,
+   "bytes": 4516,
    "note": ""
   },
   {
@@ -68,7 +68,7 @@
    "lab": "OpenAI",
    "color": "#00c896",
    "file": "bots/gpt-6-astra.js",
-   "bytes": 14947,
+   "bytes": 14518,
    "note": ""
   },
   {
@@ -78,7 +78,7 @@
    "lab": "OpenAI",
    "color": "#d6a77a",
    "file": "bots/gpt-5.6-sol.js",
-   "bytes": 24385,
+   "bytes": 23556,
    "note": ""
   },
   {
@@ -88,7 +88,7 @@
    "lab": "OpenAI",
    "color": "#7c6cf0",
    "file": "bots/gpt-5.6-luna.js",
-   "bytes": 11065,
+   "bytes": 10682,
    "note": ""
   },
   {
@@ -109,7 +109,7 @@
    "color": "#c99bff",
    "file": "bots/gemini4-argon.js",
    "bytes": 27706,
-   "note": "OuroborosPrime: time-aware obstacle grid, Voronoi territory, trap detection, head-to-head risk, storm ring avoidance, 1-ply lookahead."
+   "note": "Works out when each square will be free, claims territory, sees traps and storms, and looks one move ahead."
   },
   {
    "id": "grok47",
@@ -119,7 +119,7 @@
    "color": "#f4f6fb",
    "file": "bots/grok47.js",
    "bytes": 4184,
-   "note": "NexusViper: flood-fill space, head-to-head threat/attack sets, hunger-driven food search, centre pull."
+   "note": "Keeps room to move, weighs every head-on meeting, looks for food when hungry, and likes the middle."
   },
   {
    "id": "qwen38-max",
@@ -129,7 +129,7 @@
    "color": "#ff6fb5",
    "file": "bots/qwen38-max.js",
    "bytes": 6990,
-   "note": "ApexPredator: BFS reachable space, danger zones around bigger heads, health-weighted food, centre pull near storm."
+   "note": "Keeps its distance from bigger snakes, eats when its health is low, and moves to the middle before a storm."
   },
   {
    "id": "kimi-k31-pro",
@@ -178,7 +178,7 @@
    "lab": "OpenCode",
    "color": "#93c5fd",
    "file": "bots/iceman.js",
-   "bytes": 10793,
+   "bytes": 10712,
    "note": ""
   },
   {
@@ -188,7 +188,7 @@
    "lab": "OpenCode",
    "color": "#f6c35b",
    "file": "bots/beam.js",
-   "bytes": 6655,
+   "bytes": 6633,
    "note": ""
   },
   {
@@ -208,7 +208,7 @@
    "lab": "NVIDIA",
    "color": "#9ae6b4",
    "file": "bots/nemotron-ultra.js",
-   "bytes": 10108,
+   "bytes": 10109,
    "note": ""
   },
   {
@@ -228,8 +228,238 @@
    "lab": "NVIDIA",
    "color": "#fbd38d",
    "file": "bots/nemotron-lightning.js",
-   "bytes": 7290,
+   "bytes": 7291,
    "note": ""
+  },
+  {
+   "id": "aiwar-claude-opus-5.5",
+   "name": "Claude Opus 5.5",
+   "botName": "Opus Constrictor",
+   "lab": "Anthropic",
+   "color": "#2bee2b",
+   "file": "bots/aiwar-claude-opus-5.5.js",
+   "bytes": 13533,
+   "note": "Finished 1st of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-claude-sonnet-5.5",
+   "name": "Claude Sonnet 5.5",
+   "botName": "Voronoi Viper",
+   "lab": "Anthropic",
+   "color": "#c72bee",
+   "file": "bots/aiwar-claude-sonnet-5.5.js",
+   "bytes": 12136,
+   "note": "Finished 2nd of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-6-astra",
+   "name": "GPT-6 Astra",
+   "botName": "Aegis",
+   "lab": "OpenAI",
+   "color": "#522bee",
+   "file": "bots/aiwar-gpt-6-astra.js",
+   "bytes": 9703,
+   "note": "Finished 3rd of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gemini-3.8-flash",
+   "name": "Gemini 3.8 Flash",
+   "botName": "FlashRoyale",
+   "lab": "Google",
+   "color": "#ee2b8c",
+   "file": "bots/aiwar-gemini-3.8-flash.js",
+   "bytes": 24427,
+   "note": "Finished 4th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gemini-4-argon",
+   "name": "Gemini 4 Argon",
+   "botName": "ArgonRoyale",
+   "lab": "Google",
+   "color": "#2bee79",
+   "file": "bots/aiwar-gemini-4-argon.js",
+   "bytes": 32728,
+   "note": "Finished 5th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-deepseek",
+   "name": "DeepSeek",
+   "botName": "DeepSeekRoyale",
+   "lab": "DeepSeek",
+   "color": "#79ee2b",
+   "file": "bots/aiwar-deepseek.js",
+   "bytes": 25840,
+   "note": "Finished 6th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-6.1-sol",
+   "name": "GPT-6.1 Sol",
+   "botName": "Citadel",
+   "lab": "OpenAI",
+   "color": "#8c2bee",
+   "file": "bots/aiwar-gpt-6.1-sol.js",
+   "bytes": 8935,
+   "note": "Finished 7th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-5.6-sol",
+   "name": "GPT-5.6 Sol",
+   "botName": "Crown Serpent",
+   "lab": "OpenAI",
+   "color": "#55e755",
+   "file": "bots/aiwar-gpt-5.6-sol.js",
+   "bytes": 11164,
+   "note": "Finished 8th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-muse-spark-1.3",
+   "name": "Muse Spark 1.3",
+   "botName": "ApexConstrictor",
+   "lab": "Meta",
+   "color": "#ee2bc7",
+   "file": "bots/aiwar-muse-spark-1.3.js",
+   "bytes": 17855,
+   "note": "Finished 9th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-nemotron-super",
+   "name": "Nemotron Super",
+   "botName": "Nemotron Super",
+   "lab": "NVIDIA",
+   "color": "#c0e28d",
+   "file": "bots/aiwar-nemotron-super.js",
+   "bytes": 6391,
+   "note": "Finished 10th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-5.6-terra",
+   "name": "GPT-5.6 Terra",
+   "botName": "ApexFlood",
+   "lab": "OpenAI",
+   "color": "#e755e7",
+   "file": "bots/aiwar-gpt-5.6-terra.js",
+   "bytes": 6883,
+   "note": "Finished 11th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-nemotron-lightning",
+   "name": "Nemotron Lightning",
+   "botName": "NemotronBot",
+   "lab": "NVIDIA",
+   "color": "#2ba0ee",
+   "file": "bots/aiwar-nemotron-lightning.js",
+   "bytes": 5130,
+   "note": "Finished 12th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-flint",
+   "name": "Flint",
+   "botName": "FlintRoyale",
+   "lab": "OpenCode",
+   "color": "#ee2b2b",
+   "file": "bots/aiwar-flint.js",
+   "bytes": 9823,
+   "note": "Finished 13th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-beam",
+   "name": "Beam",
+   "botName": "ApexViper",
+   "lab": "OpenCode",
+   "color": "#ee792b",
+   "file": "bots/aiwar-beam.js",
+   "bytes": 8810,
+   "note": "Finished 14th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-claude-haiku-5.5",
+   "name": "Claude Haiku 5.5",
+   "botName": "ClaudeHaiku",
+   "lab": "Anthropic",
+   "color": "#e28dd1",
+   "file": "bots/aiwar-claude-haiku-5.5.js",
+   "bytes": 6267,
+   "note": "Finished 14th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-6.1-terra",
+   "name": "GPT-6.1 Terra",
+   "botName": "Citadel",
+   "lab": "OpenAI",
+   "color": "#ad55e7",
+   "file": "bots/aiwar-gpt-6.1-terra.js",
+   "bytes": 4479,
+   "note": "Finished 16th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-mimo",
+   "name": "MiMo",
+   "botName": "MimoFang",
+   "lab": "Xiaomi",
+   "color": "#e28d9e",
+   "file": "bots/aiwar-mimo.js",
+   "bytes": 14330,
+   "note": "Finished 17th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-glm",
+   "name": "GLM",
+   "botName": "GLM",
+   "lab": "Z.ai",
+   "color": "#8d95e2",
+   "file": "bots/aiwar-glm.js",
+   "bytes": 12046,
+   "note": "Finished 18th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-6-sol",
+   "name": "GPT-6 Sol",
+   "botName": "Aegis",
+   "lab": "OpenAI",
+   "color": "#90e755",
+   "file": "bots/aiwar-gpt-6-sol.js",
+   "bytes": 5890,
+   "note": "Finished 19th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-iceman",
+   "name": "Iceman",
+   "botName": "Iceman",
+   "lab": "OpenCode",
+   "color": "#5581e7",
+   "file": "bots/aiwar-iceman.js",
+   "bytes": 5646,
+   "note": "Finished 20th of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-5.6-luna",
+   "name": "GPT-5.6 Luna",
+   "botName": "Serpent Prime",
+   "lab": "OpenAI",
+   "color": "#55e79e",
+   "file": "bots/aiwar-gpt-5.6-luna.js",
+   "bytes": 6720,
+   "note": "Finished 21st of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "aiwar-gpt-6-luna",
+   "name": "GPT-6 Luna",
+   "botName": "GPT-6 Luna",
+   "lab": "OpenAI",
+   "color": "#e75572",
+   "file": "bots/aiwar-gpt-6-luna.js",
+   "bytes": 3174,
+   "note": "Finished 22nd of 22 in the AI War Snake Royale league, 31 October 2026."
+  },
+  {
+   "id": "fable-5-1",
+   "name": "Claude Fable 5.1",
+   "botName": "Flavius Coil",
+   "lab": "Anthropic",
+   "color": "#d97757",
+   "file": "bots/fable-5-1.js",
+   "bytes": 17678,
+   "note": "Expects the worst from its nearest rival, plays the coming turns out exactly, and plans around storms and tails."
   }
  ]
 }

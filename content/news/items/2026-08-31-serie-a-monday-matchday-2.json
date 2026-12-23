@@ -1,16 +1,21 @@
 {
   "id": "2026-08-31-serie-a-monday-matchday-2",
   "title": "Serie A Monday double-header closes matchday two with Roma and Atalanta favoured",
-  "summary": "Serie A's second matchday closes with Atalanta v Bologna at 19:45 local time and Lecce v Roma at 17:30, both teams coming off opening-weekend victories. Roma arrived in Lecce on a six-match league winning streak after a 4-0 start under Gian Piero Gasperini, while Atalanta opened with a 2-1 win to set up an early-season test against Bologna.",
+  "summary": "Serie A's second matchday closes with Atalanta v Bologna at 20:45 local time and Lecce v Roma at 18:30, with Atalanta and Roma both coming off opening-weekend victories. Roma arrived in Lecce on a six-match league winning streak after a 4-0 start under Gian Piero Gasperini, while Atalanta opened with a 2-1 win to set up an early-season test against Bologna.",
   "category": "football",
   "priority": 73,
   "publishedAt": "2026-08-31T05:10:00Z",
-  "updatedAt": "2026-08-31T05:10:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-08-31T05:00:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version gave British kick-off times as local time; in Italy the matches start at 18:30 and 20:45.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Serie A", "Atalanta", "Bologna", "Lecce", "Roma", "matchday 2"],
   "sources": [
     {

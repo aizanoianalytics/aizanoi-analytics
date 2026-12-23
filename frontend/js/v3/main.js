@@ -1,4 +1,4 @@
-import { mountShell } from './shell.js';
+import { mountShell, applyWallpaper } from './shell.js';
 import { getState } from './store.js';
 import { installAizanoiOS } from './aizanoi-os.js';
 import { installBrandPlatform } from './brand-platform.js';
@@ -15,8 +15,12 @@ const UTILITY_WINDOW_PREFS=Object.freeze({
   games:Object.freeze({width:920,height:700,migrateWidth:1040,migrateHeight:800}),
   'recycle-bin':Object.freeze({width:860,height:560,migrateWidth:940,migrateHeight:660}),
   markets:Object.freeze({width:960,height:720,migrateWidth:1040,migrateHeight:800}),
-  dungeon:Object.freeze({width:960,height:640,migrateWidth:1080,migrateHeight:740}),
+  'factory':Object.freeze({width:1060,height:740,migrateWidth:1160,migrateHeight:820}),
     'snake-royale':Object.freeze({width:940,height:740,migrateWidth:1040,migrateHeight:820}),
+    'kasaba-arena':Object.freeze({width:1080,height:720,migrateWidth:1120,migrateHeight:780}),
+    'magaza-studyosu':Object.freeze({width:1080,height:720,migrateWidth:1120,migrateHeight:780}),
+    'football-centre':Object.freeze({width:1120,height:760,migrateWidth:1200,migrateHeight:860}),
+    'leylek-yolu':Object.freeze({width:1180,height:760,migrateWidth:1240,migrateHeight:860}),
   aizanoi:Object.freeze({width:1120,height:820,migrateWidth:1220,migrateHeight:900})
 });
 
@@ -49,22 +53,14 @@ function applyUtilityWindowPreference(api,windowEl){
   windowEl.dataset.azPreferredRectApplied='true';
   api.store.saveWindowRect?.(appId,rect);
 }
-function installDesktopYouTubeLink(){
-  const actions=document.querySelector('.az-desktop-aizo-card .az-aizo-actions');
-  if(!actions)return;
-  const link=document.createElement('a');
-  link.className='az-aizo-action';
-  link.href='https://www.youtube.com/@heyaizo/videos';
-  link.target='_blank';
-  link.rel='noopener noreferrer';
-  link.textContent='Watch Aizo on YouTube ↗';
-  actions.appendChild(link);
-}
 function installUtilityWindowPreferences(api){
   const layer=document.querySelector('.az-window-layer');if(!layer)return;
   const scan=()=>layer.querySelectorAll('.az-window[data-app-id]').forEach((windowEl)=>applyUtilityWindowPreference(api,windowEl));
   scan();
   new MutationObserver(()=>queueMicrotask(scan)).observe(layer,{childList:true});
+}
+function installWallpaperSync(api){
+  api.store.subscribe((event)=>{if(event.type==='reset'||(event.type==='preference'&&event.detail?.name==='wallpaper'))applyWallpaper(event.state.wallpaper);});
 }
 function installReducedMotionSync(api){
   const media=matchMedia('(prefers-reduced-motion: reduce)');
@@ -76,4 +72,5 @@ function installReducedMotionSync(api){
   else media.addListener?.(sync);
 }
 
-try{const api=mountShell();installReducedMotionSync(api);installAizanoiOS(api);installBrandPlatform(api);installDesktopYouTubeLink();installUtilityWindowPreferences(api);exposeRuntime(api);finishBoot();registerServiceWorker();}catch(error){console.error('AizanoiOS could not start.',error);const boot=document.getElementById('az-boot');if(boot)boot.innerHTML='<div class="az-boot-inner"><img src="/assets/branding/aizanoi-logo-mark.svg" alt="AizanoiOS"><strong>AizanoiOS could not start</strong><span>Reload the page or open Aizanoi directly.</span><a class="az-button" href="/worlds/aizanoi-225/">Open Aizanoi</a></div>';}
+applyWallpaper(getState().wallpaper);
+try{const api=mountShell();installReducedMotionSync(api);installAizanoiOS(api);installBrandPlatform(api);installWallpaperSync(api);installUtilityWindowPreferences(api);exposeRuntime(api);finishBoot();registerServiceWorker();}catch(error){console.error('AizanoiOS could not start.',error);const boot=document.getElementById('az-boot');if(boot)boot.innerHTML='<div class="az-boot-inner"><img src="/assets/branding/aizanoi-logo-mark.svg" alt="AizanoiOS"><strong>AizanoiOS could not start</strong><span>Reload the page or open Aizanoi directly.</span><a class="az-button" href="/worlds/aizanoi-225/">Open Aizanoi</a></div>';}

@@ -59,11 +59,12 @@ Tests are split by cost, so routine CI stays fast without leaving anything unown
 | Owner | Runs | Covers |
 |---|---|---|
 | **Aizanoi CI** (required on every PR/main push) | `validate`, `browser-smoke`, `lighthouse` | JavaScript syntax, ESLint, module-registry integrity, News build, Node regression + audit contract tests, Python Markets/Worlds contracts, whitespace, the desktop/tablet/mobile critical shell smoke, the production-Nginx policy gate, representative accessibility, Lighthouse budgets, and the real-browser service-worker lifecycle gate |
-| **Aizanoi Full QA** (weekly schedule + manual dispatch) | `browser-products`, `aizanoi-and-dungeon`, `visual-captures` | The expensive per-app browser suites, Markets/Recruitment Analytics/PACS real-browser QA, Aizanoi traversal, Dungeon/Labs interaction, and the visual capture suites |
+| **Aizanoi Full QA** (weekly schedule + manual dispatch) | `browser-products`, `worlds-and-aizanoi`, `visual-captures` | The expensive per-app browser suites, Markets/Recruitment Analytics/PACS real-browser QA, Aizanoi traversal, Labs interaction, and the visual capture suites |
+| **Kasaba Arena service** (PRs and `main` pushes that change its Rust source) | `rust` | Builds `kb-run` as the server does and runs the simulation, runner and bot-sandbox tests; the Python API tests run in `validate` |
 | **Cross-browser critical smoke** (weekly + manual) | Firefox/WebKit | The critical cross-engine smoke |
 | **Local / operator-only** | manual | Anything needing Blender, a GPU or production credentials — for example a Blender-based asset-kit rebuild in `frontend/worlds/tools/blender/`, which requires Blender and cannot run in CI |
 
-Full QA is deliberately **not** a required status check, so a routine change is not gated on the entire product universe. Run it manually (`workflow_dispatch`) before a release or after a change that touches a product's interaction layer. Its visual artifacts are evidence that a page rendered, not proof of pixel-perfect correctness — the repository has no deterministic image baselines.
+A red scheduled Full QA run opens the issue **Weekly Full QA is failing**. Full QA is deliberately **not** a required status check, so a routine change is not gated on the entire product universe. Run it manually (`workflow_dispatch`) before a release or after a change that touches a product's interaction layer. Its visual artifacts are evidence that a page rendered, not proof of pixel-perfect correctness — the repository has no deterministic image baselines.
 
 ## Historical-world contributions
 

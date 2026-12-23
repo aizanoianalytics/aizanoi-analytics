@@ -481,7 +481,7 @@ test('Historical prices filter by From/To, search full history, paginate and sho
     const pagerText = await page.locator('[data-history-pager]').innerText();
     assert.match(pagerText, /of 1,500/);
     const secondRowChange = await page.locator('[data-history-table] tbody tr').nth(1).locator('td').nth(2).innerText();
-    const expectedChange = await page.evaluate(({ prev, curr }) => import('/analytics/markets/core.js').then(m => m.formatSignedReturn(curr / prev - 1)), { prev: historyClose(0), curr: historyClose(1) });
+    const expectedChange = await page.evaluate(({ prev, curr }) => import('/analytics/markets/core.js').then(m => m.formatSignedReturn(curr / prev - 1)), { prev: historyClose(1497), curr: historyClose(1498) });
     assert.equal(secondRowChange, expectedChange);
     const targetDate = historyISO(250);
     await page.fill('[data-history-search]', targetDate);
@@ -499,7 +499,7 @@ test('Historical prices filter by From/To, search full history, paginate and sho
     await page.click('[data-history-filter] button[type="submit"]');
     await page.waitForFunction(() => document.querySelector('[data-history-pager]').innerText.includes('1–100 of 100'));
     const firstFiltered = await page.locator('[data-history-table] tbody tr[data-history-symbol] td').first().innerText();
-    assert.equal(firstFiltered, historyISO(100));
+    assert.equal(firstFiltered, historyISO(199), 'newest first');
     assert.equal(page.url(), urlBefore);
     await page.fill('[data-history-from]', historyISO(300));
     await page.fill('[data-history-to]', historyISO(200));
@@ -681,5 +681,43 @@ test('Instrument URL restores crypto 4h and timeframe while US rejects 4h', asyn
     assert.equal(await page.locator('[data-frequency]').inputValue(), '1d');
     assert.doesNotMatch(page.url(), /frequency=4h/);
     assert.equal(await page.locator('[data-timeframe]').inputValue(), '3M');
+  } finally { await browser.close(); }
+});
+
+test('the view switch shows which view is open and the preview stays in sight', async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await installFixtures(page, 'us', 'aapl', { us: buildMarketUniverse('us', 120), crypto: cryptoRows });
+  try {
+    await page.goto(`${base}/analytics/markets/?market=us`, { waitUntil: 'networkidle' });
+    await page.click('[data-nav="picks"]');
+    assert.equal(await page.locator('[data-nav="picks"]').getAttribute('aria-current'), 'page');
+    assert.equal(await page.locator('[data-nav="main"]').getAttribute('aria-current'), 'false');
+    await page.click('[data-nav="main"]');
+    assert.equal(await page.locator('[data-nav="main"]').getAttribute('aria-current'), 'page');
+    await page.click('[data-ranking-symbol]');
+    await page.waitForTimeout(800);
+    const box = await page.locator('[data-drawer]').boundingBox();
+    assert.ok(box.y >= 0 && box.y + box.height <= 900, `preview is on screen: ${JSON.stringify(box)}`);
+  } finally { await browser.close(); }
+});
+
+test('a phone shows price and change without sideways scrolling, and the chart has axes', async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await installFixtures(page);
+  try {
+    await page.goto(`${base}/analytics/markets/?market=us`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('tr[data-symbol]');
+    for (const column of ['latestPrice', 'return1d', 'price1y']) {
+      const box = await page.locator(`tr[data-symbol] td[data-col="${column}"]`).first().boundingBox();
+      assert.ok(box.x >= 0 && box.x + box.width <= 390, `${column} is on screen`);
+    }
+    await page.goto(`${base}/analytics/markets/instrument/?market=us&symbol=aapl`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('.price-chart');
+    const labels = await page.locator('.price-chart .chart-axis').allTextContents();
+    assert.ok(labels.filter(text => text.startsWith('$')).length >= 2, `price labels: ${labels}`);
+    assert.ok(labels.filter(text => /^[A-Z][a-z]{2}/.test(text)).length >= 2, `date labels: ${labels}`);
+    assert.ok((await page.locator('.price-chart').boundingBox()).height >= 240, 'the chart keeps a readable height');
   } finally { await browser.close(); }
 });

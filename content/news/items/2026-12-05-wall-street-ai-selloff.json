@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-05-wall-street-ai-selloff",
+  "title": "Wall Street's AI trade cracks as Nvidia and OpenAI worries hit every index",
+  "summary": "The S&P 500 fell 1.47% to 7,297.07 and the Nasdaq Composite dropped 2.37% to 24,186.78 on Friday, while the Dow lost 396.08 points, or 0.77%, to 50,760.79. Nvidia slid almost 8% after reports it would delay its quarterly filing, AMD and Broadcom fell about 8% and CoreWeave lost 12%. A Wall Street Journal report that OpenAI's annualised revenue was about 20% below internal targets added to the pressure, even as the week's index moves stayed close to flat.",
+  "category": "economy-markets",
+  "priority": 86,
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/03/stock-market-today-live-updates.html",
+      "publishedAt": "2026-12-04T21:25:00Z"
+    },
+    {
+      "publisher": "BBC News",
+      "url": "https://www.bbc.com/news/articles/cqgm340l8x41o",
+      "publishedAt": "2026-12-04T23:41:00Z"
+    },
+    {
+      "publisher": "Associated Press",
+      "url": "https://apnews.com/article/stocks-dow-nasdaq-wall-street-3bc4ddd96bd53fd0f3b81dafae86ad06",
+      "publishedAt": "2026-12-04T22:00:00Z"
+    }
+  ],
+  "tags": [
+    "markets",
+    "ai",
+    "nvidia"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-05T05:45:00Z",
+  "updatedAt": "2026-12-05T05:45:00Z",
+  "retrievedAt": "2026-12-05T05:35:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

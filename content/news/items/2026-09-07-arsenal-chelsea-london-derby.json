@@ -2,16 +2,21 @@
   "id": "2026-09-07-arsenal-chelsea-london-derby",
   "kind": "daily",
   "title": "Arsenal beat Chelsea 2-1 in the London derby as Havertz and Odegaard end Chelsea's perfect start",
-  "summary": "Kai Havertz and Martin Odegaard scored as Arsenal came from behind to beat Chelsea 2-1 at the Emirates on Sunday, ending their rivals' 100% start to the Premier League season. Chelsea, who have spent close to GBP 350 million this summer, had gone ahead before Havertz equalised against his former club and Odegaard netted the winner. The result keeps Arsenal level with Manchester City at the top on six points; BBC Sport notes it is the third time Arsenal have opened a season with three wins while conceding no more than one goal.",
+  "summary": "Kai Havertz and Martin Odegaard scored as Arsenal came from behind to beat Chelsea 2-1 at the Emirates on Sunday, ending their rivals' 100% start to the Premier League season. Chelsea, who have spent close to GBP 350 million this summer, had gone ahead before Havertz equalised against his former club and Odegaard netted the winner. The result keeps Arsenal level with Manchester City at the top on nine points; BBC Sport notes it is the third time Arsenal have opened a season with three wins while conceding no more than one goal.",
   "category": "football",
   "priority": 72,
   "publishedAt": "2026-09-07T07:05:00Z",
-  "updatedAt": "2026-09-07T07:05:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-07T06:55:00Z",
   "author": { "name": "Aizanoi News Desk" },
   "editor": { "name": "Aizanoi Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version put Arsenal and Manchester City on six points; after three wins each they had nine.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["Arsenal", "Chelsea", "Premier League", "Kai Havertz", "Martin Odegaard", "London derby"],
   "sources": [
     {

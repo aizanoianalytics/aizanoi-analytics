@@ -1,5 +1,17 @@
 @layer reset, tokens, base, shell, components, apps, utilities;
 
+/* Inter (variable, SIL OFL 1.1 — assets/fonts/inter/OFL.txt), self-hosted so every
+   platform renders the same UI type. Latin first; Latin Extended (Turkish etc.) on demand. */
+@font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/assets/fonts/inter/inter-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/assets/fonts/inter/inter-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* ğ, ş, İ and ₺ come from a 3 KB file; the last matching face wins, so Turkish names never load the 74 KB one. */
+@font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/assets/fonts/inter/inter-turkish-wght-normal.woff2') format('woff2'); unicode-range: U+011E-011F, U+0130, U+015E-015F, U+20BA; }
+
+/* Source Serif 4 (variable, SIL OFL 1.1) carries every display heading, the same face as the Football Centre and News. */
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 200 900; font-display: swap; src: url('/assets/fonts/source-serif-4/source-serif-4-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 200 900; font-display: swap; src: url('/assets/fonts/source-serif-4/source-serif-4-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 200 900; font-display: swap; src: url('/assets/fonts/source-serif-4/source-serif-4-turkish-wght-normal.woff2') format('woff2'); unicode-range: U+011E-011F, U+0130, U+015E-015F, U+20BA; }
+
 @layer tokens {
   :root {
     color-scheme: light;
@@ -13,6 +25,17 @@
     --az-surface-2: rgba(255, 255, 255, .84);
     --az-surface-3: rgba(244, 247, 252, .94);
     --az-surface-solid: #f8fafc;
+    /* Channel tokens: a surface keeps its own opacity and the theme decides the colour.
+       glass and tint fill surfaces, line draws hairlines and hovers, edge is the light rim of a glass pane. */
+    --az-glass-rgb: 255 255 255;
+    --az-tint-rgb: 249 251 255;
+    --az-line-rgb: 43 58 83;
+    --az-edge-rgb: 255 255 255;
+    --az-edge-strength: 1;
+    --az-raise: #ffffff;
+    --az-accent-wash: #edf1ff;
+    --az-accent-ink: #4456be;
+    --az-danger-ink: #9d3f3f;
     --az-glass: rgba(255, 255, 255, .52);
     --az-glass-strong: rgba(252, 253, 255, .88);
     --az-glass-border: rgba(255, 255, 255, .74);
@@ -23,7 +46,7 @@
     --az-ink-muted: #65717e;
     --az-text: #182334;
     --az-text-2: #526072;
-    --az-text-3: #607084;
+    --az-text-3: #5e6e82;
     --az-accent: #4f60ca;
     --az-accent-hi: #6878dd;
     --az-blue: #4388d6;
@@ -59,13 +82,110 @@
     --az-bottom-nav: 66px;
     --az-shell-max: 1320px;
     --az-font-ui: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --az-font-display: Georgia, "Times New Roman", serif;
+    --az-font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
     --az-font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     --az-motion-fast: 100ms;
     --az-motion: 180ms;
     --az-motion-slow: 260ms;
     --az-ease-out-expo: cubic-bezier(.16, 1, .3, 1);
     --az-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+    /* Desktop wallpaper. One variable owns the image so the body canvas and the
+       shell paint the same picture; the shell sets data-wallpaper on <html>.
+       --az-wall-ink is the colour of text drawn straight onto the wallpaper. */
+    --az-wall-color: #cfe0f1;
+    --az-wall: image-set(url('/assets/wallpapers/aizanoi-morning-1920.avif') type('image/avif'), url('/assets/wallpapers/aizanoi-morning-1920.jpg') type('image/jpeg'));
+    --az-wall-ink: #14213a;
+    --az-wall-ink-soft: rgba(20, 33, 58, .74);
+    --az-wall-ink-glow: 0 1px 2px rgba(255, 255, 255, .7), 0 0 18px rgba(255, 255, 255, .55);
+    --az-wall-label-bg: rgba(255, 255, 255, .58);
+  }
+
+  @media (min-width: 1921px), (min-resolution: 1.5dppx) and (min-width: 1100px) {
+    :root { --az-wall: image-set(url('/assets/wallpapers/aizanoi-morning-2560.avif') type('image/avif'), url('/assets/wallpapers/aizanoi-morning-2560.jpg') type('image/jpeg')); }
+  }
+  @media (max-width: 1280px) and (min-resolution: 1dppx) and (orientation: landscape) {
+    :root { --az-wall: image-set(url('/assets/wallpapers/aizanoi-morning-1280.avif') type('image/avif'), url('/assets/wallpapers/aizanoi-morning-1280.jpg') type('image/jpeg')); }
+  }
+  @media (orientation: portrait) and (max-width: 1199px) {
+    :root { --az-wall: image-set(url('/assets/wallpapers/aizanoi-morning-portrait-1290.avif') type('image/avif'), url('/assets/wallpapers/aizanoi-morning-portrait-1290.jpg') type('image/jpeg')); }
+  }
+  @media (orientation: portrait) and (max-width: 599px) {
+    :root { --az-wall: image-set(url('/assets/wallpapers/aizanoi-morning-portrait-828.avif') type('image/avif'), url('/assets/wallpapers/aizanoi-morning-portrait-828.jpg') type('image/jpeg')); }
+  }
+
+  :root:is([data-wallpaper="blue-hour"], [data-theme="dark"][data-wallpaper="morning"]) {
+    --az-wall-color: #1c2a52;
+    --az-wall: image-set(url('/assets/wallpapers/aizanoi-blue-hour-1920.avif') type('image/avif'), url('/assets/wallpapers/aizanoi-blue-hour-1920.jpg') type('image/jpeg'));
+  }
+  @media (min-width: 1921px), (min-resolution: 1.5dppx) and (min-width: 1100px) {
+    :root:is([data-wallpaper="blue-hour"], [data-theme="dark"][data-wallpaper="morning"]) { --az-wall: image-set(url('/assets/wallpapers/aizanoi-blue-hour-2560.avif') type('image/avif'), url('/assets/wallpapers/aizanoi-blue-hour-2560.jpg') type('image/jpeg')); }
+  }
+  @media (max-width: 1280px) and (min-resolution: 1dppx) and (orientation: landscape) {
+    :root:is([data-wallpaper="blue-hour"], [data-theme="dark"][data-wallpaper="morning"]) { --az-wall: image-set(url('/assets/wallpapers/aizanoi-blue-hour-1280.avif') type('image/avif'), url('/assets/wallpapers/aizanoi-blue-hour-1280.jpg') type('image/jpeg')); }
+  }
+  @media (orientation: portrait) and (max-width: 1199px) {
+    :root:is([data-wallpaper="blue-hour"], [data-theme="dark"][data-wallpaper="morning"]) { --az-wall: image-set(url('/assets/wallpapers/aizanoi-blue-hour-portrait-1290.avif') type('image/avif'), url('/assets/wallpapers/aizanoi-blue-hour-portrait-1290.jpg') type('image/jpeg')); }
+  }
+  @media (orientation: portrait) and (max-width: 599px) {
+    :root:is([data-wallpaper="blue-hour"], [data-theme="dark"][data-wallpaper="morning"]) { --az-wall: image-set(url('/assets/wallpapers/aizanoi-blue-hour-portrait-828.avif') type('image/avif'), url('/assets/wallpapers/aizanoi-blue-hour-portrait-828.jpg') type('image/jpeg')); }
+  }
+  :root[data-wallpaper="aurora"] {
+    --az-wall-color: #1b2a4a;
+    --az-wall: image-set(url('/assets/wallpapers/aizanoi-temple-aurora.avif') type('image/avif'), url('/assets/wallpapers/aizanoi-temple-aurora.jpg') type('image/jpeg'));
+  }
+  :root:is([data-wallpaper="blue-hour"], [data-wallpaper="aurora"], [data-theme="dark"][data-wallpaper="morning"]) {
+    --az-wall-ink: #ffffff;
+    --az-wall-ink-soft: rgba(255, 255, 255, .86);
+    --az-wall-ink-glow: 0 1px 2px rgba(6, 12, 30, .55), 0 0 16px rgba(6, 12, 30, .45);
+    --az-wall-label-bg: rgba(10, 18, 40, .42);
+  }
+
+  /* Night: deep blue slate taken from the blue-hour picture of the temple. js/theme.js sets data-theme before the
+     first paint, from the visitor's choice or, by default, from the device. Pages that do not load it stay light. */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --az-canvas: #0f1624;
+    --az-canvas-deep: #0a101b;
+    --az-canvas-soft: #131c2d;
+    --az-surface-0: rgba(29, 39, 60, .48);
+    --az-surface-1: rgba(27, 37, 57, .74);
+    --az-surface-2: rgba(28, 38, 59, .9);
+    --az-surface-3: rgba(24, 33, 51, .95);
+    --az-surface-solid: #18212f;
+    --az-glass-rgb: 34 46 72;
+    --az-tint-rgb: 20 28 45;
+    --az-line-rgb: 168 189 230;
+    --az-edge-rgb: 178 200 245;
+    --az-edge-strength: .2;
+    --az-raise: #1f2a40;
+    --az-accent-wash: #26335c;
+    --az-accent-ink: #abb9ff;
+    --az-danger-ink: #ffa8a2;
+    --az-glass: rgba(24, 33, 52, .56);
+    --az-glass-strong: rgba(17, 24, 39, .88);
+    --az-glass-border: rgba(166, 188, 232, .16);
+    --az-ink: #dde6f4;
+    --az-ink-muted: #a3b1c6;
+    --az-text: #eaf0fa;
+    --az-text-2: #b6c3d7;
+    --az-text-3: #9cabc2;
+    --az-accent: #8f9ffa;
+    --az-accent-hi: #a8b5ff;
+    --az-blue: #7db4f2;
+    --az-brass: #dcae72;
+    --az-brass-hi: #ecc28b;
+    --az-teal: #6cc4cd;
+    --az-teal-hi: #86d5dc;
+    --az-rust: #ee9c80;
+    --az-success: #7fcf99;
+    --az-warning: #e6b468;
+    --az-danger: #f08c8c;
+    --az-focus: #a3b2ff;
+    --az-border: rgba(168, 189, 230, .15);
+    --az-border-strong: rgba(168, 189, 230, .28);
+    --az-shadow-window: 0 28px 70px rgba(2, 6, 16, .55), 0 4px 18px rgba(2, 6, 16, .35);
+    --az-shadow-float: 0 18px 44px rgba(2, 6, 16, .5), 0 2px 8px rgba(2, 6, 16, .3);
+    --az-shadow-soft: 0 12px 32px rgba(2, 6, 16, .34);
   }
 
   @media (prefers-reduced-motion: reduce) {

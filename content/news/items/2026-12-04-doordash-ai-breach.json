@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-04-doordash-ai-breach",
+  "title": "DoorDash blames automated AI tools for a breach of customer contact data",
+  "summary": "DoorDash told customers that unauthorised actors used automated AI tools to reach user information, with probing traced to a window between October 22 and November 25. The exposed data is mostly contact information - names, emails, phone numbers and delivery or drop-off addresses - with some drivers' delivery counts and referral amounts also affected. The company says passwords, payment card details, full bank accounts and government identification were not accessed, and that it has notified users, contacted police and hired an outside security firm.",
+  "category": "technology",
+  "priority": 71,
+  "sources": [
+    {
+      "publisher": "DoorDash",
+      "url": "https://help.doordash.com/en-us/consumers/article/november-2026-security-incident",
+      "publishedAt": "2026-12-03T21:00:00Z"
+    },
+    {
+      "publisher": "BleepingComputer",
+      "url": "https://www.bleepingcomputer.com/news/security/doordash-discloses-data-breach-caused-by-ai-powered-cyberattack/",
+      "publishedAt": "2026-12-04T01:08:00Z"
+    },
+    {
+      "publisher": "CBC News",
+      "url": "https://www.cbc.ca/news/canada/doordash-cyberattack-personal-info-accessed-9.7447175",
+      "publishedAt": "2026-12-03T21:59:00Z"
+    },
+    {
+      "publisher": "Bloomberg Law",
+      "url": "https://news.bloomberglaw.com/california-brief/doordash-says-ai-used-to-hack-customers-in-us-canada-australia",
+      "publishedAt": "2026-12-04T00:17:00Z"
+    }
+  ],
+  "tags": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-04T05:45:00Z",
+  "updatedAt": "2026-12-04T05:45:00Z",
+  "retrievedAt": "2026-12-04T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

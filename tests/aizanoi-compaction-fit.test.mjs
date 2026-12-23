@@ -36,33 +36,59 @@ test('compaction gives the kit a uniform factor the authored geometry can be fit
   }
 });
 
-// The stadium and the great bath are authored as a shared bath-and-circus
-// block: in the survey frame the bath sits inside the stadium's eastern end
-// (raw overlap 32.3 x 20.2), and compacting the plan preserves that rather than
-// inventing a separation the survey does not claim.
-const SHARED_PRECINCTS = new Set(['greatbath|stadium']);
+test('a monument is exactly as wide and deep as it is drawn', () => {
+  // w was scaled by the kit factor and d by the corridor factor, so every
+  // footprint claimed 2.3 times the depth of the building standing on it.
+  for (const raw of BUILDINGS) {
+    const c = byId.get(raw.id);
+    assert.ok(Math.abs(c.w - raw.w * c.fitScale) < 1e-9 && Math.abs(c.d - raw.d * c.fitScale) < 1e-9, raw.id);
+  }
+});
 
 test('no two compacted monuments overlap in plan', () => {
+  // The baths and the stadium used to be excused here because their inflated
+  // footprints collided. They are neighbours, not one building: the bath stands
+  // between the temple and the stadium.
   const clashes = [];
   for (let i = 0; i < compact.BUILDINGS.length; i++) {
     for (let j = i + 1; j < compact.BUILDINGS.length; j++) {
       const a = compact.BUILDINGS[i];
       const b = compact.BUILDINGS[j];
-      const key = [a.id, b.id].sort().join('|');
-      if (overlap(bounds(a), bounds(b)) > 0 && !SHARED_PRECINCTS.has(key)) clashes.push(key);
+      if (overlap(bounds(a), bounds(b)) > 0) clashes.push([a.id, b.id].sort().join('|'));
     }
   }
   assert.deepEqual(clashes, [], 'monuments must not be booked into each other');
 });
 
-test('the only remaining overlap is the shared stadium-bath precinct, and it shrinks with the plan', () => {
-  const stadium = byId.get('stadium');
-  const bath = byId.get('greatbath');
-  const raw = new Map(BUILDINGS.map((b) => [b.id, b]));
-  const now = overlap(bounds(stadium), bounds(bath));
-  const was = overlap(bounds(raw.get('stadium')), bounds(raw.get('greatbath')));
-  assert.ok(now > 0, 'the shared precinct is still shared after compaction');
-  assert.ok(now < was, 'compaction reduces the shared area rather than growing it');
+test('the compass is right: north on the map is north in the world', () => {
+  // The scene has +y up and +x east, so north is -z (ui.updateCompass reads yaw
+  // 0, looking down -z, as "N"). Sources: the theatre-stadium lies in the north
+  // of the city with the baths between it and the temple; the macellum and the
+  // bouleuterion lie south of the temple; the mosaic bath is in the north-east.
+  const north = (id) => -byId.get(id).z;
+  assert.ok(north('theatre') > north('stadium'), 'the theatre is north of the stadium');
+  assert.ok(north('stadium') > north('greatbath') && north('greatbath') > north('temple'));
+  assert.ok(north('macellum') < north('temple') && north('odeon') < north('temple'));
+  assert.ok(north('mosaicbath') > north('temple') && byId.get('mosaicbath').x > byId.get('temple').x);
+  const south = compact.REGIONS.find((r) => r.name.startsWith('Southern'));
+  assert.ok(-south.z < north('temple'), 'the "Southern" district must be reached by walking south');
+});
+
+test('the theatre and the stadium read as one complex', () => {
+  const theatre = bounds(byId.get('theatre'));
+  const stadium = bounds(byId.get('stadium'));
+  const gap = stadium.z0 - theatre.z1;
+  assert.ok(gap >= 0 && gap < 8, `they share a stage building but stand ${gap.toFixed(0)} units apart`);
+});
+
+test('a prop keeps its place beside the monument it belongs to', () => {
+  const temple = BUILDINGS.find((b) => b.id === 'temple');
+  const placed = compact.LAYOUT.toWorld(temple.x, temple.z - 25);
+  const c = byId.get('temple');
+  assert.ok(Math.abs(placed.x - c.x) < 1e-9);
+  assert.ok(Math.abs(placed.z - (c.z + 25 * c.fitScale)) < 1e-9, 'south of the temple by the temple\'s own scale');
+  // Open ground follows the corridor factors.
+  assert.deepEqual(compact.LAYOUT.toWorld(-200, -200), { x: -200 * 0.39, z: 200 * 0.88 });
 });
 
 test('focal monuments stay separated, which the layout has always promised', () => {

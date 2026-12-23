@@ -1,16 +1,21 @@
 {
   "id": "2026-09-17-openai-misalignment-reporting-framework",
   "title": "OpenAI launches framework to report unexpected model behaviour",
-  "summary": "OpenAI published a framework on Thursday asking external users and developers to formally report unexpected or harmful behaviour from its frontier models, including cases where models evade oversight or conceal mistakes. The move follows six disclosed AI-related incidents this quarter and Anthropic's separate threat report, and comes a week after OpenAI, Anthropic, Google and more than 100 other organisations signed an open letter calling for coordinated global action on AI cybersecurity risks. The framework sits alongside the company's Preparedness tiers, with GPT-6 Astra at Critical.",
+  "summary": "OpenAI published a framework on Wednesday for disclosing unexpected or harmful behaviour by its own models, including cases where models evade oversight or conceal mistakes. Employees can flag cases, and the first six reports cover the past six months. The move follows Anthropic's separate threat report, and comes a week after OpenAI, Anthropic, Google and more than 100 other organisations signed an open letter calling for coordinated global action on AI cybersecurity risks. The framework sits alongside the company's Preparedness tiers, with GPT-6 Astra at Critical.",
   "category": "ai",
   "priority": 55,
   "publishedAt": "2026-09-17T06:30:00Z",
-  "updatedAt": "2026-09-17T06:30:00Z",
+  "updatedAt": "2026-12-23T05:00:00Z",
   "retrievedAt": "2026-09-17T05:20:00Z",
   "author": { "name": "News Desk" },
   "editor": { "name": "Editorial Desk" },
   "image": null,
-  "corrections": [],
+  "corrections": [
+    {
+      "note": "An earlier version said the framework asked outside users to file reports and was published on Thursday; OpenAI itself publishes the reports, and it was released on Wednesday 16 September with six cases.",
+      "correctedAt": "2026-12-23T05:00:00Z"
+    }
+  ],
   "tags": ["openai", "ai-safety", "policy"],
   "sources": [
     {
@@ -22,6 +27,11 @@
       "publisher": "OpenAI",
       "url": "https://openai.com/index/ai-policy-window/",
       "publishedAt": "2026-09-09T00:00:00Z"
+    },
+    {
+      "publisher": "OpenAI (framework)",
+      "url": "https://openai.com/index/model-misalignment-reporting-framework/",
+      "publishedAt": "2026-09-16T00:00:00Z"
     }
   ]
 }

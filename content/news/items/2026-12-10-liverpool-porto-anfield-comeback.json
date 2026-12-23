@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-10-liverpool-porto-anfield-comeback",
+  "title": "Porto end their wait at Anfield with a late 2-1 win over Liverpool",
+  "summary": "Porto came from behind to win 2-1 at Anfield, their first victory over Liverpool in 11 attempts and their first away win in a UEFA competition in England. Florian Wirtz put Liverpool ahead on the hour from Bradley Barcola's break, but Pepe equalised with a deflected shot on 80 minutes and substitute Borja Sainz scored the winner in the 89th, following up after Alisson saved his first effort. Liverpool, without Virgil van Dijk, lost after taking the lead.",
+  "category": "football",
+  "priority": 66,
+  "sources": [
+    {
+      "publisher": "Liverpool FC",
+      "url": "https://www.liverpoolfc.com/news/champions-league-match-report-porto-anfield",
+      "publishedAt": "2026-12-09T22:10:00Z"
+    },
+    {
+      "publisher": "BBC Sport",
+      "url": "https://www.bbc.co.uk/sport/football/live/crd91gngjeqnt",
+      "publishedAt": "2026-12-09T21:55:00Z"
+    }
+  ],
+  "tags": [
+    "champions-league",
+    "liverpool",
+    "porto",
+    "anfield"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-10T05:00:00Z",
+  "updatedAt": "2026-12-10T05:55:00Z",
+  "retrievedAt": "2026-12-10T05:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

@@ -84,15 +84,15 @@ test('invalid Workspace backup is rejected before current records are replaced',
   });
 
   assert.deepEqual(result.after, result.before);
-  assert.match(result.message, /not an Aizanoi Workspace backup|Unsupported Workspace backup format/i);
+  assert.match(result.message, /not an Aizanoi Workspace backup|different version of AizanoiOS/i);
 }));
 
 test('Workspace hides destructive item actions for locked system folders and exposes durability controls', async () => withPage(async (page) => {
   await page.evaluate(() => window.AIZANOI_OS.openApp('workspace'));
   await page.locator('.az-window[data-app-id="workspace"] [data-ws-path]').waitFor({ state:'visible' });
-  await page.waitForTimeout(300);
-  await page.click('.az-window[data-app-id="workspace"] [data-ws-up]');
   await page.waitForFunction(() => document.querySelector('.az-window[data-app-id="workspace"] [data-ws-path]')?.textContent?.trim() === 'Workspace');
+  // Workspace opens at its root, where there is nothing above to go up to.
+  assert.equal(await page.locator('.az-window[data-app-id="workspace"] [data-ws-up]').isDisabled(), true);
 
   for (const id of ['folder-documents', 'folder-pictures', 'folder-music']) {
     const item = page.locator(`.az-window[data-app-id="workspace"] [data-ws-id="${id}"]`);
@@ -102,5 +102,5 @@ test('Workspace hides destructive item actions for locked system folders and exp
   assert.equal(await page.locator('.az-window[data-app-id="workspace"] [data-ws-export]').count(), 1);
   assert.equal(await page.locator('.az-window[data-app-id="workspace"] [data-ws-restore]').count(), 1);
   assert.equal(await page.locator('.az-window[data-app-id="workspace"] [data-ws-persist]').count(), 1);
-  assert.match(await page.locator('.az-window[data-app-id="workspace"] [data-ws-storage]').innerText(), /Origin storage|Browser storage status unavailable/);
+  assert.match(await page.locator('.az-window[data-app-id="workspace"] [data-ws-storage]').innerText(), /used of|does not say how much space unavailable/);
 }));

@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-15-man-city-appeal-hearing-opens",
+  "title": "Manchester City's appeal against Premier League verdict opens in London",
+  "summary": "Manchester City's appeal against an independent commission's finding that it breached Premier League financial rules began on Monday at the International Dispute Resolution Centre in London. The club's lead lawyer, Lord Pannick, said he was always confident as he arrived. A fast-track timetable requires the hearing to finish by 24 December, with a separate process to decide sanctions; City were found guilty of more than 100 charges.",
+  "category": "football",
+  "priority": 60,
+  "publishedAt": "2026-12-15T05:00:00Z",
+  "updatedAt": "2026-12-15T05:00:00Z",
+  "retrievedAt": "2026-12-15T05:40:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "premier-league",
+    "manchester-city",
+    "legal"
+  ],
+  "sources": [
+    {
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/football/2026/dec/14/manchester-city-lawyer-lord-pannick-confident-appeal-premier-league-verdict",
+      "publishedAt": "2026-12-14T13:00:00Z"
+    },
+    {
+      "publisher": "Sky News",
+      "url": "https://news.sky.com/story/manchester-city-lawyer-confident-as-legal-teams-arrive-for-appeal-hearing-13623749",
+      "publishedAt": "2026-12-14T12:15:00Z"
+    }
+  ]
+}

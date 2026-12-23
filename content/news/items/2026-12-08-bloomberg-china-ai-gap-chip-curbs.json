@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-08-bloomberg-china-ai-gap-chip-curbs",
+  "title": "Bloomberg Intelligence expects US chip curbs to widen the AI gap with China in 2027",
+  "summary": "A Bloomberg Intelligence report says American labs will pull further ahead of Chinese rivals in 2027 as export restrictions bite, including November curbs on advanced Nvidia silicon and on remote access through South-East Asian data centres. The analysts expect Chinese leaders from Alibaba to Moonshot AI to see margins compressed, with the sector unprofitable in cash terms until at least 2030 and increasingly reliant on state support. The performance gap had narrowed to as little as 3% in September, which is what makes the policy turn consequential.",
+  "category": "technology",
+  "priority": 62,
+  "sources": [
+    {
+      "publisher": "The Japan Times",
+      "url": "https://www.japantimes.co.jp/business/2026/12/07/tech/china-ai-gap-us-chip-curbs/",
+      "publishedAt": "2026-12-07T00:00:00Z"
+    },
+    {
+      "publisher": "The Business Times",
+      "url": "https://www.businesstimes.com.sg/international/china-ai-performance-gap-us-likely-widen-new-chip-curbs-says-report",
+      "publishedAt": "2026-12-07T06:15:00Z"
+    }
+  ],
+  "tags": [
+    "china",
+    "export-controls",
+    "nvidia",
+    "ai-competition"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-08T04:45:00Z",
+  "updatedAt": "2026-12-08T05:02:00Z",
+  "retrievedAt": "2026-12-08T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

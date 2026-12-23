@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-21-eurostar-supplier-app-breach",
+  "title": "Eurostar says a supplier app exposed customer booking data",
+  "summary": "Eurostar said a data security incident involving an app used by one of its suppliers occurred on December 17, and that no customer payment, passport or password information was compromised. The company said it contained the incident, opened an investigation with its cybersecurity team and informed affected customers. Reuters reported the disclosure on December 20. Eurostar told customers to be wary of unexpected emails, texts or calls about their journeys or requests for payment or personal details, and noted recent breaches at Ryanair, Jet2 and Wizz Air.",
+  "category": "technology",
+  "priority": 60,
+  "sources": [
+    {
+      "publisher": "The Straits Times (Reuters)",
+      "url": "https://www.straitstimes.com/world/europe/eurostar-reports-data-security-incident-involving-supplier-app",
+      "publishedAt": "2026-12-20T23:25:00Z"
+    },
+    {
+      "publisher": "Cybersecurity News",
+      "url": "https://cybersecuritynews.com/eurostar-hacked",
+      "publishedAt": "2026-12-20T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "cybersecurity",
+    "eurostar",
+    "data-breach",
+    "rail"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-21T05:00:00Z",
+  "updatedAt": "2026-12-21T05:30:00Z",
+  "retrievedAt": "2026-12-21T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

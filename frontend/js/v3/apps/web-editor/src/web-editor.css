@@ -2,7 +2,7 @@
   .az-window[data-app-id="web-editor"] .az-window-body{
     display:flex;
     overflow:hidden;
-    background:#f3f5f9;
+    background:var(--az-surface-solid);
   }
   .az-web-editor{
     position:relative;
@@ -10,8 +10,8 @@
     height:100%;
     min-height:100%;
     overflow:hidden;
-    background:#f3f5f9;
-    color:#172033;
+    background:var(--az-surface-solid);
+    color:var(--az-text);
   }
   .az-web-editor-actions{
     flex:0 0 auto;
@@ -20,22 +20,22 @@
     align-items:center;
     gap:7px;
     padding:8px 10px;
-    border-bottom:1px solid rgba(41,57,85,.12);
-    background:rgba(248,250,254,.96);
-    box-shadow:0 1px 0 rgba(255,255,255,.72) inset;
+    border-bottom:1px solid rgb(var(--az-line-rgb) / .12);
+    background:rgb(var(--az-tint-rgb) / .96);
+    box-shadow:0 1px 0 rgb(var(--az-edge-rgb) / calc(.72 * var(--az-edge-strength))) inset;
     backdrop-filter:blur(18px);
     -webkit-backdrop-filter:blur(18px);
   }
   .az-web-editor-actions .az-button{
     min-height:34px;
     padding-inline:12px;
-    border-color:rgba(41,57,85,.12);
-    background:rgba(255,255,255,.76);
+    border-color:rgb(var(--az-line-rgb) / .12);
+    background:rgb(var(--az-glass-rgb) / .76);
     box-shadow:none;
   }
   .az-web-editor-actions .az-button:hover{
-    border-color:rgba(41,57,85,.2);
-    background:#fff;
+    border-color:rgb(var(--az-line-rgb) / .2);
+    background:var(--az-raise);
   }
   .az-web-editor-actions .az-web-editor-run{
     min-width:82px;
@@ -63,7 +63,7 @@
     display:flex;
     align-items:center;
     gap:7px;
-    color:#647188;
+    color:var(--az-text-3);
     font-size:11px;
     text-overflow:ellipsis;
     white-space:nowrap;
@@ -84,7 +84,7 @@
     display:grid;
     grid-template-columns:minmax(340px,1fr) minmax(360px,1fr);
     overflow:hidden;
-    background:#dfe4ed;
+    background:var(--az-surface-solid);
   }
   .az-web-editor-code,
   .az-web-editor-preview{
@@ -112,15 +112,15 @@
   }
   .az-web-editor-code::before{
     content:'Source  ·  HTML / CSS / JS';
-    border-bottom:1px solid rgba(255,255,255,.08);
+    border-bottom:1px solid rgb(var(--az-edge-rgb) / calc(.08 * var(--az-edge-strength)));
     background:#151e2b;
     color:#9eabc0;
   }
   .az-web-editor-preview::before{
     content:'Live preview';
-    border-bottom:1px solid rgba(41,57,85,.1);
-    background:#f8fafe;
-    color:#637089;
+    border-bottom:1px solid rgb(var(--az-line-rgb) / .1);
+    background:var(--az-surface-solid);
+    color:var(--az-text-3);
   }
   .az-web-editor-text{
     grid-row:2;
@@ -145,7 +145,7 @@
   .az-web-editor-text::selection{background:#314c78}
   .az-web-editor-preview{
     grid-template-rows:38px minmax(0,1fr) 120px;
-    background:#fff;
+    background:var(--az-raise);
   }
   .az-web-editor-frame{
     grid-row:2;
@@ -154,7 +154,7 @@
     height:100%;
     min-height:0;
     border:0;
-    background:#fff;
+    background:var(--az-raise);
   }
   .az-web-editor-security{
     position:absolute;
@@ -165,10 +165,10 @@
     align-items:center;
     min-height:24px;
     padding:0 8px;
-    border:1px solid rgba(23,32,51,.1);
+    border:1px solid rgb(var(--az-line-rgb) / .1);
     border-radius:999px;
-    background:rgba(255,255,255,.82);
-    color:#6a768b;
+    background:rgb(var(--az-glass-rgb) / .82);
+    color:var(--az-text-3);
     box-shadow:0 2px 8px rgba(31,43,68,.05);
     font:700 11px/1 var(--az-font-ui);
     pointer-events:none;
@@ -188,13 +188,16 @@
     display:grid;
     place-items:center;
     padding:28px;
-    background:rgba(247,249,252,.95);
-    color:#526078;
+    background:rgb(var(--az-tint-rgb) / .95);
+    color:var(--az-text-2);
     font:650 12px/1.5 var(--az-font-ui);
     text-align:center;
     pointer-events:none;
   }
   .az-web-editor-preview-state[hidden]{display:none}
+  .az-web-editor-preview-state[data-kind="error"]{inset:auto 0 120px;padding:9px 14px;border-top:1px solid #f0c3c7;background:#fff1f2;color:#9c2f3b;text-align:left;place-items:center start}
+  .az-web-editor-status.is-error{color:#a8323f}
+  .az-web-editor-status.is-error::before{background:#c94a57;box-shadow:0 0 0 3px rgba(201,74,87,.14)}
   .az-web-editor-console{
     grid-row:3;
     min-width:0;
@@ -210,7 +213,7 @@
     align-items:center;
     gap:8px;
     padding:0 9px 0 12px;
-    border-bottom:1px solid rgba(255,255,255,.08);
+    border-bottom:1px solid rgb(var(--az-edge-rgb) / calc(.08 * var(--az-edge-strength)));
     color:#9eabc0;
     font:750 11px/1 var(--az-font-ui);
     letter-spacing:.05em;
@@ -220,7 +223,7 @@
     min-height:24px;
     margin-left:auto;
     padding-inline:8px;
-    border-color:rgba(255,255,255,.12);
+    border-color:rgb(var(--az-edge-rgb) / calc(.12 * var(--az-edge-strength)));
     background:#182234;
     color:#c7d2e4;
     font-size:11px;
@@ -236,7 +239,7 @@
     grid-template-columns:42px minmax(0,1fr);
     gap:7px;
     padding:3px 10px;
-    border-bottom:1px solid rgba(255,255,255,.035);
+    border-bottom:1px solid rgb(var(--az-edge-rgb) / calc(.035 * var(--az-edge-strength)));
   }
   .az-web-editor-console-level{color:#7f8da5;text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:.04em}
   .az-web-editor-console-message{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -249,9 +252,9 @@
     width:min(420px,calc(100% - 28px));
     max-height:calc(100% - 80px);
     overflow:auto;
-    border:1px solid rgba(41,57,85,.14);
+    border:1px solid rgb(var(--az-line-rgb) / .14);
     border-radius:16px;
-    background:rgba(248,250,254,.985);
+    background:rgb(var(--az-tint-rgb) / .985);
     box-shadow:0 24px 56px rgba(31,43,68,.22);
   }
   .az-web-editor-projects-head{
@@ -262,8 +265,8 @@
     align-items:center;
     gap:10px;
     padding:11px 13px;
-    border-bottom:1px solid rgba(41,57,85,.11);
-    background:rgba(248,250,254,.98);
+    border-bottom:1px solid rgb(var(--az-line-rgb) / .11);
+    background:rgb(var(--az-tint-rgb) / .98);
   }
   .az-web-editor-project-list{
     display:grid;
@@ -277,17 +280,17 @@
     gap:12px;
     width:100%;
     padding:12px 13px;
-    border:1px solid rgba(41,57,85,.12);
+    border:1px solid rgb(var(--az-line-rgb) / .12);
     border-radius:11px;
-    background:#fff;
-    color:#172033;
+    background:var(--az-raise);
+    color:var(--az-text);
     text-align:left;
     cursor:pointer;
     transition:background var(--az-motion-fast),border-color var(--az-motion-fast),transform var(--az-motion-fast);
   }
   .az-web-editor-project:hover{
     border-color:rgba(79,96,202,.22);
-    background:#f4f6fd;
+    background:var(--az-accent-wash);
     transform:translateY(-1px);
   }
   .az-web-editor-project span{
@@ -302,13 +305,13 @@
     white-space:nowrap;
   }
   .az-web-editor-project small{
-    color:#6b778d;
+    color:var(--az-text-3);
     font-size:11px;
   }
   .az-web-editor-empty{
     margin:0;
     padding:22px;
-    color:#66728a;
+    color:var(--az-text-3);
     font-size:12px;
     text-align:center;
   }
@@ -347,5 +350,61 @@
       width:auto;
       max-height:calc(100% - 114px);
     }
+  }
+
+  .az-web-editor-tabbar{
+    position:absolute;
+    top:5px;
+    right:8px;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    max-width:calc(100% - 190px);
+  }
+  .az-web-editor-hint{
+    min-width:0;
+    overflow:hidden;
+    color:#8795ad;
+    font:11px/1 var(--az-font-ui);
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .az-web-editor-tabbar .az-button{
+    flex:none;
+    white-space:nowrap;
+    min-height:26px;
+    padding-inline:8px;
+    border-color:rgb(var(--az-edge-rgb) / calc(.14 * var(--az-edge-strength)));
+    background:#182234;
+    color:#c7d2e4;
+    font-size:11px;
+  }
+  .az-web-editor-tabbar .az-button[aria-pressed="true"]{border-color:#7188ef}
+  .az-web-editor-empty-action{margin:0 22px 22px}
+  .az-web-editor .az-button:focus-visible,
+  .az-web-editor-project:focus-visible,
+  .az-web-editor-text:focus-visible{
+    outline:2px solid #7188ef;
+    outline-offset:2px;
+  }
+  .az-web-editor-text:focus-visible{outline-offset:-3px}
+  .az-web-editor-actions{flex-wrap:wrap}
+  .az-web-editor-project-list .az-button{margin:0 12px 12px}
+  /* The hint shows only when it fits beside the heading; screen readers get it either way (aria-describedby). */
+  .az-web-editor-code{container:az-web-code / inline-size}
+  @container az-web-code (max-width:760px){.az-web-editor-hint{display:none}}
+  @media (pointer:coarse){
+    .az-web-editor-actions .az-button,
+    .az-web-editor-tabbar .az-button,
+    .az-web-editor-console>header .az-button,
+    .az-web-editor-projects .az-button,
+    .az-web-editor-project{min-height:44px;min-width:44px}
+    .az-web-editor-console>header{min-height:44px}
+    .az-web-editor-code,.az-web-editor-preview{grid-template-rows:48px minmax(0,1fr)}
+    .az-web-editor-preview{grid-template-rows:48px minmax(0,1fr) 150px}
+    .az-web-editor-tabbar{top:2px}
+    .az-web-editor-preview-state{inset:48px 0 150px}
+    .az-web-editor-preview-state[data-kind="error"]{inset:auto 0 150px}
   }
 }

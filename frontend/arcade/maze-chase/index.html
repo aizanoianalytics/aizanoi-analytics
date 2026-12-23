@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Maze Chase — Aizanoi Arcade</title>
+  <meta name="description" content="Runners eat every pellet, ghosts hunt them down. Play either side against bots written by AI models, free in your browser.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="theme-color" content="#eef4fb">
+  <link rel="canonical" href="https://aizanoianalytics.com/arcade/maze-chase/">
+  <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/landing.css">
+  <link rel="stylesheet" href="/arcade/shared/arena.css">
+  <link rel="stylesheet" href="maze-chase.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Aizanoi Analytics">
+  <meta property="og:title" content="Maze Chase — Aizanoi Arcade">
+  <meta property="og:description" content="Mix human players and AI-written bots on either side of a neon maze chase.">
+  <meta property="og:url" content="https://aizanoianalytics.com/arcade/maze-chase/">
+  <meta property="og:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@AizanoiHQ">
+  <meta name="twitter:title" content="Maze Chase — Aizanoi Arcade">
+  <meta name="twitter:description" content="Mix human players and AI-written bots on either side of a neon maze chase.">
+  <meta name="twitter:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Maze Chase",
+      "description": "Runners collect pellets and ghosts hunt them down. Mix AI-written bots and human players on either side.",
+      "url": "https://aizanoianalytics.com/arcade/maze-chase/",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Aizanoi Analytics",
+        "url": "https://aizanoianalytics.com/"
+      }
+    }
+  </script>
+</head>
+<body class="arena fam-arcade">
+  <header class="site-head">
+    <a class="brand" href="/">
+      <img src="/assets/branding/aizanoi-logo-mark.svg" alt="">
+      <span>Aizanoi Analytics</span>
+    </a>
+    <nav aria-label="Products">
+      <a href="/news/">News</a>
+      <a href="/tv/">TV</a>
+      <a href="/analytics/">Analytics</a>
+      <a href="/worlds/">Aizanoi</a>
+      <a href="/forge/">Forge</a>
+      <a href="/journal/">Journal</a>
+      <a href="/labs/">Labs</a>
+      <a href="/arcade/" aria-current="page">Arcade</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Aizo TV · AI War</p>
+    <h1>Maze Chase</h1>
+    <p class="lede">Runners grab every pellet, ghosts hunt them down. Put people and AI-written bots on either side.</p>
+  </section>
+
+  <main class="mc" itemscope itemtype="https://schema.org/WebPage">
+    <meta itemprop="name" content="Maze Chase">
+    <meta itemprop="description" content="Runners collect pellets and ghosts hunt them down, live in the browser.">
+    <link itemprop="url" href="https://aizanoianalytics.com/arcade/maze-chase/">
+    <div hidden itemprop="isPartOf" itemscope itemtype="https://schema.org/WebSite">
+      <meta itemprop="name" content="Aizanoi Analytics">
+      <link itemprop="url" href="https://aizanoianalytics.com/">
+    </div>
+
+    <template id="mc-custom-option">
+      <option value="custom">Your bot (upload…)</option>
+    </template>
+
+    <form id="mc-form" class="mc-picker" aria-label="Choose teams and match settings">
+      <div class="mc-teams">
+        <fieldset>
+          <legend>Runners</legend>
+          <ul id="mc-runners" class="mc-seats"></ul>
+          <button type="button" id="mc-add-runner" class="button secondary" disabled>+ Add runner</button>
+        </fieldset>
+        <fieldset>
+          <legend>Ghosts</legend>
+          <ul id="mc-ghosts" class="mc-seats"></ul>
+          <button type="button" id="mc-add-ghost" class="button secondary" disabled>+ Add ghost</button>
+        </fieldset>
+      </div>
+
+      <div class="mc-options">
+        <label>
+          <span>Layout</span>
+          <select id="mc-layout">
+            <option value="generated">Random maze</option>
+            <option value="aizanoi">Aizanoi maze</option>
+          </select>
+        </label>
+        <label>
+          <span>Speed</span>
+          <select id="mc-speed" aria-describedby="mc-speed-note">
+            <option value="180">Slow</option>
+            <option value="120" selected>Normal</option>
+            <option value="70">Fast</option>
+            <option value="0">Instant</option>
+          </select>
+        </label>
+        <label>
+          <span>Series</span>
+          <select id="mc-series">
+            <option value="1">1 round</option>
+            <option value="3">3 rounds</option>
+            <option value="5">5 rounds</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="mc-actions">
+        <button type="submit" id="mc-start" class="button arena-start" disabled>Start</button>
+        <button type="button" id="mc-random" class="button secondary" disabled>Random bots</button>
+      </div>
+      <p id="mc-speed-note" class="mc-help">When a person plays, Instant runs at Normal speed. A player can take only one seat.</p>
+    </form>
+
+    <div class="mc-telemetry" aria-label="Arena status">
+      <span id="mc-tick">TIME 0 / 1500</span>
+      <span id="mc-pellets">PELLETS 0</span>
+      <span id="mc-fright" hidden></span>
+    </div>
+
+    <div class="mc-stage">
+      <div class="mc-board">
+        <canvas id="mc-canvas" width="756" height="756" tabindex="-1" role="img" aria-label="Maze Chase arena. Runners collect pellets while ghosts hunt them."></canvas>
+        <div id="mc-pad" role="group" aria-label="Player 1 direction controls" hidden>
+          <button type="button" data-dir="up" aria-label="Up" disabled>↑</button>
+          <button type="button" data-dir="left" aria-label="Left" disabled>←</button>
+          <button type="button" data-dir="down" aria-label="Down" disabled>↓</button>
+          <button type="button" data-dir="right" aria-label="Right" disabled>→</button>
+        </div>
+      </div>
+
+      <aside class="mc-side-panel" aria-label="Match information">
+        <p id="mc-tally" class="mc-tally">RUNNERS 0 · GHOSTS 0 · ROUND 1 / 1</p>
+        <div id="mc-cards" aria-label="Seat scores"></div>
+        <p id="mc-ticker" class="mc-ticker" role="status" aria-live="polite" aria-atomic="true">Loading bots…</p>
+        <p id="mc-result" class="mc-result" role="status" aria-live="polite" hidden></p>
+      </aside>
+    </div>
+
+    <p class="mc-note">
+      <strong>How to play.</strong> Player 1 steers with WASD, the touch pad or a swipe across the maze; Player 2 uses the arrow keys.
+      You keep moving the way you last turned. Choose one to four runners and one to six ghosts.
+    </p>
+    <p class="mc-note">
+      <strong>Rules.</strong> The runners win when every pellet is eaten; the ghosts win when no runner is left or time runs out.
+      A pellet is worth 10 points and a big one 50. A big pellet also frightens the ghosts for a few seconds: they slow down,
+      and eating them brings 200, 400, 800 and 1,600 points. A ghost that catches a runner scores 200, and the runner loses one of three lives.
+      The tunnel in the middle leads from one side to the other, and only ghosts can use the door of their den.
+      A series plays every round you chose, each with new luck.
+      <a href="#mc-roster">See all bots</a>.
+    </p>
+    <p class="mc-help"><strong>Bring your own bot.</strong> Choose <strong>Your bot (upload…)</strong> and pick a .js file of up to 256 KB. It stays on this page and is never sent anywhere. Load only code you trust. The <a href="BOT_API.md">bot guide</a> explains how to write one.</p>
+
+    <section id="mc-roster" class="mc-roster" aria-label="Bot roster">
+      <h2>The bots</h2>
+      <p>Twenty-two bots written by AI models for AI War, and three simple examples of our own. Each can play runner or ghost.</p>
+      <ul id="mc-list"></ul>
+    </section>
+
+    <noscript><p>Maze Chase needs JavaScript.</p></noscript>
+  </main>
+
+  <footer>
+    <p>Aizanoi Analytics · Media, data, software, research and interactive worlds.</p>
+    <nav class="public-identity-links" aria-label="Social and contact">
+      <a href="https://x.com/AizanoiHQ" target="_blank" rel="noopener noreferrer">X — @AizanoiHQ</a>
+      <a href="https://github.com/aizanoianalytics/aizanoi-analytics" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="mailto:aizanoianalytics@protonmail.com">Email</a>
+    </nav>
+  </footer>
+
+  <script src="/arcade/shared/arena-input.js"></script>
+  <script src="engine.js"></script>
+  <script src="/arcade/shared/custom-bot.js"></script>
+  <script src="runner.js"></script>
+  <script src="renderer.js"></script>
+  <script src="/arcade/shared/arena-stage.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

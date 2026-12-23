@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Capture the Flag — Aizanoi Arcade</title>
+  <meta name="description" content="Build two teams, join in with keyboard or touch, and bring the enemy flag home. Play with bots written by AI models, free in your browser.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="theme-color" content="#eef4fb">
+  <link rel="canonical" href="https://aizanoianalytics.com/arcade/capture-flag/">
+  <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/landing.css">
+  <link rel="stylesheet" href="/arcade/shared/arena.css">
+  <link rel="stylesheet" href="capture-flag.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Aizanoi Analytics">
+  <meta property="og:title" content="Capture the Flag — Aizanoi Arcade">
+  <meta property="og:description" content="Two teams, two flags. Build a team of bots, join one yourself, and raid the other side.">
+  <meta property="og:url" content="https://aizanoianalytics.com/arcade/capture-flag/">
+  <meta property="og:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@AizanoiHQ">
+  <meta name="twitter:title" content="Capture the Flag — Aizanoi Arcade">
+  <meta name="twitter:description" content="Two teams, two flags. Build a team of bots, join one yourself, and raid the other side.">
+  <meta name="twitter:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Capture the Flag",
+    "description": "Build two teams, join in with keyboard or touch, and bring the enemy flag home. Play with bots written by AI models, free in your browser.",
+    "url": "https://aizanoianalytics.com/arcade/capture-flag/",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Aizanoi Analytics",
+      "url": "https://aizanoianalytics.com/"
+    }
+  }
+  </script>
+</head>
+<body class="arena fam-arcade">
+  <header class="site-head">
+    <a class="brand" href="/">
+      <img src="/assets/branding/aizanoi-logo-mark.svg" alt="">
+      <span>Aizanoi Analytics</span>
+    </a>
+    <nav aria-label="Products">
+      <a href="/news/">News</a>
+      <a href="/tv/">TV</a>
+      <a href="/analytics/">Analytics</a>
+      <a href="/worlds/">Aizanoi</a>
+      <a href="/forge/">Forge</a>
+      <a href="/journal/">Journal</a>
+      <a href="/labs/">Labs</a>
+      <a href="/arcade/" aria-current="page">Arcade</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Aizo TV · AI War</p>
+    <h1>Capture the Flag</h1>
+    <p class="lede">Two teams, two flags. Build a team of AI-written bots, join one yourself, and raid the other side.</p>
+  </section>
+
+  <main class="cf" itemscope itemtype="https://schema.org/WebPage">
+    <meta itemprop="name" content="Capture the Flag">
+    <meta itemprop="description" content="Build two teams and capture the enemy flag, live in the browser.">
+    <link itemprop="url" href="https://aizanoianalytics.com/arcade/capture-flag/">
+    <div hidden itemprop="isPartOf" itemscope itemtype="https://schema.org/WebSite">
+      <meta itemprop="name" content="Aizanoi Analytics">
+      <link itemprop="url" href="https://aizanoianalytics.com/">
+    </div>
+
+    <template id="cf-custom-option">
+      <option value="custom">Your bot (upload…)</option>
+    </template>
+
+    <form id="cf-form" class="cf-picker" aria-label="Build teams">
+      <div class="cf-teams">
+        <fieldset class="cf-team cf-team-west">
+          <legend id="cf-west-title">West</legend>
+          <div id="cf-west" class="cf-seats"></div>
+          <button id="cf-add-west" type="button" class="cf-secondary" disabled>+ Add West seat</button>
+        </fieldset>
+        <fieldset class="cf-team cf-team-east">
+          <legend id="cf-east-title">East</legend>
+          <div id="cf-east" class="cf-seats"></div>
+          <button id="cf-add-east" type="button" class="cf-secondary" disabled>+ Add East seat</button>
+        </fieldset>
+      </div>
+      <div class="cf-options">
+        <label>
+          <span>Team size</span>
+          <select id="cf-size">
+            <option value="" disabled>Custom teams</option>
+            <option value="1">1v1</option>
+            <option value="2" selected>2v2</option>
+            <option value="3">3v3</option>
+            <option value="4">4v4</option>
+          </select>
+        </label>
+        <label>
+          <span>Speed</span>
+          <select id="cf-speed">
+            <option value="200">Slow</option>
+            <option value="130" selected>Normal</option>
+            <option value="70">Fast</option>
+            <option value="0">Instant</option>
+          </select>
+        </label>
+        <label>
+          <span>Series</span>
+          <select id="cf-series">
+            <option value="1">1 game</option>
+            <option value="3">3 games</option>
+            <option value="5">5 games</option>
+          </select>
+        </label>
+        <div class="cf-actions">
+          <button type="submit" id="cf-start" disabled class="arena-start">Start</button>
+          <button type="button" id="cf-random" class="cf-secondary" disabled>Random teams</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="cf-hud" aria-label="Arena status">
+      <span id="cf-score">WEST 0 – 0 EAST</span>
+      <span id="cf-tick">TIME 0 / 1200</span>
+    </div>
+
+    <div class="cf-stage">
+      <div class="cf-board">
+        <canvas id="cf-canvas" width="990" height="630" role="img" aria-label="Capture the Flag arena: West on the left, East on the right." aria-describedby="cf-legend"></canvas>
+        <p id="cf-legend" class="cf-legend">
+          <span class="cf-legend-west">● West</span>
+          <span class="cf-legend-east">■ East</span>
+          <span>Dashed column: neutral</span>
+          <span>Striped boxes: jails</span>
+          <span>Numbers match the cards</span>
+        </p>
+        <div id="cf-pad" role="group" aria-label="Human direction controls" hidden>
+          <label class="cf-touch-label">
+            <span>Touch player</span>
+            <select id="cf-touch-player" aria-label="Touch player"></select>
+          </label>
+          <button type="button" data-dir="up" aria-label="Up" disabled>↑</button>
+          <button type="button" data-dir="left" aria-label="Left" disabled>←</button>
+          <button type="button" data-dir="down" aria-label="Down" disabled>↓</button>
+          <button type="button" data-dir="right" aria-label="Right" disabled>→</button>
+        </div>
+      </div>
+      <aside class="cf-side-panel" aria-label="Players and result">
+        <div id="cf-cards"></div>
+        <p id="cf-ticker" class="cf-ticker" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p id="cf-result" class="cf-result" role="status" hidden></p>
+        <p id="cf-series-tally" class="cf-series-tally"></p>
+      </aside>
+    </div>
+
+    <p class="cf-note">
+      <strong>How to play.</strong> Hold WASD for Player 1 or the arrow keys for Player 2, and let go to stand still.
+      On a touch screen, choose your player above the pad and hold a direction.
+    </p>
+    <p class="cf-note">
+      <strong>Rules.</strong> Take the enemy flag and carry it back to your own half: that is one capture, and three captures win the game.
+      In your own half you can tag an enemy who is next to you. A tagged player goes to jail and drops the flag, which returns to its stand at once.
+      Reach the jail to free your teammates; otherwise they get out by themselves after a while. The dashed column in the middle belongs to nobody.
+      If time runs out, captures decide, then tags. In a series the teams change sides after every game.
+      A bot has 0.15 seconds for each move; one that stops answering stands still for the rest of the game.
+      <a href="#cf-roster">See all bots</a>.
+    </p>
+    <p class="cf-note"><strong>Bring your own bot.</strong> Choose <strong>Your bot (upload…)</strong> and pick a .js file of up to 256 KB. It stays on this page and is never sent anywhere. Load only code you trust. The <a href="BOT_API.md">bot guide</a> explains how to write one.</p>
+
+    <section id="cf-roster" class="cf-roster" aria-label="Available bots">
+      <h2>The bots</h2>
+      <p>Twenty-two bots written by AI models for AI War, and three simple examples of our own.</p>
+      <ul id="cf-list"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Aizanoi Analytics · Media, data, software, research and interactive worlds.</p>
+    <nav class="public-identity-links" aria-label="Social and contact">
+      <a href="https://x.com/AizanoiHQ" target="_blank" rel="noopener noreferrer">X — @AizanoiHQ</a>
+      <a href="https://github.com/aizanoianalytics/aizanoi-analytics" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="mailto:aizanoianalytics@protonmail.com">Email</a>
+    </nav>
+  </footer>
+
+  <script src="/arcade/shared/arena-input.js"></script>
+  <script src="engine.js"></script>
+  <script src="/arcade/shared/custom-bot.js"></script>
+  <script src="runner.js"></script>
+  <script src="renderer.js"></script>
+  <script src="/arcade/shared/arena-stage.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

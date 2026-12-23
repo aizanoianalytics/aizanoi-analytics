@@ -1,7 +1,7 @@
 {
   "id": "2026-09-21-salesforce-aiforce-koa-dreamforce",
   "title": "Salesforce unveils AIforce and its first CRM reasoning model Koa at Dreamforce 2026",
-  "summary": "Salesforce used its Dreamforce keynote on Friday to outline AIforce, a platform that connects probabilistic AI models with deterministic enterprise data, workflows, permissions and business rules, alongside Koa, the company's first CRM reasoning model. AIforce will appear first in Claudeforce for Claude Co-Work users, Slackforce for Slack and Agentforce Coworker in Lightning, with an SDK planned so customers can build their own applications. Salesforce said Agentforce now has more than 30,000 customers and 7 billion agentic work units, and introduced Salesforce Guardian and an Agent Fabric.",
+  "summary": "Salesforce used its 15 September Dreamforce keynote to outline AIforce, a platform that connects probabilistic AI models with deterministic enterprise data, workflows, permissions and business rules, alongside Koa, the company's first CRM reasoning model. AIforce will appear first in Claudeforce for Claude Cowork users, Slackforce for Slack and Agentforce Coworker in Lightning, with an SDK planned so customers can build their own applications. Salesforce said Agentforce now has more than 30,000 customers and 7 billion agentic work units, and introduced Salesforce Guardian and an Agent Fabric.",
   "category": "ai",
   "priority": 55,
   "publishedAt": "2026-09-21T05:25:00Z",
