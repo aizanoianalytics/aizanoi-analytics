@@ -4,67 +4,76 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aizanoi Mağaza Stüdyosu</title>
-  <meta name="description" content="Kurgusal bir moda perakende zincirini yönetin: mağaza açın, kadro kurun, fiyat ve kampanya deneyin; satış, stok ve kâr canlı simülasyondan çıkar. Hesap gerekmez, veriler tarayıcınızda kalır.">
+  <meta name="description" content="Kurgusal bir moda zincirini yönet: kadro, fiyat ve mağaza kararlarını önce zincirin kopyasında dene, etkisini gör. Her şey tarayıcıda çalışır, hiçbir veri gönderilmez.">
+  <link rel="canonical" href="https://aizanoianalytics.com/arcade/magaza-studyosu/">
+  <link rel="alternate" hreflang="tr" href="https://aizanoianalytics.com/arcade/magaza-studyosu/">
+  <link rel="alternate" hreflang="en" href="https://aizanoianalytics.com/arcade/magaza-studyosu/en/">
+  <link rel="alternate" hreflang="x-default" href="https://aizanoianalytics.com/arcade/magaza-studyosu/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Aizanoi Analytics">
   <meta property="og:title" content="Aizanoi Mağaza Stüdyosu">
-  <meta property="og:description" content="Kurgusal bir moda perakende zincirini yönetin: mağaza açın, kadro kurun, fiyat ve kampanya deneyin.">
-  <meta property="og:locale" content="tr_TR">
-  <link rel="canonical" href="/arcade/magaza-studyosu/">
-  <link rel="icon" href="/assets/branding/aizanoi-logo-mark.svg" type="image/svg+xml">
+  <meta property="og:description" content="Kurgusal bir moda zincirini yönet: kadro, fiyat ve mağaza kararlarını önce zincirin kopyasında dene, etkisini gör. Her şey tarayıcıda çalışır, hiçbir veri gönderilmez.">
+  <meta property="og:url" content="https://aizanoianalytics.com/arcade/magaza-studyosu/">
+  <meta property="og:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="ui/simge.svg" type="image/svg+xml">
   <link rel="stylesheet" href="ui/stil.css">
 </head>
 <body>
   <header id="ust">
-    <div class="logo"><span class="logo-kare">A</span><div role="heading" aria-level="1"><b id="marka-adi">Aizanoi</b><small>Mağaza Stüdyosu</small></div></div>
+    <div class="logo"><span class="logo-kare">A</span><div><b id="marka-adi">Aizanoi</b><small>Mağaza Stüdyosu</small></div></div>
     <div class="saat"><div id="tarih">—</div><div id="saat-hava">—</div></div>
-    <div class="hiz" id="hiz" role="group" aria-label="Oyun hızı">
+    <div class="hiz" id="hiz" role="group" aria-label="Zaman">
       <button data-hiz="0" title="Duraklat (Boşluk)" aria-label="Duraklat">⏸</button>
-      <button data-hiz="1" class="aktif" title="1×">1×</button>
-      <button data-hiz="4" title="4×">4×</button>
-      <button data-hiz="16" title="16×">16×</button>
-      <button data-hiz="64" title="64×">64×</button>
-      <button data-ileri="1" title="Bir gün ileri" aria-label="Bir gün ileri sar">+1g</button>
-      <button data-ileri="7" title="Bir hafta ileri" aria-label="Bir hafta ileri sar">+1h</button>
-      <button data-ileri="30" title="Bir ay ileri" aria-label="Bir ay ileri sar">+1a</button>
+      <button data-hiz="0.0625" title="Mağazanın içini izlemek için gerçek yürüyüş hızı">Canlı</button>
+      <button data-hiz="1" class="aktif" title="Bir gün yaklaşık bir dakika">1×</button>
+      <button data-hiz="16" title="Bir gün yaklaşık dört saniye">16×</button>
+      <button data-hiz="64" title="Bir gün yaklaşık bir saniye">64×</button>
+      <span class="ayrac"></span>
+      <button data-ileri="1" title="Bir gün ilerlet">+1 gün</button>
+      <button data-ileri="7" title="Bir hafta ilerlet">+1 hafta</button>
+      <button data-ileri="30" title="Bir ay ilerlet">+1 ay</button>
     </div>
     <div class="ust-kpi">
       <div><small>Kasa</small><b id="k-kasa">—</b></div>
       <div><small>Bugün ciro</small><b id="k-bugun">—</b></div>
       <div><small>Bu ay kâr</small><b id="k-kar">—</b></div>
-      <div><small>Mağaza</small><b id="k-magaza">—</b></div>
     </div>
     <div class="ust-arac">
-      <button id="hizli-kaydet" class="ikon-btn" title="Hızlı kaydet (tarayıcı belleği)" aria-label="Hızlı kaydet">💾</button>
-      <button id="yardim-btn" class="ikon-btn" title="Yardım ve kısayollar (?)" aria-label="Yardım ve kısayollar">?</button>
-      <button id="tema" title="Açık / koyu tema" aria-label="Açık tema"></button>
+      <div class="dil" role="group" aria-label="Dil"><a href="./" lang="tr" aria-current="true">TR</a><a href="en/" lang="en">EN</a></div>
+      <button id="hizli-kaydet" class="ikon-btn" title="Şimdi kaydet" aria-label="Şimdi kaydet">💾</button>
+      <button id="yardim-btn" class="ikon-btn" title="Nasıl kullanılır (?)" aria-label="Nasıl kullanılır">?</button>
+      <button id="tema" title="Açık ya da koyu tema" aria-label="Temayı değiştir"></button>
     </div>
   </header>
-  <nav id="sekmeler" aria-label="Paneller"></nav>
+  <nav id="sekmeler"></nav>
   <main id="icerik"></main>
-  <div id="bildirim" role="status"></div>
+  <div id="bildirim"></div>
   <div id="ipucu-kutu"></div>
   <div id="yardim-modal" class="modal gizli" role="dialog" aria-modal="true" aria-labelledby="yardim-baslik">
     <div class="modal-ic">
-      <div class="satir"><h3 id="yardim-baslik" style="margin:0">Mağaza Stüdyosu: Hızlı Rehber</h3><button id="yardim-kapat" class="btn kucuk" style="margin-left:auto" aria-label="Rehberi kapat">✕</button></div>
-      <p class="ipucu">Üç mağazayla başlayan kurgusal bir moda zinciri sizin. Hazır senaryo yok: satış, stok ve kâr; sokaktan geçenlerden, içeride gezen her müşteriden ve verdiğiniz kararlardan doğar. İşe alma, izin ve tazminat Türk iş hukukuna göre hesaplanır.</p>
+      <div class="satir"><h3 id="yardim-baslik" data-bicem="margin:0">Nasıl kullanılır</h3><button id="yardim-kapat" class="btn kucuk" data-bicem="margin-left:auto" aria-label="Kapat">✕</button></div>
+      <p>Üç mağazalı bir moda zincirini yönetiyorsun. Her müşteri, çalışan ve satış tek tek yaşanır; sonuçlar bunlardan doğar.</p>
       <ol class="rehber-liste">
-        <li><b>Genel Bakış &amp; Mağaza:</b> Şehri ve canlı kat planını izleyin; birine tıklayınca çalışanın verimini ve moralini ya da müşterinin sepetini görürsünüz.</li>
-        <li><b>Finans &amp; Analiz:</b> Kalem kalem kâr-zarar, satış hunisini, kaçan satışların nedenlerini ve ilçelere göre pazar paylarını inceleyin.</li>
-        <li><b>Deney Lab:</b> Bir fikri (yeni mağaza, kadro, fiyat, prim, kampanya) önce zincirinizin iki kopyasında deneyin; işe yararsa canlı oyuna uygulayın.</li>
+        <li><b>Bugün:</b> Dün ne oldu, neye bakman gerekiyor.</li>
+        <li><b>Mağaza:</b> İçeriyi üç boyutlu izle. Bir çalışana ya da müşteriye tıkla, ne yaptığını gör.</li>
+        <li><b>Ekip:</b> Birini ekle, çıkar, değiştir ya da taşı. Kararı önce zincirin kopyasında dene; kâra ve çevresindekilere etkisini gör, sonra uygula.</li>
+        <li><b>Müşteriler:</b> Kim geliyor, kime güveniyor, kim neden gelmeyi bıraktı.</li>
+        <li><b>Olaylar:</b> Ne oldu, neden oldu, ne yapabilirsin.</li>
       </ol>
+      <p class="ipucu">Finans, stok, fiyat ve yeni mağaza gibi ayrıntılı ekranlar menüde Uzman araçlarının altında. Kaydın kendiliğinden bu tarayıcıda saklanır.</p>
       <div class="kisayol-izgara">
-        <span><kbd>Boşluk</kbd> Duraklat / başlat</span>
-        <span><kbd>1</kbd>–<kbd>9</kbd> Sekme geçişi</span>
-        <span><kbd>0</kbd> Kronik</span>
+        <span><kbd>Boşluk</kbd> Duraklat, başlat</span>
+        <span><kbd>1</kbd>–<kbd>5</kbd> Ekranlar</span>
         <span><kbd>?</kbd> Bu pencere</span>
-        <span><kbd>Esc</kbd> Pencereyi kapat</span>
+        <span><kbd>Esc</kbd> Kapat</span>
       </div>
-      <div class="satir" style="margin-top:12px">
-        <button id="rehber-90" class="btn ana">90 gün ileri sar (örnek grafikler)</button>
-        <button id="rehber-tamam" class="btn">Kapat</button>
-      </div>
+      <div class="satir" data-bicem="margin-top:12px"><button id="rehber-tamam" class="btn ana">Başla</button></div>
     </div>
   </div>
-  <div id="ilerleme" class="gizli"><div class="kutu"><div id="ilerleme-metin">Hesaplanıyor…</div><div class="cubuk" id="ilerleme-olcer" role="progressbar" aria-label="İlerleme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ilerleme-cubuk"></i></div></div></div>
+  <div id="ilerleme" class="gizli"><div class="kutu"><div id="ilerleme-metin">Hesaplanıyor…</div><div class="cubuk"><i id="ilerleme-cubuk"></i></div></div></div>
+  <div id="acilmadi" class="modal gizli" role="alert"><div class="modal-ic"><h3 data-bicem="margin:0">Stüdyo açılamadı</h3><p>Dosyaların bir kısmı yüklenemedi ya da açılışta bir hata oldu. Kaydına dokunulmadı.</p><p>Bağlantını denetle ve yeniden dene. Stüdyoyu kendi bilgisayarında açtıysan başlatma penceresi açık kalmalı.</p><p class="ipucu" id="acilmadi-neden"></p><button class="btn ana" id="yeniden-dene">Yeniden dene</button></div></div>
+  <script src="ui/acilis.js"></script>
   <script type="module" src="ui/app.js"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@ Scope: public static arena pages, local bot workers and shared browser controls.
 - [Football](football/index.md) — team pitch and keyboard/touch controls.
 - [Anatolian Pact](anatolian-pact/index.md) — strategy orders and authored map data.
 - [AI Trade Arena](trade-arena/index.md) — independent historical paper-trading app and supplied market snapshot.
-- [Mağaza Stüdyosu](magaza-studyosu/index.md) — owner-supplied client-only retail-store studio (ES modules + Canvas 2D).
+- [Mağaza Stüdyosu](magaza-studyosu/index.md) — owner-supplied client-only retail-store studio in Turkish and English (`en/`): ES modules, a module-worker lab and a WebGL shop floor, no server side.
 - [Leylek Yolu](leylek-yolu/index.md) — stork-migration soaring game: own WebGL 2 renderer, simulation and synthesised score.
 - [Shared browser modules](shared/index.md) — input and in-memory custom-bot loading; worker isolation is not a hostile-code sandbox.
 

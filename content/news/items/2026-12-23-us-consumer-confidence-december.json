@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-23-us-consumer-confidence-december",
+  "title": "US consumer confidence tumbles to 92.2 in December",
+  "summary": "The Conference Board's consumer confidence index fell 10.2 points to 92.2 in December from a downwardly revised 102.4 in November, far below the 102.0 economists polled by Reuters expected. The present-situation gauge dropped 11.4 points to 119.9 and expectations fell 9.2 to 73.8. The board's Fergus McCormick cited equity-market losses, higher interest rates signaled by the Federal Reserve, persistent inflation and perceptions of weakening job growth.",
+  "category": "economy-markets",
+  "priority": 68,
+  "sources": [
+    {
+      "publisher": "The Conference Board",
+      "url": "https://www.conference-board.org/topics/consumer-confidence/press/cci-dec-2026",
+      "publishedAt": "2026-12-22T15:00:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://finance.yahoo.com/economy/articles/us-consumer-confidence-falls-december-151855587.html",
+      "publishedAt": "2026-12-22T15:18:00Z"
+    }
+  ],
+  "tags": [
+    "consumer-confidence",
+    "economy",
+    "federal-reserve"
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-23T05:00:00Z",
+  "updatedAt": "2026-12-23T05:30:00Z",
+  "retrievedAt": "2026-12-23T05:30:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
