@@ -1,155 +1,22 @@
-// Deney Lab: mevcut durumun kopyasında A/B senaryo karşılaştırması (ortak rastgele sayılar, çok tohum).
-import { Simulasyon } from '../engine/sim.js';
-import { KATEGORILER } from '../engine/config.js';
-import { cizgi, PALET } from './grafik.js';
-import { hash32, sayiAl } from '../engine/rng.js';
-
-const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-const MUDAHALELER = [
-  { id: 'yeni_magaza', ad: 'Yeni mağaza aç', alanlar: (s) => `Konum <select name="yer">${s.d.sehir.yerler.filter((y) => !s.d.magazalar.some((m) => m.yer === y.id && m.durum !== 'kapali')).map((y) => `<option value="${esc(y.id)}">${esc(y.ad)}</option>`).join('')}</select> m² <input name="m2" type="number" value="220" style="width:70px">`,
-    uygula: (s, f) => s.yeniMagazaAc({ yer: f.yer, m2: Number(f.m2), kurulumGun: 45 }) },
-  { id: 'kapat', ad: 'Mağaza kapat', alanlar: (s) => magSec(s), uygula: (s, f) => s.magazaKapat(f.mag) },
-  { id: 'sd_ekle', ad: 'Satış danışmanı ekle', alanlar: (s) => magSec(s) + ` Kişi <input name="n" type="number" value="1" style="width:50px"> <select name="pt"><option value="false">Tam zamanlı</option><option value="true">Yarı zamanlı</option></select>`,
-    uygula: (s, f) => { const m = s.magaza(f.mag); if (!m) return { hata: 'Mağaza yok' }; const n = Math.round(sayiAl(f.n, 1, 1, 20)); const pt = f.pt === 'true'; for (let i = 0; i < n; i++) s.pozisyonAc(m.id, 'SD', pt); if (pt) m.norm.PT += n; else m.norm.SD += n; return { ok: true }; } },
-  { id: 'sd_cikar', ad: 'Satış danışmanı çıkar (tam zamanlı)', alanlar: (s) => magSec(s) + ` Kişi <input name="n" type="number" value="1" style="width:50px">`,
-    uygula: (s, f) => {
-      const m = s.magaza(f.mag); if (!m) return { hata: 'Mağaza yok' };
-      const n = Math.round(sayiAl(f.n, 1, 1, 20));
-      const sd = s.personel(m).filter((k) => k.rol === 'SD' && k.calisma === 'FT').sort((a, b) => a.satis - b.satis);
-      const cikarilan = Math.min(n, sd.length);
-      if (!cikarilan) return { hata: `${m.ad} mağazasında çıkarılacak tam zamanlı satış danışmanı yok.` };
-      m.norm.SD = Math.max(0, m.norm.SD - cikarilan); // önce normu düşür ki kisiAyril otomatik yerine ilan açmasın
-      for (let i = 0; i < cikarilan; i++) s.isten_cikar(sd[i].id, 'Deney: kadro azaltımı');
-      return { ok: true };
-    } },
-  { id: 'mudur_takas', ad: 'Müdürleri takas et', alanlar: (s) => magSec(s, 'a') + ' ⇄ ' + magSec(s, 'b', 1), uygula: (s, f) => s.mudurTakas(f.a, f.b) },
-  { id: 'fiyat', ad: 'Genel fiyat konumu', alanlar: () => `Çarpan <input name="v" type="number" step="0.05" value="0.9" style="width:70px">`, uygula: (s, f) => { s.ayar.marka.fiyat_konumu = sayiAl(f.v, s.ayar.marka.fiyat_konumu, 0.3, 3); } },
-  { id: 'pazarlama', ad: 'Pazarlama bütçesi çarpanı', alanlar: () => `Çarpan <input name="v" type="number" step="0.25" value="2" style="width:70px">`, uygula: (s, f) => { for (const k in s.ayar.pazarlama) s.ayar.pazarlama[k] *= sayiAl(f.v, 1, 0, 20); } },
-  { id: 'ucret', ad: 'Tüm kadroya zam', alanlar: () => `Oran <input name="v" type="number" step="0.05" value="0.15" style="width:70px">`, uygula: (s, f) => { for (const k of Object.values(s.d.kisiler)) k.ucret *= 1 + sayiAl(f.v, 0, -0.9, 5); } },
-  { id: 'prim', ad: 'Prim sistemi', alanlar: () => `<select name="v"><option value="ciro_payi">Ciro payı</option><option value="hedef">Hedef</option><option value="yok">Yok</option></select> havuz <input name="o" type="number" step="0.005" value="0.03" style="width:70px">`, uygula: (s, f) => { s.ayar.insan_kaynaklari.prim_sistemi = f.v; s.ayar.insan_kaynaklari.prim_havuzu_orani = sayiAl(f.o, 0.03, 0, 0.5); } },
-  { id: 'kampanya', ad: 'İndirim kampanyası', alanlar: () => `%<input name="v" type="number" step="0.05" value="0.25" style="width:60px"> süre <input name="g" type="number" value="10" style="width:50px"> gün`,
-    uygula: (s, f) => { const bas = s.d.tarih; const d = new Date(bas + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + Math.round(sayiAl(f.g, 10, 0, 365))); return s.kampanyaEkle({ ad: 'Deney kampanyası', baslangic: bas, bitis: d.toISOString().slice(0, 10), oran: Number(f.v) }); } },
-  { id: 'kabin_kasa', ad: 'Kabin / kasa ekle', alanlar: (s) => magSec(s) + ` +kabin <input name="k" type="number" value="2" style="width:50px"> +kasa <input name="c" type="number" value="1" style="width:50px">`,
-    uygula: (s, f) => { const m = s.magaza(f.mag); if (!m) return { hata: 'Mağaza yok' }; return s.magazaGuncelle(m.id, { kabin: m.kabin + sayiAl(f.k, 0, 0, 6), kasaSayisi: m.kasaSayisi + sayiAl(f.c, 0, 0, 4) }); } },
-  { id: 'vm', ad: 'Mağaza yenileme (dekor)', alanlar: (s) => magSec(s), uygula: (s, f) => s.magazaGuncelle(f.mag, { vmYenile: true }) },
-  { id: 'vitrin_dongu', ad: 'Vitrin değişim döngüsü', alanlar: () => `Gün <input name="v" type="number" value="14" style="width:60px">`, uygula: (s, f) => { s.ayar.operasyon.vitrin_degisim_gun = sayiAl(f.v, 14, 1, 365); } },
-  { id: 'sgk', ad: 'Yan hak oranı', alanlar: () => `Oran <input name="v" type="number" step="0.05" value="0.2" style="width:60px">`, uygula: (s, f) => { s.ayar.bordro.yan_hak_orani = sayiAl(f.v, 0.2, 0, 2); } },
-  { id: 'stok_kapsama', ad: 'Stok kapsama hedefi', alanlar: () => `Gün <input name="v" type="number" value="50" style="width:60px">`, uygula: (s, f) => { s.ayar.satin_alma.kapsama_gun_hedef = sayiAl(f.v, 50, 1, 365); } },
-  { id: 'kalite', ad: 'Ürün kalitesi', alanlar: () => `<input name="v" type="number" step="0.05" value="0.8" style="width:60px">`, uygula: (s, f) => { s.ayar.marka.kalite = sayiAl(f.v, s.ayar.marka.kalite, 0.2, 1); } },
-  { id: 'rakip', ad: 'Rakip açılır (dış şok)', alanlar: (s) => `Konum <select name="yer">${s.d.sehir.yerler.map((y) => `<option value="${y.id}">${y.ad}</option>`).join('')}</select> çekim <input name="c" type="number" step="0.1" value="1.2" style="width:60px">`, uygula: (s, f) => s.rakipEkle({ yer: f.yer, ad: 'Deney rakibi', cekim: f.c, fiyat: 0.85 }) },
-  { id: 'senaryo', ad: 'Stres senaryosu', alanlar: () => `<select name="v"><option value="zorlu">Zorlu pazar</option><option value="durgunluk">18 ay durgunluk</option><option value="belirsiz">Belirsiz konumlar</option></select>`, uygula: (s, f) => s.senaryoUygula(f.v) },
-  { id: 'saat', ad: 'Çalışma saatleri', alanlar: () => `Açılış <input name="a" type="number" value="10" style="width:50px"> Kapanış <input name="k" type="number" value="21" style="width:50px">`, uygula: (s, f) => { s.ayar.vardiya.acilis = sayiAl(f.a, 10, 6, 20); s.ayar.vardiya.kapanis = sayiAl(f.k, 21, 7, 24); } },
-  { id: 'sadakat_kapat', ad: 'Sadakat programını kapat', alanlar: () => '', uygula: (s) => { s.ayar.sadakat.aktif = false; } },
-];
-
-function magSec(s, ad = 'mag', sira = 0) { return `Mağaza <select name="${ad}">${s.aktifMagazalar().map((m, i) => `<option value="${esc(m.id)}" ${i === sira ? 'selected' : ''}>${esc(m.ad)}</option>`).join('')}</select>`; }
-
-export function labKur(el, app) {
-  const s = app.sim;
-  el.innerHTML = `<div class="izgara g12">
+import{GIDER_KALEMLERI,GIDER_GRUPLARI}from"../engine/config.js";import{abKos,aralik}from"../engine/deney.js";import{zincirFarki}from"../engine/ekonomi.js";import{tahminYap,etkiYaz}from"../engine/gercek.js";import{cizgi,PALET}from"./grafik.js";import{magazam}from"./magazam.js";const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);const MUDAHALELER=[{id:"yeni_magaza",ad:"Yeni mağaza aç",alanlar:s=>`Konum <select name="yer">${s.d.sehir.yerler.filter(y=>!s.d.magazalar.some(m=>m.yer===y.id&&m.durum!=="kapali")).map(y=>`<option value="${esc(y.id)}">${esc(y.ad)}</option>`).join("")}</select> m² <input name="m2" type="number" value="220" data-bicem="width:70px">`,uygula:(s,f)=>s.yeniMagazaAc({yer:f.yer,m2:Number(f.m2),kurulumGun:45})},{id:"kapat",ad:"Mağaza kapat",alanlar:s=>magSec(s),uygula:(s,f)=>s.magazaKapat(f.mag)},{id:"sd_ekle",ad:"Satış danışmanı ekle (norm +)",alanlar:s=>magSec(s)+` Kişi <input name="n" type="number" value="1" data-bicem="width:50px"> <select name="pt"><option value="false">FT</option><option value="true">PT</option></select>`,uygula:(s,f)=>{const m=s.magaza(f.mag);if(!m)return{hata:"Mağaza yok"};const n=Math.max(1,Number(f.n)||1);const pt=f.pt==="true";for(let i=0;i<n;i++)s.pozisyonAc(m.id,"SD",pt);if(pt)m.norm.PT+=n;else m.norm.SD+=n;return{ok:true}}},{id:"sd_cikar",ad:"Satış danışmanı çıkar (FT)",alanlar:s=>magSec(s)+` Kişi <input name="n" type="number" value="1" data-bicem="width:50px">`,uygula:(s,f)=>{const m=s.magaza(f.mag);if(!m)return{hata:"Mağaza yok"};const n=Math.max(1,Number(f.n)||1);const sd=s.personel(m).filter(k=>k.rol==="SD"&&k.calisma==="FT").sort((a,b)=>a.satis-b.satis);const cikarilan=Math.min(n,sd.length);if(!cikarilan)return{hata:`${m.ad} mağazasında çıkarılacak FT satış danışmanı yok.`};m.norm.SD=Math.max(0,m.norm.SD-cikarilan);for(let i=0;i<cikarilan;i++)s.isten_cikar(sd[i].id,"Deney: kadro azaltımı");return{ok:true}}},{id:"mudur_takas",ad:"Müdürleri takas et",alanlar:s=>magSec(s,"a")+" ⇄ "+magSec(s,"b",1),uygula:(s,f)=>s.mudurTakas(f.a,f.b)},{id:"fiyat",ad:"Genel fiyat konumu",alanlar:()=>`Çarpan <input name="v" type="number" step="0.05" value="0.9" data-bicem="width:70px">`,uygula:(s,f)=>{s.ayar.marka.fiyat_konumu=Number(f.v)}},{id:"pazarlama",ad:"Pazarlama bütçesi çarpanı",alanlar:()=>`Çarpan <input name="v" type="number" step="0.25" value="2" data-bicem="width:70px">`,uygula:(s,f)=>{for(const k in s.ayar.pazarlama)s.ayar.pazarlama[k]*=Number(f.v)}},{id:"ucret",ad:"Tüm kadroya zam",alanlar:()=>`Oran <input name="v" type="number" step="0.05" value="0.15" data-bicem="width:70px">`,uygula:(s,f)=>{for(const k of Object.values(s.d.kisiler))k.ucret*=1+Number(f.v);s.ayar.insan_kaynaklari.piyasa_ucret_carpani*=1+Number(f.v)*0}},{id:"prim",ad:"Prim sistemi",alanlar:()=>`<select name="v"><option value="ciro_payi">Ciro payı</option><option value="hedef">Hedef</option><option value="yok">Yok</option></select> havuz <input name="o" type="number" step="0.005" value="0.03" data-bicem="width:70px">`,uygula:(s,f)=>{s.ayar.insan_kaynaklari.prim_sistemi=f.v;s.ayar.insan_kaynaklari.prim_havuzu_orani=Number(f.o)}},{id:"kampanya",ad:"İndirim kampanyası",alanlar:()=>`%<input name="v" type="number" step="0.05" value="0.25" data-bicem="width:60px"> süre <input name="g" type="number" value="10" data-bicem="width:50px"> gün`,uygula:(s,f)=>{const bas=s.d.tarih;const d=new Date(bas+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+Number(f.g));s.kampanyaEkle({ad:"Deney kampanyası",baslangic:bas,bitis:d.toISOString().slice(0,10),oran:Number(f.v)})}},{id:"kabin_kasa",ad:"Kabin / kasa ekle",alanlar:s=>magSec(s)+` +kabin <input name="k" type="number" value="2" data-bicem="width:50px"> +kasa <input name="c" type="number" value="1" data-bicem="width:50px">`,uygula:(s,f)=>{const m=s.magaza(f.mag);s.magazaGuncelle(m.id,{kabin:m.kabin+Number(f.k),kasaSayisi:m.kasaSayisi+Number(f.c)})}},{id:"kabin_gorevlisi",ad:"Kabin görevlisi",alanlar:()=>'<p class="ipucu">Sonucun yönü bir varsayıma bağlı: görevli müşteriyle de ilgilenirse ciro artar, yalnız ürün toplarsa salondan eksildiği için düşer (Ayarlar → Mağaza operasyonu → müşteriye destek).</p>',uygula:s=>{s.ayar.operasyon.kabin_gorevlisi=true}},{id:"vm",ad:"Mağaza yenileme (dekor)",alanlar:s=>magSec(s),uygula:(s,f)=>s.magazaGuncelle(f.mag,{vmYenile:true})},{id:"vitrin_dongu",ad:"Vitrin değişim döngüsü",alanlar:()=>`Gün <input name="v" type="number" value="14" data-bicem="width:60px">`,uygula:(s,f)=>{s.ayar.operasyon.vitrin_degisim_gun=Number(f.v)}},{id:"sgk",ad:"Yan hak oranı",alanlar:()=>`Oran <input name="v" type="number" step="0.05" value="0.2" data-bicem="width:60px">`,uygula:(s,f)=>{s.ayar.bordro.yan_hak_orani=Number(f.v)}},{id:"stok_kapsama",ad:"Stok kapsama hedefi",alanlar:()=>`Gün <input name="v" type="number" value="50" data-bicem="width:60px">`,uygula:(s,f)=>{s.ayar.satin_alma.kapsama_gun_hedef=Number(f.v)}},{id:"kalite",ad:"Ürün kalitesi",alanlar:()=>`<input name="v" type="number" step="0.05" value="0.8" data-bicem="width:60px">`,uygula:(s,f)=>{s.ayar.marka.kalite=Number(f.v)}},{id:"rakip",ad:"Rakip açılır (dış şok)",alanlar:s=>`Konum <select name="yer">${s.d.sehir.yerler.map(y=>`<option value="${y.id}">${y.ad}</option>`).join("")}</select> çekim <input name="c" type="number" step="0.1" value="1.2" data-bicem="width:60px">`,uygula:(s,f)=>s.rakipEkle({yer:f.yer,ad:"Deney rakibi",cekim:Number(f.c),fiyat:.85})},{id:"senaryo",ad:"Stres senaryosu",alanlar:()=>`<select name="v"><option value="zorlu">Zorlu pazar</option><option value="durgunluk">18 ay durgunluk</option><option value="belirsiz">Belirsiz konumlar</option></select>`,uygula:(s,f)=>s.senaryoUygula(f.v)},{id:"saat",ad:"Çalışma saatleri",alanlar:()=>`Açılış <input name="a" type="number" value="10" data-bicem="width:50px"> Kapanış <input name="k" type="number" value="21" data-bicem="width:50px">`,uygula:(s,f)=>{const ac=Math.round(Math.max(6,Math.min(20,Number(f.a)||10)));s.ayar.vardiya.acilis=ac;s.ayar.vardiya.kapanis=Math.max(ac+1,Math.min(24,Math.round(Number(f.k)||22)))}},{id:"sadakat_kapat",ad:"Sadakat programını kapat",alanlar:()=>"",uygula:s=>{s.ayar.sadakat.aktif=false}}];function magSec(s,ad="mag",sira=0){return`Mağaza <select name="${ad}">${s.aktifMagazalar().map((m,i)=>`<option value="${esc(m.id)}" ${i===sira?"selected":""}>${esc(m.ad)}</option>`).join("")}</select>`}function hazirDeneyler(s){const acik=s.aktifMagazalar(),ilk=acik[0],son=acik.at(-1),r=[];if(!ilk)return r;const uzak=y=>Math.min(...acik.map(m=>{const o=s.yer(m.yer);return Math.hypot(o.x-y.x,o.y-y.y)}));const bos=s.d.sehir.yerler.filter(y=>!s.d.magazalar.some(m=>m.yer===y.id&&m.durum!=="kapali")).sort((a,b)=>uzak(a)-uzak(b));r.push(["Yoğun saatlere 2 yarı zamanlı ekle",[{id:"sd_ekle",f:{mag:ilk.id,n:2,pt:"true"}}]],["Bir danışman eksilt",[{id:"sd_cikar",f:{mag:ilk.id,n:1}}]],["Fiyatları %10 indir",[{id:"fiyat",f:{v:+(s.ayar.marka.fiyat_konumu*.9).toFixed(3)}}]],["Fiyatları %5 artır",[{id:"fiyat",f:{v:+(s.ayar.marka.fiyat_konumu*1.05).toFixed(3)}}]],["Pazarlamayı 2 katına çıkar",[{id:"pazarlama",f:{v:2}}]],["Herkese %15 zam",[{id:"ucret",f:{v:.15}}]]);if(bos.length&&acik.length<s.ayar.sim.max_magaza){r.push([`Yakına mağaza aç (${bos[0].ad})`,[{id:"yeni_magaza",f:{yer:bos[0].id,m2:200}}]]);if(bos.length>1)r.push([`Uzağa mağaza aç (${bos.at(-1).ad})`,[{id:"yeni_magaza",f:{yer:bos.at(-1).id,m2:200}}]])}if(acik.length>1)r.push([`Müdür takası: ${ilk.ad} ⇄ ${son.ad}`,[{id:"mudur_takas",f:{a:ilk.id,b:son.id}}]]);return r}export function labKur(el,app){const s=app.sim,k=s.d.kalibre;el.innerHTML=`${k?`<div class="icgoru" data-bicem="margin-bottom:12px">Bu dünya <b>${esc(k.ad)}</b> için kalibre edildi (veri ${esc(k.son)} ayına kadar).${k.kur!==1?` Tutarlar £ görünür; 1 £ = ${app.bicim.sayi(k.kur,1)} birim.`:""}</div>`:""}<div class="izgara g12">
     <div class="kart"><h3>Deney kur</h3>
-      <p class="ipucu">Şu anki dünyanın iki kopyası alınır: <b>A</b> = hiçbir şey yapılmaz, <b>B</b> = seçtiğiniz müdahaleler. İki kopya aynı rastgele sayılarla ilerler; fark müdahaleden gelir. Birden çok tekrar, sonucun ne kadar sağlam olduğunu (±) gösterir.</p>
-      <div id="l-mud"></div>
-      <div class="satir" style="margin:8px 0"><select id="l-ekle-tur">${MUDAHALELER.map((m) => `<option value="${m.id}">${m.ad}</option>`).join('')}</select><button class="btn" id="l-ekle">+ Müdahale ekle</button></div>
-      <div class="form"><label>Ufuk<select id="l-ufuk"><option value="90">3 ay</option><option value="180" selected>6 ay</option><option value="365">12 ay</option><option value="730">24 ay</option></select></label>
-      <label>Tekrar sayısı<select id="l-tohum"><option>1</option><option selected>3</option><option>5</option><option>8</option></select></label></div>
-      <button class="btn ana" id="l-kos" style="margin-top:10px">▶ Deneyi çalıştır</button>
-      <h3 style="margin-top:16px">Hazır deneyler</h3><div class="satir" id="l-hazir"></div>
+      <p class="ipucu">Şu anki dünyanın iki kopyası alınır: <b>A</b> = hiçbir şey yapılmaz, <b>B</b> = seçtiğin müdahaleler. İki kopya aynı rastgele sayılarla ilerler; fark müdahaleden gelir. Tekrar sayısı arttıkça sonucun şansa bağlı payı (±) daralır.</p>
+      <h3 data-bicem="margin-top:14px">Hazır deneyler</h3><div class="satir" id="l-hazir"></div>
+      <h3 data-bicem="margin-top:18px">Kendi deneyin</h3><div id="l-mud"></div>
+      <div class="satir" data-bicem="margin:8px 0"><select id="l-ekle-tur">${MUDAHALELER.map(m=>`<option value="${m.id}">${m.ad}</option>`).join("")}</select><button class="btn" id="l-ekle">+ Müdahale ekle</button></div>
+      <div class="form"><label>Süre<select id="l-ufuk"><option value="90">3 ay</option><option value="180" selected>6 ay</option><option value="365">12 ay</option><option value="730">24 ay</option></select></label>
+      <label>Tekrar (tohum)<select id="l-tohum"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></label>
+      <label class="satir tam" data-bicem="flex-direction:row;align-items:center"><input type="checkbox" id="l-belirsiz"> Kaynak belirsizliğini kat (her tekrar, gider ve tepki rakamlarını aralığından seçer)</label></div>
+      <button class="btn ana" id="l-kos" data-bicem="margin-top:10px">▶ Deneyi çalıştır</button>
     </div>
-    <div class="kart"><h3>Sonuç</h3><div id="l-sonuc"><p class="soluk">Henüz deney çalıştırılmadı.</p></div></div></div>`;
-  const liste = [];
-  // Yeni müdahale eklerken ya da silerken öbür satırlara yazılmış değerler kaybolmaz
-  const formOku = () => liste.forEach((m, i) => { const kutu = el.querySelector(`#l-mud [data-i="${i}"]`); if (!kutu) return; m.form = {}; kutu.querySelectorAll('[name]').forEach((x) => (m.form[x.name] = x.value)); });
-  const ciz = () => {
-    el.querySelector('#l-mud').innerHTML = liste.length ? liste.map((m, i) => `<div class="kart ic-kart" style="margin-bottom:6px" data-i="${i}"><div class="satir"><b>${m.tanim.ad}</b> ${m.tanim.alanlar(s)} <button class="btn kucuk tehlike" data-sil="${i}" aria-label="Müdahaleyi kaldır">✕</button></div></div>`).join('') : '<p class="soluk">Müdahale ekleyin (ör. yeni mağaza aç, satış danışmanı ekle).</p>';
-    el.querySelectorAll('[data-sil]').forEach((b) => b.onclick = () => { formOku(); liste.splice(Number(b.dataset.sil), 1); ciz(); });
-    liste.forEach((m, i) => { if (m.form) el.querySelectorAll(`#l-mud [data-i="${i}"] [name]`).forEach((x) => { if (x.name in m.form) x.value = m.form[x.name]; }); });
-  };
-  el.querySelector('#l-ekle').onclick = () => { formOku(); liste.push({ tanim: MUDAHALELER.find((m) => m.id === el.querySelector('#l-ekle-tur').value) }); ciz(); };
-  ciz();
-  const HAZIR = [
-    ['Tepe saatlere yarı zamanlı ekle', [{ id: 'sd_ekle', f: { mag: s.aktifMagazalar()[0]?.id, n: 2, pt: 'true' } }]],
-    ['Fiyatları %10 indir', [{ id: 'fiyat', f: { v: 0.9 } }]],
-    ['Pazarlamayı 2 katına çıkar', [{ id: 'pazarlama', f: { v: 2 } }]],
-    ['Yakına 4. mağaza (yamyamlık)', [{ id: 'yeni_magaza', f: { yer: 'Y2', m2: 200 } }]],
-    ['Uzağa 4. mağaza', [{ id: 'yeni_magaza', f: { yer: 'Y6', m2: 170 } }]],
-    ['Herkese %15 zam', [{ id: 'ucret', f: { v: 0.15 } }]],
-    ['Müdür takası M1⇄M3', [{ id: 'mudur_takas', f: { a: 'M1', b: 'M3' } }]],
-  ];
-  el.querySelector('#l-hazir').innerHTML = HAZIR.map((h, i) => `<button class="btn kucuk" data-h="${i}">${h[0]}</button>`).join('');
-  el.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => { const h = HAZIR[Number(b.dataset.h)]; calistir(app, el, h[1].map((x) => ({ tanim: MUDAHALELER.find((m) => m.id === x.id), form: x.f })), 365, 3, h[0]); });
-  el.querySelector('#l-kos').onclick = () => {
-    formOku();
-    const formlu = liste.map((m) => ({ tanim: m.tanim, form: { ...m.form } }));
-    if (!formlu.length) { app.bildir('Önce bir müdahale ekleyin.'); return; }
-    calistir(app, el, formlu, Number(el.querySelector('#l-ufuk').value), Number(el.querySelector('#l-tohum').value), formlu.map((m) => m.tanim.ad).join(' + '));
-  };
-}
-
-async function calistir(app, el, mudahaleler, ufuk, nTohum, baslik) {
-  const s0 = app.sim; const kayit = s0.kaydet();
-  const basKasa = s0.d.marka.kasa;
-  const basTemettu = s0.d.marka.temettuToplam || 0;
-  const hatalar = [];
-  const sonuclar = [];
-  // Gerçek birikimli nakit/temettü bazlı kâr değişimi (prim, tazminat, izin, lojistik, vm, kira_ciro dahil)
-  const nakitKar = (sim) => (sim.d.marka.kasa - basKasa) + ((sim.d.marka.temettuToplam || 0) - basTemettu);
-  const ilerle = async function* () {
-    for (let t = 0; t < nTohum; t++) {
-      const A = Simulasyon.yukle(kayit), B = Simulasyon.yukle(kayit);
-      const tohum = t === 0 ? A.ayar.tohum : A.ayar.tohum + '-lab' + t;
-      for (const x of [A, B]) { x.ayar.tohum = tohum; x.rng.s = hash32(tohum + ':' + x.d.gun); }
-      for (const m of mudahaleler) {
-        const res = m.tanim.uygula(B, m.form);
-        if (res?.hata && t === 0) hatalar.push(`${m.tanim.ad}: ${res.hata}`);
-      }
-      const seriA = [], seriB = [];
-      for (let g = 0; g < ufuk; g++) {
-        A.gunIlerle(1); B.gunIlerle(1);
-        seriA.push(nakitKar(A)); seriB.push(nakitKar(B));
-        if (g % 10 === 0) yield { oran: (t + g / ufuk) / nTohum, metin: `Deney: tekrar ${t + 1}/${nTohum}, gün ${g}/${ufuk}` };
-      }
-      sonuclar.push({ A, B, seriA, seriB });
-    }
-  };
-  try { await app.gorevCalistir('Deney çalışıyor', ilerle()); } catch (err) { app.bildir('⚠ Deney yarıda kaldı: ' + (err?.message || 'bilinmeyen hata')); return; }
-  const b = app.bicim;
-  const tamKar = (sim) => nakitKar(sim);
-  const ozet = (sim, gun) => {
-    const g = sim.d.seri.gunluk.slice(-gun);
-    return {
-      ciro: g.reduce((a, x) => a + x.ciro, 0), online: g.reduce((a, x) => a + x.online, 0), kar: tamKar(sim), kasa: sim.d.marka.kasa,
-      giren: g.reduce((a, x) => a + x.giren, 0), islem: g.reduce((a, x) => a + x.islem, 0), personel: Object.keys(sim.d.kisiler).length,
-      ayrilan: sim.d.eskiKisiler.filter((e) => e.gun >= sim.d.gun - gun).length, bilinirlik: sim.ortalamaBilinirlik(), itibar: sim.d.marka.itibar,
-      magaza: Object.fromEntries(sim.d.magazalar.map((m) => [m.id, m.gunluk.slice(-gun).reduce((a, x) => a + x.ciro, 0)])),
-    };
-  };
-  const satirlar = sonuclar.map((r) => ({ a: ozet(r.A, ufuk), b: ozet(r.B, ufuk) }));
-  const fark = (f) => { const v = satirlar.map((r) => f(r.b) - f(r.a)); const o = v.reduce((x, y) => x + y, 0) / v.length; const sd = Math.sqrt(v.reduce((x, y) => x + (y - o) ** 2, 0) / Math.max(1, v.length - 1)); return { o, se: v.length > 1 ? sd / Math.sqrt(v.length) : null }; };
-  const ortA = (f) => satirlar.reduce((x, r) => x + f(r.a), 0) / satirlar.length;
-  const satir = (ad, f, bicim) => { const d = fark(f); const a = ortA(f); return `<tr><td>${esc(ad)}</td><td>${bicim(a)}</td><td>${bicim(a + d.o)}</td><td class="${d.o >= 0 ? 'art' : 'az'}">${d.o >= 0 ? '+' : ''}${bicim(d.o)}${d.se != null ? ` <span class="soluk">±${bicim(1.96 * d.se)}</span>` : ''}</td><td>${a ? b.yuzde(d.o / Math.abs(a)) : '—'}</td></tr>`; };
-  const ids = [...new Set(satirlar.flatMap((r) => [...Object.keys(r.a.magaza), ...Object.keys(r.b.magaza)]))];
-  const adOf = (id) => sonuclar[0].B.magaza(id)?.ad || id;
-  const hataBanner = hatalar.length ? `<div class="icgoru kotu" style="margin-bottom:10px"><b>Bazı müdahaleler uygulanamadı:</b> ${hatalar.map(esc).join(' · ')}</div>` : '';
-  el.querySelector('#l-sonuc').innerHTML = `${hataBanner}<div class="satir" style="margin-bottom:8px"><h3 style="text-transform:none;margin:0">${esc(baslik)} · ${ufuk} gün · ${nTohum} tekrar</h3><button class="btn kucuk ana" id="l-uygula-canli" style="margin-left:auto">B'yi canlı oyuna uygula</button></div>
-    <table><tr><th>Ölçü</th><th>A (değişiklik yok)</th><th>B (müdahale)</th><th>Fark (±%95)</th><th>%</th></tr>
-    ${satir('Mağaza cirosu', (x) => x.ciro, b.para)}${satir('Online ciro', (x) => x.online, b.para)}${satir('Nakit kâr (tüm giderler)', (x) => x.kar, b.para)}${satir('Dönem sonu kasa', (x) => x.kasa, b.para)}
-    ${satir('Giren müşteri', (x) => x.giren, (v) => b.sayi(v))}${satir('İşlem', (x) => x.islem, (v) => b.sayi(v))}${satir('Ayrılan çalışan', (x) => x.ayrilan, (v) => b.sayi(v, 1))}${satir('Çalışan (dönem sonu)', (x) => x.personel, (v) => b.sayi(v, 1))}
-    ${satir('Bilinirlik', (x) => x.bilinirlik, (v) => b.yuzde(v, 1))}${satir('İtibar', (x) => x.itibar, (v) => b.yuzde(v, 1))}
-    ${ids.map((id) => satir('↳ ' + adOf(id) + ' cirosu', (x) => x.magaza[id] || 0, b.para)).join('')}</table>
-    <h3 style="margin-top:14px">Kümülatif nakit kâr değişimi (ilk tekrar)</h3><canvas class="grafik" id="l-grafik"></canvas>
-    <p class="ipucu">± değeri, tekrarlar arasındaki %95 aralığıdır (en az 2 tekrar gerekir). Nakit kâr; prim, tazminat, izin ücreti, lojistik, vitrin malzemesi, fazla mesai, ciro kirası ve temettü dahil tüm akışları kapsar. Sonuçlar modelin yasalarından doğar; gerçek hayatta aynı sonucu garanti etmez.</p>`;
-  const r0 = sonuclar[0];
-  cizgi(el.querySelector('#l-grafik'), [{ ad: 'A', veri: r0.seriA, renk: '#8b95a3' }, { ad: 'B', veri: r0.seriB, renk: PALET[0] }], r0.seriA.map((_, i) => (i % 30 === 0 ? i + '. gün' : '')));
-  const uygBtn = el.querySelector('#l-uygula-canli');
-  if (uygBtn) uygBtn.onclick = () => {
-    const uyar = [];
-    for (const m of mudahaleler) {
-      const res = m.tanim.uygula(app.sim, m.form);
-      if (res?.hata) uyar.push(`${m.tanim.ad}: ${res.hata}`);
-    }
-    app.ustGuncelle();
-    app.bildir(uyar.length ? 'Kısmi uygulandı: ' + uyar.join(' · ') : `"${baslik}" canlı oyuna uygulandı.`);
-  };
-}
+    <div class="kart"><h3>Sonuç</h3><div id="l-sonuc"><p>Hazır bir deney seç ya da kendi müdahaleni ekle.</p><p class="soluk">Burada kâr, ciro ve gider farkını, farkın satışın hangi halkasından geldiğini ve sonucun şanstan ayrılıp ayrılmadığını göreceksin. Kendi zincirin değişmez, deney kopyada koşar.</p></div></div></div>`;const liste=[];const ciz=()=>{el.querySelector("#l-mud").innerHTML=liste.length?liste.map((m,i)=>`<div class="kart ic-kart" data-bicem="margin-bottom:6px" data-i="${i}"><div class="satir"><b>${m.tanim.ad}</b> ${m.tanim.alanlar(s)} <button class="btn kucuk tehlike" data-sil="${i}">✕</button></div></div>`).join(""):'<p class="soluk">Müdahale ekle (ör. yeni mağaza aç, satış danışmanı ekle).</p>';el.querySelectorAll("[data-sil]").forEach(b=>b.onclick=()=>{liste.splice(Number(b.dataset.sil),1);ciz()})};el.querySelector("#l-ekle").onclick=()=>{liste.push({tanim:MUDAHALELER.find(m=>m.id===el.querySelector("#l-ekle-tur").value)});ciz()};ciz();const secenek=()=>({ufuk:Number(el.querySelector("#l-ufuk").value),tohumSayisi:Number(el.querySelector("#l-tohum").value),belirsiz:el.querySelector("#l-belirsiz").checked});const HAZIR=hazirDeneyler(s);el.querySelector("#l-hazir").innerHTML=HAZIR.map((h,i)=>`<button class="btn kucuk" data-h="${i}">${esc(h[0])}</button>`).join("");el.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const h=HAZIR[Number(b.dataset.h)];calistir(app,el,h[1].map(x=>({tanim:MUDAHALELER.find(m=>m.id===x.id),form:x.f})),secenek(),h[0])});el.querySelector("#l-kos").onclick=()=>{const formlu=liste.map((m,i)=>{const kutu=el.querySelector(`[data-i="${i}"]`);const f={};kutu.querySelectorAll("[name]").forEach(x=>f[x.name]=x.value);return{tanim:m.tanim,form:f}});if(!formlu.length){app.bildir("Önce bir müdahale ekle.");return}calistir(app,el,formlu,secenek(),formlu.map(m=>m.tanim.ad).join(" + "))}}const uygulaHepsi=(sim,mudahaleler)=>mudahaleler.map(m=>{const r=m.tanim.uygula(sim,m.form);return r?.hata?`${m.tanim.ad}: ${r.hata}`:null}).filter(Boolean);async function calistir(app,el,mudahaleler,secenek,baslik){const{ufuk,tohumSayisi}=secenek;let cikti;await app.gorevCalistir("Deney çalışıyor",(function*(){cikti=yield*abKos(app.sim.kaydet(),sim=>uygulaHepsi(sim,mudahaleler),secenek)})());if(!el.querySelector("#l-sonuc")){app.bildir("Deney bitti ama Deney Lab ekranı kapalıydı. Sonucu görmek için yeniden çalıştır.");return}const{sonuc,hatalar}=cikti,b=app.bicim,isaret=(v,bic=b.para)=>(v>=0?"+":"")+bic(v);const fark=f=>aralik(sonuc.map(r=>f(r.b)-f(r.a))),ortA=f=>sonuc.reduce((x,r)=>x+f(r.a),0)/sonuc.length;const satir=(ad,f,bic,ters=false)=>{const d=fark(f),a=ortA(f),renk=!d.belli?"soluk":d.o>=0!==ters?"art":"az";return`<tr><td>${esc(ad)}</td><td>${bic(a)}</td><td>${bic(a+d.o)}</td><td class="${renk}">${isaret(d.o,bic)}${d.yari!=null?` <span class="soluk">±${bic(d.yari)}</span>`:""}</td><td>${a?b.yuzde(d.o/Math.abs(a)):"—"}</td></tr>`};const kar=fark(x=>x.kar),ay=ufuk/30.4;const ozet=kar.o===0&&!kar.yari?"Bu müdahale hiçbir şeyi değiştirmedi.":kar.belli?`Kârı ${b.sayi(ay)} ayda <b class="${kar.o>0?"art":"az"}">${b.para(Math.abs(kar.o))} ${kar.o>0?"artırıyor":"azaltıyor"}</b> (%95 aralık ${isaret(kar.o-kar.yari)} ile ${isaret(kar.o+kar.yari)}).`:`<b>Kâra etkisi şanstan ayrılamıyor:</b> ortalama ${isaret(kar.o)}, aralık ${isaret(kar.o-kar.yari)} ile ${isaret(kar.o+kar.yari)}. Daha çok tekrar ya da daha uzun süre dene.`;const z=sonuc.map(r=>zincirFarki(r.a.zincir,r.b.zincir)).filter(Boolean);const HB={gecen:v=>b.sayi(v/ufuk)+"/gün",giris:v=>b.yuzde(v,2),donusum:v=>b.yuzde(v,1),upt:v=>b.sayi(v,2),fiyat:b.para};const zincir=z.length?z[0].map((h,i)=>{const o=al=>z.reduce((t,x)=>t+x[i][al],0)/z.length,e=aralik(z.map(x=>x[i].etki));return`<tr><td>${h.ad}</td><td>${HB[h.k](o("once"))}</td><td>${HB[h.k](o("sonra"))}</td><td class="${!e.belli?"soluk":e.o>=0?"art":"az"}">${isaret(e.o)}</td></tr>`}).join(""):"";const grup=gr=>x=>GIDER_KALEMLERI.reduce((t,[k,,g])=>t+(g===gr?x.gider[k]||0:0),0);const ids=[...new Set(sonuc.flatMap(r=>[...Object.keys(r.a.magaza),...Object.keys(r.b.magaza)]))];const adOf=id=>sonuc[0].b.magaza[id]?.ad||sonuc[0].a.magaza[id]?.ad||id;const hataBanner=hatalar.length?`<div class="icgoru kotu" data-bicem="margin-bottom:10px"><b>Bazı müdahaleler uygulanamadı:</b> ${hatalar.map(esc).join(" · ")}</div>`:"";el.querySelector("#l-sonuc").innerHTML=`${hataBanner}<div class="satir" data-bicem="margin-bottom:8px"><h3 data-bicem="text-transform:none;margin:0">${esc(baslik)} · ${ufuk} gün · ${tohumSayisi} tekrar${secenek.belirsiz?" · kaynak belirsizliği dahil":""}</h3><button class="btn kucuk ana" id="l-uygula-canli" data-bicem="margin-left:auto">B’yi canlı oyuna uygula</button></div>
+    ${app.sim.d.kalibre&&!hatalar.length?'<div id="l-gercek" class="satir" data-bicem="margin-bottom:10px"><button class="btn" id="l-dene">Bunu mağazamda deneyeceğim, tahmini kaydet</button></div>':""}
+    <div class="icgoru" data-bicem="margin-bottom:10px">${ozet}</div>
+    <div class="lab-tablo"><table><tr><th>Ölçü</th><th>A (değişiklik yok)</th><th>B (müdahale)</th><th>Fark (±%95)</th><th>%</th></tr>
+    ${satir("Kâr (vergi öncesi, stok değişimi dahil)",x=>x.kar,b.para)}${satir("Bize ait nakitte artış (vergi ve temettüden önce)",x=>x.nakit,b.para)}${satir("Mağaza cirosu",x=>x.ciro,b.para)}${ortA(x=>x.online)?satir("Online ciro",x=>x.online,b.para):""}
+    ${Object.entries(GIDER_GRUPLARI).map(([k,ad])=>satir("Gider: "+ad,grup(k),b.para,true)).join("")}
+    ${satir("Ayrılan çalışan",x=>x.ayrilan,v=>b.sayi(v,1),true)}${satir("Çalışan (dönem sonu)",x=>x.personel,v=>b.sayi(v,1))}${satir("Bilinirlik",x=>x.bilinirlik,v=>b.yuzde(v,1))}${satir("İtibar",x=>x.itibar,v=>b.yuzde(v,1))}
+    ${ids.length>1?ids.map(id=>satir("↳ "+adOf(id)+" cirosu",x=>x.magaza[id]?.ciro||0,b.para)).join(""):""}</table></div>
+    ${zincir?`<h3 data-bicem="margin-top:14px">Ciro farkı nereden geldi</h3><div class="lab-tablo dort"><table><tr><th>Halka</th><th>A</th><th>B</th><th>Ciroya etkisi</th></tr>${zincir}</table></div>`:""}
+    <h3 data-bicem="margin-top:14px">Biriken kâr (ilk tekrar)</h3><canvas class="grafik" id="l-grafik"></canvas>
+    <p class="ipucu">Soluk farklar şanstan ayrılamıyor. Yatırım (dekor, kabin, yeni mağaza) yapıldığı gün tümüyle düşülür, bu yüzden kısa sürede zarar gibi görünebilir. Kurulumdaki mağazanın gideri kârda vardır, gider satırlarında yoktur. ± yalnız modelin içindeki şansı${secenek.belirsiz?" ve kaynakların belirsizliğini":""} ölçer; modelin gerçeğe uyduğunu göstermez.</p>`;const r0=sonuc[0];cizgi(el.querySelector("#l-grafik"),[{ad:"A",veri:r0.seriA,renk:"#8b95a3"},{ad:"B",veri:r0.seriB,renk:PALET[0]}],r0.seriA.map((_,i)=>i%6===5?(i+1)*5+". gün":""));const gercek=el.querySelector("#l-gercek");if(gercek)gercek.querySelector("#l-dene").onclick=()=>{const t=tahminYap(sonuc,app.sim.d.magazalar[0].id),guc=magazam.gucMetni();if(!t||!magazam.denemeEkle({ad:baslik,basla:app.sim.d.tarih.slice(0,7),olcu:"ciro",tahmin:t})){app.bildir("Bu deneyden tahmin çıkarılamadı.");return}const son=t.ciro.at(-1),gorulur=guc&&Math.abs(son.o)>=Math.log(1+guc.gor(11));gercek.innerHTML=`<div class="icgoru ${gorulur?"iyi":""}">Tahmin kaydedildi: ciroya etkisi ${etkiYaz(son.o)}. ${guc?esc(guc.metin)+(gorulur?"":" Bu tahmin ondan küçük, yani tek mağazanın aylık cirosuyla doğrulanamaz."):""} Kararı uyguladıktan sonra yeni ayları Benim Mağazam’a ekle.</div>`};el.querySelector("#l-uygula-canli").onclick=()=>{const uyar=uygulaHepsi(app.sim,mudahaleler);app.ustGuncelle();app.bildir(uyar.length?"Kısmi uygulandı: "+uyar.join(" · "):`"${baslik}" canlı oyuna uygulandı.`)}}

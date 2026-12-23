@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aizanoi Store Studio</title>
+  <meta name="description" content="Run a fictional fashion chain: try staffing, pricing and store decisions on a copy of the chain first and see their effect. Everything runs in the browser and no data is sent.">
+  <link rel="canonical" href="https://aizanoianalytics.com/arcade/magaza-studyosu/en/">
+  <link rel="alternate" hreflang="tr" href="https://aizanoianalytics.com/arcade/magaza-studyosu/">
+  <link rel="alternate" hreflang="en" href="https://aizanoianalytics.com/arcade/magaza-studyosu/en/">
+  <link rel="alternate" hreflang="x-default" href="https://aizanoianalytics.com/arcade/magaza-studyosu/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Aizanoi Analytics">
+  <meta property="og:title" content="Aizanoi Store Studio">
+  <meta property="og:description" content="Run a fictional fashion chain: try staffing, pricing and store decisions on a copy of the chain first and see their effect. Everything runs in the browser and no data is sent.">
+  <meta property="og:url" content="https://aizanoianalytics.com/arcade/magaza-studyosu/en/">
+  <meta property="og:image" content="https://aizanoianalytics.com/assets/branding/aizanoi-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../ui/simge.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../ui/stil.css">
+</head>
+<body>
+  <header id="ust">
+    <div class="logo"><span class="logo-kare">A</span><div><b id="marka-adi">Aizanoi</b><small>Store Studio</small></div></div>
+    <div class="saat"><div id="tarih">—</div><div id="saat-hava">—</div></div>
+    <div class="hiz" id="hiz" role="group" aria-label="Time">
+      <button data-hiz="0" title="Pause (Space)" aria-label="Pause">⏸</button>
+      <button data-hiz="0.0625" title="Real walking speed, to watch inside the store">Live</button>
+      <button data-hiz="1" class="aktif" title="One day takes about a minute">1×</button>
+      <button data-hiz="16" title="One day takes about four seconds">16×</button>
+      <button data-hiz="64" title="One day takes about one second">64×</button>
+      <span class="ayrac"></span>
+      <button data-ileri="1" title="Move forward one day">+1 day</button>
+      <button data-ileri="7" title="Move forward one week">+1 week</button>
+      <button data-ileri="30" title="Move forward one month">+1 month</button>
+    </div>
+    <div class="ust-kpi">
+      <div><small>Cash</small><b id="k-kasa">—</b></div>
+      <div><small>Sales today</small><b id="k-bugun">—</b></div>
+      <div><small>Profit this month</small><b id="k-kar">—</b></div>
+    </div>
+    <div class="ust-arac">
+      <div class="dil" role="group" aria-label="Language"><a href="../" lang="tr">TR</a><a href="./" lang="en" aria-current="true">EN</a></div>
+      <button id="hizli-kaydet" class="ikon-btn" title="Save now" aria-label="Save now">💾</button>
+      <button id="yardim-btn" class="ikon-btn" title="How to use it (?)" aria-label="How to use it">?</button>
+      <button id="tema" title="Light or dark theme" aria-label="Change the theme"></button>
+    </div>
+  </header>
+  <nav id="sekmeler"></nav>
+  <main id="icerik"></main>
+  <div id="bildirim" role="status"></div>
+  <div id="ipucu-kutu"></div>
+  <div id="yardim-modal" class="modal gizli" role="dialog" aria-modal="true" aria-labelledby="yardim-baslik">
+    <div class="modal-ic">
+      <div class="satir"><h3 id="yardim-baslik" data-bicem="margin:0">How to use it</h3><button id="yardim-kapat" class="btn kucuk" data-bicem="margin-left:auto" aria-label="Close">✕</button></div>
+      <p>You run a fashion chain with three stores. Every customer, employee and sale is played out one by one; the results come from them.</p>
+      <ol class="rehber-liste">
+        <li><b>Today:</b> What happened yesterday and what needs your attention.</li>
+        <li><b>Store:</b> Watch the inside in 3D. Click an employee or a customer to see what they are doing.</li>
+        <li><b>Team:</b> Add, remove, replace or move someone. Try the decision on a copy of the chain first; see its effect on profit and on the people around them, then apply it.</li>
+        <li><b>Customers:</b> Who comes, whom they trust, and why some stopped coming.</li>
+        <li><b>Events:</b> What happened, why, and what you can do.</li>
+      </ol>
+      <p class="ipucu">Detailed screens such as finance, stock, pricing and new stores are in the menu under Expert tools. Your progress is saved in this browser automatically.</p>
+      <div class="kisayol-izgara">
+        <span><kbd>Space</kbd> Pause, start</span>
+        <span><kbd>1</kbd>–<kbd>5</kbd> Screens</span>
+        <span><kbd>?</kbd> This window</span>
+        <span><kbd>Esc</kbd> Close</span>
+      </div>
+      <div class="satir" data-bicem="margin-top:12px"><button id="rehber-tamam" class="btn ana">Start</button></div>
+    </div>
+  </div>
+  <div id="ilerleme" class="gizli"><div class="kutu"><div id="ilerleme-metin" role="status">Calculating…</div><div class="cubuk"><i id="ilerleme-cubuk"></i></div></div></div>
+  <div id="acilmadi" class="modal gizli" role="alert"><div class="modal-ic"><h3 data-bicem="margin:0">The studio could not open</h3><p>Some of the files did not load, or there was an error at start-up. Your save has not been touched.</p><p>Check your connection and try again. If you opened the studio on your own computer, the launcher window must stay open.</p><p class="ipucu" id="acilmadi-neden"></p><button class="btn ana" id="yeniden-dene">Try again</button></div></div>
+  <script src="ui/acilis.js"></script>
+  <script type="module" src="ui/app.js"></script>
+</body>
+</html>
