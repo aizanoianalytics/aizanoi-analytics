@@ -19,8 +19,13 @@ function ensurePlatformStyles(){
   link.dataset.azPlatformPolish='true';
   document.head.appendChild(link);
 }
-// The name voice control hears has to contain the label people read (Workspace is shown as "Files").
-const openName=(app)=>`Open ${app.label}${app.label.toLowerCase().includes(String(app.short||'').toLowerCase())?'':` (${app.short})`}`;
+// The name voice control hears has to contain the label people read (Workspace is shown as "Files"),
+// so the spoken name starts with the visible label and keeps the long name in parentheses.
+const openName=(app)=>{
+  const short=String(app.short||'');
+  if(!short||app.label.toLowerCase().includes(short.toLowerCase()))return `Open ${app.label}`;
+  return `Open ${short} (${app.label})`;
+};
 function appButton(id,className='az-desktop-shortcut'){
   const app=appById(id);if(!app)return '';
   return `<button class="${className}" type="button" data-app="${esc(app.id)}" aria-label="${esc(openName(app))}"><span class="az-desktop-icon"><img src="${esc(app.icon)}" alt=""></span><span class="az-desktop-label">${esc(app.short||app.label)}</span></button>`;
