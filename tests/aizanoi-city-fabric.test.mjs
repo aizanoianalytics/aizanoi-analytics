@@ -12,8 +12,9 @@ import { join } from 'node:path';
 import * as THREE from '../frontend/worlds/shared/vendor/three.module.js';
 import { buildGroundRelief, buildRiverbank, westBankX } from '../frontend/worlds/shared/engine/fabric.js';
 import { compactAizanoiLayout } from '../frontend/worlds/aizanoi-225/js/city-data.js';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const fabric = read('frontend/worlds/shared/engine/fabric.js');
 const main = read('frontend/worlds/aizanoi-225/js/main.js');

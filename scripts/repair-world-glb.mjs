@@ -21,8 +21,9 @@
  * Usage: node scripts/repair-world-glb.mjs [--write] [--asset <path>]
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const write = args.includes('--write');
 const assetFlag = args.indexOf('--asset');

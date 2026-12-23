@@ -56,6 +56,10 @@ fi
 # checkout's own .git directory: /tmp is writable by every local account and is
 # a different directory for a unit with PrivateTmp.
 DEPLOY_LOCK="$(git -C "${REPO}" rev-parse --absolute-git-dir)/aizanoi-deploy.lock"
+if ! command -v flock >/dev/null 2>&1; then
+  echo "FATAL: flock (util-linux) is required to serialize releases" >&2
+  exit 2
+fi
 exec 200>"${DEPLOY_LOCK}"
 if ! flock -n 200; then
   echo "FATAL: another deployment is currently in progress; refusing concurrent release" >&2

@@ -332,7 +332,10 @@ function makeSandbox(opts = {}) {
 }
 
 // ── the runs ─────────────────────────────────────────────────────────────────
-test('a run with new data walks to a green merge, deploys and sends one line', () => {
+const flockMissing = Boolean(spawnSync('flock', ['--version']).error);
+if (flockMissing && process.env.CI) throw new Error('flock is required for the scheduled update tests in CI');
+const skipRuns = flockMissing ? 'flock (util-linux) is not installed' : false;
+test('a run with new data walks to a green merge, deploys and sends one line', { skip: skipRuns }, () => {
   const s = makeSandbox({
     checks: [
       JSON.stringify({ statusCheckRollup: [{ name: 'validate', status: 'IN_PROGRESS' }] }),
@@ -356,7 +359,7 @@ test('a run with new data walks to a green merge, deploys and sends one line', (
   assert.ok(s.ghCalls().some((c) => c.startsWith('pr list ')), 'existing PR lookup happens first');
 });
 
-test('nothing new: no commit, no PR, no deploy, no message', () => {
+test('nothing new: no commit, no PR, no deploy, no message', { skip: skipRuns }, () => {
   const s = makeSandbox({ update: 'nochange' });
   const r = s.runScript();
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -366,7 +369,7 @@ test('nothing new: no commit, no PR, no deploy, no message', () => {
   assert.ok(!s.ghCalls().some((c) => c.startsWith('pr merge')));
 });
 
-test('only refused files: the others still go through and the message names the refused one', () => {
+test('only refused files: the others still go through and the message names the refused one', { skip: skipRuns }, () => {
   const s = makeSandbox({ update: 'refused' });
   const r = s.runScript();
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -376,7 +379,7 @@ test('only refused files: the others still go through and the message names the 
   assert.match(msgs[0], /Reddedilen:.*G1 2024-25/);
 });
 
-test('a file that was not fetched stops the run before any commit or PR', () => {
+test('a file that was not fetched stops the run before any commit or PR', { skip: skipRuns }, () => {
   const s = makeSandbox({ update: 'notfetched' });
   const r = s.runScript();
   assert.equal(r.status, 1, r.stdout + r.stderr);
@@ -388,7 +391,7 @@ test('a file that was not fetched stops the run before any commit or PR', () => 
   assert.ok(existsSync(path.join(s.work, 'analytics/football/data/updates/MEX/2024-25.csv')), 'the fetched file stays uncommitted in the clone');
 });
 
-test('a failed rebuild stops the run and says so', () => {
+test('a failed rebuild stops the run and says so', { skip: skipRuns }, () => {
   const s = makeSandbox({ update: 'rebuildfail' });
   const r = s.runScript();
   assert.equal(r.status, 1, r.stdout + r.stderr);
@@ -398,7 +401,7 @@ test('a failed rebuild stops the run and says so', () => {
   assert.ok(!s.ghCalls().some((c) => c.startsWith('pr create')));
 });
 
-test('a non-zero exit without a report is reported, never read as "nothing new"', () => {
+test('a non-zero exit without a report is reported, never read as "nothing new"', { skip: skipRuns }, () => {
   const s = makeSandbox({ update: 'noreport' });
   const r = s.runScript();
   assert.equal(r.status, 1, r.stdout + r.stderr);
@@ -407,7 +410,7 @@ test('a non-zero exit without a report is reported, never read as "nothing new"'
   assert.match(msgs[0], /rapor okunamadı/);
 });
 
-test('no credentials: a failed gh login stops before the data site is asked anything', () => {
+test('no credentials: a failed gh login stops before the data site is asked anything', { skip: skipRuns }, () => {
   const s = makeSandbox({ ghAuthFail: true });
   const r = s.runScript();
   assert.equal(r.status, 1, r.stdout + r.stderr);
@@ -417,7 +420,7 @@ test('no credentials: a failed gh login stops before the data site is asked anyt
   assert.match(msgs[0], /gh auth status failed/);
 });
 
-test('a failed check query is asked again and never counted as green', () => {
+test('a failed check query is asked again and never counted as green', { skip: skipRuns }, () => {
   const s = makeSandbox({ checksFailFirst: 2, checks: [passedChecks()] });
   const r = s.runScript();
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -425,7 +428,7 @@ test('a failed check query is asked again and never counted as green', () => {
   assert.ok(s.ghCalls().some((c) => c.startsWith('pr merge')), 'the run must survive two unreadable check answers');
 });
 
-test('checks that never include browser-smoke are a timeout, not a green light', () => {
+test('checks that never include browser-smoke are a timeout, not a green light', { skip: skipRuns }, () => {
   const s = makeSandbox({ checks: [passedChecks(['validate', 'lighthouse'])], checkInterval: '1', checkTimeout: 3 });
   const r = s.runScript();
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -435,7 +438,7 @@ test('checks that never include browser-smoke are a timeout, not a green light',
   assert.ok(!s.ghCalls().some((c) => c.startsWith('pr merge')), 'no merge without the three checks');
 });
 
-test('a red check leaves the PR open and names it', () => {
+test('a red check leaves the PR open and names it', { skip: skipRuns }, () => {
   const s = makeSandbox({
     checks: [JSON.stringify({ statusCheckRollup: [
       { name: 'validate', status: 'COMPLETED', conclusion: 'SUCCESS' },
@@ -451,7 +454,7 @@ test('a red check leaves the PR open and names it', () => {
   assert.ok(!s.ghCalls().some((c) => c.startsWith('pr merge')));
 });
 
-test('red tests leave the PR open', () => {
+test('red tests leave the PR open', { skip: skipRuns }, () => {
   const s = makeSandbox({ testsFail: true });
   const r = s.runScript();
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -462,7 +465,7 @@ test('red tests leave the PR open', () => {
   assert.ok(!s.ghCalls().some((c) => c.startsWith('pr merge')));
 });
 
-test('a change outside the three folders stops before any commit', () => {
+test('a change outside the three folders stops before any commit', { skip: skipRuns }, () => {
   const s = makeSandbox({ update: 'outside' });
   const r = s.runScript();
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -472,7 +475,7 @@ test('a change outside the three folders stops before any commit', () => {
   assert.ok(!s.ghCalls().some((c) => c.startsWith('pr create')));
 });
 
-test('new club names under "Please check" leave the PR open', () => {
+test('new club names under "Please check" leave the PR open', { skip: skipRuns }, () => {
   const s = makeSandbox({ update: 'pleasecheck' });
   const r = s.runScript();
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -483,7 +486,7 @@ test('new club names under "Please check" leave the PR open', () => {
   assert.ok(!s.ghCalls().some((c) => c.startsWith('pr merge')));
 });
 
-test('a site refusal stops the day and is not asked again', () => {
+test('a site refusal stops the day and is not asked again', { skip: skipRuns }, () => {
   const s = makeSandbox({ update: 'site429' });
   const r = s.runScript();
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -496,7 +499,7 @@ test('a site refusal stops the day and is not asked again', () => {
   assert.equal(s.updates(), 1, 'the second run of the day must not ask the site again');
 });
 
-test('a failed deploy is reported once — the exit trap does not repeat it', () => {
+test('a failed deploy is reported once — the exit trap does not repeat it', { skip: skipRuns }, () => {
   const s = makeSandbox({ deployFail: true });
   const r = s.runScript();
   assert.equal(r.status, 1, r.stdout + r.stderr);
@@ -505,7 +508,7 @@ test('a failed deploy is reported once — the exit trap does not repeat it', ()
   assert.match(msgs[0], /deploy edilemedi/);
 });
 
-test('--dry-run writes nothing to GitHub and sends nothing', () => {
+test('--dry-run writes nothing to GitHub and sends nothing', { skip: skipRuns }, () => {
   const s = makeSandbox();
   const r = s.runScript(['--dry-run']);
   assert.equal(r.status, 0, r.stdout + r.stderr);
