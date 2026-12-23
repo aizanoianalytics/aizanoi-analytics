@@ -191,8 +191,8 @@ test('the full roster races in concurrent workers, computes real trades, and pai
     await page.locator('#q-clear').click();
     assert.equal(await page.locator('#alist button[data-s]').count(),35);
     await page.locator('.nav [data-r="league"]').click();
-    await page.waitForFunction(() => document.querySelector('#view')?.textContent.includes('Imported standings'), null, { timeout: 15000 });
-    assert.match(await page.locator('#view').innerText(), /Imported standings/);
+    await page.waitForFunction(() => document.querySelector('#view')?.textContent.includes('Ranked by league points'), null, { timeout: 15000 });
+    assert.match(await page.locator('#view').innerText(), /Ranked by league points/);
     assert.deepEqual(errors,[]);
   });
 });

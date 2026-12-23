@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { createWindow } from './fixtures/arcade-mini-dom.mjs';
 
 const dir = new URL('../frontend/arcade/kasaba-arena/', import.meta.url);
-const settle = () => new Promise((resolve) => { setTimeout(resolve, 15); });
+const settle = () => new Promise((resolve) => { setTimeout(resolve, 120); }); // real unzip work happens off the main thread
 
 function boot({ hidden = false } = {}) {
   const env = createWindow();
