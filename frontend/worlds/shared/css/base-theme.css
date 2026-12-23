@@ -713,8 +713,9 @@ body.mobile #mobile-controls {
 
 .action-rail {
   position: fixed;
-  bottom: 30px;
-  right: 30px;
+  /* Above the minimap, which owns the corner itself. */
+  bottom: calc(clamp(128px, 11vw, 156px) + 32px);
+  right: 20px;
   display: flex;
   gap: 15px;
   z-index: 25;
@@ -746,6 +747,7 @@ body.mobile #mobile-controls {
   .modal-title { font-size: 2rem; }
 
   #minimap-wrapper { width: 104px; height: 104px; bottom: 12px; right: 12px; }
+  .action-rail { bottom: 128px; right: 12px; }
 
   .side-panel { width: 100%; border-left: none; }
 }

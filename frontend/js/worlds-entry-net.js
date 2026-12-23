@@ -93,6 +93,7 @@
         iOS 15 or newer in Settings → General → Software Update. On a computer, update
         your browser or switch on hardware acceleration in its settings.</p>
         <p><small>${escapeHtml(osHint || navigator.userAgent.slice(0, 140))}</small></p>
+        <p><a class="loading-exit" href="/worlds/">Back to the Aizanoi page</a></p>
       </div>`;
     state.webgl2MessageShownFor = worldName || 'world';
   }

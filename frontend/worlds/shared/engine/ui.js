@@ -448,9 +448,11 @@ export class UISystem {
     this.evidenceActive = !this.evidenceActive;
     if (this.evidencePanel) {
       if (this.evidenceActive) {
+        this._evidenceOpener = document.activeElement;
         this.evidencePanel.classList.remove('hidden');
+        this.btnCloseEvidence?.focus({ preventScroll: true });
       } else {
-        this.evidencePanel.classList.add('hidden');
+        this.hideEvidencePanel();
       }
     }
     this._setPressed(['btn-evidence'], this.evidenceActive);
@@ -459,7 +461,10 @@ export class UISystem {
 
   hideEvidencePanel() {
     if (!this.evidencePanel || this.evidencePanel.classList.contains('hidden')) return false;
+    const hadFocus = this.evidencePanel.contains(document.activeElement);
     this.evidencePanel.classList.add('hidden');
+    // Hiding the focused close button would drop a keyboard visitor back to the top of the page.
+    if (hadFocus) (this._evidenceOpener?.isConnected ? this._evidenceOpener : document.getElementById('btn-evidence'))?.focus?.({ preventScroll: true });
     return true;
   }
 
