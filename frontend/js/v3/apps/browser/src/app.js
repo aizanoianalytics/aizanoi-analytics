@@ -136,6 +136,7 @@ export function mountBrowser({ container }) {
   function showHome() {
     currentUrl = '';
     address.value = '';
+    lock.textContent = '🔒';
     frame.hidden = true;
     frame.removeAttribute('src');
     refused.hidden = true;

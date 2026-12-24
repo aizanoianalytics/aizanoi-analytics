@@ -17,7 +17,8 @@ export async function mount({ container }) {
   footer.target = '_blank';
   footer.rel = 'noopener noreferrer';
   footer.textContent = 'Open Aizanoi Factory full screen ↗';
-  frame.addEventListener('load', () => { try { frame.focus(); } catch {} });
+  // Focus follows only when the visitor is already in this window; a restored one stays quiet.
+  frame.addEventListener('load', () => { if (container.closest('.az-window')?.contains(document.activeElement)) frame.focus(); });
   root.append(frame, footer);
   container.append(root);
   container.prepend(link);

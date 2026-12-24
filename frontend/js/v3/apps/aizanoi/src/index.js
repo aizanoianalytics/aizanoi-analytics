@@ -9,7 +9,8 @@
 export async function mount({ container } = {}) {
   // Clear any shell loading placeholder before navigating.
   if (container) container.replaceChildren();
-  window.location.href = '/worlds/aizanoi-225/';
+  // Replaced, so that Back returns to the desktop and not to this empty window.
+  window.location.replace('/worlds/aizanoi-225/');
 }
 
 export default mount;

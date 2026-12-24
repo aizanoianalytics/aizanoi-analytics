@@ -208,7 +208,7 @@ export async function mountNotepad({container,options,capabilities}){
     if(options?.fileId)await loadFile(options.fileId).catch(report);
     render();
   }
-  queueMicrotask(()=>textEl.focus({preventScroll:true}));
+  if(!options?.background)queueMicrotask(()=>textEl.focus({preventScroll:true}));
 
   return{
     cleanup(){

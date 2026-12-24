@@ -452,7 +452,9 @@ async function openAppInstance(appId, app, options, generation) {
  el.classList.toggle('is-minimized', item.minimized);
  el.style.zIndex = String(background.zIndex);
  } else {
- Store.markAppOpen(appId);
+ // An app that leaves for its own page is a recent item, not an open window to return to.
+ if (app.navigates) Store.markRecent({ type:'app', id:app.id, label:app.label, icon:app.icon });
+ else Store.markAppOpen(appId);
  focusWindow(appId,{ updateRoute:!options.fromHistory });
  }
  if (background) { renderShelf(); syncIsolation(); }
@@ -1069,8 +1071,10 @@ async function syncFromHistory() {
 
 async function restoreWorkspace() {
  const state=Store.getState();
- const presentedApp=routeIntent() || state.activeApp;
- const others=state.openApps.filter((id)=>id!==presentedApp).reverse();
+ // Older sessions may have stored an app that leaves this page; only an address may open it again.
+ const stays=(id)=>Boolean(id) && !appById(id)?.navigates;
+ const presentedApp=routeIntent() || (stays(state.activeApp) ? state.activeApp : null);
+ const others=state.openApps.filter((id)=>id!==presentedApp && stays(id)).reverse();
  // The app the visitor is looking at comes first; the rest return behind it, most recent on top, and never take focus.
  if(presentedApp){
  await openApp(presentedApp,{fromHistory:true,restoring:true});
