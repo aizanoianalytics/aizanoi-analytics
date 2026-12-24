@@ -29,6 +29,21 @@ test('calendar timeframe slicing preserves timestamp semantics for daily and int
   assert.ok(Number.isFinite(indicators.macdHistogram.at(-1)));
 });
 
+test('a missing close leaves a gap in the indicators and never a false number', async () => {
+  const { indicatorSeries } = await import(coreUrl);
+  const rows = candles(120);
+  rows[60].c = null;
+  const indicators = indicatorSeries(rows);
+  for (const key of ['ema12', 'rsi14', 'macd', 'macdSignal', 'roc12']) {
+    assert.equal(indicators[key][60], null, key);
+    assert.ok(indicators[key].every((value) => value === null || Number.isFinite(value)), key);
+    assert.ok(Number.isFinite(indicators[key].at(-1)), key);
+  }
+  assert.equal(indicators.roc12[72], null);
+  assert.equal(indicators.rsi14[74], null);
+  assert.ok(Number.isFinite(indicators.rsi14[75]));
+});
+
 test('format helpers produce stable strings for nulls and small crypto prices', async () => {
   const { formatPercent, formatLevelPercent, formatSignedReturn, formatPrice, formatNumber } = await import(coreUrl);
   assert.equal(formatPercent(0.2), '+20.00%');

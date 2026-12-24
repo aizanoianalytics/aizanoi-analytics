@@ -29,6 +29,7 @@ const staticSitemapEntries = Object.freeze([
   ['/analytics/', '2026-12-23'],
   ['/analytics/markets/', '2026-12-23'],
   ['/analytics/football/', '2026-12-23'],
+  ['/analytics/tableau/', '2026-12-23'],
   ['/analytics/dashboards/new-hr-collection/', '2026-12-23'],
   ['/analytics/dashboards/new-hr-collection/pacs/', '2026-12-23'],
   ['/analytics/dashboards/new-hr-collection/recruitment-analytics/', '2026-12-23'],
@@ -327,7 +328,7 @@ function articlePage(item, storyNav = '') {
   const label = categoryLabels.get(item.category);
   const structured = { '@context':'https://schema.org', ...newsArticleSchema(item) };
   const extraMeta = `<meta property="article:published_time" content="${item.publishedAt}"><meta property="article:modified_time" content="${item.updatedAt}"><meta property="article:section" content="${htmlEscape(label)}">`;
-  const image = item.image ? `<figure class="article-image"><img src="${htmlEscape(item.image.url)}" alt="${htmlEscape(item.image.alt)}" loading="eager" decoding="async">${item.image.credit ? `<figcaption>${htmlEscape(item.image.credit)}${item.image.license ? ` · ${htmlEscape(item.image.license)}` : ''}</figcaption>` : ''}</figure>` : '';
+  const image = item.image ? `<figure class="article-image"><img src="${htmlEscape(item.image.url)}" alt="${htmlEscape(item.image.alt)}" loading="eager" decoding="async">${item.image.credit || item.image.license ? `<figcaption>${[item.image.credit, item.image.license].filter(Boolean).map(htmlEscape).join(' · ')}</figcaption>` : ''}</figure>` : '';
   const tags = item.tags.length ? `<p class="tags">${item.tags.map((tag) => `<span>${htmlEscape(tag)}</span>`).join('')}</p>` : '';
   const links = [['/', 'Aizanoi Analytics'], [editionPath(item), item.kind === 'weekly' ? 'Weekly edition' : 'Daily edition'], [`/news/category/${item.category}/`, label], ['/news/about/', 'How we publish'], ['/news/rss.xml', 'RSS']];
   return `${documentHead({ title:`${item.title} — Aizanoi News`, socialTitle:item.title, description:metaDescription(item.summary), canonical:articleUrl(item), type:'article', image:item.image, structured, extraMeta })}\n${masthead(dateLabel(itemDate(item)), links)}<main id="main" tabindex="-1" class="article-page"><p class="kicker">${htmlEscape(label)}</p><h1>${htmlEscape(item.title)}</h1><p class="article-deck">${htmlEscape(item.summary)}</p>${image}<p class="byline">By ${htmlEscape(item.author.name)} · Edited by ${htmlEscape(item.editor.name)} · <time datetime="${item.publishedAt}">${htmlEscape(dateLabel(itemDate(item)))}</time></p>${tags}<section class="article-sources"><h2>Sources</h2><p>${sourceLinks(item)}</p></section>${correctionMarkup(item)}${storyNav}</main><footer><p>Aizanoi News publishes original summaries and links the sources behind factual claims.</p><a href="${editionPath(item)}">Back to the edition</a><a href="/news/about/">Methodology &amp; corrections</a><a href="/privacy/">Privacy</a>${publicIdentityLinks}</footer></body></html>\n`;

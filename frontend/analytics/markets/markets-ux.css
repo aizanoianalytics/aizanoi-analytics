@@ -30,7 +30,7 @@
 .market-drawer .market-picks-signline { margin:4px 0; }
 .market-drawer .market-picks-sign { background:var(--surface-head); }
 .market-picks-sign { display:grid; gap:2px; padding:4px 0; border-radius:6px; text-align:center; background:var(--surface-raised); }
-.market-picks-sign::before { content:attr(data-horizon); font:600 10px/1.2 var(--az-font-ui, inherit); color:var(--muted); }
+.market-picks-sign::before { content:attr(data-horizon); font:600 11px/1.2 var(--az-font-ui, inherit); color:var(--muted); }
 .market-picks-sign--positive { color:var(--up); }
 .market-picks-sign--negative { color:var(--down); }
 .market-picks-row--positive .market-picks-count { color:var(--up); }

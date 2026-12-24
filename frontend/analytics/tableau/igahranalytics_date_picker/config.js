@@ -165,11 +165,12 @@ function renderList() {
 
     const top = document.createElement('div');
     top.className = 'dp-sheet-row';
+    const choice = document.createElement('label');
+    choice.className = 'dp-check';
     const check = document.createElement('input');
     check.type = 'checkbox';
     check.dataset.control = 'enabled';
     check.checked = row.enabled;
-    check.setAttribute('aria-label', sheet.name);
     check.addEventListener('change', () => {
       row.enabled = check.checked;
       if (row.enabled && !row.caption && sheet.fields.length === 1) row.caption = sheet.fields[0].caption;
@@ -184,7 +185,8 @@ function renderList() {
     badge.className = 'dp-health';
     badge.dataset.health = health.key;
     badge.textContent = health.text;
-    top.append(check, name, badge);
+    choice.append(check, name);
+    top.append(choice, badge);
 
     const pickRow = document.createElement('div');
     pickRow.className = 'dp-sheet-row';
@@ -272,7 +274,9 @@ function showError(text) {
 async function onSave() {
   const incomplete = state.discovery.filter((sheet) => {
     const row = state.rows.get(sheet.id);
-    return row && row.enabled && !row.caption;
+    // A field that has left the sheet cannot be filtered. When Tableau gave no field list, the saved name stands.
+    const gone = sheet.fields.length > 0 && !sheet.fields.some((field) => field.caption === row?.caption);
+    return row && row.enabled && (!row.caption || gone);
   });
   if (incomplete.length) {
     showError(t().fieldNeeded(incomplete.map((sheet) => sheet.name).join(', ')));
