@@ -7,9 +7,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
-import { join, relative, extname } from 'node:path';
+import { dirname, join, relative, extname, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const ENGINE = join(ROOT, 'frontend/worlds/shared/engine');
 const read = (p) => readFileSync(p, 'utf8');
 
@@ -30,8 +31,8 @@ const worldSources = [
   ...walk(join(ROOT, 'frontend/js/v3/apps/aizanoi')),
 ].filter((f) => ['.js', '.mjs'].includes(extname(f))
   // Vendored libraries are not ours to judge.
-  && !f.includes(`${ROOT}frontend/worlds/shared/vendor`)
-  && !f.includes(`${ROOT}frontend/js/v3/vendor`));
+  && !f.includes(join(ROOT, 'frontend/worlds/shared/vendor') + sep)
+  && !f.includes(join(ROOT, 'frontend/js/v3/vendor') + sep));
 
 /** Every module specifier the given source file imports, resolved to a path. */
 function importsOf(file) {
@@ -45,10 +46,6 @@ function importsOf(file) {
     if (!spec.startsWith('.')) return null; // bare specifier: a package or global
     return join(dirname(file), spec);
   }).filter(Boolean);
-}
-
-function dirname(file) {
-  return file.slice(0, file.lastIndexOf('/'));
 }
 
 test('every shared engine module is actually imported by something', () => {

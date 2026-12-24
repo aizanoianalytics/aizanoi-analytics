@@ -15,10 +15,11 @@
 // extend a list.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, normalize } from 'node:path';
+import { join, posix } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'artifacts', '__pycache__', 'gelistirmeler']);
@@ -33,7 +34,7 @@ function collectMarkdown(dir, out = []) {
   return out;
 }
 
-const markdownFiles = collectMarkdown(ROOT).map((f) => f.slice(ROOT.length + 1)).sort();
+const markdownFiles = collectMarkdown(ROOT).map((f) => f.slice(ROOT.length + 1).replaceAll('\\', '/')).sort();
 const indexFiles = markdownFiles.filter((f) => f.endsWith('/index.md') || f === 'index.md');
 
 function linksOf(source) {
@@ -74,7 +75,7 @@ test('every area index.md is reachable through a Markdown link from a parent rou
       // `posix.normalize` resolves `./` and `../` segments against the linking
       // file's own directory, so `../../index.md` from apps/<id>/ lands on the
       // area router it actually names.
-      linked.add(normalize(`${dir}${link}`));
+      linked.add(posix.normalize(`${dir}${link}`));
     }
   }
   const orphans = [];
@@ -96,7 +97,7 @@ const repoPaths = [];
     if (SKIP_DIRS.has(entry.name)) continue;
     const full = join(dir, entry.name);
     if (entry.isDirectory()) walk(full);
-    else repoPaths.push(full.slice(ROOT.length + 1));
+    else repoPaths.push(full.slice(ROOT.length + 1).replaceAll('\\', '/'));
   }
 })(ROOT);
 
@@ -182,7 +183,7 @@ test('no maintained markdown document is unroutable', () => {
     const dir = file.slice(0, file.lastIndexOf('/') + 1);
     for (const link of linksOf(read(file))) {
       if (link.startsWith('/')) continue;
-      routed.add(normalize(`${dir}${link}`));
+      routed.add(posix.normalize(`${dir}${link}`));
     }
   }
   const unrouted = [];

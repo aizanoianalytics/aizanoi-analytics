@@ -326,6 +326,11 @@ span.fc-chip { min-height: 44px; font-weight: 600; box-shadow: inset 0 -3px var(
   .fc-bars li { grid-template-columns: 118px 1fr 50px; gap: 10px; }
   .fc-pick { width: 100%; }
 }
+@media (pointer: coarse) {
+  .fc-sort { min-width: 44px; min-height: 44px; }
+  .fc-bars li { min-height: 44px; padding-block: 0; }
+  .fc .fc-bars a { min-height: 44px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .fc-nav a, .fc-word { transition: color .15s; }
 }

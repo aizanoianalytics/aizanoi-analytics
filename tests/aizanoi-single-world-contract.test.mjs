@@ -32,7 +32,7 @@ test('Aizanoi module mount() navigates to the canonical runtime', async () => {
   let navigated = null;
   const originalLocation = globalThis.location;
   Object.defineProperty(globalThis, 'location', {
-    value: { set href(value) { navigated = value; } },
+    value: { set href(value) { navigated = value; }, replace(value) { navigated = value; } },
     writable: true,
     configurable: true,
   });
@@ -54,6 +54,11 @@ test('registry has no WORLDS export and no duplicate Aizanoi entries', async () 
   assert.equal('WORLDS' in registry, false, 'WORLDS catalog must be retired');
   const aizanoiApps = registry.APPS.filter((app) => app.id === 'aizanoi');
   assert.equal(aizanoiApps.length, 1, 'Aizanoi must appear exactly once in APPS');
+});
+
+test('an app that leaves the desktop is marked, so a saved workspace never reopens it', async () => {
+  const registry = await import(pathToFileURL(path.join(frontend, 'js/v3/registry.js')).href + `?t=${Date.now()}`);
+  assert.deepEqual(registry.APPS.filter((app) => app.navigates).map((app) => app.id), ['aizanoi']);
 });
 
 test('searchableEntries returns no world-type entries and Aizanoi appears once', async () => {

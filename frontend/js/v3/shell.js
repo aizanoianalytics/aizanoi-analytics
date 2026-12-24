@@ -392,7 +392,9 @@ function focusWindowContent(appId) {
 // Explicit switching/opening: activate, then move focus into the window.
 function focusWindow(appId, options = {}) {
  if (!activateWindow(appId, options)) return;
- setTimeout(() => focusWindowContent(appId), 0);
+ setTimeout(() => {
+ if (Store.getState().activeApp === appId && !activeOverlay && !document.getElementById('az-root')?.inert) focusWindowContent(appId);
+ }, 0);
 }
 
 function isUsable(node) { return Boolean(node && node.isConnected && !node.closest('[inert]') && node.getClientRects().length); }
@@ -440,15 +442,22 @@ async function openAppInstance(appId, app, options, generation) {
  const background = options.background || null;
  const el = app.fullscreen ? createFullscreenSurface(app) : createWindow(app);
  const item = { app, el, cleanup:null, minimized:false, maximized:false, previousRect:null, generation, fullscreen: Boolean(app.fullscreen), lastFocus:null, closing:false };
- el.addEventListener('focusin', (event) => { if (event.target !== el) item.lastFocus = event.target; });
+ el.addEventListener('focusin', (event) => {
+ if (event.target !== el) item.lastFocus = event.target;
+ if (layoutMode() === 'large' && !item.minimized && Store.getState().activeApp !== appId) activateWindow(appId);
+ });
  windows.set(appId, item);
  if (background) {
  item.minimized = Boolean(background.minimized);
  el.classList.toggle('is-minimized', item.minimized);
  el.style.zIndex = String(background.zIndex);
- } else Store.markAppOpen(appId);
- renderShelf();
- syncIsolation();
+ } else {
+ // An app that leaves for its own page is a recent item, not an open window to return to.
+ if (app.navigates) Store.markRecent({ type:'app', id:app.id, label:app.label, icon:app.icon });
+ else Store.markAppOpen(appId);
+ focusWindow(appId,{ updateRoute:!options.fromHistory });
+ }
+ if (background) { renderShelf(); syncIsolation(); }
  item.load = (loadOptions) => { item.load = null; return loadApp(item, loadOptions, generation); };
  if (background && (item.minimized || layoutMode() !== 'large')) return el;
  return item.load(options);
@@ -480,7 +489,6 @@ async function loadApp(item, options, generation) {
  body.innerHTML = `<div class="az-empty-state"><div><h3>Could not open ${escapeHtml(app.label)}</h3><p>${escapeHtml(error?.message || 'Unknown application error')}</p><button class="az-button" type="button" data-retry-app="${escapeHtml(appId)}">Try again</button></div></div>`;
  }
  if (options.background) return el;
- focusWindow(appId,{ updateRoute:!options.fromHistory });
  if (options.restoring) return el;
  Store.recordActivity(`Opened ${app.label}`, app.description, 'app');
  announce(`${app.label} opened`);
@@ -504,7 +512,7 @@ export function openApp(requestedAppId, options={}) {
  });
  }
  if(openingApps.has(appId))return openingApps.get(appId);
- if(windows.size+openingApps.size>=Store.MAX_OPEN_APPS){
+ if(new Set([...windows.keys(),...openingApps.keys()]).size>=Store.MAX_OPEN_APPS){
  notify('Too many open apps',`Close an app before opening ${app.label}. AizanoiOS keeps up to ${Store.MAX_OPEN_APPS} apps open.`,'warning');
  return Promise.resolve(null);
  }
@@ -768,7 +776,7 @@ function openWindowMenu(appId, opener) {
 }
 
 function wireWindow(el, appId) {
- el.addEventListener('pointerdown',()=>activateWindow(appId,{updateRoute:false}));
+ el.addEventListener('pointerdown',()=>activateWindow(appId));
  el.querySelector('[data-window-drag]').addEventListener('pointerdown',(event)=>{if(event.target.closest('button'))return;pointerDrag(event,appId);});
  el.querySelector('[data-window-drag]').addEventListener('dblclick',(event)=>{if(!event.target.closest('button'))maximizeApp(appId);});
  el.querySelectorAll('.az-resize-handle').forEach((handle)=>handle.addEventListener('pointerdown',(event)=>pointerDrag(event,appId,handle.dataset.edge)));
@@ -1020,7 +1028,10 @@ function handleRootClick(event) {
 }
 
 function handleKeydown(event) {
+ if (document.querySelector('[data-az-app-dialog]')) return;
  if(handleKeyboardWindowMode(event))return;
+ // Enter that commits an IME candidate belongs to the text field, not to the command list.
+ if(event.isComposing||event.keyCode===229)return;
  if(activeOverlay){
  if(activeOverlay.id==='az-command-overlay' && ['ArrowDown','ArrowUp','Enter'].includes(event.key)){
  event.preventDefault();
@@ -1054,17 +1065,16 @@ async function syncFromHistory() {
  const appId=routeIntent();
  if(appId){
  await openApp(appId,{fromHistory:true});
- if(windows.has(appId)){
- focusWindow(appId,{updateRoute:false});
- setRoute(appId,'replace');
- }
+ if(routeIntent()===appId && Store.getState().activeApp===appId && windows.has(appId))setRoute(appId,'replace');
  } else showHome({push:false});
 }
 
 async function restoreWorkspace() {
  const state=Store.getState();
- const presentedApp=routeIntent() || state.activeApp;
- const others=state.openApps.filter((id)=>id!==presentedApp).reverse();
+ // Older sessions may have stored an app that leaves this page; only an address may open it again.
+ const stays=(id)=>Boolean(id) && !appById(id)?.navigates;
+ const presentedApp=routeIntent() || (stays(state.activeApp) ? state.activeApp : null);
+ const others=state.openApps.filter((id)=>id!==presentedApp && stays(id)).reverse();
  // The app the visitor is looking at comes first; the rest return behind it, most recent on top, and never take focus.
  if(presentedApp){
  await openApp(presentedApp,{fromHistory:true,restoring:true});

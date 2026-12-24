@@ -166,12 +166,14 @@ checks_summary() {
       try { rolls = JSON.parse(s).statusCheckRollup; } catch { process.exit(2); }
       if (!Array.isArray(rolls)) process.exit(2);
       const name = c => c.name ?? c.context ?? "";
-      const done = c => (c.status ?? c.state) === "COMPLETED";
+      // A check run has a status; a commit status has only a state, which ends in one of three words.
+      const done = c => c.status ? c.status === "COMPLETED" : ["SUCCESS", "FAILURE", "ERROR"].includes(c.state);
       const concl = c => c.conclusion ?? c.state ?? "";
       const good = new Set(["SUCCESS", "SKIPPED", "NEUTRAL", "COMPLETED"]);
       const required = process.argv[1].split(",");
       const pending = rolls.filter(c => !done(c)).length;
-      const bad = rolls.filter(c => done(c) && !good.has(concl(c))).map(name);
+      // A required check that was skipped will never turn into SUCCESS, so waiting for it is pointless.
+      const bad = rolls.filter(c => done(c) && (required.includes(name(c)) ? concl(c) !== "SUCCESS" : !good.has(concl(c)))).map(name);
       const missing = required.filter(n => !rolls.some(c => name(c) === n && done(c) && concl(c) === "SUCCESS"));
       console.log(`pending=${pending} total=${rolls.length} missing=${missing.length} bad=${bad.join(",")}`);
     });

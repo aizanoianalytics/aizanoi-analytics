@@ -521,7 +521,7 @@ export async function mountWebEditor({container,options,capabilities}){
       :options?.projectFolderId?await loadLegacyProject(options.projectFolderId,{skipUnsaved:true}).catch(report):false;
     if(!opened){renderState();runPreview();}
   }
-  queueMicrotask(()=>editor.focus({preventScroll:true}));
+  if(!options?.background)queueMicrotask(()=>editor.focus({preventScroll:true}));
 
   return{
     cleanup(){

@@ -9,7 +9,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const deployScript = path.resolve(import.meta.dirname, '../scripts/deploy-public.sh');
-const skip = spawnSync('rsync', ['--version']).error ? 'rsync is not installed' : false;
+const rsyncMissing = Boolean(spawnSync('rsync', ['--version']).error);
+if (rsyncMissing && process.env.CI) throw new Error('rsync is required for the release contract tests in CI');
+const skip = rsyncMissing ? 'rsync is not installed' : false;
 
 function install(t, files = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'aizanoi-release-'));

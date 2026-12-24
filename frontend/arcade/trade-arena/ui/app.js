@@ -265,12 +265,12 @@ function renderBots(view) {
       <div><button class="btn" type="button" data-solo="${b.id}">Solo race: Crypto Season</button></div>
     </article>`;
   })}</div>`;
-  view.addEventListener('toggle', async e => {
-    const d = e.target; if (!d.matches?.('details[data-code]') || !d.open || d.dataset.loaded) return;
+  for (const d of view.querySelectorAll('details[data-code]')) d.addEventListener('toggle', async () => {
+    if (!d.open || d.dataset.loaded) return;
     const box = d.querySelector('.code');
     try { const r = await fetch(new URL(d.dataset.code, BASE)); if (!r.ok) throw new Error(`HTTP ${r.status}`); box.textContent = await r.text(); d.dataset.loaded = '1'; }
     catch (err) { box.innerHTML = `Could not load the source (${esc(err.message)}). <button class="btn sm" type="button" data-retry>Retry</button>`; }
-  }, true);
+  });
   view.onclick = e => {
     const r = e.target.closest('[data-retry]'); if (r) { const d = r.closest('details'); d.open = false; d.open = true; return; }
     const b = e.target.closest('[data-solo]'); if (b) startRace({ ...PRESETS[0], bots: [b.dataset.solo], seed: 7 }, roster);

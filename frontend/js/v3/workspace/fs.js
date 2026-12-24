@@ -318,7 +318,9 @@ function availableName(map, parentNode, name, { exceptId = null, folder = false 
   if (!siblingNamed(map, parentNode, name, exceptId)) return name;
   const { stem, extension } = folder ? { stem:name, extension:'' } : splitName(name);
   for (let count = 2; ; count += 1) {
-    const candidate = `${stem} (${count})${extension}`;
+    const suffix = ` (${count})${extension}`;
+    const prefix = Array.from(stem).slice(0, MAX_NAME_LENGTH - Array.from(suffix).length).join('').trimEnd();
+    const candidate = `${prefix}${suffix}`;
     if (!siblingNamed(map, parentNode, candidate, exceptId)) return candidate;
   }
 }

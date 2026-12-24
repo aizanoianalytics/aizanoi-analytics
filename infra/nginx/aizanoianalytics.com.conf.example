@@ -70,7 +70,7 @@ server {
     location = /arcade/kasaba-arena { return 301 /arcade/kasaba-arena/; }
     location ^~ /arcade/kasaba-arena/ { include snippets/aizanoi-kasaba-arena-security-headers.conf; try_files $uri $uri/ =404; expires -1; }
     # Mağaza Stüdyosu: owner-supplied static ES-module studio (no backend, no wasm).
-    # Route-scoped snippet keeps script-src 'self' and permits inline styles only here.
+    # Route-scoped snippet keeps script-src 'self' and style-src 'self'; inline styles are not allowed.
     location = /arcade/magaza-studyosu { return 301 /arcade/magaza-studyosu/; }
     location ^~ /arcade/magaza-studyosu/ { include snippets/aizanoi-magaza-studyosu-security-headers.conf; try_files $uri $uri/ =404; expires -1; }
     # Kasaba Arena shared-world API: loopback stdlib Python service (127.0.0.1:8642).

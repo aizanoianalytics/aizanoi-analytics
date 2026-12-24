@@ -345,6 +345,7 @@ function renderHistory(state) {
     : filterHistoryRows(rows, { dateFrom: state.historyDateFrom, dateTo: state.historyDateTo, search: state.historySearch }).reverse();
   const indexByRow = new Map(rows.map((row, index) => [row, index]));
   const page = paginateFiltered(filtered, state.historyPage, state.historyPageSize);
+  state.historyPage = page.page; // a search can leave the stored page past the end
   const is4h = state.frequency === '4h';
   const tableRows = page.rows.map((row) => {
     const dateStr = is4h
@@ -543,6 +544,7 @@ document.addEventListener('change', event => {
   if (event.target.matches('[data-frequency]')) {
     // US instruments publish daily bars only; never retain a 4h frequency there.
     state.frequency = (market === 'us' || event.target.value !== '4h') ? '1d' : '4h';
+    state.historyPage = 1;
     state.selectedDate = selectedDay();
     state.selectedTimestamp = null;
     syncUrl();

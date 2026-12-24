@@ -69,7 +69,8 @@ const MONUMENT_CLEARANCE = 20.5;
 
 // Dense sample points along rivers + springs — feeds proximity-based water ambience
 const WATER_POINTS = buildWaterSamplePoints(WATERS, 25);
-const prefersReducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+const prefersReducedMotion = () => Boolean(reducedMotionQuery?.matches);
 
 let renderer, scene, camera;
 let environment, waterSystem, vegetation, particles;
@@ -488,7 +489,7 @@ function buildUrbanFabric() {
         const kitPick = hash(`${seed}:kit`);
         const kit = kitPick < 0.3 ? 'insula_a' : kitPick < 0.55 ? 'insula_b' : kitPick < 0.75 ? 'insula_c' : kitPick < 0.9 ? 'domus' : 'shop_row';
         const kitYaw = [0, Math.PI / 2, Math.PI, -Math.PI / 2][Math.floor(hash(`${seed}:yaw`) * 4)];
-        const house = buildStructure({ id: `fabric-${taken.length}`, kit, kitYaw });
+        const house = buildStructure({ id: `fabric-${taken.length}`, kit, kitYaw, fitScale: LAYOUT.fit });
         house.position.set(x, 0, z);
         house.updateMatrixWorld(true);
         box.setFromObject(house);
@@ -678,6 +679,7 @@ function syncDayNightButton() {
   if (!b) return;
   setIcon(b, night ? 'sun' : 'moon');
   b.title = night ? 'Switch to day' : 'Switch to night';
+  b.setAttribute('aria-label', b.title);
   b.setAttribute('aria-pressed', String(night));
 }
 
@@ -932,7 +934,7 @@ function drawFrame(frameDt, alpha) {
     intro.update(frameDt);
     environment.update(frameDt, camera.position);
     waterSystem.update(frameDt);
-    particles.update(frameDt, camera.position, environment.isNight);
+    if (!prefersReducedMotion()) particles.update(frameDt, camera.position, environment.isNight);
     // Animate Penkalas water mill paddle wheel (display-rate; runs during intro too)
     if (penkalasMillWheel) penkalasMillWheel.userData.update(frameDt);
     renderer.render(scene, camera);
@@ -972,7 +974,7 @@ function drawFrame(frameDt, alpha) {
     environment.skyUniforms.uSunDir.value,
     environment.skyUniforms.uSkyTop.value
   );
-  particles.update(frameDt, camera.position, environment.isNight);
+  if (!prefersReducedMotion()) particles.update(frameDt, camera.position, environment.isNight);
 
   const isMoving = Math.abs(inputState.forward) > 0.1 || Math.abs(inputState.strafe) > 0.1;
   // Feet below street level means wading.

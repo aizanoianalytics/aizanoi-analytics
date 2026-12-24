@@ -144,7 +144,7 @@ export async function simulator(wantedLeague, wantedSeason, wantedDay) {
   };
 
   let waiting = null;
-  slider.addEventListener('input', () => { describe(); clearTimeout(waiting); waiting = setTimeout(() => { history.replaceState(null, '', simulatorHref(league, season, dayToIso(stops[slider.value]))); play(); }, 180); });
+  slider.addEventListener('input', () => { describe(); clearTimeout(waiting); waiting = setTimeout(() => { if (!slider.isConnected) return; history.replaceState(null, '', simulatorHref(league, season, dayToIso(stops[slider.value]))); play(); }, 180); });
   const jump = (text, to) => h('button', { type: 'button', class: 'fc-button', onclick: () => { slider.value = to; slider.dispatchEvent(new Event('input')); } }, text);
 
   const drawRace = async () => {

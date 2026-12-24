@@ -61,7 +61,7 @@ function pickRanking(rows, key, descending, limit = 5) {
     .slice(0, limit);
 }
 
-function renderRankingCard(title, key, descending) {
+function renderRankingCard(title, key, descending, market) {
   const rows = pickRanking(this.currentRows(), key, descending, 5);
   if (!rows.length) {
     return `<article class="market-ranking" data-ranking><h3>${esc(title)}</h3><p class="market-ranking-empty">Not enough prices yet.</p></article>`;
@@ -70,7 +70,7 @@ function renderRankingCard(title, key, descending) {
     <li>
       <button type="button" class="market-ranking-row" data-ranking-symbol="${esc(row.slug)}">
         <span class="market-ranking-text"><strong>${esc(row.ticker)}</strong><span class="market-ranking-name">${esc(shortName(row.name))}</span></span>
-        <span class="market-ranking-numbers"><span class="market-ranking-price">${formatPrice(row.latestPrice ?? row.latest, this.market)}</span><span class="market-ranking-change market-ranking-change--${horizonSign(row[key]).modifier}">${formatPercent(row[key])}</span></span>
+        <span class="market-ranking-numbers"><span class="market-ranking-price">${formatPrice(row.latestPrice ?? row.latest, market)}</span><span class="market-ranking-change market-ranking-change--${horizonSign(row[key]).modifier}">${formatPercent(row[key])}</span></span>
       </button>
     </li>`).join('')}</ol></article>`;
 }
@@ -99,7 +99,7 @@ function renderStatusStrip({ manifest, health, market }) {
 
 function renderRankingBlock(state) {
   const preset = RANKING_PRESETS.find(item => item.id === state.rankingPreset) || RANKING_PRESETS[0];
-  const card = renderRankingCard.call(this, preset.label, preset.key, preset.descending);
+  const card = renderRankingCard.call(this, preset.label, preset.key, preset.descending, state.market);
   return `<section class="market-rankings" data-rankings-block>
     <header class="market-rankings-header">
       <h2>Market rankings</h2>
@@ -214,6 +214,7 @@ function renderRawData(state) {
   const filtered = filterRows(this.currentRows(), state);
   const sorted = state.sort?.key ? sortRows(filtered, state.sort.key, state.sort.direction) : filtered;
   const pageState = paginate(sorted, state.page, state.pageSize);
+  state.shownPage = pageState.page; // filters can leave the requested page past the end
   const chips = renderFilterChips(activeFilterChips(state));
   const table = `<div class="market-table-wrap" data-raw-table-wrap>
     <table class="market-table${state.columnsExpanded ? ' is-expanded' : ''}" data-raw-table>
@@ -369,11 +370,12 @@ export function createMarketsDashboard(container, options = {}) {
       : { horizon:'', op:'gt', min:null, max:null };
     const page = parseNumber('page');
     state.page = Number.isInteger(page) && page > 1 ? page : 1;
+    const rank = rawParams.get('rank');
+    state.rankingPreset = RANKING_PRESETS.some(item => item.id === rank) ? rank : '1d-up';
+    state.columnsExpanded = rawParams.get('cols') === 'all';
+    const pageSize = Number(rawParams.get('pageSize'));
+    state.pageSize = [25, 50, 100].includes(pageSize) ? pageSize : (compact ? 25 : 50);
   }
-
-  state.rankingPreset = RANKING_PRESETS.some(item => item.id === params.get('rank')) ? params.get('rank') : '1d-up';
-  state.columnsExpanded = params.get('cols') === 'all';
-  state.pageSize = [25, 50, 100].includes(Number(params.get('pageSize'))) ? Number(params.get('pageSize')) : (compact ? 25 : 50);
 
   restoreUrlState(params);
 
@@ -440,7 +442,7 @@ export function createMarketsDashboard(container, options = {}) {
   }
 
   let lastAnnouncedTotal = null;
-  const FOCUS_KEYS = ['data-sort-key', 'data-ranking-preset', 'data-price-mode', 'data-columns-expanded', 'data-table-filter-toggle', 'data-page-action', 'data-chip-key', 'data-export-csv', 'data-exchange', 'data-membership', 'data-min-price', 'data-max-price', 'data-performance-horizon', 'data-performance-op', 'data-performance-min', 'data-performance-max', 'data-ranking-symbol', 'data-open-instrument'];
+  const FOCUS_KEYS = ['data-sort-key', 'data-ranking-preset', 'data-price-mode', 'data-columns-expanded', 'data-table-filter-toggle', 'data-page-action', 'data-chip-key', 'data-export-csv', 'data-exchange', 'data-membership', 'data-min-price', 'data-max-price', 'data-performance-horizon', 'data-performance-op', 'data-performance-min', 'data-performance-max', 'data-ranking-symbol', 'data-open-instrument', 'data-filter-reset'];
   // The views are re-rendered wholesale, so keep the keyboard user on the control they just used.
   function focusSelector(target) {
     const active = document.activeElement;
@@ -678,8 +680,10 @@ export function createMarketsDashboard(container, options = {}) {
       return;
     }
     if (event.target.closest('[data-drawer-close]')) {
+      const closed = state.selectedSymbol;
       state.selectedSymbol = null;
       renderView();
+      if (closed) query(`tr[data-symbol="${CSS.escape(closed)}"]`)?.focus({ preventScroll:true });
       return;
     }
     if (event.target.closest('[data-columns-expanded]')) {
@@ -701,7 +705,8 @@ export function createMarketsDashboard(container, options = {}) {
     const pagerTarget = event.target.closest('[data-page-action]');
     if (pagerTarget) {
       const action = pagerTarget.dataset.pageAction;
-      state.page = action === 'next' ? state.page + 1 : Math.max(1, state.page - 1);
+      const shown = state.shownPage || state.page;
+      state.page = action === 'next' ? shown + 1 : Math.max(1, shown - 1);
       renderView();
       updateLocation({ push:true });
       return;

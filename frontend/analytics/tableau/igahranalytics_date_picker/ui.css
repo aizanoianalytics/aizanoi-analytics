@@ -261,6 +261,8 @@ summary:focus-visible, a:focus-visible {
 
 .dp-sheet-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
+.dp-check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+
 .dp-sheet-name { font-weight: 700; font-size: 14px; }
 
 .dp-sheet input[type="checkbox"] { width: 22px; height: 22px; }
@@ -333,7 +335,7 @@ summary:focus-visible, a:focus-visible {
 .dp-calday {
   font: inherit;
   font-size: 13px;
-  min-height: 40px;
+  min-height: 44px;
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
@@ -347,7 +349,7 @@ summary:focus-visible, a:focus-visible {
 
 .dp-calday.in-range { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
 
-.dp-calpad { min-height: 40px; }
+.dp-calpad { min-height: 44px; }
 
 .dp-dialog { max-width: 720px; }
 

@@ -14,7 +14,7 @@ m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 b=io.BytesIO()
 with zipfile.ZipFile(b,'w') as z: z.writestr('eurofxref-hist.csv','Date,USD,TRY,\\n2025-01-03,2,40,\\n2025-01-02,2,20,\\n2004-01-01,2,N/A,\\n')
 print(json.dumps(m.derive(b.getvalue())))`;
-  const out=JSON.parse(execFileSync('python3',['-c',code],{encoding:'utf8'}));
+  const out=JSON.parse(execFileSync(process.platform === 'win32' ? 'python' : 'python3',['-c',code],{encoding:'utf8'}));
   assert.deepEqual(out.available,[day,day+DAY]);
   assert.deepEqual(out.tryPerUsd,[10,20]);
   assert.equal(out.source.formula,'TRY per EUR / USD per EUR');

@@ -8,7 +8,7 @@ import { enterWorld } from './fixtures/world-runtime-harness.mjs';
 import { compactAizanoiLayout, TELEPORTS, TOUR_STOPS } from '../frontend/worlds/aizanoi-225/js/city-data.js';
 import { STEP_UP_MAX } from '../frontend/worlds/shared/engine/collision.js';
 
-const { BUILDINGS, WATERS, BOUNDS } = compactAizanoiLayout();
+const { BUILDINGS, WATERS, BOUNDS, LAYOUT } = compactAizanoiLayout();
 const byId = new Map(BUILDINGS.map((b) => [b.id, b]));
 
 const b = await enterWorld({ skipIntro: false });
@@ -294,7 +294,7 @@ test('Inspect names what is in front of the visitor, at its real evidence level'
   assert.match(card.querySelector('.info-meta').innerHTML, /archaeological/);
   assert.doesNotMatch(card.querySelector('.info-meta').innerHTML, /standing/);
   // A house used to be introduced as the last fast-travel target.
-  const house = [...new Set([...collision.grid.cells.values()].flat())].find((box) => box.id === 'fabric' && box.w > 8 && box.d > 8);
+  const house = [...new Set([...collision.grid.cells.values()].flat())].find((box) => box.id === 'fabric' && box.w > 8 * LAYOUT.fit && box.d > 8 * LAYOUT.fit);
   for (const [dx, dz, yaw] of [[0, 1, 0], [0, -1, Math.PI], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2]]) {
     const x = house.x + dx * (Math.max(house.w, house.d) / 2 + 4);
     const z = house.z + dz * (Math.max(house.w, house.d) / 2 + 4);

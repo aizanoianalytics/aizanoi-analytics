@@ -96,36 +96,40 @@ function standardDeviation(values) {
   return Math.sqrt(values.reduce((sum, value) => sum + ((value - average) ** 2), 0) / values.length);
 }
 
+/** A missing close ends the run: the average returns after another full window of closes. */
 function ema(values, size) {
   const factor = 2 / (size + 1);
   let previous = null;
+  let run = 0;
   return values.map((value, index) => {
-    if (index + 1 < size) return null;
-    if (previous === null) previous = mean(values.slice(0, size));
-    else previous = value * factor + previous * (1 - factor);
+    run = finite(value) ? run + 1 : 0;
+    if (run < size) return null;
+    previous = run === size ? mean(values.slice(index + 1 - size, index + 1)) : value * factor + previous * (1 - factor);
     return previous;
   });
 }
 
 export function wilderRsi(values, size = 14) {
-  if (!Array.isArray(values) || values.length <= size) return (values || []).map(() => null);
-  const result = new Array(values.length).fill(null);
-  let gainSum = 0;
-  let lossSum = 0;
-  for (let i = 1; i <= size; i++) {
-    const diff = values[i] - values[i - 1];
-    if (diff > 0) gainSum += diff;
-    else lossSum -= diff;
-  }
-  let avgGain = gainSum / size;
-  let avgLoss = lossSum / size;
-  result[size] = avgLoss === 0 ? (avgGain > 0 ? 100 : 50) : 100 - (100 / (1 + avgGain / avgLoss));
-  for (let i = size + 1; i < values.length; i++) {
+  const result = (values || []).map(() => null);
+  let run = 0; // changes in a row; a missing close starts the count again
+  let avgGain = 0;
+  let avgLoss = 0;
+  for (let i = 1; i < result.length; i++) {
+    if (!finite(values[i]) || !finite(values[i - 1])) { run = avgGain = avgLoss = 0; continue; }
     const diff = values[i] - values[i - 1];
     const gain = diff > 0 ? diff : 0;
     const loss = diff < 0 ? -diff : 0;
-    avgGain = (avgGain * (size - 1) + gain) / size;
-    avgLoss = (avgLoss * (size - 1) + loss) / size;
+    run += 1;
+    if (run <= size) {
+      avgGain += gain;
+      avgLoss += loss;
+      if (run < size) continue;
+      avgGain /= size;
+      avgLoss /= size;
+    } else {
+      avgGain = (avgGain * (size - 1) + gain) / size;
+      avgLoss = (avgLoss * (size - 1) + loss) / size;
+    }
     result[i] = avgLoss === 0 ? (avgGain > 0 ? 100 : 50) : 100 - (100 / (1 + avgGain / avgLoss));
   }
   return result;
@@ -140,10 +144,7 @@ export function indicatorSeries(candles) {
   const ema26 = ema(values, 26);
   const ema50 = ema(values, 50);
   const macd = values.map((_, index) => finite(ema12[index]) && finite(ema26[index]) ? ema12[index] - ema26[index] : null);
-  const compactMacd = macd.filter(finite);
-  const signalCompact = ema(compactMacd, 9);
-  let signalIndex = 0;
-  const macdSignal = macd.map(value => finite(value) ? signalCompact[signalIndex++] : null);
+  const macdSignal = ema(macd, 9);
   const macdHistogram = macd.map((value, index) => finite(value) && finite(macdSignal[index]) ? value - macdSignal[index] : null);
   return {
     sma20,
@@ -158,7 +159,7 @@ export function indicatorSeries(candles) {
     macd,
     macdSignal,
     macdHistogram,
-    roc12: values.map((value, index) => index < 12 || values[index - 12] === 0 ? null : value / values[index - 12] - 1),
+    roc12: values.map((value, index) => !finite(value) || !finite(values[index - 12]) || values[index - 12] === 0 ? null : value / values[index - 12] - 1),
   };
 }
 

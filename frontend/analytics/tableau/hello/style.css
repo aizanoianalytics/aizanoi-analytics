@@ -118,6 +118,8 @@ body {
   margin-bottom: 6px;
 }
 
+.pilot-actions[hidden] { display: none; }
+
 .pilot-button {
   font: inherit;
   font-weight: 600;

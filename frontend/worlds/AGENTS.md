@@ -7,7 +7,7 @@
 - `index.html` — the public Aizanoi product landing at the stable `/worlds/` route.
 - `aizanoi-225/` — the only maintained interactive world. It owns Aizanoi archaeology, source records, city layout, geometry, builders and presentation.
 - `shared/` — genuinely reusable runtime infrastructure used by Aizanoi: traversal, collision, input, water, vegetation, environment, tour, UI and the local Three.js r174 vendor copy.
-- `vendor/` — the single local Three.js/GLTFLoader vendor tree.
+- `shared/vendor/` — the single local Three.js/GLTFLoader vendor tree.
 
 ## Architecture rules
 

@@ -133,11 +133,13 @@ Default shell colors are light:
 - clear blue secondary accent.
 
 Historical evidence colors remain semantic and explicit:
-- documented — teal + label;
-- archaeological — brass + label;
-- inferred — terracotta/rust + label;
-- atmospheric — neutral + label;
-- disputed — warning + dashed/label treatment.
+- archaeological — green (`#77b989`) + label;
+- documented — ochre (`#d2c678`) + label;
+- plausible — terracotta (`#d59a55`) + label;
+- atmospheric — rose (`#c98778`) + label;
+- disputed — crimson (`#c66b78`) + label.
+
+The values live in `frontend/worlds/shared/engine/ui.js` and `frontend/worlds/shared/assets/materials.js`; change both together.
 
 News/TV/Analytics/Forge should not inherit evidence colors merely for decoration.
 

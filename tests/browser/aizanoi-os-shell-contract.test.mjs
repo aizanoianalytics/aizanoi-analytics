@@ -11,6 +11,12 @@ async function session(viewport, options = {}) {
   const page = await context.newPage();
   await page.goto(`${base}/?app=${APP}&shell-qa=${Date.now()}`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector(`.az-window.is-active[data-app-id="${APP}"]`, { timeout: 20000 });
+  // The window is up before its app has loaded: wait until the boot screen is gone and the opening motion is over.
+  await page.waitForFunction((app) => {
+    const bar = document.querySelector(`.az-window[data-app-id="${app}"] [data-window-drag]`) || document.querySelector(`.az-window[data-app-id="${app}"]`);
+    const box = bar.getBoundingClientRect();
+    return bar.contains(document.elementFromPoint(box.left + box.width / 2, box.top + 6)) && !bar.closest('.az-window').getAnimations().some((a) => a.playState === 'running');
+  }, APP, { timeout: 20000 });
   return { browser, page };
 }
 
@@ -79,5 +85,51 @@ test('reset local state asks for confirmation, lists scope, and cancel returns t
     await page.keyboard.press('Escape');
     await page.locator('#az-settings-overlay.is-open').waitFor();
     assert.equal(navigated, false, 'cancel does not reload');
+  } finally { await browser.close(); }
+});
+
+// One browser session, two windows: Labs in front of Videos.
+async function twoWindows() {
+  const { browser, page } = await session({ width: 1440, height: 900 });
+  await page.evaluate(() => document.querySelector('[data-app="labs"]').click());
+  await page.waitForSelector('.az-window.is-active[data-app-id="labs"]', { timeout: 20000 });
+  return { browser, page };
+}
+const appInUrl = (page) => page.evaluate(() => new URL(location.href).searchParams.get('app'));
+
+test('pressing or focusing inside a background window brings it forward and moves the address with it', async () => {
+  const { browser, page } = await twoWindows();
+  try {
+    assert.equal(await appInUrl(page), 'labs');
+    await page.evaluate(() => {
+      document.querySelector('.az-window[data-app-id="videos"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    });
+    await page.waitForSelector('.az-window.is-active[data-app-id="videos"]');
+    assert.equal(await appInUrl(page), 'videos');
+    await page.evaluate(() => {
+      const body = document.querySelector('.az-window[data-app-id="labs"] [data-app-body]');
+      body.insertAdjacentHTML('afterbegin', '<input id="qa-back" aria-label="qa">');
+      document.getElementById('qa-back').focus();
+    });
+    await page.waitForSelector('.az-window.is-active[data-app-id="labs"]');
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'qa-back', 'the focused field keeps focus');
+  } finally { await browser.close(); }
+});
+
+test('an app that finishes loading late takes neither focus nor the address from the window in use', async () => {
+  const { browser, page } = await session({ width: 1440, height: 900 });
+  try {
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route('**/apps/labs/**', async (route) => { await held; await route.continue(); });
+    await page.evaluate(() => document.querySelector('[data-app="labs"]').click());
+    await page.waitForSelector('.az-window.is-active[data-app-id="labs"]');
+    await page.evaluate(() => document.querySelector('.az-window[data-app-id="videos"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await page.waitForSelector('.az-window.is-active[data-app-id="videos"]');
+    release();
+    await page.waitForFunction(() => document.querySelector('.az-window[data-app-id="labs"] [data-app-body]').textContent.trim().length > 40);
+    await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(() => document.querySelector('.az-window.is-active').dataset.appId), 'videos');
+    assert.equal(await appInUrl(page), 'videos');
   } finally { await browser.close(); }
 });

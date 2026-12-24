@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, statSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const execFileAsync = promisify(execFile);
+const flockMissing = Boolean(spawnSync('flock', ['--version']).error);
+if (flockMissing && process.env.CI) throw new Error('flock is required for the deploy contract tests in CI');
+const skipShell = flockMissing ? 'flock (util-linux) is not installed' : false;
 const script = 'scripts/deploy-public.sh';
 const repoRoot = process.cwd();
 const scriptPath = `${repoRoot}/${script}`;
@@ -88,7 +91,7 @@ test('deploy-public.sh refuses to run without AIZANOI_DEPLOY_SHA env', async () 
   assert.match(String(caught.stderr || caught.stdout || ''), /AIZANOI_DEPLOY_SHA env variable is required/);
 });
 
-test('deploy-public.sh refuses when AIZANOI_DEPLOY_SHA mismatches HEAD', async () => {
+test('deploy-public.sh refuses when AIZANOI_DEPLOY_SHA mismatches HEAD', { skip: skipShell }, async () => {
   const fakeRepo = createFakeRepo();
   let copy;
   try {
@@ -173,7 +176,7 @@ test('post-promotion health failure rolls the active symlink back', async () => 
   }
 });
 
-test('successful post-promotion health keeps the new active release', async () => {
+test('successful post-promotion health keeps the new active release', { skip: skipShell }, async () => {
   const fakeRepo = createFakeRepo();
   const releaseRoot = join(fakeRepo, 'webroot-releases');
   const webroot = join(fakeRepo, 'webroot');
@@ -222,7 +225,7 @@ test('successful post-promotion health keeps the new active release', async () =
   }
 });
 
-test('redirect target ending in 404/500 fails the deployment and rolls back', async () => {
+test('redirect target ending in 404/500 fails the deployment and rolls back', { skip: skipShell }, async () => {
   // Scenario B: probe follows an HTTP 301/302 redirect chain but the
   // terminal response is 404/500. The old gate accepted the 301 as success;
   // the new gate must observe the terminal 4xx/5xx and fail closed.
@@ -292,7 +295,7 @@ test('missing curl executable is fail-closed in the deploy script', async () => 
   assert.match(src, /refusing to finalize deployment/);
 });
 
-test('nginx reload failure rolls the active release back', async () => {
+test('nginx reload failure rolls the active release back', { skip: skipShell }, async () => {
   // Scenario E: nginx -s reload fails right after the symlink promotion.
   // The script must NOT proceed to the health probe and must restore the
   // previous known-good release.
@@ -377,7 +380,7 @@ test('release retention is validated, direct-child-only, and post-health', () =>
   assert.ok(healthIdx >= 0 && pruneCallIdx > healthIdx, 'retention must run only after HEALTH_OK=1');
 });
 
-test('successful health runs retention without deleting active, rollback, legacy, or nested entries', async () => {
+test('successful health runs retention without deleting active, rollback, legacy, or nested entries', { skip: skipShell }, async () => {
   const fakeRepo = createFakeRepo();
   const releaseRoot = join(fakeRepo, 'webroot-releases');
   const webroot = join(fakeRepo, 'webroot');

@@ -16,7 +16,7 @@
 .shot.is-emblem { object-fit: contain; padding: 26px; background: radial-gradient(circle at 50% 35%, #1b2a45, #0a101b); }
 
 @media (max-width: 560px) {
-  /* Eighteen cards in one column: a thumbnail beside the text keeps the list short. */
+  /* Nineteen cards in one column: a thumbnail beside the text keeps the list short. */
   .fam-arcade .card { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-content: start; gap: 6px 14px; }
   .fam-arcade .card > :not(.shot) { grid-column: 2; }
   .shot { grid-column: 1; grid-row: 1 / span 3; width: 104px; height: 104px; aspect-ratio: auto; margin: 0; border: 0; border-radius: 12px; }

@@ -429,10 +429,10 @@ body:has(> .market-head) > main { width: min(var(--measure), calc(100% - 2 * var
 .instrument-control-heading { display:grid; gap:4px; color:var(--muted); font-size:12px; }
 .instrument-control-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(142px,1fr)); gap:10px; }
 .instrument-control-fields label { display:grid; gap:5px; min-width:0; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
-.instrument-control-fields select, .instrument-control-fields input { width:100%; min-height:42px; padding:9px 10px; border-radius:11px; border:1px solid var(--line); background:var(--surface-raised); color:var(--ink); font:inherit; text-transform:none; letter-spacing:normal; }
+.instrument-control-fields select, .instrument-control-fields input { width:100%; min-height:44px; padding:9px 10px; border-radius:11px; border:1px solid var(--line); background:var(--surface-raised); color:var(--ink); font:inherit; text-transform:none; letter-spacing:normal; }
 .instrument-study-groups { display:grid; gap:11px; }
 .instrument-study-picker { display:flex; flex-wrap:wrap; gap:7px; border:0; padding:0; margin:0; }
-.instrument-study-picker legend { width:100%; margin-bottom:2px; padding:0; color:var(--muted); font:700 10px/1.2 ui-monospace,monospace; letter-spacing:.1em; text-transform:uppercase; }
+.instrument-study-picker legend { width:100%; margin-bottom:2px; padding:0; color:var(--muted); font:700 11px/1.2 ui-monospace,monospace; letter-spacing:.1em; text-transform:uppercase; }
 .instrument-study-picker label { display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:6px 9px; border:1px solid var(--line); border-radius:999px; background:var(--surface-raised); color:var(--ink); cursor:pointer; font-size:13px; }
 .instrument-study-picker input { width:16px; height:16px; margin:0; accent-color:var(--blue); }
 .study-swatch { width:14px; height:3px; border-radius:2px; }

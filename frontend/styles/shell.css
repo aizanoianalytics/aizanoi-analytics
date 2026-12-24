@@ -255,6 +255,7 @@
 
   /* Keep the desktop useful without turning it into a second Applications grid. */
   @media (min-width:1200px) {
+    .az-home-scroll { overflow-y:auto; }
     .az-desktop-shortcuts {
       top:20px;
       right:20px;

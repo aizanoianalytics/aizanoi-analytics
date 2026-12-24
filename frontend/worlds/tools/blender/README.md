@@ -1,20 +1,17 @@
 # Blender → Aizanoi Worlds pipeline (hibrit)
 
-Hedef: `frontend/worlds/<id>/` procedural layout korunur; Blender'da pişen
-hero asset'ler `frontend/worlds/shared/assets/glb/<id>/` altına Draco-sız
-`.glb` olarak düşer, runtime'da `GLTFLoader` (vendored, `shared/vendor/`)
-ile lazy-load edilir. Procedural builder düşene kadar fallback olarak kalır.
+Hedef: şehir yerleşimi `aizanoi-225/js/` içinde kodla kurulur, yapıların kendisi
+Blender'da pişen Draco'suz `.glb` parçalarıdır. Bu dünyaya özel parçalar
+`frontend/worlds/aizanoi-225/assets/`, ortak parçalar `frontend/worlds/shared/assets/`
+altındadır ve runtime'da `GLTFLoader` (vendored, `shared/vendor/`) ile yüklenir.
+Procedural yedek yoktur: eksik parça konsola uyarı yazar, yapının kalanı çizilir.
 
 Klasör:
-- `scripts/` — Blender headless üretim scriptleri (`blender --background -P`)
-- `exports/` — ara `.blend` + `.glb` çıktıları (repo'ya sadece final `.glb` girer)
-- `presets/` — export presetleri (ölçek: 1 birim = 1 m, +Y up, -Z forward)
+- Üretim scriptleri ve ara `.blend` dosyaları repoda tutulmaz; repoya yalnız final `.glb` girer.
+- Export ölçeği: 1 birim = 1 m, +Y up, -Z forward.
 
 Kurallar (AGENTS.md):
 - Runtime CDN yok; texture gömülü (`.glb` + `COPYING.assets`).
 - Lisans: sadece CC0 (Poly Haven) veya kurum içi üretim. Bkz. `ASSET_SOURCES.md`.
 - Poly bütçesi (optimize gerçekçi): hero bina ≤ 25k tri, prop ≤ 5k tri,
-  2k texture max, mobilde `DeviceProfile low` tier'da GLB yerine procedural fallback.
-
-Kullanım (Blender kurulunca):
-  blender --background --python scripts/temple_of_zeus_hero.py -- --out exports/aizanoi-225/temple_of_zeus.glb
+  2k texture max. Düşük cihaz seviyesi yalnız çizim ayarlarını kısar, aynı GLB'leri kullanır.

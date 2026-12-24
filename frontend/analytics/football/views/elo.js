@@ -1,6 +1,6 @@
 import { snapToIso } from '../core.js';
 import { levelAt, load, loadClub, loadElo, loadIndex, loadScale } from '../data.js';
-import { a, ask, chips, clubLink, empty, h, num, opening, section, signed, snapDate, table, tabs, word } from '../dom.js';
+import { a, ask, attempt, chips, clubLink, empty, h, num, opening, section, signed, snapDate, table, tabs, word } from '../dom.js';
 import { barList, gapChart, lineChart, rangeChart, snapTicks } from '../charts.js';
 import { countriesLead, historyLead, moversLead, names, ratingsLead } from '../headlines.js';
 import { eloChart, eloSeries } from './club.js';
@@ -62,7 +62,7 @@ async function ranking(index) {
     const story = ratingsLead({ rows: rows.map((item) => ({ name: item.name, value: Math.round(item.elo) })), place: scope === EUROPE ? 'Europe' : index.countries[scope], date: snapDate(snap), latest: snap === index.lastSnap, estimated: scope === EUROPE });
     const chart = !rows.length ? null : scope === EUROPE ? gapChart({ label: `The top ${Math.min(15, rows.length)} clubs placed at their estimated ratings on ${snapDate(snap)}`, rows: rows.slice(0, 15).map((item, position) => ({ label: item.name, value: Math.round(item.elo), slot: position < 2 ? position : undefined })), text: num })
       : eloChart(`Ratings of the top four in ${index.countries[scope]}`, top.map((club) => ({ name: club.name, points: eloSeries(club) })), { height: (width) => (width > 700 ? 440 : 320) });
-    const more = rows.length > limit && h('button', { type: 'button', class: 'fc-button', onclick: () => { limit += 100; draw(); } }, `Show more of ${num(rows.length)} clubs`);
+    const more = rows.length > limit && h('button', { type: 'button', class: 'fc-button', onclick: () => { limit += 100; attempt(host, draw, lead); } }, `Show more of ${num(rows.length)} clubs`);
     lead.replaceChildren(opening({ ...story, chart, after: scope === EUROPE ? estimate() : METHOD() }));
     host.replaceChildren(...[h('h2', null, `Ranking on ${snapDate(snap)}`), rows.length ? table(`Elo ranking on ${snapDate(snap)}`, [
       { label: '#', num: true, class: 'rank', get: (item) => item.rank }, { label: 'Club', get: (item) => clubLink(item.slug, item.name) }, { label: scope === EUROPE ? 'Country' : 'League', wide: true, get: (item) => (scope === EUROPE ? index.countries[item.nation] : leagueName(item.division)) }, { label: 'Elo', num: true, class: 'strong', get: (item) => num(Math.round(item.elo)) }, { label: '1 year', title: 'Change in one year', num: true, get: (item) => signed(change(item)) },
@@ -76,12 +76,12 @@ async function ranking(index) {
     const snaps = file.snaps.filter((item) => scope !== EUROPE || item >= scale.from);
     if (!snaps.includes(snap)) snap = snaps.at(-1);
     const dayOf = (key) => snapDate(Number(key)).replace(/ \d+$/, '');
-    picks.replaceChildren(word('Day', snaps.toReversed().map((item) => [String(item), snapDate(item)]), String(snap), (key) => { snap = Number(key); draw(); }, dayOf), ' ', word('Year', years.map((key) => [key, key]), year, (key) => { year = key; snap = -1; paint(); }));
+    picks.replaceChildren(word('Day', snaps.toReversed().map((item) => [String(item), snapDate(item)]), String(snap), (key) => { snap = Number(key); attempt(host, draw, lead); }, dayOf), ' ', word('Year', years.map((key) => [key, key]), year, (key) => { year = key; snap = -1; attempt(host, paint, lead); }));
     await draw();
   };
   await paint();
   const nations = sortedCountries(index, Object.keys(records.countries));
-  return [ask('Ranking and date', 'The strongest clubs in ', word('Ranking', [[EUROPE, 'Europe (our estimate)'], ...nations.map((key) => [key, index.countries[key]])], scope, (key) => { scope = key; limit = 50; paint(); }, (key, name) => (key === EUROPE ? 'Europe' : name)), ' on ', picks), lead, host];
+  return [ask('Ranking and date', 'The strongest clubs in ', word('Ranking', [[EUROPE, 'Europe (our estimate)'], ...nations.map((key) => [key, index.countries[key]])], scope, (key) => { scope = key; limit = 50; attempt(host, paint, lead); }, (key, name) => (key === EUROPE ? 'Europe' : name)), ' on ', picks), lead, host];
 }
 
 async function movers(index) {
@@ -89,9 +89,12 @@ async function movers(index) {
   const spans = Array.from({ length: last - 2000 }, (_, step) => String(last - step));
   const lead = h('div');
   const host = h('div', { class: 'fc-two' });
+  let turn = 0;
   const draw = async (key) => {
+    const mine = ++turn;
     const year = Number(key);
     const [before, after] = await Promise.all([loadElo(year - 1), loadElo(year)]);
+    if (mine !== turn) return;
     const start = Math.max((year - 1 - 2000) * 24, 0);
     const end = after.snaps.includes(start + 24) ? start + 24 : after.snaps.at(-1);
     const old = new Map(before.clubs.map(([slug], row) => [slug, value(before, row, start)]));
@@ -104,7 +107,7 @@ async function movers(index) {
     host.replaceChildren(list('Biggest rises', rises), list('Biggest falls', falls));
   };
   await draw(spans[0]);
-  return [ask('Period', 'Who moved between ', word('Year', spans.map((key) => [key, `${Number(key) - 1} and ${key}`]), spans[0], draw), '?'), lead, host];
+  return [ask('Period', 'Who moved between ', word('Year', spans.map((key) => [key, `${Number(key) - 1} and ${key}`]), spans[0], (key) => attempt(host, () => draw(key), lead)), '?'), lead, host];
 }
 
 async function countries(index) {

@@ -24,6 +24,7 @@
   let token = 0;
   let countdownTimer = null;
   let cancelCountdown = null;
+  let cancelMatch = null;
   let stickPointer = null;
   let kickPointer = null;
 
@@ -36,7 +37,7 @@
 
   function isEditing(target) {
     return target instanceof Element &&
-      Boolean(target.closest('input, select, textarea, button, [contenteditable]:not([contenteditable="false"])'));
+      Boolean(target.closest('input, select, textarea, [contenteditable]:not([contenteditable="false"])'));
   }
 
   function firstBot(team) {
@@ -389,7 +390,7 @@
   function cleanup() {
     if (cancelCountdown) cancelCountdown();
     $('fb-countdown').hidden = true;
-    if (activeRun) activeRun.stop();
+    if (cancelMatch) cancelMatch();
     activeRun = null;
     resetTouch();
   }
@@ -424,6 +425,12 @@
         return;
       }
       activeRun = run;
+      // A stopped match still answers, so the series waiting for it can end.
+      cancelMatch = () => {
+        cancelMatch = null;
+        run.stop();
+        resolve(null);
+      };
       paused = false;
       syncControls();
       run.start(frame => {
@@ -435,7 +442,10 @@
         eventTicker(frame.events);
         if (frame.result) {
           run.stop();
-          if (activeRun === run) activeRun = null;
+          if (activeRun === run) {
+            activeRun = null;
+            cancelMatch = null;
+          }
           resolve(frame.result);
         }
       }).catch(reject);

@@ -16,6 +16,12 @@ export function niceTicks(low, high, count = 4, whole = false) {
   return ticks;
 }
 
+/** Observers by chart, so that a page that has gone does not keep its charts alive. */
+const watchers = new Map();
+export function releaseCharts() {
+  for (const [host, watch] of watchers) if (!host.isConnected) { watch.disconnect(); watchers.delete(host); }
+}
+
 export function mount(host, height, draw) {
   let width = 0;
   const watch = new ResizeObserver(([entry]) => {
@@ -23,6 +29,7 @@ export function mount(host, height, draw) {
     if (next && next !== width) { width = next; draw(width, typeof height === 'function' ? height(width) : height); }
   });
   watch.observe(host);
+  watchers.set(host, watch);
 }
 
 function twin(caption, heads, rows) {
@@ -175,6 +182,7 @@ export function gapChart({ label, rows, text = String, open = false }) {
 
 /** Upright columns, one per item: [{ label, short, value, tone: 'hot'|null, open, detail }]. */
 export function columnChart({ label, items, text, max = Math.max(...items.map((item) => item.value)), head = 'Value' }) {
+  if (!items.length) return state('Nothing to chart', 'There are no values for this choice.');
   const plot = h('div', { class: 'fc-plot' });
   const tip = h('div', { class: 'fc-tip', hidden: true });
   mount(plot, 230, (width, height) => {

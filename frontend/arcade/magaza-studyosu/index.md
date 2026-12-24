@@ -8,6 +8,6 @@ Scope: owner-supplied static package; a simulation of a fictional clothing chain
 - `ui/varlik/` — CC0 models, textures and baked light (about 100 MB); sources in [KAYNAK.md](ui/varlik/KAYNAK.md) (Turkish). Files ending in `.bin.gz` are decompressed by the page itself; do not add `Content-Encoding`.
 - `ui/ucuncu/three/` — three.js 0.181 with its MIT licence.
 
-No server side, account, telemetry or network call to another origin. Saves live in the visitor's IndexedDB. The site-wide CSP is enough; no route-scoped Nginx policy is needed.
+No server side, account, telemetry or network call to another origin. Saves live in the visitor's IndexedDB. The route has its own Nginx header set, with a no-gzip rule for the `.bin.gz` light maps: `infra/nginx/snippets/aizanoi-magaza-studyosu-security-headers.conf.example`. `tests/browser/magaza-studyosu.test.mjs` runs under that policy.
 
 To update, replace the whole folder with a new supplied package and keep this file; do not edit supplied files here.

@@ -89,7 +89,7 @@ for (const item of seasons) {
   const down = wentDown(item, order) ?? rule.down;
   const zones = status === 'open' && season === CURRENT ? rule.now : [['top', league.tier === 1 ? 'Top 4' : 'Top 2', 1, league.tier === 1 ? 4 : 2], ['bottom', `Bottom ${down}`, size - down + 1, size]];
   simulator.get(league.id)[season] = { start, zones, ...(Object.keys(deductions).length ? { deductions } : {}), ...(SEASON_NOTES[key] ? { note: SEASON_NOTES[key] } : {}) };
-  if (status !== 'open' && startYear(season) >= 2020) playable.push({ item, rule, zones, order });
+  if (status !== 'open' && startYear(season) >= 2020) playable.push({ item, rule, zones, order, deductions });
 }
 for (const [id, list] of simulator) emit(`start/${id}`, { league: id, tie: RULES[id].tie, seasons: list });
 emit('simulator', {
@@ -101,12 +101,12 @@ emit('simulator', {
 // --------------------------------------------------------- simulator backtest
 const STAGES = [0, 0.25, 0.5, 0.75];
 const seasonTest = STAGES.map((stage) => ({ stage, seasons: 0, clubs: 0, squares: 0, title: [0, 0], usual: [0, 0], bins: Array.from({ length: 10 }, () => [0, 0, 0]) }));
-for (const { item, rule, zones, order } of playable) for (const stage of seasonTest) {
+for (const { item, rule, zones, order, deductions } of playable) for (const stage of seasonTest) {
   const { file, start } = item;
   const size = file.clubs.length;
   const until = stage.stage ? file.rows[Math.floor(file.rows.length * stage.stage)][COL.day] : file.rows[0][COL.day] - 1;
-  const result = simulation({ season: file, state: replay(file, start, { until }), until, rule: rule.tie, seed: 1 }).run(500);
-  const final = table(file, Infinity, rule.tie);
+  const result = simulation({ season: file, state: replay(file, start, { until }), until, rule: rule.tie, deductions, seed: 1 }).run(500);
+  const final = table(file, Infinity, rule.tie, deductions);
   stage.seasons += 1;
   for (let club = 0; club < size; club += 1) {
     const place = order.indexOf(club) + 1;

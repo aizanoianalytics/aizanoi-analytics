@@ -60,37 +60,13 @@ function reportRuntimeError(error,{prefix=''}={}){
 }
 const nativeSetTimeout=window.setTimeout.bind(window);
 const nativeSetInterval=window.setInterval.bind(window);
-const nativePromiseReject=Promise.reject;
 const nativePromiseThen=Promise.prototype.then;
-const nativePromiseCatch=Promise.prototype.catch;
-const trackedRejections=new WeakMap();
 const reportedRejections=new WeakSet();
-function markRejectionHandled(promise){
-  const record=trackedRejections.get(promise);
-  if(record)record.handled=true;
-}
 function reportUnhandledPromise(promise,reason){
   if(promise&&reportedRejections.has(promise))return;
   if(promise)reportedRejections.add(promise);
   reportRuntimeError(reason,{prefix:'Unhandled rejection'});
 }
-Promise.reject=function(reason){
-  const promise=nativePromiseReject.call(this,reason);
-  const record={reason,handled:false};
-  trackedRejections.set(promise,record);
-  nativeSetTimeout(()=>{
-    if(!record.handled)reportUnhandledPromise(promise,reason);
-  },0);
-  return promise;
-};
-Promise.prototype.then=function(onFulfilled,onRejected){
-  if(typeof onRejected==='function')markRejectionHandled(this);
-  return nativePromiseThen.call(this,onFulfilled,onRejected);
-};
-Promise.prototype.catch=function(onRejected){
-  if(typeof onRejected==='function')markRejectionHandled(this);
-  return nativePromiseCatch.call(this,onRejected);
-};
 function wrapScheduledCallback(callback){
   if(typeof callback!=='function')return callback;
   return (...args)=>{

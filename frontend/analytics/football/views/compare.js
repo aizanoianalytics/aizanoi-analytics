@@ -92,6 +92,7 @@ function meetings(first, second, index) {
 }
 
 function facts(clubs, index) {
+  const perMatch = (club, key, text = (value) => value.toFixed(2)) => (sum(club, S.p) ? text(sum(club, key) / sum(club, S.p)) : '–');
   const each = (label, get) => [label, clubs.map(get)];
   const points = (club) => club.elo.flatMap(([start, values]) => values.map((value, offset) => [start + offset, value]));
   const sum = (club, key) => club.seasons.reduce((total, row) => total + row[key], 0);
@@ -99,8 +100,8 @@ function facts(clubs, index) {
   return [
     each('Latest rating', (club) => { const last = points(club).at(-1); return last ? [num(last[1]), last[0] === index.lastSnap ? '' : h('small', null, ` ${snapDate(last[0])}`)] : '–'; }),
     each('Highest rating', (club) => { const best = points(club).reduce((p, q) => (!p || q[1] > p[1] ? q : p), null); return best ? [num(best[1]), h('small', null, ` ${snapDate(best[0])}`)] : '–'; }),
-    each('Matches', (club) => num(sum(club, S.p))), each('Won', (club) => percent(sum(club, S.w) / sum(club, S.p))), each('Points per match', (club) => (sum(club, S.pts) / sum(club, S.p)).toFixed(2)), each('Goals per match', (club) => (sum(club, S.gf) / sum(club, S.p)).toFixed(2)), each('Conceded per match', (club) => (sum(club, S.ga) / sum(club, S.p)).toFixed(2)),
-    each('Seasons on top of a computed table', (club) => (top(club).length ? h('details', null, h('summary', null, String(top(club).length)), top(club).map((row) => h('div', null, a(to.league(row[S.league], row[S.season]), `${row[S.league]} ${seasonLabel(row[S.season])}`)))) : '0')),
+    each('Matches', (club) => num(sum(club, S.p))), each('Won', (club) => perMatch(club, S.w, percent)), each('Points per match', (club) => perMatch(club, S.pts)), each('Goals per match', (club) => perMatch(club, S.gf)), each('Conceded per match', (club) => perMatch(club, S.ga)),
+    each('Seasons on top of a computed table', (club) => (top(club).length ? h('details', null, h('summary', null, String(top(club).length)), top(club).map((row) => h('div', null, a(to.league(row[S.league], row[S.season]), `${index.leagues.find((league) => league.id === row[S.league])?.name ?? row[S.league]} ${seasonLabel(row[S.season])}`)))) : '0')),
     each('Page', (club) => clubLink(club.slug, 'Open')),
   ];
 }

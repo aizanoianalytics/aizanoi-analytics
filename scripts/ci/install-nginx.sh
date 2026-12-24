@@ -6,7 +6,7 @@
 # turned main red. Only that list is dropped, the Ubuntu ones are retried.
 set -euo pipefail
 
-grep -rl 'packages\.microsoft\.com' /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
+grep -rl 'packages\.microsoft\.com' /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f || true
 
 retry() {
   local attempt

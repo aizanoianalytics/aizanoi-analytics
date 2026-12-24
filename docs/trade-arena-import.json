@@ -1445,12 +1445,12 @@
     },
     {
       "path": "ui/app.js",
-      "sha256": "6d86fe7c2113be88512fef0d5a034304b352eafce0d86211b587599dc5c3cd01",
+      "sha256": "7a986983196fd1636e6c15ba3939f23a3c261c2a7cb328a633a34e3223154944",
       "sourceSha256": "8c15a87f0c88b3708c62da28283d51fad52967e1c246dae07deda76d4d63c466"
     },
     {
       "path": "ui/basket.js",
-      "sha256": "3a1da9adfd305f4f6fab77123200c4e975057f61d835dc2440f68d7a0455f489",
+      "sha256": "ddc9d4bd4bd8adaa945721320c0a6156bc6c306d9dc9dd57795593b47dc5de56",
       "sourceSha256": null
     },
     {
@@ -1487,7 +1487,7 @@
     },
     {
       "path": "ui/race-view.js",
-      "sha256": "e9166fd2eef352549d33b45bb54ef48784174f5799f81068db04791600fefa16",
+      "sha256": "9cdcdd34d895ff9cd417ba994fb8201249eb15cba8b3c9ccc9b5830ea59e2cfe",
       "sourceSha256": "4f762ee58e9f977ea26a8bd0ee8ad143464777f170bb76a743a06f534778af64"
     },
     {
