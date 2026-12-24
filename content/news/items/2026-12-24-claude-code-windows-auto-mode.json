@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-24-claude-code-windows-auto-mode",
+  "title": "Claude Code release updates Windows auto-mode handling",
+  "summary": "Anthropic’s Claude Code v2.1.358 release says Windows auto mode now checks an `rm` command in Git Bash even when its target is not written out—for example, a chained `cd` followed by `rm -rf *`. The change is a narrowly scoped behavior update, not a broad security guarantee.",
+  "category": "technology",
+  "priority": 50,
+  "publishedAt": "2026-12-24T15:00:00Z",
+  "updatedAt": "2026-12-24T15:14:00Z",
+  "retrievedAt": "2026-12-24T15:14:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "anthropic",
+    "claude-code",
+    "windows"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Anthropic Claude Code on GitHub",
+      "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+      "publishedAt": "2026-12-24T03:55:00Z"
+    }
+  ]
+}

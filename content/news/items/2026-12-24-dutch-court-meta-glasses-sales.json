@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-24-dutch-court-meta-glasses-sales",
+  "title": "Dutch court orders Meta to halt smart-glasses sales",
+  "summary": "An interim ruling in the Netherlands orders Meta to stop selling its camera-equipped glasses, citing the risk of people being recorded without their knowledge. The decision adds a concrete privacy-enforcement test as camera glasses move toward wider adoption.",
+  "category": "technology",
+  "priority": 50,
+  "publishedAt": "2026-12-24T15:00:00Z",
+  "updatedAt": "2026-12-24T15:14:00Z",
+  "retrievedAt": "2026-12-24T15:14:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "meta",
+    "privacy",
+    "smart-glasses"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Reuters via Euronext",
+      "url": "https://live.euronext.com/en/financial-news/dutch-court-orders-meta-halt-sales-smart-glasses-netherlands",
+      "publishedAt": "2026-12-24T12:16:00Z"
+    }
+  ]
+}

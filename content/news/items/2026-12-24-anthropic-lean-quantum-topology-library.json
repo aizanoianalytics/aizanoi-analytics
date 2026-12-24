@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-24-anthropic-lean-quantum-topology-library",
+  "title": "Anthropic-backed project publishes a Lean library for quantum topology",
+  "summary": "Mathematician David Jordan describes a public Lean library developed with Anthropic engineers, spanning quantum-topology definitions and machine-checked results. The project is substantial, but Lean verifies proofs against formal statements—not whether every formal definition faithfully captures the intended mathematics; human review remains incomplete.",
+  "category": "ai",
+  "priority": 50,
+  "publishedAt": "2026-12-24T15:00:00Z",
+  "updatedAt": "2026-12-24T15:14:00Z",
+  "retrievedAt": "2026-12-24T15:14:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "anthropic",
+    "lean",
+    "formal-mathematics"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/research/tools-for-a-golden-library",
+      "publishedAt": "2026-12-23T00:00:00Z"
+    }
+  ]
+}
