@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-24-turkey-central-bank-reserves-dec18",
+  "title": "Türkiye’s central-bank reserves fall to $143.26 billion",
+  "summary": "The Central Bank of Türkiye reported total reserves of $143.26 billion for the week ending 18 December, down $1.041 billion week over week. Gross foreign-currency reserves rose by $382 million while gold reserves fell by $1.423 billion, according to Anadolu Agency’s report of the weekly statistics.",
+  "category": "economy-markets",
+  "priority": 50,
+  "publishedAt": "2026-12-24T15:00:00Z",
+  "updatedAt": "2026-12-24T15:14:00Z",
+  "retrievedAt": "2026-12-24T15:14:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "turkey",
+    "central-bank",
+    "reserves"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Anadolu Agency",
+      "url": "https://www.aa.com.tr/tr/ekonomi/merkez-bankasi-rezervleri-143-3-milyar-dolar-oldu/4169931",
+      "publishedAt": "2026-12-24T00:00:00Z"
+    }
+  ]
+}

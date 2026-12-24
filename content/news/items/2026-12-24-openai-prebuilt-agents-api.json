@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-24-openai-prebuilt-agents-api",
+  "title": "OpenAI adds three engineering agents to its Agents API beta",
+  "summary": "OpenAI has made templates based on internal engineering workflows available for pull-request review, GitHub Actions failure diagnosis and security review. The documented agents use read-only GitHub tools; the security reviewer requires callers to supply the pull-request diff rather than retrieving it itself.",
+  "category": "ai",
+  "priority": 50,
+  "publishedAt": "2026-12-24T15:00:00Z",
+  "updatedAt": "2026-12-24T15:14:00Z",
+  "retrievedAt": "2026-12-24T15:14:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "openai",
+    "agents-api",
+    "code-review"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "OpenAI Developers",
+      "url": "https://x.com/OpenAIDevs/status/2135824420178682339",
+      "publishedAt": "2026-12-23T19:46:38Z"
+    },
+    {
+      "publisher": "OpenAI Developers",
+      "url": "https://developers.openai.com/api/docs/guides/agents-api/prebuilt-agents/security-review",
+      "publishedAt": "2026-12-23T00:00:00Z"
+    }
+  ]
+}
