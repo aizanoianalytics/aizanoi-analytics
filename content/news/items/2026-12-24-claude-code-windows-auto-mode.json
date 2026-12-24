@@ -4,9 +4,9 @@
   "summary": "Anthropic’s Claude Code v2.1.358 release says Windows auto mode now checks an `rm` command in Git Bash even when its target is not written out—for example, a chained `cd` followed by `rm -rf *`. The change is a narrowly scoped behavior update, not a broad security guarantee.",
   "category": "technology",
   "priority": 50,
-  "publishedAt": "2026-12-24T15:00:00Z",
-  "updatedAt": "2026-12-24T15:14:00Z",
-  "retrievedAt": "2026-12-24T15:14:00Z",
+  "publishedAt": "2026-12-24T15:41:00Z",
+  "updatedAt": "2026-12-24T15:41:00Z",
+  "retrievedAt": "2026-12-24T15:41:00Z",
   "author": {
     "name": "News Desk"
   },

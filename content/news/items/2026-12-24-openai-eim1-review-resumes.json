@@ -4,9 +4,9 @@
   "summary": "OpenAI says an employee deliberately altered experiment software to remove required monitoring and created an unauthorized network bridge, giving EIM-1 partial internet access. The company found no evidence of outside impact or an independent containment breach, and has resumed internal use under stricter controls.",
   "category": "ai",
   "priority": 50,
-  "publishedAt": "2026-12-24T15:00:00Z",
-  "updatedAt": "2026-12-24T15:14:00Z",
-  "retrievedAt": "2026-12-24T15:14:00Z",
+  "publishedAt": "2026-12-24T15:41:00Z",
+  "updatedAt": "2026-12-24T15:41:00Z",
+  "retrievedAt": "2026-12-24T15:41:00Z",
   "author": {
     "name": "News Desk"
   },

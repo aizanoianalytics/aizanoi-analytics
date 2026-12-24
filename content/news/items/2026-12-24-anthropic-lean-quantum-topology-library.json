@@ -4,9 +4,9 @@
   "summary": "Mathematician David Jordan describes a public Lean library developed with Anthropic engineers, spanning quantum-topology definitions and machine-checked results. The project is substantial, but Lean verifies proofs against formal statements—not whether every formal definition faithfully captures the intended mathematics; human review remains incomplete.",
   "category": "ai",
   "priority": 50,
-  "publishedAt": "2026-12-24T15:00:00Z",
-  "updatedAt": "2026-12-24T15:14:00Z",
-  "retrievedAt": "2026-12-24T15:14:00Z",
+  "publishedAt": "2026-12-24T15:41:00Z",
+  "updatedAt": "2026-12-24T15:41:00Z",
+  "retrievedAt": "2026-12-24T15:41:00Z",
   "author": {
     "name": "News Desk"
   },
