@@ -1,5 +1,6 @@
 // Football centre router: hash routes, one view at a time, no build step.
 import { a, h, ways } from './dom.js';
+import { releaseCharts } from './charts.js';
 import { MENU, menuFor } from './menu.js';
 import { home } from './views/home.js';
 import { league } from './views/league.js';
@@ -45,6 +46,12 @@ function paintMenu(view) {
 const SLOW = 300;
 const waiting = () => [h('section', { class: 'fc-lead' }, h('p', { class: 'fc-say' }, 'Loading the results'), h('div', { class: 'fc-wait' }))];
 
+function focusHeading() {
+  const heading = root.querySelector('h1');
+  heading?.setAttribute('tabindex', '-1');
+  heading?.focus({ preventScroll: true });
+}
+
 async function route() {
   const mine = ++turn;
   const [name = '', ...args] = parse();
@@ -63,7 +70,9 @@ async function route() {
   }
   clearTimeout(slow);
   if (mine !== turn) return;
+  const held = root !== document.activeElement && root.contains(document.activeElement);
   root.replaceChildren(...page.nodes.flat(Infinity).filter(Boolean));
+  releaseCharts();
   root.removeAttribute('aria-busy');
   const mark = root.querySelector('.fc-ruler [aria-current]');
   if (mark) mark.parentElement.scrollLeft = mark.offsetLeft - mark.parentElement.offsetLeft - (mark.parentElement.clientWidth - mark.offsetWidth) / 2;
@@ -72,9 +81,11 @@ async function route() {
     said.textContent = page.title;
     if (key !== shown) {
       scrollTo(0, 0);
-      const heading = root.querySelector('h1');
-      heading?.setAttribute('tabindex', '-1');
-      heading?.focus({ preventScroll: true });
+      focusHeading();
+    } else if (held) {
+      // The control just used was drawn again: keep a keyboard reader on its new copy.
+      const current = root.querySelector('a[aria-current]');
+      if (current) current.focus({ preventScroll: true }); else focusHeading();
     }
   }
   shown = key;

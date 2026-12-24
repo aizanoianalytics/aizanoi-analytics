@@ -1,6 +1,6 @@
 // Time machine: two club seasons from any years, each judged against its own league.
 import { loadClub, loadIndex } from '../data.js';
-import { a, ask, clubLink, fixed, h, num, opening, percent, seasonLabel, section, select, splitBar, table, tick, word, wordSearch } from '../dom.js';
+import { a, ask, attempt, clubLink, fixed, h, num, opening, percent, seasonLabel, section, select, splitBar, table, tick, word, wordSearch } from '../dom.js';
 import { lineChart } from '../charts.js';
 import { eraChart } from '../lab/charts.js';
 import { picker } from '../picker.js';
@@ -47,7 +47,7 @@ export function meeting(first, second) {
 export const surer = (first, second) => normal((first.row[E.margin] - second.row[E.margin]) / Math.hypot(first.row[E.error], second.row[E.error]));
 
 /** The complete club seasons of one league. */
-const rated = (era) => Object.values(era.clubs).flatMap((club) => club.rows).filter((row) => ['full', 'partial', 'short'].includes(era.seasons[row[E.season]][3]));
+const rated = (era) => Object.values(era.clubs).flatMap((club) => club.rows).filter((row) => ['full', 'short'].includes(era.seasons[row[E.season]][3]));
 
 /** Place of one margin among all complete club seasons of its league. */
 function standing(side) {
@@ -125,13 +125,16 @@ const gaps = (points) => { const out = []; for (const point of points) { while (
 
 async function leaders(index, top, leagueName, current, sides) {
   const host = h('div');
+  let turn = 0;
   const draw = async (key) => {
+    const mine = ++turn;
     let rows;
     if (key === 'ALL') rows = top.rows.slice(0, 25).map(([league, slug, name, ...row]) => ({ league, slug, name, row }));
     else {
       const era = await loadLab(`lab/data/era/${key}`);
-      rows = Object.entries(era.clubs).flatMap(([slug, club]) => club.rows.filter((row) => ['full', 'partial', 'short'].includes(era.seasons[row[E.season]][3])).map((row) => ({ league: key, slug, name: club.name, row }))).sort((p, q) => q.row[E.margin] - p.row[E.margin]).slice(0, 25);
+      rows = Object.entries(era.clubs).flatMap(([slug, club]) => club.rows.filter((row) => ['full', 'short'].includes(era.seasons[row[E.season]][3])).map((row) => ({ league: key, slug, name: club.name, row }))).sort((p, q) => q.row[E.margin] - p.row[E.margin]).slice(0, 25);
     }
+    if (mine !== turn) return;
     host.replaceChildren(table('Most dominant club seasons', [
       { label: '#', num: true, class: 'rank', get: (_, position) => position + 1 }, { label: 'Club', get: (side) => clubLink(side.slug, side.name) }, { label: 'Season', class: 'nowrap', get: (side) => a(`#/league/${side.league}/${side.row[E.season]}`, seasonLabel(side.row[E.season])) },
       ...(key === 'ALL' ? [{ label: 'League', wide: true, get: (side) => leagueName.get(side.league) }] : []), { label: 'Place', num: true, get: (side) => side.row[E.place] }, { label: 'Points per match', num: true, wide: true, get: ({ row }) => fixed((3 * row[E.w] + row[E.d]) / row[E.p]) },
@@ -140,5 +143,5 @@ async function leaders(index, top, leagueName, current, sides) {
   };
   await draw(current);
   return section('Most dominant seasons', `Goals per match better than the league’s average club. The “all” list covers ${num(top.count)} complete top-flight club seasons.`,
-    h('div', { class: 'fc-bar' }, select('League', [['ALL', 'All top leagues'], ...index.leagues.map((league) => [league.id, `${index.countries[league.country]} · ${league.name}`])], current, draw)), host);
+    h('div', { class: 'fc-bar' }, select('League', [['ALL', 'All top leagues'], ...index.leagues.map((league) => [league.id, `${index.countries[league.country]} · ${league.name}`])], current, (key) => attempt(host, () => draw(key)))), host);
 }

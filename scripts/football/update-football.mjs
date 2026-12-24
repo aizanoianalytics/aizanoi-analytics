@@ -234,7 +234,8 @@ async function main(args) {
   const dryRun = args.includes('--dry-run');
   const at = args.indexOf('--only');
   const only = at >= 0 ? (args[at + 1] ?? '').split(',') : null;
-  const strange = args.filter((arg, index) => !['--dry-run', '--fill-gaps', '--only'].includes(arg) && index !== at + 1);
+  const valueAt = at >= 0 ? at + 1 : -1; // without --only no argument is excused
+  const strange = args.filter((arg, index) => !['--dry-run', '--fill-gaps', '--only'].includes(arg) && index !== valueAt);
   if (strange.length || only?.some((id) => !LEAGUE.has(id))) { console.error('Usage: node scripts/football/update-football.mjs [--fill-gaps] [--dry-run] [--only T1,E0]'); process.exitCode = 2; return; }
   const today = new Date().toISOString().slice(0, 10);
   const root = path.resolve(DATA, '../../..');

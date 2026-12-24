@@ -91,6 +91,19 @@ export const banner = (...kids) => h('p', { class: 'fc-banner' }, kids);
 /** Says what is missing, why, and offers one way on. Used instead of an empty table or axis. */
 export const state = (title, text, action, failed = false) => h('div', { class: failed ? 'fc-state failed' : 'fc-state', role: failed ? 'alert' : null }, h('p', null, h('strong', null, title)), text && h('p', null, text), action && h('p', { class: 'fc-more' }, action));
 export const empty = (text) => state(text);
+const latest = new WeakMap();
+/** Runs a load inside an open page. When it fails, `host` says so and offers another try; `stale` parts are emptied. */
+export async function attempt(host, run, ...stale) {
+  const mine = {};
+  latest.set(host, mine);
+  try { await run(); } catch (error) {
+    if (latest.get(host) !== mine) return;
+    console.warn('Football data failed.', error);
+    for (const part of stale) part.replaceChildren();
+    host.removeAttribute('aria-busy');
+    host.replaceChildren(state('This part did not load', 'Check your connection and try again.', h('button', { type: 'button', class: 'fc-go', onclick: () => attempt(host, run, ...stale) }, 'Try again'), true));
+  }
+}
 /** Ways on: [[address, name, one fact]]. */
 export const ways = (list) => h('ul', { class: 'fc-ways' }, list.map(([href, name, fact]) => h('li', null, a(href, [h('strong', null, name), h('span', null, fact)]))));
 
