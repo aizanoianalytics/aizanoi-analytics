@@ -190,12 +190,14 @@ export class Hud {
         this.sky.classList.add('endless');
         this.dist.textContent = `${(v / 10).toFixed(1)} km`;
       });
-    else
+    else {
+      this.sky.classList.remove('endless');
       this.#set('prog', Math.round(f.progress * 400), (v) => {
         const x = 16 + (v / 400) * 228;
         this.bird.setAttribute('transform', `translate(${x} 47) scale(.95)`);
         this.gone.setAttribute('d', `M16 50H${x}`);
       });
+    }
     const top = f.leg.thermals.top + 60,
       y = (h) => 176 - clamp(h / top, 0, 1) * 152,
       gy = y(f.air.ground),

@@ -72,7 +72,7 @@ function render(out, { bot, market, meta, first, last, lastTradeK, note, stats, 
   out.innerHTML = html`
   <div class="panel basket-result" data-color="${bot.color}">
     <div class="panel-h"><h2>${avatar(bot, 'sm')} ${esc(bot.short || bot.name)} · ${esc(market)} basket at the ${esc(asOf)} close</h2>
-      <span class="muted num">${pct(invested, 0, false)} long${shorted ? ` · ${pct(shorted, 0, false)} short` : ''} · ${pct(Math.max(0, 1 - invested), 0, false)} cash</span></div>
+      <span class="muted num">${pct(invested, 0, false)} long${shorted ? ` · ${pct(shorted, 0, false)} short` : ''} · ${pct(1 - invested + shorted, 0, false)} cash</span></div>
     ${rows.length ? `<div class="table-wrap"><table class="stats"><caption>Holdings as a share of the paper portfolio</caption>
       <thead><tr><th scope="col" class="l">Asset</th><th scope="col" class="l">Sector</th><th scope="col">Weight</th><th scope="col">Last close</th><th scope="col">12-month move</th></tr></thead><tbody>
       ${rows.map(([id, w]) => { const a = asset(id), m = move(id); return `<tr><th scope="row" class="l"><b>${esc(a.symbol)}</b> <span class="muted">${esc(a.name || '')}</span></th><td class="l">${esc(a.sector || '')}</td><td><b class="${w < 0 ? 'down' : ''}">${w < 0 ? 'short ' : ''}${pct(Math.abs(w), 1, false)}</b></td><td class="num">${price(last.prices[id]?.[3])}</td><td class="${m > 0 ? 'up' : m < 0 ? 'down' : ''}">${pct(m)}</td></tr>`; }).join('')}

@@ -57,7 +57,9 @@ export async function startRace(cfg, roster) {
     rules: { allowShort: !!cfg.short, maxGross: cfg.gross || 1, noise: cfg.noise ? 1 : 0, noiseSeed: cfg.seed || 7 },
     live: LIVE,
   });
-  location.hash = '#/race';
+  // Starting again from the race page changes no address, so the page is drawn here.
+  if (location.hash === '#/race') renderRace($('#view'));
+  else location.hash = '#/race';
 }
 
 const title = cfg => cfg.title || `${{ crypto: 'Crypto', stocks: 'Stocks', mixed: 'Mixed' }[cfg.market]} ${cfg.tf}`;
