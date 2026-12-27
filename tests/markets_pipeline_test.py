@@ -14,8 +14,9 @@ spec.loader.exec_module(mod)
 class UpdateMarketsTests(unittest.TestCase):
     def test_universe_is_focused_verified_and_provider_neutral(self):
         universe = mod.build_universe(SCRIPT.parent / "crypto-universe.json")
-        self.assertEqual(len(universe), 541)
+        self.assertEqual(len(universe), 535)
         tickers = {row["ticker"] for row in universe}
+        self.assertTrue({"AES", "KVUE", "MKTX", "QRVO", "TECH", "WBD"}.isdisjoint(tickers))
         for ticker in ("AAPL", "MSFT", "NVDA", "ARM", "COIN", "BTC"):
             self.assertIn(ticker, tickers)
         for row in universe:
