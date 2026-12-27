@@ -1,7 +1,8 @@
 {
-  "reviewedAt": "2026-09-11",
+  "reviewedAt": "2026-12-27",
   "policy": "owner-denied; never re-add automatically",
   "excludes": {
+    "AES": "acquired by Horizon; NYSE trading suspended Dec 2, 2026 and delisting requested (SEC 8-K: https://sec.gov/Archives/edgar/data/874761/000114036126046489/ef20086798_8k.htm)",
     "AVB": "provider history stale; no recent Fintable observation",
     "BK": "provider history stale; no recent Fintable observation",
     "CMA": "acquired by Fifth Third; delisted February 2026",
@@ -13,6 +14,11 @@
     "FI": "renamed/relisted as FISV November 2025",
     "HOLX": "provider history stale; no recent Fintable observation",
     "IPG": "acquired by Omnicom; delisted November 2025",
-    "MMC": "provider history stale; no recent Fintable observation"
+    "KVUE": "Kimberly-Clark acquisition closed Nov 2, 2026; NYSE trading suspended (SEC 8-K: https://www.sec.gov/Archives/edgar/data/1944048/000095015726001147/form8-k.htm)",
+    "MKTX": "Intercontinental Exchange acquisition closed Dec 18, 2026; shares ceased trading before market open (SEC 8-K: https://www.sec.gov/Archives/edgar/data/1278021/000119312526502190/d192178d8k.htm)",
+    "MMC": "provider history stale; no recent Fintable observation",
+    "QRVO": "Skyworks merger closed Oct 5, 2026; last trading date Oct 2 (Nasdaq Trader: https://www.nasdaqtrader.com/TraderNews.aspx?id=ECA2026-702)",
+    "TECH": "Merck acquisition closed Dec 2, 2026; Nasdaq trading suspended (SEC 8-K: https://sec.gov/Archives/edgar/data/842023/000114036126046493/ef20086889_8k.htm)",
+    "WBD": "Skydance acquisition closed Oct 6, 2026; WBD stock delisted (SEC 8-K: https://www.sec.gov/Archives/edgar/data/1437107/000119312526415055/d200872d8k.htm)"
   }
 }
