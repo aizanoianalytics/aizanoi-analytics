@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-28-china-payment-firms-ai-cyberattacks",
+  "title": "AI-assisted attacks hit more than 50 Chinese payment firms",
+  "summary": "Caixin reported that hackers used AI tools to breach settlement-account links at more than 50 third-party payment firms in China, altering code in corporate ERP or office systems to send unauthorized transfer instructions to banks. One affected company lost several million yuan, according to an industry source; financial regulators issued a warning Friday and software vendors Kingdee and Yonyou urged customers to strengthen payment checks.",
+  "category": "ai",
+  "priority": 68,
+  "tags": [
+    "china",
+    "cybersecurity",
+    "payments",
+    "ai"
+  ],
+  "sources": [
+    {
+      "publisher": "Reuters via Investing.com",
+      "url": "https://www.investing.com/news/stock-market-news/aipowered-hack-hits-over-50-chinese-payment-firms-caixin-reports-5104183",
+      "publishedAt": "2026-12-27T00:33:00Z"
+    },
+    {
+      "publisher": "Anadolu Agency",
+      "url": "https://aa.com.tr/en/asia-pacific/ai-assisted-cyberattacks-target-chinas-financial-payment-systems-report/4172566",
+      "publishedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "publisher": "South China Morning Post",
+      "url": "https://www.scmp.com/tech/tech-trends/article/3379453/ai-hacks-target-chinese-corporate-payment-links-banks-causing-millions-losses-report",
+      "publishedAt": "2026-12-26T00:00:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-28T05:01:00Z",
+  "updatedAt": "2026-12-28T05:02:00Z",
+  "retrievedAt": "2026-12-28T05:02:00Z"
+}

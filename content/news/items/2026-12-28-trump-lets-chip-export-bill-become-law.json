@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-28-trump-lets-chip-export-bill-become-law",
+  "title": "Trump declines to sign chip export bill, lets it become law January 1",
+  "summary": "President Trump said on December 27 that he will not sign the Export Controls Modernization Act of 2026, reversing his pledge from three days earlier, but he will not veto it, allowing the measure to become law on January 1. The bill, passed 331-0 in the House and unanimously in the Senate, bans sales of the most advanced AI chips to China for 18 months, requires location-verification safeguards and tightens chipmaking-equipment export rules. Beijing has threatened countermeasures.",
+  "category": "technology",
+  "priority": 84,
+  "tags": [
+    "chips",
+    "export-controls",
+    "china",
+    "congress"
+  ],
+  "sources": [
+    {
+      "publisher": "The Guardian",
+      "url": "https://news.yahoo.com/trump-says-not-veto-bill-003946491.html",
+      "publishedAt": "2026-12-28T00:39:00Z"
+    },
+    {
+      "publisher": "USA TODAY",
+      "url": "https://news.yahoo.com/trump-allow-ai-chip-export-220848263.html",
+      "publishedAt": "2026-12-27T22:08:00Z"
+    },
+    {
+      "publisher": "Donald Trump on Truth Social",
+      "url": "https://truthsocial.com/@realDonaldTrump/posts/117860386332225859",
+      "publishedAt": "2026-12-27T00:00:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-28T05:01:00Z",
+  "updatedAt": "2026-12-28T05:02:00Z",
+  "retrievedAt": "2026-12-28T05:02:00Z"
+}

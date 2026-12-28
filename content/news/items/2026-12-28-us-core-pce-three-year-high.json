@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-28-us-core-pce-three-year-high",
+  "title": "Core PCE inflation hits 3.4%, a three-year high, as GDP holds at 4.3%",
+  "summary": "The Federal Reserve's preferred inflation gauge rose 3.8% in November from a year earlier, while core PCE climbed 3.4%, its highest since November 2023 and above the 3.3% consensus, the BEA reported on December 23. Month-on-month core prices rose 0.2%. Separately, BEA's third estimate confirmed third-quarter GDP growth at 4.3%, keeping market expectations of another Fed rate increase in January firm.",
+  "category": "economy-markets",
+  "priority": 56,
+  "tags": [
+    "inflation",
+    "federal-reserve",
+    "gdp",
+    "economy"
+  ],
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/23/pce-inflation-november.html",
+      "publishedAt": "2026-12-23T13:30:00Z"
+    },
+    {
+      "publisher": "U.S. Bureau of Economic Analysis",
+      "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026",
+      "publishedAt": "2026-12-23T13:30:00Z"
+    },
+    {
+      "publisher": "U.S. Bureau of Economic Analysis",
+      "url": "https://www.bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd",
+      "publishedAt": "2026-12-23T13:30:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-28T05:01:00Z",
+  "updatedAt": "2026-12-28T05:02:00Z",
+  "retrievedAt": "2026-12-28T05:02:00Z"
+}
