@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-28-brighton-rout-fulham-hinshelwood",
+  "title": "Hinshelwood double sends Brighton to 4-0 rout at Fulham",
+  "summary": "Jack Hinshelwood scored twice as Brighton won 4-0 at Fulham, with Charalampos Kostoulas and Yasin Ayari completing a third straight league victory that lifted the Seagulls above Manchester City into second place at the time. Fulham's winless run reached nine Premier League games and fans booed manager Alvaro Arbeloa; Brighton finished the weekend third, a point behind City.",
+  "category": "football",
+  "priority": 64,
+  "tags": [
+    "premier-league",
+    "brighton",
+    "fulham"
+  ],
+  "sources": [
+    {
+      "publisher": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4805798/fulham-0-4-brighton",
+      "publishedAt": "2026-12-26T00:00:00Z"
+    },
+    {
+      "publisher": "Sky Sports",
+      "url": "https://www.skysports.com/football/fulham-vs-brighton-and-hove-albion/report/6528898058633215232",
+      "publishedAt": "2026-12-26T20:58:00Z"
+    },
+    {
+      "publisher": "BBC Sport",
+      "url": "https://www.bbc.com/sport/football/live/cmx22kxzd1z9t?page=28",
+      "publishedAt": "2026-12-26T00:00:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-28T05:01:00Z",
+  "updatedAt": "2026-12-28T05:02:00Z",
+  "retrievedAt": "2026-12-28T05:02:00Z"
+}
