@@ -30,6 +30,7 @@ const canonicalBase = [
   '/arcade/football/',
   '/arcade/anatolian-pact/',
   '/arcade/trade-arena/',
+  '/arcade/cvip-terminal/',
   '/arcade/kasaba-arena/',
   '/arcade/magaza-studyosu/',
   '/arcade/magaza-studyosu/en/',

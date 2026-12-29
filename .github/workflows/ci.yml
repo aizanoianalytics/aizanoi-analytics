@@ -243,6 +243,7 @@ jobs:
           set -o pipefail
           node --test tests/browser/aizanoi-os-snake-royale.test.mjs 2>&1 | tee artifacts/diagnostics/aizanoi-os-snake-royale.log
           node --test tests/browser/aizanoi-os-kasaba-arena.test.mjs 2>&1 | tee artifacts/diagnostics/aizanoi-os-kasaba-arena.log
+          bash scripts/ci/with-production-nginx.sh 4178 node --test tests/browser/cvip-terminal.test.mjs 2>&1 | tee artifacts/diagnostics/cvip-terminal.log
           node --test tests/browser/aizanoi-os-videos.test.mjs 2>&1 | tee artifacts/diagnostics/aizanoi-os-videos.log
           node --test tests/browser/winamp-library.test.mjs 2>&1 | tee artifacts/diagnostics/winamp-library.log
       - name: Football centre pages

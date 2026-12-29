@@ -8,6 +8,7 @@
 #   with-production-nginx.sh <port> <command> [args...]
 #   with-production-nginx.sh --print-config <port>      (needs no Nginx)
 set -euo pipefail
+umask 077
 
 usage() {
   echo "Usage: $0 <port> <command> [args...] | $0 --print-config <port>" >&2
@@ -29,9 +30,39 @@ example="${root}/infra/nginx/aizanoianalytics.com.conf.example"
 config="/tmp/aizanoi-production-${port}.conf"
 pid="/tmp/aizanoi-production-${port}.pid"
 error_log="/tmp/aizanoi-production-${port}-error.log"
+terminal_htpasswd="/tmp/aizanoi-production-${port}-terminal.htpasswd"
+terminal_lock_config="/tmp/aizanoi-production-${port}-terminal-lock-config.js"
+web_root="${root}/frontend"
+stage_web_root=0
+case "$root" in
+  /root/*) web_root="/srv/aizanoi-production-${port}-webroot-$$"; stage_web_root=1 ;;
+esac
 base_url="http://127.0.0.1:${port}"
+nginx_worker_user=''
+if [[ ${EUID} -eq 0 ]]; then
+  if ! getent passwd www-data >/dev/null 2>&1 || ! getent group www-data >/dev/null 2>&1; then
+    echo "The root-run CI Nginx fixture requires the www-data user and group." >&2
+    exit 1
+  fi
+  nginx_worker_user='www-data'
+fi
 
 render_config() {
+  rendered="$(python3 -c '
+import re, sys
+from pathlib import Path
+source, root, web_root, port, htpasswd, lock_config = sys.argv[1:]
+text = Path(source).read_text()
+text = text.replace("    server_name example.com;", f"    listen 127.0.0.1:{port};")
+text = text.replace("    root /var/www/example.com;", f"    root {web_root};")
+text = re.sub(r"include snippets/([a-z0-9-]+)\.conf;", lambda m: f"include {root}/infra/nginx/snippets/{m.group(1)}.conf.example;", text)
+text = text.replace("/etc/nginx/.htpasswd-aizanoi-cvip-terminal", htpasswd)
+text = text.replace("/etc/nginx/.cvip-terminal-lock-config.js", lock_config)
+sys.stdout.write(text)
+' "$example" "$root" "$web_root" "$port" "$terminal_htpasswd" "$terminal_lock_config")"
+  if [[ -n "$nginx_worker_user" ]]; then
+    printf 'user %s;\n' "$nginx_worker_user"
+  fi
   cat <<EOF
 pid ${pid};
 error_log ${error_log};
@@ -40,11 +71,7 @@ http {
   include /etc/nginx/mime.types;
   default_type application/octet-stream;
   access_log off;
-$(sed -E \
-    -e "s#^    server_name example\.com;#    listen 127.0.0.1:${port};#" \
-    -e "s#^    root /var/www/example\.com;#    root ${root}/frontend;#" \
-    -e "s#include snippets/([a-z0-9-]+)\.conf;#include ${root}/infra/nginx/snippets/\1.conf.example;#" \
-    "${example}")
+${rendered}
 }
 EOF
 }
@@ -54,13 +81,33 @@ if [ "${print_only}" = 1 ]; then
   exit 0
 fi
 
-render_config > "$config"
-
+mkdir -p "$web_root"
+if [ "$stage_web_root" = 1 ]; then
+  cp -al "${root}/frontend/." "$web_root/"
+fi
 cleanup() {
   nginx -s stop -c "$config" >/dev/null 2>&1 || true
-  rm -f "$config" "$pid"
+  rm -f "$config" "$pid" "$terminal_htpasswd" "$terminal_lock_config"
+  if [ "$stage_web_root" = 1 ]; then rm -rf "$web_root"; fi
 }
 trap cleanup EXIT
+
+# The real user password is supplied only through the CI secret environment.
+# When absent (other route suites), use a disposable, non-production fixture value.
+terminal_password="${CVIP_TERMINAL_PAGE_PASSWORD:-aizanoi-ci-terminal-test}"
+terminal_hash="$(printf '%s' "$terminal_password" | openssl passwd -apr1 -stdin)"
+terminal_lock_digest="$(printf '%s' "$terminal_password" | sha256sum | cut -d' ' -f1)"
+printf 'aizanoi:%s\n' "$terminal_hash" > "$terminal_htpasswd"
+printf 'window.CVIP_TERMINAL_PASSWORD_SHA256 = "%s";\n' "$terminal_lock_digest" > "$terminal_lock_config"
+if [[ ${EUID} -eq 0 ]]; then
+  chown root:www-data "$terminal_htpasswd" "$terminal_lock_config"
+  chmod 0640 "$terminal_htpasswd" "$terminal_lock_config"
+else
+  chmod 0600 "$terminal_htpasswd" "$terminal_lock_config"
+fi
+unset terminal_password terminal_hash terminal_lock_digest
+
+render_config > "$config"
 
 nginx -t -c "$config"
 nginx -c "$config"

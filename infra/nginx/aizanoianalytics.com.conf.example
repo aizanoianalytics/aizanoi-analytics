@@ -73,6 +73,24 @@ server {
     # Route-scoped snippet keeps script-src 'self' and style-src 'self'; inline styles are not allowed.
     location = /arcade/magaza-studyosu { return 301 /arcade/magaza-studyosu/; }
     location ^~ /arcade/magaza-studyosu/ { include snippets/aizanoi-magaza-studyosu-security-headers.conf; try_files $uri $uri/ =404; expires -1; }
+    # The per-visit lock digest is generated outside the release tree from the
+    # deployment secret. Never commit it or serve it on another route.
+    location = /arcade/cvip-terminal/lock-config.js {
+        auth_basic "C-VIP Terminal";
+        auth_basic_user_file /etc/nginx/.htpasswd-aizanoi-cvip-terminal;
+        include snippets/aizanoi-cvip-terminal-security-headers.conf;
+        alias /etc/nginx/.cvip-terminal-lock-config.js;
+        default_type application/javascript;
+        expires -1;
+    }
+    location = /arcade/cvip-terminal { return 301 /arcade/cvip-terminal/; }
+    location ^~ /arcade/cvip-terminal/ {
+        auth_basic "C-VIP Terminal";
+        auth_basic_user_file /etc/nginx/.htpasswd-aizanoi-cvip-terminal;
+        include snippets/aizanoi-cvip-terminal-security-headers.conf;
+        try_files $uri $uri/ =404;
+        expires -1;
+    }
     # Kasaba Arena shared-world API: loopback stdlib Python service (127.0.0.1:8642).
     # The proxy target carries NO trailing URI so the full /arcade/kasaba-arena/api/... path passes through.
     location ^~ /arcade/kasaba-arena/api/ {

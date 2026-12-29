@@ -1,0 +1,840 @@
+{
+  "source": {
+    "repository": "https://github.com/edasudekartall/terminal_projesi",
+    "commit": "7ca6b9423213d2d2705fa07ce7a4da54223e117b",
+    "licenseMetadata": null,
+    "branch": "claude/v17-musteri-rolu",
+    "previousImportedCommit": "1f7b978fed3f06c0784521ff35d4ffff21800db4"
+  },
+  "releasePermission": "Repository owner authorized this public import in the recorded conversation.",
+  "licenseStatus": "No license metadata is present on the upstream repository; no license is asserted by this import.",
+  "build": {
+    "command": "npm ci --no-fund --prefix web && npm run lint --prefix web && npm run build --prefix web",
+    "viteVersion": "8.4.5",
+    "modulesTransformed": 647,
+    "wasmBytes": 487691,
+    "javascriptBytes": 2140133,
+    "note": "Install, lint, TypeScript production build and 15 web tests passed. npm reported 0 vulnerabilities. Lint emitted four warnings (generated WASM bindings, an existing unused expression, and the intentionally empty lock-config.js); Vite emitted the existing >500 kB chunk warning.",
+    "validation": {
+      "npmAuditVulnerabilities": 0,
+      "webTests": {
+        "passed": 15,
+        "failed": 0
+      },
+      "rustCargoTests": {
+        "command": "cargo test --locked --manifest-path engine/Cargo.toml",
+        "exitCode": 0
+      },
+      "routePathSmoke": {
+        "command": "node tools/gltest/calistir.mjs yuru-yol",
+        "exitCode": 0
+      },
+      "nginxBrowserTest": {
+        "command": "bash scripts/ci/with-production-nginx.sh 4178 node --test tests/browser/cvip-terminal.test.mjs",
+        "passed": 1,
+        "failed": 0,
+        "screenshot": "640x400; visually reviewed"
+      }
+    }
+  },
+  "inventoryPolicy": "Every shipped route file except this route index.md is listed, including THIRD_PARTY_NOTICES.txt. Runtime files match source web/dist at the recorded v17 commit except the site-owned lock-config.js empty-digest placeholder; its production verifier is served only by the protected Nginx alias outside the release tree.",
+  "fileCount": 159,
+  "totalBytes": 42445338,
+  "files": [
+    {
+      "path": "frontend/arcade/cvip-terminal/THIRD_PARTY_NOTICES.txt",
+      "bytes": 100433,
+      "sha256": "36ebe8450aa1b748eb6b7f279bf949a3bf87ae663c778f28e5e6ff31ebd19b3c"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/assets/gunIsci-oioTGNwH.js",
+      "bytes": 192633,
+      "sha256": "7f9f5e45002797760b19e5337f073b03bea33ae5ca47c9b26a368620047bdb7a"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/assets/index-B24dzIpe.js",
+      "bytes": 2140133,
+      "sha256": "3bdcd312b47785ed512cb9e79d35342101bb9c51cb3bc264a6a4a37f04683a9e"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/assets/index-DYZRq2O5.css",
+      "bytes": 30039,
+      "sha256": "5a720bcd3aa583fc638dd06c62e4f63e52ab0aa465b689c7c845e7d1d8e8a273"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/assets/terminal_sim_bg-DTROKHnQ.wasm",
+      "bytes": 487691,
+      "sha256": "f1a70643fefafc33c77651dcca9ded4c5a236dd040d082fcccc6b8d28b0db543"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/bakir_cati.jpg",
+      "bytes": 134385,
+      "sha256": "0f290e607270542a820447402f06cc670b9464cd88a62a1d24429b7c37d873ee"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/bej_mermer.jpg",
+      "bytes": 97989,
+      "sha256": "639f09af71cde9b84c7e77871b21d6f11ac5eece419023c35d8401382296ae86"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/beyaz_mermer.jpg",
+      "bytes": 93528,
+      "sha256": "0a66cb45366463d9b2022ef8c6863b4f2dde7680223607518d6340a2eb7aa50c"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/ceviz.jpg",
+      "bytes": 128217,
+      "sha256": "6df36d74d5c1afa127d307414195188942f4d79c37cf4b40d5a3186f649301c1"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/deck.jpg",
+      "bytes": 143823,
+      "sha256": "a28399f0cd106392e2989499b042de284fab5e4def9217f344ec4cc8caa17556"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/duvar_kagidi.jpg",
+      "bytes": 160299,
+      "sha256": "7305094df752a083aee5077d8f38a5c031898972e358613c85c8da3fd015c97e"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/ekran_dev.jpg",
+      "bytes": 60112,
+      "sha256": "2eecab19bf74b0cc7782e56b39ff988b29da95f43c14f5c2c747ae449a5a5d79"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/ekran_dikey.jpg",
+      "bytes": 66639,
+      "sha256": "c6462172fb2af8fa14136d7db3987ee56dfea94d3e22b9eb720ba363e0b57dd2"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/gri_desen.jpg",
+      "bytes": 58298,
+      "sha256": "c340bdd97ec85522cd928f24750b051035f00fdef86b7703599a30ee79586caa"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/gri_siva.jpg",
+      "bytes": 103439,
+      "sha256": "26dd5c1f9a5101f1ab7c6e06561ecc6d19ac84c075618cbc1d327c8944c15b7f"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/hali_koyu.jpg",
+      "bytes": 159832,
+      "sha256": "eb1fa9413640765ec300ced2e6eab525b1d0ddec88995607ebc87e751b79739e"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/hali_n.jpg",
+      "bytes": 622420,
+      "sha256": "f95ac400e2951568c21a60d3ecba7032e6ff5c1ce25713608ebfe9d3b4a87950"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/hali_suit.jpg",
+      "bytes": 308648,
+      "sha256": "a9cfa2d63531d84bf27df2c2fb1bd5b385d54d2acefd3355c52aa3aebe1f1d1d"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/hali_yesil.jpg",
+      "bytes": 142581,
+      "sha256": "aac81708fc9d2b7bfe29b73e3c182bcd62f2168fa4ba492636dc371ea67f967b"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/hasir.jpg",
+      "bytes": 261638,
+      "sha256": "92d28fdf02580e7afe0ec0297c174b9fa410c28f82d3e985fea56ead863940d6"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/hasir_n.jpg",
+      "bytes": 224020,
+      "sha256": "01c364c3ad37f58faf51fc50b4b1665e2d8418616e39557fa543985799585aa2"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/kok_ceviz.jpg",
+      "bytes": 240598,
+      "sha256": "7cf28f721fc5dce189d72f298191cfc6661282d79f611486c9e153f08fd40dba"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/kok_hali.jpg",
+      "bytes": 290091,
+      "sha256": "2e2b7ff240f51718fb29f3a7ac206c204d2a6c13b2f823732dc6032676299a49"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/koltuk_desen.jpg",
+      "bytes": 54888,
+      "sha256": "74fcece6e6ac24f835bfdd78fc1b56dafc999c7c211f0ba8d7b2e0f0e709649a"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/koyu_desen.jpg",
+      "bytes": 95855,
+      "sha256": "e290a9e91125b146a4744f62cc2e51d7d7e33634d54987c441a0bf8e85aa7723"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/koyu_mermer.jpg",
+      "bytes": 102879,
+      "sha256": "efcc4eab450afdeb9d5739bff26133db662d23484d92483a25e577cdf5ce50bc"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/krem_tas.jpg",
+      "bytes": 119813,
+      "sha256": "18e0c82531c3817442c9d15173cd6c6b25878bc85db8bea7c11ce4e87b85d71b"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/mavi_pano.jpg",
+      "bytes": 143435,
+      "sha256": "45c4a162144134ad9b09ce3f688480cd9467a360f180bd59325ca6b3f93f3fcd"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/mermer.jpg",
+      "bytes": 84481,
+      "sha256": "3d6e610decbafbfb00b18f281fc0b549dc36280eeb95cdcfa7cff19f6c3e876b"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/mermer_kucuk.jpg",
+      "bytes": 74042,
+      "sha256": "3de0a63a8b11f5fb8f0ef643b3123db446a44dc07ab77d90d43077596f05fccb"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/mese.jpg",
+      "bytes": 135666,
+      "sha256": "377cbf61e5485a74d309cf8816896f4975e761d39f624675e4c606d0286e6b9a"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/mese_acik.jpg",
+      "bytes": 121183,
+      "sha256": "cf326baabe6253405fb67f78ad579e1fcff6f6f6cf8fe1647d243dff51dd4bcd"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/mese_tavan.jpg",
+      "bytes": 179911,
+      "sha256": "95e5f2183a6d5b47df62ec6015445acfc4c52bb89ff7dfc54f59a1fd834d6f1d"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/mese_tavan_n.jpg",
+      "bytes": 114187,
+      "sha256": "efdaa59d836ce3bcce88d9c8caf1516ab7905bff2a6a78e1818ef2a19fcf582d"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/mor_tablo.jpg",
+      "bytes": 212934,
+      "sha256": "f05d3a497f95a38cca84244839c613ce6e51546f13be22a64550a5a2245d9cef"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/parke_acik.jpg",
+      "bytes": 148251,
+      "sha256": "9241ad040aa5924b0c2a93ae17ff4c59a64ef930d1922bd91a2eed1b1fa79b79"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/parke_koyu.jpg",
+      "bytes": 131213,
+      "sha256": "6e409c7391a7ef0933475ec375f535c7e1695d71eb3b504110d7df28682bcdbe"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/pul_desen.jpg",
+      "bytes": 150957,
+      "sha256": "5be675e813c551b32d2de5c591fbd2ab8a3ceb0f0b3daae914fab2761effe88d"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/pul_n.jpg",
+      "bytes": 120121,
+      "sha256": "77882746e7ee279ea5d5df389340682b3300a95f42ca89c4db32fe018079cbb6"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/sarap.jpg",
+      "bytes": 84160,
+      "sha256": "e8930ccfd3816e0647f741ae808b267f0009f69eaaf8d9761a6ea47f360988ea"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/seccade.jpg",
+      "bytes": 161309,
+      "sha256": "13bbd298df33b8abdab80d70ffa301d05a601c5776d655987547b2eee384d3a0"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/ucus.jpg",
+      "bytes": 94959,
+      "sha256": "a930e2e6ce290dd0f80f5dc48425c922ad70a50ec3e9eddf891ff75151e9f47a"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/yesil_cam.jpg",
+      "bytes": 169263,
+      "sha256": "fddcdf7eab93363edc45d97847ae9a41f8a354398df5e522e5aaf039c4c64ac7"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/doku/yesil_mermer.jpg",
+      "bytes": 102539,
+      "sha256": "215ed8872716e505711807ff8230cf9f2638dd213e8e70463edf4e4418b43591"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gece_duvar.jpg",
+      "bytes": 863366,
+      "sha256": "5a795d2b30fcd6e11ae750ddb056b78603a11bdb13aac1c73891006322af2125"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gece_ic.jpg",
+      "bytes": 317003,
+      "sha256": "80cc966fcfc16dd4cbf53d6a957c83ed0b9749ef9ac4af839f61cd7780b83f16"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gece_kat0.png",
+      "bytes": 19487,
+      "sha256": "a8fb5b6d2fc37fcf37cd763dd70a1982065a0b3674ea5390405cfc97558146cd"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gece_kat1.png",
+      "bytes": 16016,
+      "sha256": "4048d30f9b77347fe87ce36c32f3cc187bcc2719990f23573823381b1687c24b"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gece_tavan.jpg",
+      "bytes": 101350,
+      "sha256": "1adb57603d164fc51b695b0d5f8650d4aa8967cc40f3e70810f0a291e453beb1"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gece_zemin.jpg",
+      "bytes": 225880,
+      "sha256": "5525a45ef45484ab9ecf8a9067a7994bf37104a28b50ce35bcde4f57975554ec"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gunbatimi_duvar.jpg",
+      "bytes": 815581,
+      "sha256": "5693ff5808d9ca14c729daaa94511d24ccdf7b61245cac005e4cb34c92c483d5"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gunbatimi_ic.jpg",
+      "bytes": 299461,
+      "sha256": "f5ca10f19da5b8f12ee0112975a9000bdce16a73491824c3e55e3f99e2592d0c"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gunbatimi_kat0.png",
+      "bytes": 18959,
+      "sha256": "71fe8621d940fe35f7d3cc84887185e56c429c250d4b1a034a79ff3dce4ae32d"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gunbatimi_kat1.png",
+      "bytes": 15198,
+      "sha256": "0f027445b6d7346ee265990fb92099805c02bdd966c77857f004aebd84932b80"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gunbatimi_tavan.jpg",
+      "bytes": 93032,
+      "sha256": "977a4eb82ca9fdedc5845d58eb6ff4e96577d0b87b1e57868cfb1022bdd475c8"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gunbatimi_zemin.jpg",
+      "bytes": 220109,
+      "sha256": "ae81a7120f6b1c3475daaad2a02b2fb35fc101e9b7956b6c9e3ae41d76caa566"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gunduz_duvar.jpg",
+      "bytes": 784433,
+      "sha256": "bfda4d1b672b59575f106460b07c0132da4b0f900ce6ddfe3a67cd1d144861be"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gunduz_ic.jpg",
+      "bytes": 292315,
+      "sha256": "867b24a0387bef201f22ff9b8e9e5cbba22aab0f6cc441d7495b3a1097a5d42d"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gunduz_kat0.png",
+      "bytes": 20353,
+      "sha256": "76da6e23901c0d1fa6c0073365e91eed10ddd283355baf8706324bdee8ad42f2"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gunduz_kat1.png",
+      "bytes": 15359,
+      "sha256": "f63db59b79e0f0fc60835596d1760d95b11f5025ea0950d2da65d295f457740d"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gunduz_tavan.jpg",
+      "bytes": 92954,
+      "sha256": "618ee16bdd85760c7d67773caa91a3191308ead5909de64108ba7dc5fca5f2c8"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/gunduz_zemin.jpg",
+      "bytes": 214751,
+      "sha256": "5b2662d3a61e512fa5dd8ee2613a876e60fafeff5df6c549c66920633588acef"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/ortam_gece.json",
+      "bytes": 540638,
+      "sha256": "c84ba873fa63cc08226b332bce35598e68864ce2d636a7e799d0562e7776389e"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/ortam_gunbatimi.json",
+      "bytes": 538690,
+      "sha256": "1b1ad9e3fc79cbf06967dd9909f46c230790cc34e22d67fb7de36a95160b8895"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/isik/ortam_gunduz.json",
+      "bytes": 545202,
+      "sha256": "adbaec89e93d9b19e434c4255adb86849d0423487a85b3cf74c0a33b9153be4d"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/katalog.json",
+      "bytes": 4300066,
+      "sha256": "42b7f2cd8ba5f96661f0e84e2604c984b4fed70eb6d8d9c132a78d8c57920d34"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/bina/mimari.json",
+      "bytes": 3122426,
+      "sha256": "994e7991b5df1b871f45eb3920c3f8a00fce9098ab1f8c061a35284c00cf4e5f"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/favicon.svg",
+      "bytes": 9522,
+      "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/index.html",
+      "bytes": 800,
+      "sha256": "05a9ea06340a6137fd5df7579fd3a24b3b79b23585dcca9320d3273c9e3dbd79"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/KAYNAK.md",
+      "bytes": 1433,
+      "sha256": "6695d138e19ad3b9d79c1a29dee2542e571e4a2590b92b2f0dd689df4fc3425b"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e1_ayakkabi.webp",
+      "bytes": 2326,
+      "sha256": "4d248a2347ac48dc76ac17fbe089a425d79ff2b90180e6c84451b4229d84eaf5"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e1_dis.webp",
+      "bytes": 4266,
+      "sha256": "8377bd42ff4fe955e09761a0eae4ffad86bc6c180486ecfe235b331ada79aafa"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e1_goz.webp",
+      "bytes": 2428,
+      "sha256": "8fd4dc5080dea759602d72a0314479f7c7e2c1f52ef304a5d2f07b918488358d"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e1_kas.webp",
+      "bytes": 11512,
+      "sha256": "f73cf9fc902547690f2e575d883299ab767f7ab2ae01e36f53d252ae30414a7a"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e1_kirpik.webp",
+      "bytes": 14560,
+      "sha256": "98805ba1c5b463c6558f70ee23e47e0b48e33ee4cb1f0653824e367f15e99166"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e1_sac.webp",
+      "bytes": 261012,
+      "sha256": "e54ee4e80bfbed455297309b995823b87e7fd1065f6467e005b8fb1716c6454e"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e1_sac_n.webp",
+      "bytes": 31558,
+      "sha256": "ddabbe8742b1b19faaa006a526be2a02bfcdbe7adc15b18149dfc9c8ef9ec3ea"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e1_takim.webp",
+      "bytes": 37348,
+      "sha256": "b4c4ec68fbfa9d36c936c4ca85ba6e28b4599c1fc96cac5ec0424c251001e1f8"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e1_takim_n.webp",
+      "bytes": 7356,
+      "sha256": "e4b3acbe17855022a7ed7bd27eeba5382fabb286f85daed1700d90ef13cf696d"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e1_ten.webp",
+      "bytes": 36690,
+      "sha256": "5c5c5a20916b33d9415f2011acebaea48581fa29d75a869b7e8458ebb86e9df1"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e1_ten_n.webp",
+      "bytes": 3072,
+      "sha256": "767b37eb74e307bfa40ccb9f45718a5bf2bba42cb2debb545d69b3da4295517b"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e2_goz.webp",
+      "bytes": 2170,
+      "sha256": "9a5aeb4681a6f91e61917bd738f278f58a888488b0c844509dc43ab080ce0153"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e2_kas.webp",
+      "bytes": 11478,
+      "sha256": "f3088c006c6716e8d87be0ab6d4545af8491818d2b2aab9285be0487111e3d1a"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e2_sac.webp",
+      "bytes": 393678,
+      "sha256": "b9274428b3bd4e09faf4b89ea00fc29c16b194c6fbedc283568ece307829011f"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e2_sac_n.webp",
+      "bytes": 31164,
+      "sha256": "49d8110e58b50eb74462e37cb4a88886ac0cd7ee418d33f7cf3af12f1e976049"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e2_takim.webp",
+      "bytes": 77974,
+      "sha256": "865d74bd0cb0569f6208f5c0b180762716f80dc366285427e39454f9b9c1cb2a"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e2_takim_n.webp",
+      "bytes": 20524,
+      "sha256": "0618fb780e6185a559275dd6df5826987f925b86ed214a8b87cdeaf8a98132e0"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e2_ten.webp",
+      "bytes": 25432,
+      "sha256": "6b5e76d2a21810c9c2e835cd5e8d60fdc9e0b6a57367d70cd6d6362f7da0a79e"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e2_ten_n.webp",
+      "bytes": 2782,
+      "sha256": "bd51dcd934baf0d8d20bfc0c757044559ecd5b9759bc1f63b2f0a5de704c3601"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e3_alt.webp",
+      "bytes": 15366,
+      "sha256": "83498af5f79c973c78578eed17a88244200f41fa671173ccf477608095262927"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e3_kas.webp",
+      "bytes": 9556,
+      "sha256": "61be1f78b64a813078af284de306a556f298dc3396c9c2358591adb7557f74d4"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e3_sac.webp",
+      "bytes": 205268,
+      "sha256": "42ab4012a710a012c2fb5376d07489d203a45dbd5559c84a22d89cc5db5fa67e"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e3_sac_n.webp",
+      "bytes": 27504,
+      "sha256": "c2494e69f7c9da65e8b478a1638546a0a1d19832b7c3444df625bca91db95a30"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e3_ten.webp",
+      "bytes": 33276,
+      "sha256": "2432256e78ded7223a798dbc5da3acc0f06bf3b57130f3e072dbf55b39d8ddb5"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e3_ten_n.webp",
+      "bytes": 2802,
+      "sha256": "dafac69ae8d5afc299ee9975fd3421c7b519dcf1a877b273bde3a2e71f812725"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/e3_ust.webp",
+      "bytes": 217032,
+      "sha256": "f03b62ac924651599c9842400bdddab755c5aea7297f7afffe3474461edc1cbc"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/ge1_sac.webp",
+      "bytes": 181594,
+      "sha256": "95d7c27faf8b73b7fe264ba4775d3fbdf8c7f70b14c1209c06e1712050555ade"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/ge1_takim.webp",
+      "bytes": 47812,
+      "sha256": "c852b77ac80d460ec3b9a661d53f623a68bc6493b30cec9e37cff74be96cdbe4"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/ge2_sac.webp",
+      "bytes": 255274,
+      "sha256": "31576bd7a190fad65f81d4739c5d5e93496cfdc9e08cecf9f9efb80e9f71b6b8"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/ge3_sac.webp",
+      "bytes": 263944,
+      "sha256": "bba036f88b2334ed9cc2601c2872e763bdba8034e8da34a6c012ef50c40dc517"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k1_ayakkabi.webp",
+      "bytes": 940,
+      "sha256": "9486b092d99c97e55b12be40cf507c21ed2c17dbbc622a1ded7d2054cd63b112"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k1_goz.webp",
+      "bytes": 2676,
+      "sha256": "946817b8b0a5910b6704d4566188aa41adcd19926a2059ecfeef75b570b5037c"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k1_kas.webp",
+      "bytes": 9072,
+      "sha256": "cabcab8b28e3dfc21799506565616b66c948292da2203f6cf2e242f26f65a30e"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k1_kirpik.webp",
+      "bytes": 18306,
+      "sha256": "cae28f4cbe3973d75b2c6a9af21aa1d4737130aef2ca271d83ceefdb769ce6a2"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k1_sac.webp",
+      "bytes": 154844,
+      "sha256": "78a73fa7eadf3e66afa9bf333503f91a2e0cf914752971321c38a8bee345ab92"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k1_sac_n.webp",
+      "bytes": 13330,
+      "sha256": "ca90dcf4d20c5c555498c098c2a2c72d4bb5bec5f6acb0937fcefc81445e9509"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k1_ten.webp",
+      "bytes": 45420,
+      "sha256": "6111e3d6f15f4fb464b3389b4724797f0a3d6cf6102db468c6d49e236c9cb55b"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k1_ten_n.webp",
+      "bytes": 3730,
+      "sha256": "ffb449cf6a3618e2e79d0142e3cb67a90397b74260a48f37a54cbe1524fb172e"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k1_ust.webp",
+      "bytes": 70058,
+      "sha256": "2af0195b4d3f854355dec38f539f7a15180e7142bb1f3d57fdbd5f183fa5abe5"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k2_ayakkabi.webp",
+      "bytes": 1368,
+      "sha256": "4c2f7606f6d3edb259182c3bb172a3066051c39d14709f8daa59679a724b3737"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k2_sac.webp",
+      "bytes": 96024,
+      "sha256": "19f2368d9ee8ce692a40d05d80d58f92bf94dc721d68126350e89153c0b58f3d"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k2_sac_n.webp",
+      "bytes": 20560,
+      "sha256": "44ea6cd8229e2a2b42c89df109f38f7337dc435d2c1224670882d482c77003e1"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k2_ten.webp",
+      "bytes": 35426,
+      "sha256": "678af95383be35d251f2057f94c3ebf1ddd83352df81dac3441317d4d10b1413"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k2_ten_n.webp",
+      "bytes": 2550,
+      "sha256": "f1a2031305517fc214e5ea028cbe76c640837e2dd3a1012bfe9d325df351e54c"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k3_ayakkabi.webp",
+      "bytes": 19432,
+      "sha256": "9743aa62179a6fbb7fa7bfdf9e2b3b1c86da615cb06b3ec553c876c0567303b2"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k3_sac.webp",
+      "bytes": 521014,
+      "sha256": "a90833cea2bca43a1ce2b56a24a4fdaf73ec6a6e67a62db43f0ef98672b28a64"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k3_sac_n.webp",
+      "bytes": 26994,
+      "sha256": "fffc4cbd3f6f7111db0b87e2ab9da5bf0e30dbbcd415ce200fd2cc8456f3399c"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k3_takim.webp",
+      "bytes": 101720,
+      "sha256": "acdf6089010e332e02263e1a3f334adf52ce24368262759741225133f144d5be"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k3_takim_n.webp",
+      "bytes": 4132,
+      "sha256": "63916da061021aeaa93c58f0f939d44cf5b0ab629ef8f9042cfda7f41ee96f97"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k3_ten.webp",
+      "bytes": 22282,
+      "sha256": "7548455c7f0b5b28c90be84fbd4558d0d33ab4d363cd9f2d534231a192429566"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k3_ten_n.webp",
+      "bytes": 2026,
+      "sha256": "10a37f31353375a8e6e2623f33df3fbaef7e01c2cef17b7ef804320ff1d78872"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k4_goz.webp",
+      "bytes": 2492,
+      "sha256": "1af02da7eb36ad461904808d1bbd6fb5e3848efff11adbd7d6e78c8d522e0fea"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k4_kas.webp",
+      "bytes": 22930,
+      "sha256": "9bdb42c0444cb48d2942f91f7de5e905a0335e5d82bbd7efc259c06f263bc1ad"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k4_takim.webp",
+      "bytes": 70940,
+      "sha256": "272e991424c70ad986c813209ee34eb2a0e20180aad62b8733b1ec676ade28bc"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k4_takim_n.webp",
+      "bytes": 6178,
+      "sha256": "d694fab02e36f0647684a16abb9cb08bd01f5a532dd0eae257a9e6215b9f43f5"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k4_ten.webp",
+      "bytes": 38590,
+      "sha256": "277044d2cd5acefbaf449c9027939cc69e471e3d86b5a520efa55b2077020c8d"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k4_ten_n.webp",
+      "bytes": 2836,
+      "sha256": "dc30a91522c6b3973cd9a445e36995910079f0a02dcadffca3e4085597713ac8"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k5_goz.webp",
+      "bytes": 2558,
+      "sha256": "a71922928e77caf00ff6d84676cf6ef678203cb8aec72945c335bb00d284aa20"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k5_kas.webp",
+      "bytes": 10772,
+      "sha256": "6727321c3e9c55d655840ab30e58d92e305dd38ff91d7ea4178807c511dea572"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k5_sac.webp",
+      "bytes": 268704,
+      "sha256": "12ee556981ed0d42bebb92eb77e5481980d7b5db2627cab3332896ea6abf09e0"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k5_sac_n.webp",
+      "bytes": 27888,
+      "sha256": "523fcad1ad950eb953d3fa3d449346016bddbd27658672dd1553648f983ce0b2"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k5_takim.webp",
+      "bytes": 42462,
+      "sha256": "a629ebbf5278673445b0ecf51223c74996c38bba4e92277545330f455bee9411"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k5_takim_n.webp",
+      "bytes": 4934,
+      "sha256": "8da3312b6cb6fc99058700eb78d00adc04c32f75aa2d40378de8a794af385b1e"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/doku/k7_kas.webp",
+      "bytes": 10896,
+      "sha256": "ccb35c2ebb605d16c0a322311b3a519695cd69303da37802c779d4b918d35fdb"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/e1-tel.json",
+      "bytes": 266958,
+      "sha256": "d4366945bb9bc48129f10255679c9820c5a2922d74f0f63d901a7ff56d279ded"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/e1.json",
+      "bytes": 814382,
+      "sha256": "20cb9f7aa59ded047e30695616e4118723741ca8506e3b678f9e832a02085313"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/e2-tel.json",
+      "bytes": 426558,
+      "sha256": "1e1e7002fa0ba19ecb9cbfafb46a7023c52bf29ac482cb444d042f5c0f0a11b8"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/e2.json",
+      "bytes": 941554,
+      "sha256": "6ca82026b7ba9f417deb0a0b9e4b5b1af220185a527f4ada69a31b21965fedbf"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/e3-tel.json",
+      "bytes": 259586,
+      "sha256": "873471c2f02c5a780f8eedcc4f38bccacc3b3d43dc5e86c11cd0d0f95645c518"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/e3.json",
+      "bytes": 954642,
+      "sha256": "9aa9fb7e98d7da81e0e3b57ffe4e97596eba4ca29b70e522849763414e3c8caf"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/ge1.json",
+      "bytes": 943390,
+      "sha256": "7bb8c132b804a0b389ee76f24c853e507204f9123f52167760ae91f8dd953e99"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/ge2.json",
+      "bytes": 931290,
+      "sha256": "4248dfbac17f56708db6456f9f7c6df1ec87c681ea629bc90ae061d488afa2ee"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/ge3.json",
+      "bytes": 991374,
+      "sha256": "b938a4b226998fcbd3b478d57f385a093d07d3d57ab3ed3e7c831f2ffb5e01a2"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k1-tel.json",
+      "bytes": 422078,
+      "sha256": "15be207d6328fb850df52b15b89012f55b623e93bbbbdeef5f72aa2162f35b20"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k1.json",
+      "bytes": 1039122,
+      "sha256": "dc772e2994ab74441836319f268e7d315d4bce26a7f763bdad99c392038b54dd"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k2-tel.json",
+      "bytes": 333322,
+      "sha256": "6c4104e0e4012cd2e116188ca48cf6e65166898e01d0636890c13dc5ce3a323e"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k2.json",
+      "bytes": 1059934,
+      "sha256": "a456cf4abe6df005cb89277d51208ca121d2f228206b46588dd7e64d3131109b"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k3-tel.json",
+      "bytes": 419466,
+      "sha256": "df024568d248e7e0655d991a36b0a0580e6fd11e9e45326b32db1149415799a8"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k3.json",
+      "bytes": 910018,
+      "sha256": "083c17a35f48cf6521d6013c7c6cb0de7f10bf1b3c361c6c6f7cbefdce59db35"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k4-tel.json",
+      "bytes": 260986,
+      "sha256": "160bf76afa9524e842a61c3e3114ef58345b2d2fee4c62318131fcc790b05d36"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k4.json",
+      "bytes": 920282,
+      "sha256": "33941dff43401679d99e46c83e5a2967a14538ad9ba7fd77dcccc5aaf88fc2ee"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k5-tel.json",
+      "bytes": 266958,
+      "sha256": "c5380b9870acfca41f36806635fc5671a51b7046830fddf96ca4103b9b5c5f6f"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k5.json",
+      "bytes": 982602,
+      "sha256": "e19fbdb6533448b77dd82f72f68aa01ee22bdac1428738c5f1bb8ad34121fdce"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k6-tel.json",
+      "bytes": 426558,
+      "sha256": "6e428a919bd8ac569d1106e62111ceccf0b165db604ceacf33efefceff244251"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k6.json",
+      "bytes": 1004354,
+      "sha256": "1a1999172b14bec8e30b3ea56056df2c910e58cf88d0122b0ef71c4da54df09d"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k7-tel.json",
+      "bytes": 266958,
+      "sha256": "0c557cea363166edbcd7a0667fd858f588e4ccf965eef1233bef5e07fa4e8ce5"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kisi/k7.json",
+      "bytes": 1028338,
+      "sha256": "6ce81d34f04faa32a6d6b43c842fb6241892ed11918d0756aa0ac63d635687af"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/karakter/kopek.json",
+      "bytes": 319763,
+      "sha256": "c785335e9ca97a3626fb083f10adb69b667190e5ff40c5c07368e71628ec10c3"
+    },
+    {
+      "path": "frontend/arcade/cvip-terminal/lock-config.js",
+      "bytes": 107,
+      "sha256": "6aea7c0404a001b6b873f12e9aaf723ba288a5ae8ea21bb642add6853cf095d8"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 1,
+  "id": "cvip-terminal",
+  "type": "desktop-app",
+  "entry": "./src/index.js",
+  "enabledByDefault": true,
+  "requires": [],
+  "provides": ["desktop-app"]
+}
