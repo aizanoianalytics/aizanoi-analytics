@@ -312,6 +312,7 @@ const ALLOWED_JSON = [
   /\/js\/v3\/apps\/browser\/manifest\.json$/,
   /\/js\/v3\/apps\/calculator\/manifest\.json$/,
   /\/js\/v3\/apps\/camera\/manifest\.json$/,
+  /\/js\/v3\/apps\/cvip-terminal\/manifest\.json$/,
   /\/js\/v3\/apps\/factory\/manifest\.json$/,
   /\/js\/v3\/apps\/football-centre\/manifest\.json$/,
   /\/js\/v3\/apps\/forge\/manifest\.json$/,
@@ -330,7 +331,9 @@ const ALLOWED_JSON = [
   /\/js\/v3\/apps\/web-editor\/manifest\.json$/,
   /\/js\/v3\/apps\/workspace\/manifest\.json$/,
   /\/js\/v3\/apps\/winamp\/manifest\.json$/,
-  // Explicit static arena rosters, not arbitrary JSON beneath arcade/.
+  // C-VIP Terminal's owner-supplied static scene, environment and character JSON; docs/cvip-terminal-import.json pins every byte.
+  /^frontend\/arcade\/cvip-terminal\/(?:bina\/(?:isik\/ortam_(?:gece|gunbatimi|gunduz)|katalog|mimari)|karakter\/(?:kopek|kisi\/(?:e[1-3]|ge[1-3]|k[1-7])(?:-tel)?))\.json$/,
+  // Explicit static arena rosters, not arbitrary JSON beneath arcade.
   /\/arcade\/snake-royale\/bots\.json$/,
   /\/arcade\/chess\/bots\.json$/,
   /\/arcade\/maze-chase\/bots\.json$/,

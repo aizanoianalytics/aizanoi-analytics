@@ -11,9 +11,11 @@ const repo = path.resolve(import.meta.dirname, '..');
 const wrapper = path.join(repo, 'scripts/ci/with-production-nginx.sh');
 const rendered = execFileSync('bash', [wrapper, '--print-config', '4174'], { encoding: 'utf8' });
 // The shell prints its own form of the path (/c/... under Git Bash), so take the root from the rendered file.
-const shellRoot = rendered.match(/^\s*root (.+)\/frontend;$/m)?.[1];
-assert.ok(shellRoot, 'the rendered config must name the frontend root');
-const native = (file) => path.join(repo, file.slice(shellRoot.length));
+const shellRoot = rendered.match(/^\s*root (.+);$/m)?.[1];
+assert.ok(shellRoot, 'the rendered config must name a frontend document root');
+const includeRoot = rendered.match(/^\s*include (.+)\/infra\/nginx\/snippets\/[^\s;]+;$/m)?.[1];
+assert.ok(includeRoot, 'the rendered config must resolve snippet paths from the repository root');
+const native = (file) => path.join(repo, path.relative(includeRoot, file));
 
 function tokenize(text) {
   return text.match(/#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[{};]|[^\s{};"']+/g).filter((token) => !token.startsWith('#'));
@@ -32,7 +34,7 @@ function parse(text) {
       else if (token === '{') { nodes.push({ words, body: block() }); words = []; }
       else words.push(token.replace(/^(["'])([\s\S]*)\1$/, '$2'));
     }
-    return nodes.flatMap((node) => (node.words[0] === 'include' && node.words[1].startsWith(shellRoot) ? parse(readFileSync(native(node.words[1]), 'utf8')) : [node]));
+    return nodes.flatMap((node) => (node.words[0] === 'include' && node.words[1].startsWith(includeRoot) ? parse(readFileSync(native(node.words[1]), 'utf8')) : [node]));
   };
   return block();
 }
@@ -128,7 +130,7 @@ test('retired and private paths answer with an error', () => {
 test('the CI wrapper serves the reference file: this checkout, no leftover placeholder, every snippet present', () => {
   assert.doesNotMatch(rendered.replace(/#[^\n]*/g, ''), /example\.com;|include snippets\//);
   assert.ok(server.some((node) => node.words.join(' ') === 'listen 127.0.0.1:4174'));
-  assert.ok(server.some((node) => node.words.join(' ') === `root ${shellRoot}/frontend`));
+  assert.ok(server.some((node) => node.words.join(' ') === `root ${shellRoot}`));
   const included = new Set([...rendered.matchAll(/include (\S+\.conf\.example);/g)].map((match) => match[1]));
   for (const file of included) assert.ok(existsSync(native(file)), file);
   const shipped = readdirSync(path.join(repo, 'infra/nginx/snippets'));

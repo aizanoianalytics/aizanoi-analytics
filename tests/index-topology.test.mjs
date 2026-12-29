@@ -41,7 +41,7 @@ test('major routers expose current independently maintained subsystems',()=>{
   assert.ok(read('analytics/index.md').includes('dashboards/new-hr-collection/'));
   assert.ok(read('infra/index.md').includes('nginx/'));
   const docs=read('docs/index.md');
-  for(const doc of ['README.md','HERMES_OPERATIONS.md','OPERATIONS.md','ACCESSIBILITY.md','FIELD_SYSTEM.md']){
+  for(const doc of ['README.md','HERMES_OPERATIONS.md','OPERATIONS.md','ACCESSIBILITY.md','FIELD_SYSTEM.md','CVIP_TERMINAL_IMPORT.md']){
     assert.ok(docs.includes(doc),`docs index is missing ${doc}`);
   }
 });

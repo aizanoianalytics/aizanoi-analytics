@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="C-VIP Terminal">
+  <title>C-VIP Terminal</title>
+  <rect width="64" height="64" rx="14" fill="#17242b"/>
+  <path d="M7 43h50v12H7z" fill="#283b40"/>
+  <path d="M11 40V29c0-7 6-12 13-12h14c9 0 15 6 15 15v8z" fill="#b96e45"/>
+  <path d="M17 29c0-4 3-7 7-7h14c5 0 8 3 8 8v10H17z" fill="#d9e7e5"/>
+  <path d="M22 25v15m10-15v15m10-15v15" stroke="#628087" stroke-width="2"/>
+  <path d="M5 51h54" stroke="#e9b285" stroke-width="2" stroke-linecap="round"/>
+  <path d="m28 48 4-5 4 5" fill="#f2c08c"/>
+</svg>
