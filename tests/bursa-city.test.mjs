@@ -29,7 +29,7 @@ test('the route document boots from one same-origin module with no inline script
   const html = read(path.join(ROUTE, 'index.html'));
   assert.doesNotMatch(html, /style="/, 'the site CSP forbids inline style attributes');
   assert.doesNotMatch(html, /\son[a-z]+="/, 'the site CSP forbids inline event handlers');
-  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
   assert.equal(scripts.length, 1, 'the page must boot from exactly one script');
   assert.match(scripts[0][1], /type="module"/);
   assert.match(scripts[0][1], /src="js\/main\.js"/);
