@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-30-hull-leeds-five-goal-rout",
+  "title": "Leeds climb to fourth with 5-0 rout that ends Hull's home unbeaten run",
+  "summary": "Leeds United won 5-0 at Hull City on Tuesday, ending the Tigers' unbeaten home record. Dominic Calvert-Lewin scored from the penalty spot in the fifth minute, James Justin and Nico Elvedi added first-half goals, and Anton Stach struck twice after the break to lift Daniel Farke's side to fourth in the Premier League.",
+  "category": "football",
+  "priority": 60,
+  "publishedAt": "2026-12-30T05:15:00Z",
+  "updatedAt": "2026-12-30T05:15:00Z",
+  "retrievedAt": "2026-12-30T05:15:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "premier-league",
+    "leeds-united",
+    "hull-city"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/football/2026/dec/29/hull-leeds-premier-league-match-report",
+      "publishedAt": "2026-12-29T22:00:00Z"
+    },
+    {
+      "publisher": "ESPN",
+      "url": "https://www.espn.com/soccer/scoreboard/_/league/eng.1/date/20261229",
+      "publishedAt": "2026-12-29T22:00:00Z"
+    }
+  ]
+}

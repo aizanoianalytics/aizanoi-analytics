@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-30-australian-writer-ai-allegations",
+  "title": "Australian writer's prize wins questioned over alleged generative AI use",
+  "summary": "Brisbane writer Kailum Graves, who won at least eight literary prizes in his debut year, has been accused of using generative AI, with a University of Queensland journal withdrawing two pieces and a prize organiser removing his winning story. Graves denies the allegations and says he used Grammarly as an editing aid; the Furphy Literary Award, which gave him A$15,000 in July, is reviewing its judging process.",
+  "category": "technology",
+  "priority": 58,
+  "publishedAt": "2026-12-30T05:15:00Z",
+  "updatedAt": "2026-12-30T05:15:00Z",
+  "retrievedAt": "2026-12-30T05:15:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "ai-detection",
+    "publishing",
+    "australia"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/technology/2026/dec/30/australian-writer-who-won-multiple-literary-prizes-in-his-debut-year-accused-of-wholesale-use-of-generative-ai",
+      "publishedAt": "2026-12-30T00:00:00Z"
+    },
+    {
+      "publisher": "BBC News",
+      "url": "https://www.bbc.com/news/articles/cjy55nv46xzpo",
+      "publishedAt": "2026-12-29T00:00:00Z"
+    }
+  ]
+}

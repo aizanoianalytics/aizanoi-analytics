@@ -6,7 +6,7 @@
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/about/</loc>
@@ -203,6 +203,10 @@
   <url>
     <loc>https://aizanoianalytics.com/news/weekly/2026-08-31/</loc>
     <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/2026-12-24/</loc>
@@ -695,6 +699,66 @@
   <url>
     <loc>https://aizanoianalytics.com/news/2026-08-24/</loc>
     <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/anthropic-umber-finch-removed/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/google-gemini-code-theft/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/singapore-cyberattack-wave/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/wall-street-big-tech-pullback/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/meta-wang-leaked-remarks/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/spacex-lunarlink-fcc-application/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/samsung-kospi-worst-quarter/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/dollar-high-fed-minutes/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/nhtsa-tesla-door-handle-probe/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/hull-leeds-five-goal-rout/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/oracle-broadcom-jalapeno-financing/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/australian-writer-ai-allegations/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/aws-bedrock-openai-codex-agents/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/everton-man-city-goalless/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://aizanoianalytics.com/news/2026-12-30/spurs-brighton-draw/</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/2026-12-24/anthropic-lean-quantum-topology-library/</loc>
@@ -8338,11 +8402,11 @@
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/category/ai/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/category/ai/2026-12/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/category/ai/2026-11/</loc>
@@ -8362,11 +8426,11 @@
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/category/technology/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/category/technology/2026-12/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/category/technology/2026-11/</loc>
@@ -8386,11 +8450,11 @@
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/category/economy-markets/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/category/economy-markets/2026-12/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/category/economy-markets/2026-11/</loc>
@@ -8410,11 +8474,11 @@
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/category/football/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/category/football/2026-12/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://aizanoianalytics.com/news/category/football/2026-11/</loc>

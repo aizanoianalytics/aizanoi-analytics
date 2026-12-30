@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-30-singapore-cyberattack-wave",
+  "title": "Singapore breach wave exposes data at lottery operator, bank and airport",
+  "summary": "Singapore Pools said unauthorised access to an identity-verification system exposed the names, identification numbers, addresses, birth dates and nationalities of about 494,000 customers, detected on Dec. 26. The disclosure follows a breach at Maybank Singapore that led to S$227,000 in unauthorised transfers and a Changi Airport Group incident affecting about 1.7 million passengers; Fortinet said it blocked 5.3 million threats against the financial sector in 30 days.",
+  "category": "technology",
+  "priority": 78,
+  "publishedAt": "2026-12-30T05:15:00Z",
+  "updatedAt": "2026-12-30T05:15:00Z",
+  "retrievedAt": "2026-12-30T05:15:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "singapore",
+    "cybersecurity",
+    "data-breach"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Channel NewsAsia",
+      "url": "https://www.channelnewsasia.com/singapore/singapore-pools-cybersecurity-data-leak-6741356",
+      "publishedAt": "2026-12-29T00:00:00Z"
+    },
+    {
+      "publisher": "The Straits Times",
+      "url": "https://www.straitstimes.com/singapore/singapore-pools-becomes-latest-victim-of-data-breach-almost-500k-customers-data-compromised",
+      "publishedAt": "2026-12-29T18:30:00Z"
+    },
+    {
+      "publisher": "The Straits Times",
+      "url": "https://www.straitstimes.com/business/5-3-million-cyberthreats-targeting-singapores-financial-sector-blocked-in-30-days-fortinet",
+      "publishedAt": "2026-12-30T02:11:00Z"
+    }
+  ]
+}
