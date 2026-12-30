@@ -113,12 +113,19 @@ export class Stunts {
     const y = v.pos.y + 0.6;
     let best = null;
     for (const e of [1, -1]) {
-      for (const off of [11, 8]) {
+      for (const off of [11, 8, 14]) {
         const [x, z] = [mid.x + c * off * e, mid.z - s * off * e];
         const ground = w.height(x, z, y + 1);
         const eye = Math.max(ground + 0.9, w.terrain(x, z) + 0.9, v.pos.y - 1.2);
         if (eye > y + 5) continue;
         let clear = true;
+        // No lamp post before the lens, nor on the way to the car.
+        for (let k = 0; k <= 0.8 && clear; k += 0.1) {
+          const [px, pz] = [x + (mid.x - x) * k, z + (mid.z - z) * k];
+          w.solid.near(px, pz, 1, null, (q) => {
+            if (q.y1 > eye + 0.3 && q.ref !== 'bush' && Math.hypot(q.x - px, q.z - pz) < q.r + 0.75) clear = false;
+          });
+        }
         for (const k of [0, 0.5, 1]) {
           const [tx, tz] = [v.pos.x + s * ahead * k, v.pos.z + c * ahead * k];
           const d = Math.hypot(tx - x, tz - z);
@@ -128,7 +135,7 @@ export class Stunts {
       }
     }
     if (!best) return;
-    this.shot = G.cam.shot({ from: best, to: [best[0] + s * 1.5, best[1] + 0.25, best[2] + c * 1.5], look: v, fov: 44, fovTo: 38, seconds: 9, ease: 'linear' });
+    this.shot = G.cam.shot({ from: best, to: [best[0] + s * 1.5, best[1] + 0.25, best[2] + c * 1.5], look: v, fov: 38, fovTo: 31, seconds: 5, ease: 'linear' });
     this.view = G.cam.still;
   }
   release() {

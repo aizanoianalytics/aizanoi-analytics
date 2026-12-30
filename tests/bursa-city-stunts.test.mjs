@@ -4,6 +4,7 @@ import {
   BAYS, BALANCE, Flight, JUMPS, KEEP, MOST, NEAR, RAMPS, SMOKE, Streak, TORN, cleared, flightOf, gates, jumpBook, keepCar, lipAngle,
   narrow, note, prize, rise, rivalPace, smoking, stakeFor, tear, trickName, turnBack, verdict, wheelie, yard,
 } from '../frontend/arcade/bursa-city/js/game/stuntrules.js';
+import { inCity } from '../frontend/arcade/bursa-city/js/world/bounds.js';
 
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} is not ${b}`);
 
@@ -13,6 +14,8 @@ test('ten to fourteen jumps, each with a name of its own, and well apart', () =>
   assert.equal(new Set(JUMPS.map((j) => j.name)).size, JUMPS.length);
   for (const a of JUMPS) {
     assert.ok(RAMPS[a.kind], a.id);
+    // The run-up and the landing lie inside the land one may drive on, or the player is turned back on the way.
+    for (const d of [-70, 0, 70]) assert.ok(inCity(a.x + Math.sin(a.h) * d, a.z + Math.cos(a.h) * d, 15), `${a.id} at ${d}`);
     for (const b of JUMPS) assert.ok(a === b || Math.hypot(a.x - b.x, a.z - b.z) > 100, `${a.id} ${b.id}`);
   }
 });

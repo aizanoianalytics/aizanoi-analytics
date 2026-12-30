@@ -301,7 +301,7 @@ export class Vehicle {
     const push = (this.control.lean ?? 0) > 0 && this.control.throttle > 0 && p?.stamina > 0.05;
     if (p) p.stamina = clamp(p.stamina + (push ? -0.05 : 0.05) * G.dt * 0.5, 0, 1);
     this.temper.fade = this.fade0 ??= this.temper.fade;
-    if (push) this.temper.fade *= 1.45;
+    if (push) this.temper.fade *= 1.3;
     return push ? 1.9 : 1.15;
   }
   /** A hop on two wheels, over a kerb say. */

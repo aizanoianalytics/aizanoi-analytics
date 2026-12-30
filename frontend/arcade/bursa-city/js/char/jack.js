@@ -39,7 +39,9 @@ export async function drag(who, v, d) {
   const to = { x: p.x, z: p.z };
   const from = { x: who.pos.x, z: who.pos.z };
   who.heading = Math.atan2(v.pos.x - who.pos.x, v.pos.z - who.pos.z);
-  who.play('pick_up', { from: 0.12, to: 0.62, rate: 1.5, fade: 0.12, full: true });
+  // Arms stretched out to him while he comes.
+  who.body.overlay('push', 0.4);
+  who.body.overTime = 0.6;
   d.bark?.('carjacked', 0) || d.say?.(BARKS.carjacked?.[Math.floor(rnd(0, BARKS.carjacked.length))]);
   const out = d.climbOut();
   if (d.busy) d.busy.rate = 3.4;
@@ -54,7 +56,8 @@ export async function drag(who, v, d) {
     await who.wait(0.05);
     if (d.gone) break;
   }
-  who.play('push', { from: 0.15, to: 0.75, rate: 1.9, fade: 0.08 });
+  who.body.overlay(null);
+  who.play('push', { from: 0.15, to: 0.6, rate: 1.9, fade: 0.08 });
   if (!d.gone) shove(who, v, d, 3.1);
   v.door('fl', true);
   await who.wait(0.3);
