@@ -4,6 +4,7 @@ import { G, hash } from '../core/g.js';
 import { patch } from '../gfx/shading.js';
 import { LAYER } from '../gfx/textures.js';
 import { Mesher } from '../gfx/mesher.js';
+import { releaseTexture } from '../gfx/release.js';
 import { propMaterial, M } from '../gfx/props.js';
 import { OWN, SHOPS, TRADES } from '../data/shops.js';
 import { Facades, F } from './facades.js';
@@ -30,6 +31,10 @@ export function buildBuildings(world) {
     if (t.walls.length || t.roofs.length)
       G.stream.add(x, z, x + T, z + T, 1000, () => [...wall(t.walls), ...roof(t.roofs)], (on) => flags.set(i, on));
   });
+  facades.settle = () => {
+    for (const t of tiles) t.walls = compact(t.walls);
+    facades.walls = facades.balconies = facades.late = facades.near = facades.steps = null;
+  };
   plain(world, group, flags);
   signs(world, group);
   return group;
@@ -95,6 +100,29 @@ function walls(facades, tileOf, world, group) {
     const part = new WallPart();
     for (const w of list) w.parapet ? parapet(part, w.b) : wall(part, w);
     return list.length ? [add(group, part.build(), mat)] : [];
+  };
+}
+
+const NUMBERS = ['ax', 'az', 'bx', 'bz', 'y0', 'y1', 'v0', 'v1', 'n', 'rows', 'start', 'bays', 'L', 'nx', 'nz', 'seed'];
+/** The walls of a tile as plain numbers: over a hundred thousand objects weigh ten times that. Read like the list itself. */
+function compact(list) {
+  const data = new Float64Array(list.length * NUMBERS.length);
+  list.forEach((w, i) => w.parapet || NUMBERS.forEach((k, j) => (data[i * NUMBERS.length + j] = w[k])));
+  const houses = list.map((w) => w.b), low = Uint8Array.from(list, (w) => +!!w.parapet);
+  const runs = list.some((w) => w.runs) ? list.map((w) => w.runs) : null;
+  return {
+    length: list.length,
+    *[Symbol.iterator]() {
+      for (let i = 0; i < low.length; i++) {
+        const b = houses[i];
+        if (low[i]) yield { b, parapet: true };
+        else {
+          const w = { b, c1: b.c1, c2: b.c2, runs: runs?.[i] };
+          for (let j = 0; j < NUMBERS.length; j++) w[NUMBERS[j]] = data[i * NUMBERS.length + j];
+          yield w;
+        }
+      }
+    },
   };
 }
 
@@ -547,7 +575,7 @@ function signs(world, group) {
     const s = SHOPS[type];
     drawSign(x, ...at, s, s.names[+n], s.sub[+n % s.sub.length], +n);
   }
-  const map = new THREE.CanvasTexture(c);
+  const map = releaseTexture(new THREE.CanvasTexture(c));
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
   const box = propMaterial({ key: 'sign', map, fs: { map_fragment: 'if (vMapUv.x < 0.) diffuseColor.rgb = vColor; diffuseColor.rgb *= .92;' } });
@@ -607,7 +635,9 @@ function signs(world, group) {
   for (const m of parts.values())
     if (!m.empty) {
       built.set(m, m.build());
+      built.get(m).userData.keep = true; // `resign` writes to it
       add(group, built.get(m), box, { cast: false, range: 260 });
+      m.p = m.n = m.t = m.c = m.e = m.i = null; // only its name is needed from here on
     }
 }
 

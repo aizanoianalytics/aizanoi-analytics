@@ -271,7 +271,7 @@ export async function arrayTexture(url, size, { srgb = false, cols = 1, count } 
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.magFilter = THREE.LinearFilter;
   t.generateMipmaps = true;
-  t.anisotropy = G.settings?.quality === 'low' ? 2 : 8;
+  t.anisotropy = /low/.test(G.settings?.quality) ? 2 : 8;
   t.onUpdate = () => (t.source.data.data = null);
   t.needsUpdate = true;
   return t;
@@ -283,6 +283,6 @@ export async function texture(url, { srgb = true, repeat = false } = {}) {
   const t = await loader.loadAsync(url);
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = G.settings?.quality === 'low' ? 2 : 8;
+  t.anisotropy = /low/.test(G.settings?.quality) ? 2 : 8;
   return t;
 }

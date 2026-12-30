@@ -3,6 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { G, seeded, hash, dist2, pick } from '../core/g.js';
 import { Mesher } from '../gfx/mesher.js';
 import { propMaterial, M } from '../gfx/props.js';
+import { releaseTexture } from '../gfx/release.js';
 import { U } from '../gfx/shading.js';
 import { SURF, along } from './data.js';
 import { inCity } from './bounds.js';
@@ -406,91 +407,117 @@ class Tiles {
     if (!this.map.has(k)) this.map.set(k, new Mesher({ extra: true }));
     return this.map.get(k);
   }
-  flush(group, mats, range, cast = true) {
+  meshes(group, mats, cast = true) {
+    const out = [];
     for (const [k, m] of this.map) {
       if (m.empty) continue;
       const mesh = new THREE.Mesh(m.build(), mats[k.split(':')[1]]);
       mesh.castShadow = cast;
       mesh.receiveShadow = true;
       mesh.matrixAutoUpdate = false;
+      group.add(mesh);
+      out.push(mesh);
+    }
+    return out;
+  }
+  flush(group, mats, range, cast = true) {
+    for (const mesh of this.meshes(group, mats, cast)) {
       mesh.userData.range = range;
       G.ranged.push(mesh);
-      group.add(mesh);
     }
   }
 }
 
+/** Thousands of walls in pieces of six metres at most: only those near the camera take shape. */
 function fences(world, group) {
-  const tiles = new Tiles();
-  for (const [index, [kind, p]] of world.walls.entries()) {
-    const tone = [[0.55, 0.52, 0.46], [0.42, 0.4, 0.37], [0.6, 0.5, 0.38], [0.5, 0.52, 0.5]][index % 4];
-    const iron = [[0.12, 0.12, 0.12], [0.08, 0.2, 0.12], [0.3, 0.3, 0.3], [0.7, 0.7, 0.68]][(index >> 2) % 4];
+  const parts = new Map();
+  for (const [index, [kind, p]] of world.walls.entries())
     for (let i = 2; i < p.length; i += 2) {
       const [ax, az, bx, bz] = [p[i - 2], p[i - 1], p[i], p[i + 1]];
       const total = Math.hypot(bx - ax, bz - az);
       if (total < 0.3) continue;
       const n = Math.ceil(total / 6);
-      const [tx, tz] = [(bx - ax) / total, (bz - az) / total];
       const height = kind === 3 ? 1.15 : kind === 0 ? 1.35 : kind === 1 ? 1.15 : 1.5;
       for (let k = 0; k < n; k++) {
-        const [q0, q1] = [(total * k) / n, (total * (k + 1)) / n];
-        const [x0, z0, x1, z1] = [ax + tx * q0, az + tz * q0, ax + tx * q1, az + tz * q1];
-        const [y0, y1] = [world.terrain(x0, z0) + 0.05, world.terrain(x1, z1) + 0.05];
-        const L = q1 - q0;
-        const m = (type) => tiles.at(x0, z0, type);
-        const wall = (h, t, type, uv) => beam(m(type), [x0, y0, z0], [x1, y1, z1], tx, tz, t, -0.5, h, uv);
-        const panel = (type, lo, hi, rep, up = 1) => m(type).quad([x0, y0 + lo, z0], [x1, y1 + lo, z1], [x1, y1 + hi, z1], [x0, y0 + hi, z0], L * rep, up);
-        const posts = (hi, c) => {
-          const o = m('plain');
-          o.data = M.iron;
-          o.color = c;
-          o.box(x0, y0 + hi / 2, z0, 0.06, hi, 0.06, '-y');
-        };
-        if (kind === 0) {
-          const w = m('plain');
-          w.data = M.plain;
-          w.color = tone;
-          wall(0.55, 0.2, 'plain');
-          const c = m('railing');
-          c.data = M.iron;
-          c.color = iron.map((v) => Math.min(1, v * 5));
-          panel('railing', 0.55, 1.35, 1);
-          posts(1.38, iron);
-        } else if (kind === 1) {
-          const c = m('railing');
-          c.data = M.iron;
-          c.color = iron.map((v) => Math.min(1, v * 5));
-          panel('railing', 0.05, 1.15, 0.9);
-          posts(1.2, iron);
-        } else if (kind === 2) {
-          const w = m('plain');
-          w.data = M.plain;
-          w.color = tone;
-          wall(0.3, 0.18, 'plain');
-          const c = m('fence');
-          c.data = M.iron;
-          c.color = [0.8, 0.8, 0.8];
-          panel('fence', 0.3, 1.5, 1.8, 2.2);
-          posts(1.55, [0.35, 0.36, 0.36]);
-        } else {
-          const h = m('hedge');
-          h.data = M.plain;
-          h.color = [1, 1, 1].map((v) => v * (0.75 + 0.25 * hash(index)));
-          wall(1.1, 0.6, 'hedge');
-          const tips = m('hedgetips');
-          tips.data = M.plain;
-          tips.color = h.color;
-          for (const [s, lean] of [[-0.29, -0.035], [-0.1, 0.03], [0.1, -0.03], [0.29, 0.035]]) {
-            const [ox, oz] = [-tz * s, tx * s];
-            sprigs(tips, [x0 + ox, y0 + 1.09, z0 + oz], [x1 + ox, y1 + 1.09, z1 + oz], [-tz * lean, tx * lean], 0.12, s * 7);
-          }
-        }
+        const q = (total * k) / n;
+        const key = tileOf(ax + ((bx - ax) / total) * q, az + ((bz - az) / total) * q);
+        (parts.get(key) ?? parts.set(key, []).get(key)).push(index, i, k);
       }
       const lo = Math.min(world.terrain(ax, az), world.terrain(bx, bz));
       world.solid.addSeg(ax, az, bx, bz, lo - 1, Math.max(world.terrain(ax, az), world.terrain(bx, bz)) + height, kind === 3 ? 'hedge' : kind ? 'fence' : 'wall');
     }
+  for (const [key, list] of parts) {
+    const [x, z] = [Math.floor(key / 1000) * T - 8000, (key % 1000) * T - 8000];
+    // The last piece of a wall reaches over the edge of its tile.
+    G.stream.add(x - 6, z - 6, x + T + 6, z + T + 6, 210, () => {
+      const tiles = new Tiles();
+      for (let q = 0; q < list.length; q += 3) piece(world, tiles, list[q], list[q + 1], list[q + 2]);
+      return tiles.meshes(group, G.mats);
+    });
   }
-  tiles.flush(group, G.mats, 210);
+}
+
+/** Piece `k` of the wall between points i - 2 and i. */
+function piece(world, tiles, index, i, k) {
+  const [kind, p] = world.walls[index];
+  const tone = [[0.55, 0.52, 0.46], [0.42, 0.4, 0.37], [0.6, 0.5, 0.38], [0.5, 0.52, 0.5]][index % 4];
+  const iron = [[0.12, 0.12, 0.12], [0.08, 0.2, 0.12], [0.3, 0.3, 0.3], [0.7, 0.7, 0.68]][(index >> 2) % 4];
+  const [ax, az, bx, bz] = [p[i - 2], p[i - 1], p[i], p[i + 1]];
+  const total = Math.hypot(bx - ax, bz - az);
+  const n = Math.ceil(total / 6);
+  const [tx, tz] = [(bx - ax) / total, (bz - az) / total];
+  const [q0, q1] = [(total * k) / n, (total * (k + 1)) / n];
+  const [x0, z0, x1, z1] = [ax + tx * q0, az + tz * q0, ax + tx * q1, az + tz * q1];
+  const [y0, y1] = [world.terrain(x0, z0) + 0.05, world.terrain(x1, z1) + 0.05];
+  const L = q1 - q0;
+  const m = (type) => tiles.at(x0, z0, type);
+  const wall = (h, t, type, uv) => beam(m(type), [x0, y0, z0], [x1, y1, z1], tx, tz, t, -0.5, h, uv);
+  const panel = (type, lo, hi, rep, up = 1) => m(type).quad([x0, y0 + lo, z0], [x1, y1 + lo, z1], [x1, y1 + hi, z1], [x0, y0 + hi, z0], L * rep, up);
+  const posts = (hi, c) => {
+    const o = m('plain');
+    o.data = M.iron;
+    o.color = c;
+    o.box(x0, y0 + hi / 2, z0, 0.06, hi, 0.06, '-y');
+  };
+  if (kind === 0) {
+    const w = m('plain');
+    w.data = M.plain;
+    w.color = tone;
+    wall(0.55, 0.2, 'plain');
+    const c = m('railing');
+    c.data = M.iron;
+    c.color = iron.map((v) => Math.min(1, v * 5));
+    panel('railing', 0.55, 1.35, 1);
+    posts(1.38, iron);
+  } else if (kind === 1) {
+    const c = m('railing');
+    c.data = M.iron;
+    c.color = iron.map((v) => Math.min(1, v * 5));
+    panel('railing', 0.05, 1.15, 0.9);
+    posts(1.2, iron);
+  } else if (kind === 2) {
+    const w = m('plain');
+    w.data = M.plain;
+    w.color = tone;
+    wall(0.3, 0.18, 'plain');
+    const c = m('fence');
+    c.data = M.iron;
+    c.color = [0.8, 0.8, 0.8];
+    panel('fence', 0.3, 1.5, 1.8, 2.2);
+    posts(1.55, [0.35, 0.36, 0.36]);
+  } else {
+    const h = m('hedge');
+    h.data = M.plain;
+    h.color = [1, 1, 1].map((v) => v * (0.75 + 0.25 * hash(index)));
+    wall(1.1, 0.6, 'hedge');
+    const tips = m('hedgetips');
+    tips.data = M.plain;
+    tips.color = h.color;
+    for (const [s, lean] of [[-0.29, -0.035], [-0.1, 0.03], [0.1, -0.03], [0.29, 0.035]]) {
+      const [ox, oz] = [-tz * s, tx * s];
+      sprigs(tips, [x0 + ox, y0 + 1.09, z0 + oz], [x1 + ox, y1 + 1.09, z1 + oz], [-tz * lean, tx * lean], 0.12, s * 7);
+    }
+  }
 }
 
 /** Wall between two points, following the ground; uv in metres. */
@@ -524,7 +551,7 @@ export function atlas(cols, cw, ch, n, draw) {
     draw(x, i, cw, ch);
     x.restore();
   }
-  const map = new THREE.CanvasTexture(c);
+  const map = releaseTexture(new THREE.CanvasTexture(c));
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
   return { map, uv: (i) => [((i % cols) + 0.004) / cols, 1 - (Math.floor(i / cols) + 0.99) / rows, 0.992 / cols, 0.98 / rows] };
@@ -543,24 +570,50 @@ export const face = (m, w, h, y, z, [u, v, du, dv], back = true) => {
   if (back) m.quad([w / 2, y - h / 2, -z], [-w / 2, y - h / 2, -z], [-w / 2, y + h / 2, -z], [w / 2, y + h / 2, -z], du, dv, u, v);
 };
 
-/** Street name plates where named streets meet, and the blue boards over the main roads. */
-function plates(world, group) {
-  const names = [...new Set(world.roads.map((r) => r.name).filter(Boolean))];
-  const small = atlas(6, 340, 64, names.length, (x, i, w, h) => {
-    x.fillStyle = '#11458f';
-    x.fillRect(0, 0, w, h);
-    x.strokeStyle = '#fff';
+/**
+ * The names of streets, one byte per pixel: how white it is. In colour, and with every street of the map on it, the same
+ * sheet took 170 MB, and phones shrank it until nobody could read it.
+ */
+function nameSheet(names) {
+  const max = G.renderer.capabilities.maxTextureSize;
+  const small = /low/.test(G.settings.quality) || Math.ceil(names.length / Math.floor(max / 340)) * 64 > max;
+  const [w, h] = small ? [170, 32] : [340, 64];
+  const cols = Math.min(Math.floor(max / w), Math.max(6, Math.ceil(Math.sqrt((names.length * h) / w))));
+  const rows = Math.max(1, Math.ceil(names.length / cols));
+  const out = new Uint8Array(cols * w * rows * h);
+  // Edges are blended as a screen would do it, and kept as light.
+  const light = (v) => ((v + 0.055) / 1.055) ** 2.4;
+  const blue = light(0x45 / 255);
+  const ink = Uint8Array.from({ length: 256 }, (_, i) => Math.round((255 * (light(0x45 / 255 + ((1 - 0x45 / 255) * i) / 255) - blue)) / (1 - blue)));
+  const c = new OffscreenCanvas(cols * w, h);
+  const x = c.getContext('2d', { willReadFrequently: true });
+  for (let r = 0; r < rows; r++) {
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.fillStyle = '#000';
+    x.fillRect(0, 0, c.width, h);
+    x.strokeStyle = x.fillStyle = '#fff';
     x.lineWidth = 3;
-    x.strokeRect(5, 5, w - 10, h - 10);
-    x.fillStyle = '#fff';
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.font = 'bold 30px Arial, sans-serif';
-    x.fillText(names[i].replace('Caddasi', 'Caddesi').toLocaleUpperCase('tr'), w / 2, h / 2 + 1, w - 26);
-  });
-  const mats = { small: signMaterial('small', small.map) };
+    for (let i = 0; i < cols && r * cols + i < names.length; i++) {
+      x.setTransform(w / 340, 0, 0, h / 64, i * w, 0);
+      x.strokeRect(5, 5, 330, 54);
+      x.fillText(names[r * cols + i].replace('Caddasi', 'Caddesi').toLocaleUpperCase('tr'), 170, 33, 314);
+    }
+    const d = x.getImageData(0, 0, c.width, h).data;
+    for (let i = 0, o = r * h * c.width; i < d.length; i += 4) out[o++] = ink[d[i]];
+  }
+  const map = releaseTexture(new THREE.DataTexture(out, cols * w, rows * h, THREE.RedFormat));
+  Object.assign(map, { flipY: true, unpackAlignment: 1, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 8, needsUpdate: true });
+  return { map, uv: (i) => [((i % cols) + 0.004) / cols, 1 - (Math.floor(i / cols) + 0.99) / rows, 0.992 / cols, 0.98 / rows] };
+}
+
+/** Street name plates where named streets meet, and the blue boards over the main roads. */
+function plates(world, group) {
   const tiles = new Tiles();
   const done = [];
+  const poles = [];
   world.out.forEach((arms, n) => {
     const all = [...arms.map((e) => ({ road: e.road, s: Math.min(1, e.road.length) * e.dir })), ...world.incoming(n).map((road) => ({ road, s: -1 }))];
     const streets = [...new Map(all.filter((e) => e.road.name && e.road.cls !== 'trunk').map((e) => [e.road.name, e])).values()];
@@ -575,25 +628,34 @@ function plates(world, group) {
       if (![SURF.walk, SURF.paved].includes(world.surface(px, pz))) continue;
       done.push([x, z]);
       const y = world.height(px, pz);
-      const m = tiles.at(px, pz, 'small');
-      m.at(px, y, pz, 0, () => {
-        solid(m, () => {
-          m.data = M.steel;
-          m.color = [0.4, 0.41, 0.42];
-          m.tube(0, 0, 0, 0.035, 0.035, 2.75, 6);
-        });
-      });
-      streets.slice(0, 2).forEach(({ road, s }, i) => {
-        const [, , tx, tz] = along(road, s < 0 ? road.length : 0);
-        m.at(px, y, pz, Math.atan2(tx, tz) + Math.PI / 2, () => {
-          m.data = [0, 0.4, 0.1, 0.02];
-          face(m, 0.95, 0.19, 2.6 - i * 0.22, 0.045, small.uv(names.indexOf(road.name)));
-        });
-      });
+      poles.push([px, y, pz, streets.slice(0, 2)]);
       world.solid.addPost(px, pz, 0.06, y - 1, y + 2.7, 'sign');
       break;
     }
   });
+  const names = [...new Set(poles.flatMap((p) => p[3].map((e) => e.road.name)))];
+  const sheet = nameSheet(names);
+  const at = new Map(names.map((name, i) => [name, sheet.uv(i)]));
+  const mats = { small: propMaterial({ key: 'mapsign-small', map: sheet.map, fs: { '-map_fragment': `
+diffuseColor.rgb *= mix(vec3(.0056, .0595, .2747), vec3(1.), texture2D(map, vMapUv).r);
+if (vMapUv.x < 0.) diffuseColor = vec4(vColor, 1.);` } }) };
+  for (const [px, y, pz, streets] of poles) {
+    const m = tiles.at(px, pz, 'small');
+    m.at(px, y, pz, 0, () => {
+      solid(m, () => {
+        m.data = M.steel;
+        m.color = [0.4, 0.41, 0.42];
+        m.tube(0, 0, 0, 0.035, 0.035, 2.75, 6);
+      });
+    });
+    streets.forEach(({ road, s }, i) => {
+      const [, , tx, tz] = along(road, s < 0 ? road.length : 0);
+      m.at(px, y, pz, Math.atan2(tx, tz) + Math.PI / 2, () => {
+        m.data = [0, 0.4, 0.1, 0.02];
+        face(m, 0.95, 0.19, 2.6 - i * 0.22, 0.045, at.get(road.name));
+      });
+    });
+  }
   tiles.flush(group, mats, 150);
 
   // Boards on the ring road and the avenues: [lines, colour].

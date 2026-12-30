@@ -155,7 +155,17 @@ export class Mesher {
     g.setAttribute('normal', new THREE.BufferAttribute(n, 3, true));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.t, 2));
     g.setAttribute('color', new THREE.BufferAttribute(c, 3, true));
-    if (this.e) g.setAttribute('extra', new THREE.Float32BufferAttribute(this.e, 4));
+    if (this.e) {
+      // Shares of one, nearly always: a byte each will do.
+      const e = new Uint8Array(this.e.length);
+      let fits = true;
+      for (let k = 0; fits && k < e.length; k++) {
+        const v = this.e[k];
+        if (!(v >= 0 && v <= 1)) fits = false;
+        e[k] = Math.round(v * 255);
+      }
+      g.setAttribute('extra', fits ? new THREE.BufferAttribute(e, 4, true) : new THREE.Float32BufferAttribute(this.e, 4));
+    }
     const Index = this.count > 65535 ? Uint32Array : Uint16Array;
     g.setIndex(new THREE.BufferAttribute(new Index(this.i), 1));
     g.computeBoundingSphere();

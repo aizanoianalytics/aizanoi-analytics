@@ -108,7 +108,7 @@ export class Post {
       }
     // The detailed houses and the first car on the road come later still.
     const speck = new THREE.PlaneGeometry(1, 1);
-    for (const mat of [G.mats?.walls, G.mats?.roofs]) if (mat) extras.add(Object.assign(new THREE.Mesh(speck, mat), { castShadow: true }));
+    for (const name of ['walls', 'roofs', 'plain', 'railing', 'fence', 'hedge', 'hedgetips']) if (G.mats?.[name]) extras.add(Object.assign(new THREE.Mesh(speck, G.mats[name]), { castShadow: true, receiveShadow: true }));
     const car = Object.keys(Models.list)[0];
     if (car) extras.add(new Look(car).group);
     const trains = ['metro_a', 'metro_b'].map((id) => railLook(extras, id, 0));

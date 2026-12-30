@@ -13,7 +13,7 @@ export class Store {
   /** `matrix`: 16 numbers, column by column; `color`: 0..1 rgb or null for white. */
   add(matrix, color) {
     const { n } = this;
-    if ((n + 1) * 16 > this.m.length) this.resize(n * 2);
+    if ((n + 1) * 16 > this.m.length) this.resize(Math.max(4, n * 2));
     this.m.set(matrix, n * 16);
     this.lo = Math.min(this.lo, matrix[13]);
     this.hi = Math.max(this.hi, matrix[13]);
@@ -49,6 +49,23 @@ export class Store {
     const { n } = this;
     mesh.instanceMatrix.array.set(this.m.length === n * 16 ? this.m : this.m.subarray(0, n * 16), to * 16);
     mesh.instanceColor.array.set(this.c.length === n * 3 ? this.c : this.c.subarray(0, n * 3), to * 3);
+  }
+}
+
+/** Everything is in its place: the tiles of a kind move side by side into one piece of memory. Tens of thousands of small
+ *  arrays cost more in bookkeeping than in numbers. A tile that grows later takes a piece of its own again. */
+export function pack(stores) {
+  let n = 0;
+  for (const s of stores) n += s.n;
+  const [m, c] = [new Float32Array(n * 16), new Float32Array(n * 3)];
+  let o = 0;
+  for (const s of stores) {
+    const e = o + s.n;
+    m.set(s.m.subarray(0, s.n * 16), o * 16);
+    c.set(s.c.subarray(0, s.n * 3), o * 3);
+    s.m = m.subarray(o * 16, e * 16);
+    s.c = c.subarray(o * 3, e * 3);
+    o = e;
   }
 }
 

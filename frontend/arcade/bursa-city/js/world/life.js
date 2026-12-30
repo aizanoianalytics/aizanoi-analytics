@@ -194,6 +194,7 @@ export function buildLife(world) {
   flagsAcross(life);
   life.weed();
   life.stream(group);
+  life.ground = life.cars = life.up = life.fronts = life.blades = life.floors = null; // what was asked while things found their places
   return group;
 }
 

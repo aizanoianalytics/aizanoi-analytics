@@ -72,12 +72,13 @@ function lampMap(world) {
     }
 
   const shade = new Float32Array(W * H);
+  const { surf, sw } = world;
   for (let j = 0; j < H; j++)
     for (let i = 0; i < W; i++) {
-      const o = j * Q * world.sw + i * Q;
+      const o = j * Q * sw + i * Q;
       let n = 0;
-      for (let b = 0; b < Q; b++) for (let a = 0; a < Q; a++) if (world.surf[o + b * world.sw + a] === 10) n++;
-      shade[j * W + i] = n / (Q * Q);
+      for (let b = 0, q = o; b < Q; b++, q += sw) n += (surf[q] === 10) + (surf[q + 1] === 10) + (surf[q + 2] === 10);
+      if (n) shade[j * W + i] = n / (Q * Q);
     }
   blur(shade);
   blur(shade);
@@ -85,9 +86,11 @@ function lampMap(world) {
   for (let i = 0; i < W * H; i++) {
     // Where several lamps meet the light levels off but keeps its colour, instead of turning into a flat white patch.
     const m = Math.max(light[i * 3], light[i * 3 + 1], light[i * 3 + 2]);
-    const k3 = m > 0 ? (0.72 * (1 - Math.exp(-1.35 * m))) / m : 0;
-    for (let k = 0; k < 3; k++) out[i * 4 + k] = Math.sqrt(light[i * 3 + k] * k3) * 255;
-    out[i * 4 + 3] = 255 * (1 - 0.62 * Math.min(1, shade[i] * 1.15));
+    if (m > 0) {
+      const k3 = (0.72 * (1 - Math.exp(-1.35 * m))) / m;
+      for (let k = 0; k < 3; k++) out[i * 4 + k] = Math.sqrt(light[i * 3 + k] * k3) * 255;
+    }
+    out[i * 4 + 3] = shade[i] ? 255 * (1 - 0.62 * Math.min(1, shade[i] * 1.15)) : 255;
   }
   const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat);
   t.minFilter = t.magFilter = THREE.LinearFilter;
@@ -117,18 +120,25 @@ function headMap(world) {
 
 /** Mean of three neighbours, along and across. */
 function blur(a) {
-  const run = (n, m, along, across) => {
-    for (let k = 0; k < m; k++) {
-      let before = a[k * across];
-      let here = before;
-      for (let i = 0, o = k * across; i < n; i++, o += along) {
-        const after = i < n - 1 ? a[o + along] : here;
-        a[o] = (before + here + after) / 3;
-        before = here;
-        here = after;
-      }
+  for (let j = 0; j < H; j++) {
+    const e = (j + 1) * W;
+    let before = a[j * W], here = before;
+    for (let o = j * W; o < e; o++) {
+      const after = o + 1 < e ? a[o + 1] : here;
+      a[o] = (before + here + after) / 3;
+      before = here;
+      here = after;
     }
-  };
-  run(W, H, 1, W);
-  run(H, W, W, 1);
+  }
+  // Down the columns, but walked along the rows: jumping through memory would take five times as long.
+  const before = a.slice(0, W), here = a.slice(0, W);
+  for (let j = 0; j < H; j++) {
+    const o = j * W, last = j === H - 1;
+    for (let i = 0; i < W; i++) {
+      const after = last ? here[i] : a[o + W + i];
+      a[o + i] = (before[i] + here[i] + after) / 3;
+      before[i] = here[i];
+      here[i] = after;
+    }
+  }
 }

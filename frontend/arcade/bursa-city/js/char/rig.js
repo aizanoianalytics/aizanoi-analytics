@@ -114,13 +114,15 @@ async function loadModel(id, index) {
   // The two whose eyes one looks through have their own arms before them.
   if (id === 'kerem' || id === 'defne') smooth(geo.near, BONES.map((n) => (/^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)_/.test(n) ? 1 : 0)));
   const pictures = await Promise.all([createImageBitmap(j.blob(0)), ...index.variants.map((v, i) => get(`${id}_v${i + 1}.webp`).then((r) => r.blob()).then((b) => createImageBitmap(b)))]);
-  const size = pictures[0].width;
+  // On the small steps nobody is drawn larger than half of that.
+  const size = pictures[0].width / (/low/.test(G.settings.quality) ? 2 : 1);
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size * pictures.length;
   const c = canvas.getContext('2d');
   pictures.forEach((p, i) => c.drawImage(p, 0, i * size, size, size));
-  const map = new THREE.CanvasTexture(canvas);
+  for (const p of pictures) p.close();
+  const map = releaseTexture(new THREE.CanvasTexture(canvas));
   map.flipY = false;
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;

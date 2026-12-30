@@ -19,9 +19,13 @@ import { buildMaps } from '../gfx/maps.js';
 import { loadTextures } from '../gfx/textures.js';
 import { Field } from '../gfx/field.js';
 import { Stream, detail } from './stream.js';
+import { releaseTexture, releaseTree } from '../gfx/release.js';
+import { U } from '../gfx/shading.js';
 
 const box = new THREE.Box3();
 const near = new THREE.Vector3();
+/** Groups whose geometry nobody reads or changes once it is built. */
+const STILL = new Set(['ground', 'buildings', 'estates', 'dressing', 'landmarks', 'streets', 'life', 'stops']);
 
 export class City {
   async load(progress = () => {}) {
@@ -58,6 +62,11 @@ export class City {
     progress(0.95);
     await breathe();
     for (const m of G.ranged) m.userData.box = box.setFromObject(m).clone();
+    // From here on everything stands where it stands: what was only needed to find the places goes.
+    world.settle();
+    world.facades.settle();
+    for (const g of G.scene.children) if (STILL.has(g.name)) releaseTree(g);
+    for (const u of [U.uLampMap, U.uHeadMap, U.uHeightMap]) releaseTexture(u.value);
     progress(1);
   }
 

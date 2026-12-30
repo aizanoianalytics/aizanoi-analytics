@@ -182,7 +182,7 @@ function makeAtlasTex(srgb) {
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.magFilter = THREE.LinearFilter;
-  t.anisotropy = G.settings?.quality === 'low' ? 2 : 8;
+  t.anisotropy = /low/.test(G.settings?.quality) ? 2 : 8;
   return t;
 }
 

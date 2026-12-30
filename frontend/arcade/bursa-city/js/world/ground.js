@@ -4,6 +4,7 @@ import { G, seeded, clamp, lerp } from '../core/g.js';
 import { patch, U } from '../gfx/shading.js';
 import { LAYER } from '../gfx/textures.js';
 import { Mesher } from '../gfx/mesher.js';
+import { releaseTexture } from '../gfx/release.js';
 import { along } from './data.js';
 import { Flags } from './stream.js';
 import { inCity } from './bounds.js';
@@ -220,12 +221,25 @@ function plain(world, group, flags) {
   const lit = Float64Array.from({ length: 256 * 3 }, (_, i) => ((FAR_TONES[Math.floor(i / 3)] ?? FAR_TONES[9])[i % 3] / 255) ** 2.2);
   const surf = world.surf;
   const d = new Uint8Array(w * h * 4);
+  // Most squares are one surface all through: their colour is known beforehand.
+  const whole = new Uint32Array(256);
+  const one = new Uint8Array(whole.buffer);
+  for (let t = 0; t < 256; t++) one.set([0, 1, 2].map((k) => 255 * ((lit[t * 3 + k] * Q * Q) / (Q * Q)) ** (1 / 2.2)).concat(255), t * 4);
+  const out = new Uint32Array(d.buffer);
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++) {
+      const s = j * Q * world.sw + i * Q;
+      const first = surf[s];
+      let same = true;
+      for (let b = 0, q = s; same && b < Q; b++, q += world.sw) same = surf[q] === first && surf[q + 1] === first && surf[q + 2] === first && surf[q + 3] === first;
+      if (same) {
+        out[j * w + i] = whole[first];
+        continue;
+      }
       let [r, g, l] = [0, 0, 0];
       for (let b = 0; b < Q; b++)
         for (let a = 0; a < Q; a++) {
-          const t = surf[(j * Q + b) * world.sw + i * Q + a] * 3;
+          const t = surf[s + b * world.sw + a] * 3;
           r += lit[t];
           g += lit[t + 1];
           l += lit[t + 2];
@@ -236,7 +250,7 @@ function plain(world, group, flags) {
       d[o + 2] = 255 * (l / (Q * Q)) ** (1 / 2.2);
       d[o + 3] = 255;
     }
-  const map = new THREE.DataTexture(d, w, h, THREE.RGBAFormat);
+  const map = releaseTexture(new THREE.DataTexture(d, w, h, THREE.RGBAFormat));
   map.colorSpace = THREE.SRGBColorSpace;
   map.minFilter = THREE.LinearMipmapLinearFilter;
   map.magFilter = THREE.LinearFilter;
