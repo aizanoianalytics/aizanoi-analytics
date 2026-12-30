@@ -83,24 +83,13 @@ export function side(dx, dz, yaw) {
   return Math.abs(a) < Math.PI / 4 ? 'ahead' : Math.abs(a) > Math.PI * 0.75 ? 'behind you' : a > 0 ? 'on your right' : 'on your left';
 }
 
-/** The train the green ring stands for: one that is here, the nearer first, or else the next to come. It stays with `last` while that can be caught. */
-export function ringRow(rows, last) {
-  const at = (r) => (r.next.here ? r.metres / 1000 : 1 + r.next.eta);
-  const seen = rows.filter((r) => r.next && r.metres != null && (r.next.here ? r.next.left > r.metres / 5 : r.next.eta < 25));
-  return seen.find((r) => r.name === last) ?? (seen.length ? seen.reduce((a, b) => (at(b) < at(a) ? b : a)) : null);
-}
-
-/** Both directions on one line, the one that comes first in front. `ring`: the ring shows its door, `metres` away. */
+/** Both directions on one line, the one that comes first in front. `metres`: how far off the ring at its nearest door is. */
 export function platformText(rows) {
   return [...rows].sort((a, b) => (a.next?.at ?? Infinity) - (b.next?.at ?? Infinity)).map((row) => {
-    const { name, next, where } = row;
+    const { name, next, where, metres } = row;
     if (rests(row)) return `${name}: no more trains tonight`;
-    if (row.ring) {
-      const spot = row.metres < 2.5 ? 'wait here' : `green ring, ${Math.round(row.metres)} m ${where}`;
-      return next.here ? `${name} is here: ${spot}` : next.eta < 1 ? `${name} arriving: ${spot}` : `${name} in ${clean(next.eta)} s: ${spot}`;
-    }
-    if (next.here) return `${name} is here, ${where}`;
-    return next.eta < 4 ? `${name} arriving ${where}` : `${name} in ${clean(next.eta)} s ${where}`;
+    const spot = metres < 2.2 ? 'wait here' : `ring\u00a0${Math.round(metres)}\u00a0m ${where}`;
+    return `${name} ${next.here ? 'is here' : next.eta < 1 ? 'arriving' : `in ${clean(next.eta)} s`}: ${spot}`;
   }).join(' · ');
 }
 
@@ -197,7 +186,9 @@ export function step(net, { d, next }, pos, wide = 5, feet = []) {
     const t = Math.min(1, Math.max(0, len ? ((pos.x - p.x) * (q.x - p.x) + (pos.z - p.z) * (q.z - p.z)) / (len * len) : 0));
     const off = Math.hypot(p.x + (q.x - p.x) * t - pos.x, p.z + (q.z - p.z) * t - pos.z);
     const dy = Math.abs(p.y + (q.y - p.y) * t - pos.y);
-    if (off > (steep(p, q, len) ? 1.3 : wide) || dy > 1.3) continue;
+    // On the steps of a wide flight, or beside a narrow one?
+    const room = !steep(p, q, len) ? wide : dy < 0.3 && pos.y > Math.min(p.y, q.y) + 0.5 ? 1.8 : 1.3;
+    if (off > room || dy > 1.3) continue;
     const cost = off * 2 + dy * 10; // the platform beside the stairs is on the other side of a railing
     offer(cost + len * t + d[a], a);
     offer(cost + len * (1 - t) + d[b], b);

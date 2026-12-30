@@ -36,23 +36,13 @@ test('the platform says seconds and sides', () => {
   assert.equal(flow.side(-5, 0, 0), 'on your right'); // forward is +z, so the right hand is at -x
   assert.equal(flow.side(5, 0, 0), 'on your left');
   assert.equal(flow.side(0, -5, 0), 'behind you');
-  const text = flow.platformText([{ name: 'M2 A', next: { at: 41, eta: 41 }, where: 'on your right' }, { name: 'M2 B', next: { at: 25, eta: 25 }, where: 'on your left' }]);
-  assert.equal(text, 'M2 B in 25 s on your left · M2 A in 41 s on your right');
-});
-
-test('the ring stands for a train that is here, else for the next to come', () => {
-  const here = { name: 'M2 A', next: { at: 0, eta: 0, left: 20, here: true }, metres: 30, where: 'ahead' };
-  const soon = { name: 'M2 B', next: { at: 12, eta: 12, left: 38, here: false }, metres: 4, where: 'behind you' };
-  const late = { name: 'M2 C', next: { at: 40, eta: 40, left: 66, here: false }, metres: 1, where: 'ahead' };
-  assert.equal(flow.ringRow([soon, here, late]), here);
-  assert.equal(flow.ringRow([late, soon]), soon);
-  assert.equal(flow.ringRow([late]), null);
-  const near = { ...here, name: 'M2 D', metres: 3 };
-  assert.equal(flow.ringRow([here, near]), near);
-  assert.equal(flow.ringRow([here, near], 'M2 A'), here, 'the ring does not jump while somebody walks to it');
-  assert.equal(flow.ringRow([{ ...here, next: { ...here.next, left: 3 } }, soon]), soon, 'too far for its last seconds');
-  assert.equal(flow.platformText([{ ...here, ring: true }, soon]), 'M2 A is here: green ring, 30 m ahead · M2 B in 12 s behind you');
-  assert.equal(flow.platformText([{ ...soon, ring: true, metres: 1 }]), 'M2 B in 12 s: wait here');
+  const text = flow.platformText([
+    { name: 'M2 A', next: { at: 41, eta: 41 }, where: 'on your right', metres: 14 },
+    { name: 'M2 B', next: { at: 25, eta: 25 }, where: 'on your left', metres: 1 },
+  ]);
+  assert.equal(text, 'M2 B in 25 s: wait here · M2 A in 41 s: ring\u00a014\u00a0m on your right');
+  assert.equal(flow.platformText([{ name: 'M2 A', next: { at: 41, eta: 0, here: true }, where: 'ahead', metres: 5 }]), 'M2 A is here: ring\u00a05\u00a0m ahead');
+  assert.equal(flow.platformText([{ name: 'M2 A', next: { at: 340, eta: 330 } }]), 'M2 A: no more trains tonight');
 });
 
 test('a press up to three seconds early is kept, once', () => {
