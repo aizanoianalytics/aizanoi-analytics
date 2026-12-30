@@ -1325,6 +1325,7 @@ export class Phone {
         this.button(box, 'Start job', () => this.launch(() => job.start(), 'jobs', 'This job is not available.'));
       } else this.note('Not taking shifts at the moment.', box);
     }
+    for (const job of G.jobs?.later?.() ?? []) this.note(`Open ${job.hours}${job.where ? ` · ${job.where}` : ''}`, this.card(job.title, job.brief));
   }
 
   renderMissions() {

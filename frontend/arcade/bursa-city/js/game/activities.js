@@ -39,6 +39,9 @@ const KIND = {
   wrestling: 'oil wrestling'
 };
 
+/** Work that waits for its hour: the phone says when, so that nobody has to stumble over it at night. */
+const HOURS = { bakery: '04:45–08:00', fight: '19:00–02:00', race: '21:00–04:00', theft: '21:00–05:00' };
+
 export function medalRank(seconds, par) {
   if (seconds <= par) return 3;
   if (seconds <= par * 1.35) return 2;
@@ -65,7 +68,9 @@ export class Activities {
       })),
       G.on('missionStart', () => { this.closePicker(); this.clearMarkers(); }),
     ];
-    G.jobs = { list: () => this.available().map((job) => ({ ...job, start: () => this.start(job.id) })) };
+    G.jobs = { list: () => this.available().map((job) => ({ ...job, start: () => this.start(job.id) })),
+      later: () => (G.state?.char === 'defne' ? [] : this.list.filter((job) => HOURS[job.id] && !job.unlock())
+        .map((job) => ({ title: job.title, brief: job.brief, hours: HOURS[job.id], where: G.places?.[job.place]?.name ?? '' }))) };
   }
 
   available() { return this.list.filter((job) => job.unlock() && resolve(job.place)); }

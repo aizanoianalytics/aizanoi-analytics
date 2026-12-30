@@ -1,5 +1,5 @@
 import { G } from '../../core/g.js';
-import { chapter, clock, isKerem, legal } from './locations.js';
+import { clock, isKerem, legal } from './locations.js';
 
 const orders = [
   { id: 'kestrel', name: 'Kestrel estate', at: [-391, -116], color: '#8d8665' },
@@ -9,7 +9,7 @@ const orders = [
 
 export default {
   id: 'theft', title: 'Special Order', place: 'scrapyard', brief: 'Find three marked cars on the scrapyard’s order sheet and deliver them intact.',
-  unlock: () => isKerem() && chapter(3) && (clock() >= 21 || clock() < 5),
+  unlock: () => isKerem() && (clock() >= 21 || clock() < 5),
   async run(a) {
     const yard = a.place('scrapyard', true);
     const before = G.police?.level ?? 0;

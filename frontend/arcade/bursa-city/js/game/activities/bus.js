@@ -1,5 +1,5 @@
 import { G } from '../../core/g.js';
-import { chapter, clock, isKerem, length } from './locations.js';
+import { clock, isKerem, length } from './locations.js';
 
 const stops = [
   { at: 'station_ata', text: 'Ataevler' },
@@ -15,7 +15,7 @@ const time = (hour) => {
 
 export default {
   id: 'bus', title: 'B/8 Relief Shift', place: 'depot', brief: 'Run the playable section of the B/8 and stick to the stop board.',
-  unlock: () => isKerem() && chapter(2) && clock() >= 6.5,
+  unlock: () => isKerem() && clock() >= 6.5,
   async run(a) {
     const start = a.place('depot', true);
     const v = a.car('citybus', start);
