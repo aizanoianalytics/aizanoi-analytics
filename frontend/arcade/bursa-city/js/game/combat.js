@@ -777,7 +777,7 @@ export class Combat {
         this.cool = .3;
         return;
       }
-      if (this.fire(p, id, this.aim(p, aim && ['pad', 'touch'].includes(input.device)))) {
+      if (this.fire(p, id, this.aim(p, aim && (G.settings.aimhelp || ['pad', 'touch'].includes(input.device))))) {
         slot.loaded--;
         slot.ammo--;
       }

@@ -18,7 +18,7 @@ const left = () => {
   const v = G.player.ride;
   return !!v && !v.wrecked && !v.mission && !v.police && Math.hypot(v.pos.x - G.player.pos.x, v.pos.z - G.player.pos.z) > 80;
 };
-const settled = () => done('k01') || G.time - born > 60;
+const settled = () => done('k01') || G.state.flags.roam || G.time - born > 60;
 const near = (p, r) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) < r;
 const fought = () => [...G.combat.fights.values()].some((f) => f.target === G.player);
 const armed = () => Object.keys(G.combat.weapons).length > 1;
@@ -28,7 +28,7 @@ const start = (text) => text[0].toUpperCase() + text.slice(1);
 const TIPS = [
   { id: 'walk', early: true, when: feet, mark: () => ({ ...G.player.pos }), ok: (p) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) > 3,
     text: () => `${move()} walks, ${look()} looks around. Hold ${by('sprint')} to run.` },
-  { id: 'work', when: () => feet() && G.state.flags.tip_walk && !done('k01') && !G.missions.active && near(G.places.kerem_home, 90), ok: () => G.missions.active || done('k01'), long: 40,
+  { id: 'work', when: () => !G.state.flags.roam && feet() && G.state.flags.tip_walk && !done('k01') && !G.missions.active && near(G.places.kerem_home, 90), ok: () => G.missions.active || done('k01'), long: 40,
     text: () => 'Talk to Nermin in the light by the door.' },
   { id: 'star', early: true, when: () => G.police.level > 0, ok: () => !G.police.level, long: 18,
     text: () => 'Get out of sight and out of the blue ring on the map: the stars drain one by one. Another car helps.' },
@@ -57,6 +57,11 @@ const TIPS = [
   { id: 'jobs', when: () => feet() && G.state.flags.tip_car && G.state.flags.tip_map && !G.missions.active, ok: () => G.activities?.active || G.shops?.active, long: 12,
     text: () => `Side jobs are marked on the street and in your phone. Shops and cafés open with ${by('interact')}.` },
 ];
+
+TIPS.splice(1, 0, { id: 'keys', when: () => G.state.flags.tip_walk && G.input.device === 'keys', ok: () => G.keycard.on, long: 7,
+  text: () => `${by('keys')} shows every key on one card.` });
+TIPS.push({ id: 'photo', when: () => G.state.flags.tip_jobs, ok: () => G.photomode.on, long: 8,
+  text: () => `${start(by('photo'))} stops the city for a picture: fly the camera, move the sun, save it.` });
 
 export function installTips() {
   let tip = null, since = 0, start, mine = '';

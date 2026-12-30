@@ -55,6 +55,8 @@ export class Post {
       },
       LAST,
     );
+    /** a filter of the photo mode: {sat, gamma, tone, split} */
+    this.look = null;
     /** grey 0..1 (dying), hurt 0..1, blur 0..1 (dizzy) */
     this.fx = { grey: 0, hurt: 0, blur: 0 };
     this.tempo = new Tempo();
@@ -181,6 +183,14 @@ export class Post {
     // Warm highlights by day, more so under a low sun; cool shadows by night.
     u.tone.value.set(lerp(1.025, 0.97, night) + gold * 0.02, 1, lerp(0.955, 1.06, night) - gold * 0.05);
     u.split.value = lerp(0.5 + gold * 0.5, 0.8, night);
+    // A filter of the photo mode goes on top.
+    if (this.look) {
+      const { sat, gamma, tone, split } = this.look;
+      u.grade.value.x *= sat;
+      u.grade.value.y *= gamma;
+      u.tone.value.set(u.tone.value.x * tone[0], u.tone.value.y * tone[1], u.tone.value.z * tone[2]);
+      u.split.value *= split;
+    }
     this.pass(last, null);
     r.autoClear = true;
     G.cockpit?.mirrors.render();

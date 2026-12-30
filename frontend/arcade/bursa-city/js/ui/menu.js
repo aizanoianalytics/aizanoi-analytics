@@ -1,14 +1,15 @@
 import { G, clamp, money } from '../core/g.js';
 import { el, installStyle } from './hud.js';
 import { free, mayFree } from '../game/unstuck.js';
+import { showBook } from './bookpage.js';
 
-const tabs = ['Map', 'Brief', 'Stats', 'Settings', 'Save/Load', 'Controls', 'Quit to title'];
-const actions = 'forward back left right sprint jump interact enter attack aim block crouch handbrake horn lights radio phone map camera switch pause up down ok cancel'.split(' ');
+const tabs = ['Map', 'City Book', 'Brief', 'Stats', 'Settings', 'Save/Load', 'Controls', 'Quit to title'];
+const actions = 'forward back left right sprint jump interact enter attack aim block crouch handbrake kick horn lights radio phone photo keys map camera switch pause up down ok cancel'.split(' ');
 const labels = {
   quality: 'Graphics quality', scale: 'Render scale', fov: 'Field of view', sens: 'Look sensitivity',
   invertY: 'Invert vertical look', sfx: 'Sound effects', master: 'Master volume', voices: 'Voice volume',
   radio: 'Radio volume', music: 'Music volume', touch: 'Touch controls', blood: 'Show blood', roadline: 'Route arrows on the road',
-  next: 'Next weapon', walk: 'Walk slowly (on / off)', crouch: 'Crouch / look behind at the wheel', block: 'Guard', camera: 'Camera distance / seat',
+  next: 'Next weapon', kick: 'Kick', photo: 'Photo mode', keys: 'All keys on one card', aimhelp: 'Aim assist with the mouse', walk: 'Walk slowly (on / off)', crouch: 'Crouch / look behind at the wheel', block: 'Guard', camera: 'Camera distance / seat',
   enter: 'Enter / exit vehicle', switch: 'Switch character', ok: 'Confirm', cancel: 'Back / cancel',
 };
 const settingChoices = {
@@ -704,6 +705,7 @@ export function createMenus() {
             view.nav.querySelector('[aria-current]')?.focus({ preventScroll: true });
           } else note(view.content, 'The city map is not available yet.');
           break;
+        case 'City Book': showBook(view.content, { button, resume: () => resume(view) }); break;
         case 'Brief': showBriefs(view.content, view); break;
         case 'Stats': showStats(view.content); break;
         case 'Settings': showSettings(view); break;
@@ -717,6 +719,14 @@ export function createMenus() {
           break;
       }
       button(view.footer, 'Resume', () => resume(view));
+      button(view.footer, 'Photo mode', () => {
+        resume(view);
+        if (!G.photomode.open()) G.ui.help('Not just now.', 2);
+      });
+      button(view.footer, 'Keys', () => {
+        resume(view);
+        G.keycard.open();
+      });
       button(view.footer, 'Stuck? Back to the street', () => {
         resume(view);
         if (!free()) G.ui?.help?.('No street to set you down on near here.', 3);
@@ -758,16 +768,19 @@ export function createMenus() {
       else if (page === 'Settings') showSettings(view);
       else {
         const slot = latestSlot(slots());
-        const newGame = () => run(view, () => G.newGame(), () => resume(view), 'Could not start a new game.');
+        const newGame = (roam) => run(view, () => G.newGame({ roam }), () => resume(view), 'Could not start a new game.');
+        const begin = (roam) => {
+          if (view.busy) return;
+          if (slot != null) confirm(roam ? 'Roam the city afresh?' : 'Start a new game?', 'Manual saves will remain, but the autosave may be replaced.', roam ? 'Roam Freely' : 'New Game', () => newGame(roam));
+          else newGame(roam);
+        };
         view.nav.setAttribute('aria-label', 'Main menu');
         // Whoever has played before goes on where he was.
         const go = () => button(view.nav, 'Continue', () => load(view, slot), { disabled: slot == null || typeof G.load !== 'function' });
         if (slot != null) go();
-        button(view.nav, 'New Game', () => {
-          if (view.busy) return;
-          if (slot != null) confirm('Start a new game?', 'Manual saves will remain, but the autosave may be replaced.', 'New Game', newGame);
-          else newGame();
-        }, { disabled: typeof G.newGame !== 'function' });
+        const off = { disabled: typeof G.newGame !== 'function' };
+        button(view.nav, 'Roam Freely', () => begin(true), off).append(el('small', '', 'The whole city, money in your pocket, no story in the way'));
+        button(view.nav, 'New Game: the story', () => begin(false), off).append(el('small', '', 'Kerem, Defne and the forged building files'));
         if (slot == null) go();
         button(view.nav, 'Load', () => titlePage(view, 'Load'));
         button(view.nav, 'Settings', () => titlePage(view, 'Settings'));

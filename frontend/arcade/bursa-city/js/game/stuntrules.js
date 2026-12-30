@@ -164,7 +164,7 @@ export class Streak {
 }
 
 /** Metres between paint and paint below which a pass is a narrow one, the least speed and the least difference (m/s). */
-export const NEAR = { gap: 0.95, speed: 11, closing: 5 };
+export const NEAR = { gap: 1.1, speed: 11, closing: 5 };
 /**
  * Passing one other car: called every step with how far it is ahead (from middle to middle), the free gap at the
  * side, both lengths together halved. True once, when it lies behind and was never touched.

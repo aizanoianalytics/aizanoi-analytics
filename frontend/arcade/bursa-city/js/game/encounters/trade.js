@@ -145,6 +145,7 @@ const queue = {
       if (G.nav.blocked(q.x, q.z, at.y, 0.28) || G.world.surface(q.x, q.z) === 0) break;
       come(models[n], n);
     }
+    s.reach = 150;
     let next = G.time + 7;
     let cheeky = false;
     const order = () => line.forEach((p, n) => {
@@ -167,7 +168,7 @@ const queue = {
       });
       order();
     });
-    if (!(await s.near(9, 90))) return;
+    if (!(await s.near(9, 150))) return;
     s.say(line.at(-1), ['Two minutes, he said. Ten minutes ago.', 'You can smell it down to the metro.', 'It is worth it. It is always worth it.']);
     const how = await s.until(() => {
       if (!line.length) return 'free';

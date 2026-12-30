@@ -16,6 +16,7 @@ Two leads who would not normally meet, Kerem Aksoy and Defne Yıldırım, follow
 - `js/main.js` starts the game; `js/core/` clock, input, camera and shared state.
 - `js/world/` builds the city from `data/world/`; `js/gfx/` lighting, sky and materials; `js/veh/`, `js/char/`, `js/phys/` vehicles, people and collisions.
 - `js/game/` missions, jobs, traffic, police, shops, transport and saves; `js/minigames/`; `js/ui/` menus, map, phone; `js/audio/` sound and radio.
+- Roaming: `js/game/funrules.js` (rules, tested) with `book.js` (City Book), `fares.js` (work in any taxi or minibus), `dares.js` (street challenges), `leisure.js` (benches, tea, animals, kick); `js/ui/photomode.js`, `helpcard.js` (F1), `bookpage.js`. `?play&roam` starts free roaming at once.
 - `js/vendor/` three.js (MIT), only the files in use. `data/credits.json` lists every source and licence and is shown in the game under Credits.
 - `data/world/*.bin` are packed and unpacked in the browser (`js/world/unpack.js`).
 

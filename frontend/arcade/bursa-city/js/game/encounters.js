@@ -59,7 +59,7 @@ export class Encounters {
   }
 
   busy() {
-    return G.mode !== 'play' || !!G.incident || !!G.missions?.active || !!G.missions?.undecided || !!G.activities?.active || G.police.level > 0 || !!G.police.booking || !!G.transit?.ride ||
+    return G.mode !== 'play' || !!G.incident || !!G.missions?.active || !!G.missions?.undecided || !!G.activities?.active || !!G.fares?.on || !!G.dares?.on || !!G.leisure?.sat || G.police.level > 0 || !!G.police.booking || !!G.transit?.ride ||
       G.player.health <= 0 || !!G.shops?.active || !!G.cam?.still || !!G.phone?.shown;
   }
   context() {

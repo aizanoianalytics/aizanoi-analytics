@@ -219,7 +219,11 @@ export class Shops {
       return;
     }
     // Somebody in the street has something to say first.
-    if (this.busy() || G.encounters?.hint) return;
+    if (this.busy() || G.encounters?.hint || G.dares?.on) return;
+    if (G.leisure?.close) {
+      if (this.hintId) G.ui?.help?.('', 0);
+      return void (this.hintId = null);
+    }
     this.hintIn = Math.max(0, (this.hintIn ?? 0) - dt);
     const shop = this.closest();
     if (!shop) { this.hintId = null; return; }

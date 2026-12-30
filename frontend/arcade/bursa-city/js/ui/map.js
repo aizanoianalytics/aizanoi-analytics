@@ -14,7 +14,7 @@ const tau = Math.PI * 2;
 const labels = {
   missions: ['Missions', '#b32a1c', 'M'], shops: ['Shops', '#8d431e', 'S'],
   jobs: ['Jobs', '#5f4281', 'J'], homes: ['Homes', '#2f6649', 'H'],
-  transport: ['Transport', '#20615e', 'T'], weapons: ['Weapons', '#8c1f2b', 'W'], nooks: ['Found on foot', '#7a5a12', '★'],
+  transport: ['Transport', '#20615e', 'T'], weapons: ['Weapons', '#8c1f2b', 'W'], nooks: ['Found on foot', '#7a5a12', '★'], dares: ['Challenges', '#7a4fb0', 'C'],
 };
 // Marker colours that vanish as lettering on the light paper are darkened for the label
 const readable = (hex, most = 0.45) => {
@@ -365,7 +365,7 @@ export function createMap(world) {
     if (now < nextCheck) return;
     nextCheck = now + 100;
     // There: the pin the player set himself has done its work. Missions and shifts take theirs away themselves.
-    if (!G.missions?.active && !G.activities?.run && G.mode === 'play' && 
+    if (!G.missions?.active && !G.activities?.run && !G.fares?.on && !G.race?.race && G.mode === 'play' && 
         (arrived(Math.hypot(p.x - target.x, p.z - target.z), !!G.player?.vehicle) || G.player?.vehicle && progress?.d2 < 100 && left(routeLine, progress) < 6)) {
       const { name } = target;
       clearRoute();
@@ -545,6 +545,7 @@ export function createMap(world) {
     };
     add(G.missions?.available?.(), 'missions');
     for (const n of foundNooks(G.world?.nooks, G.state?.collected)) result.push({ x: n.x, z: n.z, label: n.name, category: 'nooks' });
+    for (const d of G.dares?.list ?? []) result.push({ x: d.x, z: d.z, label: `Challenge · ${d.name}`, category: 'dares' });
     for (const [system, category] of [[G.jobs, 'jobs'], [G.property, 'homes']]) {
       const list = typeof system?.list === 'function' ? system.list() : system?.list;
       add(list instanceof Map ? list.values() : list?.[Symbol.iterator] ? list : Object.values(list ?? {}), category);

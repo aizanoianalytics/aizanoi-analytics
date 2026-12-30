@@ -9,7 +9,7 @@ import { Look } from './models.js';
 import { Pilot } from './pilot.js';
 import { LIVERY, signs } from './signs.js';
 import { toPaint } from './specs.js';
-import { THIN, brush, drive, kindOf, steady, temper } from './arcade.js';
+import { KNOCK, THIN, brush, drive, kindOf, steady, temper } from './arcade.js';
 import { BURN, CARS, OWN, OWN_HIT, SCRAPE, taken } from '../game/tough.js';
 import { SMOKE, TORN, smoking, tear, turnBack, wheelie } from '../game/stuntrules.js';
 import { fitDoors } from '../game/transit/view.js';
@@ -514,7 +514,8 @@ export class Vehicle {
         const nx = dx / d;
         const nz = dz / d;
         const vn = -((this.vx + this.w * c * o) * nx + (this.vz - this.w * s * o) * nz);
-        const soft = (this.mine && THIN[p.ref]) || BREAK[p.ref];
+        const loose = this.mine && KNOCK[p.ref];
+        const soft = (this.mine && THIN[p.ref]) || BREAK[p.ref] || (loose && [loose[1], loose[2]]);
         if (soft && p.handle !== undefined && vn > soft[0] * Math.sqrt(1200 / Math.max(this.mass, 150)) && (p.handle || p.ref === 'bush')) {
           this.smash(p, vn, soft[1]);
           continue;

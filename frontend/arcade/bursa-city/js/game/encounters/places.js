@@ -6,6 +6,8 @@ import { RANK, lanePoint } from '../../veh/lanes.js';
 const FIRM = new Set([SURF.walk, SURF.paved, SURF.apron, SURF.concrete]);
 const SOFT = new Set([...FIRM, SURF.lawn, SURF.pitch, SURF.yard]);
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+/** From here on nobody on foot notices that somebody is there who was not. */
+const FAR = 80;
 const hidden = (p, y) => !G.peds.sees({ x: p.x, y: y ?? p.y, z: p.z });
 
 /** Level ground of the wanted kind all round, with nothing standing on it. */
@@ -94,7 +96,7 @@ export function kerb(ctx, { id = 'lineo', min = 40, max = 110, rank = 4, side = 
 }
 
 /** The front of a shop of one of these kinds, with a pavement before it. */
-export function shop(ctx, types, { min = 18, max = 75 } = {}) {
+export function shop(ctx, types, { min = 18, max = 115 } = {}) {
   let best = null, least = Infinity;
   for (const s of G.world.shops ?? []) {
     if (s.shut || !types.includes(s.type)) continue;
@@ -102,15 +104,15 @@ export function shop(ctx, types, { min = 18, max = 75 } = {}) {
     if (d < min || d > max) continue;
     const x = s.x + Math.sin(s.heading) * 1.5, z = s.z + Math.cos(s.heading) * 1.5;
     const y = G.world.height(x, z);
-    if (!FIRM.has(G.world.surface(x, z)) || G.nav.blocked(x, z, y, 0.35) || !hidden({ x, y, z })) continue;
+    if (!FIRM.has(G.world.surface(x, z)) || G.nav.blocked(x, z, y, 0.35) || (d < FAR && !hidden({ x, y, z }))) continue;
     if (d < least) [best, least] = [{ x, z, y, heading: s.heading, shop: s }, d];
   }
   return best;
 }
 
 /** A table of a tea house out of sight, with two chairs. */
-export function table(ctx, { min = 14, max = 70 } = {}) {
-  const near = (G.world.tables ?? []).filter((t) => { const d = flat(t, ctx.eye); return d > min && d < max && hidden(t); });
+export function table(ctx, { min = 14, max = 115 } = {}) {
+  const near = (G.world.tables ?? []).filter((t) => { const d = flat(t, ctx.eye); return d > min && d < max && (d > FAR || hidden(t)); });
   for (const t of near) {
     const seats = G.peds.seats().filter((s) => s.table && flat(s, t) < 0.8);
     if (seats.length !== 2) continue;

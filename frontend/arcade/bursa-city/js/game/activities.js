@@ -337,7 +337,7 @@ export class Activities {
       }
     }
     this.hintIn = Math.max(0, (this.hintIn ?? 0) - dt);
-    if (!nearest || G.shops?.closest?.()) { this.hintKey = ''; return; }
+    if (!nearest || G.shops?.closest?.() || G.fares?.on || G.dares?.on || G.leisure?.sat) { this.hintKey = ''; return; }
     if (this.hintKey !== nearest.key || this.hintIn === 0) {
       this.hintKey = nearest.key;
       this.hintIn = 1.5;

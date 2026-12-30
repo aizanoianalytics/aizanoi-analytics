@@ -245,6 +245,7 @@ export class Stunts {
       const reach = (v.length + o.length * line + o.width * turn) / 2;
       if (narrow(m, { ahead: v.speed < 0 ? -ahead : ahead, gap, reach, speed, closing: Math.hypot(v.vx - o.vx, v.vz - o.vz), touched })) {
         this.streak.add('near');
+        this.passes = (this.passes ?? 0) + 1;
         this.record('near', this.streak.kinds.near);
       }
     }
@@ -256,7 +257,7 @@ export class Stunts {
     const speed = Math.hypot(v.vx, v.vz);
     const lat = Math.abs(v.vx * Math.cos(v.heading) - v.vz * Math.sin(v.heading));
     const one = v.up?.a ?? 0;
-    if (!v.bike && speed > 7.5 && lat > 2.6 && v.slip > 0.25) {
+    if (!v.bike && speed > 6 && lat > 1.7 && v.slip > 0.15) {
       s.add('drift', speed * dt);
       this.record('drift', s.kinds.drift);
     }
