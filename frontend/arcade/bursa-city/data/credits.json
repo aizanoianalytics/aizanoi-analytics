@@ -72,6 +72,18 @@
         "by": "Alex Constantin",
         "licence": "MIT",
         "url": "https://github.com/alexdevmotion/grand-theft-austerity-open-world"
+      },
+      {
+        "name": "GameSystems (recoil of the guns)",
+        "by": "Kasper Olesen",
+        "licence": "MIT",
+        "url": "https://github.com/kblood/GameSystems"
+      },
+      {
+        "name": "leonida (aim help and spread)",
+        "by": "BridgeMind",
+        "licence": "MIT",
+        "url": "https://github.com/bridge-mind/leonida"
       }
     ]
   },
@@ -1135,6 +1147,18 @@
         "by": "deleted_user_2104797",
         "licence": "CC0 1.0",
         "url": "https://freesound.org/people/deleted_user_2104797/sounds/164627"
+      },
+      {
+        "name": "The Free Firearm Sound Library (pistol shots, cut by mshaheerz for Ravok)",
+        "by": "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+        "licence": "CC0 1.0",
+        "url": "https://opengameart.org/content/the-free-firearm-sound-library"
+      },
+      {
+        "name": "M9 Reload (cut for Open Target Shooter)",
+        "by": "oneshotofficial",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/people/oneshotofficial/sounds/616758"
       }
     ]
   }

@@ -727,5 +727,68 @@
     "license": "CC0",
     "loop": false,
     "lufs": -20.0
+  },
+  {
+    "name": "pistol",
+    "file": "pistol_1.m4a",
+    "source": "https://opengameart.org/content/the-free-firearm-sound-library",
+    "original": "mshaheerz/ravok public/assets/sfx/weapons/pistol1.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.75
+  },
+  {
+    "name": "pistol",
+    "file": "pistol_2.m4a",
+    "source": "https://opengameart.org/content/the-free-firearm-sound-library",
+    "original": "mshaheerz/ravok public/assets/sfx/weapons/pistol2.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -24.4
+  },
+  {
+    "name": "pistol",
+    "file": "pistol_3.m4a",
+    "source": "https://opengameart.org/content/the-free-firearm-sound-library",
+    "original": "mshaheerz/ravok public/assets/sfx/weapons/pistol3.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -24.8
+  },
+  {
+    "name": "pistol",
+    "file": "pistol_4.m4a",
+    "source": "https://opengameart.org/content/the-free-firearm-sound-library",
+    "original": "mshaheerz/ravok public/assets/sfx/weapons/pistol4.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -24.58
+  },
+  {
+    "name": "pistol_far",
+    "file": "pistol_far_1.m4a",
+    "source": "https://opengameart.org/content/the-free-firearm-sound-library",
+    "original": "mshaheerz/ravok public/assets/sfx/weapons/pistol-far1.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -27.89
+  },
+  {
+    "name": "pistol_far",
+    "file": "pistol_far_2.m4a",
+    "source": "https://opengameart.org/content/the-free-firearm-sound-library",
+    "original": "mshaheerz/ravok public/assets/sfx/weapons/pistol-far2.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -28.16
+  },
+  {
+    "name": "reload",
+    "file": "reload.m4a",
+    "source": "https://freesound.org/people/oneshotofficial/sounds/616758",
+    "original": "teeeece/godot_open_target_shooter raw_assets/sfx/reload_sounds/pistol/pistol_unload.wav + pistol_load.wav",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -24.15
   }
 ]

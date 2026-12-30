@@ -326,6 +326,8 @@ export class Ped extends Person {
     const o = this.order;
     this.want = 0;
     if (this.state !== 'foot' || this.health <= 0) return;
+    // Startled by a car, or on the way out of its path.
+    if (this.leap || G.time < (this.held ?? 0)) return;
     switch (o?.kind) {
       case 'walk':
         if (this.go(o, dt, o.speed)) {
@@ -381,6 +383,11 @@ export class Ped extends Person {
         }
         break;
       }
+      case 'yield':
+        // Hands up in front of a gun until it has been gone for a while.
+        this.face(o.target.pos.x, o.target.pos.z, dt, 7);
+        if (G.time > o.until) this.flee(o.target, rnd(6, 10));
+        break;
       case 'fight':
         if (!o.target || o.target.health <= 0 || o.target.gone) this.order = null;
         // Once the blow is on its way its direction stands.

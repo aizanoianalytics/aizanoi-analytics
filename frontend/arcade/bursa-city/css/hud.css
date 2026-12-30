@@ -63,9 +63,13 @@
 .bc-hud-stars, .bc-hud-weapon, .bc-hud-time, .bc-hud-radio, .bc-hud-notice { display: flex; align-items: center; gap: .4em; }
 .bc-hud-time, .bc-hud-radio, .bc-hud-place span { color: var(--bc-soft); font-size: .91em; }
 .bc-hud-stars .bc-hud-icon { color: #899dae; }
-.bc-hud-stars .is-lit { color: var(--bc-sodium); fill: currentColor; }
-.bc-hud-stars.is-losing .is-lit { animation: bc-hud-star 1.15s ease-in-out infinite alternate; }
-@keyframes bc-hud-star { to { fill: transparent; } }
+.bc-hud-stars .is-lit { color: var(--bc-sodium); }
+.bc-hud-light { stroke: none; }
+.is-lit .bc-hud-light { fill: currentColor; }
+/* The last star runs empty from the top while the police see nobody. */
+.bc-hud-stars.is-losing .is-last .bc-hud-light { clip-path: inset(var(--gone, 0%) 0 0 0); }
+.bc-hud-weapon { font-variant-numeric: tabular-nums; }
+.bc-hud-weapon.is-empty { color: #ff9a86; }
 .bc-hud-help { border-inline-start: 3px solid var(--bc-green); }
 .bc-hud-notice { align-items: flex-start; border-inline-start: 3px solid var(--bc-sodium); }
 .bc-hud-notice strong, .bc-hud-place > *, .bc-hud-banner > * { display: block; }
@@ -114,8 +118,28 @@
 .bc-hud-choice button { display: flex; align-items: center; gap: .55em; width: 100%; min-height: 31px; background: var(--bc-panel); border: 1px solid #577087; margin: 0 0 2px; text-align: left; }
 .bc-hud-choice button:last-child { margin-bottom: 0; }
 .bc-hud button:hover, .bc-hud button:focus { outline: 2px solid var(--bc-green); outline-offset: -2px; background: #29435a; }
-.bc-hud-cross { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: white; filter: drop-shadow(0 0 2px #000); }
-.bc-hud-cross svg { width: 25px; height: 25px; }
+.bc-hud-cross { position: absolute; left: 50%; top: 50%; color: white; filter: drop-shadow(0 0 2px #000); }
+.bc-hud-line, .bc-hud-dot, .bc-hud-refill { position: absolute; left: 0; top: 0; background: currentColor; }
+.bc-hud-line { --back: calc(-1 * var(--gap, 8px)); width: 2px; height: 8px; margin: -4px -1px; }
+.bc-hud-line.is-up { transform: translateY(calc(var(--back) - 4px)); }
+.bc-hud-line.is-down { transform: translateY(calc(var(--gap, 8px) + 4px)); }
+.bc-hud-line.is-left { transform: translateX(calc(var(--back) - 4px)) rotate(90deg); }
+.bc-hud-line.is-right { transform: translateX(calc(var(--gap, 8px) + 4px)) rotate(90deg); }
+.bc-hud-dot { width: 2px; height: 2px; margin: -1px; }
+.bc-hud-cross.is-foe { color: #ff6a55; }
+.bc-hud-hit { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; visibility: hidden; }
+.bc-hud-cross.is-hit .bc-hud-hit { visibility: visible; }
+.bc-hud-cross.is-hit.is-down .bc-hud-hit { stroke: #ff4b38; }
+.bc-hud-refill { width: 44px; height: 44px; margin: -22px; border-radius: 50%; visibility: hidden;
+  background: conic-gradient(var(--bc-sodium) var(--full, 0deg), rgb(255 255 255 / .22) 0);
+  mask: radial-gradient(closest-side, transparent 85%, #000 87%); }
+.bc-hud-cross.is-filling .bc-hud-refill { visibility: visible; }
+.bc-hud-cross.is-filling .bc-hud-line { opacity: .35; }
+.bc-hud-from { position: absolute; left: 50%; top: 50%; width: min(48vh, 380px); aspect-ratio: 1; border-radius: 50%;
+  background: conic-gradient(from -32deg, transparent, #e8402f 26deg 38deg, transparent 64deg);
+  mask: radial-gradient(closest-side, transparent 86%, #000 89%); }
+.bc-hud-low { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 60%, #8e1f1a 108%); animation: bc-hud-beat .9s ease-in-out infinite alternate; }
+@keyframes bc-hud-beat { from { opacity: .25; } to { opacity: .75; } }
 .bc-hud-damage, .bc-hud-black { position: absolute; inset: 0; opacity: 0; }
 .bc-hud-damage { background: radial-gradient(ellipse at center, transparent 53%, #a42b24 100%); }
 .bc-hud-black { background: #000; transition: opacity ease; }

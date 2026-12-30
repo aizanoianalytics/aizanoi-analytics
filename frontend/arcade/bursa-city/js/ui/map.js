@@ -454,6 +454,7 @@ export function createMap(world) {
       const p = markerPoint(marker);
       if (p) miniMark(p, marker.color ?? labels[marker.category]?.[1] ?? ink, labels[marker.category]?.[2], true);
     }
+    searchRing(ctx, project, scale);
     if (target) miniMark(target, blue, null, true);
     if (G.player) arrow(ctx, cx, cy, heading - (G.player.heading ?? heading), 9, ink);
     glyph(ctx, cx + rim * s, cy - rim * c, ink, 'N', 7);
@@ -461,6 +462,24 @@ export function createMap(world) {
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, r - 0.5, 0, tau); ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
     ctx.restore();
+  }
+
+  /** Where the police look for somebody they have lost: outside it nobody comes by. */
+  function searchRing(ctx, project, scale) {
+    const police = G.police;
+    if (!police?.level || !police.searching || !police.lastSeen || !(police.radius > 0)) return;
+    const q = project(police.lastSeen);
+    ctx.beginPath();
+    ctx.arc(q.x, q.y, Math.max(5, police.radius * scale), 0, tau);
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = blue;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = blue;
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([9, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
 
   function markerPoint(marker) {
@@ -506,6 +525,7 @@ export function createMap(world) {
     mapGeometry(ctx, scale, 0, x, z, w, h);
     const player = point(G.player?.pos);
     drawRoute(ctx, project, player);
+    searchRing(ctx, project, scale);
     const busy = [];
     const seen = new Set();
     const reserved = [];

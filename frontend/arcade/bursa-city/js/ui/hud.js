@@ -1,6 +1,7 @@
 import { G, clamp, money } from '../core/g.js';
 import { CAST } from '../data/cast.js';
 import { RADIO } from '../data/radio.js';
+import { pixels, side as fromSide } from '../game/feel.js';
 
 const art = {
   star: 'M12 2l3.05 6.18 6.82.99-4.94 4.81 1.17 6.79L12 17.56l-6.1 3.21 1.17-6.79-4.94-4.81 6.82-.99z',
@@ -92,7 +93,14 @@ export function createUI(root = document.body) {
   const dash = el('div', 'bc-hud-dash');
   const balance = box('money');
   const stars = box('stars');
-  const starIcons = Array.from({ length: 5 }, () => icon('star'));
+  const starIcons = Array.from({ length: 5 }, () => {
+    // The outline, and the light in it that runs out while nobody sees the player.
+    const star = icon('star');
+    const light = star.firstChild.cloneNode();
+    light.setAttribute('class', 'bc-hud-light');
+    star.prepend(light);
+    return star;
+  });
   stars.append(...starIcons);
   const weapon = box('weapon');
   const weaponName = el('span');
@@ -146,15 +154,20 @@ export function createUI(root = document.body) {
   const choiceBox = el('section', 'bc-hud-choice');
   choiceBox.setAttribute('aria-label', 'Dialogue choices');
   const cross = el('div', 'bc-hud-cross');
-  cross.append(icon('cross'));
+  const strokes = icon('cross');
+  strokes.firstChild.setAttribute('d', 'M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5');
+  strokes.setAttribute('class', 'bc-hud-hit');
+  cross.append(...['up', 'right', 'down', 'left'].map((way) => el('i', `bc-hud-line is-${way}`)), el('i', 'bc-hud-dot'), el('i', 'bc-hud-refill'), strokes);
+  const hurtArc = el('div', 'bc-hud-from');
+  const low = el('div', 'bc-hud-low');
   const damage = el('div', 'bc-hud-damage');
   const boxTop = el('div', 'bc-hud-letter bc-hud-letter-top');
   const boxBottom = el('div', 'bc-hud-letter bc-hud-letter-bottom');
   const black = el('div', 'bc-hud-black');
   grid.append(side, dash, bannerBox, mini, captions, drive, choiceBox);
-  shell.append(damage, boxTop, boxBottom, grid, cross, black);
+  shell.append(damage, low, hurtArc, boxTop, boxBottom, grid, cross, black);
   root.append(shell);
-  for (const node of [helpBox, stars, bannerBox, place, radio, speed, subtitleBox, goal, interaction, choiceBox, cross]) show(node, false);
+  for (const node of [helpBox, stars, bannerBox, place, radio, speed, subtitleBox, goal, interaction, choiceBox, cross, hurtArc, low]) show(node, false);
 
   let now = 0;
   let hintUntil = 0;
@@ -179,6 +192,10 @@ export function createUI(root = document.body) {
   let lastStars = -1;
   let lastDamage = -1;
   let hurt = 0;
+  let arc = null;
+  let lowTime = 0;
+  let lastGap = -1;
+  let lastDrain = -1;
   let shown = true;
   let wide = false;
   let active = null;
@@ -196,7 +213,44 @@ export function createUI(root = document.body) {
     radioUntil = now + 3.5;
   }
 
-  G.on('hurt', ({ amount = 20 } = {}) => { hurt = Math.max(hurt, clamp(amount / 35, .26, .9)); });
+  G.on('hurt', ({ amount = 20, by } = {}) => {
+    hurt = Math.max(hurt, clamp(amount / 35, .26, .9));
+    const at = by?.vehicle?.pos ?? by?.pos, p = G.player?.pos;
+    if (at && p && by !== G.player && Math.hypot(at.x - p.x, at.z - p.z) > .5) arc = { x: at.x, z: at.z, by, left: 1 };
+  });
+
+  /** The crosshair is as wide as the shot may go; a hit crosses it, a fresh magazine runs round it. */
+  function aiming(live) {
+    const c = G.combat, p = G.player;
+    const armed = live && !!c?.gun && p?.state === 'foot' && !p.vehicle && p.free;
+    const on = armed && (!!G.input?.down?.('aim') || G.time < (p.raised ?? 0) || !!c.reload);
+    show(cross, on);
+    if (!on) return;
+    const gap = Math.round(3 + pixels(c.spread(), G.camera?.fov ?? 60, innerHeight));
+    if (gap !== lastGap) cross.style.setProperty('--gap', `${lastGap = gap}px`);
+    cross.classList.toggle('is-foe', !!c.over && c.isFoe(c.over));
+    const hit = G.time < c.marker.until;
+    cross.classList.toggle('is-hit', hit);
+    if (hit) cross.classList.toggle('is-down', c.marker.down);
+    cross.classList.toggle('is-filling', !!c.reload);
+    if (c.reload) cross.style.setProperty('--full', `${Math.round((1 - c.reload.wait / c.reload.time) * 360)}deg`);
+  }
+
+  /** Where the last blow or shot came from; it turns with the view until it fades. */
+  function hurting(dt, live) {
+    if (arc && (arc.left -= dt) <= 0) arc = null;
+    show(hurtArc, live && !!arc);
+    if (arc && live) {
+      const at = arc.by?.gone ? arc : arc.by?.vehicle?.pos ?? arc.by?.pos ?? arc;
+      const p = G.player.pos;
+      hurtArc.style.transform = `translate(-50%, -50%) rotate(${fromSide(at.x - p.x, at.z - p.z, G.cam?.yaw ?? 0).toFixed(2)}rad)`;
+      hurtArc.style.opacity = Math.min(1, arc.left * 1.6).toFixed(2);
+    }
+    // A reminder, not a siren: the edge beats for ten seconds at most.
+    const health = G.player?.health ?? 100;
+    lowTime = health < 25 && health > 0 ? lowTime + dt : 0;
+    show(low, live && lowTime > 0 && lowTime < 10);
+  }
   G.on('radio:set', tune);
 
   function finish(index) {
@@ -318,7 +372,8 @@ export function createUI(root = document.body) {
     const player = G.player;
     const car = player?.vehicle;
     const live = shown && !wide && !G.paused;
-    show(cross, live && !active && !G.phone?.shown && !!G.input?.down?.('aim'));
+    aiming(live && !active && !G.phone?.shown);
+    hurting(dt, live && !active);
     hurt = Math.max(0, hurt - dt * 1.5);
     const shade = shown ? Math.round(hurt * 20) / 20 : 0;
     if (shade !== lastDamage) { damage.style.opacity = shade; lastDamage = shade; }
@@ -362,16 +417,29 @@ export function createUI(root = document.body) {
     if (level !== lastStars) {
       show(stars, level > 0);
       stars.setAttribute('aria-label', `Wanted level: ${level} of 5`);
-      starIcons.forEach((node, i) => node.classList.toggle('is-lit', i < level));
+      starIcons.forEach((node, i) => {
+        node.classList.toggle('is-lit', i < level);
+        node.classList.toggle('is-last', i === level - 1);
+      });
+      if (level && level < lastStars && G.state?.flags && !G.state.flags.tip_starGone) {
+        G.state.flags.tip_starGone = true;
+        api.help('One star down. Stay out of sight.', 5);
+      }
       lastStars = level;
     }
-    const losing = !!(police?.losing ?? police?.evading ?? police?.searching);
+    const drain = Math.round((police?.losing ?? 0) * 40) / 40;
+    if (drain !== lastDrain) stars.style.setProperty('--gone', `${(lastDrain = drain) * 100}%`);
+    const losing = !!police?.losing;
     if (stars.classList.contains('is-losing') !== losing) stars.classList.toggle('is-losing', losing);
     const id = G.combat?.weapon ?? 'fists';
-    const ammo = G.combat?.weapons?.[id]?.ammo;
+    const slot = G.combat?.weapons?.[id];
+    // In the magazine / in the pockets.
+    const loaded = Math.min(slot?.loaded ?? 0, slot?.ammo ?? 0);
+    const ammo = G.combat?.gun && slot ? `${loaded} / ${(slot.ammo ?? 0) - loaded}` : '';
     if (id !== lastWeapon || ammo !== lastAmmo) {
       show(weapon, id !== 'fists');
-      text(weaponName, Number.isFinite(ammo) && id in { pistol: 1, shotgun: 1 } ? `${label(id)} / ${ammo}` : label(id));
+      text(weaponName, ammo ? `${label(id)} ${ammo}` : label(id));
+      weapon.classList.toggle('is-empty', !!ammo && !loaded);
       lastWeapon = id;
       lastAmmo = ammo;
     }
@@ -387,7 +455,7 @@ export function createUI(root = document.body) {
     G.map?.draw?.(mapCtx);
   }
 
-  return {
+  const api = {
     update, choice, fade,
     get choosing() { return !!active; },
     layer(className = '') {
@@ -456,4 +524,5 @@ export function createUI(root = document.body) {
       shell.classList.toggle('is-quiet', !shown);
     },
   };
+  return api;
 }
