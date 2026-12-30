@@ -35,7 +35,8 @@ function pose(id, stands, moving, drives) {
   let p = poses.get(key);
   if (!p) {
     const n = CAST.indexOf(id);
-    p = { row: takeRow(), n, hip: [0, 0, 0], time: -1, clip: drives ? 'drive' : stands ? (n % 2 ? 'idle' : 'idle_fold') : n % 5 === 1 ? 'sit_talk' : 'sit' };
+    const her = Bodies[id].index.sex === 'female' ? 'f' : 'm';
+    p = { row: takeRow(), n, hip: [0, 0, 0], time: -1, clip: drives ? 'drive' : stands ? (n % 2 ? `idle_${her}` : 'idle_fold') : n % 5 === 1 ? 'sit_talk' : `sit_${her}` };
     if (p.row < 0) return null;
     poses.set(key, p);
   }
@@ -45,10 +46,10 @@ function pose(id, stands, moving, drives) {
     P ??= new Pose();
     P.sample(Clips[p.clip], t);
     // Leaning back rather than over the knees, as at a table.
-    if (!stands && !drives) bend('spine_01', -0.2, 0);
+    if (!stands && !drives) bend('spine_01', p.clip === 'sit_talk' ? -0.2 : -0.06, 0);
     // Some look out of the window, some at the phone in their lap.
     const turn = Math.sin(t * 0.21) * Math.min(1, Math.abs(Math.sin(t * 0.09)) * 3);
-    if (p.clip === 'sit' && p.n % 3 === 0) bend('neck_01', 0.42 + 0.05 * turn, 0);
+    if (p.clip.startsWith('sit_') && p.clip !== 'sit_talk' && p.n % 3 === 0) bend('neck_01', 0.42 + 0.05 * turn, 0);
     else bend('neck_01', 0.04, 0.5 * turn);
     const kind = Bodies[id], s = solve(P, kind, false), k = B.pelvis * 3;
     p.hip = [s.p[k], s.p[k + 1], s.p[k + 2]];

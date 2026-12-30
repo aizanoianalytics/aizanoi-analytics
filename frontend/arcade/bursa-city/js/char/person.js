@@ -524,7 +524,7 @@ export class Person {
       const wheel = v.driver === this ? v.rim() : null;
       // The seat is moved up until the wheel is in reach.
       const up = (this.shift = wheel && !v.bike ? clamp(v.look.model.at.steer.z - z - 0.46, 0, 0.13) : 0);
-      b.tilt = !wheel ? 0 : !v.bike ? 0.1 : v.spec.class === 'bicycle' ? 0.2 : 0;
+      b.tilt = !wheel ? 0 : !v.bike ? 0.2 : v.spec.class === 'bicycle' ? 0.2 : 0;
       return b.update(dt, this.pos, this.heading, { matrix: v.look.group.matrix, x, y, z: z + up, wheel, floor: this.floor, legs: this.legs - up, eyes: this.isPlayer && G.cam?.within });
     }
     if (this.busy?.ride) {

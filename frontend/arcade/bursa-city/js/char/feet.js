@@ -120,6 +120,7 @@ export class Feet {
         const e = 1 - ease(l.step);
         l.slip.copy(l.from).multiplyScalar(e);
         l.twist = l.spin * e;
+        if (l.step >= 1) l.step = -1;
       }
       // The ground under heel and ball; a foot at rest asks only once.
       const px = wx + l.slip.x;
