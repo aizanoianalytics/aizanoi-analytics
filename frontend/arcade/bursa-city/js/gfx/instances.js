@@ -1,5 +1,12 @@
 /** Plain storage for things drawn many times over, and which of them a shadow map can see. No imports, so that tests can run it. */
 
+/** Room for numbers, cut from large sheets: asking for tens of thousands of small arrays one by one takes most of a second. */
+let sheet = null, used = 0;
+function room(n) {
+  if (!sheet || used + n > sheet.length) [sheet, used] = [new Float32Array(Math.max(sheet ? 1 << 20 : 1 << 14, n)), 0];
+  return sheet.subarray(used, (used += n));
+}
+
 /** Matrices and colours of the things on one tile, in single precision: a million of them fill 76 MB instead of over 200. */
 export class Store {
   constructor(place) {
@@ -7,8 +14,8 @@ export class Store {
     this.n = 0;
     /** lowest and highest thing: balconies of one tile hang over ten storeys */
     this.lo = this.hi = this.y;
-    this.m = new Float32Array(4 * 16);
-    this.c = new Float32Array(4 * 3);
+    this.m = room(4 * 16);
+    this.c = room(4 * 3);
   }
   /** `matrix`: 16 numbers, column by column; `color`: 0..1 rgb or null for white. */
   add(matrix, color) {
@@ -22,7 +29,7 @@ export class Store {
     return this.n++;
   }
   resize(n) {
-    const [m, c] = [new Float32Array(n * 16), new Float32Array(n * 3)];
+    const m = room(n * 16), c = room(n * 3);
     const keep = Math.min(n, this.n);
     m.set(this.m.subarray(0, keep * 16));
     c.set(this.c.subarray(0, keep * 3));
@@ -50,6 +57,11 @@ export class Store {
     mesh.instanceMatrix.array.set(this.m.length === n * 16 ? this.m : this.m.subarray(0, n * 16), to * 16);
     mesh.instanceColor.array.set(this.c.length === n * 3 ? this.c : this.c.subarray(0, n * 3), to * 3);
   }
+}
+
+/** Lets go of the last sheet, most of it still blank. */
+export function spare() {
+  sheet = null;
 }
 
 /** Everything is in its place: the tiles of a kind move side by side into one piece of memory. Tens of thousands of small

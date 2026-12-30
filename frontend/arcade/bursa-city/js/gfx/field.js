@@ -5,7 +5,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G } from '../core/g.js';
 import { rear } from './mirror.js';
-import { Store, inBox, pack } from './instances.js';
+import { Store, inBox, pack, spare } from './instances.js';
 
 const T = 60;
 const sphere = new THREE.Sphere();
@@ -92,6 +92,7 @@ export class Field {
   /** Everything is in its place: gives back the room kept for more. */
   settle() {
     for (const k of this.kinds.values()) pack([...k.tiles.values()]);
+    spare();
   }
 
   hook() {

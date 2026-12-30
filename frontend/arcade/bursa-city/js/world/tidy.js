@@ -91,11 +91,12 @@ export function tidy(world, field = G.field) {
       if (p.ref === 'tree' && Math.hypot(p.x - a.x, p.z - a.z) < 0.3) p.gone = true;
     });
   };
-  // Nothing grows or stands in the stairs of a footbridge.
+  // Nothing grows or stands in the stairs of a footbridge. A tile is 60 m wide, and the largest thing on it reaches a good way over its edge.
+  const asked = new Map();
+  const beside = (key, t) => asked.get(key) ?? asked.set(key, world.flights.some((f) => Math.hypot(t.x - f.x, t.z - f.z) < f.reach + f.half + 80)).get(key);
   for (const k of world.flights?.length ? kinds : []) {
     if (FIXED.test(k.name)) continue;
-    // A tile is 60 m wide, and the largest thing on it reaches a good way over its edge.
-    const close = [...k.tiles.values()].filter((t) => world.flights.some((f) => Math.hypot(t.x - f.x, t.z - f.z) < f.reach + f.half + 80));
+    const close = [...k.tiles].filter(([key, t]) => beside(key, t)).map((e) => e[1]);
     if (!close.length) continue;
     for (const a of boxes(k, close))
       for (const f of world.flights) {

@@ -185,16 +185,16 @@ export class Facades {
     if (!this.near) {
       this.near = new Map();
       for (const s of this.shops) {
-        const k = `${Math.floor(s.x / 16)},${Math.floor(s.z / 16)}`;
+        const k = Math.floor(s.x / 16) * 65536 + Math.floor(s.z / 16);
         if (!this.near.has(k)) this.near.set(k, []);
         this.near.get(k).push(s);
       }
     }
-    const [i, j] = [Math.floor(x / 16), Math.floor(z / 16)];
+    const i = Math.floor(x / 16), j = Math.floor(z / 16);
     for (let a = i - 1; a <= i + 1; a++)
       for (let b = j - 1; b <= j + 1; b++)
-        for (const s of this.near.get(`${a},${b}`) ?? []) {
-          const [fx, fz] = [Math.sin(s.heading), Math.cos(s.heading)];
+        for (const s of this.near.get(a * 65536 + b) ?? []) {
+          const fx = Math.sin(s.heading), fz = Math.cos(s.heading);
           const d = (x - s.x) * fx + (z - s.z) * fz;
           if (d > -0.5 && d < out && Math.abs((x - s.x) * fz - (z - s.z) * fx) < s.w / 2 + margin) return true;
         }

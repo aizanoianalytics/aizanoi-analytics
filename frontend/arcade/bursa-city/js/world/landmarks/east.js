@@ -17,7 +17,7 @@ let clockUpdater = null;
 
 export function treeClear(world, x, z, r = 5.5) {
   for (const t of world.trees ?? []) {
-    if (Math.hypot(x - t[0], z - t[1]) < r) return false;
+    if (Math.abs(x - t[0]) < r && Math.hypot(x - t[0], z - t[1]) < r) return false;
   }
   return true;
 }
