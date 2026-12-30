@@ -4,6 +4,7 @@ import { G, clamp, damp, dampAngle, wrap } from '../core/g.js';
 import { Models } from '../veh/models.js';
 import { SURF } from '../world/data.js';
 import { Body } from './body.js';
+import { Boarding, EXIT_RATE, describe } from './boarding.js';
 import { Clips } from './rig.js';
 import { Ragdoll } from './ragdoll.js';
 
@@ -15,6 +16,29 @@ const STEPS = {
   [SURF.crop]: 'grass', [SURF.soil]: 'grass', [SURF.track]: 'gravel',
 };
 const tmp = new THREE.Vector3();
+const M = new THREE.Matrix4();
+const underfoot = (x, z, y) => G.world.height(x, z, y + 0.4);
+
+/** Everything the way into a vehicle needs, or null where there is none (yet). */
+function wayIn(v, seat, over) {
+  const { model } = v.look;
+  if (seat > 1 || (v.bike && seat) || (v.id === 'citybus' && seat) || !(model.at.seat ?? model.at.seat_fl)) return null;
+  const rim = v.rim?.();
+  let wheel = null;
+  if (rim?.grips) wheel = { at: [0, rim.grips[0].at.y, rim.grips[0].at.z], r: Math.abs(rim.grips[0].at.x) };
+  else if (rim) wheel = { at: rim.at.toArray(), axis: rim.axis.toArray(), r: rim.R };
+  const info = describe(model, { width: v.width, floor: v.bike ? 0 : Models.floor(model), wheel, bus: v.id === 'citybus', bike: !!v.bike });
+  const mirror = !info.bus && !info.bike && (over ? seat === 0 : seat === 1);
+  const way = new Boarding(info, { mirror, drives: seat === 0 && !over });
+  // Again with the ground as it lies there.
+  const g = (x, z) => {
+    v.point(x, 0, z, tmp);
+    const y = G.world.height(tmp.x, tmp.z, v.pos.y + 0.6) - tmp.y;
+    return Math.abs(y) < 0.5 ? y : 0;
+  };
+  const [x, , z] = way.stand;
+  return new Boarding(info, { mirror, drives: seat === 0 && !over, g0: g(x, z), g1: g(x, z + 0.4) });
+}
 
 /** Seat points in the frame of the vehicle: 0 driver, 1 beside, 2 and 3 behind, then further rows. */
 export function seatPoint(vehicle, seat, out = new THREE.Vector3()) {
@@ -140,6 +164,8 @@ export class Person {
 
   teleport(x, z, heading = this.heading, y) {
     if (this.vehicle) this.detach();
+    this.unride();
+    if (this.state === 'enter' || this.state === 'leave') this.state = 'foot';
     this.stand();
     this.pos.set(x, y ?? G.world.height(x, z), z);
     this.vel.set(0, 0, 0);
@@ -152,6 +178,8 @@ export class Person {
   /** Sits down at once. */
   attach(vehicle, seat = 0) {
     this.stand();
+    const carried = !!this.busy?.ride;
+    this.unride();
     this.vehicle = vehicle;
     this.seat = seat;
     this.state = 'car';
@@ -165,8 +193,20 @@ export class Person {
     this.floor = vehicle.bike ? undefined : Models.floor(vehicle.look.model);
     const c = vehicle.spec.class;
     this.body.play(vehicle.bike ? (/bicycle/.test(c + vehicle.id) ? 'pedal' : 'ride_bike') : seat === 0 ? 'drive' : 'sit', { loop: true, fade: 0.25 });
+    // Put there out of nothing: no limb has to find its way.
+    if (!carried) this.body.fade = 0;
     this.body.look = null;
     this.follow_();
+  }
+
+  /** Whatever way in or out was going on is over. */
+  unride() {
+    const { busy } = this;
+    this.body.board = null;
+    if (!busy) return;
+    this.busy = null;
+    busy.done?.(false);
+    if (busy.ride && busy.door && !busy.in) busy.vehicle.door?.(busy.door, false);
   }
 
   detach() {
@@ -213,7 +253,9 @@ export class Person {
     const door = this.doorName(v, over ? seat ^ 1 : seat);
     const from = this.pos.clone();
     this.state = 'enter';
+    const ride = this.body.shown ? wayIn(v, seat, over) : null;
     this.busy = { vehicle: v, seat, t: 0, from, in: true, h: this.heading };
+    if (ride) return this.ridden(v, seat, door, ride);
     if (!v.bike && seat < 2) v.door(door, true);
     G.audio?.play?.(v.id === 'citybus' ? 'bus_doors' : 'door_open', { at: this.pos });
     await this.wait(0.35);
@@ -230,7 +272,67 @@ export class Person {
     }
     return true;
   }
+  /** By the handle, over the sill and down, the door shut behind. */
+  async ridden(v, seat, door, ride) {
+    this.busy.ride = ride;
+    this.busy.rate = this.isPlayer ? 1.75 : 1.4;
+    this.busy.door = door;
+    this.body.overlay(null);
+    this.enterFrame(v);
+    const left = () => (ride.time - this.busy.t) / this.busy.rate;
+    G.audio?.play?.(v.id === 'citybus' ? 'bus_doors' : v.bike ? 'land' : 'door_open', { at: this.pos, volume: v.bike ? 0.3 : 1 });
+    const shut = Math.max(0.1, left() - 0.28);
+    await this.wait(shut);
+    if (this.gone || this.state !== 'enter' || v.gone) return this.giveUp(v, door);
+    if (!v.bike) G.audio?.play?.(v.id === 'citybus' ? 'bus_doors' : 'door_close', { at: this.pos });
+    await this.wait(0.24);
+    if (this.gone || this.state !== 'enter' || v.gone) return this.giveUp(v, door);
+    if (!v.bike) v.door(door, false);
+    this.attach(v, seat);
+    return true;
+  }
+  /** From here on the body is placed in the frame of the vehicle; it goes on from where it is. */
+  enterFrame(v) {
+    const b = this.body;
+    b.end(false);
+    M.copy(v.look.group.matrix);
+    if (b.scale !== 1) M.multiply(new THREE.Matrix4().makeScale(b.scale, b.scale, b.scale));
+    b.rebase(M.invert().multiply(b.matrix));
+    b.cut(0.32);
+  }
+  leaveFrame() {
+    const b = this.body;
+    const k = b.scale;
+    M.makeRotationY(this.heading);
+    if (k !== 1) M.multiply(new THREE.Matrix4().makeScale(k, k, k));
+    M.setPosition(this.pos);
+    b.rebase(M.invert().multiply(b.matrix));
+    b.board = null;
+    b.cut(0.25);
+  }
+  /** One frame of getting in or out; true when it is over. */
+  riding(dt) {
+    const { busy } = this;
+    const { ride, vehicle: v } = busy;
+    busy.t = busy.in ? Math.min(ride.time, busy.t + dt * busy.rate) : Math.max(0, busy.t - dt * busy.rate);
+    if (!v.bike && busy.door) {
+      const d = v.doors[busy.door];
+      if (d) d.a = d.to = ride.door(busy.t);
+    }
+    const o = ride.at(busy.t);
+    const k = this.body.scale;
+    if (k !== 1) {
+      o.hip.divideScalar(k);
+      for (const l of [...o.hand, ...o.foot]) l.p.divideScalar(k);
+    }
+    this.body.board = o;
+    this.body.hidden = !!(this.isPlayer && G.cam?.within);
+    this.body.update(dt, this.pos, this.heading, { matrix: v.look.group.matrix });
+    return !busy.in && busy.t < 0.3;
+  }
+
   giveUp(v, door) {
+    this.body.board = null;
     v.door(door, false);
     // Placed elsewhere meanwhile, perhaps in another seat already: that stands.
     if (this.state === 'enter') {
@@ -242,7 +344,7 @@ export class Person {
   }
 
   /** Out of the seat; from a moving vehicle it hurts. */
-  climbOut() {
+  climbOut(quick = false) {
     const v = this.vehicle;
     if (!v) return Promise.resolve(false);
     const { seat } = this;
@@ -251,6 +353,14 @@ export class Person {
     const door = this.doorName(v, seat);
     const vx = v.vx;
     const vz = v.vz;
+    const near = !quick && fast < 1.2;
+    const ride = near && this.body.shown && !v.gone && Math.hypot(to.x - v.pos.x, to.z - v.pos.z) < 6 ? wayIn(v, seat, false) : null;
+    if (ride && !v.wrecked) {
+      const [x, , z] = ride.stand;
+      v.point(x, 0, z, tmp);
+      tmp.y = G.world.height(tmp.x, tmp.z, v.pos.y + 0.8);
+      if (!blocked(tmp, v.pos)) return this.ridesOut(v, ride, door, tmp.clone());
+    }
     this.detach();
     this.pos.copy(to);
     this.onGround = true;
@@ -268,6 +378,38 @@ export class Person {
       if (!v.gone && !v.bike) v.door(door, false);
     });
     return this.wait(0.3).then(() => true);
+  }
+
+  /** The way in backwards, somewhat faster. */
+  ridesOut(v, ride, door, to) {
+    const { body } = this;
+    // Still in the seat: its own matrix is the frame to go on from.
+    const was = body.matrix.clone();
+    this.detach();
+    body.matrix.copy(was);
+    this.pos.copy(to);
+    this.onGround = true;
+    this.vel.set(0, 0, 0);
+    this.state = 'leave';
+    this.busy = { vehicle: v, ride, door: v.bike ? null : door, in: false, t: Math.min(ride.time, ride.i.bus ? 3.3 : 2.5), rate: EXIT_RATE * (this.isPlayer ? 1.7 : 1.35) };
+    this.heading = v.heading + (v.bike ? -1.4 : ride.mirror || ride.i.bus ? Math.PI / 2 : -Math.PI / 2);
+    this.enterFrame(v);
+    if (!v.bike) G.audio?.play?.(v.id === 'citybus' ? 'bus_doors' : 'door_open', { at: this.pos });
+    const { busy } = this;
+    return new Promise((done) => (busy.done = done));
+  }
+  /** On both feet beside it. */
+  outside() {
+    const { busy } = this;
+    if (!busy || busy.in) return;
+    this.leaveFrame();
+    this.busy = null;
+    if (this.state === 'leave') this.state = 'foot';
+    if (busy.door) {
+      busy.vehicle.door(busy.door, false);
+      if (busy.vehicle.id !== 'citybus') G.audio?.play?.('door_close', { at: this.pos });
+    }
+    busy.done?.(true);
   }
 
   /** Promise on the clock of the game. */
@@ -293,7 +435,9 @@ export class Person {
     }
     const solved = this.body.now();
     this.body.end(false);
-    this.body.matrix.makeRotationY(this.heading).setPosition(this.pos);
+    // Half way through a door the pose belongs to the frame of the vehicle, which the matrix still has.
+    if (!this.busy?.ride) this.body.matrix.makeRotationY(this.heading).setPosition(this.pos);
+    this.unride();
     this.doll = new Ragdoll(this.body.kind, solved, this.body.matrix, v, options);
     this.body.ragdoll = this.doll;
     this.body.main = true;
@@ -339,7 +483,7 @@ export class Person {
       if (out) Object.assign(this.pos, { x: out.x, z: out.z });
       this.pos.y = G.world.height(this.pos.x, this.pos.z, this.pos.y + 0.5);
       this.state = 'up';
-      this.body.last.copy(d.pose);
+      this.body.from(d.pose);
       this.body.last.h.fill(0);
       this.body.play('get_up', { loop: false, fade: 0.3, full: true }).then(() => {
         if (this.state === 'up') this.state = 'foot';
@@ -383,6 +527,14 @@ export class Person {
       b.tilt = !wheel ? 0 : !v.bike ? 0.1 : v.spec.class === 'bicycle' ? 0.2 : 0;
       return b.update(dt, this.pos, this.heading, { matrix: v.look.group.matrix, x, y, z: z + up, wheel, floor: this.floor, legs: this.legs - up, eyes: this.isPlayer && G.cam?.within });
     }
+    if (this.busy?.ride) {
+      if (this.busy.vehicle.gone || !this.busy.vehicle.look) return this.busy.in ? undefined : this.outside();
+      if (this.riding(dt)) this.outside();
+      return;
+    }
+    b.board = null;
+    b.airborne = !this.onGround || !!this.over;
+    b.ground = this.isPlayer && G.transit?.ride ? null : underfoot;
     if (this.busy?.go) {
       // Slides over the sill while sitting down.
       const { busy } = this;
@@ -414,6 +566,7 @@ export class Person {
   dispose() {
     if (this.gone) return;
     this.detach();
+    this.unride();
     this.gone = true;
     this.body.dispose();
     for (const t of this.timers ?? []) t.done();

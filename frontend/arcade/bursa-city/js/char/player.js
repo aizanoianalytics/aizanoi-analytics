@@ -205,7 +205,7 @@ export class Player extends Person {
       d.attach(v, 0);
       G.peds.join(d);
     }
-    d.climbOut();
+    d.climbOut(true);
     d.bark?.('carjacked', 0);
     d.ragdoll?.({ x: Math.cos(v.heading) * 2.4, y: 0.8, z: -Math.sin(v.heading) * 2.4 }, { power: 0.3 });
     if (Math.random() < 0.22) d.wait(3.2).then(() => !d.gone && d.health > 0 && d.attack?.(this));

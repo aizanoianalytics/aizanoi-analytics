@@ -1,0 +1,330 @@
+{
+ "copyright": "Mesh2Motion (Scott Petrovic and contributors) and Quaternius, CC0 1.0; Microsoft Rocketbox, (c) 2020 Microsoft Corporation, MIT, via istanbul-two-sides (c) Muhammet Emin Akyuz, MIT",
+ "clips": [
+  {
+   "name": "walk_relaxed",
+   "file": "m2m/walk-relaxed.glb",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "walk_back",
+   "file": "m2m/walk-backwards.glb",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "walk_text",
+   "file": "m2m/texting-walk.glb",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "strafe_l",
+   "file": "m2m/strafe-right.glb",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "strafe_r",
+   "file": "m2m/strafe-left.glb",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "turn_l180",
+   "file": "m2m/turn-left-180.glb",
+   "turn": 180
+  },
+  {
+   "name": "turn_r180",
+   "file": "m2m/turn-right-180.glb",
+   "turn": -180
+  },
+  {
+   "name": "rifle_idle",
+   "file": "m2m/rifle-idle.glb",
+   "loop": 1
+  },
+  {
+   "name": "rifle_walk",
+   "file": "m2m/rifle-walk.glb",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "rifle_run",
+   "file": "m2m/rifle-run.glb",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "rifle_fire",
+   "file": "m2m/rifle-fire.glb"
+  },
+  {
+   "name": "rifle_reload",
+   "file": "m2m/rifle-reload.glb"
+  },
+  {
+   "name": "guard",
+   "file": "m2m/fighting-idle.glb",
+   "loop": 1
+  },
+  {
+   "name": "punch_l",
+   "file": "m2m/fighting-left-jab.glb"
+  },
+  {
+   "name": "punch_r",
+   "file": "m2m/fighting-right-jab.glb"
+  },
+  {
+   "name": "kick",
+   "file": "m2m/kick-front.glb"
+  },
+  {
+   "name": "kick_side",
+   "file": "m2m/kick-side.glb"
+  },
+  {
+   "name": "dodge_back",
+   "file": "m2m/dodge-back.glb"
+  },
+  {
+   "name": "dodge_l",
+   "file": "m2m/dodge-left.glb"
+  },
+  {
+   "name": "dodge_r",
+   "file": "m2m/dodge-right.glb"
+  },
+  {
+   "name": "weapon_block",
+   "file": "m2m/weapon-block.glb"
+  },
+  {
+   "name": "bat_swing",
+   "file": "m2m/two-handed-horizontal-swing.glb"
+  },
+  {
+   "name": "bat_slam",
+   "file": "m2m/two-handed-overhead-slam.glb"
+  },
+  {
+   "name": "idle_hurt",
+   "file": "m2m/idle-hurt.glb",
+   "loop": 1
+  },
+  {
+   "name": "dizzy",
+   "file": "m2m/dizzy.glb"
+  },
+  {
+   "name": "clap",
+   "file": "m2m/clapping.glb",
+   "loop": 1
+  },
+  {
+   "name": "yes",
+   "file": "m2m/yes.glb"
+  },
+  {
+   "name": "confused",
+   "file": "m2m/confused.glb",
+   "loop": 1
+  },
+  {
+   "name": "insult",
+   "file": "m2m/insult.glb"
+  },
+  {
+   "name": "call_help",
+   "file": "m2m/help-two-arms.glb"
+  },
+  {
+   "name": "kneel",
+   "file": "m2m/kneel.glb"
+  },
+  {
+   "name": "idle_look",
+   "file": "its/anim_m.glb",
+   "clip": "idle_look"
+  },
+  {
+   "name": "idle_shift",
+   "file": "its/anim_m.glb",
+   "clip": "idle_shift"
+  },
+  {
+   "name": "listen_m",
+   "file": "its/anim_m.glb",
+   "clip": "listen",
+   "loop": 1
+  },
+  {
+   "name": "talk_2",
+   "file": "its/anim_m.glb",
+   "clip": "talk_2",
+   "loop": 1
+  },
+  {
+   "name": "idle_f",
+   "file": "its/anim_f.glb",
+   "clip": "idle",
+   "loop": 1
+  },
+  {
+   "name": "talk_f",
+   "file": "its/anim_f.glb",
+   "clip": "talk",
+   "loop": 1
+  },
+  {
+   "name": "sit_f",
+   "file": "its/anim_f.glb",
+   "clip": "sit",
+   "loop": 1
+  },
+  {
+   "name": "walk_m",
+   "file": "its/anim_m.glb",
+   "clip": "walk",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "stroll_m",
+   "file": "its/anim_m.glb",
+   "clip": "walk_slow",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "run_m",
+   "file": "its/anim_m.glb",
+   "clip": "run",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "phone_m",
+   "file": "its/anim_m.glb",
+   "clip": "phone",
+   "loop": 1
+  },
+  {
+   "name": "walk_f",
+   "file": "its/anim_f.glb",
+   "clip": "walk",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "stroll_f",
+   "file": "its/anim_f.glb",
+   "clip": "walk_slow",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "run_f",
+   "file": "its/anim_f.glb",
+   "clip": "run",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "phone_f",
+   "file": "its/anim_f.glb",
+   "clip": "phone",
+   "loop": 1
+  },
+  {
+   "name": "sprint_m",
+   "file": "its/anim_m.glb",
+   "clip": "sprint",
+   "loop": 1,
+   "gait": 1
+  },
+  {
+   "name": "idle_m",
+   "file": "its/anim_m.glb",
+   "clip": "idle",
+   "loop": 1
+  },
+  {
+   "name": "sit_m",
+   "file": "its/anim_m.glb",
+   "clip": "sit",
+   "loop": 1
+  },
+  {
+   "name": "talk_m",
+   "file": "its/anim_m.glb",
+   "clip": "talk",
+   "loop": 1
+  },
+  {
+   "name": "talk_f2",
+   "file": "its/anim_f.glb",
+   "clip": "talk_2",
+   "loop": 1
+  },
+  {
+   "name": "listen_f",
+   "file": "its/anim_f.glb",
+   "clip": "listen",
+   "loop": 1
+  },
+  {
+   "name": "idle_look_f",
+   "file": "its/anim_f.glb",
+   "clip": "idle_look"
+  },
+  {
+   "name": "idle_shift_f",
+   "file": "its/anim_f.glb",
+   "clip": "idle_shift"
+  },
+  {
+   "name": "turn_l",
+   "file": "its/anim_m.glb",
+   "clip": "turn_left",
+   "turn": 90
+  },
+  {
+   "name": "turn_r",
+   "file": "its/anim_m.glb",
+   "clip": "turn_right",
+   "turn": -90
+  },
+  {
+   "name": "wave_m",
+   "file": "its/anim_m.glb",
+   "clip": "wave"
+  },
+  {
+   "name": "fall_m",
+   "file": "its/anim_m.glb",
+   "clip": "fall",
+   "loop": 1
+  },
+  {
+   "name": "land_m",
+   "file": "its/anim_m.glb",
+   "clip": "land"
+  },
+  {
+   "name": "drive_m",
+   "file": "its/anim_m.glb",
+   "clip": "drive",
+   "loop": 1
+  },
+  {
+   "name": "cheer_m",
+   "file": "its/anim_m.glb",
+   "clip": "cheer"
+  }
+ ]
+}
