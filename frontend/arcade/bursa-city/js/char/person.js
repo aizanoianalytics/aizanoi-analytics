@@ -6,6 +6,7 @@ import { SURF } from '../world/data.js';
 import { Body } from './body.js';
 import { Clips } from './rig.js';
 import { Ragdoll } from './ragdoll.js';
+import { PEOPLE, taken } from '../game/tough.js';
 
 const RADIUS = 0.28;
 /** What a shoe sounds like on each surface. */
@@ -277,7 +278,7 @@ export class Person {
 
   hurt(amount, by) {
     if (this.health <= 0) return;
-    this.health = Math.max(0, this.health - amount);
+    this.health = Math.max(0, this.health - taken(amount, PEOPLE));
     if (this.health <= 0) this.dead?.(by);
   }
 

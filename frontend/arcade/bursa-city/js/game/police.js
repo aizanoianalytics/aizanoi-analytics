@@ -3,7 +3,7 @@ import { along, SURF } from '../world/data.js';
 import { signalState } from '../world/dressing.js';
 import { LIMIT } from '../veh/lanes.js';
 import { inCity } from '../world/bounds.js';
-import { CRIMES, LIGHT_BUMP, PATIENCE, SPAWN, TRAFFIC, arrestSeconds, arrestTick, breath, carsFor, chaseSpeed, confiscated, dropAfter, fineFor, hidingPace, officerPace, raise, sightRange } from './law.js';
+import { CALL, CALLOUT, CRIMES, FORGET, LIGHT_BUMP, PATIENCE, SPAWN, STARS, TRAFFIC, arrestSeconds, arrestTick, breath, carsFor, chaseSpeed, confiscated, dropAfter, fineFor, hidingPace, officerPace, report, sightRange } from './law.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const live = (p) => p?.pos && !p.gone && (p.health ?? 100) > 0;
@@ -36,6 +36,8 @@ const defending = (ped) => G.combat?.fights?.get(ped)?.target === G.player;
 export class Police {
   constructor() {
     this.level = 0;
+    /** Weight of what was reported so far, see law.js. */
+    this.heat = 0;
     this.cars = [];
     this.officers = [];
     this.blocks = [];
@@ -90,7 +92,10 @@ export class Police {
   offend(kind) {
     const old = this.level;
     const why = CRIMES[kind][0];
-    this.set(raise(old, kind));
+    const now = report(old, this.heat, kind);
+    if (now.level > old) this.set(now.level);
+    this.heat = now.heat;
+    if (!this.level) this.scold(`${why} reported. Once more and the police will come for you.`);
     if (this.level > old) G.ui?.notify?.(why, { title: 'Police dispatch', icon: '!', seconds: 3 });
   }
 
@@ -102,9 +107,10 @@ export class Police {
       const p = point(G.player);
       this.mark(p);
       // The first car needs a moment to get the call.
-      this.dispatch = Math.max(this.dispatch, this.clock + (this.level ? 1.5 : 3));
+      this.dispatch = Math.max(this.dispatch, this.clock + CALLOUT[this.level ? 1 : 0]);
     }
     this.level = next;
+    this.heat = STARS[next];
     if (next < 4) for (const u of this.cars) u.fire = 0;
     while (this.cars.length > carsFor(next)) this.sendHome(this.cars.pop());
     if (next < 3) this.dropBlocks();
@@ -120,7 +126,7 @@ export class Police {
 
   clean() {
     const old = this.level;
-    this.level = 0;
+    this.level = this.heat = 0;
     for (const unit of [...this.cars.splice(0), ...this.homeward.splice(0)]) this.dropUnit(unit);
     this.toldArrest?.remove();
     this.toldArrest = null;
@@ -194,7 +200,7 @@ export class Police {
     const p = G.player;
     if (!crime || !live(p) || this.booking || this.clock < (this.recent.get(kind) ?? 0)) return false;
     at ??= point(p);
-    const [, , , range] = crime;
+    const range = crime[2];
     const witness = this.witnesses(at, .65, kind === 'shot' || kind === 'explosion' ? 100 : 56).length;
     if (witness) {
       this.recent.set(kind, this.clock + (kind === 'weapon' ? 15 : 7));
@@ -211,7 +217,7 @@ export class Police {
     const caller = this.witnesses(at, .85, range, true).filter((q) => q !== victim && !defending(q) &&
       (q.play || q.say) && !q.seated && (q.state ?? 'foot') === 'foot' && !this.calls.some((c) => c.caller === q)).sort((a, b) => distance(a.pos, at) - distance(b.pos, at))[0];
     if (!caller) return false;
-    this.calls.push({ kind, caller, left: 4.5, health: caller.health, at: { x: at.x, z: at.z } });
+    this.calls.push({ kind, caller, left: CALL, health: caller.health, at: { x: at.x, z: at.z } });
     caller.lookAt?.(p);
     caller.play?.('phone', { loop: true });
     caller.say?.('Police? I need to report something.');
@@ -233,7 +239,7 @@ export class Police {
         this.endCall(c);
         this.recent.set(c.kind, this.clock + 8);
         const p = point(G.player);
-        const visible = sight(c.caller.pos, p, 1.55, 1, CRIMES[c.kind][3]);
+        const visible = sight(c.caller.pos, p, 1.55, 1, CRIMES[c.kind][2]);
         const lost = this.searching, seen = this.lastSeen && { ...this.lastSeen };
         const old = this.level;
         this.offend(c.kind);
@@ -738,7 +744,11 @@ export class Police {
       this.outfit = outfit;
     }
     this.tickHome();
-    if (!this.level) { this.patrolArea(at); return; }
+    if (!this.level) {
+      this.heat = Math.max(0, this.heat - FORGET * dt);
+      this.patrolArea(at);
+      return;
+    }
     this.lastSeen ??= { x: at.x, z: at.z };
     if (this.level === 5) this.airSupport(this.searching ? this.lastSeen : at, dt);
     const seen = this.seen(at);
@@ -771,7 +781,7 @@ export class Police {
       }
     }
     if (this.cars.length < carsFor(this.level) && this.clock >= this.dispatch && (!this.evading || this.hidden < 7 || distance(at, this.lastSeen) < 24)) {
-      this.dispatch = this.clock + (this.cars.length ? 2 : 1);
+      this.dispatch = this.clock + (this.cars.length ? CALLOUT[1] : 2);
       this.unit(this.lastSeen);
     }
     if (seen && this.level >= 3) this.blockade(at, p);

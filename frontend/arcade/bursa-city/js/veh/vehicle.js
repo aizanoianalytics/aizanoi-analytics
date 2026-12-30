@@ -10,6 +10,7 @@ import { Pilot } from './pilot.js';
 import { LIVERY, signs } from './signs.js';
 import { toPaint } from './specs.js';
 import { THIN, brush, drive, kindOf, steady, temper } from './arcade.js';
+import { BURN, CARS, OWN, taken } from '../game/tough.js';
 import { fitDoors } from '../game/transit/view.js';
 
 const GRAV = 9.81;
@@ -635,12 +636,13 @@ export class Vehicle {
 
   damage(n, by = null) {
     if (this.wrecked) return;
+    n = taken(n, this.driver === G.player ? CARS * OWN : CARS);
     if (this.proof) n *= 0.35;
     // The car a job depends on forgives more than one's own.
     if (this.mission && this.driver === G.player) n *= 0.5;
     this.health = Math.max(this.health - n, this.burning ? 0 : 1);
     if (by) this.hurtBy = by;
-    if (this.health <= 14 && !this.burning && this.spec.engine !== 'none') this.burning = rnd(7, 10);
+    if (this.health <= 14 && !this.burning && this.spec.engine !== 'none') this.burning = rnd(...BURN);
     if (this.health <= 1 && this.spec.engine === 'none') this.health = 0;
   }
   repair() {

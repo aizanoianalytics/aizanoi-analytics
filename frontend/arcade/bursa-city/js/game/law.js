@@ -2,7 +2,7 @@
  * The rules of the police, apart from anything that moves: what an offence is worth, how a chase cools down, how long an
  * arrest takes and what it costs. Pure functions, so tests can read them without a city around them.
  *
- * The shape of these rules (a light bump is only a warning, one star at a time after 8 + 4 x level seconds, the arrest
+ * The shape of these rules (a light bump is only a warning, one star at a time, the arrest
  * clock that runs back, patrols that appear far off and out of the picture) is adapted from src/ai/wanted.ts of
  * istanbul-two-sides, Copyright (c) 2026 Muhammet Emin Akyüz, MIT. Licence text: js/vendor/ported.LICENSE.
  */
@@ -11,29 +11,46 @@ export const MAX_LEVEL = 5;
 /** Below this closing speed (m/s) a collision is a scolding, not a crime. */
 export const LIGHT_BUMP = 5;
 
-/** What the radio says, the least level it leads to, the most it can add up to, and how far a passer-by notices it (m). */
+/**
+ * What the radio says, the most stars it can add up to, how far a passer-by notices it (m), and what it weighs. One star
+ * takes a weight of 1, so nobody is hunted for the first shove or scrape; the police only come for a second one soon after.
+ */
 export const CRIMES = {
-  assault: ['Assault', 1, 2, 31], theft: ['Vehicle theft', 1, 2, 36], collision: ['Dangerous driving', 1, 2, 27],
-  speed: ['Speeding', 1, 1, 0], red: ['Running a red light', 1, 1, 0], weapon: ['Brandishing a weapon', 1, 2, 25],
-  officer: ['Assault on an officer', 2, 4, 40], shot: ['Shots fired', 2, 4, 75], explosion: ['Explosion', 3, 5, 110],
-  trespass: ['Trespassing', 1, 2, 28],
+  assault: ['Assault', 2, 31, 0.6], theft: ['Vehicle theft', 2, 36, 0.6], collision: ['Dangerous driving', 2, 27, 0.4],
+  speed: ['Speeding', 1, 0, 0.35], red: ['Running a red light', 1, 0, 0.35], weapon: ['Brandishing a weapon', 2, 25, 0.5],
+  officer: ['Assault on an officer', 4, 40, 1.1], shot: ['Shots fired', 4, 75, 1], explosion: ['Explosion', 5, 110, 2.6],
+  trespass: ['Trespassing', 2, 28, 0.5],
 };
+/** Weight at which each star comes. */
+export const STARS = [0, 1, 2.4, 4.4, 7, 10];
+/** While no star is lit, what was reported is forgotten again: this much of it in a second. */
+export const FORGET = 1 / 75;
 /** Traffic offences are let off with a word the first time; another one within this many seconds is not. */
 export const TRAFFIC = new Set(['speed', 'red']);
 export const PATIENCE = 60;
 
-/** The level after an offence somebody saw: straight to its own least, one more for a repeat, never past its most. */
-export function raise(level, kind) {
-  const [, least, most] = CRIMES[kind];
-  return level < least ? least : Math.max(level, Math.min(most, level + 1));
+/** After an offence somebody saw: the new weight and the stars it stands for; one offence lights at most one star more, an explosion two. */
+export function report(level, heat, kind) {
+  const [, most, , weight] = CRIMES[kind];
+  const from = Math.max(heat, STARS[level]);
+  const sum = from + weight;
+  let stars = level;
+  while (stars < 5 && sum >= STARS[stars + 1] - 1e-6) stars++;
+  const next = Math.max(level, Math.min(stars, most, level + (kind === 'explosion' ? 2 : 1)));
+  // What goes past the most this kind of thing can lead to does not pile up.
+  return { level: next, heat: next < 5 ? Math.min(sum, STARS[next + 1] - 0.01) : sum };
 }
 
 /** Seconds out of sight after which one star goes. */
-export const dropAfter = (level) => 8 + 4 * level;
+export const dropAfter = (level) => 6 + 3 * level;
 /** The clock of getting away runs fully only for somebody who has left the spot; who stays put is still looked for there. */
 export const hidingPace = (far) => (far > 24 ? 1 : 0.35);
-/** Cars that come at once. */
-export const carsFor = (level) => Math.min(4, Math.max(0, level));
+/** Cars that come at once: a single one up to two stars. */
+export const carsFor = (level) => [0, 1, 1, 2, 3, 4][level] ?? 4;
+/** Seconds until the first car sets out, and between two of them. */
+export const CALLOUT = [9, 5];
+/** Seconds a passer-by needs on the telephone: time to leave, or to be talked to. */
+export const CALL = 7;
 /** Top speed of a pursuit (m/s): at one and two stars any car in town gets away from it. */
 export const chaseSpeed = (level) => [0, 13, 16, 20, 25, 30][level] ?? 30;
 /** A runner on foot (sprint 6.2, jog 3.2 m/s) shakes off the officers of the first two stars. */

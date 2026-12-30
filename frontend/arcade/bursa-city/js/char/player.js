@@ -2,6 +2,7 @@
 import { G, clamp, damp, dampAngle, rnd, wrap } from '../core/g.js';
 import { SURF } from '../world/data.js';
 import { Person, blocked, doorPoint } from './person.js';
+import { PLAYER, taken as worn } from '../game/tough.js';
 
 const OUTFITS = { default: 0, sport: 1, smart: 2 };
 const NAMES = { kerem: 'Kerem', defne: 'Defne' };
@@ -504,6 +505,7 @@ export class Player extends Person {
   // ---- health -------------------------------------------------------------------------------------------------------
   hurt(amount, by) {
     if (this.health <= 0 || G.police?.booking || !(amount > 0)) return;
+    amount = worn(amount, PLAYER);
     const taken = Math.min(this.armor, amount * 0.7);
     this.armor -= taken;
     this.health = Math.max(0, this.health - (amount - taken));

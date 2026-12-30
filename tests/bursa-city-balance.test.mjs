@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  CRIMES, arrestSeconds, arrestTick, carsFor, chaseSpeed, confiscated, dropAfter, fineFor, officerPace, raise,
+  CRIMES, arrestSeconds, arrestTick, carsFor, chaseSpeed, confiscated, dropAfter, fineFor, officerPace, report, STARS,
 } from '../frontend/arcade/bursa-city/js/game/law.js';
+import * as tough from '../frontend/arcade/bursa-city/js/game/tough.js';
 import * as brawl from '../frontend/arcade/bursa-city/js/game/brawl.js';
 
 // The balance the owner asked for: police that can be shaken off, fines that leave money, fights a beginner wins.
@@ -43,9 +44,30 @@ test('the police of one and two stars are outrun on foot and by any car', () => 
   assert.ok(chaseSpeed(1) < chaseSpeed(2) && chaseSpeed(2) <= 16);
   assert.equal(carsFor(1), 1);
   for (let level = 1; level < 5; level++) assert.ok(dropAfter(level) <= 24, `${level} stars go one at a time within seconds`);
-  assert.equal(raise(0, 'collision'), 1);
-  assert.equal(raise(2, 'assault'), 2, 'brawling alone never calls the whole force');
-  assert.ok(Object.values(CRIMES).every(([, least, most]) => least <= most && most <= 5));
+  assert.equal(carsFor(2), 1, 'one car up to two stars');
+});
+
+test('stars come slowly: the first scrape or shove is let off, and no brawl calls the whole force', () => {
+  const after = (kind, times) => {
+    let s = { level: 0, heat: 0 };
+    for (let i = 0; i < times; i++) s = report(s.level, s.heat, kind);
+    return s.level;
+  };
+  for (const kind of ['assault', 'theft', 'collision', 'weapon', 'trespass', 'speed', 'red']) assert.equal(after(kind, 1), 0, kind);
+  assert.equal(after('assault', 2), 1);
+  assert.equal(after('collision', 2), 0);
+  assert.equal(after('assault', 50), 2, 'brawling alone never calls the whole force');
+  assert.equal(after('shot', 1), 1);
+  assert.equal(after('shot', 2), 1, 'a second shot is not a second star yet');
+  assert.ok(after('shot', 50) === 4 && after('explosion', 1) === 2);
+  assert.ok(Object.values(CRIMES).every(([, most, , weight]) => most <= 5 && weight > 0));
+  assert.ok(STARS.every((w, i) => !i || w > STARS[i - 1]));
+});
+
+test('people and cars take more than their health says, the player and his car the most', () => {
+  assert.ok(tough.PLAYER > tough.PEOPLE && tough.PEOPLE > 1 && tough.CARS >= 1.5 && tough.OWN > 1);
+  assert.equal(tough.taken(16, tough.PLAYER), 10);
+  assert.ok(tough.BURN[0] >= 10, 'time to get out of a burning car');
 });
 
 test('wounds close by themselves soon after the last blow', () => {
