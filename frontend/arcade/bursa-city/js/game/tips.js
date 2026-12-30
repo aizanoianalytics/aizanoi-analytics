@@ -54,7 +54,7 @@ const TIPS = [
     text: () => 'The red W on the map is Pine Ridge Outdoor: a bat for little money, or a pistol. Open until 23:00.' },
   { id: 'fetch', when: () => feet() && lost && G.time - lost < 90 && !G.missions.active && left(), ok: () => G.phone.shown || !left(), long: 12,
     text: () => `Your car stayed where it was. Call Zafer’s Garage from the phone (${key('phone')}) and he brings it to the kerb.` },
-  { id: 'jobs', when: () => feet() && G.state.flags.tip_car && !G.missions.active, ok: () => G.activities?.active || G.shops?.active, long: 12,
+  { id: 'jobs', when: () => feet() && G.state.flags.tip_car && G.state.flags.tip_map && !G.missions.active, ok: () => G.activities?.active || G.shops?.active, long: 12,
     text: () => `Side jobs are marked on the street and in your phone. Shops and cafés open with ${by('interact')}.` },
 ];
 
@@ -76,6 +76,7 @@ export function installTips() {
   G.on('newGame', drop);
   G.on('load', drop);
   for (const event of ['death', 'arrested']) G.on(event, () => (lost = G.time));
+  G.on('enterVehicle', (e) => { if (e.by === G.player && G.state?.flags) G.state.flags.tip_car = true; });
   G.on('phoneOpen', () => clear('phone'));
   G.on('pause', () => { if (G.map?.isOpen) clear('map'); });
   G.tips = {
