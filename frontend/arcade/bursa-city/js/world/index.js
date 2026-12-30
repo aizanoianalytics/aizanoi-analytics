@@ -11,11 +11,8 @@ import { buildLandmarks, updateLandmarks } from './landmarks.js';
 import { buildGreenery, updateGreenery } from './greenery.js';
 import { buildClutter } from './clutter.js';
 import { buildScenery } from './scenery.js';
-<<<<<<< HEAD
 import { holdStairs } from './landmarks/rail.js';
-=======
 import { buildStreets } from './streets.js';
->>>>>>> wip/city
 import { tidy } from './tidy.js';
 import { buildMaps } from '../gfx/maps.js';
 import { loadTextures } from '../gfx/textures.js';
