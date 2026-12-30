@@ -30,7 +30,7 @@ export class WalkIn {
   tick(dt, door, vel, past = false) {
     this.rest = Math.max(0, this.rest - dt);
     const v = door ? Math.hypot(vel.x, vel.z) : 0, d = door ? Math.hypot(door.x, door.z) : Infinity;
-    const at = v > 0.4 && (past || d < 1.2 && (d < 0.3 || (door.x * vel.x + door.z * vel.z) / (d * v) > 0.5));
+    const at = v > 0.4 && (past || d < 1.2 && (d < 0.45 || (door.x * vel.x + door.z * vel.z) / (d * v) > 0.5));
     this.time = at && !this.rest ? this.time + dt : 0;
     return this.time >= 0.15;
   }
@@ -83,12 +83,23 @@ export function side(dx, dz, yaw) {
   return Math.abs(a) < Math.PI / 4 ? 'ahead' : Math.abs(a) > Math.PI * 0.75 ? 'behind you' : a > 0 ? 'on your right' : 'on your left';
 }
 
-/** Both directions on one line, the one that comes first in front. */
+/** The train the green ring stands for: one that is here, the nearer first, or else the next to come. It stays with `last` while that can be caught. */
+export function ringRow(rows, last) {
+  const at = (r) => (r.next.here ? r.metres / 1000 : 1 + r.next.eta);
+  const seen = rows.filter((r) => r.next && r.metres != null && (r.next.here ? r.next.left > r.metres / 5 : r.next.eta < 25));
+  return seen.find((r) => r.name === last) ?? (seen.length ? seen.reduce((a, b) => (at(b) < at(a) ? b : a)) : null);
+}
+
+/** Both directions on one line, the one that comes first in front. `ring`: the ring shows its door, `metres` away. */
 export function platformText(rows) {
   return [...rows].sort((a, b) => (a.next?.at ?? Infinity) - (b.next?.at ?? Infinity)).map((row) => {
     const { name, next, where } = row;
     if (rests(row)) return `${name}: no more trains tonight`;
-    if (next.here) return `${name}: at the platform ${where}`;
+    if (row.ring) {
+      const spot = row.metres < 2.5 ? 'wait here' : `green ring, ${Math.round(row.metres)} m ${where}`;
+      return next.here ? `${name} is here: ${spot}` : next.eta < 1 ? `${name} arriving: ${spot}` : `${name} in ${clean(next.eta)} s: ${spot}`;
+    }
+    if (next.here) return `${name} is here, ${where}`;
     return next.eta < 4 ? `${name} arriving ${where}` : `${name} in ${clean(next.eta)} s ${where}`;
   }).join(' · ');
 }
@@ -173,6 +184,9 @@ export function field({ nodes }, goals) {
   return { d, next };
 }
 
+/** Stairs have railings: they are entered at their ends only. */
+const steep = (p, q, len) => Math.abs(q.y - p.y) > len * 0.25;
+
 /** The point to walk to from pos: a corner of the way that is not reached yet. `wide`: how far off a walk one may stand; `feet`: where the ways come down to the street. */
 export function step(net, { d, next }, pos, wide = 5, feet = []) {
   const { nodes, edges } = net;
@@ -183,7 +197,7 @@ export function step(net, { d, next }, pos, wide = 5, feet = []) {
     const t = Math.min(1, Math.max(0, len ? ((pos.x - p.x) * (q.x - p.x) + (pos.z - p.z) * (q.z - p.z)) / (len * len) : 0));
     const off = Math.hypot(p.x + (q.x - p.x) * t - pos.x, p.z + (q.z - p.z) * t - pos.z);
     const dy = Math.abs(p.y + (q.y - p.y) * t - pos.y);
-    if (off > wide || dy > 1.3) continue;
+    if (off > (steep(p, q, len) ? 1.3 : wide) || dy > 1.3) continue;
     const cost = off * 2 + dy * 10; // the platform beside the stairs is on the other side of a railing
     offer(cost + len * t + d[a], a);
     offer(cost + len * (1 - t) + d[b], b);
@@ -194,6 +208,9 @@ export function step(net, { d, next }, pos, wide = 5, feet = []) {
     if (off < 140 && feet.some((q) => Math.hypot(n.x - q.x, n.z - q.z) < 1) && Math.abs(n.y - pos.y) < 8) offer(off * 1.5 + d[i], i);
   });
   if (at < 0) return null;
-  while (next[at] >= 0 && Math.hypot(nodes[at].x - pos.x, nodes[at].z - pos.z) < 1.3) at = next[at];
+  for (let to = next[at]; to >= 0; at = to, to = next[at]) {
+    const d = Math.hypot(nodes[at].x - pos.x, nodes[at].z - pos.z);
+    if (d > (steep(nodes[at], nodes[to], Math.hypot(nodes[to].x - nodes[at].x, nodes[to].z - nodes[at].z)) ? 0.8 : 1.3)) break;
+  }
   return nodes[at];
 }

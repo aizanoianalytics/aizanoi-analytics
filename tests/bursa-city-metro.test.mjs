@@ -40,6 +40,21 @@ test('the platform says seconds and sides', () => {
   assert.equal(text, 'M2 B in 25 s on your left · M2 A in 41 s on your right');
 });
 
+test('the ring stands for a train that is here, else for the next to come', () => {
+  const here = { name: 'M2 A', next: { at: 0, eta: 0, left: 20, here: true }, metres: 30, where: 'ahead' };
+  const soon = { name: 'M2 B', next: { at: 12, eta: 12, left: 38, here: false }, metres: 4, where: 'behind you' };
+  const late = { name: 'M2 C', next: { at: 40, eta: 40, left: 66, here: false }, metres: 1, where: 'ahead' };
+  assert.equal(flow.ringRow([soon, here, late]), here);
+  assert.equal(flow.ringRow([late, soon]), soon);
+  assert.equal(flow.ringRow([late]), null);
+  const near = { ...here, name: 'M2 D', metres: 3 };
+  assert.equal(flow.ringRow([here, near]), near);
+  assert.equal(flow.ringRow([here, near], 'M2 A'), here, 'the ring does not jump while somebody walks to it');
+  assert.equal(flow.ringRow([{ ...here, next: { ...here.next, left: 3 } }, soon]), soon, 'too far for its last seconds');
+  assert.equal(flow.platformText([{ ...here, ring: true }, soon]), 'M2 A is here: green ring, 30 m ahead · M2 B in 12 s behind you');
+  assert.equal(flow.platformText([{ ...soon, ring: true, metres: 1 }]), 'M2 B in 12 s: wait here');
+});
+
 test('a press up to three seconds early is kept, once', () => {
   const p = new flow.Press();
   p.tick(0.1, true);

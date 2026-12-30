@@ -11,6 +11,7 @@ import { buildLandmarks, updateLandmarks } from './landmarks.js';
 import { buildGreenery, updateGreenery } from './greenery.js';
 import { buildClutter } from './clutter.js';
 import { buildScenery } from './scenery.js';
+import { holdStairs } from './landmarks/rail.js';
 import { tidy } from './tidy.js';
 import { buildMaps } from '../gfx/maps.js';
 import { loadTextures } from '../gfx/textures.js';
@@ -45,6 +46,7 @@ export class City {
     await buildScenery(world);
     greenery.userData.hedges();
     tidy(world);
+    holdStairs(world);
     G.scene.add(stopFaces(world));
     tuneTrees();
     progress(0.95);
