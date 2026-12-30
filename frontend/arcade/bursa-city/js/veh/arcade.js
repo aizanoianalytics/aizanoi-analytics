@@ -157,3 +157,13 @@ export const steady = (w, dw) => (Math.abs(w + dw) <= Math.abs(w) ? w + dw : w +
 
 /** Thin posts give way to a car: from which speed (m/s, for 1200 kg) and how much speed they take. Others stand. */
 export const THIN = { lamp: [6, 1.7], signal: [5, 1.3], phone: [4, 1.3], postbox: [3.5, 1], bin: [1.5, 0.3], bench: [2.5, 0.7] };
+/**
+ * What stands on pavements and gives way to the player's car, and to his foot: how it is called in the city, what it looks
+ * like when it flies (gfx/fx.js), the speed at which it goes and what that costs.
+ */
+export const KNOCK = {
+  scenery_trash_can: ['can', 1.5, 0.2], scenery_rubbish_container: ['bin', 3.5, 1.1], scenery_plastic_chair: ['chair', 0.8, 0.08], scenery_cafe_table_set: ['table', 1.5, 0.3],
+  scenery_park_bench: ['bench', 2.5, 0.6], scenery_picnic_table: ['table', 3.5, 0.9], scenery_bollard_metal: ['bollard', 5, 0.7],
+  clutter_stool: ['chair', 0.6, 0.05], clutter_table: ['table', 1, 0.15], clutter_bowl: ['cone', 0.4, 0.02], clutter_water: ['can', 1.2, 0.2], clutter_gas: ['can', 1.8, 0.3],
+  clutter_recycle: ['can', 2, 0.35], clutter_laundry_rack: ['barrier', 1, 0.1], clutter_bicycle: ['barrier', 1.4, 0.2], clutter_news: ['can', 1.8, 0.3], clutter_simit_cart: ['table', 2.5, 0.5],
+};

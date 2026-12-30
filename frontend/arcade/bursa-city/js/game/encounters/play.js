@@ -85,6 +85,7 @@ const football = {
         G.audio?.play?.('playground', { at, loop: false, volume: 0.6 });
         if (mine) {
           score++;
+          G.emit('streetGoal');
           s.say(pick(kids), ['GOOOL! Did you see that?!', 'Abi, are you from the Timsahlar?', 'What a shot! Again, again!', 'Goal! That one is on MY team!']);
           s.audience(at, 3, { r: R + 1.5, seconds: 20, film: 0.2, clip: 'idle_clap' });
         } else s.say(pick(kids), [`${goals.theirs}–${goals.mine}! We change goals!`, 'That was high!', 'It was not! It was in!', 'Goal! Write it down!']);
@@ -380,6 +381,7 @@ const scooter = {
     v.stop();
     if (won) {
       s.pay(200, 'Won a street race');
+      G.emit('streetRaceEnd', { won: true });
       G.audio?.ui?.('win');
       s.say(boy, ['The petrol was bad! Take it, take it.', 'All right, it moves. Respect, abi.'], 3.5);
     } else if (won === false) s.say(boy, ['125 cc! One hundred and twenty-five!', 'Send me a postcard when you arrive!'], 3.5);

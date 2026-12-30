@@ -6,6 +6,7 @@ const KEYS = {
   forward: ['KeyW'], back: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
   sprint: ['ShiftLeft', 'ShiftRight'], jump: ['Space'], handbrake: ['Space'], interact: ['KeyE'], enter: ['KeyF'],
   attack: ['Mouse0'], aim: ['Mouse2'], block: ['KeyQ'], crouch: ['KeyC'], horn: ['KeyH'], lights: ['KeyL'], radio: ['KeyR'], reload: ['KeyR'],
+  kick: ['KeyG'], photo: ['KeyO'], keys: ['F1'],
   phone: ['KeyP'], map: ['KeyM'], camera: ['KeyV'], switch: ['Tab'], pause: ['Escape'], walk: ['KeyX'],
   up: ['ArrowUp'], down: ['ArrowDown'], ok: ['Enter'], cancel: ['Escape', 'Backspace'], next: ['KeyZ'],
   weapon1: ['Digit1'], weapon2: ['Digit2'], weapon3: ['Digit3'], weapon4: ['Digit4'], weapon5: ['Digit5'], weapon6: ['Digit6'],
@@ -221,7 +222,7 @@ export class Input {
     if ([...FIXED].some((a) => KEYS[a].includes(code)) || /^(Control|Alt|Meta)/.test(code)) return false;
     // Jumping and the handbrake may share a key, as may other pairs of foot and car.
     const car = new Set(['handbrake', 'horn', 'lights', 'radio']);
-    const foot = new Set(['jump', 'crouch', 'block', 'sprint', 'walk', 'next', 'reload']);
+    const foot = new Set(['jump', 'crouch', 'block', 'sprint', 'walk', 'next', 'reload', 'kick']);
     const old = this.map[action][0];
     for (const a in this.map) {
       if (a === action || !this.map[a].includes(code)) continue;

@@ -67,7 +67,7 @@ export class Player extends Person {
     }
   }
   get free() {
-    return this.enabled && G.mode === 'play' && !G.paused && !G.phone?.shown && this.health > 0;
+    return this.enabled && !this.resting && G.mode === 'play' && !G.paused && !G.phone?.shown && this.health > 0;
   }
 
   // ---- vehicles -----------------------------------------------------------------------------------------------------
@@ -544,6 +544,7 @@ export class Player extends Person {
     this.body.play('idle', { loop: true });
   }
   teleport(x, z, heading, y) {
+    G.leisure?.rise(true);
     this.unride();
     this.over = this.dashing = this.goal = this.busy = this.boarding = null;
     this.going = 0;
@@ -562,6 +563,8 @@ export class Player extends Person {
     if ((this.quiet += dt) > REST && this.health < 100) this.health = Math.min(100, this.health + MEND * dt);
     if (this.vehicle) return this.drive(dt);
     if (this.over) return this.climbing(dt);
+    // On a bench: game/leisure.js has the say.
+    if (this.resting) return void (this.going = this.speed = 0);
     if (this.state === 'foot') {
       if (G.frame % 30 === 0 && G.world.surface(this.pos.x, this.pos.z) === SURF.building && this.pos.y < 300) {
         const out = G.world.solid.outside(this.pos.x, this.pos.z, this.pos.y);

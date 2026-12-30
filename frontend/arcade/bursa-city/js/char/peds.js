@@ -588,6 +588,18 @@ export class Peds {
     Crowd.end();
   }
 
+  /** Everybody as they stand, drawn for a camera that flies while the game waits; `dt` moves the player's own pose. */
+  still(dt = 0) {
+    Crowd.begin();
+    G.held.begin();
+    G.player?.draw(dt);
+    for (const p of this.list) if (!p.gone) p.draw(0);
+    busRiders();
+    Riders.draw();
+    G.held.end();
+    Crowd.end();
+  }
+
   /** After a jump to another part of the city. */
   reset() {
     for (const p of [...this.crowd]) {

@@ -147,6 +147,8 @@ export class Radio {
       this.select(-1, null, false);
     }
     if (this.inside && G.input?.hit?.('radio')) this.cycle();
+    // The mouse wheel turns the knob both ways.
+    else if (this.inside && G.input?.turn && G.mode === 'play' && !G.paused && G.player.free) this.cycle(Math.sign(G.input.turn));
     if (this.car && valid(this.car.radioStation) !== this.index) this.select(this.car.radioStation, this.car, false);
     const done = G.state?.done ?? [];
     if (!this.sawState) {

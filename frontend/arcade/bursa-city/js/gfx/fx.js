@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { KNOCK } from '../veh/arcade.js';
 import { G, clamp, rnd, TAU } from '../core/g.js';
 import { SURF } from '../world/data.js';
 import { U } from './shading.js';
@@ -570,13 +571,13 @@ export class Fx {
 
   smash({ ref, at, vx = 0, vz = 0, handle }) {
     if (!at || !this.near(at, 190)) return;
-    const kind = FURNITURE[ref] ? ref : 'post';
+    const kind = FURNITURE[ref] ? ref : KNOCK[ref]?.[0] ?? 'post';
     const m = handle?.t?.m;
     const idx = (handle?.i ?? 0) * 16;
     const heading = m && (m[idx] || m[idx + 2]) ? Math.atan2(-m[idx + 2], m[idx]) : Math.atan2(vx, vz);
     const power = clamp(Math.hypot(vx, vz) * 0.13, 0.8, 4.2);
     const p = this.fragment(kind, at, vx * 0.34 + rnd(-0.6, 0.6), 1.3 + power * 0.65, vz * 0.34 + rnd(-0.6, 0.6), heading);
-    const shard = ref === 'bush' ? 'leaf' : ref === 'bench' || ref === 'table' ? 'wood' : 'shrapnel';
+    const shard = ref === 'bush' ? 'leaf' : kind === 'bench' || kind === 'table' ? 'wood' : 'shrapnel';
     const count = ref === 'bush' ? 14 : Math.floor(6 + power * 2);
     for (let i = 0; i < count; i++) {
       this.at.set(at.x + rnd(-0.3, 0.3), p.floor + rnd(0.25, 0.9), at.z + rnd(-0.3, 0.3));
@@ -1223,6 +1224,8 @@ const FURNITURE = {
   sign: { cy: 1.3, rest: 0.08, tall: true, parts: [[0, 0, 0, 0.07, 2.5, 0.07, IRON], [0, 1.1, 0, 0.52, 0.52, 0.05, BLUE_PHONE]] },
   signal: { cy: 1.7, rest: 0.14, tall: true, parts: [[0, 0, 0, 0.12, 3.4, 0.12, IRON], [0, 1.35, 0.14, 0.34, 0.92, 0.22, DARK]] },
   bin: { cy: 0.58, rest: 0.44, tall: false, parts: [[0, 0, 0, 1.15, 0.86, 0.86, [0.46, 0.48, 0.50]], [0, 0.48, 0, 1.2, 0.24, 0.9, [0.36, 0.38, 0.40]]] },
+  can: { cy: 0.45, rest: 0.2, tall: true, parts: [[0, 0, 0, 0.38, 0.78, 0.38, [0.2, 0.34, 0.24]], [0, 0.42, 0, 0.42, 0.07, 0.42, DARK]] },
+  chair: { cy: 0.42, rest: 0.2, tall: false, parts: [[0, 0, 0, 0.4, 0.05, 0.4, WHITE_BAND], [0, 0.24, -0.19, 0.4, 0.44, 0.04, WHITE_BAND], [-0.16, -0.21, 0, 0.04, 0.4, 0.34, WHITE_BAND], [0.16, -0.21, 0, 0.04, 0.4, 0.34, WHITE_BAND]] },
   bench: { cy: 0.45, rest: 0.24, tall: false, parts: [[0, 0, 0.1, 1.68, 0.06, 0.42, WOOD], [0, 0.28, -0.14, 1.68, 0.28, 0.05, WOOD], [-0.68, -0.2, 0, 0.06, 0.45, 0.44, DARK], [0.68, -0.2, 0, 0.06, 0.45, 0.44, DARK]] },
   bush: { cy: 0.36, rest: 0.28, tall: false, parts: [[0, 0, 0, 0.65, 0.55, 0.65, GREEN], [0.22, 0.15, 0.16, 0.45, 0.42, 0.45, [0.20, 0.33, 0.11]]] },
   cone: { cy: 0.3, rest: 0.18, tall: false, parts: [[0, -0.25, 0, 0.36, 0.05, 0.36, DARK], [0, 0.02, 0, 0.22, 0.48, 0.22, ORANGE_CONE], [0, 0.08, 0, 0.17, 0.12, 0.17, WHITE_BAND]] },

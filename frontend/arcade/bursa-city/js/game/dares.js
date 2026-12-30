@@ -1,0 +1,281 @@
+/** Purple rings in the streets: a minute of nonsense against the clock, any time, as often as one likes. Rules in funrules.js. */
+import { G, clamp, money } from '../core/g.js';
+import { lanePoint } from '../veh/lanes.js';
+import { DARES, MEDALS, darePay, dashMarks, medal } from './funrules.js';
+
+const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const TEXT = {
+  skittles: { ask: 'Knock over what stands about', unit: 'down', go: 'Bins, signs, posts, bollards: whatever falls counts.' },
+  drift: { ask: 'Slide through the corners', unit: 'm', go: 'Handbrake and steering into the corner, then gas. Metres on the slide count.' },
+  near: { ask: 'Pass close, touch nothing', unit: 'close', go: 'Fast past moving cars, a hand’s breadth away. Touching one costs you a point.' },
+  dash: { ask: 'Run to the last ring', unit: 's', go: 'On foot, through every ring. Fences can be jumped.' },
+};
+/** What a slide must be to count: less than for the counter of the stunts, for here one has asked for it. */
+const SLIDE = { speed: 5.5, side: 1.5 };
+
+export class Dares {
+  constructor() {
+    this.on = null;
+    this.marks = new Map();
+    this.pins = new Map();
+    for (const type of ['load', 'newGame', 'death', 'arrested', 'missionStart', 'jobStart', 'switchChar']) G.on(type, () => {
+      this.stop();
+      this.bare();
+    });
+    G.on('smash', ({ vehicle, ref }) => {
+      const r = this.on;
+      if (r?.dare.kind === 'skittles' && !r.count && vehicle === G.player.vehicle && ref !== 'bush') this.point(1);
+    });
+    G.on('crash', (e) => {
+      const r = this.on;
+      if (r?.dare.kind === 'near' && !r.count && e.vehicle === G.player.vehicle && !e.landing && G.time > (r.hit ?? 0)) {
+        r.hit = G.time + 1.5;
+        if (r.n > 0) this.point(-1);
+      }
+    });
+  }
+  bare() {
+    for (const list of [this.marks, this.pins]) {
+      for (const m of list.values()) m.remove();
+      list.clear();
+    }
+  }
+  /** Each ring at the kerb of the street nearest to where the rules put it. */
+  get list() {
+    return (this.spots ??= DARES.map((d) => {
+      const n = G.world.nearestRoad(d.x, d.z, (q) => !q.shut && !q.link && !q.tunnel && !q.round && q.width > 6 && q.length > 50 && /secondary|tertiary|residential|unclassified/.test(q.cls)) ?? G.world.nearestRoad(d.x, d.z);
+      if (!n) return { ...d, heading: 0 };
+      const at = clamp(n.s, 18, Math.max(18, n.road.length - 18));
+      const [x, z, tx, tz] = lanePoint(n.road, 1, at, n.road.width / 2 - 1.3);
+      return { ...d, x, z, heading: Math.atan2(tx, tz) };
+    }));
+  }
+  get hint() {
+    return !!this.prompting;
+  }
+  best(id) {
+    return G.book.data.dares[id] ?? null;
+  }
+  get idle() {
+    return !G.missions.active && !G.activities.active && !G.police.level && !G.transit.ride && !G.shops.active && !G.fares.on && !G.race.race && G.player.health > 0;
+  }
+
+  // ---- begin and end ------------------------------------------------------------------------------------------------
+  begin(dare) {
+    const p = G.player;
+    const r = { dare, n: 0, left: dare.seconds, count: 3.4, said: 4, marks: dare.marks, from: { x: p.pos.x, z: p.pos.z } };
+    if (dare.kind === 'dash') {
+      r.rings = this.course(dare);
+      if (!r.rings) return void G.ui.help('The way is blocked today. Try another ring.', 3);
+      r.marks = dashMarks(dare, r.metres = r.rings.metres);
+      r.left = r.marks[0];
+      r.at = 0;
+    } else {
+      r.bar = G.ui.bar(TEXT[dare.kind].unit === 'm' ? 'Metres to gold' : 'To gold');
+      r.bar.set(0);
+    }
+    this.on = r;
+    this.bare();
+    G.audio?.ui?.('ok');
+    G.ui.banner(dare.name, TEXT[dare.kind].ask, { color: '#a77be0' });
+    G.ui.help(TEXT[dare.kind].go, 6);
+    if (r.rings) this.ring();
+  }
+  /** Rings about 45 m apart along the way somebody on foot would take to a place some streets away. */
+  course(dare) {
+    let best = null;
+    for (let k = 0; k < 10; k++) {
+      const a = dare.heading + 0.7 + k * 0.63;
+      for (const d of [230, 170]) {
+        const to = G.nav.pavement(dare.x + Math.sin(a) * d, dare.z + Math.cos(a) * d, 25);
+        if (!to) continue;
+        const way = G.nav.path(G.player.pos, to);
+        if (!way?.length || flat(way.at(-1), to) > 3) continue;
+        let metres = 0;
+        let run = 0;
+        let last = G.player.pos;
+        const rings = [];
+        for (const q of way) {
+          const s = flat(q, last);
+          metres += s;
+          run += s;
+          last = q;
+          // Not where a car is parked or a tree stands.
+          if (run > 40 && !G.nav.blocked(q.x, q.z, q.y, 0.6) && !G.vehicles.reach(q.x, q.z, q.y ?? 0, 1.4)) {
+            rings.push({ x: q.x, y: q.y, z: q.z });
+            run = 0;
+          }
+        }
+        if (run > 12 || !rings.length) rings.push({ x: to.x, y: to.y, z: to.z });
+        else rings[rings.length - 1] = { x: to.x, y: to.y, z: to.z };
+        rings.metres = metres;
+        // Rather one with corners than a straight pavement, and never a tour of the quarter.
+        const bends = metres / Math.max(1, flat(G.player.pos, to));
+        if (metres > 170 && metres < 420 && rings.length > 2 && (!best || Math.min(1.6, bends) > best.bends)) best = { rings, bends: Math.min(1.6, bends) };
+      }
+      if (best && k > 4) break;
+    }
+    return best?.rings ?? null;
+  }
+  ring() {
+    const r = this.on;
+    r.mark?.remove();
+    r.after?.remove();
+    const q = r.rings[r.at];
+    r.mark = G.marker({ ...q, r: 2, color: '#c79bff' });
+    r.after = r.rings[r.at + 1] ? G.marker({ ...r.rings[r.at + 1], r: 1.3, color: '#7a5aa8' }) : null;
+    r.pin?.remove();
+    r.pin = G.map.blip({ x: q.x, z: q.z, color: '#a77be0', label: r.dare.name, category: 'dares' });
+  }
+  point(n) {
+    const r = this.on;
+    r.n = Math.max(0, r.n + n);
+    G.audio?.ui?.(n > 0 ? 'move' : 'error');
+    const now = medal(r.n, r.marks);
+    if (now > (r.medal ?? 0)) {
+      r.medal = now;
+      G.audio?.ui?.('ok');
+      if (now === 3) this.finish();
+    }
+  }
+  finish() {
+    const r = this.on;
+    const { dare } = r;
+    const dash = dare.kind === 'dash';
+    const value = dash ? Math.round(r.time * 10) / 10 : Math.floor(r.n);
+    const got = dash ? (r.done ? medal(value, r.marks, true) : 0) : medal(value, r.marks);
+    const { dares } = G.book.data;
+    const old = dares[dare.id];
+    const pay = darePay(got, old?.[1] ?? 0);
+    const record = got > 0 && (!old || (dash ? value < old[0] : value > old[0]));
+    if (got > 0) dares[dare.id] = [record ? value : old[0], Math.max(got, old?.[1] ?? 0)];
+    if (pay) G.econ.add(pay, 'Street challenge');
+    const unit = TEXT[dare.kind].unit;
+    G.ui.banner(got ? `${MEDALS[got][0].toUpperCase()}${MEDALS[got].slice(1)}` : 'Not today', [dash && !r.done ? `ring ${r.at + 1} of ${r.rings.length}` : `${value} ${unit}`, pay ? `+${money(pay)}` : '', record && old ? 'your best' : '', got < 3 ? `gold: ${r.marks[2]} ${unit}` : ''].filter(Boolean).join(' · '), { color: ['#577087', '#c88859', '#c4cfda', '#edc66c'][got] });
+    G.audio?.ui?.(got ? 'win' : 'lose');
+    G.emit('dare', { id: dare.id, medal: got, value });
+    this.stop();
+  }
+  stop(text) {
+    const r = this.on;
+    if (!r) return;
+    this.on = null;
+    r.mark?.remove();
+    r.after?.remove();
+    r.bar?.remove();
+    r.pin?.remove();
+    G.ui.objective('');
+    this.rest = G.time + 4;
+    if (text) G.ui.notify(text, { title: r.dare.name, seconds: 3 });
+  }
+
+  // ---- every frame --------------------------------------------------------------------------------------------------
+  offers() {
+    const p = G.player;
+    const { idle } = this;
+    let near = null;
+    for (const d of this.list) {
+      const far = flat(d, p.pos);
+      if (idle && far < 90 && !this.marks.has(d.id)) this.marks.set(d.id, G.marker({ x: d.x, z: d.z, r: 2.6, color: '#a77be0' }));
+      else if ((!idle || far > 105) && this.marks.has(d.id)) {
+        this.marks.get(d.id).remove();
+        this.marks.delete(d.id);
+      }
+      if (idle && far < 260 && !this.pins.has(d.id)) this.pins.set(d.id, G.map.blip({ x: d.x, z: d.z, color: '#7a4fb0', label: d.name, category: 'dares' }));
+      else if ((!idle || far > 290) && this.pins.has(d.id)) {
+        this.pins.get(d.id).remove();
+        this.pins.delete(d.id);
+      }
+      if (idle && far < 4) near = d;
+    }
+    const v = p.vehicle;
+    const foot = near?.kind === 'dash';
+    const show = near && p.free && !(G.time < this.rest) && !p.boarding && (!v || (v.driver === p && Math.abs(v.speed) < 6)) && !G.encounters.scene?.met ? near : null;
+    if (G.frame % 8 === 0 || !show) {
+      if (show) {
+        const best = this.best(show.id);
+        const fits = foot ? !v : v && v.id !== 'bicycle' && !(show.kind === 'drift' && v.bike);
+        this.fits = fits;
+        G.ui.prompt(fits ? G.input.label('interact') : '•', fits ? `${show.name} · ${TEXT[show.kind].ask}${best?.[1] ? ` · ${MEDALS[best[1]]}` : ''}` : `${show.name} · ${foot ? 'come on foot' : show.kind === 'drift' ? 'come with a car' : 'come at the wheel'}`, 'interact');
+      } else if (this.prompting) G.ui.prompt(null);
+    }
+    this.prompting = !!show;
+    if (show && this.fits && G.input.hit('interact')) {
+      G.input.eat('interact');
+      G.ui.prompt(null);
+      this.prompting = false;
+      this.begin(show);
+    }
+  }
+  update(dt) {
+    if (G.mode !== 'play') return;
+    const r = this.on;
+    if (!r) return this.offers();
+    const p = G.player;
+    const v = p.vehicle;
+    const { kind } = r.dare;
+    if (G.police.level > 1) return this.stop('Not with the police behind you.');
+    if (kind === 'dash' ? v : !v || v.driver !== p) return this.stop('Called off.');
+    if (G.input.hit('interact')) {
+      G.input.eat('interact');
+      return this.stop('Called off.');
+    }
+    if (r.count > 0) {
+      r.count = Math.max(0, r.count - dt);
+      const n = Math.ceil(r.count);
+      if (n !== r.said && n <= 3) {
+        r.said = n;
+        G.ui.objective(n ? `${n}` : 'Go!');
+        G.audio?.ui?.(n ? 'move' : 'ok');
+      }
+      // Whoever runs too early waits for the others.
+      if (kind === 'dash' && flat(p.pos, r.from) > 4) r.count = Math.max(r.count, 0.8);
+      return;
+    }
+    r.time = (r.time ?? 0) + dt;
+    r.left -= dt;
+    if (kind === 'dash') {
+      const q = r.rings[r.at];
+      if (flat(q, p.pos) < 2.3 && Math.abs((q.y ?? p.pos.y) - p.pos.y) < 3) {
+        r.at++;
+        G.audio?.ui?.('ok');
+        if (r.at >= r.rings.length) {
+          r.done = true;
+          return this.finish();
+        }
+        this.ring();
+      }
+      if (G.frame % 6 === 0) {
+        const now = medal(r.time, r.marks, true);
+        G.ui.objective(`Ring ${r.at + 1}/${r.rings.length} · ${r.time.toFixed(1)} s · ${now ? `${MEDALS[now]} until ${r.marks[now - 1]} s` : ''}`);
+      }
+    } else {
+      const speed = Math.hypot(v.vx, v.vz);
+      if (kind === 'drift' && v.onGround && speed > SLIDE.speed && Math.abs(v.vx * Math.cos(v.heading) - v.vz * Math.sin(v.heading)) > SLIDE.side) this.point_(speed * dt);
+      if (kind === 'near') {
+        const near = G.stunts.passes ?? 0;
+        if (r.passes === undefined) r.passes = near;
+        if (near > r.passes) this.point(near - r.passes);
+        r.passes = near;
+      }
+      if (this.on !== r) return;
+      r.bar.set(clamp(r.n / r.marks[2], 0, 1), `${Math.floor(r.n)} ${TEXT[kind].unit}`);
+      if (G.frame % 6 === 0) {
+        const next = r.marks[medal(r.n, r.marks)];
+        G.ui.objective(`${Math.ceil(r.left)} s · ${Math.floor(r.n)} ${TEXT[kind].unit} · ${MEDALS[medal(r.n, r.marks) + 1]} at ${next}`);
+      }
+    }
+    if (r.left <= 0) this.finish();
+  }
+  /** Metres add up without a sound for each of them. */
+  point_(n) {
+    const r = this.on;
+    const before = medal(r.n, r.marks);
+    r.n += n;
+    const now = medal(r.n, r.marks);
+    if (now === before) return;
+    G.audio?.ui?.('ok');
+    if (now === 3) this.finish();
+  }
+}
+export const installDares = () => (G.dares = new Dares());

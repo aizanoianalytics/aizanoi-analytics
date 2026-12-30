@@ -40,6 +40,12 @@ import { updateLimits } from './game/limits.js';
 import { installStunts } from './game/stunts.js';
 import { installCarLife } from './game/carlife.js';
 import { installStreetRace } from './game/streetrace.js';
+import { installBook } from './game/book.js';
+import { installDares } from './game/dares.js';
+import { installFares } from './game/fares.js';
+import { installLeisure } from './game/leisure.js';
+import { installPhotoMode } from './ui/photomode.js';
+import { installHelpCard } from './ui/helpcard.js';
 
 const canvas = document.getElementById('view');
 const bar = document.getElementById('boot-bar');
@@ -121,7 +127,7 @@ async function boot() {
   await G.post.warm();
   await step(1);
   if (LOOK) G.lookMode = true;
-  else if (query.has('play')) play(() => G.newGame());
+  else if (query.has('play')) play(() => G.newGame({ roam: query.has('roam') }));
   else G.menu.title();
   requestAnimationFrame((now) => {
     last = now;
@@ -154,6 +160,12 @@ function people(world) {
   installStunts();
   installCarLife();
   installStreetRace();
+  installBook();
+  installFares();
+  installDares();
+  installLeisure();
+  installPhotoMode();
+  installHelpCard();
   rules();
 }
 
@@ -262,7 +274,7 @@ function rules() {
   addEventListener('pagehide', () => quiet() && G.save(0));
   G.on('wantPause', () => {
     const { player, phone, shops, police } = G;
-    if (G.paused || switching || G.map.isOpen || G.mode === 'title') return;
+    if (G.photomode?.on || G.paused || switching || G.map.isOpen || G.mode === 'title') return;
     if (G.incident || police.booking || player.health <= 0 || phone?.shown || shops?.active) return;
     G.menu.pause();
   });
@@ -391,13 +403,14 @@ function keys() {
   if (G.mode !== 'play' || G.paused || G.map.isOpen || switching) return;
   if (G.player.health <= 0 || G.police.booking) return void (G.phone.shown && G.phone.close());
   if (i.hit('pause') && !G.phone.shown && !G.shops.active) return G.menu.pause();
+  if (i.hit('photo') && G.photomode.open()) return;
   if (i.hit('map') && !G.phone.shown) G.map.open();
   if (i.hit('switch') && !G.phone.shown && !G.shops.active) void G.switchChar();
 }
 
 /** "F  Get in" beside a car, unless the bus or a mission has something to say. */
 function hints() {
-  if (G.frame % 8 || G.transit.hint || G.encounters.hint || G.race.hint) return;
+  if (G.frame % 8 || G.transit.hint || G.encounters.hint || G.race.hint || G.fares.hint || G.dares.hint || G.leisure.hint) return;
   const p = G.player;
   let text = '';
   if (p.free && p.state === 'foot' && !p.vehicle && !p.boarding) {
@@ -435,6 +448,10 @@ function simulate(dt) {
   if (G.mode !== 'title' && !LOOK) {
     G.stunts.update(dt);
     G.race.update(dt);
+    G.fares.update(dt);
+    G.dares.update(dt);
+    G.leisure.update(dt);
+    G.book.update();
   }
   if (!G.lookMode) G.cam.update(dt);
   G.transit.update(dt);
@@ -475,6 +492,7 @@ function frame(now) {
   }
   try {
     simulate(dt);
+    if (G.photomode?.on) G.photomode.update(dt);
     G.phone.update(dt);
     G.map.update?.(dt);
     G.ui.update(dt);

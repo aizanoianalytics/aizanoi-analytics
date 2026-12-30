@@ -13,7 +13,7 @@ const quality = ['lowest', 'low', 'medium', 'high', 'ultra'];
 const defaults = {
   quality: 'high', shadows: true, scale: 1, fov: 65, sens: 1, invertY: false,
   master: 1, music: 0.7, sfx: 0.9, radio: 0.7, voices: 1,
-  subtitles: true, blood: false, roadline: true, touch: 'auto',
+  subtitles: true, blood: false, roadline: true, aimhelp: false, touch: 'auto',
 };
 const volumes = ['master', 'music', 'sfx', 'radio', 'voices'];
 const number = (value, low = 0, high = Number.MAX_SAFE_INTEGER) =>
@@ -45,6 +45,7 @@ function settingsFrom(value) {
   for (const name of ['shadows', 'invertY', 'subtitles', 'blood', 'roadline']) {
     if (typeof saved[name] === 'boolean') settings[name] = saved[name];
   }
+  if (typeof saved.aimhelp === 'boolean') settings.aimhelp = saved.aimhelp;
   for (const name of volumes) if (number(saved[name], 0, 1)) settings[name] = saved[name];
   if (quality.includes(saved.quality)) settings.quality = saved.quality;
   if (number(saved.scale, 0.25, 3)) settings.scale = saved.scale;
@@ -206,8 +207,15 @@ export function installState() {
     return state;
   }
 
-  G.newGame = () => {
-    const state = apply(fresh());
+  /** `roam`: both people and some money at once, a fine morning, and nobody waiting at the door. The story stays where it is. */
+  G.newGame = ({ roam = false } = {}) => {
+    const start = fresh();
+    if (roam) {
+      Object.assign(start, { hour: 9.5, weather: 'clear', unlocked: ['kerem', 'defne'], flags: { roam: true } });
+      start.chars.kerem.money = 15000;
+      start.chars.defne.money = 20000;
+    }
+    const state = apply(start);
     G.emit('newGame', { state });
     return state;
   };

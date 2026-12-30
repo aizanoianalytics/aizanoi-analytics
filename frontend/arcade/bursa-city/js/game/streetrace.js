@@ -37,7 +37,7 @@ export class StreetRace {
   }
   look(dt) {
     const p = G.player, v = p.vehicle;
-    const ready = p.free && v?.driver === p && !v.police && FAST.test(v.spec.class) && Math.abs(v.speed) < 1 && !G.missions.active && !G.activities.active && !G.police.level && !G.transit.ride && !G.shops.active;
+    const ready = p.free && v?.driver === p && !v.police && FAST.test(v.spec.class) && Math.abs(v.speed) < 1 && !G.missions.active && !G.activities.active && !G.police.level && !G.transit.ride && !G.shops.active && !G.fares.on && !G.dares.on;
     if (!ready) return (this.waited = 0);
     if ((this.waited += dt) < 0.7 || G.frame % 12) return;
     const light = this.light(v);
