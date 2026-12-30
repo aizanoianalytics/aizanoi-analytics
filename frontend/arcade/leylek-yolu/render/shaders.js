@@ -67,7 +67,12 @@ export const SKY = {
     gl_Position = vec4(v, 0.99999, 1.0);
   }
 `,
-  fs: `  in vec2 v; layout(location=0) out vec4 o; uniform mat4 uInv; uniform float uTime; ${LIGHT} ${HASH}
+  fs: `  in vec2 v; layout(location=0) out vec4 o; uniform mat4 uInv; uniform float uTime, uNight, uBow; ${LIGHT} ${HASH}
+  // Far ranges, one behind the other, paler with distance.
+  float range(vec2 a, float k, float seed){
+    vec2 p = a * k + seed;
+    return vn(p) * 0.6 + vn(p * 2.7) * 0.28 + vn(p * 7.0) * 0.12;
+  }
   void main(){
     vec4 q = uInv * vec4(v, 1.0, 1.0); vec3 d = normalize(q.xyz / q.w);
     vec3 c = skyColor(d);
@@ -76,6 +81,39 @@ export const SKY = {
     float fleck = smoothstep(0.17, 0.09, length(f - (r - 0.5) * 0.6)) * step(0.93 - uDusk * 0.12, h21(id + 7.0));
     c += fleck * mix(vec3(0.16, 0.12, 0.03), vec3(0.5, 0.42, 0.22), uDusk) * smoothstep(0.1, 0.4, d.y) *
       (0.6 + 0.4 * sin(uTime * 0.7 + r.x * 40.0));
+    // Stars: small eight-pointed leaves of gold, and a crescent opposite the sun.
+    if (uNight > 0.0 && d.y > 0.04) {
+      vec2 sg = vec2(atan(d.x, -d.z) * 21.0, d.y * 24.0), si = floor(sg), sf = fract(sg) - 0.5;
+      vec2 sr = h22(si + 31.0);
+      vec2 sp = abs(sf - (sr - 0.5) * 0.7);
+      float star = min(sp.x + sp.y, max(sp.x, sp.y) * 1.35);
+      float w = 0.028 + sr.x * 0.05;
+      c += vec3(1.0, 0.86, 0.52) * smoothstep(w, w * 0.45, star) * step(0.5, h21(si + 3.0)) * uNight *
+        smoothstep(0.05, 0.22, d.y) * (0.65 + 0.35 * sin(uTime * 1.3 + sr.y * 50.0));
+      vec3 md = normalize(vec3(-uSun.x + 0.25, 0.52, uSun.z * 0.3 - 0.8));
+      vec3 mx = normalize(cross(vec3(0,1,0), md)), my = cross(md, mx);
+      vec2 mp = vec2(dot(d, mx), dot(d, my)) * 17.0;
+      if (dot(d, md) > 0.0) {
+        float a0 = fwidth(mp.x) + 0.02;
+        float cres = smoothstep(1.0 + a0, 1.0 - a0, length(mp)) * smoothstep(0.82 - a0, 0.82 + a0, length(mp - vec2(0.42, 0.16)));
+        c = mix(c, vec3(1.0, 0.9, 0.62), cres * uNight);
+        c += vec3(0.5, 0.4, 0.2) * exp(-dot(mp, mp) * 0.18) * 0.3 * uNight;
+      }
+    }
+    // After a shower: seven painted bands.
+    if (uBow > 0.0) {
+      vec3 bc = normalize(vec3(uSun.x * 0.3 + 0.35, -0.42, -1.0));
+      float br = acos(clamp(dot(d, bc), -1.0, 1.0));
+      float bt = (br - 0.68) / 0.085;
+      if (bt > 0.0 && bt < 1.0) {
+        float bi = floor(bt * 7.0);
+        vec3 bow = bi < 1.0 ? vec3(0.42, 0.28, 0.62) : bi < 2.0 ? vec3(0.2, 0.34, 0.72) : bi < 3.0 ?
+          vec3(0.14, 0.58, 0.68) : bi < 4.0 ? vec3(0.32, 0.66, 0.36) : bi < 5.0 ? vec3(0.96, 0.82, 0.32) :
+          bi < 6.0 ? vec3(0.95, 0.55, 0.24) : vec3(0.84, 0.26, 0.2);
+        float seam = smoothstep(0.0, 0.12, bt) * smoothstep(1.0, 0.88, bt);
+        c = mix(c, bow, uBow * 0.5 * seam * smoothstep(-0.02, 0.1, d.y));
+      }
+    }
     // The sun as an illuminated medallion.
     vec3 s = uSun; vec3 rx = normalize(cross(vec3(0,1,0), s)), ry = cross(s, rx);
     vec2 m = vec2(dot(d, rx), dot(d, ry)) / max(dot(d, s), 0.001) * 15.0;
@@ -91,6 +129,17 @@ export const SKY = {
       float ring = abs(r2 - 1.12);
       c = mix(c, vec3(0.78, 0.4, 0.22), (1.0 - smoothstep(0.02, 0.02 + aa, ring)) * 0.75);
     }
+    // Mountains beyond the edge of the map.
+    vec2 az = normalize(d.xz);
+    vec3 far = skyColor(vec3(d.x, 0.02, d.z));
+    vec3 cold = mix(vec3(0.42, 0.52, 0.7), vec3(0.5, 0.27, 0.46), uDusk) * (uAmb + uSunCol * 0.55);
+    float w1 = fwidth(d.y) * 1.3;
+    float m1 = 0.012 + range(az, 3.2, 20.0) * 0.092, m2 = 0.004 + range(az, 4.6, 57.0) * 0.062;
+    float k1 = smoothstep(m1 + w1, m1 - w1, d.y), k2 = smoothstep(m2 + w1, m2 - w1, d.y);
+    c = mix(c, mix(far, cold, 0.42 + 0.16 * smoothstep(0.02, 0.1, d.y)), k1);
+    c = mix(c, vec3(1.0, 0.97, 0.94) * (uAmb + uSunCol * 0.7), k1 * smoothstep(0.0, 0.004, d.y - 0.062 - 0.016 * vn(az * 60.0)) * 0.6);
+    c = mix(c, mix(far, cold, 0.62), k2);
+    c = mix(c, far, smoothstep(0.03, -0.01, d.y) * 0.85);
     o = vec4(c, 1.0);
   }`,
 };
@@ -213,6 +262,11 @@ export const TERRAIN = {
     float wash = vn(p / 55.0) * 0.6 + vn(p / 17.0) * 0.4;
     base *= 0.93 + wash * 0.13;
     float near = (1.0 - k) * uDetail;
+    // Wind walking over grass and wheat.
+    if (near > 0.0 && (pat <= 1 || pat == 6 || pat == 7 || pat == 9)) {
+      float gust = vn(p / 74.0 - vec2(uTime * 0.16, uTime * 0.23)) * 0.65 + vn(p / 21.0 - uTime * 0.5) * 0.35;
+      base *= 1.0 + (smoothstep(0.52, 0.74, gust) * 0.13 - 0.02) * near * smoothstep(0.2, 3.0, vW.y);
+    }
     if (near > 0.0) {
       if (pat == 5 || (pat == 2 && n.y > 0.9)) {
         // Wind-blown drifts: small brushed arcs, the way snow is hatched on the page.
@@ -310,7 +364,7 @@ export const WATER = {
     gl_Position = uVP * vec4(vRel, 1.0);
   }`,
   fs: `${COMMON.replace('uniform mat4 uVP;', '')} ${LIGHT} ${HASH} ${CLOUDS} ${FETCH}
-  in vec3 vW, vRel; layout(location=0) out vec4 o; uniform float uDetail;
+  in vec3 vW, vRel; layout(location=0) out vec4 o; uniform float uDetail, uMilk;
   // Overlapping scales, the way a potter draws a river.
   float scales(vec2 p, float r){
     float best = -1.0; float row = floor(p.y / (r * 0.5));
@@ -349,7 +403,12 @@ export const WATER = {
     c = mix(c, vec3(0.97, 0.96, 0.9), smoothstep(0.38, 0.46, ring) * near * 0.7 *
       (1.0 - smoothstep(2.0, 8.0, px)));
     c = mix(c, vec3(0.98, 0.95, 0.86), 1.0 - smoothstep(0.0, 0.55, depth));
+    c = mix(c, vec3(0.97, 0.95, 0.9) - arcs * vis * 0.16, uMilk);
     c *= (uAmb + uSunCol * 0.92 * cloudShade(p));
+    // Low angles hold the sky.
+    vec3 vd = normalize(vRel);
+    float fres = pow(1.0 - clamp(-vd.y, 0.0, 1.0), 3.0);
+    c = mix(c, skyColor(vec3(vd.x, 0.1 + 0.3 * -vd.y, vd.z)) * 0.92, fres * 0.55 * smoothstep(0.2, 2.0, depth) * (1.0 - uMilk));
     // Light path.
     vec3 d = normalize(vRel); vec3 h = normalize(uSun - d); float g = pow(max(h.y, 0.0), 160.0);
     vec2 q = floor(p / 5.0); float tw = step(0.62, h21(q + floor(uTime * 2.5 + h21(q) * 7.0)));
@@ -445,18 +504,23 @@ const BIRD_BODY = `
     return p;
   }`;
 export const BIRDS = {
-  vs: `${COMMON} ${BIRD_BODY} out vec3 vN, vC, vRel;
+  vs: `${COMMON} ${BIRD_BODY} out vec3 vN, vC, vRel; flat out float vGhost;
   void main(){
     vec3 n;
     vec3 p = pose(n);
     vN = n;
     vRel = p * iP.w + iP.xyz - uCam;
     vec3 eagle = vec3(0.42, 0.29, 0.22) * (0.75 + 0.5 * aC.r);
-    vC = iF.y > 0.5 ? mix(eagle, vec3(0.9, 0.72, 0.42), step(aC.b, 0.5) * step(0.7, aC.r)) : aC.rgb;
+    vGhost = iF.y > 2.5 && iF.y < 3.5 ? 1.0 : 0.0;
+    vec3 pink = mix(vec3(0.99, 0.62, 0.62), vec3(0.93, 0.3, 0.33), step(aC.r, 0.35));
+    vec3 gilt = vec3(1.0, 0.78, 0.34) * (0.55 + 0.5 * aC.r);
+    vC = iF.y > 3.5 ? gilt : iF.y > 2.5 ? vec3(1.0, 0.86, 0.5) : iF.y > 1.5 ? pink : iF.y > 0.5 ? mix(eagle, vec3(0.9, 0.72, 0.42), step(aC.b, 0.5) * step(0.7, aC.r)) : aC.rgb;
     vC = mix(vC, vec3(1.0, 0.78, 0.45), iF.z);
     gl_Position = uVP * vec4(vRel, 1.0); }`,
-  fs: `${LIGHT} in vec3 vN, vC, vRel; layout(location=0) out vec4 o;
+  fs: `${LIGHT} in vec3 vN, vC, vRel; flat in float vGhost; layout(location=0) out vec4 o;
   void main(){
+    // The remembered flight is only half there.
+    if (vGhost > 0.5 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) > 0.5) discard;
     vec3 n = normalize(vN);
     if (!gl_FrontFacing) n = -n;
     vec3 c = vC * vC;
@@ -718,8 +782,12 @@ export const RAIN = {
   out float vF;
   out vec2 vU;
   out vec3 vRel;
+  out float vH;
+  uniform vec4 uTint;
   void main(){
-    vec3 w = vec3(uAt.x + aP.x * uAt.w * 0.86, mix(uSpan.x, uSpan.y, aP.y), uAt.z + aP.z * uAt.w * 0.86);
+    vH = aP.y;
+    float wide = uTint.a > 0.5 ? 0.62 + 0.5 * aP.y : 0.86;
+    vec3 w = vec3(uAt.x + aP.x * uAt.w * wide, mix(uSpan.x, uSpan.y, aP.y), uAt.z + aP.z * uAt.w * wide);
     vU = vec2(atan(aP.z, aP.x) / 6.28318, w.y);
     vRel = w - uCam;
     vF = abs(dot(normalize(vRel.xz), aP.xz));
@@ -734,8 +802,10 @@ export const RAIN = {
   in float vF;
   in vec2 vU;
   in vec3 vRel;
+  in float vH;
   layout(location=0) out vec4 o;
   uniform float uTime, uFlash;
+  uniform vec4 uTint;
   void main(){
     float col = vU.x * 210.0;
     float id = floor(col);
@@ -746,7 +816,16 @@ export const RAIN = {
     float a = (1.0 - smoothstep(0.1, 0.32, abs(f))) * dash * 0.5 + 0.13;
     // Thins to nothing at the sides and in ragged ends below, so it never reads as a box.
     a *= smoothstep(20.0, 130.0, length(vRel)) * smoothstep(0.12, 0.85, vF) * (0.55 + 0.45 * h11(floor(col / 7.0) + 3.0));
-    o = vec4(haze(mix(vec3(0.33, 0.37, 0.56), vec3(1.0, 0.93, 0.75), uFlash * 0.7), vRel, 0.8), a); }`,
+    if (uTint.a > 0.5) {
+      // Dust: slow leaning veils instead of drops.
+      float turn = vU.x * 6.28318 + vH * 2.6 - uTime * 0.35;
+      vec2 ring = vec2(cos(turn), sin(turn));
+      float veil = vn(ring * 3.0 + vec2(0.0, vH * 5.0 - uTime * 0.3)) * 0.55 +
+        vn(ring * 8.0 + vec2(vH * 9.0 - uTime * 0.7, 3.0)) * 0.3 + vn(ring * 21.0 + vec2(vH * 34.0, uTime)) * 0.15;
+      a = smoothstep(0.24, 0.7, veil) * 0.7 * smoothstep(0.08, 0.8, vF) * smoothstep(20.0, 130.0, length(vRel)) *
+        smoothstep(1.0, 0.62, vH + veil * 0.25);
+    }
+    o = vec4(haze(mix(uTint.rgb, vec3(1.0, 0.93, 0.75), uFlash * 0.7), vRel, 0.8), a); }`,
 };
 
 export const POST = {
@@ -756,6 +835,8 @@ export const POST = {
   uniform sampler2D uColor, uDepth;
   uniform vec2 uTexel, uNF;
   uniform float uTime, uInk, uVig, uFlash, uGrain;
+  uniform vec4 uRay;
+  uniform vec3 uRayCol;
   ${
     HASH
   }
@@ -774,6 +855,18 @@ export const POST = {
       float m = min(min(l, r), min(t, b));
       float k = smoothstep(0.035, 0.12, q) * (1.0 - smoothstep(700.0, 4200.0, min(d, m)));
       vec3 ink = c * vec3(0.34, 0.27, 0.34); c = mix(c, ink, k * 0.72);
+    }
+    // Light falling past clouds and wings.
+    if (uRay.z > 0.0) {
+      vec2 step2 = (uRay.xy - uv) / 11.0;
+      vec2 q2 = uv + step2 * h21(gl_FragCoord.xy);
+      float sum = 0.0;
+      for (int i = 0; i < 10; i++) {
+        sum += step(0.99995, texture(uDepth, clamp(q2, 0.0, 1.0)).r);
+        q2 += step2;
+      }
+      float reach = 1.0 - smoothstep(0.0, 0.95, length((uRay.xy - uv) * vec2(uRay.w, 1.0)));
+      c += uRayCol * sum * 0.1 * reach * reach * uRay.z;
     }
     c = max(c, 0.0); c = c / (1.0 + max(max(c.r, max(c.g, c.b)) - 0.72, 0.0) * 0.62);
     c = pow(c, vec3(0.4545));

@@ -233,6 +233,66 @@ test(
   },
 );
 
+test(
+  'spring, the notebook, settings and the still camera open, read well and leave the way they came',
+  { timeout: 150000 },
+  async () => {
+    const stops = ['uluabat', 'uludag', 'aizanoi', 'frig', 'tuzgolu', 'toros', 'korfez', 'nil'];
+    const save = {
+      ...light,
+      reached: Object.fromEntries(stops.map((id) => [id, { flock: 20, perks: [] }])),
+      legs: { nil: { feathers: 2, flock: 40, time: 300 } },
+      finished: true,
+    };
+    await open(
+      { viewport: { width: 800, height: 600 }, bypassCSP: true, acceptDownloads: true },
+      async (page) => {
+        await page.addScriptTag({ path: axe });
+        await page.evaluate(() => {
+          for (let i = 0; i < 7; i++) document.querySelector('.logo').click();
+        });
+        assert.equal(await page.evaluate(() => window.leylek.scene.look), 2, 'somebody knocked seven times');
+        await page.click('text=Secret Notebook 1/9');
+        await page.waitForSelector('.eggs .on');
+        await axeClean(page, 'notebook');
+        await page.keyboard.press('Escape');
+        await page.click('text=Settings');
+        await axeClean(page, 'settings');
+        await page.uncheck('.set:has-text("Easy flying") input');
+        await page.keyboard.press('Escape');
+        await page.click('.menu .primary');
+        await page.waitForSelector('.map');
+        assert.equal(await page.locator('.stop').count(), 5);
+        assert.equal(await page.locator('.stop.here').innerText(), 'Savanna');
+        await axeClean(page, 'spring map');
+        await page.click('.turn');
+        assert.equal(await page.locator('.stop').count(), 8);
+        await page.click('.turn');
+        await page.click('.stop.here');
+        await page.click('.brief .primary');
+        await page.waitForFunction(() => window.leylek.mode === 'fly', null, { timeout: 60000 });
+        assert.equal(await page.evaluate(() => window.leylek.state.settings.assist), false);
+        await page.keyboard.press('Escape');
+        await page.click('text=Take a photo');
+        await page.waitForSelector('.photo');
+        await axeClean(page, 'still camera');
+        const yaw = await page.evaluate(() => window.leylek.scene.shot.yaw);
+        await page.keyboard.press('ArrowLeft');
+        assert.notEqual(await page.evaluate(() => window.leylek.scene.shot.yaw), yaw);
+        const [card] = await Promise.all([
+          page.waitForEvent('download', { timeout: 60000 }),
+          page.click('text=Shoot'),
+        ]);
+        assert.equal(card.suggestedFilename(), 'leylek-yolu-savanna.png');
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('.pause');
+        assert.equal(await page.evaluate(() => window.leylek.scene.shot), null);
+      },
+      { save },
+    );
+  },
+);
+
 test('a browser without WebGL 2 gets a plain explanation instead of a blank page', { timeout: 60000 }, async () => {
   const browser = await chromium.launch({
     headless: true,

@@ -46,8 +46,8 @@ export async function mount({ container }) {
   frame.className = 'ly-app-frame';
   frame.src = ROUTE;
   frame.title = 'Leylek Yolu';
-  // Same-origin play needs sound, full screen and a gamepad; nothing else is delegated.
-  frame.allow = 'autoplay; fullscreen; gamepad';
+  // Same-origin play needs sound, full screen, a gamepad and the share sheet; nothing else is delegated.
+  frame.allow = 'autoplay; fullscreen; gamepad; web-share';
 
   root.append(head, frame);
   container.append(root);

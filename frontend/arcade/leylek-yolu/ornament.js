@@ -132,22 +132,28 @@ function stem(c, pts, w) {
   c.stroke();
 }
 
-/** One tile of the 6×4 wall panel. Neighbours line up: vines cross at edge middles. */
+/** One tile of the 6×4 autumn panel, or from 24 on of the 5×3 spring one, which
+ * is white on cobalt. Neighbours line up: vines cross at edge middles. */
 export function paintTile(c, size, index) {
   const s = size,
     h = s / 2,
-    col = index % 6,
-    row = Math.floor(index / 6),
+    april = index >= 24,
+    at = april ? index - 24 : index,
+    col = at % (april ? 5 : 6),
+    row = Math.floor(at / (april ? 5 : 6)),
+    vine = april ? '#8fd6cf' : COBALT,
     variant = (col + row * 2) % 4;
   c.save();
   c.clearRect(0, 0, s, s);
-  c.fillStyle = WHITE;
+  c.fillStyle = april ? '#1a4a8f' : WHITE;
   c.fillRect(0, 0, s, s);
   const g = c.createRadialGradient(h, h, s * 0.1, h, h, s * 0.75);
   g.addColorStop(0, 'rgba(255,255,255,.55)');
   g.addColorStop(1, 'rgba(170,196,206,.32)');
+  c.globalAlpha = april ? 0.18 : 1;
   c.fillStyle = g;
   c.fillRect(0, 0, s, s);
+  c.globalAlpha = 1;
   c.lineCap = 'round';
   for (let i = 0; i < 4; i++) {
     c.save();
@@ -157,10 +163,10 @@ export function paintTile(c, size, index) {
     c.moveTo(0, 0);
     c.bezierCurveTo(s * 0.12, -s * 0.2, -s * 0.12, -s * 0.36, 0, -h);
     c.lineWidth = s * 0.022;
-    c.strokeStyle = COBALT;
+    c.strokeStyle = vine;
     c.stroke();
-    leaf(c, s * 0.01, -s * 0.36, s * 0.2, -0.5, TURQ);
-    leaf(c, -s * 0.01, -s * 0.4, s * 0.16, Math.PI + 0.45, COBALT);
+    leaf(c, s * 0.01, -s * 0.36, s * 0.2, -0.5, april ? '#e8f0e0' : TURQ);
+    leaf(c, -s * 0.01, -s * 0.4, s * 0.16, Math.PI + 0.45, april ? TURQ : COBALT);
     c.restore();
   }
   for (const [x, y] of [
@@ -171,7 +177,7 @@ export function paintTile(c, size, index) {
   ]) {
     c.beginPath();
     c.arc(x, y, s * 0.2, 0, 7);
-    c.fillStyle = COBALT;
+    c.fillStyle = april ? CORAL : COBALT;
     c.fill();
     c.lineWidth = s * 0.014;
     c.strokeStyle = INK;
@@ -187,7 +193,7 @@ export function paintTile(c, size, index) {
     c.fill();
   }
   if (variant === 0) {
-    rosette(c, h, h, s * 0.27, 8, COBALT);
+    rosette(c, h, h, s * 0.27, 8, april ? WHITE : COBALT);
     for (let i = 0; i < 4; i++)
       tulip(
         c,
@@ -231,6 +237,34 @@ export function paintTile(c, size, index) {
     c.translate(h, h);
     if (index === 15) c.scale(-1, 1);
     drawStork(c, s * 0.23);
+    c.restore();
+  }
+  if (at === 7 && april) {
+    // The middle of spring: sunrise, and the first one back.
+    c.fillStyle = WHITE;
+    c.beginPath();
+    c.arc(h, h, s * 0.36, 0, 7);
+    c.fill();
+    c.lineWidth = s * 0.02;
+    c.strokeStyle = GOLD;
+    c.stroke();
+    c.fillStyle = GOLD;
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI * (1 + i / 8),
+        q = s * 0.3;
+      c.beginPath();
+      c.moveTo(h + Math.cos(a - 0.1) * s * 0.2, h + s * 0.15 + Math.sin(a - 0.1) * s * 0.2);
+      c.lineTo(h + Math.cos(a) * q, h + s * 0.15 + Math.sin(a) * q);
+      c.lineTo(h + Math.cos(a + 0.1) * s * 0.2, h + s * 0.15 + Math.sin(a + 0.1) * s * 0.2);
+      c.fill();
+    }
+    c.fillStyle = CORAL;
+    c.beginPath();
+    c.arc(h, h + s * 0.15, s * 0.16, Math.PI, 0);
+    c.fill();
+    c.save();
+    c.translate(h, h + s * 0.02);
+    drawStork(c, s * 0.24);
     c.restore();
   }
   c.strokeStyle = 'rgba(28,63,124,.35)';

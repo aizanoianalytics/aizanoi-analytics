@@ -3,9 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { APPS } from '../frontend/js/v3/registry.js';
-import { LEGS, TILE_COUNT, endlessLeg } from '../frontend/arcade/leylek-yolu/sim/legs.js';
+import { LEGS, TILE_COUNT, TURN, endlessLeg } from '../frontend/arcade/leylek-yolu/sim/legs.js';
 import { Flight, sinkRate } from '../frontend/arcade/leylek-yolu/sim/flight.js';
 import { Pilot } from '../frontend/arcade/leylek-yolu/sim/pilot.js';
+import { Assist } from '../frontend/arcade/leylek-yolu/sim/assist.js';
+import { Ghost, Recorder } from '../frontend/arcade/leylek-yolu/sim/ghost.js';
+import { EGG_IDS, Eggs, festive } from '../frontend/arcade/leylek-yolu/eggs.js';
 import { createTerrain } from '../frontend/arcade/leylek-yolu/sim/terrain.js';
 import { PERK_IDS, offer, tally } from '../frontend/arcade/leylek-yolu/sim/perks.js';
 import { rng } from '../frontend/arcade/leylek-yolu/sim/noise.js';
@@ -77,7 +80,7 @@ function firstTimer(seed) {
     }
     if (!spiral && f.y < f.terrain.floor(g.x, g.z) + Math.hypot(g.x - f.x, g.z - f.z) / 9 + 60) {
       const near = f.world.thermals
-        .filter((t) => !done.has(t.id) && t.z < f.z && Math.hypot(t.x - f.x, t.z - f.z) < 900)
+        .filter((t) => !done.has(t.id) && t.z < f.z && f.y > t.ground && Math.hypot(t.x - f.x, t.z - f.z) < 900)
         .sort((a, b) => Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z));
       spiral = near[0] || null;
       side = 0;
@@ -208,7 +211,7 @@ test('terrain is deterministic, finite and keeps its promises to landmarks', () 
     }
   }
   assert.equal(createTerrain(LEGS[4], LEGS[4].seed).heat(0, -2100), 0, 'salt makes no lift');
-  assert.equal(TILE_COUNT, 24);
+  assert.equal(TILE_COUNT, 39);
 });
 
 test('perks change what they say, and offers never repeat an owned one', () => {
@@ -234,6 +237,7 @@ test('Turkish and English cover the same words', () => {
   for (const lang of ['tr', 'en']) {
     for (const id of PERK_IDS) assert.ok(TEXT[lang].perks[id]);
     for (const leg of LEGS) assert.ok(TEXT[lang].legs[leg.id]);
+    for (const id of EGG_IDS) assert.equal(TEXT[lang].eggs[id].length, 3);
   }
 });
 
@@ -266,6 +270,139 @@ test('saved progress survives damage, gaps and strangers', () => {
   assert.equal(s.legs.uluabat.feathers, 3);
 });
 
+test('easy flying helps a hand, never replaces it, and yields to it', () => {
+  const run = (leg, hand, seconds = 900) => {
+    const f = new Flight(leg, { flock: 10 }),
+      a = new Assist(),
+      seen = [];
+    for (let i = 0; i < 30 * seconds && f.mode !== 'arrived' && f.mode !== 'night'; i++) {
+      f.step(1 / 30, a.steer(f, hand(f, a), 1 / 30));
+      seen.push(...f.drain().map((e) => e.type));
+    }
+    return { f, a, seen };
+  };
+  const still = { x: 0, y: 0, flap: false, call: false };
+  // Nobody at the controls earns nothing.
+  for (const leg of LEGS) {
+    const { f } = run(leg, () => still);
+    assert.ok(f.grade(10) < 3 && f.met < 5, `${leg.id}: idle hands must not win company`);
+  }
+  // A nudge into the first spiral and open hands climb to its top.
+  const lift = (f) => f.world.thermals[0];
+  let let_go = 0;
+  const toward = (f) => {
+    const t = lift(f),
+      e = Math.atan2(t.x - f.x, -(t.z - f.z)) - f.yaw,
+      d = Math.hypot(t.x - f.x, t.z - f.z);
+    if (d < t.r) let_go++;
+    return let_go ? still : { ...still, x: Math.atan2(Math.sin(e), Math.cos(e)) * 1.5 };
+  };
+  const up = run(LEGS[0], toward, 90);
+  assert.ok(up.seen.includes('crown'), 'the bird circles by itself to the cloud');
+  // Pushing the beak down leaves at once.
+  const f = new Flight(LEGS[0], {}),
+    a = new Assist();
+  f.x = lift(f).x;
+  f.z = lift(f).z;
+  f.y = lift(f).ground + 120;
+  for (let i = 0; i < 20; i++) f.step(1 / 30, a.steer(f, { ...still, x: i < 4 ? 0.5 : 0 }, 1 / 30));
+  assert.equal(a.circling, true);
+  for (let i = 0; i < 12; i++) f.step(1 / 30, a.steer(f, { ...still, y: -1 }, 1 / 30));
+  assert.equal(a.circling, false);
+});
+
+test('the best flight is remembered closely enough to race', () => {
+  const f = new Flight(LEGS[0], {}),
+    pilot = new Pilot(),
+    rec = new Recorder(),
+    path = [];
+  while (f.mode === 'fly') {
+    rec.add(f);
+    path.push([f.time, f.x, f.y, f.z, -f.distance]);
+    f.step(1 / 60, pilot.steer(f));
+  }
+  const text = rec.text();
+  assert.ok(Ghost.valid(text) && text.length < 4000);
+  assert.ok(!Ghost.valid('x') && !Ghost.valid(null) && !Ghost.valid('<'.repeat(100)));
+  const g = new Ghost(text);
+  for (const [t, x, y, z] of path.filter((_, i) => i % 97 === 0)) {
+    const b = g.at(t);
+    if (b) assert.ok(Math.hypot(b.x - x, b.y - y, b.z - z) < 9, `off by too much at ${t}`);
+  }
+  const late = new Ghost(text),
+    [t, , , , far] = path[Math.floor(path.length / 2)];
+  assert.ok(Math.abs(late.lead(far, t + 20) + 20) <= 3, 'twenty seconds late reads as twenty seconds behind');
+  const kept = clean({ ghosts: { uluabat: text, x: text, uludag: 'no' } });
+  assert.deepEqual(Object.keys(kept.ghosts), ['uluabat']);
+});
+
+test('a journey finished before spring existed goes on from the Nile', () => {
+  const reached = Object.fromEntries(LEGS.slice(0, TURN).map((l) => [l.id, { flock: 20, perks: ['kanat'] }]));
+  const s = clean({ reached, legs: { nil: { flock: 71 } }, finished: true });
+  assert.deepEqual(s.reached.savan, { flock: 71, perks: ['kanat'] });
+  assert.equal(clean({ reached }).reached.savan, undefined, 'but not before the Nile is reached');
+  assert.equal(s.settings.assist, true);
+  assert.equal(clean({ eggs: { kedi: true, x: true, midas: 1 } }).eggs.kedi, true);
+  assert.deepEqual(Object.keys(clean({ eggs: { kedi: true, x: true, midas: 1 } }).eggs), ['kedi']);
+});
+
+test('spring weather, balloons and locusts do what the old storks say', () => {
+  const leg = (id) => LEGS.find((l) => l.id === id);
+  const at = (f, o) => {
+    f.x = o.x;
+    f.y = o.y;
+    f.z = o.z;
+  };
+  const f = new Flight(leg('savan'), { flock: 5 });
+  assert.ok(f.world.swarms.length > 0);
+  f.stamina = 1;
+  at(f, f.world.swarms[0]);
+  f.step(1 / 60, { x: 0, y: 0 });
+  assert.equal(f.flock, 8);
+  assert.ok(f.stamina > 90);
+  const k = new Flight(leg('kapadokya'), { flock: 9 }),
+    b = k.world.balloons[0];
+  at(k, { x: b.x + 6, y: b.y, z: b.z });
+  k.step(1 / 60, { x: 0, y: 0 });
+  assert.equal(k.flock, 8, 'a balloon startles one away');
+  k.step(1 / 60, { x: 0, y: 0 });
+  assert.equal(k.flock, 8, 'once, not every frame');
+  const air = (id, kind) => {
+    const g = new Flight(leg(id), {}),
+      w = g.world.storms[0];
+    assert.equal(w.kind, kind);
+    g.world.thermals.length = 0;
+    return g.world.air(w.x, g.terrain.floor(w.x, w.z) + 300, w.z, 1, g.tally, {}).w;
+  };
+  assert.ok(air('sina', 'dust') > 3 && air('kutahya', 'rain') < -1);
+});
+
+test('every hidden thing can be stumbled on, and none by accident of loading', () => {
+  const day = new Date(2027, 4, 5);
+  assert.ok(festive(new Date(2026, 11, 31)) && festive(new Date(2027, 0, 1)) && !festive(day));
+  const found = new Set(['flamingo']); // the only one on the ground
+  for (const leg of LEGS) {
+    const quiet = new Eggs(new Flight(leg, {}), {}, day);
+    assert.equal(quiet.update(1 / 60, false).length, 0, leg.id);
+    for (const p of quiet.places) {
+      const f = new Flight(leg, {}),
+        e = new Eggs(f, {}, day),
+        q = e.places.find((x) => x.id === p.id);
+      for (let i = 0; i < 240; i++) {
+        const o = q.actor || q;
+        f.x = o.x;
+        f.z = o.z;
+        f.y = Math.max(p.id === 'hezarfen' ? o.y : 0, f.terrain.floor(o.x, o.z) + 25);
+        f.air.agl = 25;
+        for (const x of e.update(1 / 60, i % 60 === 9)) found.add(x.id);
+      }
+    }
+  }
+  const party = new Eggs(new Flight(LEGS[0], {}), {}, new Date(2026, 11, 31));
+  for (let i = 0; i < 600; i++) for (const x of party.update(1 / 60, false)) found.add(x.id);
+  assert.deepEqual([...found].sort(), [...EGG_IDS].sort());
+});
+
 test('the standalone page is self-contained under the site-wide policy', () => {
   const html = read(`${ROOT}/index.html`);
   assert.match(html, /<link rel="canonical" href="https:\/\/aizanoianalytics\.com\/arcade\/leylek-yolu\/">/);
@@ -285,7 +422,7 @@ test('the standalone page is self-contained under the site-wide policy', () => {
   }
   const share = statSync(path.join(ROOT, 'share.jpg')).size; // only link previews ask for it
   assert.ok(share < 200 * 1024, `the share picture stays light (${share})`);
-  assert.ok(bytes - share < 420 * 1024, `the whole game stays small (${bytes - share})`);
+  assert.ok(bytes - share < 500 * 1024, `the whole game stays small (${bytes - share})`);
   assert.match(read(`${ROOT}/fonts/OFL-fondamento.txt`), /SIL Open Font License, Version 1\.1/);
   assert.equal(
     (read(`${ROOT}/save.js`) + read(`${ROOT}/main.js`)).match(/'leylek-yolu:v1'/g).length,
@@ -298,7 +435,10 @@ test('AizanoiOS exposes the game as its own desktop app', () => {
   const app = APPS.find((a) => a.id === 'leylek-yolu');
   assert.ok(app);
   assert.equal(app.module, '/js/v3/apps/leylek-yolu/src/index.js');
-  assert.match(read('frontend/js/v3/brand-platform.js'), /'football-centre','bursa-city','leylek-yolu','cvip-terminal','recycle-bin'/);
+  assert.match(
+    read('frontend/js/v3/brand-platform.js'),
+    /'football-centre','bursa-city','leylek-yolu','cvip-terminal','recycle-bin'/,
+  );
   assert.match(read(`frontend${app.icon}`), /<svg[^>]*viewBox="2 2 60 60"/);
   const src = read('frontend/js/v3/apps/leylek-yolu/src/index.js');
   assert.match(src, /const ROUTE = '\/arcade\/leylek-yolu\/';/);

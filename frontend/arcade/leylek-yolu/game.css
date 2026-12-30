@@ -1133,7 +1133,7 @@ dd {
 .hud-toast {
   position: absolute;
   left: 50%;
-  top: calc(max(10px, env(safe-area-inset-top)) + 100px);
+  top: calc(max(10px, env(safe-area-inset-top)) + 108px);
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 40px);
@@ -1225,7 +1225,164 @@ dd {
   box-shadow: 0 0 0 3px var(--cobalt);
 }
 
+/* the notebook, the wall in spring, the still camera, the second season */
+.book {
+  width: min(860px, calc(100% - 24px));
+}
+.eggs {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
+}
+.eggs li {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 13px;
+  align-items: start;
+  color: var(--soft);
+}
+.eggs canvas {
+  width: 58px;
+  height: 58px;
+  border-radius: 5px;
+}
+.eggs b {
+  font: 400 21px/1.15 var(--display);
+}
+.eggs .on b {
+  color: var(--cobalt);
+}
+.eggs .on p {
+  color: var(--ink);
+}
+.eggs p {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.set small {
+  display: block;
+  color: var(--soft);
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+.wall.april {
+  grid-template-columns: repeat(5, 1fr);
+  max-width: calc((100vh - 330px) * 1.25);
+}
+#screens .turn {
+  background: none;
+  box-shadow: none;
+  font: 400 22px var(--display);
+  color: var(--cobalt);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+.photo {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 12px 18px 14px;
+  background: rgba(251, 243, 223, 0.95);
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 0 5px var(--deep);
+}
+.photo-help {
+  text-align: center;
+  font-size: 16px;
+}
+.photo .row {
+  justify-content: center;
+}
+.hud-lead {
+  position: absolute;
+  left: 50%;
+  top: calc(max(10px, env(safe-area-inset-top)) + 74px);
+  transform: translateX(-50%);
+  padding: 0 11px 1px;
+  border-radius: 99px;
+  background: rgba(20, 48, 98, 0.8);
+  color: #ffe08a;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.hud-lead.show {
+  opacity: 1;
+}
+.hud-lead.late {
+  color: #ffc9b8;
+}
+.hud-note {
+  position: absolute;
+  left: 50%;
+  bottom: max(118px, 17vh);
+  z-index: 1;
+  width: min(430px, calc(100% - 40px));
+  display: grid;
+  gap: 3px;
+  padding: 14px 22px 16px;
+  text-align: center;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 0 6px var(--coral);
+  transform: translateX(-50%);
+  visibility: hidden;
+}
+.hud-note b {
+  font: 400 30px/1.1 var(--display);
+  color: var(--coral);
+}
+.hud-note.show {
+  animation: note 7.5s ease-out;
+}
+@keyframes note {
+  0% {
+    visibility: visible;
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+  7%,
+  90% {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+  100% {
+    visibility: visible;
+    opacity: 0;
+  }
+}
+.hud-alt.circling {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 226, 160, 0.55),
+    0 0 0 3px #ffd069;
+}
+#hud.left .hud-pad {
+  right: auto;
+  left: max(16px, env(safe-area-inset-left));
+  flex-direction: row-reverse;
+}
+#hud.left .hud-alt {
+  left: auto;
+  right: max(12px, env(safe-area-inset-right));
+}
+
 @media (max-width: 640px) {
+  .eggs {
+    grid-template-columns: 1fr;
+  }
   .hud-top {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 10px;

@@ -1,8 +1,9 @@
 // Menus, cards and the map. Plain DOM; one screen at a time, focus kept inside.
-import { LEGS, TILE_COUNT } from './sim/legs.js';
+import { LEGS, TURN, TILE_COUNT } from './sim/legs.js';
 import { paintTile, paintBorder, drawStork } from './ornament.js';
-import { paintMap, paintIcon, paintEnding } from './mapart.js';
+import { paintMap, paintIcon, paintEnding, paintHome } from './mapart.js';
 import { tilesFound } from './save.js';
+import { EGG_IDS } from './eggs.js';
 
 export const h = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -125,8 +126,11 @@ export class Screens {
       s = app.state,
       has = Object.keys(s.reached).length > 1 || s.legs.uluabat,
       item = (label, sub, fn, cls) => this.btn([h('b', {}, label), h('small', {}, sub)], fn, cls);
+    const streak = s.daily?.streak > 1 ? ` · ${s.daily.streak} ${t.streak}` : '';
     const best =
-      s.daily?.date === app.today() ? `${t.best}: ${(s.daily.distance / 1000).toFixed(1)} ${t.km}` : t.dailySub;
+      s.daily?.date === app.today()
+        ? `${t.best}: ${(s.daily.distance / 1000).toFixed(1)} ${t.km}${streak}`
+        : t.dailySub;
     this.show(
       'title',
       h(
@@ -135,7 +139,7 @@ export class Screens {
         h(
           'div',
           { class: 'title-head' },
-          h('p', { class: 'logo', 'aria-hidden': 'true' }, t.title),
+          h('p', { class: 'logo', 'aria-hidden': 'true', on: { click: () => this.#knock() } }, t.title),
           h('p', { class: 'saying' }, t.saying),
         ),
         h(
@@ -149,6 +153,8 @@ export class Screens {
           'div',
           { class: 'menu-small' },
           this.btn(`${t.tiles} ${tilesFound(s)}/${TILE_COUNT}`, () => this.wall()),
+          Object.keys(s.eggs).length > 0 &&
+            this.btn(`${t.book} ${Object.keys(s.eggs).length}/${EGG_IDS.length}`, () => this.book()),
           this.btn(t.how, () => this.how()),
           this.btn(t.settings, () => this.settings(() => this.title())),
           this.btn(
@@ -159,6 +165,59 @@ export class Screens {
           ),
         ),
       ),
+    );
+  }
+
+  /** Knock seven times. */
+  #knock() {
+    const now = performance.now();
+    this.knocks = now - (this.knockAt || 0) < 1500 ? (this.knocks || 0) + 1 : 1;
+    this.knockAt = now;
+    if (this.knocks < 7) return;
+    this.knocks = 0;
+    this.app.blush();
+    this.title();
+  }
+
+  /** The notebook: what was stumbled on, and a hint for what was not. */
+  book() {
+    const { t, app } = this,
+      back = () => this.title(),
+      n = EGG_IDS.filter((id) => app.state.eggs[id]).length;
+    this.show(
+      'book',
+      this.page(
+        'book',
+        `${t.book} ${n}/${EGG_IDS.length}`,
+        h('p', { class: 'lead' }, n === EGG_IDS.length ? t.bookFull : t.bookText),
+        h(
+          'ul',
+          { class: 'eggs' },
+          EGG_IDS.map((id, i) => {
+            const on = app.state.eggs[id],
+              cv = h('canvas', { width: 96, height: 96, 'aria-hidden': 'true' }),
+              c = cv.getContext('2d');
+            if (on) paintTile(c, 96, 24 + i);
+            else {
+              c.fillStyle = '#e6d6b2';
+              c.fillRect(0, 0, 96, 96);
+              c.fillStyle = '#8d7350';
+              c.font = '400 60px Fondamento, serif';
+              c.textAlign = 'center';
+              c.fillText('?', 48, 68);
+            }
+            const [name, line, hint] = t.eggs[id];
+            return h(
+              'li',
+              { class: on ? 'on' : '' },
+              cv,
+              h('div', {}, h('b', {}, on ? name : '…'), h('p', {}, on ? line : hint)),
+            );
+          }),
+        ),
+        h('div', { class: 'row' }, this.btn(t.back, back, 'primary')),
+      ),
+      { escape: back },
     );
   }
 
@@ -283,15 +342,15 @@ export class Screens {
     const { t, app } = this,
       s = app.state.settings,
       save = () => app.settingsChanged();
-    const range = (key, label) =>
+    const range = (key, label, min = 0, max = 1) =>
       h(
         'label',
         { class: 'set' },
         h('span', {}, label),
         h('input', {
           type: 'range',
-          min: '0',
-          max: '1',
+          min: String(min),
+          max: String(max),
           step: '0.05',
           value: String(s[key]),
           on: {
@@ -303,11 +362,11 @@ export class Screens {
           },
         }),
       );
-    const check = (label, value, fn) =>
+    const check = (label, value, fn, sub) =>
       h(
         'label',
         { class: 'set' },
-        h('span', {}, label),
+        h('span', {}, label, sub && h('small', {}, sub)),
         h('input', {
           type: 'checkbox',
           checked: value,
@@ -356,6 +415,39 @@ export class Screens {
       this.page(
         'settings',
         t.settings,
+        check(
+          t.assist,
+          s.assist,
+          (v) => {
+            s.assist = v;
+          },
+          t.assistSub,
+        ),
+        check(
+          t.ease,
+          s.ease,
+          (v) => {
+            s.ease = v;
+          },
+          t.easeSub,
+        ),
+        range('feel', t.feel, 0.5, 1.5),
+        check(t.left, s.left, (v) => {
+          s.left = v;
+        }),
+        check(
+          t.ghost,
+          s.ghost,
+          (v) => {
+            s.ghost = v;
+          },
+          t.ghostSub,
+        ),
+        'vibrate' in navigator &&
+          matchMedia('(pointer: coarse)').matches &&
+          check(t.haptic, s.haptic, (v) => {
+            s.haptic = v;
+          }),
         range('music', t.music),
         range('sound', t.sound),
         check(t.invert, s.invert, (v) => {
@@ -400,15 +492,17 @@ export class Screens {
       back = () => this.title(),
       found = app.state.tiles,
       n = tilesFound(app.state),
-      grid = h('div', { class: 'wall', role: 'img', 'aria-label': `${t.tiles}: ${n}/${TILE_COUNT}` });
+      walls = [t.autumn, t.spring].map((name, k) =>
+        h('div', { class: `wall ${k ? 'april' : ''}`, role: 'img', 'aria-label': `${name}: ${t.tiles}` }),
+      );
     let i = 0;
-    for (const leg of LEGS)
+    for (const [at, leg] of LEGS.entries())
       for (let k = 0; k < leg.tiles.length; k++, i++) {
         const on = found[leg.id]?.includes(k),
           cv = h('canvas', { width: 160, height: 160, class: on ? 'on' : '' });
         if (on) paintTile(cv.getContext('2d'), 160, i);
         cv.title = t.legs[leg.id][0];
-        grid.append(cv);
+        walls[at < TURN ? 0 : 1].append(cv);
       }
     this.show(
       'wall',
@@ -416,19 +510,23 @@ export class Screens {
         'wallpage',
         t.tiles,
         h('p', { class: 'lead' }, n === TILE_COUNT ? t.tilesFull : t.tilesText),
-        grid,
+        walls,
         h('div', { class: 'row' }, this.btn(t.back, back, 'primary')),
       ),
       { escape: back },
     );
   }
 
-  map() {
+  map(season) {
     const { t, app } = this,
       back = () => app.home(),
       reached = LEGS.filter((l) => app.state.reached[l.id]).length - 1,
       box = h('div', { class: 'mapbox' }, h('canvas', { 'aria-hidden': 'true' }));
+    this.season = season || (reached >= TURN ? 'spring' : 'autumn');
+    const spring = this.season === 'spring',
+      other = spring ? 'autumn' : 'spring';
     LEGS.forEach((leg, i) => {
+      if (i >= TURN !== spring) return;
       const open = i <= reached,
         done = app.state.legs[leg.id],
         cv = h('canvas', { width: 132, height: 132, 'aria-hidden': 'true' });
@@ -438,7 +536,7 @@ export class Screens {
           'button',
           {
             type: 'button',
-            class: `stop ${open ? '' : 'locked'} ${i === reached ? 'here' : ''}`,
+            class: `stop ${open ? '' : 'locked'} ${i === reached || (!spring && reached >= TURN && i === TURN - 1) ? 'here' : ''}`,
             disabled: !open,
             'data-i': i,
             on: {
@@ -463,7 +561,9 @@ export class Screens {
           'header',
           { class: 'map-head' },
           this.btn(t.home, back, 'quiet'),
-          h('p', {}, app.state.finished ? t.mapDone : t.journey),
+          reached >= TURN
+            ? this.btn(t[other], () => this.map(other), 'turn')
+            : h('p', {}, app.state.home ? t.mapDone : t.journey),
           h('span', { class: 'map-flock' }, `${app.state.reached[LEGS[reached].id].flock} ${t.birds}`),
         ),
       ),
@@ -486,10 +586,12 @@ export class Screens {
     const cv = box.querySelector('canvas');
     cv.style.width = `${w}px`;
     cv.style.height = `${hh}px`;
-    const reached = LEGS.filter((l) => this.app.state.reached[l.id]).length - 1,
-      stops = paintMap(cv, w, hh, Math.min(2, devicePixelRatio || 1), reached, tall);
+    const spring = this.season === 'spring',
+      all = LEGS.filter((l) => this.app.state.reached[l.id]).length - 1,
+      reached = spring ? all - TURN : Math.min(all, TURN - 1),
+      stops = paintMap(cv, w, hh, Math.min(2, devicePixelRatio || 1), reached, tall, spring);
     for (const b of box.querySelectorAll('.stop')) {
-      const [x, y] = stops[b.dataset.i];
+      const [x, y] = stops[b.dataset.i - (spring ? TURN : 0)];
       b.style.left = `${x * 100}%`;
       b.style.top = `${y * 100}%`;
     }
@@ -514,7 +616,12 @@ export class Screens {
         'brief',
         name,
         cv,
-        !leg.endless && h('p', { class: 'eyebrow' }, `${t.leg} ${index + 1}/8`),
+        !leg.endless &&
+          h(
+            'p',
+            { class: 'eyebrow' },
+            `${index < TURN ? t.autumn : t.spring} · ${t.leg} ${index < TURN ? index + 1 : index + 1 - TURN}/${index < TURN ? TURN : LEGS.length - TURN}`,
+          ),
         h('p', { class: 'lead' }, story),
         tip && h('p', { class: 'tipline' }, tip),
         run?.perks.length
@@ -544,6 +651,7 @@ export class Screens {
           { class: 'stack' },
           this.btn(t.resume, go, 'primary'),
           !flight.leg.zen && this.btn(t.restart, () => app.restart()),
+          this.btn(t.photo, () => app.shoot()),
           this.btn(t.how, () => this.how(() => this.pause(flight))),
           this.btn(t.settings, () => this.settings(() => this.pause(flight))),
           this.btn(flight.leg.endless ? t.home : t.quit, () => app.leave(), 'quiet'),
@@ -565,6 +673,7 @@ export class Screens {
         h('p', { class: 'lead' }, f.scattered ? t.scatterText : t.dayDone),
         r.record && h('p', { class: 'record' }, t.record),
         h('dl', {}, stat(t.flock, f.flock), stat(t.best, `${(r.best / 1000).toFixed(1)} ${t.km}`)),
+        r.streak > 1 && h('p', { class: 'eyebrow' }, `${r.streak} ${t.streak}`),
       ];
       actions = [this.btn(t.home, () => app.home(), 'quiet'), this.btn(t.again, () => app.restart(), 'primary')];
     } else if (r.win) {
@@ -582,6 +691,7 @@ export class Screens {
             h('div', { class: on ? 'on' : '', 'data-d': i }, h('i', {}), h('span', {}, label)),
           ),
         ),
+        r.quicker && h('p', { class: 'record' }, t.record),
         h(
           'dl',
           {},
@@ -599,6 +709,11 @@ export class Screens {
       title = f.scattered ? t.scatterTitle : t.nightTitle;
       body = [h('p', { class: 'lead' }, f.scattered ? t.scatterText : t.nightText)];
       actions = [this.btn(t.quit, () => app.toMap(), 'quiet'), this.btn(t.retry, () => app.restart(), 'primary')];
+    }
+    if (r.win || f.leg.endless) {
+      const name2 = f.leg.endless ? title : name,
+        line = f.leg.endless ? `${name} · ${f.flock} ${t.birds}` : `${f.flock} ${t.birds} · ${clock(f.time)}`;
+      actions.unshift(this.btn(t.card, () => app.photo.send(app.photo.card(name2, line), name), 'quiet'));
     }
     this.show('result', this.page('result', title, body.flat(), h('div', { class: 'row' }, actions)));
   }
@@ -630,7 +745,21 @@ export class Screens {
   }
   #seal(id) {
     const cv = h('canvas', { width: 150, height: 150, 'aria-hidden': 'true' });
-    const keys = ['kanat', 'gogus', 'goz', 'duzen', 'ruzgar', 'laklak', 'sicak', 'dalis', 'misafir', 'erken', 'inis'],
+    const keys = [
+        'kanat',
+        'gogus',
+        'goz',
+        'duzen',
+        'ruzgar',
+        'laklak',
+        'sicak',
+        'dalis',
+        'misafir',
+        'erken',
+        'inis',
+        'firtina',
+        'sofra',
+      ],
       c = cv.getContext('2d');
     c.save();
     c.beginPath();
@@ -680,30 +809,35 @@ export class Screens {
         P('M-28 14H28M-14 14A14 14 0 0 1 14 14', 1);
         P('M0-10V-22M-20-2-28-10M20-2 28-10');
       },
+      firtina: () => {
+        P('M-26-4C-34-20-14-28-8-18-2-32 22-26 18-12 32-12 30 2 20 2H-18Z');
+        P('M2 4-8 18H4L-4 30', 0);
+      },
+      sofra: () => {
+        P('M-28 0H28C26 18 14 24 0 24S-26 18-28 0Z', 1);
+        P('M-14-8C-18-16-10-18-14-26M2-8C-2-16 6-18 2-26M18-8C14-16 22-18 18-26');
+      },
       inis: () => P('M-26 18H26M-20-18C-8-16 0-6 2 10M2 10-8 2M2 10 12 0'),
     })[id]?.();
     return cv;
   }
 
-  ending(flock) {
+  ending(kind, flock, then) {
     const { t, app } = this,
       narrow = this.root.clientWidth < 640,
       size = narrow ? [760, 620] : [1320, 560],
       cv = h('canvas', { width: size[0], height: size[1], class: 'end-art', 'aria-hidden': 'true' });
-    paintEnding(cv.getContext('2d'), ...size, flock);
+    const home = kind === 'home';
+    (home ? paintHome : paintEnding)(cv.getContext('2d'), ...size, flock);
     this.show(
       'ending',
       this.page(
         'ending',
-        t.endTitle,
+        home ? t.homeTitle : t.endTitle,
         cv,
         h('p', { class: 'record' }, `${flock} ${t.birds}`),
-        h('p', { class: 'lead' }, t.endText),
-        h(
-          'div',
-          { class: 'row' },
-          this.btn(t.endBtn, () => this.map(), 'primary'),
-        ),
+        h('p', { class: 'lead' }, home ? t.homeText : t.endText),
+        h('div', { class: 'row' }, this.btn(home ? t.homeBtn : t.endBtn, then, 'primary')),
       ),
     );
   }
