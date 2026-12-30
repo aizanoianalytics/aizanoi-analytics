@@ -7,8 +7,9 @@ const OUTFITS = { default: 0, sport: 1, smart: 2 };
 const NAMES = { kerem: 'Kerem', defne: 'Defne' };
 const ARMS = ['fists', 'bat', 'wrench', 'bottle', 'pistol', 'shotgun'];
 /** How a weapon is carried by who stands or walks; whoever runs lets the arms swing. */
-const READY = { pistol: ['pistol_idle', 2.2], bat: ['bat_idle', 4.6], wrench: ['bat_idle', 2.2] };
-const GUNS = { pistol: 'pistol_aim', shotgun: 'pistol_aim' };
+const READY = { pistol: ['pistol_idle', 2.2], shotgun: ['rifle_idle', 99], bat: ['bat_idle', 4.6], wrench: ['bat_idle', 2.2] };
+const GUNS = { pistol: 'pistol_aim', shotgun: 'rifle_aim' };
+const RELOAD = { pistol: ['pistol_reload', 1.35], shotgun: ['rifle_reload', 1.8] };
 /** Unharmed for this many seconds, wounds close at this many points a second. */
 export const REST = 5;
 export const MEND = 5;
@@ -32,8 +33,9 @@ export class Player extends Person {
     this.surface = 'asphalt';
     this.enabled = true;
     // Blows and shots lower the health themselves and only report it.
-    G.on('hurt', ({ amount }) => {
+    G.on('hurt', ({ amount, by, part }) => {
       this.quiet = 0;
+      this.jolt(by, amount, part);
       G.input.rumble(clamp(amount / 40, 0.2, 1), 0.2);
     });
   }
@@ -392,7 +394,7 @@ export class Player extends Person {
     this.vel.y = 4.6;
     this.onGround = false;
     this.pos.y += 0.02;
-    this.body.play('jump_start', { from: 0.25, to: 0.85, rate: 1.4, fade: 0.08 });
+    this.body.play('jump', { from: 0.3, rate: 0.6, fade: 0.08, full: true });
   }
 
   /** A wall or fence in front that can be climbed: its top and the ground behind. */
@@ -455,14 +457,15 @@ export class Player extends Person {
     if (this.stamina < 0.08) return false;
     this.stamina -= 0.08;
     this.dashing = { dir, t: 0.32, speed: 5.2 };
-    this.body.play('jump_start', { from: 0.3, to: 0.7, rate: 2, fade: 0.06 });
+    const side = wrap(dir - this.heading);
+    this.body.play(Math.abs(side) > 2.3 ? 'dodge_back' : Math.abs(side) < 0.8 ? 'jump_start' : side > 0 ? 'dodge_l' : 'dodge_r', { from: 0.06, to: 0.82, rate: 1.5, fade: 0.08 });
     return true;
   }
 
   landed(fall) {
     G.audio?.play?.('land', { at: this.pos, volume: clamp(fall / 9, 0.2, 1) });
     if (fall > 5) {
-      this.body.play('land', { rate: 1.6, to: 0.6, fade: 0.06 });
+      this.body.play('land', { from: 0.1, rate: 1.1, fade: 0.06, full: true });
       this.body.loop = null; // the fall is over
       G.cam.shake(clamp((fall - 4) * 0.05, 0, 0.5), 0.25);
     }
@@ -488,7 +491,16 @@ export class Player extends Person {
     const gun = foot && !phone && !load && this.free && GUNS[weapon] && (G.cam.aiming || G.time < (this.raised ?? 0)) ? GUNS[weapon] : null;
     if (gun && i.hit('attack')) this.raised = G.time + 1;
     const [ready, pace] = foot && this.free && this.onGround ? READY[weapon] ?? [] : [];
-    const pose = phone ? 'phone' : load ? 'walk_carry' : gun ?? (ready && this.speed < pace ? ready : null);
+    const slot = c?.reload;
+    if (slot && slot !== this.loading && RELOAD[weapon] && foot) {
+      const [clip, time] = RELOAD[weapon];
+      this.body.play(clip, { rate: this.clips[clip].length / time, fade: 0.12, full: false });
+    }
+    this.loading = slot;
+    const guard = foot && !!c?.guards?.get(this);
+    const fights = foot && this.fighting();
+    this.body.stance = this.speed || phone || load ? null : fights && !GUNS[weapon] ? 'guard' : this.health < 25 && !weapon.startsWith('p') ? 'idle_hurt' : null;
+    const pose = phone ? 'phone' : load ? 'walk_carry' : gun ?? (guard ? 'block' : null) ?? (fights && weapon === 'bat' && this.speed < 2.2 ? 'bat_ready' : null) ?? (ready && this.speed < pace ? ready : null);
     if (pose !== this.pose) {
       this.pose = pose;
       this.body.overlay(pose);
@@ -499,6 +511,14 @@ export class Player extends Person {
       this.holding = kind;
       this.body.held = kind ? { kind, hand: 'right', lit: phone } : null;
     }
+  }
+
+  /** Is somebody who means him within a few steps? */
+  fighting() {
+    const list = G.combat?.fights;
+    if (!list?.size) return false;
+    for (const [p, f] of list) if (f.target === this && p.pos.distanceToSquared(this.pos) < 30) return true;
+    return false;
   }
 
   // ---- health -------------------------------------------------------------------------------------------------------

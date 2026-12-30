@@ -37,7 +37,10 @@ export class Peds {
     this.off = [
       G.on('shot', scare(48)),
       G.on('explosion', scare(70)),
-      G.on('pedHit', ({ ped, by }) => this.witness(ped, by)),
+      G.on('pedHit', ({ ped, by, power, part, vehicle }) => {
+        if (!vehicle) ped?.jolt?.(by, power ?? 10, part);
+        this.witness(ped, by);
+      }),
       G.on('vehicleTheft', ({ vehicle }) => this.theft(vehicle)),
       G.on('crash', ({ at, power }) => power > 0.2 && this.gather(at)),
       G.on('horn', ({ vehicle }) => vehicle?.driver === G.player && this.honked(vehicle)),
@@ -91,6 +94,7 @@ export class Peds {
       scale: rnd(0.95, 1.06), tone: rnd(0.84, 1.08), name: pick(model[0] === 'f' ? WOMEN : MEN), ...extra,
     });
     if (OLD.test(model)) ped.pace *= 0.72;
+    else ped.texts = Math.random() < 0.09;
     ped.ambient = true;
     ped.who = model;
     this.crowd.push(ped);
@@ -165,7 +169,12 @@ export class Peds {
       // Where many are already one goes the other way, if there is one.
       for (let i = 0; i < 3 && p && !deck && this.throng(p, ped); i++) p = G.nav.wander(ped.pos.x, ped.pos.z, ped.heading + rnd(1.6, 4.7), Math.random) ?? p;
       if (!p) return void (ped.pause = G.time + 3);
-      ped.walkTo(p.x, p.z, { y: p.y });
+      ped.walkTo(p.x, p.z, { y: p.y, speed: ped.texts ? 1.05 : undefined });
+      if (ped.texts) {
+        // With the eyes on the phone.
+        ped.body.gait = 'walk_text';
+        ped.body.held = { kind: 'phone', hand: 'right', lit: true };
+      }
     };
   }
 
@@ -193,7 +202,7 @@ export class Peds {
         const talks = Math.floor(G.time / 4 + turn) % list.length === i;
         if (talks !== ped.talks) {
           ped.talks = talks;
-          ped.body.play(talks ? 'talk' : i % 2 ? 'idle_fold' : 'idle', { loop: true, fade: 0.5 });
+          ped.body.play(talks ? pick(['talk', 'talk2']) : i % 2 && Math.random() < 0.4 ? 'idle_fold' : 'listen', { loop: true, fade: 0.5 });
           ped.lookAt(list[(i + 1) % list.length]);
         }
       };

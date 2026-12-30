@@ -556,6 +556,13 @@ export class Person {
     b.update(dt, this.pos, this.heading);
   }
 
+  /** Gives way to a blow or a shot from `by`. */
+  jolt(by, amount, part) {
+    const at = by?.pos ?? by;
+    if (at?.x === undefined || this.doll || this.vehicle) return;
+    this.body.flinch(this.pos.x - at.x, this.pos.z - at.z, this.heading, clamp(0.35 + amount / 40, 0.35, 1.1), part === 'head');
+  }
+
   /** Turns towards a point; returns the remaining angle. */
   face(x, z, dt, rate = 8) {
     const want = Math.atan2(x - this.pos.x, z - this.pos.z);

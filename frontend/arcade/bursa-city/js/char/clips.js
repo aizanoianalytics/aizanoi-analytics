@@ -117,7 +117,8 @@ function improve() {
   piece('bat_heavy', 'bat_slam', 0.32, 1.3, 1.9);
   piece('rifle_aim', 'rifle_fire', 0, 0.07);
   piece('block', 'jab', 0, 0.06, 0.05);
-  for (const n of ['rifle_aim', 'block']) if (Clips[n]) Clips[n].loop = true;
+  piece('bat_ready', 'bat_swing', 0, 0.05);
+  for (const n of ['rifle_aim', 'block', 'bat_ready']) if (Clips[n]) Clips[n].loop = true;
   // Down to the height of our benches and chairs; the feet stay on the floor (feet.js).
   for (const n of ['sit_m', 'sit_f']) if (Clips[n]) for (let i = 1; i < Clips[n].hip.length; i += 3) Clips[n].hip[i] -= 0.075;
   for (const n of ['idle_fold', 'refuse', 'nod']) over(n, 'idle_m');

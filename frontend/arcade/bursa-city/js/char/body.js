@@ -26,10 +26,8 @@ const LEAPS = /^(roll|climb|fall|get_up|knockback|jump|land|sit|stand|dodge|swim
  * The clip of a name for a man and for a woman: the names are those the game asks for. The people come from Microsoft
  * Rocketbox, and so do these clips, taken from people for these very bodies.
  */
-const HIS = { idle: 'idle_m', walk: 'walk_m', walk_formal: 'walk_m', stroll: 'stroll_m', jog: 'run_m', sprint: 'sprint_m', talk: 'talk_m', phone: 'phone_m', listen: 'listen_m', sit: 'sit_m', wave: 'wave_m', fall: 'fall_m', look: 'idle_look', shift: 'idle_shift' };
-const HERS = { ...HIS, idle: 'idle_f', walk: 'walk_f', walk_formal: 'walk_f', stroll: 'stroll_f', jog: 'run_f', talk: 'talk_f', phone: 'phone_f', listen: 'listen_f', sit: 'sit_f', look: 'idle_look_f', shift: 'idle_shift_f' };
-/** What the arms do with a long gun at each pace. */
-const LONG = ['rifle_idle', 'rifle_walk', 'rifle_run'];
+const HIS = { idle: 'idle_m', walk: 'walk_m', walk_formal: 'walk_m', stroll: 'stroll_m', jog: 'run_m', sprint: 'sprint_m', talk: 'talk_m', talk2: 'talk_2', phone: 'phone_m', listen: 'listen_m', sit: 'sit_m', wave: 'wave_m', fall: 'fall_m', land: 'land_m', jump: 'jump_m', look: 'idle_look', shift: 'idle_shift' };
+const HERS = { ...HIS, idle: 'idle_f', walk: 'walk_f', walk_formal: 'walk_f', stroll: 'stroll_f', jog: 'run_f', talk: 'talk_f', talk2: 'talk_f2', phone: 'phone_f', listen: 'listen_f', sit: 'sit_f', look: 'idle_look_f', shift: 'idle_shift_f' };
 const FAR = 24;
 /** Feet are looked after up to here. */
 const NEAR = 17;
@@ -162,6 +160,8 @@ export class Body {
 
   /** The next pose may be any other: what is between them dies away while the limbs keep their swing. */
   cut(seconds = 0.2) {
+    // Nobody has seen a pose of this body yet: nothing to go on from.
+    if (!this.seen) return void (this.fade = 0);
     this.old.copy(this.last);
     this.fade = 1;
     this.fadeTime = seconds;
@@ -183,6 +183,7 @@ export class Body {
 
   /** The body was in this pose a moment ago (somebody else moved it). */
   from(pose) {
+    this.seen = true;
     this.last.copy(pose);
     this.stiff = true;
   }
@@ -292,6 +293,15 @@ export class Body {
     }
   }
 
+  /** A blow or a bullet that goes along (x, z) in the world. */
+  flinch(x, z, heading, power = 0.6, head = false) {
+    const l = Math.hypot(x, z);
+    if (l < 1e-3 || this.ragdoll) return;
+    const s = Math.sin(heading);
+    const c = Math.cos(heading);
+    this.struck = { x: (x * c - z * s) / l, z: (x * s + z * c) / l, t: 0, power, head };
+  }
+
   /** Overlay on the upper body while the legs go on ('pistol_aim', 'phone', 'block', …) or null. */
   overlay(name, rate = 1) {
     if (name && !this.clip(name)) name = null;
@@ -312,7 +322,7 @@ export class Body {
     const v = Math.abs(this.speed) / this.scale;
     const { names } = this;
     if (this.crouch > 0.5) return [['crouch', 0], ['crouch_walk', Clips.crouch_walk.speed]];
-    if (this.gait === 'walk_text') return [[names.idle, 0], ['walk_text', Clips.walk_text.speed]];
+    if (this.gait === 'walk_text' && v < 1.3) return [[names.idle, 0], ['walk_text', Clips.walk_text.speed]];
     const list = (this.paces ??= [[this.calm && Clips[this.calm] ? this.calm : names.idle, 0], ...['stroll', 'walk', 'jog', 'sprint'].map((n) => [names[n], Clips[names[n]].speed])]);
     list[0][0] = this.stance && Clips[this.stance] ? this.stance : names.idle;
     for (let i = 1; i < 4; i++) if (v <= list[i][1]) return [list[i - 1], list[i]];
@@ -343,7 +353,8 @@ export class Body {
     if (this.over === 'rifle_idle') {
       const v = Math.abs(this.speed);
       Q.sample(Clips.rifle_idle, this.overTime);
-      for (const [n, a, b] of [[LONG[1], 0.1, 1], [LONG[2], 1.8, 3]]) if (v > a) Q.blend(F0.sample(Clips[n], this.at(Clips[n], n)), smooth(a, b, v));
+      // Low while one walks, across the chest at a run.
+      if (v > 1.8) Q.blend(F0.sample(Clips.rifle_run, this.at(Clips.rifle_run, 'rifle_run')), smooth(1.8, 3, v));
       return Q;
     }
     return Q.sample(this.clip(this.over), this.overTime);
@@ -390,6 +401,8 @@ export class Body {
     if (this.over && this.overW > 0.01) {
       this.overTime += dt * this.overRate;
       P.blend(this.arms(dt), this.overW, this.over === 'bat_idle' ? arm : upper);
+      // Fists before the chin, not before the eyes.
+      if (this.over === 'block') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.3 * this.overW);
       // A pistol nobody points at anything is held low.
       if (this.over === 'pistol_idle') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.7 * this.overW);
     } else if (!this.overOn) this.over = null;
@@ -398,7 +411,8 @@ export class Body {
       a.t += dt * a.rate;
       const w = Math.min(1, a.t / a.fade, Math.max(0, (a.end - a.t) / a.fade));
       Q.sample(a.c, a.t);
-      const legs = a.full ? 1 : 1 - clamp((Math.abs(this.speed) - 0.2) / 0.8, 0, 1);
+      // In a stance the feet stay apart while the fists fly.
+      const legs = a.full ? 1 : this.stance === 'guard' ? 0 : 1 - clamp((Math.abs(this.speed) - 0.2) / 0.8, 0, 1);
       if (c && !a.full && SEATED.test(this.loop)) P.blend(Q, w, upper);
       else {
         P.blend(Q, w, upper);
@@ -423,6 +437,7 @@ export class Body {
       this.lastDt = dt;
     }
     this.last.copy(P);
+    this.seen = true;
   }
 
   /** 2: feet that carry the body stay where they are; 1: they only keep out of the floor; 0: the clip has its way. */
@@ -457,6 +472,19 @@ export class Body {
         P.turn(b, 1, 0, 0, -this.headX * w);
       }
     }
+    const f = this.struck;
+    if (f) {
+      // Thrown back the way the blow went, the head after the shoulders.
+      f.t += dt;
+      const k = f.power * Math.min(1, f.t / 0.06) * Math.exp(-Math.max(0, f.t - 0.06) * 7);
+      const late = f.power * Math.min(1, f.t / 0.11) * Math.exp(-Math.max(0, f.t - 0.11) * 6);
+      P.turn(B.spine_01, f.z, 0, -f.x, k * 0.3);
+      P.turn(B.spine_02, f.z, 0, -f.x, k * 0.4);
+      P.turn(B.spine_03, 0, 1, 0, -f.x * k * 0.5);
+      P.turn(B.neck_01, f.z, 0, -f.x, late * (f.head ? 0.9 : 0.35));
+      if (f.head) P.turn(B.head, 0, 1, 0, -f.x * late * 0.9);
+      if (f.t > 0.8) this.struck = null;
+    }
     if (this.overW > 0.01 && this.aimPitch) {
       P.turn(B.spine_02, 1, 0, 0, -this.aimPitch * 0.5 * this.overW);
       P.turn(B.spine_03, 1, 0, 0, -this.aimPitch * 0.5 * this.overW);
@@ -482,6 +510,8 @@ export class Body {
     if (!this.shown) {
       giveRow(this.row);
       this.row = -1;
+      this.seen = false;
+      this.fade = 0;
       // Nobody sees it, but clips still have to end.
       if (this.action || this.stay || this.loop) this.ticks(dt);
       return;
@@ -548,7 +578,7 @@ export class Body {
         s = solve(P, this.kind, far);
       }
       // The free hand comes up under the raised pistol.
-      const two = this.held && !far && !this.ragdoll && /^pistol_(aim|idle)$/.test(this.over) ? G.held?.grip(this.held.kind) : null;
+      const two = this.held && !far && !this.ragdoll && /^(pistol|rifle)_(aim|idle)$/.test(this.over) && !/reload/.test(this.action?.name) ? G.held?.grip(this.held.kind) : null;
       this.steadied = damp(this.steadied ?? 0, two?.second ? this.overW : 0, 14, step);
       if (two?.second && this.steadied > 0.02) {
         const gun = boneMatrix(s, this.kind, B.hand_r, M2).multiply(this.kind.grip[0]).multiply(two.matrix);

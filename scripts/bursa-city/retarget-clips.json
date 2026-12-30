@@ -325,6 +325,11 @@
    "name": "cheer_m",
    "file": "its/anim_m.glb",
    "clip": "cheer"
+  },
+  {
+   "name": "jump_m",
+   "file": "its/anim_m.glb",
+   "clip": "jump"
   }
  ]
 }

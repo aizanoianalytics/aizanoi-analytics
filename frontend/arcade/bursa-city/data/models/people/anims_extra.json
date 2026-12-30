@@ -318,5 +318,9 @@
  "cheer_m": {
   "duration": 4.2,
   "loop": false
+ },
+ "jump_m": {
+  "duration": 0.533,
+  "loop": false
  }
 }

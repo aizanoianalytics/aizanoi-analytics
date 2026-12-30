@@ -412,6 +412,8 @@ export class Ped extends Person {
     }
     this.act(dt);
     if (this.gone) return;
+    const { body } = this;
+    body.stance = this.order?.kind === 'fight' && !body.held ? 'guard' : null;
     if (this.state === 'foot') {
       const far = flat(this.pos, G.camera.position) > 70;
       // Far away nobody minds the walls: whoever strayed behind one is put back in the street before it shows.
@@ -429,6 +431,12 @@ export class Ped extends Person {
       else this.real = 0;
       // The steps of whoever passes close by, never at the cost of another sound.
       if (this.speed && !G.player?.vehicle && flat(this.pos, G.camera.position) < 13) this.steps(dt, 0.4, 0.5);
+      // A glance at whoever comes close.
+      const me = G.player;
+      if (this.ambient && !this.watch && !this.fear && me && !me.vehicle && (G.frame + this.uid) % 50 === 0 && Math.random() < 0.3 && flat(this.pos, me.pos) < 4.5 && Math.abs(wrap(Math.atan2(me.pos.x - this.pos.x, me.pos.z - this.pos.z) - this.heading)) < 1.2) {
+        this.watch = me;
+        this.watchUntil = G.time + rnd(0.9, 2.4);
+      }
       const w = this.watch;
       if (w && G.time < this.watchUntil) {
         this.body.look = w;
