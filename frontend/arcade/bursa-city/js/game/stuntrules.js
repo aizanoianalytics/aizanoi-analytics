@@ -226,7 +226,7 @@ export function tear(mask, dv, along, health) {
 // ---- the sprint from a red light --------------------------------------------------------------------------------------
 export const STAKES = [250, 500, 1000];
 /** The stake somebody proposes who sees what the other one has in his pocket. */
-export const stakeFor = (wallet) => (wallet >= 6000 ? 1000 : wallet >= 2000 ? 500 : wallet >= 250 ? 250 : 0);
+export const stakeFor = (wallet) => (wallet >= 15000 ? 1000 : wallet >= 4000 ? 500 : wallet >= 250 ? 250 : 0);
 /** Checkpoints about `step` metres apart on a way of [x, z] points, the last one at its end. */
 export function gates(way, step = 170) {
   const out = [];

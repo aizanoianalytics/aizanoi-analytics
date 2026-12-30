@@ -252,7 +252,9 @@ export class CarLife {
     return (this.yards[who] ?? []).findIndex((b) => Math.hypot(v.pos.x - b.x, v.pos.z - b.z) < 1.9 && Math.abs(v.pos.y - b.y) < 1);
   }
   get kept() {
-    const all = (G.state.flags.yard ??= {});
+    const { flags } = G.state;
+    if (!flags.yard || typeof flags.yard !== 'object' || Array.isArray(flags.yard)) flags.yard = {};
+    const all = flags.yard;
     return (all[G.state.char] = yard(all[G.state.char], (id) => !!G.vehicles.spec(id)));
   }
   /** Puts the kept cars back in their places once somebody comes near. */
