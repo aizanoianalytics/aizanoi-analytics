@@ -208,13 +208,26 @@ function carMaterial(glass) {
     vertex: /* glsl */ `
 attribute vec4 extra; attribute vec4 tone;
 varying vec4 vExtra; varying vec4 vTone; varying vec3 vAtlas; varying vec4 vLook; varying vec3 vCar; flat varying int vKind;
+flat varying vec2 vHurt;
 #ifdef USE_SKINNING
   mat4 carA, carB, carC;
 #endif
 float carHash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }`,
     fragment: /* glsl */ `
 uniform sampler2D uSigns, uSkins; uniform float uCabin; uniform vec2 uLining;
-varying vec4 vExtra; varying vec4 vTone; varying vec3 vAtlas; varying vec4 vLook; varying vec3 vCar; flat varying int vKind;`,
+varying vec4 vExtra; varying vec4 vTone; varying vec3 vAtlas; varying vec4 vLook; varying vec3 vCar; flat varying int vKind;
+flat varying vec2 vHurt;
+// Starred glass: jagged spokes from the blow, joined by broken rings (after the crack drawn in src/car/damage/crack.ts
+// of coastline, MIT, js/vendor/ported.LICENSE; here worked out in the shader).
+float bcStar(vec2 p) {
+  float r = length(p), a = atan(p.y, p.x), w = max(fwidth(r) * 1.3, .0035);
+  float k = floor((a + 3.1416) / .4833), n = bcHash(vec2(k, floor(r * 9.)));
+  float at = (k + .5 + (n - .5) * .5) * .4833 - 3.1416;
+  float spoke = 1. - smoothstep(.0, w, abs(a - at) * r), reach = .22 + .5 * bcHash(vec2(k, 7.));
+  float ring = 0.;
+  for (int i = 1; i < 4; i++) ring = max(ring, (1. - smoothstep(0., w, abs(r - float(i * i) * .052 * (.85 + .3 * bcHash(vec2(k, float(i))))))) * step(.35, bcHash(vec2(k, float(i) + 3.))));
+  return max(spoke * step(r, reach), ring * step(r, reach)) + .8 * (1. - smoothstep(.0, .045, r));
+}`,
     vs: {
       color_vertex: /* glsl */ `
 int kindRaw = int(extra.w * 255. + .5);
@@ -232,7 +245,7 @@ vec4 lampA = vec4(0.), lampB = vec4(0., 0., 0., 1.), ids = vec4(0.);
   #endif
   { vec2 q = instanceMatrix[3].xz; ids.x = ${parkedPlateGlsl}; soil.x = .1 + .5 * fract(dot(q, vec2(3.17, 1.73))); }
 #endif
-vKind = kind; vExtra = extra; vCar = position;
+vKind = kind; vExtra = extra; vCar = position; vHurt = vec2(0.);
 vTone = vec4(tone.rgb * tone.rgb, tone.a);
 if (extra.x > .75) vTone.rgb = paint; else if (extra.x > .25) vTone.rgb = paint2;
 vAtlas = vec3(0.);
@@ -259,6 +272,17 @@ else if (kind == ${K.plate}) glow = lampA.x * .12;
 #endif
 vLook = vec4(glow, isWheel ? .4 : 0., soil.x, soil.y);`,
       begin_vertex: /* glsl */ `
+#ifdef USE_SKINNING
+  // A torn bumper hangs down on one side and sticks out; the cars whose bumper is a part of its own tilt that (vehicle.js).
+  if (carC[1].y > .5 && !isWheel) {
+    float end = position.z > 0. ? 1. - carBroken(ids.w, 16.) : 1. - carBroken(ids.w, 32.);
+    float low = smoothstep(carC[1].y - .34, carC[1].y - .2, abs(position.z)) * smoothstep(.62, .5, position.y);
+    float tip = clamp((position.x * (position.z > 0. ? 1. : -1.) + .75) / 1.5, 0., 1.);
+    transformed.y -= end * low * tip * min(.2, max(0., position.y - .07));
+    transformed.z += end * low * tip * .07 * sign(position.z);
+  }
+  vHurt = vec2(carBroken(ids.w, 64.) < .5 ? 1. : 0., carBroken(ids.w, 128.) < .5 ? 1. : 0.);
+#endif
 #ifdef USE_SKINNING
   if (!isWheel) for (int i = 0; i < 4; i++) {
     vec4 d = carB[i];
@@ -312,10 +336,21 @@ totalEmissiveRadiance += vKind == ${K.display} ? boardGlow : glowC * vLook.x * (
       lights_physical_fragment: 'bcAO = mix(.25, 1., vTone.a);',
       ...(glass && {
         normal_fragment_maps: /* glsl */ `
+float bcCrack = 0.;
+if (vHurt.x + vHurt.y > 0.) {
+  // Seen from ahead or behind the pane lies in x and y, from the side in z and y.
+  bool side = abs(vCar.x) > .62 && vCar.z < .75;
+  vec2 q = side ? vec2(vCar.z, vCar.y) : vec2(vCar.x, vCar.y * 1.35);
+  float k = side ? 0. : vCar.z > 0. ? vHurt.x * bcStar(q - vec2(.28, 1.62)) : 0.;
+  if (vHurt.y > 0.) { k = max(k, bcStar(q - vec2(-.31, 1.5))); k = max(k, bcStar(fract(q * .9) - .5) * .8); }
+  k = clamp(k, 0., 1.);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .9, .92), k);
+  bcCrack = k;
+}
 { float f = pow(1. - abs(dot(normal, normalize(vViewPosition))), 4.);
-  diffuseColor.a = mix(.62, .94, f);
+  diffuseColor.a = max(mix(.62, .94, f), bcCrack * .9);
   // Clear for whoever sits behind it.
-  if (uCabin > 0.) diffuseColor.a *= mix(.12, 1., smoothstep(2.2, 3.2, length(vViewPosition)));
+  if (uCabin > 0.) diffuseColor.a *= mix(mix(.12, .8, bcCrack), 1., smoothstep(2.2, 3.2, length(vViewPosition)));
   if (vLook.w > .45) { if (vLook.w > .8 || bcHash(floor(vCar.zy * 9.) + floor(vCar.x * 9.)) < vLook.w) discard; } }`,
       }),
     },

@@ -68,6 +68,18 @@
         "url": "https://github.com/MeTheHan/pursuit-3d"
       },
       {
+        "name": "coastline (race from a standstill, starred glass)",
+        "by": "Neel Satyavolu",
+        "licence": "MIT",
+        "url": "https://github.com/neelsatyavolu/coastline"
+      },
+      {
+        "name": "astra-highway (close passes and their multiplier)",
+        "by": "Kelvinn212",
+        "licence": "MIT",
+        "url": "https://github.com/Kelvinn212/astra-highway"
+      },
+      {
         "name": "grand-theft-austerity (chase camera with weight)",
         "by": "Alex Constantin",
         "licence": "MIT",
