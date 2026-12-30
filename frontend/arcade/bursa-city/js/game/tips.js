@@ -1,0 +1,81 @@
+/** First steps: each tip shows once, when it is first of use, and goes when the player has done it. */
+import { G } from '../core/g.js';
+
+const LONG = 14; // seconds a tip may stand
+const done = (id) => G.state.done.includes(id);
+const key = (action) => G.input.label(action);
+const feet = () => G.player.state === 'foot' && !G.player.vehicle;
+const move = () => ({ pad: 'Left stick', touch: 'The left side of the screen' }[G.input.device] ?? ['forward', 'left', 'back', 'right'].map(key).join(' '));
+const look = () => ({ pad: 'the right stick', touch: 'the right side' }[G.input.device] ?? 'the mouse');
+/** What to press. */
+const by = (action) => (G.input.device === 'touch' ? `the ${key(action)} button` : key(action));
+const near = (p, r) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) < r;
+const start = (text) => text[0].toUpperCase() + text.slice(1);
+
+/** when: it is of use; ok(start): it has been done; start is what mark() gave when the tip came up; early: during a mission too. */
+const TIPS = [
+  { id: 'walk', early: true, when: feet, mark: () => ({ ...G.player.pos }), ok: (p) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) > 3,
+    text: () => `${move()} walks, ${look()} looks around. Hold ${by('sprint')} to run.` },
+  { id: 'work', when: () => feet() && !done('k01') && !G.missions.active && near(G.places.kerem_home, 90), ok: () => G.missions.active || done('k01'), long: 40,
+    text: () => 'Talk to Nermin in the light by the door.' },
+  { id: 'star', early: true, when: () => G.police.level > 0, ok: () => !G.police.level, long: 18,
+    text: () => 'The police are after you. Get out of sight, then stay out of the area they search.' },
+  { id: 'drive', early: true, when: () => G.player.vehicle && G.player.state !== 'foot', mark: () => ({ ...G.player.pos }), ok: (p) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) > 60,
+    text: () => (G.input.device === 'keys' ? `${key('forward')} drives, ${key('back')} brakes and reverses, ${key('handbrake')} pulls the handbrake.` : G.input.device === 'pad' ? 'RT drives, LT brakes and reverses, B pulls the handbrake.' : 'Pedals on the right, steering on the left.') },
+  { id: 'cabin', when: () => G.player.vehicle && G.state.flags.tip_drive, ok: () => !G.player.vehicle || G.input.hit('radio'), long: 9,
+    text: () => `${start(by('radio'))} changes the station, ${by('horn')} sounds the horn, ${by('enter')} gets you out.` },
+  { id: 'hurt', early: true, when: () => feet() && G.player.health > 0 && G.player.health < 45 && !G.police.level, ok: () => G.player.health >= 45, long: 8,
+    text: () => 'You are hurt. Food from a bakery, a grocer or a kebab shop puts you right.' },
+  { id: 'phone', when: () => done('k01') && !G.missions.active, ok: () => G.phone.shown,
+    text: () => `Take out your phone with ${by('phone')}: contacts, jobs, the news and the camera are in it.` },
+  { id: 'map', when: () => done('k01') && !G.missions.active && G.state.flags.tip_phone, ok: () => G.map.isOpen,
+    text: () => (G.input.device !== 'keys' ? 'The map is in the pause menu. Mark a place on it and the way is drawn.' : `Open the map with ${by('map')}. Mark a place on it and the way is drawn.`) },
+  { id: 'car', when: () => feet() && G.state.flags.tip_map && !G.missions.active, ok: () => G.player.vehicle,
+    text: () => `Stand beside any vehicle and press ${by('enter')} to take it. Somebody may see you.` },
+  { id: 'jobs', when: () => feet() && G.state.flags.tip_car && !G.missions.active, ok: () => G.activities?.active || G.shops?.active, long: 12,
+    text: () => `Side jobs are marked on the street and in your phone. Shops and cafés open with ${by('interact')}.` },
+];
+
+export function installTips() {
+  let tip = null, since = 0, start, mine = '';
+  const drop = () => (tip = null);
+  const clear = (id) => {
+    if (!G.state?.flags) return;
+    if (tip?.id === id) {
+      G.state.flags[`tip_${id}`] = true;
+      tip = null;
+      if (G.ui?.helping === mine) G.ui.help('', 0);
+    }
+  };
+  G.on('newGame', drop);
+  G.on('load', drop);
+  G.on('phoneOpen', () => clear('phone'));
+  G.on('pause', () => { if (G.map?.isOpen) clear('map'); });
+  G.tips = {
+    update() {
+      const { flags } = G.state;
+      if (tip && tip.ok(start)) {
+        flags[`tip_${tip.id}`] = true;
+        tip = null;
+        if (G.ui?.helping === mine) G.ui.help('', 0);
+        return;
+      }
+      const other = G.ui.helping;
+      if (G.cam.still || G.phone.shown || G.shops.active || G.police.booking || G.player.health <= 0 || G.activities?.active || (other && other !== mine)) return;
+      const story = !!G.missions?.active;
+      if (tip && ((story && !tip.early) || (!tip.when() && !tip.ok(start)))) tip = null; // its moment has passed: some other time
+      if (!tip) {
+        tip = TIPS.find((t) => !flags[`tip_${t.id}`] && (!story || t.early) && t.when());
+        if (!tip) return;
+        since = G.time;
+        start = tip.mark?.();
+      }
+      if (G.time - since > 1 && (tip.ok(start) || G.time - since > (tip.long ?? LONG))) {
+        flags[`tip_${tip.id}`] = true;
+        tip = null;
+        return;
+      }
+      G.ui.help((mine = tip.text()), 0.25);
+    },
+  };
+}

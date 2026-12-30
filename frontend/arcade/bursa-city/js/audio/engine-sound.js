@@ -1,0 +1,497 @@
+import { G, clamp, seeded, TAU } from '../core/g.js';
+
+// [idleRpm, redlineRpm, firingOrder, grit, wobble, baseCut, exhaustBodyHz, clatterGain, noiseGain, strokes]
+const models = {
+  carb:      [780,  5800, [1, 3, 4, 2],       0.24, 0.12, 390, 142, 0.08, 0.44, 4],
+  petrol:    [820,  6800, [1, 3, 4, 2],       0.12, 0.04, 460, 160, 0.03, 0.34, 4],
+  diesel:    [760,  4400, [1, 3, 4, 2],       0.32, 0.08, 320, 116, 0.36, 0.46, 4],
+  heavy:     [590,  2450, [1, 5, 3, 6, 2, 4], 0.36, 0.11, 275, 86,  0.40, 0.50, 4],
+  scooter2:  [1500, 8600, [1],                0.30, 0.10, 620, 250, 0.12, 0.38, 2],
+  scooter4:  [1450, 8800, [1],                0.16, 0.06, 560, 225, 0.08, 0.38, 4],
+  motorbike: [1150, 10800, [1, 2],            0.22, 0.05, 610, 205, 0.09, 0.40, 4],
+  tractor:   [610,  2300, [1, 3, 2],          0.46, 0.22, 250, 80,  0.50, 0.56, 4],
+};
+
+const byId = {
+  shaheen: 'carb', kestrel: 'carb', taurus: 'carb', lineo: 'diesel', dobla: 'diesel',
+  transa: 'diesel', minibus: 'diesel', citybus: 'heavy', kamyon: 'heavy', ambulans: 'diesel',
+  w123: 'diesel', estate: 'diesel', duster: 'diesel', fluans: 'diesel', merzes: 'diesel',
+  scooter: 'scooter4', courier: 'scooter4', motor: 'motorbike', tractor: 'tractor', bicycle: 'none',
+};
+
+export function engineClass(v) {
+  if (!v) return 'petrol';
+  const kind = v?.engine?.type ?? v?.spec?.class ?? G.vehicles?.spec?.(v?.id)?.class ?? v?.class;
+  if (v?.id === 'scooter' && (v.engine?.stroke === 2 || kind === 'two-stroke')) return 'scooter2';
+  if (v?.id === 'citybus' || v?.id === 'kamyon') return 'heavy';
+  if (Object.hasOwn(models, kind)) return kind;
+  if (Object.hasOwn(byId, v?.id)) return byId[v.id];
+  return ({ bus: 'heavy', truck: 'heavy', van: 'diesel', minibus: 'diesel', scooter: 'scooter4', motor: 'motorbike', bicycle: 'none' })[kind] ?? 'petrol';
+}
+
+const target = (p, v, t, speed = 0.04) => p.setTargetAtTime(v, t, speed);
+const distance = (a, b) => a && b ? Math.hypot(a.x - b.x, a.z - b.z, (a.y ?? 0) - (b.y ?? 0)) : Infinity;
+const road = (s) => (['asphalt', 'paved', 'asphalt', 'paved', 'gravel', 'grass', 'grass', 'paved', 'paved', 'paved', 'tile', 'grass', 'gravel', 'gravel'][s]
+  ?? ({ road: 'asphalt', sidewalk: 'paved', cobble: 'paved', dirt: 'gravel', sand: 'gravel', concrete: 'paved', field: 'gravel', track: 'gravel', soil: 'gravel' })[s] ?? s) || 'asphalt';
+
+export class Engines {
+  constructor(audio) {
+    this.a = audio;
+    this.live = new Map();
+    this.near = 0;
+    this.waves = new Map();
+    this.pulseWaves = new Map();
+    this.noiseBuf = null;
+    this.clock = 0;
+  }
+
+  // Broadband pink/brown noise buffer at native sample rate for combustion roar & mechanical clatter.
+  noise() {
+    if (this.noiseBuf) return this.noiseBuf;
+    const ctx = this.a.ctx;
+    const sr = ctx.sampleRate || 48000;
+    const len = Math.floor(sr * 3.0);
+    const buf = ctx.createBuffer(1, len, sr);
+    const d = buf.getChannelData(0);
+    const rng = seeded(4217);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) {
+      const w = rng() * 2 - 1;
+      b0 = 0.996 * b0 + w * 0.055;
+      b1 = 0.975 * b1 + w * 0.11;
+      b2 = 0.88 * b2 + w * 0.24;
+      d[i] = (b0 + b1 + b2 + w * 0.14) * 0.55;
+    }
+    this.noiseBuf = buf;
+    return buf;
+  }
+
+  // Firing-order exhaust waveform: warm fundamental + strong cylinder firing harmonic, smooth rolloff.
+  wave(kind, detail) {
+    const key = `${kind}:${detail}`;
+    if (this.waves.has(key)) return this.waves.get(key);
+    const [, , order, grit] = models[kind];
+    const cyl = order.length;
+    const n = detail ? 48 : 20;
+    const real = new Float32Array(n);
+    const imag = new Float32Array(n);
+    for (let h = 1; h < n; h++) {
+      // Accentuate firing-order multiples while rolling off upper harmonics smoothly (no synth buzz).
+      const firing = h % cyl === 0 ? 1.65 : h === cyl * 2 ? 1.05 : 0.36 + 0.3 * grit;
+      const roll = Math.exp(-h * (detail ? 0.125 : 0.165)) / (1 + 0.28 * h / cyl);
+      for (let c = 0; c < cyl; c++) {
+        const id = order[c];
+        const strength = (1 + grit * 0.4 * Math.sin(id * 7.17)) * firing;
+        const angle = TAU * h * (c + grit * 0.05 * Math.sin(id * 2.29)) / cyl;
+        real[h] += strength * roll * Math.cos(angle);
+        imag[h] -= strength * roll * Math.sin(angle);
+      }
+    }
+    const w = this.a.ctx.createPeriodicWave(real, imag);
+    this.waves.set(key, w);
+    return w;
+  }
+
+  // Smooth bounded pulse wave used to AM-modulate exhaust/clatter noise without phase-inversion crackle.
+  pulseWave() {
+    if (this.pulseWaves.has('p')) return this.pulseWaves.get('p');
+    const real = new Float32Array(7);
+    const imag = new Float32Array(7);
+    for (let h = 1; h < 7; h++) real[h] = Math.exp(-h * 0.48);
+    const w = this.a.ctx.createPeriodicWave(real, imag);
+    this.pulseWaves.set('p', w);
+    return w;
+  }
+
+  make(v, kind, full) {
+    const a = this.a;
+    const ctx = a.ctx;
+    if (kind === 'tractor') {
+      const idleAsset = a.samples?.get('tractor_idle')?.[0];
+      const pullAsset = a.samples?.get('tractor_pull')?.[0];
+      if (idleAsset && pullAsset) {
+        return a.voice({ at: full ? null : v.pos, priority: full ? 9 : 3, volume: 0, attack: 0.18 }, (out, at) => {
+          const nodes = [], sources = [];
+          const hold = (n) => { nodes.push(n); return n; };
+          const lp = hold(ctx.createBiquadFilter());
+          lp.type = 'lowpass';
+          lp.frequency.value = 1200;
+          lp.Q.value = 0.55;
+          lp.connect(out);
+          const mkSrc = (asset, gainVal, offset) => {
+            const src = hold(ctx.createBufferSource());
+            src.buffer = asset.buffer;
+            src.loop = true;
+            src.loopEnd = asset.end;
+            const g = hold(a.node(gainVal));
+            src.connect(g).connect(lp);
+            src.start(at, offset * asset.end);
+            sources.push(src);
+            return { src, g };
+          };
+          const idle = mkSrc(idleAsset, 1, 0.13);
+          const pull = mkSrc(pullAsset, 0, 0.37);
+          return {
+            nodes,
+            sources,
+            detail: { sampleTractor: true, idleSrc: idle.src, pullSrc: pull.src, idleGain: idle.g, pullGain: pull.g, lp, harm: full ? true : null },
+          };
+        });
+      }
+    }
+    const [, , , grit, , cut, bodyHz, clatG, noiseG] = models[kind];
+    return a.voice({ at: full ? null : v.pos, priority: full ? 9 : 3, volume: 0, attack: 0.18 }, (out, at) => {
+      const nodes = [], sources = [];
+      const hold = (n) => { nodes.push(n); return n; };
+      const osc = (type, hz, dest) => {
+        const n = hold(ctx.createOscillator());
+        n.type = type;
+        n.frequency.value = hz;
+        n.connect(dest);
+        n.start(at);
+        sources.push(n);
+        return n;
+      };
+      // Main exhaust lowpass + warm muffler body resonance.
+      const lp = hold(ctx.createBiquadFilter());
+      lp.type = 'lowpass';
+      lp.frequency.value = cut;
+      lp.Q.value = 0.6;
+      const body = hold(ctx.createBiquadFilter());
+      body.type = 'peaking';
+      body.frequency.value = bodyHz;
+      body.Q.value = 1.3;
+      body.gain.value = 4.8;
+      const motorGain = hold(a.node(full ? 0.72 : 1.0));
+      lp.connect(body).connect(motorGain).connect(out);
+
+      let tail = lp;
+      if (full) {
+        const sh = hold(ctx.createWaveShaper());
+        sh.oversample = '4x';
+        sh.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * (1.05 + 0.95 * grit)));
+        sh.connect(lp);
+        tail = sh;
+      }
+      const motor = osc('sine', 25, tail);
+      motor.setPeriodicWave(this.wave(kind, full));
+      const state = { motor, lp, body, motorGain };
+
+      if (full) {
+        // 1. Sub-fundamental / warm exhaust presence (gentle low-passed 2nd harmonic).
+        const intake = hold(a.node(0));
+        const plenum = hold(ctx.createBiquadFilter());
+        plenum.type = 'bandpass';
+        plenum.frequency.value = bodyHz * 2.2;
+        plenum.Q.value = 0.85;
+        plenum.connect(intake).connect(out);
+        const harm = osc('sine', 50, plenum);
+
+        // 2. Firing-rate AM-modulated exhaust roar & tailpipe cavity resonance.
+        const ns = hold(ctx.createBufferSource());
+        ns.buffer = this.noise();
+        ns.loop = true;
+        ns.start(at);
+        sources.push(ns);
+
+        const exhBp = hold(ctx.createBiquadFilter());
+        exhBp.type = 'bandpass';
+        exhBp.frequency.value = bodyHz * 1.8;
+        exhBp.Q.value = 0.72;
+        const pipeBp = hold(ctx.createBiquadFilter());
+        pipeBp.type = 'bandpass';
+        pipeBp.frequency.value = bodyHz * 2.9;
+        pipeBp.Q.value = 1.15;
+        const exhAmp = hold(a.node(noiseG));
+        const pipeAmp = hold(a.node(noiseG * 0.45));
+        const exhBase = hold(a.node(noiseG * 0.45));
+        ns.connect(exhBp).connect(exhAmp).connect(out);
+        ns.connect(pipeBp).connect(pipeAmp).connect(out);
+        exhBp.connect(exhBase).connect(out);
+
+        // Firing-pulse modulator stays strictly below DC bias so gain never inverts phase (zero crackle).
+        const chugDepth = hold(a.node(noiseG * 0.52));
+        const chugOsc = osc('sine', 26, chugDepth);
+        chugOsc.setPeriodicWave(this.pulseWave());
+        chugDepth.connect(exhAmp.gain);
+        const pipeDepth = hold(a.node(noiseG * 0.25));
+        chugOsc.connect(pipeDepth).connect(pipeAmp.gain);
+
+        // 3. Mechanical diesel clatter / valvetrain tick (strictly positive AM to avoid sharp clicks).
+        const clatBp = hold(ctx.createBiquadFilter());
+        clatBp.type = 'bandpass';
+        clatBp.frequency.value = kind === 'tractor' ? 1350 : kind === 'heavy' ? 1500 : 1950;
+        clatBp.Q.value = 1.5;
+        const clatAmp = hold(a.node(clatG * 0.42));
+        const clatMod = hold(a.node(clatG * 0.28));
+        ns.connect(clatBp).connect(clatAmp).connect(out);
+        chugOsc.connect(clatMod).connect(clatAmp.gain);
+
+        // 4. Intake air rush on throttle load (smooth broadband induction).
+        const airBp = hold(ctx.createBiquadFilter());
+        airBp.type = 'bandpass';
+        airBp.frequency.value = bodyHz * 3.5;
+        airBp.Q.value = 0.65;
+        const airGain = hold(a.node(0));
+        ns.connect(airBp).connect(airGain).connect(out);
+
+        // 5. Dual-rate subtle mechanical pitch roughness (idle lope + cycle-to-cycle micro-jitter at high RPM).
+        const wobble = hold(a.node(0));
+        wobble.connect(motor.detune);
+        osc('sine', 3.1, wobble);
+        const rough = hold(a.node(0));
+        rough.connect(motor.detune);
+        osc('sine', 13.7, rough);
+
+        // 6. Subtle airy turbo spool ONLY for diesel/heavy under high boost (never loud hiss).
+        let turbo = null, boost = null;
+        if (kind === 'diesel' || kind === 'heavy') {
+          const tBp = hold(ctx.createBiquadFilter());
+          tBp.type = 'bandpass';
+          tBp.frequency.value = 2600;
+          tBp.Q.value = 6.0;
+          boost = hold(a.node(0));
+          ns.connect(tBp).connect(boost).connect(out);
+          turbo = tBp;
+        }
+        Object.assign(state, {
+          intake, harm, wobble, rough, turbo, boost,
+          exhBp, pipeBp, exhAmp, pipeAmp, exhBase, chugOsc, chugDepth, pipeDepth,
+          clatBp, clatAmp, clatMod, airBp, airGain,
+        });
+      }
+      return { nodes, sources, detail: state };
+    });
+  }
+
+  rolling(rec, v, spd, full) {
+    const a = this.a;
+    const wet = G.sky?.weather;
+    const isWet = wet === 'rain' || wet === 'drizzle' || wet === 'storm' || !!G.sky?.isRaining;
+    const rawSurf = v.surface !== undefined && v.surface !== null ? v.surface : G.world?.surface?.(v.pos.x, v.pos.z);
+    const surface = road(rawSurf);
+    if (v.onGround !== false && spd > 1.2) {
+      const u = clamp((spd - 1.2) / 26, 0, 1);
+      const lvl = u ** 1.12;
+      // Debounce surface edge crossings (~0.11 s) so straddling a kerb or boundary never clicks or thrashes.
+      let targetSurf = rec.surface ?? surface;
+      if (surface !== targetSurf) {
+        if (rec.pendingSurf !== surface) {
+          rec.pendingSurf = surface;
+          rec.pendingAt = this.clock;
+        } else if (this.clock - rec.pendingAt >= 0.11) {
+          targetSurf = surface;
+        }
+      } else {
+        rec.pendingSurf = null;
+      }
+      if ((rec.surface !== targetSurf || !rec.roll?.active) && (!rec.roll || rec.roll.active || this.clock >= rec.retry)) {
+        rec.roll?.stop(0.28);
+        rec.roll = a.play('tyre_roll', { at: full ? null : v.pos, surface: targetSurf, volume: 0, priority: 4, offset: true, attack: 0.24 });
+        rec.surface = targetSurf;
+        rec.retry = this.clock + 0.23;
+      }
+      if (isWet) {
+        if (!rec.spray?.active && (!rec.spray || this.clock >= rec.retry)) {
+          rec.spray?.stop(0.26);
+          rec.spray = a.play('tyre_roll', { at: full ? null : v.pos, wet: true, volume: 0, priority: 3, offset: true, attack: 0.24 });
+        }
+      } else if (rec.spray) {
+        rec.spray.stop(0.26);
+        rec.spray = null;
+      }
+      const isLoose = targetSurf === 'gravel';
+      const isSoft = targetSurf === 'grass' || targetSurf === 'snow';
+      const rollSample = isLoose || isSoft ? !!a.samples?.get('tyre_gravel')?.length : !!a.samples?.get('tyre_roll')?.length;
+      const wetSample = !!a.samples?.get('tyre_wet')?.length;
+      // Gentle speed-following low-pass, smooth level, and only slight pitch shift (0.91..1.08) for natural rolling.
+      const cabin = full && a.inCabin();
+      const rollCut = cabin
+        ? (isLoose ? 420 + 1350 * u : isSoft ? 280 + 850 * u : 340 + 1150 * u)
+        : isLoose
+          ? 680 + 3900 * u
+          : isSoft
+            ? 360 + 1900 * u
+            : (targetSurf === 'paved' ? 600 : targetSurf === 'tile' ? 740 : 460) + 2900 * u;
+      const rollGain = (isLoose ? 0.38 : isSoft ? 0.25 : 0.34) * (rollSample ? 1.62 : 1) * (full ? (cabin ? 0.68 : 1) : 0.4);
+      rec.roll?.set({
+        at: full ? null : v.pos,
+        volume: lvl * rollGain,
+        rate: 0.91 + 0.17 * u,
+        cut: rollCut,
+        fade: 0.16,
+      });
+      rec.spray?.set({
+        at: full ? null : v.pos,
+        volume: lvl * (wetSample ? 0.36 : 0.26) * (full ? (cabin ? 0.62 : 1) : 0.4),
+        rate: 0.93 + 0.14 * u,
+        cut: cabin ? 450 + 1450 * u : 850 + 4800 * u,
+        fade: 0.18,
+      });
+    } else if (spd < 0.9 || v.onGround === false) {
+      rec.roll?.stop(0.18);
+      rec.spray?.stop(0.22);
+      rec.roll = null;
+      rec.spray = null;
+      rec.surface = null;
+      rec.pendingSurf = null;
+    }
+    const slip = v.onGround === false ? 0 : v.slip ?? 0;
+    if (slip > 0.19 && spd > 2) {
+      const cabin = full && a.inCabin();
+      if (!rec.skid?.active) rec.skid = a.play('skid', { volume: 0, at: full ? null : v.pos, priority: 5, attack: 0.056 });
+      rec.skid.set({
+        at: full ? null : v.pos,
+        volume: clamp(slip, 0, 1) * (cabin ? 0.29 : 0.50),
+        rate: 0.86 + 0.015 * spd,
+        cut: cabin ? (surface === 'gravel' ? 1200 : 2400) : (surface === 'gravel' ? 2200 : 7200),
+      });
+    } else if (slip < 0.12 || spd <= 2) {
+      rec.skid?.stop(0.09);
+      rec.skid = null;
+    }
+  }
+
+  update(dt) {
+    const p = G.player;
+    const own = p?.vehicle;
+    this.clock += dt;
+    const cars = (G.vehicles?.list ?? []).flatMap((v) => {
+      const d = distance(p?.pos, v.pos);
+      return v !== own && v.health !== 0 && d < 105 ? [{ v, d }] : [];
+    });
+    this.near = cars.filter(({ d }) => d < 48).length;
+    const list = cars.filter(({ v }) => v.engine?.on || (v.siren && v.pos))
+      .sort((a, b) => a.d - b.d + (this.live.has(b.v) ? 3 : 0) - (this.live.has(a.v) ? 3 : 0)).slice(0, 6);
+    if (own?.pos) list.unshift({ v: own, d: 0 });
+    const keep = new Set(list.map(({ v }) => v));
+    const stop = (r) => {
+      r.engine?.stop(0.15);
+      r.roll?.stop(0.14);
+      r.spray?.stop(0.18);
+      r.skid?.stop(0.11);
+      r.siren?.stop(0.55);
+    };
+    for (const [v, r] of this.live) {
+      if (!keep.has(v) || r.full !== (v === own)) { stop(r); this.live.delete(v); }
+    }
+    for (const { v, d } of list) {
+      const full = v === own;
+      const kind = engineClass(v);
+      const rec = this.live.get(v) ?? { full, distance: d, speed: Math.abs(v.speed ?? 0), load: 0, shift: 0, retry: 0 };
+      this.live.set(v, rec);
+      const e = v.engine;
+      const speed = Math.abs(v.speed ?? 0);
+      if (e?.on && kind !== 'none') {
+        if (rec.kind !== kind || !rec.engine?.active) {
+          rec.engine?.stop(0.12);
+          rec.engine = this.make(v, kind, full);
+          rec.kind = kind;
+          rec.gear = e.gear;
+          rec.load = clamp(e.load ?? 0, 0, 1);
+        }
+        const t = this.a.ctx.currentTime;
+        const n = rec.engine.detail;
+        const [idle, red, order, grit, wobble, cut, bodyHz, clatG, noiseG, strokes] = models[kind];
+        const cyl = order.length;
+        const rpm = clamp(e.rpm ?? 0, 0, 1);
+        const load = clamp(e.load ?? 0, 0, 1);
+        if (e.gear !== rec.gear) rec.shift = 1;
+        rec.gear = e.gear;
+        rec.shift *= Math.exp(-dt * 10);
+        const delta = clamp((d - rec.distance) / Math.max(0.018, dt), -61, 61);
+        const doppler = full ? 1 : 343 / (343 + delta);
+        const cycles = (idle + (red - idle) * rpm) / (strokes === 2 ? 60 : 120);
+        // Firing frequency (Hz) = cycles * cylinders (e.g. 4-cyl 4-stroke idle 780 rpm -> 26 Hz).
+        const firingHz = cycles * cyl;
+        const flutter = 1 + wobble * 0.08 * (1 - rpm) ** 2 * Math.sin(this.clock * 19);
+        const hz = cycles * flutter * (1 - 0.1 * rec.shift) * doppler;
+        const cabin = full && this.a.inCabin();
+        if (n?.sampleTractor) {
+          const pull = clamp(rpm * 0.65 + load * 0.55 - 0.10, 0, 1);
+          const ph = pull * Math.PI * 0.5;
+          target(n.idleGain.gain, Math.cos(ph), t, 0.09);
+          target(n.pullGain.gain, Math.sin(ph), t, 0.09);
+          target(n.idleSrc.playbackRate, clamp((0.88 + 0.34 * rpm) * (1 - 0.06 * rec.shift) * doppler, 0.5, 1.8), t, 0.07);
+          target(n.pullSrc.playbackRate, clamp((0.84 + 0.38 * rpm) * (1 - 0.06 * rec.shift) * doppler, 0.5, 1.8), t, 0.07);
+          target(n.lp.frequency, (1350 + load * 2400 + rpm * 1900) * (cabin ? 0.48 : 1), t, 0.07);
+          rec.engine.set({
+            at: full ? null : v.pos,
+            volume: (full ? (cabin ? 1.02 : 1.42) : 0.85) * (0.72 + 0.24 * load + 0.16 * rpm) * (1 - 0.28 * rec.shift),
+            cut: cabin ? 1450 : 22000,
+          });
+        } else if (n) {
+          target(n.motor.frequency, hz, t, 0.055);
+          target(n.lp.frequency, (cut + load * (520 + 420 * grit) + rpm * 460) * (cabin ? 0.56 : 1), t, 0.05);
+          target(n.lp.Q, 0.58 + 0.32 * grit * load, t, 0.06);
+          target(n.body.frequency, bodyHz * (0.94 + 0.38 * rpm), t, 0.06);
+          const volBase = full ? (kind === 'heavy' ? 0.30 : kind === 'tractor' ? 0.33 : kind === 'scooter4' ? 0.44 : kind === 'scooter2' ? 0.39 : 0.36) * (cabin ? 0.72 : 1) : 0.22;
+          rec.engine.set({
+            at: full ? null : v.pos,
+            volume: volBase * (0.58 + 0.36 * load + 0.24 * rpm) * (1 - 0.36 * rec.shift),
+            cut: cabin ? 1550 : 22000,
+          });
+          if (full) {
+            const overrun = clamp((rec.load - load) * 2.2, 0, 1);
+            const cFreq = cabin ? 0.76 : 1;
+            const cAir = cabin ? 0.58 : 1;
+            const cClat = cabin ? 0.50 : 1;
+            // Taper pure oscillator slightly at high RPM so mechanical exhaust roar dominates (less synthy glide).
+            target(n.motorGain.gain, 0.78 - 0.30 * rpm, t, 0.06);
+            // Warm intake harmonic tracks firing frequency smoothly.
+            target(n.harm.frequency, Math.min(420, firingHz * 2.01), t, 0.06);
+            target(n.intake.gain, (0.03 + 0.10 * load + 0.05 * rpm + 0.10 * overrun) * (cabin ? 0.85 : 1), t, 0.05);
+            // Subtle idle lope + high-RPM mechanical cycle micro-roughness.
+            target(n.wobble.gain, 38 * wobble * (1 - rpm) ** 2, t, 0.08);
+            target(n.rough.gain, (8 + 18 * grit) * (0.35 + 0.65 * rpm) * (0.6 + 0.4 * load + 0.5 * overrun), t, 0.06);
+            // Cylinder firing pulse AM-modulation on exhaust air & tailpipe cavity (always positive, zero crackle).
+            target(n.chugOsc.frequency, clamp(firingHz * doppler, 10, 250), t, 0.045);
+            const burble = (kind === 'carb' || kind === 'motorbike' || kind === 'scooter2') ? overrun * 0.45 : overrun * 0.25;
+            const chugEnv = (0.55 + 0.45 * (1 - rpm * 0.35)) * (0.72 + 0.58 * load + burble);
+            target(n.exhBp.frequency, bodyHz * (1.45 + 2.1 * rpm + 0.65 * load) * cFreq, t, 0.05);
+            target(n.pipeBp.frequency, bodyHz * (2.5 + 2.6 * rpm + 0.8 * load) * cFreq, t, 0.05);
+            const exhLvl = noiseG * chugEnv * cAir;
+            target(n.exhAmp.gain, exhLvl, t, 0.05);
+            target(n.chugDepth.gain, exhLvl * (0.58 - 0.22 * rpm), t, 0.05);
+            const pipeLvl = noiseG * (0.28 + 0.55 * rpm + 0.42 * load) * cAir;
+            target(n.pipeAmp.gain, pipeLvl, t, 0.05);
+            target(n.pipeDepth.gain, pipeLvl * 0.45, t, 0.05);
+            target(n.exhBase.gain, noiseG * (0.30 + 0.52 * load + 0.48 * rpm) * cAir, t, 0.05);
+            // Diesel / tractor mechanical clatter strongest at idle and low-mid load (positive AM).
+            const clatLvl = clatG * (0.55 + 0.42 * load) * (1 - 0.35 * rpm) * cClat;
+            target(n.clatAmp.gain, clatLvl * 0.48, t, 0.05);
+            target(n.clatMod.gain, clatLvl * 0.32, t, 0.05);
+            // Intake induction air rush opens up under throttle.
+            target(n.airBp.frequency, bodyHz * (2.5 + 2.6 * rpm) * cFreq, t, 0.06);
+            target(n.airGain.gain, (0.04 + 0.38 * load * (0.35 + 0.65 * rpm)) * (0.68 + 0.32 * grit) * cAir, t, 0.06);
+            // Subtle filtered-air turbo spool on diesel/heavy under boost.
+            if (n.turbo && n.boost) {
+              target(n.turbo.frequency, (2100 + 1900 * rpm + 850 * load) * cFreq, t, 0.14);
+              const spool = load > 0.4 ? ((load - 0.4) / 0.6) ** 1.7 * (0.3 + 0.7 * rpm) : 0;
+              target(n.boost.gain, (kind === 'heavy' ? 0.08 : 0.07) * spool * cAir, t, 0.16);
+            }
+          }
+        }
+        if (kind === 'heavy' && rec.speed > 2.0 && speed < 1.5 && load < 0.22 && this.clock > (rec.brake ?? 0)) {
+          this.a.play('bus_kneel', { at: full ? null : v.pos, volume: cabin ? 0.34 : 0.55, rate: 1.15, cut: cabin ? 1300 : 22000 });
+          rec.brake = this.clock + 3;
+        }
+        rec.load += (load - rec.load) * (1 - Math.exp(-dt * 5));
+      } else {
+        rec.engine?.stop(0.14);
+        rec.engine = null;
+      }
+      if (full) this.rolling(rec, v, speed, full);
+      if (v.siren) {
+        const cabin = full && this.a.inCabin();
+        if (!rec.siren?.active) rec.siren = this.a.play('siren', { at: full ? null : v.pos, vehicle: v, loop: true });
+        rec.siren.set({ at: full ? null : v.pos, volume: cabin ? 0.52 : 1, cut: cabin ? 1200 : 22000 });
+      } else {
+        rec.siren?.stop(0.55);
+        rec.siren = null;
+      }
+      rec.distance = d;
+      rec.speed = speed;
+    }
+  }
+}

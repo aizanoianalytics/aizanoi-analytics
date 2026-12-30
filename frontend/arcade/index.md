@@ -17,6 +17,7 @@ Scope: public static arena pages, local bot workers and shared browser controls.
 - [AI Trade Arena](trade-arena/index.md) — independent historical paper-trading app and supplied market snapshot.
 - [Mağaza Stüdyosu](magaza-studyosu/index.md) — owner-supplied client-only retail-store studio in Turkish and English (`en/`): ES modules, a module-worker lab and a WebGL shop floor, no server side.
 - [Leylek Yolu](leylek-yolu/index.md) — stork-migration soaring game: own WebGL 2 renderer, simulation and synthesised score.
+- [Bursa City](bursa-city/index.md) — open-world story game in Nilüfer, Bursa: three.js, real street geometry, packed release copy of an own project.
 - [Shared browser modules](shared/index.md) — input and in-memory custom-bot loading; worker isolation is not a hostile-code sandbox.
 
 Each arena owns its BOT_API.md contract, roster, engine, runner and page. The public landing is `index.html`; AizanoiOS catalog/lifecycle ownership stays with `../js/v3/registry.js` and the corresponding shell app modules.

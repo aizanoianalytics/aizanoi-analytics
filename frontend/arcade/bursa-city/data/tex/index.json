@@ -1,0 +1,317 @@
+{
+ "facade": [
+  "plaster",
+  "window_pvc",
+  "window_pvc_shutter",
+  "window_living3",
+  "window_bath_combi",
+  "balcony_door_win",
+  "balcony_glazing",
+  "window_wood",
+  "window_iron_bars",
+  "window_ac",
+  "stairwell_strip",
+  "entrance",
+  "basement_gas",
+  "window_modern",
+  "balcony_sliding",
+  "school_windows",
+  "school_stripe",
+  "industrial_clad",
+  "industrial_stripwin",
+  "industrial_gate",
+  "curtain_wall",
+  "composite_panels",
+  "mosque_ashlar",
+  "mosque_arch_window",
+  "unfinished_brick",
+  "unfinished_frame",
+  "shopfront_door",
+  "shopfront_display",
+  "shop_closed_shutter",
+  "teahouse_front",
+  "grocer_front",
+  "old_house_window"
+ ],
+ "facade_size": {
+  "w": 512,
+  "h": 512,
+  "bay_m": 3.2,
+  "storey_m": 2.9,
+  "modules": 32,
+  "layout": "vertical strip 512 x 16383; module n occupies v = n/32..(n+1)/32, u = 0..1",
+  "webp_limit_note": "WebP max dimension is 16383 px, so the last row of module 31 is cropped (1 px)",
+  "a": {
+   "file": "facade_a.webp",
+   "rgb": "albedo",
+   "a": "tint_mask"
+  },
+  "b": {
+   "file": "facade_b.webp",
+   "rg": "normal_xy",
+   "b": "roughness",
+   "a": "glass_mask"
+  }
+ },
+ "ground": [
+  {
+   "name": "asphalt",
+   "metres": 4
+  },
+  {
+   "name": "asphalt_old",
+   "metres": 2.5
+  },
+  {
+   "name": "walk",
+   "metres": 2.5
+  },
+  {
+   "name": "paved",
+   "metres": 1.8
+  },
+  {
+   "name": "ballast",
+   "metres": 1.9
+  },
+  {
+   "name": "turf",
+   "metres": 2
+  },
+  {
+   "name": "grass",
+   "metres": 2
+  },
+  {
+   "name": "concrete",
+   "metres": 4
+  },
+  {
+   "name": "apron",
+   "metres": 2
+  },
+  {
+   "name": "yard",
+   "metres": 2.5
+  },
+  {
+   "name": "rooftile",
+   "metres": 2.6
+  },
+  {
+   "name": "roofflat",
+   "metres": 3
+  },
+  {
+   "name": "marble",
+   "metres": 2.0
+  },
+  {
+   "name": "plaster_detail",
+   "metres": 2.0
+  }
+ ],
+ "ground_size": {
+  "w": 512,
+  "h": 512,
+  "modules": 14,
+  "layout": "vertical strip 512 x 7168; ground i occupies v = i/14..(i+1)/14, u = 0..1",
+  "a": {
+   "file": "ground_a.webp",
+   "rgb": "albedo",
+   "a": "unused"
+  },
+  "b": {
+   "file": "ground_b.webp",
+   "rg": "normal_xy",
+   "b": "roughness",
+   "a": "ao"
+  }
+ },
+ "cards": {
+  "leaf_linden": {
+   "file": "leaf_linden.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "leaf_card"
+  },
+  "leaf_plane": {
+   "file": "leaf_plane.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "leaf_card"
+  },
+  "leaf_pine": {
+   "file": "leaf_pine.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "leaf_card"
+  },
+  "leaf_cypress": {
+   "file": "leaf_cypress.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "leaf_card"
+  },
+  "leaf_olive": {
+   "file": "leaf_olive.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "leaf_card"
+  },
+  "leaf_oleander": {
+   "file": "leaf_oleander.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "leaf_card"
+  },
+  "leaf_mulberry": {
+   "file": "leaf_mulberry.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "leaf_card"
+  },
+  "ivy": {
+   "file": "ivy.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "card"
+  },
+  "hedge": {
+   "file": "hedge.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": false,
+   "kind": "tile",
+   "seamless": true
+  },
+  "grass_blades": {
+   "file": "grass_blades.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "tuft_card"
+  },
+  "flowers": {
+   "file": "flowers.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "bed_card"
+  },
+  "bark_plane": {
+   "a": "bark_plane_a.webp",
+   "b": "bark_plane_b.webp",
+   "w": 256,
+   "h": 512,
+   "seamless": true,
+   "kind": "bark"
+  },
+  "bark_linden": {
+   "a": "bark_linden_a.webp",
+   "b": "bark_linden_b.webp",
+   "w": 256,
+   "h": 512,
+   "seamless": true,
+   "kind": "bark"
+  },
+  "bark_pine": {
+   "a": "bark_pine_a.webp",
+   "b": "bark_pine_b.webp",
+   "w": 256,
+   "h": 512,
+   "seamless": true,
+   "kind": "bark"
+  },
+  "chainlink": {
+   "file": "chainlink.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "prop"
+  },
+  "railing_iron": {
+   "file": "railing_iron.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "prop",
+   "seamless_h": true,
+   "metres": 1.0
+  },
+  "manhole": {
+   "file": "manhole.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "prop"
+  },
+  "leaves_ground": {
+   "file": "leaves_ground.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "prop"
+  },
+  "graffiti_1": {
+   "file": "graffiti_1.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "prop"
+  },
+  "graffiti_2": {
+   "file": "graffiti_2.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "prop"
+  },
+  "graffiti_3": {
+   "file": "graffiti_3.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": true,
+   "kind": "prop"
+  },
+  "corrugated": {
+   "file": "corrugated.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": false,
+   "kind": "prop",
+   "seamless": true
+  },
+  "wood_planks": {
+   "file": "wood_planks.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": false,
+   "kind": "prop",
+   "seamless": true
+  },
+  "rust": {
+   "file": "rust.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": false,
+   "kind": "prop",
+   "seamless": true
+  },
+  "posters": {
+   "file": "posters.webp",
+   "w": 512,
+   "h": 512,
+   "alpha": false,
+   "kind": "prop"
+  }
+ }
+}

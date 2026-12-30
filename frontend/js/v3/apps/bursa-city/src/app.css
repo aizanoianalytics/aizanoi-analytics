@@ -1,0 +1,70 @@
+.bc-app {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: #f4efe3;
+  background: #16232b;
+  font:
+    14px/1.35 system-ui,
+    sans-serif;
+}
+.bc-app * {
+  box-sizing: border-box;
+}
+.bc-app-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  padding: 0 6px 0 14px;
+  border-bottom: 2px solid #c8963c;
+}
+.bc-app-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bc-app-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 10px;
+  color: #f4efe3;
+  text-decoration: none;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.bc-app-head a:hover {
+  text-decoration: underline;
+}
+.bc-app-frame {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  background: #0e181f;
+}
+.bc-app :is(a):focus-visible {
+  outline: 2px solid #f0c368;
+  outline-offset: -4px;
+}
+@media (pointer: coarse) {
+  .bc-app-head a {
+    min-height: 44px;
+  }
+}
+@media (max-height: 520px) {
+  .bc-app-head {
+    display: none;
+  }
+}

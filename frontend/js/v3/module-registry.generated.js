@@ -29,6 +29,15 @@ export const INSTALLED_MODULES = Object.freeze([
   }),
   Object.freeze({
     manifestVersion: 1,
+    id: "bursa-city",
+    type: "desktop-app",
+    entry: "/js/v3/apps/bursa-city/src/index.js",
+    enabledByDefault: true,
+    requires: Object.freeze([]),
+    provides: Object.freeze(["desktop-app"]),
+  }),
+  Object.freeze({
+    manifestVersion: 1,
     id: "calculator",
     type: "desktop-app",
     entry: "/js/v3/apps/calculator/src/index.js",

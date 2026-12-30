@@ -1,0 +1,451 @@
+/* Tavla at the teahouse: backgammon on a marble café table. Scoped under .mini-tavla. */
+
+.mini-tavla.tv-live {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: auto;
+  background: #1a100b;
+  color: #f3e6d2;
+  font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mini-tavla [hidden] {
+  display: none !important;
+}
+
+.mini-tavla .tv-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* ---------- Top HUD ---------- */
+
+.mini-tavla .tv-top {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(96vw, 860px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.mini-tavla .tv-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(6px, 1.4vw, 18px);
+  width: 100%;
+  padding: 6px clamp(10px, 1.8vw, 20px);
+  border-radius: 999px;
+  background: rgba(26, 14, 8, 0.78);
+  border: 1px solid rgba(226, 180, 112, 0.3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 225, 180, 0.08);
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.mini-tavla .tv-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: clamp(10.5px, 1.25vw, 13.5px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.mini-tavla .tv-side-you {
+  color: #f7ead2;
+  justify-content: flex-start;
+}
+
+.mini-tavla .tv-side-them {
+  color: #e3bf94;
+  justify-content: flex-end;
+}
+
+.mini-tavla .tv-side-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-tavla .tv-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 1.5px rgba(60, 34, 14, 0.6);
+}
+
+.mini-tavla .tv-dot-you {
+  background: radial-gradient(circle at 35% 32%, #fffaf0, #e2cda4 60%, #b08a55);
+}
+
+.mini-tavla .tv-dot-them {
+  background: radial-gradient(circle at 35% 32%, #b57345, #5a2c12 62%, #2c1206);
+}
+
+.mini-tavla .tv-pips {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 214, 150, 0.1);
+  border: 1px solid rgba(226, 180, 112, 0.22);
+  font-size: 0.86em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #f0c98a;
+}
+
+.mini-tavla .tv-score {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.mini-tavla .tv-score-num {
+  font-size: clamp(19px, 2.5vw, 27px);
+  font-weight: 900;
+}
+
+.mini-tavla .tv-score-you {
+  color: #ffe2a8;
+}
+
+.mini-tavla .tv-score-them {
+  color: #d79c62;
+}
+
+.mini-tavla .tv-score-dash {
+  opacity: 0.5;
+  font-weight: 700;
+}
+
+.mini-tavla .tv-target {
+  margin-left: 4px;
+  font-size: clamp(9.5px, 1.05vw, 11.5px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(240, 212, 170, 0.62);
+}
+
+.mini-tavla .tv-turn {
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: rgba(20, 11, 6, 0.6);
+  border: 1px solid rgba(226, 180, 112, 0.18);
+  font-size: clamp(10.5px, 1.15vw, 13px);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e8d2ae;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.mini-tavla .tv-turn.tv-turn-you {
+  color: #ffe2a8;
+  border-color: rgba(255, 214, 120, 0.42);
+}
+
+.mini-tavla .tv-turn.tv-turn-them {
+  color: #d9a678;
+  border-color: rgba(200, 140, 90, 0.36);
+}
+
+.mini-tavla .tv-talk {
+  max-width: min(92vw, 560px);
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: rgba(28, 15, 8, 0.84);
+  border: 1px solid rgba(226, 180, 112, 0.26);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
+  font-size: clamp(12px, 1.3vw, 14.5px);
+  line-height: 1.35;
+  color: #f6ead6;
+  text-align: center;
+  animation: tv-talk-in 0.2s ease-out;
+}
+
+.mini-tavla .tv-talk.tv-hide {
+  display: none;
+}
+
+.mini-tavla .tv-talk b {
+  flex: none;
+  font-weight: 800;
+  color: #f0b46a;
+  letter-spacing: 0.02em;
+}
+
+@keyframes tv-talk-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Bottom dock ---------- */
+
+.mini-tavla .tv-dock {
+  position: absolute;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(96vw, 860px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.mini-tavla .tv-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  pointer-events: auto;
+}
+
+.mini-tavla .tv-btn {
+  pointer-events: auto;
+  font: inherit;
+  font-size: clamp(13px, 1.25vw, 14.5px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  min-height: 46px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 180, 112, 0.36);
+  background: linear-gradient(180deg, rgba(74, 45, 24, 0.95), rgba(40, 23, 12, 0.95));
+  color: #f6e7cd;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 225, 180, 0.14);
+  transition: transform 0.08s ease, filter 0.08s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mini-tavla .tv-btn:hover {
+  filter: brightness(1.1);
+}
+
+.mini-tavla .tv-btn:active {
+  transform: scale(0.97);
+}
+
+.mini-tavla .tv-btn-main {
+  background: linear-gradient(180deg, #ffd27a 0%, #e9982c 62%, #c9761a 100%);
+  border-color: #ffe6b4;
+  color: #2a1604;
+  box-shadow: 0 8px 22px rgba(224, 144, 40, 0.34), inset 0 2px 0 rgba(255, 242, 210, 0.5);
+}
+
+.mini-tavla .tv-btn-quiet {
+  background: rgba(34, 19, 10, 0.72);
+  border-color: rgba(226, 180, 112, 0.22);
+  color: rgba(243, 230, 210, 0.82);
+  font-weight: 700;
+}
+
+.mini-tavla .tv-btn-danger {
+  background: linear-gradient(180deg, #ff9582 0%, #d24a30 100%);
+  border-color: #ffc0b2;
+  color: #2b0903;
+}
+
+.mini-tavla .tv-btn.tv-sel {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.mini-tavla .tv-hint {
+  max-width: min(94vw, 680px);
+  padding: 4px 14px;
+  border-radius: 6px;
+  background: rgba(22, 10, 4, 0.72);
+  text-align: center;
+  font-size: clamp(12px, 1.15vw, 14px);
+  line-height: 1.35;
+  font-weight: 600;
+  color: #f6e7cd;
+  pointer-events: none;
+}
+
+.mini-tavla .tv-hint:empty {
+  visibility: hidden;
+}
+
+/* ---------- Pause and result overlays ---------- */
+
+.mini-tavla .tv-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(14, 8, 4, 0.68);
+  animation: tv-fade-in 0.16s ease-out;
+}
+
+@keyframes tv-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.mini-tavla .tv-card {
+  width: min(92vw, 520px);
+  max-height: 92vh;
+  overflow: auto;
+  padding: clamp(18px, 3.2vw, 30px);
+  border-radius: 20px;
+  text-align: center;
+  background: linear-gradient(180deg, #2a1810 0%, #180d07 100%);
+  border: 1px solid rgba(226, 180, 112, 0.32);
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.66), inset 0 1px 0 rgba(255, 225, 180, 0.09);
+}
+
+.mini-tavla .tv-card-result {
+  width: min(92vw, 560px);
+}
+
+.mini-tavla .tv-card.tv-win {
+  border-color: rgba(255, 210, 110, 0.66);
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.66), 0 0 46px rgba(255, 190, 90, 0.18);
+}
+
+.mini-tavla .tv-card.tv-loss {
+  border-color: rgba(190, 130, 90, 0.46);
+}
+
+.mini-tavla .tv-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f0b46a;
+}
+
+.mini-tavla .tv-title {
+  margin: 10px 0;
+  font-size: clamp(21px, 3.1vw, 32px);
+  font-weight: 900;
+  line-height: 1.14;
+  color: #fff2dc;
+}
+
+.mini-tavla .tv-text {
+  margin: 0 auto;
+  max-width: 44ch;
+  font-size: clamp(13.5px, 1.35vw, 15.5px);
+  line-height: 1.55;
+  color: rgba(240, 222, 196, 0.86);
+}
+
+.mini-tavla .tv-card-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 520px) {
+  .mini-tavla .tv-top {
+    top: max(6px, env(safe-area-inset-top));
+    gap: 5px;
+  }
+
+  .mini-tavla .tv-hud {
+    padding: 5px 10px;
+  }
+
+  .mini-tavla .tv-btn {
+    min-height: 44px;
+    padding: 9px 17px;
+  }
+
+  .mini-tavla .tv-dock {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    gap: 5px;
+  }
+}
+
+@media (max-height: 460px) {
+  .mini-tavla .tv-talk {
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+
+  .mini-tavla .tv-btn {
+    min-height: 38px;
+    padding: 6px 16px;
+  }
+
+  .mini-tavla .tv-hint {
+    display: none;
+  }
+}
+
+@media (max-height: 479px) and (min-aspect-ratio: 13/10) {
+  .mini-tavla .tv-dock {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    transform: none;
+    width: auto;
+  }
+
+  .mini-tavla .tv-dock .tv-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-tavla .tv-talk,
+  .mini-tavla .tv-overlay {
+    animation: none;
+  }
+
+  .mini-tavla .tv-btn {
+    transition: none;
+  }
+}

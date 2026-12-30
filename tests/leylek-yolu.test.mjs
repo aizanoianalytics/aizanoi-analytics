@@ -298,7 +298,7 @@ test('AizanoiOS exposes the game as its own desktop app', () => {
   const app = APPS.find((a) => a.id === 'leylek-yolu');
   assert.ok(app);
   assert.equal(app.module, '/js/v3/apps/leylek-yolu/src/index.js');
-  assert.match(read('frontend/js/v3/brand-platform.js'), /'football-centre','leylek-yolu','cvip-terminal','recycle-bin'/);
+  assert.match(read('frontend/js/v3/brand-platform.js'), /'football-centre','bursa-city','leylek-yolu','cvip-terminal','recycle-bin'/);
   assert.match(read(`frontend${app.icon}`), /<svg[^>]*viewBox="2 2 60 60"/);
   const src = read('frontend/js/v3/apps/leylek-yolu/src/index.js');
   assert.match(src, /const ROUTE = '\/arcade\/leylek-yolu\/';/);

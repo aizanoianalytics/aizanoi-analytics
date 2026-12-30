@@ -35,6 +35,7 @@ const canonicalBase = [
   '/arcade/magaza-studyosu/',
   '/arcade/magaza-studyosu/en/',
   '/arcade/leylek-yolu/',
+  '/arcade/bursa-city/',
   '/worlds/aizanoi-225/'
 ];
 const categoryMonths = feed.categories.flatMap((slug) => [

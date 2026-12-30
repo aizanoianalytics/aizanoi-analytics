@@ -1,0 +1,181 @@
+/* Shared counter layout; the shop supplies only an accent colour. */
+.bc-shops-layer, .bursa-job-choice {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 12px;
+  background: rgb(9 13 15 / 68%);
+  pointer-events: auto;
+}
+
+.bursa-job-choice section {
+  width: min(100%, 440px);
+  max-height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid #41504d;
+  border-top: 4px solid #efae63;
+  border-radius: 10px;
+  color: #f4efe4;
+  background: #1c2524;
+  font: 500 15px/1.35 system-ui, sans-serif;
+}
+
+.bursa-job-choice h2 { margin: 0 0 12px; font-size: 19px; }
+.bursa-job-choice button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  margin: 5px 0;
+  border: 1px solid #59625b;
+  border-radius: 4px;
+  background: #263330;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bursa-job-choice button:focus-visible { outline: 2px solid #efae63; outline-offset: -2px; }
+
+.bc-shops {
+  --shop-accent: #ddbf96;
+  --shop-rule: #41504d;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 520px);
+  max-height: min(700px, 100%);
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--shop-rule);
+  border-top: 4px solid var(--shop-accent);
+  border-radius: 10px;
+  background: #1c2524;
+  color: #f4efe4;
+  box-shadow: 0 20px 70px rgb(0 0 0 / 54%);
+  font: 500 15px/1.35 system-ui, sans-serif;
+  text-align: left;
+  user-select: none;
+}
+
+.bc-shops:focus { outline: none; }
+.bc-shops p, .bc-shops h2 { margin: 0; }
+
+.bc-shops-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px 11px;
+}
+
+.bc-shops .bc-shops-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .15em;
+  color: var(--shop-accent);
+}
+
+.bc-shops h2 { margin: 3px 0; font-size: clamp(21px, 4vw, 29px); line-height: 1.1; }
+.bc-shops-hours, .bc-shops-note, .bc-shops-controls { color: #c5ceca; font-size: 13px; }
+
+.bc-shops-close {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--shop-rule);
+  border-radius: 6px;
+  background: #283332;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 25px;
+  line-height: 1;
+  touch-action: manipulation;
+}
+
+.bc-shops-strip {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  border-block: 1px solid var(--shop-rule);
+  background: #151c1b;
+  color: #c5ceca;
+}
+
+.bc-shops-strip strong, .bc-shops-price { color: var(--shop-accent); font-variant-numeric: tabular-nums; }
+
+.bc-shops-body {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 14px;
+  overscroll-behavior: contain;
+  scrollbar-color: #70847f #273230;
+}
+
+.bc-shops .bc-shops-note, .bc-shops .bc-shops-pump { padding: 5px 2px; }
+.bc-shops-pump { color: var(--shop-accent); font-weight: 750; }
+
+.bc-shops-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 7px 10px;
+  border: 1px solid var(--shop-rule);
+  border-radius: 6px;
+  background: #26312f;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.bc-shops-copy { display: grid; gap: 2px; min-width: 0; }
+.bc-shops-copy small { color: #c5ceca; font-size: 12px; }
+.bc-shops-price { flex: none; text-align: right; }
+
+.bc-shops-row.is-selected, .bc-shops-row:focus-visible, .bc-shops-close:focus-visible {
+  border-color: var(--shop-accent);
+  outline: 1px solid var(--shop-accent);
+  outline-offset: -2px;
+  background: #35443e;
+}
+
+@media (hover: hover) {
+  .bc-shops-row:not(:disabled):hover, .bc-shops-close:hover { background: #35443e; }
+}
+
+.bc-shops-row:disabled { opacity: .58; cursor: not-allowed; }
+
+.bc-shops .bc-shops-feedback {
+  min-height: 1.35em;
+  padding: 1px 16px 5px;
+  color: var(--shop-accent);
+}
+
+.bc-shops .bc-shops-controls {
+  padding: 7px 16px 9px;
+  border-top: 1px solid var(--shop-rule);
+  background: #151c1b;
+  font-size: 11px;
+}
+
+@media (max-height: 420px) {
+  .bc-shops-layer { padding: 5px; }
+  .bc-shops-head { padding-block: 6px; }
+  .bc-shops-controls { display: none; }
+}

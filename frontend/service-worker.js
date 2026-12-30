@@ -16,8 +16,8 @@ function sameOriginStatic(request){const url=new URL(request.url);return request
 function requestCacheKey(request){const url=new URL(request.url);return`${url.pathname}${url.search}`;}
 async function pruneRuntimeCache(){const cache=await caches.open(CACHE),keys=await cache.keys(),runtime=keys.filter((key)=>!PRECACHE_KEYS.has(requestCacheKey(key))),excess=runtime.length-MAX_RUNTIME_ENTRIES;if(excess<=0)return;for(const key of runtime.slice(0,excess))await cache.delete(key);}
 function schedulePrune(){pruneQueue=pruneQueue.then(pruneRuntimeCache,pruneRuntimeCache);return pruneQueue;}
-/* Price archives of several MB per file would push the shell and the visited pages out of a phone's storage quota. */
-function isCacheable(request){return!new URL(request.url).pathname.startsWith('/arcade/trade-arena/data/');}
+/* Price archives of several MB per file and a game of some 90 MB would push the shell and the visited pages out of a phone's storage quota. */
+function isCacheable(request){const{pathname}=new URL(request.url);return!pathname.startsWith('/arcade/trade-arena/data/')&&!pathname.startsWith('/arcade/bursa-city/');}
 /* The visitor gets the network answer at once; storing it happens beside it. A full or broken cache may never turn a good answer into an old copy or an error. */
 function storeBeside(event,work){const stored=work.catch((error)=>console.warn('AizanoiOS offline copy skipped.',error));if(event?.waitUntil)event.waitUntil(stored);return stored;}
 async function cacheNavigation(request,response){if(!response.ok)return;if(isRetiredPath(new URL(request.url).pathname))return;const cache=await caches.open(CACHE);await cache.put(request,response.clone());await schedulePrune();}

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Bursa City</title>
+    <meta name="description" content="An open-world game set in Ataevler, Bursa today. Plays in the browser." />
+    <meta name="theme-color" content="#0b1622" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/game.css" />
+    <link rel="canonical" href="https://aizanoianalytics.com/arcade/bursa-city/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Aizanoi Analytics" />
+    <meta property="og:title" content="Bursa City" />
+    <meta property="og:description" content="An open-world story in today’s Ataevler, Bursa: real streets, 28 missions, two leads. Plays in the browser." />
+    <meta property="og:url" content="https://aizanoianalytics.com/arcade/bursa-city/" />
+    <meta property="og:image" content="https://aizanoianalytics.com/arcade/bursa-city/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A street in Ataevler, Bursa, in the game" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="modulepreload" href="js/vendor/three.module.min.js" />
+    <link rel="modulepreload" href="js/vendor/three.core.min.js" />
+    <link rel="modulepreload" href="js/core/g.js" />
+    <link rel="modulepreload" href="js/core/input.js" />
+    <link rel="modulepreload" href="js/core/touch.js" />
+    <link rel="modulepreload" href="js/core/camera.js" />
+    <link rel="modulepreload" href="js/veh/specs.js" />
+    <link rel="modulepreload" href="js/world/trees.js" />
+    <link rel="modulepreload" href="js/gfx/shading.js" />
+    <link rel="modulepreload" href="js/gfx/textures.js" />
+    <link rel="modulepreload" href="js/gfx/mesher.js" />
+    <link rel="modulepreload" href="js/world/outskirts.js" />
+    <link rel="modulepreload" href="js/world/data.js" />
+    <link rel="modulepreload" href="js/world/bounds.js" />
+    <link rel="modulepreload" href="js/world/unpack.js" />
+    <link rel="modulepreload" href="js/gfx/sky.js" />
+    <link rel="modulepreload" href="js/gfx/post.js" />
+    <link rel="modulepreload" href="js/veh/models.js" />
+    <link rel="modulepreload" href="js/veh/signs.js" />
+    <link rel="modulepreload" href="js/game/transit/train.js" />
+    <link rel="modulepreload" href="js/gfx/props.js" />
+    <link rel="modulepreload" href="js/char/riders.js" />
+    <link rel="modulepreload" href="js/char/person.js" />
+    <link rel="modulepreload" href="js/char/body.js" />
+    <link rel="modulepreload" href="js/gfx/mirror.js" />
+    <link rel="modulepreload" href="js/char/hands.js" />
+    <link rel="modulepreload" href="js/char/rig.js" />
+    <link rel="modulepreload" href="js/char/smooth.js" />
+    <link rel="modulepreload" href="js/char/ragdoll.js" />
+    <link rel="modulepreload" href="js/world/landmarks/kit.js" />
+    <link rel="modulepreload" href="js/world/landmarks/boards.js" />
+    <link rel="modulepreload" href="js/data/bursaray.js" />
+    <link rel="modulepreload" href="js/game/transit/railway.js" />
+    <link rel="modulepreload" href="js/gfx/marker.js" />
+    <link rel="modulepreload" href="js/world/index.js" />
+    <link rel="modulepreload" href="js/world/ground.js" />
+    <link rel="modulepreload" href="js/world/stream.js" />
+    <link rel="modulepreload" href="js/world/buildings.js" />
+    <link rel="modulepreload" href="js/data/shops.js" />
+    <link rel="modulepreload" href="js/world/facades.js" />
+    <link rel="modulepreload" href="js/world/shoprooms.js" />
+    <link rel="modulepreload" href="js/world/stoops.js" />
+    <link rel="modulepreload" href="js/world/estates.js" />
+    <link rel="modulepreload" href="js/world/dressing.js" />
+    <link rel="modulepreload" href="js/world/names.js" />
+    <link rel="modulepreload" href="js/world/furniture.js" />
+    <link rel="modulepreload" href="js/world/stall.js" />
+    <link rel="modulepreload" href="js/world/landmarks.js" />
+    <link rel="modulepreload" href="js/world/landmarks/mosques.js" />
+    <link rel="modulepreload" href="js/world/landmarks/rail.js" />
+    <link rel="modulepreload" href="js/world/landmarks/tracks.js" />
+    <link rel="modulepreload" href="js/world/landmarks/trench.js" />
+    <link rel="modulepreload" href="js/world/landmarks/stations.js" />
+    <link rel="modulepreload" href="js/world/landmarks/overpass.js" />
+    <link rel="modulepreload" href="js/world/landmarks/canopy.js" />
+    <link rel="modulepreload" href="js/world/landmarks/power.js" />
+    <link rel="modulepreload" href="js/world/landmarks/pitch.js" />
+    <link rel="modulepreload" href="js/world/landmarks/play.js" />
+    <link rel="modulepreload" href="js/world/landmarks/sites.js" />
+    <link rel="modulepreload" href="js/world/landmarks/park.js" />
+    <link rel="modulepreload" href="js/world/landmarks/centre.js" />
+    <link rel="modulepreload" href="js/world/landmarks/clinic.js" />
+    <link rel="modulepreload" href="js/world/landmarks/fuel.js" />
+    <link rel="modulepreload" href="js/world/landmarks/stadium.js" />
+    <link rel="modulepreload" href="js/world/landmarks/east.js" />
+    <link rel="modulepreload" href="js/world/landmarks/streams.js" />
+    <link rel="modulepreload" href="js/world/landmarks/west.js" />
+    <link rel="modulepreload" href="js/world/landmarks/village.js" />
+    <link rel="modulepreload" href="js/world/greenery.js" />
+    <link rel="modulepreload" href="js/world/clutter.js" />
+    <link rel="modulepreload" href="js/world/scenery.js" />
+    <link rel="modulepreload" href="js/world/tidy.js" />
+    <link rel="modulepreload" href="js/gfx/maps.js" />
+    <link rel="modulepreload" href="js/gfx/field.js" />
+    <link rel="modulepreload" href="js/veh/vehicles.js" />
+    <link rel="modulepreload" href="js/veh/pilot.js" />
+    <link rel="modulepreload" href="js/veh/lanes.js" />
+    <link rel="modulepreload" href="js/veh/vehicle.js" />
+    <link rel="modulepreload" href="js/game/transit/view.js" />
+    <link rel="modulepreload" href="js/char/peds.js" />
+    <link rel="modulepreload" href="js/char/nav.js" />
+    <link rel="modulepreload" href="js/char/chatter.js" />
+    <link rel="modulepreload" href="js/data/barks.js" />
+    <link rel="modulepreload" href="js/char/held.js" />
+    <link rel="modulepreload" href="js/char/ped.js" />
+    <link rel="modulepreload" href="js/char/waiters.js" />
+    <link rel="modulepreload" href="js/char/player.js" />
+    <link rel="modulepreload" href="js/gfx/fx.js" />
+    <link rel="modulepreload" href="js/gfx/carlights.js" />
+    <link rel="modulepreload" href="js/veh/cockpit.js" />
+    <link rel="modulepreload" href="js/veh/fascia.js" />
+    <link rel="modulepreload" href="js/data/radio.js" />
+    <link rel="modulepreload" href="js/veh/wipers.js" />
+    <link rel="modulepreload" href="js/game/state.js" />
+    <link rel="modulepreload" href="js/game/places.js" />
+    <link rel="modulepreload" href="js/data/districts.js" />
+    <link rel="modulepreload" href="js/ui/hud.js" />
+    <link rel="modulepreload" href="js/data/cast.js" />
+    <link rel="modulepreload" href="js/ui/map.js" />
+    <link rel="modulepreload" href="js/ui/menu.js" />
+    <link rel="modulepreload" href="js/ui/phone.js" />
+    <link rel="modulepreload" href="js/audio/audio.js" />
+    <link rel="modulepreload" href="js/audio/music.js" />
+    <link rel="modulepreload" href="js/audio/music/engine.js" />
+    <link rel="modulepreload" href="js/audio/music/score.js" />
+    <link rel="modulepreload" href="js/audio/music/pop.js" />
+    <link rel="modulepreload" href="js/audio/music/rock.js" />
+    <link rel="modulepreload" href="js/audio/music/kestane.js" />
+    <link rel="modulepreload" href="js/audio/music/carsi.js" />
+    <link rel="modulepreload" href="js/audio/music/gece.js" />
+    <link rel="modulepreload" href="js/audio/music/trafik.js" />
+    <link rel="modulepreload" href="js/audio/music/themes.js" />
+    <link rel="modulepreload" href="js/audio/engine-sound.js" />
+    <link rel="modulepreload" href="js/audio/ambience.js" />
+    <link rel="modulepreload" href="js/audio/radio.js" />
+    <link rel="modulepreload" href="js/game/combat.js" />
+    <link rel="modulepreload" href="js/game/police.js" />
+    <link rel="modulepreload" href="js/game/traffic.js" />
+    <link rel="modulepreload" href="js/game/transit.js" />
+    <link rel="modulepreload" href="js/game/transit/fares.js" />
+    <link rel="modulepreload" href="js/game/transit/fleet.js" />
+    <link rel="modulepreload" href="js/game/transit/roads.js" />
+    <link rel="modulepreload" href="js/game/transit/road-fleet.js" />
+    <link rel="modulepreload" href="js/game/runner.js" />
+    <link rel="modulepreload" href="js/game/climb.js" />
+    <link rel="modulepreload" href="js/game/missions/index.js" />
+    <link rel="modulepreload" href="js/game/missions/k01.js" />
+    <link rel="modulepreload" href="js/game/missions/k02.js" />
+    <link rel="modulepreload" href="js/game/missions/d01.js" />
+    <link rel="modulepreload" href="js/game/missions/d02.js" />
+    <link rel="modulepreload" href="js/game/missions/k03.js" />
+    <link rel="modulepreload" href="js/game/missions/k04.js" />
+    <link rel="modulepreload" href="js/game/missions/d03.js" />
+    <link rel="modulepreload" href="js/game/missions/k05.js" />
+    <link rel="modulepreload" href="js/game/missions/b01.js" />
+    <link rel="modulepreload" href="js/game/missions/b02.js" />
+    <link rel="modulepreload" href="js/game/missions/k06.js" />
+    <link rel="modulepreload" href="js/game/missions/d04.js" />
+    <link rel="modulepreload" href="js/game/missions/k07.js" />
+    <link rel="modulepreload" href="js/game/missions/b03.js" />
+    <link rel="modulepreload" href="js/game/missions/k08.js" />
+    <link rel="modulepreload" href="js/game/missions/d05.js" />
+    <link rel="modulepreload" href="js/game/missions/b04.js" />
+    <link rel="modulepreload" href="js/game/missions/k09.js" />
+    <link rel="modulepreload" href="js/game/missions/d06.js" />
+    <link rel="modulepreload" href="js/game/missions/k10.js" />
+    <link rel="modulepreload" href="js/game/missions/d07.js" />
+    <link rel="modulepreload" href="js/game/missions/b05.js" />
+    <link rel="modulepreload" href="js/game/missions/d08.js" />
+    <link rel="modulepreload" href="js/game/missions/k11.js" />
+    <link rel="modulepreload" href="js/game/missions/d09.js" />
+    <link rel="modulepreload" href="js/game/missions/b06.js" />
+    <link rel="modulepreload" href="js/game/missions/k12.js" />
+    <link rel="modulepreload" href="js/game/missions/b07.js" />
+    <link rel="modulepreload" href="js/game/missions/s01.js" />
+    <link rel="modulepreload" href="js/game/missions/s02.js" />
+    <link rel="modulepreload" href="js/game/missions/s03.js" />
+    <link rel="modulepreload" href="js/game/activities.js" />
+    <link rel="modulepreload" href="js/game/activities/run.js" />
+    <link rel="modulepreload" href="js/game/activities/locations.js" />
+    <link rel="modulepreload" href="js/game/activities/taxi.js" />
+    <link rel="modulepreload" href="js/game/activities/minibus.js" />
+    <link rel="modulepreload" href="js/game/activities/bus.js" />
+    <link rel="modulepreload" href="js/game/activities/bakery.js" />
+    <link rel="modulepreload" href="js/game/activities/water.js" />
+    <link rel="modulepreload" href="js/game/activities/parcel.js" />
+    <link rel="modulepreload" href="js/game/activities/tow.js" />
+    <link rel="modulepreload" href="js/game/activities/ambulance.js" />
+    <link rel="modulepreload" href="js/game/activities/race.js" />
+    <link rel="modulepreload" href="js/game/activities/trial.js" />
+    <link rel="modulepreload" href="js/game/activities/notice.js" />
+    <link rel="modulepreload" href="js/game/activities/rent.js" />
+    <link rel="modulepreload" href="js/game/activities/penalties.js" />
+    <link rel="modulepreload" href="js/game/activities/tavla.js" />
+    <link rel="modulepreload" href="js/game/activities/okey.js" />
+    <link rel="modulepreload" href="js/game/activities/arcade.js" />
+    <link rel="modulepreload" href="js/game/activities/fight.js" />
+    <link rel="modulepreload" href="js/game/activities/theft.js" />
+    <link rel="modulepreload" href="js/game/activities/photos.js" />
+    <link rel="modulepreload" href="js/game/activities/railrun.js" />
+    <link rel="modulepreload" href="js/game/activities/keepie.js" />
+    <link rel="modulepreload" href="js/game/activities/wrestling.js" />
+    <link rel="modulepreload" href="js/game/activities/harvest.js" />
+    <link rel="modulepreload" href="js/game/shops.js" />
+    <link rel="modulepreload" href="js/game/collect.js" />
+    <link rel="modulepreload" href="js/game/achievements.js" />
+    <link rel="modulepreload" href="js/game/tips.js" />
+    <link rel="modulepreload" href="js/game/limits.js" />
+  </head>
+  <body>
+    <canvas id="view" tabindex="0" aria-label="Bursa City, 3D view"></canvas>
+    <div id="ui"></div>
+    <div id="boot" role="status">
+      <h1>Bursa City</h1>
+      <p id="boot-text">Ataevler, Nilüfer</p>
+      <div class="boot-track"><div id="boot-bar"></div></div>
+    </div>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

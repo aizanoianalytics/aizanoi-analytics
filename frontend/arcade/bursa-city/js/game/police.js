@@ -1,0 +1,694 @@
+import { G, clamp, money } from '../core/g.js';
+import { along, SURF } from '../world/data.js';
+import { signalState } from '../world/dressing.js';
+import { LIMIT } from '../veh/lanes.js';
+import { inCity } from '../world/bounds.js';
+
+const crimes = {
+  assault: ['Assault', 1, 31], theft: ['Vehicle theft', 1, 36], collision: ['Dangerous driving', 1, 27],
+  speed: ['Speeding', 1, 0], red: ['Running a red light', 1, 0], weapon: ['Brandishing a weapon', 1, 25],
+  shot: ['Shots fired', 2, 75], explosion: ['Explosion', 3, 110], trespass: ['Trespassing', 1, 28],
+};
+const fine = [0, 850, 4150, 8600, 15250, 21250];
+const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const live = (p) => p?.pos && !p.gone && (p.health ?? 100) > 0;
+const point = (p) => p.vehicle?.pos ?? p.pos;
+const inBox = (x, z, b) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1;
+
+function removeCar(car) {
+  if (!car || car.gone) return;
+  if (G.player?.vehicle === car) G.player.exit?.();
+  car.siren = false;
+  car.remove();
+}
+
+function sight(a, b, ah, bh, limit) {
+  const d = distance(a, b);
+  if (d > limit || Math.abs((a.y ?? 0) + ah - (b.y ?? 0) - bh) > 9 && ah < 10) return false;
+  if (d < .15) return true;
+  const y = (a.y ?? 0) + ah;
+  return (G.world?.solid?.ray(a.x, y, a.z, (b.x - a.x) / d, (b.z - a.z) / d, d,
+    ((b.y ?? y) + bh - y) / d) ?? d) >= d - .25;
+}
+
+function officer(p) {
+  return p?.lawOfficer || p?.model === 'm_police' || p?.model?.id === 'm_police' || p?.modelId === 'm_police';
+}
+
+/** Whoever comes at the player in a mission may be hit back, and will not be the one to ring the police. */
+const defending = (ped) => !!G.missions?.active && G.combat?.fights?.get(ped)?.target === G.player;
+
+export class Police {
+  constructor() {
+    this.level = 0;
+    this.cars = [];
+    this.officers = [];
+    this.blocks = [];
+    this.calls = [];
+    this.recent = new Map();
+    this.clock = this.scan = this.dispatch = this.comply = 0;
+    this.epoch = 0;
+    this.resetSearch();
+    const fromPlayer = (by) => by && G.player && (by === G.player || by === G.player.vehicle || by.driver === G.player);
+    this.off = [
+      G.on('pedHit', ({ ped, by }) => {
+        if (!fromPlayer(by) || G.activities?.active?.id === 'fight' || defending(ped)) return;
+        this.report('assault', { at: ped?.pos, victim: ped });
+      }),
+      G.on('shot', ({ by, at }) => { if (fromPlayer(by)) this.report('shot', { at }); }),
+      G.on('rammed', ({ by, vehicle, power }) => {
+        if (fromPlayer(by) && power > 3.8) this.report('collision', { at: vehicle.pos });
+      }),
+      G.on('explosion', ({ by, at, vehicle }) => {
+        if (fromPlayer(by) || G.player?.vehicle === vehicle) this.report('explosion', { at });
+      }),
+      G.on('enterVehicle', (e) => this.enter(e)),
+      G.on('vehicleTheft', ({ vehicle }) => this.report('theft', { at: vehicle?.pos })),
+      G.on('trespass', ({ at } = {}) => this.report('trespass', { at })),
+      G.on('vehicleService', ({ service, vehicle }) => {
+        if (service === 'Respray' && vehicle === G.player?.vehicle) this.disguise('paint', 9);
+      }),
+      ...['death', 'load', 'newGame', 'switchChar'].map((type) => G.on(type, () => this.clear())),
+    ];
+  }
+
+  resetSearch() {
+    this.searching = this.evading = false;
+    this.losing = this.hidden = this.radius = this.bonus = 0;
+    this.lastSeen = null;
+    this.used = new Set();
+  }
+
+  add(n, why) {
+    const old = this.level;
+    this.set(old + n);
+    if (why && this.level > old) G.ui?.notify?.(why, { title: 'Police dispatch', icon: '!', seconds: 3 });
+  }
+
+  set(n) {
+    const next = clamp(Math.trunc(n) || 0, 0, 5);
+    if (!next) { this.clear(); return; }
+    if (next === this.level || this.booking) return;
+    if (next > this.level && G.player?.pos) {
+      const p = point(G.player);
+      this.mark(p);
+      this.dispatch = Math.min(this.dispatch, this.clock + .15);
+    }
+    this.level = next;
+    if (next < 4) for (const u of this.cars) u.fire = 0;
+    while (this.cars.length > next) this.dropUnit(this.cars.pop());
+    if (next < 3) this.dropBlocks();
+    if (next < 5) this.dropAir();
+    G.emit('stars', { level: next });
+  }
+
+  clear() {
+    this.epoch++;
+    if (this.booking) this.release(this.booking);
+    this.clean();
+  }
+
+  clean() {
+    const old = this.level;
+    this.level = 0;
+    for (const unit of this.cars.splice(0)) this.dropUnit(unit);
+    for (const p of this.officers.splice(0)) p.remove?.();
+    this.dropBlocks();
+    this.dropAir();
+    for (const call of this.calls.splice(0)) this.endCall(call);
+    this.recent.clear();
+    this.resetSearch();
+    this.dispatch = this.clock;
+    this.short = null;
+    this.scan = this.comply = this.warned = 0;
+    this.traffic = null;
+    this.outfit = null;
+    this.lastCar = null;
+    this.dropPatrol();
+    this.patrolTime = this.clock + 6;
+    if (old) G.emit('stars', { level: 0 });
+  }
+
+  dispose() {
+    this.clear();
+    for (const off of this.off.splice(0)) off();
+  }
+
+  mark(p) {
+    this.lastSeen = { x: p.x, z: p.z };
+    this.searching = this.evading = false;
+    this.hidden = this.losing = this.bonus = 0;
+    this.radius = 0;
+    this.used.clear();
+  }
+
+  enter({ vehicle, stolen, owned, authorized, by } = {}) {
+    if (!vehicle || !G.player || by && by !== G.player) return;
+    if (stolen === true || (stolen !== false && !owned && !authorized && (vehicle.stolen || vehicle.police || vehicle.locked ||
+        (vehicle.driver && vehicle.driver !== G.player)))) this.report('theft', { at: vehicle.pos });
+    if (this.level && this.lastCar !== vehicle) this.disguise('car', 7);
+    this.lastCar = vehicle;
+  }
+
+  disguise(kind, seconds) {
+    if (!this.searching || this.hidden < 1.5 || this.used.has(kind) || !live(G.player) || this.seen(point(G.player))) return;
+    this.used.add(kind);
+    this.bonus += seconds;
+    G.ui?.notify?.(kind === 'car' ? 'They’re still looking for the old car.' : 'Your description no longer matches.', { seconds: 3 });
+  }
+
+  witnesses(at, h, range, civilian = false) {
+    const items = civilian ? [...(G.peds?.list ?? []), ...(G.peds?.crowd ?? [])] : [
+      ...this.cars.filter((u) => !u.foot || !u.ped).map((u) => u.car), ...this.blocks, ...this.officers,
+      ...(G.peds?.list ?? []).filter(officer), ...(G.vehicles?.list ?? []).filter((v) => v.police),
+    ];
+    if (!civilian && this.patrol?.car) items.push(this.patrol.car);
+    return [...new Set(items)].filter((p) => p !== G.player && live(p) && p.driver !== G.player &&
+      (!civilian || !officer(p) && !p.vehicle) && (!p.lawEmpty || p.driver) && sight(p.pos, at, p.police ? 1.05 : 1.58, h, range));
+  }
+
+  seen(at) {
+    const player = G.player;
+    const p = player.vehicle;
+    // Whoever ducks is hidden by less, and is not made out from as far.
+    const low = !p && player.crouching;
+    const sighted = this.witnesses(at, low ? .65 : p ? .8 : 1.23, (G.sky?.weather === 'fog' ? 39 : 66) * (low ? .55 : 1)).length;
+    if (sighted) return true;
+    return !!(this.air?.at && distance(this.air.aim, at) < 14 && sight({ x: this.air.at.x, y: at.y, z: this.air.at.z }, at, 46, 1, 95));
+  }
+
+  report(kind, { at, victim } = {}) {
+    const crime = crimes[kind];
+    const p = G.player;
+    if (!crime || !live(p) || this.booking || this.clock < (this.recent.get(kind) ?? 0)) return false;
+    at ??= point(p);
+    const [why, stars, range] = crime;
+    const witness = this.witnesses(at, .65, kind === 'shot' || kind === 'explosion' ? 100 : 56).length;
+    if (witness) {
+      this.recent.set(kind, this.clock + (kind === 'weapon' ? 15 : 7));
+      this.mark(point(p));
+      this.add(stars, why);
+      return true;
+    }
+    if (!range || this.calls.some((c) => c.kind === kind)) return false;
+    const caller = this.witnesses(at, .85, range, true).filter((q) => q !== victim && !defending(q) &&
+      (q.play || q.say) && !q.seated && (q.state ?? 'foot') === 'foot' && !this.calls.some((c) => c.caller === q)).sort((a, b) => distance(a.pos, at) - distance(b.pos, at))[0];
+    if (!caller) return false;
+    this.calls.push({ kind, caller, left: 4.5, health: caller.health, at: { x: at.x, z: at.z } });
+    caller.lookAt?.(p);
+    caller.play?.('phone', { loop: true });
+    caller.say?.('Police? I need to report something.');
+    G.ui?.notify?.('A witness is calling the police.', { seconds: 3 });
+    return true;
+  }
+
+  endCall({ caller }) {
+    if (live(caller)) caller.play?.('idle', { loop: true });
+  }
+
+  tickCalls(dt) {
+    for (let i = this.calls.length - 1; i >= 0; i--) {
+      const c = this.calls[i];
+      const dead = !live(c.caller), stopped = dead || c.caller.health < c.health || c.caller.vehicle;
+      if (!stopped && (c.left -= dt) > 0) continue;
+      this.calls.splice(i, 1);
+      if (!stopped) {
+        this.endCall(c);
+        this.recent.set(c.kind, this.clock + 8);
+        const p = point(G.player);
+        const visible = sight(c.caller.pos, p, 1.55, 1, crimes[c.kind][2]);
+        const lost = this.searching, seen = this.lastSeen && { ...this.lastSeen };
+        const old = this.level;
+        this.add(crimes[c.kind][1], crimes[c.kind][0]);
+        if (!visible && this.level > old) {
+          this.lastSeen = lost ? seen : c.at;
+          this.searching = true;
+        }
+      }
+    }
+  }
+
+  /** A place on a road near `at`; with `unseen`, one the player's camera cannot see. */
+  spot(at, min, max, slot, ahead = null, unseen = false) {
+    const w = G.world;
+    const near = w?.nearestRoad?.(at.x, at.z);
+    if (!near) return null;
+    const choices = [];
+    const angle = slot * 2.39996;
+    const carList = G.vehicles?.list ?? [];
+    /** Room for a car along the road, with no parked one in the next few metres either. */
+    const clear = (x, z, tx, tz) => {
+      let free = true;
+      G.vehicles?.around?.(x, z, 9, (c) => {
+        const dx = c.x - x, dz = c.z - z;
+        const turned = Math.abs(Math.sin(c.h) * tz - Math.cos(c.h) * tx);
+        const half = c.hw + (c.hl - c.hw) * turned;
+        if (Math.abs(dx * tx + dz * tz) < 8 && Math.abs(dx * tz - dz * tx) < half + 1) free = false;
+      });
+      return free;
+    };
+    for (let i = -4; i < 16; i++) {
+      const a = angle + i * .79, r = min + (max - min) * .42;
+      const n = i < 0 ? near : w.nearestRoad(at.x + Math.sin(a) * r, at.z + Math.cos(a) * r,
+        (road) => !road.tunnel && !road.bridge && !road.round && road.cls !== 'service');
+      if (!n || n.road.bridge || n.road.tunnel || n.road.round) continue;
+      const s = n.s + (i < 0 ? (i % 2 ? -1 : 1) * (min + 4 + Math.floor((i + 4) / 2) * 9) : 0);
+      if (s < 7 || s > n.road.length - 7) continue;
+      const [cx, cz, tx, tz] = along(n.road, s);
+      const dir = n.road.oneway ? 1 : (at.x - cx) * tx + (at.z - cz) * tz >= 0 ? 1 : -1;
+      const lane = Math.min(1.6, n.road.width * .24) * dir;
+      const shift = [lane, 0, -lane].find((v) => clear(cx - tz * v, cz + tx * v, tx, tz));
+      if (shift === undefined) continue;
+      const x = cx - tz * shift, z = cz + tx * shift;
+      const d = distance({ x, z }, at);
+      if (d < min || d > max || !inCity(x, z, 10)) continue;
+      if ([SURF.building, SURF.rail].includes(w.surface(x, z))) continue;
+      if (carList.some((v) => !v.gone && distance(v.pos, { x, z }) < 8)) continue;
+      if (ahead && (x - at.x) * ahead.x + (z - at.z) * ahead.z < min * .55) continue;
+      if (unseen && G.peds?.sees?.({ x, z })) continue;
+      const score = (n.road === near.road ? 13 : 0) - Math.abs(d - (min + max) * .5) * .3 + Math.sin(a) * 3;
+      choices.push({ x, z, y: w.height(x, z), heading: Math.atan2(tx * dir, tz * dir), score, s, road: n.road, dir });
+    }
+    choices.sort((a, b) => b.score - a.score);
+    return choices.find((q) => w.route(q.x, q.z, near.x, near.z, { heading: q.heading, oneway: false }));
+  }
+
+  spawnOfficer(p, road = false) {
+    const ped = G.peds?.spawn?.('m_police', { x: p.x, z: p.z, heading: p.heading, name: 'Police officer' });
+    if (!ped) return null;
+    ped.lawOfficer = true;
+    this.officers.push(ped);
+    return ped;
+  }
+
+  dropPatrol() {
+    if (!this.patrol) return;
+    const { ped, car } = this.patrol;
+    const i = this.officers.indexOf(ped);
+    if (i >= 0) this.officers.splice(i, 1);
+    if (ped && !ped.gone) ped.remove?.();
+    removeCar(car);
+    this.patrol = null;
+  }
+
+  patrolArea(at) {
+    const dryDay = (G.sky?.night ?? 0) < .55 && !G.sky?.isRaining;
+    const u = this.patrol;
+    if (u && live(u.car ?? u.ped) && (!u.rider || dryDay && live(u.ped)) && distance((u.car ?? u.ped).pos, at) < 190) return;
+    this.dropPatrol();
+    if (!G.peds?.spawn || !G.vehicles?.spawn || this.clock < (this.patrolTime ?? 8)) return;
+    this.patrolTime = this.clock + 12;
+    const q = this.spot(at, 47, 97, 5, null, true);
+    if (!q) return;
+    const spec = (id) => G.vehicles.spec?.(id);
+    const small = ['residential', 'living_street', 'unclassified', 'tertiary'].includes(q.road.cls);
+    const rider = dryDay && (small && !q.road.link && spec('escooter') ? 'escooter' : spec('motor') ? 'motor' : null);
+    if (!rider && q.road.width < 11) {
+      const dx = Math.cos(q.heading) * (q.road.width * .5 - 1), dz = -Math.sin(q.heading) * (q.road.width * .5 - 1);
+      const walk = { x: q.x - dx, z: q.z - dz, heading: q.heading };
+      if (![SURF.building, SURF.rail, SURF.asphalt].includes(G.world.surface(walk.x, walk.z))) {
+        const ped = this.spawnOfficer(walk);
+        if (ped) {
+          this.patrol = { ped };
+          const dir = { x: Math.sin(q.heading), z: Math.cos(q.heading) };
+          ped.walkTo?.(walk.x + dir.x * 20, walk.z + dir.z * 20, { run: false });
+          return;
+        }
+      }
+    }
+    const car = G.vehicles.spawn(rider || 'lineo', { x: q.x, z: q.z, heading: q.heading, locked: true });
+    car.asPolice();
+    const ped = rider ? this.spawnOfficer(q, true) : null;
+    const patrol = this.patrol = { car, ped, rider };
+    if (!rider) return car.drive({ roam: true, speed: 10 });
+    if (!ped?.enter) return this.dropPatrol();
+    car.lawEmpty = true;
+    const fail = () => { if (this.patrol === patrol) this.dropPatrol(); };
+    Promise.resolve(ped.enter(car, 0)).then((entered) => {
+      if (this.patrol !== patrol) return;
+      if (entered === false || car.driver !== ped) return fail();
+      car.lawEmpty = false;
+      car.drive({ roam: true, speed: rider === 'escooter' ? 6 : 11 });
+    }, fail);
+  }
+
+  dropUnit(u) {
+    if (u.ped) {
+      const i = this.officers.indexOf(u.ped);
+      if (i >= 0) this.officers.splice(i, 1);
+      u.ped.remove?.();
+    }
+    u.marker?.remove?.();
+    removeCar(u.car);
+  }
+
+  unit(at) {
+    let slot = 0;
+    while (this.cars.some((u) => u.index === slot)) slot++;
+    // Out of sight if a road allows it; after a few seconds without a unit the sight no longer matters.
+    this.short ??= this.clock;
+    const [min, max] = slot ? [50, 104] : [38, 72];
+    const p = this.spot(at, min, max, slot, null, true) ?? (this.clock - this.short > 6 ? this.spot(at, min, max, slot) : null);
+    if (!p || !G.vehicles?.spawn) return;
+    const van = this.level >= 4 && !this.cars.some((u) => u.car.id === 'dobla');
+    const car = G.vehicles.spawn(van ? 'dobla' : 'lineo', { ...p, locked: true });
+    car.asPolice();
+    car.siren = true;
+    const unit = { car, ped: null, foot: false, phase: '', next: 0, index: slot };
+    unit.marker = G.map?.blip?.({ x: p.x, z: p.z, follow: () => unit.foot && live(unit.ped) ? unit.ped.pos : car.pos,
+      label: 'Police response', icon: 'police', color: '#2c64b1' });
+    this.cars.push(unit);
+  }
+
+  dropBlocks() {
+    for (const car of this.blocks.splice(0)) removeCar(car);
+    this.blockTime = 0;
+  }
+
+  blockade(at, p) {
+    const ride = p.vehicle;
+    if (!ride || this.blocks.length || this.clock < this.blockTime) return;
+    this.blockTime = this.clock + 12;
+    const h = ride.heading + (ride.speed < -1 ? Math.PI : 0);
+    const ahead = { x: Math.sin(h), z: Math.cos(h) };
+    const q = this.spot(at, 62, 120, 4, ahead, true) ?? this.spot(at, 112, 150, 4, ahead);
+    if (!q || q.road.width < 4.5) return;
+    const [x, z, tx, tz] = along(q.road, q.s);
+    const heavy = this.level === 5;
+    const count = heavy && q.road.width > 7 ? 2 : 1;
+    for (let i = 0; i < count; i++) {
+      const shift = count > 1 ? (i ? 1 : -1) * Math.min(2.9, q.road.width * .26) : 0;
+      const car = G.vehicles.spawn(heavy ? 'dobla' : 'lineo', { x: x - tz * shift, z: z + tx * shift,
+        heading: Math.atan2(tx, tz) + Math.PI / 2, locked: true });
+      car.asPolice();
+      car.siren = true;
+      car.stop();
+      this.blocks.push(car);
+    }
+  }
+
+  dropAir() {
+    if (!this.air) return;
+    const { light, cone, sound } = this.air;
+    light?.removeFromParent();
+    light?.target.removeFromParent();
+    cone?.removeFromParent();
+    cone?.geometry.dispose();
+    cone?.material.dispose();
+    sound?.stop?.();
+    this.air = null;
+  }
+
+  airSupport(at, dt) {
+    const T = G.THREE;
+    if (!this.air) {
+      const aim = new T.Vector3(at.x, at.y ?? G.world.height(at.x, at.z), at.z);
+      const above = aim.clone().add(new T.Vector3(8, 45, 0));
+      this.air = { aim, at: above };
+      if (G.scene) {
+        const light = new T.SpotLight(0xfff5d4, 6300, 95, .21, .42, 1.5);
+        const cone = new T.Mesh(new T.ConeGeometry(1, 1, 40, 1, true), new T.ShaderMaterial({
+          uniforms: { strength: { value: .08 } },
+          vertexShader: `
+            varying vec3 n;
+            varying vec3 eye;
+            varying float h;
+            void main() {
+              vec4 p = modelViewMatrix * vec4(position, 1.0);
+              n = normalMatrix * normal;
+              eye = -p.xyz;
+              h = position.y + 0.5;
+              gl_Position = projectionMatrix * p;
+            }`,
+          fragmentShader: `
+            uniform float strength;
+            varying vec3 n;
+            varying vec3 eye;
+            varying float h;
+            void main() {
+              float facing = abs(dot(normalize(n), normalize(eye)));
+              float axial = smoothstep(0.0, 0.22, h) * (1.0 - 0.55 * smoothstep(0.7, 1.0, h));
+              float alpha = smoothstep(0.03, 0.83, facing) * axial * strength;
+              gl_FragColor = vec4(1.0, 0.94, 0.79, alpha);
+            }`,
+          transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
+        }));
+        this.air.light = light;
+        this.air.cone = cone;
+        G.scene.add(light, light.target, cone);
+      }
+      this.air.sound = G.audio?.play?.('helicopter', { at: above, loop: true, volume: .65 });
+    }
+    const { aim, at: above, light, cone } = this.air;
+    const t = this.clock;
+    const scan = this.searching ? Math.min(32, this.radius * .47) : 6;
+    const x = at.x + Math.sin(t * .58) * scan, z = at.z + Math.cos(t * .42) * scan;
+    aim.lerp(new T.Vector3(x, G.world.height(x, z) + .18, z), 1 - Math.exp(-1.6 * dt));
+    above.set(aim.x + Math.sin(t * .35) * 18, aim.y + 46, aim.z + Math.cos(t * .35) * 18);
+    if (light) {
+      light.position.copy(above);
+      light.target.position.copy(aim);
+      cone.position.copy(above).lerp(aim, .5);
+      const len = above.distanceTo(aim);
+      cone.scale.set(len * .205, len, len * .205);
+      cone.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), above.clone().sub(aim).normalize());
+      cone.material.uniforms.strength.value = .03 + .085 * (G.sky?.night ?? 0);
+    }
+  }
+
+  stepUnit(u, p, at, seen) {
+    const { car } = u;
+    const here = point(p), ride = p.vehicle;
+    const d = distance(car.pos, here);
+    const ownSight = seen && sight(car.pos, here, 1.1, ride ? .75 : 1.18, 65);
+    const slow = Math.abs(ride?.speed ?? p.speed ?? 0) < 1.25;
+    const stopping = slow && d < (ride ? 12 : 14) && (!ride || u.index === 0 || this.level === 1);
+    const cover = this.level >= 4 && car.id === 'dobla' && d > 8 && d < 24;
+    // Held up in traffic or by a kerb: the last stretch is quicker on foot.
+    u.held = Math.abs(car.speed) < .8 ? u.held ?? this.clock : null;
+    const jammed = u.held !== null && this.clock - u.held > 4 && d < 75 && slow;
+    if (!u.foot && G.peds && this.clock > (u.shaken ?? 0) && Math.abs(car.speed) < 3.1 && (ownSight && (stopping || cover) || jammed)) {
+      const exit = car.point(car.width / 2 + .65, 0, .4);
+      u.ped = this.spawnOfficer({ x: exit.x, z: exit.z, heading: car.heading });
+      if (u.ped) {
+        u.foot = true;
+        u.next = u.tyreTries = 0;
+        car.lawEmpty = true;
+        car.stop();
+        car.door?.('fl', true);
+        u.ped.say?.('Police! Stop right there.');
+      }
+    }
+    if (u.foot && !live(u.ped)) {
+      // He stays where he fell; the car goes on with another at the wheel.
+      car.lawEmpty = u.foot = u.boarding = false;
+      u.shaken = this.clock + 12;
+      u.ped = null;
+      // Those left far behind are cleared away.
+      for (const q of this.officers.filter((o) => !live(o) && !(distance(o.pos, G.player.pos) < 80))) {
+        this.officers.splice(this.officers.indexOf(q), 1);
+        q.remove?.();
+      }
+      u.phase = '';
+      u.next = 0;
+      car.door?.('fl', false);
+    }
+    if (u.foot) {
+      if (this.clock < u.next) return;
+      u.next = this.clock + .55;
+      const q = u.ped;
+      const space = distance(q.pos, here);
+      const canSee = seen && sight(q.pos, here, 1.5, ride ? .7 : 1.15, 42);
+      if (this.level >= 4 && canSee && space > 5 && this.clock > (u.fire ?? 0) && !slow) {
+        q.lookAt?.(p);
+        const tyre = ride && (u.tyreTries ?? 0) < 3 && (ride.punctured?.size ?? 0) < 2;
+        if (tyre) u.tyreTries = (u.tyreTries ?? 0) + 1;
+        G.combat?.officerShot?.(q, tyre ? ride : p, !!tyre);
+        u.fire = this.clock + 1.5;
+      } else if (!canSee || space > 2) q.walkTo?.(at.x, at.z, { run: true, straight: 50 });
+      if ((ride && Math.abs(ride.speed) > 5 || !seen) && (space > 34 || d > 39) && !u.boarding) {
+        const finish = () => {
+          if (!this.cars.includes(u) || u.ped !== q || !live(q)) return;
+          q.remove?.();
+          const i = this.officers.indexOf(q);
+          if (i >= 0) this.officers.splice(i, 1);
+          u.foot = u.boarding = false;
+          u.ped = null;
+          u.phase = '';
+          car.lawEmpty = false;
+          car.door?.('fl', false);
+        };
+        u.boarding = true;
+        Promise.resolve(q.enter?.(car, 0)).then(finish, () => { u.boarding = false; });
+      }
+      return;
+    }
+    let phase = seen ? 'pursue' : 'search';
+    if (seen && !ride && d < 8 && Math.abs(car.speed) < 3) phase = 'hold';
+    if (seen && ride && slow && d < 13 && this.level >= 2 && u.index > 0) phase = 'box';
+    if (ownSight && ride && !slow && this.level >= 3 && u.index === 0 && d < 20 && ride.local(car.pos.x, car.pos.z)[1] < -2) phase = 'ram';
+    if (phase === u.phase && this.clock < u.next) return;
+    const changed = phase !== u.phase;
+    u.phase = phase;
+    u.next = this.clock + (phase === 'search' ? 5.7 : phase === 'box' ? 1.15 : 2.8);
+    if (phase === 'hold') car.stop();
+    else if (phase === 'search') {
+      if (changed) car.drive({ to: at, style: 'fast', speed: 15 });
+      else {
+        const a = this.clock * .39 + u.index * 2.4;
+        const r = this.radius * .76;
+        const n = G.world.nearestRoad(at.x + Math.sin(a) * r, at.z + Math.cos(a) * r);
+        car.drive({ to: n ?? at, style: 'fast', speed: 13 });
+      }
+    } else if (phase === 'box') {
+      const sign = u.index % 2 ? 1 : -1;
+      const end = ride.point(sign * 2.1, 0, sign * (ride.length + .6));
+      car.drive({ to: end, style: 'chase', speed: 6 });
+    } else if (phase === 'ram') {
+      if (!changed && car.pilot) return;
+      const target = { vehicle: ride, get pos() { return ride.point(0, 0, 6); } };
+      car.drive({ target, style: 'chase' });
+    } else if (changed || !car.pilot || car.pilot.target !== p || u.level !== this.level) {
+      u.level = this.level;
+      car.drive({ target: p, style: 'chase', speed: this.level === 1 ? 17 : undefined });
+    }
+  }
+
+  enforce(p, at) {
+    const v = p.vehicle;
+    if (v && G.world?.nearestRoad) {
+      const n = G.world.nearestRoad(at.x, at.z);
+      const prev = this.traffic;
+      this.traffic = n && { n, at: { x: at.x, z: at.z }, v };
+      if (n && n.d <= n.road.width * .55 && Math.abs(v.speed) > (LIMIT[n.road.cls] ?? 10) + 5) this.report('speed');
+      if (prev?.v === v && Math.abs(v.speed) > 3 && G.world.signalAt?.size) {
+        const r = prev.n.road;
+        const end = (at.x - prev.at.x) * prev.n.tx + (at.z - prev.at.z) * prev.n.tz > 0;
+        const line = end ? r.length - 5 : 5;
+        const behind = end ? prev.n.s < line && prev.n.s > line - 12 : prev.n.s > line && prev.n.s < line + 12;
+        const [x, z, tx, tz] = along(r, clamp(line, 0, r.length));
+        const front = ((at.x - x) * tx + (at.z - z) * tz) * (end ? 1 : -1);
+        const lateral = Math.abs((at.x - x) * tz - (at.z - z) * tx);
+        if (r.length > 12 && behind && front >= 0 && lateral < r.width * .58 &&
+            ['red', 'ready'].includes(signalState(r.id, end ? r.b : r.a))) this.report('red');
+      }
+    } else {
+      this.traffic = null;
+      const weapon = G.combat?.weapon;
+      if (weapon === 'pistol' || weapon === 'shotgun') this.report('weapon');
+      const yard = G.places?.warehouse, gate = G.places?.factory_gate;
+      const zone = G.world?.restricted?.find?.((b) => inBox(at.x, at.z, b));
+      const surface = G.world.surface?.(at.x, at.z);
+      const serviceYard = yard && gate && distance(at, yard) < 12 && distance(at, gate) > 14 &&
+        [SURF.yard, SURF.apron, SURF.concrete].includes(surface);
+      if ((zone || serviceYard) && !G.missions?.active) this.report('trespass');
+    }
+  }
+
+  release(b) {
+    if (this.booking !== b) return;
+    this.booking = null;
+    b.player.control?.(true);
+  }
+
+  async book(p) {
+    const b = { player: p, epoch: this.epoch };
+    this.booking = b;
+    const same = () => b.epoch === this.epoch && G.player === p;
+    const valid = () => this.booking === b && same();
+    const amount = fine[this.level];
+    try {
+      if (p.vehicle) p.exit?.();
+      p.control?.(false);
+      p.play?.('hands_up', { loop: true });
+      G.ui?.subtitle?.('Police officer', 'Hands where I can see them. We’ll talk at the station.', 3);
+      const screen = G.menu?.busted ?? G.ui?.busted;
+      if (screen) await screen();
+      if (!valid()) return;
+      await G.ui?.fade?.(true, .65);
+      if (!valid()) {
+        G.ui?.fade?.(false, .3);
+        return;
+      }
+      p.crouching = false;
+      p.play?.('idle');
+      const station = G.places?.police;
+      if (station) p.teleport?.(station.x, station.z, station.heading);
+      for (const id of Object.keys(G.combat?.weapons ?? {})) if (id !== 'fists') G.combat.take(id);
+      const paid = Math.min(amount, Math.max(0, G.econ?.balance ?? 0));
+      if (paid > 0) G.econ?.spend?.(paid, 'Police fine');
+      const unpaid = amount - paid;
+      if (unpaid && G.state) {
+        G.state.flags ??= {};
+        G.state.flags.unpaidPoliceFines = (G.state.flags.unpaidPoliceFines ?? 0) + unpaid;
+      }
+      this.clean();
+      // Before the news: a mission that starts over takes the controls for itself.
+      this.release(b);
+      G.emit('arrested', { fine: amount, paid, unpaid });
+      await G.ui?.fade?.(false, .75);
+      if (!same()) return;
+      G.ui?.notify?.(`Fine: ${money(amount)}${unpaid ? ` · Outstanding: ${money(unpaid)}` : ''}. Weapons confiscated.`, { title: 'Released', seconds: 6 });
+      G.ui?.subtitle?.('Duty officer', 'The çay is free. Try to make that the only reason you come back.', 5);
+      G.audio?.play?.('tea_glass', { at: p.pos });
+    } finally {
+      this.release(b);
+    }
+  }
+
+  update(dt) {
+    this.clock += dt;
+    const p = G.player;
+    if (!live(p) || this.booking || !G.world) return;
+    const at = point(p);
+    this.tickCalls(dt);
+    this.scan -= dt;
+    if (this.scan <= 0) {
+      this.scan = .15;
+      this.enforce(p, at);
+      const outfit = G.state?.chars?.[p.id ?? G.state?.char]?.outfit;
+      if (this.outfit != null && outfit !== this.outfit) this.disguise('clothes', 8);
+      this.outfit = outfit;
+    }
+    if (!this.level) { this.patrolArea(at); return; }
+    this.lastSeen ??= { x: at.x, z: at.z };
+    if (this.level === 5) this.airSupport(this.searching ? this.lastSeen : at, dt);
+    const seen = this.seen(at);
+    if (seen) this.mark(at);
+    else {
+      this.searching = true;
+      this.hidden += dt;
+      this.radius = Math.min(125, 24 + this.hidden * 3.1);
+      this.evading = this.hidden >= 1.8;
+      this.losing = this.evading ? clamp((this.hidden + this.bonus) / (16 + this.level * 5), 0, 1) : 0;
+      if (this.losing >= 1) {
+        this.clear();
+        G.ui?.notify?.('You lost the police.', { title: 'All clear', seconds: 4 });
+        return;
+      }
+    }
+    for (let i = this.cars.length - 1; i >= 0; i--) {
+      const u = this.cars[i];
+      if (!live(u.car)) { this.cars.splice(i, 1); this.dropUnit(u); }
+    }
+    if (this.cars.length >= this.level) this.short = null;
+    if (this.cars.length < this.level && this.clock >= this.dispatch && (!this.evading || this.hidden < 5)) {
+      this.dispatch = this.clock + (this.cars.length ? 2 : 1);
+      this.unit(this.lastSeen);
+    }
+    if (seen && this.level >= 3) this.blockade(at, p);
+    if (this.blocks.length && this.blocks.every((v) => distance(v.pos, this.lastSeen) > 200 || !live(v))) this.dropBlocks();
+    for (const u of this.cars) this.stepUnit(u, p, this.lastSeen, seen);
+    const near = this.officers.some((q) => live(q) && !q.vehicle && sight(q.pos, at, 1.5, .9, p.vehicle ? 5 : 3.2));
+    const carNear = this.cars.some(({ car }) => sight(car.pos, at, 1, .9, 9.5));
+    if (seen && (near || carNear) && !this.warned) {
+      this.warned = this.clock || .001;
+      G.ui?.subtitle?.('Police', this.level === 1 ? 'Pull over and stay where you are.' : 'Stop! Hands where we can see them.', 3);
+      G.ui?.help?.('Stop and surrender, or get out of sight.', 4);
+    }
+    if (p.enabled !== false && seen && (near || carNear && (!G.peds || p.vehicle)) && Math.abs(p.vehicle?.speed ?? p.speed ?? 0) < .65 && !G.input?.down?.('attack')) {
+      this.comply += dt;
+      if (this.comply >= (near ? 2.1 : 4)) this.book(p).catch((error) => console.error('Police booking', error));
+    } else this.comply = 0;
+  }
+}

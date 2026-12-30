@@ -1,0 +1,731 @@
+[
+  {
+    "name": "step_asphalt",
+    "file": "step_asphalt_1.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_concrete_000.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.95
+  },
+  {
+    "name": "step_asphalt",
+    "file": "step_asphalt_2.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_concrete_001.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.05
+  },
+  {
+    "name": "step_asphalt",
+    "file": "step_asphalt_3.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_concrete_002.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.45
+  },
+  {
+    "name": "step_asphalt",
+    "file": "step_asphalt_4.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_concrete_003.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.95
+  },
+  {
+    "name": "step_paved",
+    "file": "step_paved_1.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_concrete_000.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.95
+  },
+  {
+    "name": "step_paved",
+    "file": "step_paved_2.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_concrete_001.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.15
+  },
+  {
+    "name": "step_paved",
+    "file": "step_paved_3.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_concrete_002.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.35
+  },
+  {
+    "name": "step_paved",
+    "file": "step_paved_4.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_concrete_003.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.95
+  },
+  {
+    "name": "step_grass",
+    "file": "step_grass_1.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_grass_000.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.95
+  },
+  {
+    "name": "step_grass",
+    "file": "step_grass_2.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_grass_001.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.15
+  },
+  {
+    "name": "step_grass",
+    "file": "step_grass_3.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_grass_002.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.05
+  },
+  {
+    "name": "step_grass",
+    "file": "step_grass_4.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_grass_003.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.25
+  },
+  {
+    "name": "step_snow",
+    "file": "step_snow_1.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_snow_000.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.99
+  },
+  {
+    "name": "step_snow",
+    "file": "step_snow_2.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_snow_001.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.99
+  },
+  {
+    "name": "step_snow",
+    "file": "step_snow_3.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_snow_002.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.04
+  },
+  {
+    "name": "step_snow",
+    "file": "step_snow_4.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_snow_003.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.09
+  },
+  {
+    "name": "step_tile",
+    "file": "step_tile_1.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_concrete_000.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.35
+  },
+  {
+    "name": "step_tile",
+    "file": "step_tile_2.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_concrete_001.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.05
+  },
+  {
+    "name": "step_tile",
+    "file": "step_tile_3.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_concrete_002.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.25
+  },
+  {
+    "name": "step_tile",
+    "file": "step_tile_4.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/footstep_concrete_003.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.35
+  },
+  {
+    "name": "land",
+    "file": "land.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactSoft_heavy_001.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.27
+  },
+  {
+    "name": "crash_small",
+    "file": "crash_small.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactMetal_medium_000.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.25
+  },
+  {
+    "name": "crash_medium",
+    "file": "crash_medium.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactPlate_heavy_000.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.13
+  },
+  {
+    "name": "crash_big",
+    "file": "crash_big.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactPlate_heavy_004.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.09
+  },
+  {
+    "name": "glass",
+    "file": "glass.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactGlass_heavy_001.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.04
+  },
+  {
+    "name": "punch",
+    "file": "punch.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactPunch_medium_001.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.15
+  },
+  {
+    "name": "punch_heavy",
+    "file": "punch_heavy.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactPunch_heavy_000.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.05
+  },
+  {
+    "name": "block",
+    "file": "block.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactSoft_medium_001.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.05
+  },
+  {
+    "name": "bat_hit",
+    "file": "bat_hit.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactWood_heavy_003.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.65
+  },
+  {
+    "name": "empty",
+    "file": "empty.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactTin_medium_004.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.95
+  },
+  {
+    "name": "handbrake",
+    "file": "handbrake.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactMetal_light_002.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.25
+  },
+  {
+    "name": "school_bell",
+    "file": "school_bell.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactBell_heavy_001.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.25
+  },
+  {
+    "name": "simit_bell",
+    "file": "simit_bell.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactBell_heavy_004.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.05
+  },
+  {
+    "name": "ui_click",
+    "file": "ui_click.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactWood_light_002.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.25
+  },
+  {
+    "name": "ui_back",
+    "file": "ui_back.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactWood_light_000.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.85
+  },
+  {
+    "name": "ui_move",
+    "file": "ui_move.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactWood_light_003.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.75
+  },
+  {
+    "name": "ui_error",
+    "file": "ui_error.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactWood_medium_003.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.85
+  },
+  {
+    "name": "ui_lose",
+    "file": "ui_lose.m4a",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "original": "sfx/kenney/impact-sounds/Audio/impactWood_medium_001.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.15
+  },
+  {
+    "name": "door_open",
+    "file": "door_open_1.m4a",
+    "source": "https://kenney.nl/assets/rpg-audio",
+    "original": "sfx/kenney/rpg-audio/Audio/doorOpen_1.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.9
+  },
+  {
+    "name": "door_open",
+    "file": "door_open_2.m4a",
+    "source": "https://kenney.nl/assets/rpg-audio",
+    "original": "sfx/kenney/rpg-audio/Audio/doorOpen_2.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.26
+  },
+  {
+    "name": "door_close",
+    "file": "door_close_1.m4a",
+    "source": "https://kenney.nl/assets/rpg-audio",
+    "original": "sfx/kenney/rpg-audio/Audio/doorClose_1.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.13
+  },
+  {
+    "name": "door_close",
+    "file": "door_close_2.m4a",
+    "source": "https://kenney.nl/assets/rpg-audio",
+    "original": "sfx/kenney/rpg-audio/Audio/doorClose_4.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.05
+  },
+  {
+    "name": "explosion",
+    "file": "explosion.m4a",
+    "source": "https://kenney.nl/assets/sci-fi-sounds",
+    "original": "sfx/kenney/sci-fi-sounds/Audio/explosionCrunch_001.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.05
+  },
+  {
+    "name": "tavla",
+    "file": "tavla_1.m4a",
+    "source": "https://kenney.nl/assets/casino-audio",
+    "original": "sfx/kenney/casino-audio/Audio/dice-throw-1.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.03
+  },
+  {
+    "name": "tavla",
+    "file": "tavla_2.m4a",
+    "source": "https://kenney.nl/assets/casino-audio",
+    "original": "sfx/kenney/casino-audio/Audio/dice-throw-2.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.92
+  },
+  {
+    "name": "tavla",
+    "file": "tavla_3.m4a",
+    "source": "https://kenney.nl/assets/casino-audio",
+    "original": "sfx/kenney/casino-audio/Audio/dice-throw-3.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.12
+  },
+  {
+    "name": "tea_glass",
+    "file": "tea_glass.m4a",
+    "source": "https://kenney.nl/assets/interface-sounds",
+    "original": "sfx/kenney/interface-sounds/Audio/glass_001.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.15
+  },
+  {
+    "name": "ui_ok",
+    "file": "ui_ok.m4a",
+    "source": "https://kenney.nl/assets/interface-sounds",
+    "original": "sfx/kenney/interface-sounds/Audio/glass_003.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.15
+  },
+  {
+    "name": "ui_win",
+    "file": "ui_win.m4a",
+    "source": "https://kenney.nl/assets/interface-sounds",
+    "original": "sfx/kenney/interface-sounds/Audio/glass_004.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.09
+  },
+  {
+    "name": "message",
+    "file": "message.m4a",
+    "source": "https://kenney.nl/assets/interface-sounds",
+    "original": "sfx/kenney/interface-sounds/Audio/glass_005.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.45
+  },
+  {
+    "name": "pickup",
+    "file": "pickup.m4a",
+    "source": "https://kenney.nl/assets/interface-sounds",
+    "original": "sfx/kenney/interface-sounds/Audio/glass_006.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -19.85
+  },
+  {
+    "name": "cash",
+    "file": "cash.m4a",
+    "source": "coins 01.wav by Anthousai: https://freesound.org/people/Anthousai/sounds/336570",
+    "original": "sfx/openverse-cc0/coins-pouring__coins-01__a4e703.mp3",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.02
+  },
+  {
+    "name": "fire",
+    "file": "fire.m4a",
+    "source": "Fire Crackling 01.wav by kingsrow: https://freesound.org/people/kingsrow/sounds/181563",
+    "original": "sfx/openverse-cc0/fire-crackling__Fire-Crackling-01__166449.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.16
+  },
+  {
+    "name": "thunder_near",
+    "file": "thunder_near.m4a",
+    "source": "Thunder by Fission9: https://freesound.org/people/Fission9/sounds/465314",
+    "original": "sfx/openverse-cc0/thunder__Thunder__79b7d9.mp3",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.2
+  },
+  {
+    "name": "thunder_far",
+    "file": "thunder_far.m4a",
+    "source": "Thunder by Fission9: https://freesound.org/people/Fission9/sounds/465314",
+    "original": "sfx/openverse-cc0/thunder__Thunder__79b7d9.mp3",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.11
+  },
+  {
+    "name": "market",
+    "file": "market.m4a",
+    "source": "120908-1835-FG-TdS-Obermarkt.wav by blaukreuz: https://freesound.org/people/blaukreuz/sounds/165178",
+    "original": "ears/dl/market_165178.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.04
+  },
+  {
+    "name": "crickets",
+    "file": "crickets.m4a",
+    "source": "cricket night ambience lebanon pine forest .wav by The_Sound_Side: https://freesound.org/people/The_Sound_Side/sounds/580353",
+    "original": "ears/dl/crickets_580353.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.02
+  },
+  {
+    "name": "sparrows",
+    "file": "sparrows.m4a",
+    "source": "Sparrows.WAV by otad: https://freesound.org/people/otad/sounds/266601",
+    "original": "ears/dl/sparrows_266601.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.07
+  },
+  {
+    "name": "doves",
+    "file": "doves.m4a",
+    "source": "Dove.wav by Rehanjo: https://freesound.org/people/Rehanjo/sounds/593598",
+    "original": "ears/dl/doves_593598.mp3",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.11
+  },
+  {
+    "name": "road",
+    "file": "road.m4a",
+    "source": "XY_City hum_Night_River_ambience.wav by softwalls: https://freesound.org/people/softwalls/sounds/385104",
+    "original": "ears/dl/road_385104.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.02
+  },
+  {
+    "name": "rain",
+    "file": "rain.m4a",
+    "source": "Summer rain on quiet city street by tarasyoung: https://freesound.org/people/tarasyoung/sounds/399685",
+    "original": "ears/dl/rain_399685.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.03
+  },
+  {
+    "name": "rain_heavy",
+    "file": "rain_heavy.m4a",
+    "source": "EXT Rainy London street.wav by deleted_user_2104797: https://freesound.org/people/deleted_user_2104797/sounds/330290",
+    "original": "ears/dl/rain_330290.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.07
+  },
+  {
+    "name": "wind",
+    "file": "wind.m4a",
+    "source": "26.07.17- Wind in Tree Leaves by Valerie-Vivegnis: https://freesound.org/people/Valerie-Vivegnis/sounds/865353",
+    "original": "ears/dl/wind_865353.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.07
+  },
+  {
+    "name": "field",
+    "file": "field.m4a",
+    "source": "Field ambience 01.wav by szelestamas: https://freesound.org/people/szelestamas/sounds/620099",
+    "original": "ears/dl/field_620099.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.02
+  },
+  {
+    "name": "skid",
+    "file": "skid.m4a",
+    "source": "Nissan Maxima burnout (04-25-2009).wav by audible-edge: https://freesound.org/people/audible-edge/sounds/71740",
+    "original": "ears/dl/skid_71740.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.04
+  },
+  {
+    "name": "fountain",
+    "file": "fountain.m4a",
+    "source": "Village_foutain-2.WAV by Sindbad13: https://freesound.org/people/Sindbad13/sounds/629951",
+    "original": "ears/dl/fountain_629951.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.01
+  },
+  {
+    "name": "playground",
+    "file": "playground.m4a",
+    "source": "Distant suburban children playing nature sounds.wav by myserval: https://freesound.org/people/myserval/sounds/274988",
+    "original": "ears/dl/schoolyard_274988.mp3",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.04
+  },
+  {
+    "name": "bus_doors",
+    "file": "bus_doors.m4a",
+    "source": "bus door by zombiechick: https://freesound.org/people/zombiechick/sounds/380320",
+    "original": "ears/dl/bus_doors_380320.mp3",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.11
+  },
+  {
+    "name": "tyre_roll",
+    "file": "tyre_roll.m4a",
+    "source": "Car interior driving 02.wav by Daphne_in_Wonderland: https://freesound.org/people/Daphne_in_Wonderland/sounds/383476",
+    "original": "ears/dl/tyre_roll_383476.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -19.97
+  },
+  {
+    "name": "tyre_gravel",
+    "file": "tyre_gravel.m4a",
+    "source": "Tires on Gravel Road 2 by OBXJohn: https://freesound.org/people/OBXJohn/sounds/251662",
+    "original": "ears/dl/tyre_gravel_251662.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -19.99
+  },
+  {
+    "name": "tyre_wet",
+    "file": "tyre_wet.m4a",
+    "source": "Hard Rain in Moving Car.wav by eRobb4: https://freesound.org/people/eRobb4/sounds/344464",
+    "original": "ears/dl/tyre_wet_344464.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.22
+  },
+  {
+    "name": "rain_roof",
+    "file": "rain_roof.m4a",
+    "source": "rain_on_car_roof_inside.flac by JohanHauskater: https://freesound.org/people/JohanHauskater/sounds/679357",
+    "original": "ears/dl/rain_roof_679357.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -19.81
+  },
+  {
+    "name": "teahouse",
+    "file": "teahouse.m4a",
+    "source": "Coffee Shop Chatter by bvsowle: https://freesound.org/people/bvsowle/sounds/457895",
+    "original": "ears/dl/teahouse_457895.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.01
+  },
+  {
+    "name": "station",
+    "file": "station.m4a",
+    "source": "Train Station BG, Huge Stone Building by CHallSmith: https://freesound.org/people/CHallSmith/sounds/870564",
+    "original": "ears/dl/station_870564.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20.02
+  },
+  {
+    "name": "industry",
+    "file": "industry.m4a",
+    "source": "Factory.wav by XiiiSamples: https://freesound.org/people/XiiiSamples/sounds/382269",
+    "original": "ears/dl/industry_382269.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -19.99
+  },
+  {
+    "name": "lodos",
+    "file": "lodos.m4a",
+    "source": "Very strong gusts of wind New Years Day England. by mudflea2: https://freesound.org/people/mudflea2/sounds/784275",
+    "original": "ears/dl/lodos_784275.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -19.98
+  },
+  {
+    "name": "doves",
+    "file": "doves_2.m4a",
+    "source": "dove calling with out other side noise by idreesbari: https://freesound.org/people/idreesbari/sounds/517526",
+    "original": "ears/dl/doves_517526.mp3",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.09
+  },
+  {
+    "name": "playground",
+    "file": "playground_2.m4a",
+    "source": "SFX high school playground distant 02-01.wav by nickpursehouse: https://freesound.org/people/nickpursehouse/sounds/132855",
+    "original": "ears/dl/playground_2_132855.mp3",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.03
+  },
+  {
+    "name": "tractor_idle",
+    "file": "tractor_idle.m4a",
+    "source": "Tractor - Lamborghini by Vrymaa: https://freesound.org/people/Vrymaa/sounds/737779",
+    "original": "ears/dl/tractor_737779.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -19.95
+  },
+  {
+    "name": "tractor_pull",
+    "file": "tractor_pull.m4a",
+    "source": "Tractor - Lamborghini by Vrymaa: https://freesound.org/people/Vrymaa/sounds/737779",
+    "original": "ears/dl/tractor_737779.mp3",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -19.96
+  },
+  {
+    "name": "car_horn",
+    "file": "car_horn.m4a",
+    "source": "Car_horn_long.wav by deleted_user_2104797: https://freesound.org/people/deleted_user_2104797/sounds/164627",
+    "original": "ears/dl/horn_164627.mp3",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  }
+]

@@ -1,0 +1,376 @@
+{
+  "glb": "props.glb",
+  "atlasSize": 2048,
+  "textures": {
+    "col": "../../tex/city/atlas_col.webp",
+    "nor": "../../tex/city/atlas_nor.webp",
+    "arm": "../../tex/city/atlas_arm.webp"
+  },
+  "tileCount": 37,
+  "models": {
+    "aircon_unit": {
+      "sizeM": [
+        0.694,
+        0.805,
+        0.326
+      ],
+      "wallBack": true,
+      "nearTris": 1409,
+      "farTris": 141,
+      "source": "polyhaven-exterior_aircon_unit",
+      "sourceUrl": "https://polyhaven.com/a/exterior_aircon_unit",
+      "licence": "CC0 1.0",
+      "author": "Monsta3D"
+    },
+    "satellite_dish": {
+      "sizeM": [
+        0.612,
+        0.85,
+        0.751
+      ],
+      "wallBack": true,
+      "nearTris": 1410,
+      "farTris": 141,
+      "source": "objaverse-sat_dish_whostea",
+      "sourceUrl": "https://sketchfab.com/3d-models/satellite-dish-c40081238c7645009a1a883803eba786",
+      "licence": "Creative Commons Attribution",
+      "author": "Whostea"
+    },
+    "satellite_dish_weathered": {
+      "sizeM": [
+        0.93,
+        0.902,
+        0.954
+      ],
+      "wallBack": false,
+      "nearTris": 1409,
+      "farTris": 141,
+      "source": "objaverse-sat_dish_rusty",
+      "sourceUrl": "https://sketchfab.com/3d-models/rusty-house-satellite-dish-929f056abe02416da19d7b1aa805d235",
+      "licence": "Creative Commons Attribution",
+      "author": "TomasKiniulis"
+    },
+    "awning_fabric": {
+      "sizeM": [
+        3.4,
+        0.723,
+        0.855
+      ],
+      "wallBack": true,
+      "nearTris": 832,
+      "farTris": 141,
+      "source": "objaverse-awning_mir",
+      "sourceUrl": "https://sketchfab.com/3d-models/awning-a3cd8618bb91405fb8e475689690f537",
+      "licence": "Creative Commons Attribution",
+      "author": "Mirandanimator"
+    },
+    "awning_canopy": {
+      "sizeM": [
+        3.8,
+        0.388,
+        1.155
+      ],
+      "wallBack": true,
+      "nearTris": 466,
+      "farTris": 141,
+      "source": "objaverse-awning_shop",
+      "sourceUrl": "https://sketchfab.com/3d-models/shop-awning-e8720eef53cc4202a44657e28dfbda96",
+      "licence": "Creative Commons Attribution",
+      "author": "Nodeaxis Interactive"
+    },
+    "solar_water_heater": {
+      "sizeM": [
+        1.347,
+        1.444,
+        1.276
+      ],
+      "wallBack": false,
+      "nearTris": 1193,
+      "farTris": 183,
+      "source": "composite(objaverse-solar_panel_aero+objaverse-water_tank_naves)",
+      "sourceUrl": "https://sketchfab.com/3d-models/8f094196d83e43fb9865df4c7501a930 + https://sketchfab.com/3d-models/6c658096fcf5417da204211bedec201f",
+      "licence": "CC BY 4.0",
+      "author": "aero3d.ua + naves (assembled in Blender)"
+    },
+    "chimney_brick": {
+      "sizeM": [
+        0.801,
+        1.35,
+        0.801
+      ],
+      "wallBack": false,
+      "nearTris": 1410,
+      "farTris": 135,
+      "source": "objaverse-chimney_quad",
+      "sourceUrl": "https://sketchfab.com/3d-models/quad-pitched-chimney-87ad1446e04b45f59b71a8cde0a2407a",
+      "licence": "Creative Commons Attribution",
+      "author": "mbhplc"
+    },
+    "chimney_pipe": {
+      "sizeM": [
+        0.434,
+        1.25,
+        0.439
+      ],
+      "wallBack": false,
+      "nearTris": 1410,
+      "farTris": 141,
+      "source": "objaverse-chimney_pipe",
+      "sourceUrl": "https://sketchfab.com/3d-models/chimney-metal-pipe-e62f62684b614e38998b890a974e1820",
+      "licence": "Creative Commons Attribution",
+      "author": "RubaQewar"
+    },
+    "rubbish_container": {
+      "sizeM": [
+        1.84,
+        1.347,
+        1.162
+      ],
+      "wallBack": false,
+      "nearTris": 1410,
+      "farTris": 141,
+      "source": "objaverse-garbage_bin_kub",
+      "sourceUrl": "https://sketchfab.com/3d-models/garbage-bin-f2d30a742e3243b5b702512246376ee8",
+      "licence": "Creative Commons Attribution",
+      "author": "kubassa"
+    },
+    "trash_can": {
+      "sizeM": [
+        0.773,
+        0.9,
+        0.551
+      ],
+      "wallBack": false,
+      "nearTris": 1410,
+      "farTris": 141,
+      "source": "polyhaven-metal_trash_can",
+      "sourceUrl": "https://polyhaven.com/a/metal_trash_can",
+      "licence": "CC0 1.0",
+      "author": "GurJas Studios"
+    },
+    "park_bench": {
+      "sizeM": [
+        1.153,
+        0.88,
+        0.491
+      ],
+      "wallBack": false,
+      "nearTris": 630,
+      "farTris": 141,
+      "source": "polyhaven-painted_wooden_bench",
+      "sourceUrl": "https://polyhaven.com/a/painted_wooden_bench",
+      "licence": "CC0 1.0",
+      "author": "Kirill Sannikov"
+    },
+    "picnic_table": {
+      "sizeM": [
+        2.285,
+        0.76,
+        3.079
+      ],
+      "wallBack": false,
+      "nearTris": 1410,
+      "farTris": 141,
+      "source": "polyhaven-wooden_picnic_table",
+      "sourceUrl": "https://polyhaven.com/a/wooden_picnic_table",
+      "licence": "CC0 1.0",
+      "author": "Ulan Cabanilla"
+    },
+    "playground_slide": {
+      "sizeM": [
+        1.396,
+        3.4,
+        4.001
+      ],
+      "wallBack": false,
+      "nearTris": 1409,
+      "farTris": 141,
+      "source": "objaverse-play_nuf2",
+      "sourceUrl": "https://sketchfab.com/3d-models/playground-0762f5f9fc244f5dbe86498172c50813",
+      "licence": "Creative Commons Attribution",
+      "author": "Deshan"
+    },
+    "playground_swings": {
+      "sizeM": [
+        6.215,
+        2.401,
+        2.923
+      ],
+      "wallBack": false,
+      "nearTris": 1408,
+      "farTris": 139,
+      "source": "objaverse-play_nuf1",
+      "sourceUrl": "https://sketchfab.com/3d-models/playground-c5075f4e4a534969ab19fd49564f65d2",
+      "licence": "Creative Commons Attribution",
+      "author": "Deshan"
+    },
+    "outdoor_gym_bars": {
+      "sizeM": [
+        1.717,
+        2.35,
+        3.782
+      ],
+      "wallBack": false,
+      "nearTris": 1409,
+      "farTris": 62,
+      "source": "objaverse-gym_monkeybar",
+      "sourceUrl": "https://sketchfab.com/3d-models/monkey-bar-834b87ebb97b446d88b4e8e369806d3b",
+      "licence": "Creative Commons Attribution",
+      "author": "Sarah Shahzad"
+    },
+    "street_lamp_park": {
+      "sizeM": [
+        0.692,
+        3.801,
+        0.377
+      ],
+      "wallBack": false,
+      "nearTris": 1410,
+      "farTris": 141,
+      "source": "polyhaven-street_lamp_01",
+      "sourceUrl": "https://polyhaven.com/a/street_lamp_01",
+      "licence": "CC0 1.0",
+      "author": "Josh Dean"
+    },
+    "bollard_metal": {
+      "sizeM": [
+        0.191,
+        0.85,
+        0.191
+      ],
+      "wallBack": false,
+      "nearTris": 1410,
+      "farTris": 140,
+      "source": "objaverse-bollard_fame",
+      "sourceUrl": "https://sketchfab.com/3d-models/street-bollard-9b9db79ae21c4e118423efae658e7fb7",
+      "licence": "Creative Commons Attribution",
+      "author": "Faheem Yusuf"
+    },
+    "bollard_concrete": {
+      "sizeM": [
+        0.262,
+        0.8,
+        0.264
+      ],
+      "wallBack": false,
+      "nearTris": 1410,
+      "farTris": 140,
+      "source": "objaverse-bollard_conc",
+      "sourceUrl": "https://sketchfab.com/3d-models/concrete-bollard-scan-01-retopologized-f475b7954bae4acdb00183171744aece",
+      "licence": "Creative Commons Attribution",
+      "author": "Kai Moisch"
+    },
+    "bus_shelter": {
+      "sizeM": [
+        3.849,
+        2.55,
+        1.627
+      ],
+      "wallBack": false,
+      "nearTris": 1419,
+      "farTris": 133,
+      "source": "objaverse-bus_victor",
+      "sourceUrl": "https://sketchfab.com/3d-models/bus-stop-1ff7401eb178451b94257d1f8f15fd62",
+      "licence": "Creative Commons Attribution",
+      "author": "Víctor Hernández"
+    },
+    "cafe_table_set": {
+      "sizeM": [
+        0.673,
+        0.778,
+        1.562
+      ],
+      "wallBack": false,
+      "nearTris": 1409,
+      "farTris": 141,
+      "source": "polyhaven-outdoor_table_chair_set_01",
+      "sourceUrl": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+      "licence": "CC0 1.0",
+      "author": "James Ray Cock"
+    },
+    "plastic_chair": {
+      "sizeM": [
+        0.616,
+        0.841,
+        0.6
+      ],
+      "wallBack": false,
+      "nearTris": 1410,
+      "farTris": 141,
+      "source": "polyhaven-plastic_monobloc_chair_01",
+      "sourceUrl": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+      "licence": "CC0 1.0",
+      "author": "Kuutti Siitonen"
+    },
+    "hedge_clipped": {
+      "sizeM": [
+        6.015,
+        1.155,
+        0.665
+      ],
+      "wallBack": false,
+      "nearTris": 1409,
+      "farTris": 141,
+      "source": "objaverse-hedge_ing",
+      "sourceUrl": "https://sketchfab.com/3d-models/hedge-96bfd9a2cb854f239c5b58ead1fb431d",
+      "licence": "Creative Commons Attribution",
+      "author": "Ingenuitee"
+    },
+    "hedge_block": {
+      "sizeM": [
+        1.142,
+        1.05,
+        1.453
+      ],
+      "wallBack": false,
+      "nearTris": 420,
+      "farTris": 141,
+      "source": "objaverse-hedge_sq",
+      "sourceUrl": "https://sketchfab.com/3d-models/square-hedge-bd335c9bb20a4cdc8d41960ea3e9b106",
+      "licence": "Creative Commons Attribution",
+      "author": "RBG_illustrations"
+    },
+    "cat_tabby": {
+      "sizeM": [
+        0.101,
+        0.28,
+        0.395
+      ],
+      "wallBack": false,
+      "nearTris": 1409,
+      "farTris": 141,
+      "source": "objaverse-cat_walk",
+      "sourceUrl": "https://sketchfab.com/3d-models/cat-walk-fc6e597a81ce4dc291dcca6a9e6888ba",
+      "licence": "Creative Commons Attribution",
+      "author": "Erina eka syaharani"
+    },
+    "dog_street": {
+      "sizeM": [
+        0.218,
+        0.58,
+        0.862
+      ],
+      "wallBack": false,
+      "nearTris": 1410,
+      "farTris": 141,
+      "source": "objaverse-dog_tim",
+      "sourceUrl": "https://sketchfab.com/3d-models/dog-a89b49b3d9c647a8805d8d5287f47f48",
+      "licence": "Creative Commons Attribution",
+      "author": "Yury Misiyuk"
+    },
+    "pigeon": {
+      "sizeM": [
+        0.104,
+        0.22,
+        0.255
+      ],
+      "wallBack": false,
+      "nearTris": 1410,
+      "farTris": 141,
+      "source": "objaverse-pigeon_tom3",
+      "sourceUrl": "https://sketchfab.com/3d-models/pigeon-3-4383b3f88d9646c7b2f336266eaad947",
+      "licence": "Creative Commons Attribution",
+      "author": "tomkranis"
+    }
+  }
+}

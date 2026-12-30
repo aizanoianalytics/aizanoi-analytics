@@ -1,0 +1,281 @@
+{
+ "kerem": {
+  "height": 1.76,
+  "sex": "male",
+  "age": 28,
+  "tris": 7522,
+  "farTris": 948,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "defne": {
+  "height": 1.65,
+  "sex": "female",
+  "age": 28,
+  "tris": 7972,
+  "farTris": 950,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "cengiz": {
+  "height": 1.78,
+  "sex": "male",
+  "age": 53,
+  "tris": 7612,
+  "farTris": 950,
+  "variants": []
+ },
+ "nermin": {
+  "height": 1.64,
+  "sex": "female",
+  "age": 58,
+  "tris": 8200,
+  "farTris": 950,
+  "variants": []
+ },
+ "rifat": {
+  "height": 1.73,
+  "sex": "male",
+  "age": 66,
+  "tris": 7076,
+  "farTris": 950,
+  "variants": []
+ },
+ "baris": {
+  "height": 1.74,
+  "sex": "male",
+  "age": 26,
+  "tris": 6740,
+  "farTris": 950,
+  "variants": []
+ },
+ "selma": {
+  "height": 1.68,
+  "sex": "female",
+  "age": 39,
+  "tris": 7812,
+  "farTris": 950,
+  "variants": []
+ },
+ "m_young": {
+  "height": 1.75,
+  "sex": "male",
+  "age": 22,
+  "tris": 7064,
+  "farTris": 950,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "m_young2": {
+  "height": 1.74,
+  "sex": "male",
+  "age": 24,
+  "tris": 7179,
+  "farTris": 949,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "m_hoodie": {
+  "height": 1.76,
+  "sex": "male",
+  "age": 25,
+  "tris": 7084,
+  "farTris": 950,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "m_adult": {
+  "height": 1.75,
+  "sex": "male",
+  "age": 44,
+  "tris": 6842,
+  "farTris": 950,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "m_adult2": {
+  "height": 1.74,
+  "sex": "male",
+  "age": 33,
+  "tris": 7199,
+  "farTris": 950,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "m_worker": {
+  "height": 1.76,
+  "sex": "male",
+  "age": 40,
+  "tris": 7500,
+  "farTris": 949,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "m_shop": {
+  "height": 1.73,
+  "sex": "male",
+  "age": 46,
+  "tris": 7318,
+  "farTris": 949,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "m_suit": {
+  "height": 1.76,
+  "sex": "male",
+  "age": 41,
+  "tris": 7426,
+  "farTris": 949,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "m_old": {
+  "height": 1.72,
+  "sex": "male",
+  "age": 68,
+  "tris": 7499,
+  "farTris": 950,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "m_old2": {
+  "height": 1.73,
+  "sex": "male",
+  "age": 62,
+  "tris": 6710,
+  "farTris": 950,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "m_fan": {
+  "height": 1.74,
+  "sex": "male",
+  "age": 32,
+  "tris": 6660,
+  "farTris": 949,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "m_police": {
+  "height": 1.78,
+  "sex": "male",
+  "age": 35,
+  "tris": 7799,
+  "farTris": 949,
+  "variants": []
+ },
+ "m_guard": {
+  "height": 1.76,
+  "sex": "male",
+  "age": 38,
+  "tris": 7258,
+  "farTris": 949,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "f_young": {
+  "height": 1.63,
+  "sex": "female",
+  "age": 22,
+  "tris": 7200,
+  "farTris": 949,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "f_young2": {
+  "height": 1.64,
+  "sex": "female",
+  "age": 25,
+  "tris": 7199,
+  "farTris": 950,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "f_adult": {
+  "height": 1.66,
+  "sex": "female",
+  "age": 40,
+  "tris": 7199,
+  "farTris": 949,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "f_scarf": {
+  "height": 1.65,
+  "sex": "female",
+  "age": 38,
+  "tris": 6766,
+  "farTris": 950,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "f_scarf2": {
+  "height": 1.63,
+  "sex": "female",
+  "age": 27,
+  "tris": 7399,
+  "farTris": 950,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "f_old": {
+  "height": 1.59,
+  "sex": "female",
+  "age": 72,
+  "tris": 7500,
+  "farTris": 950,
+  "variants": [
+   1,
+   2
+  ]
+ },
+ "f_suit": {
+  "height": 1.66,
+  "sex": "female",
+  "age": 41,
+  "tris": 7500,
+  "farTris": 950,
+  "variants": [
+   1,
+   2
+  ]
+ }
+}
