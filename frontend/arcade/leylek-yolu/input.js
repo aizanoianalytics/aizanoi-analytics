@@ -26,6 +26,9 @@ export class Input {
     this.ay = 0;
     this.pointer = null;
     this.touchFlap = false;
+    this.mouseFlap = false;
+    this.feel = 1;
+    this.tapAt = 0;
     this.callQueued = false;
     this.device = 'key';
     this.stick = stick;
@@ -61,8 +64,16 @@ export class Input {
     });
     addEventListener('blur', () => this.release());
     surface.addEventListener('pointerdown', (e) => {
-      if (!this.active || this.pointer || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (!this.active) return;
+      if (this.pointer || (e.pointerType === 'mouse' && e.button !== 0)) return;
       e.preventDefault();
+      // Two quick taps anywhere are a clatter.
+      const near = Math.hypot(e.clientX - this.tapX, e.clientY - this.tapY) < 60;
+      if (e.timeStamp - this.tapAt < 320 && near && !this.dragged) this.callQueued = true;
+      this.tapAt = e.timeStamp;
+      this.tapX = e.clientX;
+      this.tapY = e.clientY;
+      this.dragged = false;
       use(e.pointerType === 'mouse' ? 'mouse' : 'touch');
       try {
         surface.setPointerCapture(e.pointerId);
@@ -79,6 +90,7 @@ export class Input {
       let dx = e.clientX - p.x0,
         dy = e.clientY - p.y0;
       const l = Math.hypot(dx, dy);
+      if (l > 14) this.dragged = true;
       if (l > R * 1.25) {
         p.x0 += dx * (1 - (R * 1.25) / l);
         p.y0 += dy * (1 - (R * 1.25) / l);
@@ -86,7 +98,7 @@ export class Input {
         dy = e.clientY - p.y0;
       }
       const shape = (v) => {
-        const a = Math.min(1, Math.abs(v) / R);
+        const a = Math.min(1, (Math.abs(v) / R) * this.feel);
         return a < 0.09 ? 0 : Math.sign(v) * ((a - 0.09) / 0.91) ** 1.25;
       };
       p.x = shape(dx);
@@ -99,6 +111,13 @@ export class Input {
         stick.hidden = true;
       }
     };
+    // The right button flaps, also while the left one steers.
+    surface.addEventListener('mousedown', (e) => {
+      if (this.active && e.button === 2) this.mouseFlap = true;
+    });
+    addEventListener('mouseup', (e) => {
+      if (e.button === 2) this.mouseFlap = false;
+    });
     surface.addEventListener('pointerup', end);
     surface.addEventListener('pointercancel', end);
     surface.addEventListener('lostpointercapture', end);
@@ -118,6 +137,7 @@ export class Input {
     this.held.clear();
     this.pointer = null;
     this.touchFlap = false;
+    this.mouseFlap = false;
     this.callQueued = false;
     this.stick.hidden = true;
     this.ax = this.ay = 0;
@@ -128,9 +148,9 @@ export class Input {
       h = this.held;
     let x = (h.has('r') ? 1 : 0) - (h.has('l') ? 1 : 0),
       y = ((h.has('u') ? 1 : 0) - (h.has('d') ? 1 : 0)) * (this.invert ? -1 : 1),
-      flap = h.has('flap') || this.touchFlap;
+      flap = h.has('flap') || this.touchFlap || this.mouseFlap;
     const ease = (a, b, r) => (Math.abs(b - a) < r * dt ? b : a + Math.sign(b - a) * r * dt);
-    this.ax = ease(this.ax, x, x === 0 || Math.sign(x) !== Math.sign(this.ax) ? 7 : 3.6);
+    this.ax = ease(this.ax, x, x === 0 || Math.sign(x) !== Math.sign(this.ax) ? 7 : 3.6 * this.feel);
     this.ay = ease(this.ay, y, 5);
     x = this.ax;
     y = this.ay;

@@ -118,6 +118,10 @@ export class Hud {
     this.tipText = el('span', '', this.tip);
     this.target = null;
     this.toast = el('p', 'hud-toast', root);
+    this.lead = el('p', 'hud-lead', root);
+    this.found = el('div', 'hud-note', root);
+    this.foundName = el('b', '', this.found);
+    this.foundLine = el('span', '', this.found);
     this.arrow = svg('svg', { viewBox: '-20 -20 40 40', class: 'hud-arrow', 'aria-hidden': 'true' }, root);
     svg('path', { d: 'M-9-10L10 0-9 10-4 0Z' }, this.arrow);
     this.tiles = el('div', 'hud-tiles', root);
@@ -149,6 +153,14 @@ export class Hud {
       this.callBtn.b.classList.toggle('wanted', v === 'call');
     });
   }
+  /** A line in the secret notebook. */
+  note(name, line) {
+    this.foundName.textContent = name;
+    this.foundLine.textContent = line;
+    this.found.classList.remove('show');
+    void this.found.offsetWidth;
+    this.found.classList.add('show');
+  }
   plus(n) {
     this.gain.textContent = n > 0 ? `+${n}` : `−${-n}`;
     this.gain.className = `hud-gain ${n > 0 ? 'up' : 'down'}`;
@@ -165,7 +177,15 @@ export class Hud {
     );
   }
 
-  update(dt, f, scene, device) {
+  update(dt, f, scene, device, lead = null, circling = false) {
+    const whole = lead === null || Math.abs(lead) > 99 ? null : Math.round(lead);
+    this.#set('lead', whole, (v) => {
+      this.lead.classList.toggle('show', v !== null);
+      this.lead.classList.toggle('late', v < 0);
+      if (v !== null)
+        this.lead.textContent = `${Math.abs(v)} ${this.t.seconds} ${v < 0 ? this.t.behind : this.t.ahead}`;
+    });
+    this.#set('circling', circling, (v) => this.alt.classList.toggle('circling', v));
     if (this.toastT > 0) {
       this.toastT -= dt;
       if (this.toastT <= 0) this.toast.classList.remove('show');
@@ -242,7 +262,7 @@ export class Hud {
         const dir = Math.atan2(g.x - f.x, -(g.z - f.z)) - scene.cam.yaw,
           k = Math.atan2(Math.sin(dir), Math.cos(dir));
         const side = k > 0 ? 1 : -1;
-        this.arrow.style.transform = `translate(${side > 0 ? 'calc(100vw - 58px)' : '14px'},42vh) scaleX(${side})`;
+        this.arrow.style.transform = `translate(${side > 0 ? 'calc(100vw - 58px)' : '78px'},42vh) scaleX(${side})`;
       }
     }
     this.#set('arrow', show, (v) => this.arrow.classList.toggle('show', v));

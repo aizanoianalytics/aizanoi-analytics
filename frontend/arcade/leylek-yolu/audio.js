@@ -20,6 +20,11 @@ const MOOD = {
   toros: ['huseyni', 174.6],
   korfez: ['segah', 208],
   nil: ['hicaz', 196],
+  savan: ['nihavend', 185],
+  sina: ['hicaz', 208],
+  kapadokya: ['segah', 196],
+  kutahya: ['ussak', 220],
+  yuva: ['rast', 208],
   gunluk: ['rast', 208],
   gezinti: ['ussak', 185],
 };
@@ -525,7 +530,7 @@ export class Sound {
     const chase = f.world.eagles.some((e) => e.state === 'chase'),
       sp = Math.min(1, Math.max(0, (Math.hypot(f.vx, f.vz) - 16) / 34));
     to('climb', Math.min(1, Math.max(0, f.climbing / 8)));
-    to('danger', chase || f.air.storm ? 1 : 0);
+    to('danger', chase || (f.air.storm && f.air.storm.kind !== 'rain') ? 1 : 0);
     to('road', f.inRibbon ? 1 : 0);
     to('dusk', Math.max(0, (f.dayT - 0.8) * 5));
     this.windGain.gain.setTargetAtTime(0.05 + sp * 0.3, t, 0.12);
@@ -653,6 +658,83 @@ export class Sound {
         break;
       case 'night':
         [4, 3, 1, 0].forEach((d, i) => this.pluck(this.hz(d), now + i * 0.36, 0.42, 0, this.fxBus));
+        break;
+      case 'crown':
+        [7, 9, 11].forEach((d, i) => this.pluck(this.hz(d), now + i * 0.07, 0.3, 0.2, this.fxBus));
+        break;
+      case 'feast':
+        for (let i = 0; i < 12; i++) this.#burst(2600 + (i % 3) * 700, 12, 0.03, 0.5, 'bandpass', i * 0.045);
+        [2, 4, 7].forEach((d, i) => this.pluck(this.hz(d + 7), now + 0.2 + i * 0.08, 0.36, 0, this.fxBus));
+        break;
+      case 'bump':
+        this.#burst(120, 0.8, 0.3, 0.7, 'lowpass', 0, 1.8);
+        this.#burst(900, 2, 0.5, 0.16, 'bandpass', 0.05, 0.4);
+        break;
+      case 'firework':
+        this.#burst(90, 0.6, 0.7, 0.3, 'lowpass', 0.25, 0.5);
+        for (let i = 0; i < 7; i++) this.#burst(3200, 5, 0.03, 0.08, 'bandpass', 0.45 + i * 0.07);
+        break;
+      case 'shutter':
+        this.#burst(2400, 3, 0.03, 0.6);
+        this.#burst(1500, 3, 0.05, 0.5, 'bandpass', 0.09);
+        break;
+      case 'kedi': {
+        const o = c.createOscillator(),
+          b = c.createBiquadFilter(),
+          g = c.createGain();
+        o.type = 'sawtooth';
+        b.type = 'bandpass';
+        b.Q.value = 4;
+        o.frequency.setValueAtTime(520, now);
+        o.frequency.linearRampToValueAtTime(760, now + 0.18);
+        o.frequency.linearRampToValueAtTime(430, now + 0.75);
+        b.frequency.setValueAtTime(900, now);
+        b.frequency.linearRampToValueAtTime(2100, now + 0.25);
+        b.frequency.linearRampToValueAtTime(800, now + 0.75);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.42, now + 0.1);
+        g.gain.linearRampToValueAtTime(0.0001, now + 0.8);
+        o.connect(b);
+        b.connect(g);
+        g.connect(this.fxBus);
+        o.start(now);
+        o.stop(now + 0.85);
+        break;
+      }
+      case 'tribun':
+        // A crowd is noise that breathes, with a lot of hands in it.
+        this.#burst(900, 0.5, 3.4, 0.6, 'bandpass', 0, 1.3);
+        this.#burst(1500, 0.7, 2.6, 0.4, 'bandpass', 0.25, 0.8);
+        for (let i = 0; i < 40; i++) this.#burst(1700 + (i % 7) * 160, 4, 0.03, 0.22, 'bandpass', 0.2 + i * 0.062);
+        break;
+      case 'ziyaretci':
+        [0, 2, 4, 1, 7].forEach((d, i) => {
+          const o = c.createOscillator(),
+            g = c.createGain(),
+            t = now + i * 0.32;
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(this.hz(d + 7) * 0.98, t);
+          o.frequency.linearRampToValueAtTime(this.hz(d + 7), t + 0.08);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.24, t + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0008, t + 0.6);
+          o.connect(g);
+          g.connect(this.fxBus);
+          o.start(t);
+          o.stop(t + 0.65);
+        });
+        break;
+      case 'yaren':
+      case 'midas':
+        // Somebody clatters back.
+        for (let i = 0; i < 14; i++) this.#burst(1500 + (i % 2) * 300, 9, 0.04, 0.7, 'bandpass', 0.5 + i * 0.07);
+        [4, 7, 9, 11].forEach((d, i) => this.pluck(this.hz(d + 7), now + i * 0.1, 0.34, 0, this.fxBus));
+        break;
+      case 'hoca':
+      case 'hezarfen':
+      case 'flamingo':
+      case 'yeniyil':
+        [0, 4, 7, 9, 7, 11, 14].forEach((d, i) => this.pluck(this.hz(d + 7), now + i * 0.09, 0.34, 0, this.fxBus));
         break;
       case 'tap':
         this.pluck(this.hz(7), now, 0.22, 0, this.fxBus);

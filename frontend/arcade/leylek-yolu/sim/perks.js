@@ -11,6 +11,8 @@ export const PERKS = Object.freeze({
   misafir: { guests: 1.4 },
   erken: { daylight: 28 },
   inis: { landing: 0.45 },
+  firtina: { weather: 0.4 },
+  sofra: { feast: 2 },
 });
 export const PERK_IDS = Object.freeze(Object.keys(PERKS));
 
@@ -26,6 +28,8 @@ export function tally(owned) {
     dive: 1,
     guests: 1,
     landing: 1,
+    weather: 1,
+    feast: 1,
     daylight: 0,
   };
   for (const id of owned) {

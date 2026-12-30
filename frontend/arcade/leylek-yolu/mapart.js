@@ -1,9 +1,23 @@
 // The journey map: one painted scroll from the lake to the Nile, drawn on a
 // canvas behind real buttons. Two compositions, wide and tall.
 import { rng } from './sim/noise.js';
-import { drawStork } from './ornament.js';
+import { drawStork, leaf, tulip } from './ornament.js';
 
 export const STOPS = {
+  springWide: [
+    [0.87, 0.69],
+    [0.66, 0.57],
+    [0.5, 0.3],
+    [0.29, 0.5],
+    [0.12, 0.27],
+  ],
+  springTall: [
+    [0.68, 0.88],
+    [0.32, 0.7],
+    [0.69, 0.5],
+    [0.3, 0.31],
+    [0.66, 0.12],
+  ],
   wide: [
     [0.09, 0.27],
     [0.215, 0.43],
@@ -34,6 +48,13 @@ const REGION = [
   ['#a99bc0', '#8fa9b8', '#c6a5b4', '#d9c3b0'],
   ['#b3c78e', '#d9cf9a', '#c8b98a', '#a3bd97'],
   ['#ecc68f', '#e2ac7f', '#dd9d81', '#9cc07e'],
+];
+const SPRING = [
+  ['#e0bd66', '#d0a455', '#c7ab5e', '#e6cb7c'],
+  ['#c8705a', '#b85c50', '#d99a74', '#edc894'],
+  ['#f3dfc6', '#e8bfae', '#e59bb0', '#cfd08a'],
+  ['#8fbf62', '#a6cf6e', '#c9543f', '#e8c04c'],
+  ['#9cc873', '#7fb06a', '#e58fa0', '#b7d47a'],
 ];
 
 function path(c, pts, w, h) {
@@ -321,6 +342,121 @@ const ICON = [
   },
 ];
 
+ICON.push(
+  (c, s) => {
+    c.fillStyle = '#f2b54a';
+    c.beginPath();
+    c.arc(s * 0.2, s * 0.02, s * 0.42, 0, 7);
+    c.fill();
+    c.stroke();
+    c.lineWidth *= 3;
+    c.beginPath();
+    c.moveTo(-s * 0.1, s * 0.62);
+    c.quadraticCurveTo(-s * 0.16, s * 0.2, -s * 0.02, -s * 0.12);
+    c.moveTo(-s * 0.1, s * 0.2);
+    c.lineTo(-s * 0.4, -s * 0.14);
+    c.stroke();
+    c.lineWidth /= 3;
+    c.fillStyle = '#7c9148';
+    for (const [x, y, w] of [
+      [0.08, -0.22, 0.72],
+      [-0.42, -0.14, 0.4],
+    ]) {
+      c.beginPath();
+      c.ellipse(x * s, y * s, w * s, s * 0.17, 0, 0, 7);
+      c.fill();
+      c.stroke();
+    }
+    c.fillStyle = '#dcb45c';
+    c.fillRect(-s, s * 0.55, s * 2, s * 0.6);
+  },
+  (c, s) => {
+    for (const [x, w, h, k] of [
+      [-0.4, 0.5, 0.95, '#b85c50'],
+      [0.44, 0.56, 1.1, '#c8705a'],
+      [0.02, 0.5, 0.72, '#d98a62'],
+    ]) {
+      c.fillStyle = k;
+      c.beginPath();
+      c.moveTo((x - w) * s, s * 0.4);
+      for (const [u, v] of [
+        [-0.5, 0.62],
+        [-0.2, 0.7],
+        [0, 1],
+        [0.3, 0.74],
+        [0.6, 0.6],
+      ])
+        c.lineTo((x + w * u) * s, s * (0.4 - h * v));
+      c.lineTo((x + w) * s, s * 0.4);
+      c.closePath();
+      c.fill();
+      c.stroke();
+    }
+    c.fillStyle = '#2f68a6';
+    c.beginPath();
+    c.rect(-s, s * 0.36, s * 2, s * 0.8);
+    c.fill();
+    c.stroke();
+  },
+  (c, s) => {
+    const cols = ['#cf4430', '#f8f3e4', '#f0c25a', '#f8f3e4', '#cf4430'];
+    c.save();
+    c.beginPath();
+    c.moveTo(-s * 0.13, s * 0.36);
+    c.bezierCurveTo(-s * 0.3, s * 0.1, -s * 0.62, 0, -s * 0.56, -s * 0.34);
+    c.bezierCurveTo(-s * 0.5, -s * 0.86, s * 0.5, -s * 0.86, s * 0.56, -s * 0.34);
+    c.bezierCurveTo(s * 0.62, 0, s * 0.3, s * 0.1, s * 0.13, s * 0.36);
+    c.closePath();
+    c.stroke();
+    c.clip();
+    cols.forEach((k, i) => {
+      c.fillStyle = k;
+      c.beginPath();
+      c.ellipse(0, -s * 0.2, s * (0.6 - i * 0.125), s * 0.9, 0, 0, 7);
+      c.fill();
+      c.stroke();
+    });
+    c.restore();
+    c.fillStyle = '#a8713f';
+    c.beginPath();
+    c.rect(-s * 0.13, s * 0.48, s * 0.26, s * 0.2);
+    c.fill();
+    c.stroke();
+    for (const x of [-0.12, 0.12]) {
+      c.beginPath();
+      c.moveTo(x * s, s * 0.35);
+      c.lineTo(x * s, s * 0.5);
+      c.stroke();
+    }
+  },
+  (c, s) => {
+    // The tile city: a pointed panel with a tulip.
+    c.fillStyle = '#1a4a8f';
+    c.beginPath();
+    c.moveTo(-s * 0.5, s * 0.6);
+    c.lineTo(-s * 0.5, -s * 0.2);
+    c.quadraticCurveTo(-s * 0.46, -s * 0.6, 0, -s * 0.86);
+    c.quadraticCurveTo(s * 0.46, -s * 0.6, s * 0.5, -s * 0.2);
+    c.lineTo(s * 0.5, s * 0.6);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    leaf(c, 0, s * 0.5, s * 0.5, -0.5, '#2aa3a3');
+    leaf(c, 0, s * 0.5, s * 0.5, Math.PI + 0.5, '#2aa3a3');
+    tulip(c, 0, s * 0.36, s * 0.7, 0);
+  },
+  (c, s) => {
+    // Two on one nest.
+    for (const k of [-1, 1]) {
+      c.save();
+      c.translate(k * s * 0.27, s * 0.1);
+      c.scale(-k, 1);
+      ICON[0](c, s * 0.95);
+      c.restore();
+    }
+  },
+);
+
 export function paintIcon(c, size, index, done) {
   c.clearRect(0, 0, size, size);
   c.save();
@@ -354,13 +490,14 @@ export function paintIcon(c, size, index, done) {
   c.restore();
 }
 
-export function paintMap(canvas, w, h, dpr, reachedIndex, tall) {
+export function paintMap(canvas, w, h, dpr, reachedIndex, tall, spring = false) {
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   const c = canvas.getContext('2d');
   c.scale(dpr, dpr);
   const r = rng(41),
-    stops = STOPS[tall ? 'tall' : 'wide'];
+    stops = STOPS[spring ? (tall ? 'springTall' : 'springWide') : tall ? 'tall' : 'wide'],
+    last = stops.length - 1;
   const g = c.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, '#f3dfae');
   g.addColorStop(1, '#efcf98');
@@ -382,7 +519,31 @@ export function paintMap(canvas, w, h, dpr, reachedIndex, tall) {
     unit = tall ? w * 0.13 : w * 0.058;
   const sea = (k) => {
     k.beginPath();
-    if (tall) {
+    if (spring) {
+      // The Red Sea, narrow and slantwise between the savanna and Sinai.
+      const p = tall
+        ? [
+            [-0.1, 0.8],
+            [0.3, 0.775],
+            [0.62, 0.76],
+            [1.1, 0.7],
+            [1.1, 0.745],
+            [0.66, 0.805],
+            [0.34, 0.825],
+            [-0.1, 0.86],
+          ]
+        : [
+            [0.62, 1.05],
+            [0.68, 0.86],
+            [0.75, 0.64],
+            [0.86, 0.38],
+            [0.92, 0.36],
+            [0.82, 0.68],
+            [0.77, 0.9],
+            [0.72, 1.05],
+          ];
+      p.forEach(([x, y], i) => (i ? k.lineTo(x * w, y * h) : k.moveTo(x * w, y * h)));
+    } else if (tall) {
       k.moveTo(w * 0.56, h * 0.68);
       k.bezierCurveTo(w * 0.7, h * 0.66, w * 1.02, h * 0.66, w * 1.1, h * 0.65);
       k.lineTo(w * 1.1, h * 0.83);
@@ -400,8 +561,8 @@ export function paintMap(canvas, w, h, dpr, reachedIndex, tall) {
   const lake = (k) => {
     k.beginPath();
     k.ellipse(
-      (stops[0][0] + (tall ? 0.3 : 0.055)) * w,
-      (stops[0][1] + (tall ? 0.0 : -0.1)) * h,
+      (stops[spring ? last : 0][0] + (spring ? (tall ? -0.34 : 0.02) : tall ? 0.3 : 0.055)) * w,
+      (stops[spring ? last : 0][1] + (spring ? (tall ? 0.015 : -0.17) : tall ? 0.0 : -0.1)) * h,
       tall ? w * 0.16 : w * 0.048,
       tall ? h * 0.018 : h * 0.036,
       -0.1,
@@ -416,12 +577,33 @@ export function paintMap(canvas, w, h, dpr, reachedIndex, tall) {
     for (let i = 0; i < n; i++) {
       const x = (i - 0.5 + (j % 2) * 0.5 + (r() - 0.5) * 0.4) * unit,
         zone = nearest(x / w, (y - unit * 0.4) / h),
-        pal = REGION[zone],
+        pal = (spring ? SPRING : REGION)[zone],
         col = pal[Math.floor(r() * pal.length)],
-        high = zone === 5 ? 1.35 : zone === 1 ? 1.15 : zone === 4 ? 0.35 : 0.62;
+        high = spring
+          ? [0.42, 1.25, 0.8, 0.62, 0.9][zone]
+          : zone === 5
+            ? 1.35
+            : zone === 1
+              ? 1.15
+              : zone === 4
+                ? 0.35
+                : 0.62;
       mound(c, x, y, unit * (0.66 + r() * 0.2), unit * high * (0.95 + r() * 0.5), col);
       const q = r(),
         s = unit * 0.2;
+      if (spring) {
+        if (zone === 1) continue;
+        if (q < 0.36)
+          bush(
+            c,
+            x + (r() - 0.5) * unit * 0.7,
+            y - unit * 0.12,
+            s * 1.15,
+            zone === 0 ? '#7c9148' : r() < 0.6 ? '#f0a0b4' : '#6d9c5e',
+          );
+        else if (q < 0.48 && zone > 1) cypress(c, x, y - unit * 0.2, s * 1.1);
+        continue;
+      }
       if (zone === 4) continue;
       if (zone === 7) {
         if (q < 0.14) cypress(c, x, y - unit * 0.3, s, '#7ba35e');
@@ -439,7 +621,7 @@ export function paintMap(canvas, w, h, dpr, reachedIndex, tall) {
   water(c, w, h, sea);
   water(c, w, h, lake);
   const nile = (k) => {
-    const [x, y] = stops[7];
+    const [x, y] = stops[last];
     k.beginPath();
     k.moveTo((x - 0.05) * w, h * 1.03);
     k.bezierCurveTo(
@@ -454,7 +636,7 @@ export function paintMap(canvas, w, h, dpr, reachedIndex, tall) {
     k.bezierCurveTo((x - 0.06) * w, (y + 0.05) * h, (x + 0.07) * w, (y + 0.1) * h, (x - 0.01) * w, h * 1.03);
     k.closePath();
   };
-  water(c, w, h, nile);
+  if (!spring) water(c, w, h, nile);
   c.lineCap = 'round';
   path(c, stops, w, h);
   c.lineWidth = 7;
@@ -473,9 +655,10 @@ export function paintMap(canvas, w, h, dpr, reachedIndex, tall) {
     c.stroke();
   }
   for (let i = 0; i < 7; i++) {
-    const [x, y] = stops[Math.min(reachedIndex, 7)];
+    const [x, y] = stops[Math.max(0, Math.min(reachedIndex, last))];
     c.save();
-    c.translate(x * w - (tall ? 70 : 64) - Math.abs(i - 3) * 17, y * h - 30 + (i - 3) * 11);
+    c.translate(x * w - (tall ? 70 : 64) - Math.abs(i - 3) * 17 * (spring ? -1 : 1), y * h - 30 + (i - 3) * 11);
+    if (spring) c.scale(-1, 1);
     drawStork(c, i === 3 ? 13 : 8.5);
     c.restore();
   }
@@ -655,4 +838,182 @@ export function paintEnding(c, w, h, flock) {
       drawStork(c, size * (1 - row * 0.012));
       c.restore();
     }
+}
+
+/** The very last page: the lake in April, the nest on its pole, and everybody home. */
+export function paintHome(c, w, h, flock) {
+  const r = rng(1108),
+    horizon = h * 0.5,
+    u = Math.min(w, h * 1.7);
+  c.lineJoin = 'round';
+  const sky = c.createLinearGradient(0, 0, 0, horizon);
+  for (const [at, colour] of [
+    [0, '#5fa9c9'],
+    [0.55, '#b5dcd2'],
+    [1, '#fbe3b8'],
+  ])
+    sky.addColorStop(at, colour);
+  c.fillStyle = sky;
+  c.fillRect(0, 0, w, h);
+  // A rainbow, because it has just rained.
+  for (const [i, k] of ['#c2412f', '#e8883a', '#efcb4e', '#5fa85e', '#2f8fa0', '#2f56a8', '#75509a'].entries()) {
+    c.beginPath();
+    c.arc(w * 0.3, horizon + h * 0.12, u * (0.42 - i * 0.012), Math.PI, 0);
+    c.lineWidth = u * 0.0125;
+    c.strokeStyle = k;
+    c.globalAlpha = 0.5;
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+  // Uludağ with the last snow.
+  for (const [x, rr, t, k] of [
+    [0.76, 0.34, 0.36, '#8fb0a4'],
+    [0.98, 0.3, 0.28, '#a7b9d0'],
+    [0.5, 0.26, 0.18, '#a9c587'],
+    [0.12, 0.3, 0.16, '#b9cf8c'],
+  ])
+    mound(c, x * w, horizon + h * 0.03, rr * w, t * h, k);
+  c.fillStyle = '#fffaf0';
+  c.strokeStyle = 'rgba(74,44,58,.4)';
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.moveTo(w * 0.66, horizon - h * 0.255);
+  c.bezierCurveTo(w * 0.71, horizon - h * 0.31, w * 0.81, horizon - h * 0.31, w * 0.86, horizon - h * 0.255);
+  c.lineTo(w * 0.81, horizon - h * 0.225);
+  c.lineTo(w * 0.77, horizon - h * 0.262);
+  c.lineTo(w * 0.73, horizon - h * 0.222);
+  c.lineTo(w * 0.7, horizon - h * 0.25);
+  c.closePath();
+  c.fill();
+  c.stroke();
+  for (let i = 0; i < 13; i++)
+    mound(c, (i / 12) * w, horizon + h * 0.05, w * (0.06 + r() * 0.04), h * (0.05 + r() * 0.05), SPRING[4][i % 4]);
+  // The village on the far shore.
+  for (let i = 0; i < 9; i++) {
+    const x = w * (0.5 + i * 0.045),
+      y = horizon + h * 0.045,
+      s = u * 0.026;
+    c.strokeStyle = 'rgba(60,36,50,.8)';
+    c.fillStyle = ['#fbf0dc', '#efd3b0', '#e7b9a4'][i % 3];
+    c.fillRect(x, y - s, s * 1.3, s);
+    c.strokeRect(x, y - s, s * 1.3, s);
+    c.fillStyle = '#c65b40';
+    c.beginPath();
+    c.moveTo(x - s * 0.2, y - s);
+    c.lineTo(x + s * 0.65, y - s * 1.7);
+    c.lineTo(x + s * 1.5, y - s);
+    c.closePath();
+    c.fill();
+    c.stroke();
+  }
+  water(c, w, h, () => {
+    c.beginPath();
+    c.moveTo(-10, horizon + h * 0.07);
+    c.bezierCurveTo(w * 0.3, horizon + h * 0.03, w * 0.7, horizon + h * 0.05, w + 10, horizon + h * 0.06);
+    c.lineTo(w + 10, h * 0.93);
+    c.bezierCurveTo(w * 0.7, h * 0.86, w * 0.4, h * 0.98, -10, h * 0.9);
+    c.closePath();
+  });
+  // The fisherman, and the friend who rides with him every spring.
+  const bx = w * 0.36,
+    by = h * 0.77,
+    s = u * 0.085;
+  c.lineWidth = 2;
+  c.strokeStyle = 'rgba(52,30,44,.9)';
+  c.fillStyle = '#2f7f8a';
+  c.beginPath();
+  c.moveTo(bx - s * 1.7, by - s * 0.12);
+  c.quadraticCurveTo(bx, by + s * 0.85, bx + s * 1.7, by - s * 0.2);
+  c.quadraticCurveTo(bx, by + s * 0.22, bx - s * 1.7, by - s * 0.12);
+  c.fill();
+  c.stroke();
+  c.fillStyle = '#3f5f8a';
+  c.beginPath();
+  c.moveTo(bx - s * 0.95, by + s * 0.12);
+  c.quadraticCurveTo(bx - s * 0.9, by - s * 0.7, bx - s * 0.62, by - s * 0.72);
+  c.quadraticCurveTo(bx - s * 0.3, by - s * 0.7, bx - s * 0.25, by + s * 0.14);
+  c.fill();
+  c.stroke();
+  c.lineWidth = s * 0.14;
+  c.strokeStyle = '#3f5f8a';
+  c.beginPath();
+  c.moveTo(bx - s * 0.45, by - s * 0.55);
+  c.lineTo(bx - s * 0.1, by - s * 1.05);
+  c.stroke();
+  c.lineWidth = 2;
+  c.strokeStyle = 'rgba(52,30,44,.9)';
+  c.fillStyle = '#e6b48c';
+  c.beginPath();
+  c.arc(bx - s * 0.62, by - s * 0.92, s * 0.2, 0, 7);
+  c.fill();
+  c.stroke();
+  c.fillStyle = '#7a3a34';
+  c.beginPath();
+  c.ellipse(bx - s * 0.62, by - s * 1.08, s * 0.27, s * 0.12, -0.1, 0, 7);
+  c.fill();
+  c.stroke();
+  c.save();
+  c.translate(bx + s * 0.95, by - s * 0.12);
+  c.lineWidth = s * 0.03;
+  ICON[0](c, s * 0.85);
+  c.restore();
+  // Near bank, reeds, and the nest.
+  for (let i = 0; i < 11; i++)
+    mound(c, (i / 10) * w, h * 1.03, w * 0.08, h * (0.1 + r() * 0.05), SPRING[3][[0, 1, 3, 1][i % 4]]);
+  c.lineCap = 'round';
+  for (let i = 0; i < 46; i++) {
+    const x = r() * w,
+      y = h * (0.94 + r() * 0.06),
+      t = h * (0.06 + r() * 0.09);
+    c.strokeStyle = i % 3 ? '#5f8f5c' : '#8fb062';
+    c.lineWidth = 2.4;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.quadraticCurveTo(x + 4, y - t * 0.6, x + (r() - 0.4) * 22, y - t);
+    c.stroke();
+    if (i % 4 === 0) {
+      c.fillStyle = '#c9402f';
+      c.beginPath();
+      c.arc(x + 9, y - t * 0.5, 4.2, 0, 7);
+      c.fill();
+    }
+  }
+  const nx = w * 0.82,
+    ny = h * 0.42,
+    n = u * 0.16;
+  c.fillStyle = '#8a5a40';
+  c.strokeStyle = 'rgba(52,30,44,.9)';
+  c.lineWidth = 2;
+  c.fillRect(nx - n * 0.05, ny, n * 0.1, h);
+  c.strokeRect(nx - n * 0.05, ny, n * 0.1, h);
+  c.fillStyle = '#c99e5c';
+  c.beginPath();
+  c.ellipse(nx, ny, n * 0.62, n * 0.2, 0, 0, 7);
+  c.fill();
+  c.stroke();
+  for (const k of [-1, 1]) {
+    c.save();
+    c.translate(nx + k * n * 0.24, ny + n * 0.02);
+    c.scale(-k, 1);
+    c.lineWidth = n * 0.02;
+    c.beginPath();
+    c.rect(-n, -n * 1.5, n * 2, n * 1.44);
+    c.clip();
+    ICON[0](c, n * 0.95);
+    c.restore();
+  }
+  // The rest of the flock coming in over the hill.
+  for (let i = 0; i < Math.min(flock, 60); i++) {
+    const row = Math.ceil((i % 15) / 2),
+      side = i % 2 ? 1 : -1,
+      g = Math.floor(i / 15),
+      size = u * (0.034 - g * 0.006);
+    c.save();
+    c.translate(
+      w * [0.52, 0.2, 0.42, 0.08][g] - row * size * 1.05,
+      h * [0.2, 0.13, 0.08, 0.3][g] + side * row * size * 0.36,
+    );
+    drawStork(c, size);
+    c.restore();
+  }
 }

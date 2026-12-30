@@ -1,4 +1,5 @@
-// The journey: eight legs from the stork village on Uluabat to the Nile.
+// The journey: eight legs in autumn from the stork village on Uluabat to the
+// Nile, then five in spring from the savanna back to the same nest.
 // x is across the route, s is along it. Distances are game metres.
 export const LEGS = Object.freeze([
   {
@@ -38,13 +39,16 @@ export const LEGS = Object.freeze([
       { biome: 'gol', len: 700 },
       { biome: 'dag', len: 3700 },
     ],
-    features: [{ type: 'pad', x: 0, s: 4400, r: 120, h: 60 }],
+    features: [
+      { type: 'pad', x: 40, s: 2790, r: 160, h: 232 }, // the saddle
+      { type: 'pad', x: 0, s: 4400, r: 120, h: 60 },
+    ],
     marks: [
       { kind: 'village', x: 0, s: 4405, seed: 14 },
       { kind: 'minaret', x: -240, s: 520 },
     ],
     wind: [2, -8.5],
-    start: [0, 0, 230],
+    start: [0, 0, 290],
     thermals: { gap: 780, strength: 11.5, radius: 95, top: 470, wide: 380 },
     groups: 0.6,
     ribbons: 1,
@@ -130,6 +134,7 @@ export const LEGS = Object.freeze([
       { biome: 'tuz', len: 4400 },
     ],
     features: [
+      { type: 'lake', x: -330, s: 660, rx: 150, rs: 130 },
       { type: 'pad', x: 60, s: 900, r: 120, h: 14 },
       { type: 'pad', x: 0, s: 5300, r: 130, h: 10 },
     ],
@@ -247,14 +252,204 @@ export const LEGS = Object.freeze([
       [-420, 5700, 150],
     ],
   },
+  {
+    id: 'savan',
+    season: 'spring',
+    seed: 9713,
+    daylight: 430,
+    dawn: 0.16,
+    flock: 22,
+    segments: [{ biome: 'savan', len: 4900 }],
+    features: [
+      { type: 'lake', x: -280, s: 1650, rx: 230, rs: 300 },
+      { type: 'pad', x: 0, s: 4900, r: 120, h: 14 },
+      { type: 'pad', x: 260, s: 2900, r: 100, h: 16 },
+    ],
+    marks: [
+      { kind: 'elephants', x: -40, s: 1500 },
+      { kind: 'huts', x: 260, s: 2900, seed: 7 },
+      { kind: 'elephants', x: -330, s: 3700 },
+      { kind: 'huts', x: 0, s: 4905, seed: 19 },
+    ],
+    wind: [-3, 2],
+    start: [0, 0, 190],
+    thermals: { gap: 900, strength: 13, radius: 95, top: 500, wide: 480 },
+    groups: 1,
+    swarms: 4,
+    eagles: 2,
+    ribbons: 1,
+    tiles: [
+      [-280, 1650, 40],
+      [340, 2700, 260],
+      [-200, 4100, 380],
+    ],
+  },
+  {
+    id: 'sina',
+    season: 'spring',
+    seed: 1919,
+    daylight: 450,
+    dawn: 0.18,
+    flock: 24,
+    segments: [
+      { biome: 'col', len: 900 },
+      { biome: 'sina', len: 4500 },
+    ],
+    features: [
+      { type: 'lake', x: 0, s: 1750, rx: 2600, rs: 400 },
+      { type: 'pad', x: 0, s: 5400, r: 130, h: 40 },
+      { type: 'pad', x: -210, s: 3500, r: 80, h: 60 },
+    ],
+    marks: [
+      { kind: 'boats', x: -60, s: 1750 },
+      { kind: 'castle', x: -210, s: 3500, seed: 6 },
+      { kind: 'camels', x: 170, s: 800 },
+      { kind: 'caravanserai', x: 0, s: 5400 },
+    ],
+    wind: [3, 4],
+    start: [0, 0, 230],
+    thermals: { gap: 840, strength: 13, radius: 88, top: 500, wide: 380 },
+    groups: 1,
+    storms: 4,
+    weather: 'dust',
+    devils: 3,
+    eagles: 1,
+    ribbons: 2,
+    tiles: [
+      [240, 1700, 45],
+      [-210, 3500, 110],
+      [300, 4500, 330],
+    ],
+  },
+  {
+    id: 'kapadokya',
+    season: 'spring',
+    seed: 5050,
+    daylight: 470,
+    dawn: 0.08,
+    flock: 26,
+    segments: [{ biome: 'kapa', len: 5000 }],
+    features: [
+      { type: 'pad', x: 0, s: 5000, r: 130, h: 26 },
+      { type: 'pad', x: 220, s: 2300, r: 110, h: 24 },
+      { type: 'river', x: -60, from: 900, to: 4300, wave: 380, sway: 160, width: 16 },
+    ],
+    marks: [
+      { kind: 'chimneys', x: -190, s: 1250, seed: 3 },
+      { kind: 'uchisar', x: 220, s: 2300 },
+      { kind: 'chimneys', x: 40, s: 3150, seed: 8 },
+      { kind: 'chimneys', x: -260, s: 4100, seed: 15 },
+      { kind: 'village', x: 0, s: 5005, seed: 27 },
+    ],
+    wind: [2, 2],
+    start: [0, 0, 270],
+    thermals: { gap: 740, strength: 12.5, radius: 92, top: 430, wide: 420 },
+    groups: 0.8,
+    balloons: 28,
+    eagles: 1,
+    ribbons: 1,
+    tiles: [
+      [-190, 1250, 70],
+      [220, 2300, 120],
+      [160, 3900, 300],
+    ],
+  },
+  {
+    id: 'kutahya',
+    season: 'spring',
+    seed: 4343,
+    daylight: 420,
+    dawn: 0.14,
+    flock: 28,
+    segments: [{ biome: 'bahar', len: 5000 }],
+    features: [
+      { type: 'river', x: 120, from: 300, to: 4700, wave: 460, sway: 190, width: 20 },
+      { type: 'pad', x: -120, s: 5000, r: 120, h: 62 },
+      { type: 'pad', x: 110, s: 4760, r: 100, h: 22 },
+      { type: 'pad', x: -240, s: 2500, r: 90, h: 18 },
+    ],
+    marks: [
+      { kind: 'castle', x: -120, s: 5000, seed: 3 },
+      { kind: 'village', x: 110, s: 4760, seed: 33 },
+      { kind: 'kilns', x: -240, s: 2500 },
+      { kind: 'bridge', x: 120, s: 3300, onRiver: 0 },
+      { kind: 'sheep', x: 260, s: 1300 },
+    ],
+    goal: [-120, 5000],
+    wind: [3, 2],
+    start: [0, 0, 200],
+    thermals: { gap: 760, strength: 11.5, radius: 92, top: 400, wide: 420 },
+    groups: 1,
+    storms: 4,
+    weather: 'rain',
+    ribbons: 2,
+    tiles: [
+      [120, 3300, 26],
+      [-240, 2500, 90],
+      [-380, 3900, 290],
+    ],
+  },
+  {
+    id: 'yuva',
+    season: 'spring',
+    seed: 1108,
+    daylight: 460,
+    dawn: 0.2,
+    flock: 30,
+    segments: [
+      { biome: 'bahar', len: 1300 },
+      { biome: 'dag', len: 1300 },
+      { biome: 'bahar', len: 2900 },
+    ],
+    features: [
+      { type: 'pad', x: -70, s: 1500, r: 170, h: 225 }, // the last saddle
+      { type: 'lake', x: 300, s: 4350, rx: 520, rs: 720 },
+      { type: 'pad', x: 0, s: 5500, r: 130, h: 14 },
+    ],
+    marks: [
+      { kind: 'village', x: 0, s: 5510, seed: 8, nests: true },
+      { kind: 'sheep', x: -180, s: 600 },
+      { kind: 'boats', x: 330, s: 4300 },
+      { kind: 'minaret', x: -230, s: 3500 },
+    ],
+    wind: [3, -6],
+    start: [0, 0, 280],
+    thermals: { gap: 740, strength: 12, radius: 92, top: 460, wide: 400 },
+    groups: 1,
+    storms: 2,
+    weather: 'rain',
+    eagles: 2,
+    ribbons: 2,
+    tiles: [
+      [-300, 900, 300],
+      [200, 2200, 300],
+      [300, 4400, 50],
+    ],
+  },
 ]);
+/** The first spring leg; everything before it is the autumn road. */
+export const TURN = LEGS.findIndex((leg) => leg.season === 'spring');
 
 export const TILE_COUNT = LEGS.reduce((n, leg) => n + leg.tiles.length, 0);
 export const legById = (id) => LEGS.find((leg) => leg.id === id) || null;
 
 /** Endless sky: every country in turn, reshuffled by the day's seed. */
 export function endlessLeg(seed, { zen = false, biome = null } = {}) {
-  const order = ['gol', 'ova', 'frig', 'dag', 'tuz', 'toros', 'deniz', 'col', 'nil'];
+  const order = [
+    'gol',
+    'ova',
+    'frig',
+    'dag',
+    'tuz',
+    'toros',
+    'deniz',
+    'col',
+    'nil',
+    'savan',
+    'sina',
+    'kapa',
+    'bahar',
+  ];
   let h = seed >>> 0;
   for (let i = order.length - 1; i > 0; i--) {
     h = (Math.imul(h ^ (h >>> 13), 0x5bd1e995) + 0x3c6ef372) >>> 0;
@@ -283,6 +478,8 @@ export function endlessLeg(seed, { zen = false, biome = null } = {}) {
     eagles: zen ? 0 : 1,
     storms: zen ? 0 : 1,
     devils: zen ? 0 : 1,
+    balloons: 2,
+    swarms: 0.8,
     ribbons: 1,
     tiles: [],
   };

@@ -448,6 +448,30 @@ export function buildPlants() {
         leaf(0.75),
       );
     }), // poplar
+    make((b) => {
+      // Acacia: a leaning trunk under a flat parasol.
+      b.cylinder(0, 0, 0, 0.42, 3.4, 5, trunk, 0.3);
+      for (const [x, z, y, r, v] of [
+        [0, 0, 5.2, 4.4, 0.72],
+        [2.6, 1, 4.6, 2.7, 0.66],
+        [-2.4, -1.2, 4.8, 2.9, 0.68],
+      ]) {
+        b.quad([-0.2, 2.6, 0], [0.2, 2.6, 0], [x + 0.15, y, z], [x - 0.15, y, z], trunk);
+        b.lathe(
+          x,
+          y - 0.4,
+          z,
+          [
+            [0.3, 0, leaf(v * 0.72)],
+            [r, 0.5, leaf(v)],
+            [r * 0.8, 1.15, leaf(v * 1.12)],
+            [0, 1.5],
+          ],
+          8,
+          leaf(v),
+        );
+      }
+    }),
   ];
 }
 
@@ -634,6 +658,37 @@ function wallRing(b, r, h, sides, col, towers) {
     }
   }
   b.at(0, 0, 0);
+}
+
+function person(b, x, y, z, robe, turban, k = 1) {
+  b.lathe(
+    x,
+    y,
+    z,
+    [
+      [0.95 * k, 0],
+      [0.7 * k, 1.6 * k],
+      [0.8 * k, 2.6 * k],
+      [0.3 * k, 3 * k],
+      [0, 3.1 * k],
+    ],
+    8,
+    robe,
+  );
+  b.dome(x, y + 3 * k, z, 0.5 * k, C('e6b48c'), 7, 1.3);
+  b.lathe(
+    x,
+    y + 3.45 * k,
+    z,
+    [
+      [0.55 * k, 0],
+      [0.85 * k, 0.3 * k],
+      [0.6 * k, 0.8 * k],
+      [0, 1.1 * k],
+    ],
+    8,
+    turban,
+  );
 }
 
 const MARKS = {
@@ -1031,6 +1086,187 @@ const MARKS = {
     b.k = 0;
     b.spin = [cy, 0.22];
   },
+  huts(b, m, ground) {
+    const r = rng(m.seed * 53),
+      thatch = [C('c9a05a'), C('b98a48'), C('dbb670')];
+    for (let i = 0, n = 0; i < 60 && n < 17; i++) {
+      const a = r() * 6.283,
+        d = n < 1 ? 0 : 16 + Math.sqrt(r()) * 52,
+        x = Math.cos(a) * d,
+        z = Math.sin(a) * d;
+      if (n && b.spots.some((s) => Math.hypot(s[0] - x, s[1] - z) < 13)) continue;
+      b.spots.push([x, z]);
+      n++;
+      const g = ground(x, z),
+        k = 3 + r() * 1.6;
+      b.cylinder(x, g - 2, z, k, 5.4, 10, C('e2b98c'));
+      for (let q = 0; q < 6; q++)
+        b.box(x + Math.cos(q) * k, g + 1.2, z + Math.sin(q) * k, 0.7, 0.7, 0.7, C('a34b38'));
+      b.box(x, g - 1, z + k - 0.1, 1.3, 3.6, 0.4, door);
+      b.lathe(
+        x,
+        g + 2.8,
+        z,
+        [
+          [k * 1.5, 0],
+          [k * 1.05, 1.5, thatch[1]],
+          [k * 0.5, 3.5],
+          [0, 5.4],
+        ],
+        11,
+        thatch[n % 3],
+      );
+    }
+    for (let i = 0; i < 40; i++) {
+      const a = (i / 40) * 6.283;
+      if (i % 13 === 0) continue;
+      const x = Math.cos(a) * 78,
+        z = Math.sin(a) * 78;
+      b.cylinder(x, ground(x, z) - 1, z, 0.4, 3.6, 4, wood);
+    }
+  },
+  elephants(b, m, ground) {
+    const c = C('8f8792'),
+      c2 = C('7a727f');
+    for (const [i, k] of [1.15, 1, 1.05, 0.55, 0.9, 0.5].entries()) {
+      const x = Math.sin(i * 1.9) * 9,
+        z = i * 13 - 30;
+      b.at(x, ground(x, z), z, 1.35 + Math.sin(i * 3) * 0.3);
+      b.lathe(
+        0,
+        2.6 * k,
+        0,
+        [
+          [0.4 * k, 0],
+          [1.9 * k, 0.6 * k],
+          [2.1 * k, 2 * k],
+          [1.2 * k, 3.3 * k],
+          [0, 3.7 * k],
+        ],
+        8,
+        c,
+        { sx: 1.45, sz: 0.85 },
+      );
+      for (const lx of [-1.7, 1.7])
+        for (const lz of [-0.9, 0.9]) b.box(lx * k, 0, lz * k, 0.95 * k, 3.4 * k, 0.95 * k, c2);
+      b.dome(3.3 * k, 4 * k, 0, 1.35 * k, c, 8, 1.1);
+      b.box(3.3 * k, 3.4 * k, 0, 1.9 * k, 1.2 * k, 1.8 * k, c);
+      b.box(4.5 * k, 0.6 * k, 0, 0.55 * k, 4 * k, 0.55 * k, c2);
+      for (const e of [-1, 1]) {
+        b.box(2.8 * k, 3.4 * k, e * 1.5 * k, 1.5 * k, 2.1 * k, 0.25 * k, c2);
+        if (k > 0.8) b.box(4.7 * k, 2.6 * k, e * 0.6 * k, 1.6 * k, 0.25 * k, 0.25 * k, white);
+      }
+    }
+    b.at(0, 0, 0);
+  },
+  sheep(b, m, ground) {
+    const r = rng(77);
+    for (let i = 0; i < 34; i++) {
+      const a = r() * 6.283,
+        d = Math.sqrt(r()) * 30,
+        x = Math.cos(a) * d,
+        z = Math.sin(a) * d * 1.6,
+        c = i % 9 === 4 ? C('5a4a4c') : white;
+      b.at(x, ground(x, z), z, r() * 6);
+      b.lathe(
+        0,
+        0.7,
+        0,
+        [
+          [0.2, 0],
+          [0.95, 0.4],
+          [0.95, 1],
+          [0, 1.6],
+        ],
+        6,
+        c,
+        { sx: 1.4 },
+      );
+      b.box(1.5, 1.4, 0, 0.7, 0.6, 0.5, C('4a3f45'));
+    }
+    const g = ground(-24, 8);
+    b.at(-24, g, 8);
+    person(b, 0, 0, 0, C('7a5c46'), C('e8dcc0'));
+    b.box(1.1, 0, 0, 0.16, 4, 0.16, wood);
+    b.at(0, 0, 0);
+  },
+  uchisar(b, m, ground) {
+    // A whole village in one rock.
+    const a1 = C('f0d9bd'),
+      a2 = C('e2bfa0');
+    b.lathe(
+      0,
+      -5,
+      0,
+      [
+        [40, 0],
+        [34, 16, a2],
+        [27, 34],
+        [22, 52, a2],
+        [13, 64],
+        [9, 76, a2],
+        [0, 80],
+      ],
+      11,
+      a1,
+      { smooth: false, sz: 0.8 },
+    );
+    const r = rng(12);
+    for (let i = 0; i < 60; i++) {
+      const y = 6 + r() * 52,
+        a = r() * 6.283,
+        R = 38 - y * 0.42;
+      b.at(Math.cos(a) * R, y - 4, Math.sin(a) * R * 0.8, a - Math.PI / 2);
+      b.box(0, 0, 0, 1.9, 3, 5, door);
+    }
+    for (let i = 0; i < 16; i++) {
+      const a = r() * 6.283,
+        d = 46 + r() * 30,
+        x = Math.cos(a) * d,
+        z = Math.sin(a) * d;
+      house(b, x, z, 7, 6, 5, a, r, ground(x, z));
+    }
+    b.at(0, 0, 0);
+  },
+  kilns(b, m, ground) {
+    // The tile makers: bottle kilns and trays drying in the sun.
+    const brick = C('c9714f'),
+      brick2 = C('b45d42');
+    for (const [x, z, k] of [
+      [0, 0, 1.2],
+      [24, -10, 1],
+      [-22, 12, 0.9],
+    ])
+      b.lathe(
+        x,
+        ground(x, z) - 2,
+        z,
+        [
+          [8 * k, 0],
+          [8.4 * k, 7 * k, brick2],
+          [6 * k, 14 * k],
+          [2.6 * k, 21 * k, brick2],
+          [2.4 * k, 28 * k],
+          [3 * k, 28.5 * k],
+          [0, 28.5 * k],
+        ],
+        12,
+        brick,
+      );
+    const r = rng(5),
+      glaze = [cobalt, turq, white, C('cf4430')];
+    for (let i = 0; i < 5; i++)
+      for (let k = 0; k < 9; k++) {
+        const x = -26 + k * 5.4,
+          z = 26 + i * 5;
+        b.box(x, ground(x, z) + 0.6, z, 4.2, 0.35, 3.8, white, glaze[Math.floor(r() * 4)]);
+      }
+    for (let i = 0; i < 7; i++) {
+      const x = -44 + i * 13,
+        z = -40;
+      house(b, x, z, 9, 7, 6, 0, r, ground(x, z));
+    }
+  },
   pyramids(b, m, ground) {
     const p1 = C('efcf98'),
       p2 = C('e3bb82');
@@ -1070,6 +1306,204 @@ const MARKS = {
     b.at(0, 0, 0);
   },
 };
+
+/* ---------- things that move, and things nobody mentions ---------- */
+const SILK = [
+  ['cf4430', 'f8f3e4', 'f0c25a'],
+  ['1f57a8', 'f8f3e4', '2aa3a3'],
+  ['e2902f', 'fbe6a8', 'b53b2c'],
+  ['7a4f92', 'f3d9c8', 'd9776f'],
+  ['2f8f7a', 'f8f3e4', 'e0b83a'],
+].map((set) => set.map(C));
+const ACTORS = {
+  balloon(b, look) {
+    const [a, c, e] = SILK[look],
+      n = 16;
+    const at = (h) => 15.5 * Math.sqrt(Math.max(0, 1 - ((h - 2) / 15.6) ** 2)) * (h < -4 ? 1 + (h + 4) * 0.045 : 1);
+    for (let i = 0; i < n; i++)
+      for (let k = 0; k < 9; k++) {
+        const h0 = -13 + k * 3.4,
+          h1 = Math.min(17.5, h0 + 3.4),
+          a0 = (i / n) * 6.2832,
+          a1 = ((i + 1) / n) * 6.2832,
+          P = (t, h) => [Math.cos(t) * Math.max(0.1, at(h)), h, Math.sin(t) * Math.max(0.1, at(h))],
+          col = k === 4 ? (i % 2 ? e : c) : k === 5 ? c : i % 4 < 2 ? a : (i + k) % 8 === 6 ? e : c;
+        b.quad(P(a0, h0), P(a0, h1), P(a1, h1), P(a1, h0), col);
+      }
+    for (const [x, z] of [
+      [1.4, 1.4],
+      [-1.4, 1.4],
+      [1.4, -1.4],
+      [-1.4, -1.4],
+    ])
+      b.quad([x, -19, z], [x + 0.12, -19, z], [x * 2.6 + 0.12, -12.6, z * 2.6], [x * 2.6, -12.6, z * 2.6], wood);
+    b.box(0, -21.6, 0, 3.4, 2.8, 3.4, C('a8713f'), door);
+    for (const x of [-0.8, 0.7]) b.dome(x, -18.8, 0, 0.5, C('3f5f8a'), 6, 1.6);
+  },
+  hezarfen(b) {
+    const linen = C('f3e2bd'),
+      robe = C('a8332c');
+    b.lathe(
+      0,
+      -0.4,
+      0.6,
+      [
+        [0.3, -0.4],
+        [0.75, 0],
+        [0.5, 0.8],
+        [0, 1],
+      ],
+      7,
+      robe,
+      { sz: 3 },
+    );
+    b.dome(0, 0.1, -2, 0.5, C('e6b48c'), 7, 1.2);
+    b.dome(0, 0.55, -2, 0.72, white, 8, 0.9);
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 6; i++) {
+        const x0 = s * (0.4 + i * 1.7),
+          x1 = s * (2.1 + i * 1.7),
+          y0 = 0.5 + Math.sin(i * 0.42) * 0.9,
+          y1 = 0.5 + Math.sin((i + 1) * 0.42) * 0.9,
+          len = 4.4 - i * 0.42;
+        b.quad(
+          [x0, y0, -1.6],
+          [x1, y1, -1.5 + i * 0.1],
+          [x1, y1 - 0.2, len - 1.7],
+          [x0, y0 - 0.2, len - 1.2],
+          i % 2 ? linen : C('e7c98f'),
+          [0, 1, 0],
+        );
+        b.box((x0 + x1) / 2, (y0 + y1) / 2, -1.5, 1.8, 0.2, 0.2, wood);
+      }
+      b.quad([s * 0.2, 0, 2.2], [s * 0.6, 0, 2.2], [s * 0.7, 0, 4.4], [s * 0.3, 0, 4.4], C('2f4a78'), [0, 1, 0]);
+    }
+  },
+  fisher(b) {
+    b.lathe(
+      0,
+      0.1,
+      0,
+      [
+        [0.8, -0.5],
+        [1.7, 0.3, wood],
+        [2, 1.1, C('2f7f8a')],
+        [1.6, 1.1],
+        [0, 0.5],
+      ],
+      10,
+      wood,
+      { sx: 1, sz: 3.4 },
+    );
+    person(b, 0, 0.6, 2.4, C('3f5f8a'), C('7a3a34'), 0.95);
+    b.quad([0.5, 2.6, 2.2], [0.6, 2.7, 2.2], [4.4, 5.4, 0.4], [4.3, 5.3, 0.4], wood);
+    nest(b, 0, 0.2, -4);
+  },
+  hoca(b) {
+    const fur = C('9a8a84');
+    person(b, 3.4, 0, 0, C('3f7a5c'), white, 1.5);
+    b.dome(3.4, 5.4, 0, 1.55, white, 10, 0.9);
+    b.quad([1.6, 3.4, 0.2], [1.6, 3.7, 0.2], [-2.4, 0.9, 0.2], [-2.4, 0.6, 0.2], wood);
+    b.dome(-2.6, 0.2, 0.2, 0.7, C('b9854f'), 7);
+    b.cylinder(1.4, 0, 2.4, 1.1, 1.6, 9, C('c9714f'), 1.3);
+    b.at(9, 0, 1, 0.5);
+    b.lathe(
+      0,
+      1.9,
+      0,
+      [
+        [0.3, 0],
+        [1.1, 0.5],
+        [1, 1.7],
+        [0, 2.1],
+      ],
+      8,
+      fur,
+      { sx: 1.8 },
+    );
+    for (const x of [-1.3, 1.3]) for (const z of [-0.5, 0.5]) b.box(x, 0, z, 0.36, 2.3, 0.36, fur);
+    b.box(2.1, 3, 0, 0.8, 1.8, 0.7, fur);
+    b.box(2.7, 4.3, 0, 1.7, 0.9, 0.8, C('b8a9a0'));
+    for (const z of [-0.3, 0.3]) b.box(2.2, 5.1, z, 0.25, 1.5, 0.25, fur);
+    b.box(0, 3.7, 0, 1.8, 0.35, 2, C('b53b2c'));
+    b.at(0, 0, 0);
+  },
+  cat(b) {
+    const c = C('e8953f'),
+      l = white;
+    b.lathe(
+      0,
+      0,
+      0,
+      [
+        [1.1, 0],
+        [1.25, 0.9],
+        [0.7, 2.2],
+        [0, 2.7],
+      ],
+      8,
+      c,
+      { sz: 1.2 },
+    );
+    b.dome(0, 2.3, -0.4, 0.85, c, 9, 1.1);
+    b.box(0, 0, -1.1, 0.8, 1.7, 0.35, l);
+    for (const x of [-0.45, 0.45]) {
+      b.tri([x - 0.32, 3, -0.5], [x + 0.32, 3, -0.5], [x, 3.8, -0.4], c, [0, 0, -1]);
+      b.box(x * 0.7, 2.6, -1.16, 0.2, 0.26, 0.12, C('2f6f4a'));
+    }
+    for (let i = 0; i < 6; i++)
+      b.box(1.1 + Math.sin(i * 0.5) * 0.6, 0.2 + i * 0.45, 0.8, 0.4, 0.55, 0.4, i % 2 ? c : C('c9702f'));
+  },
+  ears(b) {
+    const c = C('8d7f7b');
+    for (const s of [-1, 1]) {
+      const x = s * 0.17;
+      b.quad(
+        [x - 0.1, 0, 0],
+        [x + 0.1, 0, 0],
+        [x + s * 0.24 + 0.17, 0.75, 0.08],
+        [x + s * 0.24 - 0.17, 0.75, 0.08],
+        c,
+        [0, 0.3, 1],
+      );
+      b.tri(
+        [x + s * 0.24 - 0.17, 0.75, 0.08],
+        [x + s * 0.24 + 0.17, 0.75, 0.08],
+        [x + s * 0.34, 1.35, 0.12],
+        c,
+        [0, 0.3, 1],
+      );
+      b.tri([x, 0.1, 0.03], [x + s * 0.24 + 0.08, 0.72, 0.11], [x + s * 0.3, 1.1, 0.13], C('e6a9a4'), [0, 0.3, 1]);
+    }
+  },
+  saucer(b) {
+    b.lathe(
+      0,
+      0,
+      0,
+      [
+        [2, -2],
+        [10, -0.4, C('b9c4cf')],
+        [13, 0.8, C('dfe6ea')],
+        [9, 2.2, C('b9c4cf')],
+        [4.6, 3],
+        [4.4, 5, C('9fe0d8')],
+        [2.4, 7, C('9fe0d8')],
+        [0, 7.6],
+      ],
+      18,
+      C('8794a5'),
+    );
+    for (let i = 0; i < 12; i++)
+      b.dome(Math.cos(i * 0.5236) * 11, 0.9, Math.sin(i * 0.5236) * 11, 0.8, i % 2 ? gold : C('cf4430'), 6);
+  },
+};
+export function buildActor(name) {
+  const b = new Builder(),
+    [kind, look] = name.split(':');
+  ACTORS[kind](b, Number(look || 0));
+  return b.data();
+}
 
 export function buildMark(m, ground) {
   const b = new Builder();

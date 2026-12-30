@@ -46,7 +46,11 @@ export class Pilot {
     const t = this.target;
     if (t) {
       const spent =
-        f.y > t.top - 62 || (goal && f.y > need + 45) || t.z > f.z + 420 || (f.y - t.ground > 60 && this.wait > 14);
+        f.y > t.top - 62 ||
+        (goal && f.y > need + 45) ||
+        t.z > f.z + 420 ||
+        (f.y - t.ground > 60 && this.wait > 14) ||
+        this.#stuck(f);
       if (spent) {
         this.done.add(t.id);
         this.target = null;
@@ -71,6 +75,13 @@ export class Pilot {
     return inp;
   }
 
+  /** Forty seconds on one spiral and no higher: somewhere else, then. */
+  #stuck(f) {
+    const q = this.tried;
+    if (f.y > q.y + 25 || f.time < q.at) this.tried = { y: f.y, at: f.time };
+    return f.time > q.at + 40;
+  }
+
   #needed(f, x, z) {
     const d = Math.hypot(x - f.x, z - f.z);
     let top = 0;
@@ -93,7 +104,7 @@ export class Pilot {
     let best = null,
       score = -1e9;
     for (const t of f.world.thermals) {
-      if (t.devil || this.done.has(t.id)) continue;
+      if (t.devil || t.small || this.done.has(t.id)) continue;
       const dx = t.x - f.x,
         dz = t.z - f.z,
         d = Math.hypot(dx, dz);
@@ -113,6 +124,7 @@ export class Pilot {
       }
     }
     this.wait = 0;
+    this.tried = { y: f.y, at: f.time };
     return best;
   }
 
