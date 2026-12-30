@@ -14,6 +14,7 @@ import { buildScenery } from './scenery.js';
 import { holdStairs } from './landmarks/rail.js';
 import { buildStreets } from './streets.js';
 import { tidy } from './tidy.js';
+import { buildLife } from './life.js';
 import { buildMaps } from '../gfx/maps.js';
 import { loadTextures } from '../gfx/textures.js';
 import { Field } from '../gfx/field.js';
@@ -49,6 +50,7 @@ export class City {
     greenery.userData.hedges();
     tidy(world);
     holdStairs(world);
+    G.scene.add(buildLife(world));
     G.scene.add(stopFaces(world));
     tuneTrees();
     G.field.settle();

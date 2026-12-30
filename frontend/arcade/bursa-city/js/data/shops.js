@@ -496,4 +496,12 @@ export const SHOPS = {
       'Randevu ile görüşme', 'Adli yardım',
     ],
   },
+  nuts: {
+    sign: '#5c3413', text: '#ffe9b8',
+    names: [
+      'Leblebici Dayı', 'Çıtır Kuruyemiş', 'Uludağ Kestaneci', 'Fındıkkale Kuruyemiş',
+      'Tadı Damakta', 'Bursa Kuruyemiş Evi', 'Kavrulmuş', 'Köşe Kuruyemiş',
+    ],
+    sub: ['Günlük kavrulur', 'Leblebi, badem, fıstık', 'Kestane şekeri', 'Kahve ve lokum'],
+  },
 };

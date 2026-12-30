@@ -4,6 +4,7 @@ import { SHOPS } from '../data/shops.js';
 import { roomBits } from './shoprooms.js';
 import { planStoops } from './stoops.js';
 import { jutDepth, jutRuns, jutAt } from './streetrules.js';
+import { cladding, turnsNuts } from './liferules.js';
 
 /** Facade modules in the order of the texture. */
 export const F = {
@@ -82,14 +83,18 @@ export class Facades {
     this.walls = [];
     this.shops = world.shops = [];
     this.balconies = [];
+    /** of storeys known only from the map: last in the row, so that nobody else's dice move */
+    this.late = [];
     this.doors = world.doors = [];
     this.gates = world.gates = [];
     for (const b of world.buildings) this.building(b);
+    this.balconies.push(...this.late);
     this.sunk();
     this.steps = planStoops(world);
     this.raised();
     for (const [type, x, z] of KEPT) this.keep(type, x, z);
     for (const [type, name, x, z] of SITES) this.site(type, name, x, z);
+    for (const s of this.shops) this.nuts(s);
     for (const s of this.shops) for (let i = 0; i < s.bays; i++) this.cells[(s.cell + i) * 2 + 1] |= roomBits(s.type, i, s.bays);
     // Behind the ground-floor glass of a hospital are desks and waiting rooms, not a clothes shop.
     for (const w of this.walls) {
@@ -156,6 +161,15 @@ export class Facades {
     Object.assign(near[0], { type, name: names[0], sub: sub[0], sign: `${type}:0` });
   }
 
+  /** An office nobody asks for becomes a roastery, with its own names. */
+  nuts(s) {
+    const luck = hash(Math.round(s.x * 7) * 8191 + Math.round(s.z * 7));
+    if (!turnsNuts(s.type, luck) || TOLD.some(([, x, z]) => Math.hypot(s.x - x, s.z - z) < 6)) return;
+    const { names, sub } = SHOPS.nuts;
+    const i = Math.floor(luck * 997) % names.length;
+    Object.assign(s, { type: 'nuts', name: names[i], sub: sub[i % sub.length], sign: `nuts:${i}` });
+  }
+
   site(type, name, x, z) {
     const far = (s) => Math.hypot(s.x - x, s.z - z);
     const s = this.shops.reduce((a, b) => (far(b) < far(a) ? b : a));
@@ -198,6 +212,7 @@ export class Facades {
     const [c1, c2] = b.paint.map((c) => c.map((v) => Math.min(1, v * fade)));
     b.c1 = c1;
     b.c2 = c2;
+    b.clad = cladding(b.style, b.levels, hash((b.fam || b.seed) * 5 + 71));
     if (b.own) return;
     const look = this.look(b, q);
     const edges = [];
@@ -281,7 +296,7 @@ export class Facades {
     const open = e.L >= 1.5;
     for (let row = 0; row < b.levels; row++)
       for (let k = 0; k < n; k++) {
-        let m = open ? this.module(b, cols[k], row, look, r, e, k, n) : b.style === 'mosque' ? F.ashlar : b.style === 'industrial' ? F.clad : F.plain;
+        let m = open ? this.module(b, cols[k], row, look, row < b.was ? r : (b.high ??= seeded(b.seed * 53 + b.id)), e, k, n) : b.style === 'mosque' ? F.ashlar : b.style === 'industrial' ? F.clad : F.plain;
         if (units && row === 0 && units[k] !== undefined) m = units[k];
         const a = look.accent;
         const second =
@@ -364,7 +379,7 @@ export class Facades {
       let kind = luck < look.closed ? 'closed' : look.balcony === 'mixed' ? (k % 2 ? 'iron' : 'solid') : look.balcony;
       // Glazed in: white plastic frames, or lately sheets of glass that fold away.
       if (kind === 'closed' ? own > 0.55 : kind === 'glass' && own > 0.6) kind = 'cam';
-      this.balconies.push({ x: p.x, z: p.z, y: b.floor + b.ground + b.storey * (row - 1), heading: p.heading, w: (e.L / n) * (look.long || look.longer ? 1 : 0.985), kind, b, band: look.band, runs: e.runs, k });
+      (row < b.was ? this.balconies : this.late).push({ x: p.x, z: p.z, y: b.floor + b.ground + b.storey * (row - 1), heading: p.heading, w: (e.L / n) * (look.long || look.longer ? 1 : 0.985), kind, b, band: look.band, runs: e.runs, k });
       return b.style === 'newapart' ? F.sliding : F.balcony;
     }
     if (b.style === 'house' && b.levels < 3 && look.variant < 0.3) return F.old;

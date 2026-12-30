@@ -32,6 +32,7 @@ import { Missions } from './game/runner.js';
 import { installActivities } from './game/activities.js';
 import { installShops } from './game/shops.js';
 import { installCollect } from './game/collect.js';
+import { discover, installDiscover } from './game/discover.js';
 import { installAchievements } from './game/achievements.js';
 import { installTips } from './game/tips.js';
 import { installEncounters } from './game/encounters.js';
@@ -88,6 +89,7 @@ async function boot() {
   await step(0.72, 'Parking the cars');
   await Models.load();
   G.vehicles = new Vehicles();
+  installDiscover();
   await step(0.82, 'Waking the neighbours');
   await Peds.load();
   G.peds = new Peds();
@@ -421,6 +423,7 @@ function simulate(dt) {
     G.activities.update(dt);
     G.shops.update(dt);
     G.collect.update(dt);
+    discover();
     G.achievements.update?.(dt);
     G.player.update(dt);
     updateLimits();
