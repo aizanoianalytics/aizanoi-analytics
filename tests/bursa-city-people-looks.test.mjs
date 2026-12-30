@@ -45,7 +45,7 @@ test('every body has two eyes, a mouth below them and a jaw that leaves the rest
       if (f.out[i * 4] > 0.5) chin++;
       if (y > -f.slit + 0.0015 && f.out[i * 4] > 0) upper++;
     }
-    assert.ok(balls >= 60 && balls < 240, `${id}: ${balls} points of the eyes`);
+    assert.ok(id === 'f_old' ? !balls : balls >= 60 && balls < 240, `${id}: ${balls} points of the eyes`);
     assert.ok(chin > 30, `${id}: ${chin} points in the chin`);
     assert.equal(upper, 0, `${id}: the upper lip moves`);
   }

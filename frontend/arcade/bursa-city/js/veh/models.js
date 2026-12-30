@@ -385,7 +385,7 @@ const COAT = /* glsl */ `
     float house = smoothstep(roof + .035, roof, r.y) * smoothstep(-.03, .01, r.y);
     float pane = step(.55, fract(az * 9.)) * step(.5, fract(r.y * 26.));
     #if NUM_HEMI_LIGHTS > 0
-    vec3 wall = hemisphereLights[0].skyColor * (.16 - .07 * pane) + pane * step(.62, bcHash(floor(vec2(az * 9., r.y * 26.)))) * vec3(1., .66, .32) * uSky.x * .35;
+    vec3 wall = hemisphereLights[0].skyColor * (.16 - .07 * pane) + smoothstep(.45, .9, bcNoise(vec2(az * 5., r.y * 16.))) * vec3(1., .66, .32) * uSky.x * .16;
     #else
     vec3 wall = sky * .4;
     #endif

@@ -8,7 +8,7 @@ import { Ped } from './ped.js';
 import { doorPoint } from './person.js';
 import { Riders, busRiders } from './riders.js';
 import { alight, lookOut, waitingPlaces } from './waiters.js';
-import { dressUp } from './worn.js';
+import { dressUp, rainy } from './worn.js';
 import { LEAP, startle } from '../game/feel.js';
 
 const OUT = 135;
@@ -565,6 +565,7 @@ export class Peds {
       this.fresh = false;
       this.clock = 0.5;
       this.fill(first);
+      rainy(this.crowd, G.sky.now.rain);
       alight(this);
       // Neighbours for keeping apart.
       const c = G.camera.position;

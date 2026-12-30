@@ -65,7 +65,7 @@ function lampMap(world) {
     const k = main ? 1.8 : 1.1;
     glow(x + Math.sin(a) * k, z + Math.cos(a) * k, main ? 24 : 18, main ? 0.85 : 0.62, SODIUM);
   }
-  for (const s of world.shops ?? []) glow(s.x + Math.sin(s.heading) * 1.5, s.z + Math.cos(s.heading) * 1.5, 8, 0.3, WHITE);
+  for (const s of world.shops ?? []) glow(s.x + Math.sin(s.heading) * 1.5, s.z + Math.cos(s.heading) * 1.5, 9.5, 0.42, WHITE);
   // The lamps under the roofs of the stations, along either line.
   for (const { pts } of world.lines ?? [])
     for (let i = 3; i < pts.length; i += 3) {

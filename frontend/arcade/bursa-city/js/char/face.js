@@ -55,6 +55,14 @@ export function eyesOf(pos, idx, height) {
   return null;
 }
 
+/** Where the eyes are grown together with the face they lie by the tip of the nose, and cannot blink. */
+function byNose(pos, height, female) {
+  const x = female ? 0.0286 : 0.031;
+  let at = -1;
+  for (let i = 0; i < pos.length; i += 3) if (Math.abs(pos[i]) < 0.01 && pos[i + 1] > height * 0.86 && (at < 0 || pos[i + 2] > pos[at + 2])) at = i;
+  return { pair: [], piece: new Int32Array(pos.length / 3), x, y: pos[at + 1] + x * 0.95, z: pos[at + 2] - x * 1.35 };
+}
+
 /** Height of the slit between the lips below the eyes, by the width between those. */
 export const slitBelow = (x, female) => x * (female ? 1.965 : 2.2);
 
@@ -90,8 +98,7 @@ export function jaw(x, y, z, ny, slit) {
 export function faceData({ pos, nor, uv, idx }, height, female) {
   const n = pos.length / 3;
   const out = new Float32Array(n * 4);
-  const eyes = eyesOf(pos, idx, height);
-  if (!eyes) return { out, eyes: null };
+  const eyes = eyesOf(pos, idx, height) ?? byNose(pos, height, female);
   const lids = eyes.pair.map((e) => {
     // The skin a finger's width above the pupil.
     let best = Infinity;

@@ -153,7 +153,11 @@ ShaderChunk.lights_fragment_begin =
   #endif
   vec3 wn = normalize(geometryNormal * mat3(viewMatrix));
   reflectedLight.directDiffuse += lamp * material.diffuseColor * (.42 + .58 * max(wn.y, 0.));
+  // Between the lamps the glow of the town under the clouds is left: enough to see the road, most of all a wet one.
+  float bcDim = uLamp.x * uSky.x / (1. + 14. * dot(lamp, vec3(1.)));
+  reflectedLight.indirectDiffuse += material.diffuseColor * vec3(.115, .12, .145) * bcDim * (.35 + .65 * max(wn.y, 0.)) * (1. + 1.5 * uSky.y);
   float gl = pow(1. - saturate(dot(geometryNormal, geometryViewDir)), 3.) * (1. - material.roughness);
+  reflectedLight.indirectSpecular += vec3(.05, .046, .05) * bcDim * uSky.y * gl * max(wn.y, 0.);
   float bcUp = smoothstep(.6, .95, wn.y);
   reflectedLight.directSpecular += lamp * gl * mix(.5, .05, bcUp);
   // A wet road shows the lamps themselves: the light found where the mirrored ray reaches their height, drawn out along it.

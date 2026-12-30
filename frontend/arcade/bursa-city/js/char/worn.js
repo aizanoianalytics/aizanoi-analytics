@@ -19,19 +19,16 @@ const dome = (m, r, low, color, material = M.plain) => {
 wearable('cap', (m) => {
   dome(m, 1.03, -0.04, 0xffffff);
   ink(m, 0xdddddd, M.plain, 1);
-  const g = new THREE.SphereGeometry(1, 14, 5, Math.PI * 0.12, Math.PI * 0.76, Math.PI * 0.42, Math.PI * 0.07);
-  g.scale(0.95, 0.35, 1.55).translate(0, 0, 0.1);
-  g.rotateX(0.08);
-  // Seen from below too.
-  const under = g.clone();
-  const { index } = under;
-  for (let i = 0; i < index.count; i += 3) {
-    const a = index.getX(i);
-    index.setX(i, index.getX(i + 1));
-    index.setX(i + 1, a);
+  // The peak: a bent plate before the forehead, seen from below too.
+  const at = (i, far) => {
+    const a = Math.PI * (0.16 + 0.68 * (i / 12));
+    const out = far ? 0.95 * Math.sin((i / 12) * Math.PI) ** 0.7 : 0;
+    return [Math.cos(a) * (1 + 0.12 * out), 0.02 - out * 0.2 - Math.cos(a) ** 2 * 0.1, Math.sin(a) + out];
+  };
+  for (let i = 0; i < 12; i++) {
+    const [p, q, r, t] = [at(i, 0), at(i + 1, 0), at(i + 1, 1), at(i, 1)];
+    for (const [u, v, w] of [[p, q, r], [p, r, t], [p, r, q], [p, t, r]]) m.tri(u, v, w);
   }
-  add(m, g, [0, 0, 0]);
-  add(m, under, [0, -0.02, 0]);
   add(m, new THREE.SphereGeometry(0.07, 8, 5), [0, 1.05, 0]);
 });
 wearable('beanie', (m) => {
@@ -84,6 +81,27 @@ wearable('bag', (m) => {
   path(m, [[0.07, -0.46, 0.07], [0.045, -0.2, 0.05], [0.012, -0.02, 0.03], [0, 0.012, -0.02], [0.012, -0.02, -0.07], [0.045, -0.2, -0.13], [0.07, -0.46, -0.17]], 0.0055, 5);
 });
 
+// An umbrella: 0 in the fist, straight up.
+wearable('brolly', (m) => {
+  ink(m, 0x6d7278, M.steel);
+  path(m, [[0, -0.1, 0], [0, 0.62, 0]], 0.005, 5);
+  ink(m, 0x1b1c20);
+  path(m, [[0, 0.04, 0], [0, -0.09, 0], [0.02, -0.115, 0], [0.045, -0.095, 0]], 0.011, 5);
+  // Eight panels, sagging a little between the ribs.
+  const at = (i, k) => {
+    const a = (i / 16) * Math.PI * 2;
+    const t = k / 3;
+    const r = 0.54 * Math.sin(t * 1.25) / Math.sin(1.25) * (i % 2 ? 0.965 : 1);
+    return [Math.cos(a) * r, 0.63 - 0.2 * t * t - (i % 2 ? 0 : 0.012 * t), Math.sin(a) * r];
+  };
+  for (let i = 0; i < 16; i++)
+    for (let k = 0; k < 3; k++) {
+      ink(m, (i >> 1) % 2 ? 0xffffff : 0xe2e2e2, M.gloss, 1);
+      const [a, b, c, d] = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)];
+      for (const [p, q, r] of [[a, b, c], [a, c, d], [a, c, b], [a, d, c]]) m.tri(p, q, r);
+    }
+});
+
 const FITS = new Map();
 /** Where things sit on a model, measured once: middle and radii of the skull, the back, the left shoulder. */
 export function fit(kind) {
@@ -125,8 +143,9 @@ export function fit(kind) {
   return out;
 }
 
-const BONE = { cap: 'head', beanie: 'head', glasses: 'head', sunglasses: 'head', backpack: 'spine_03', bag: 'spine_03' };
+const BONE = { cap: 'head', beanie: 'head', glasses: 'head', sunglasses: 'head', backpack: 'spine_03', bag: 'spine_03', brolly: 'hand_r' };
 const COLOURS = {
+  brolly: [0x1b1c20, 0x1b1c20, 0x26304a, 0x7a2424, 0x3a5a7a, 0x4d6146, 0x8a8d90, 0xb59a74],
   cap: [0x1b1c20, 0x26304a, 0x7a2424, 0xd8d4c8, 0x3d4630], beanie: [0x1b1c20, 0x3a3c40, 0x5a2230, 0x2f4a3a, 0x8c6a3a],
   backpack: [0x1b1c20, 0x26304a, 0x5a2230, 0x3d4630, 0x6d7278, 0xa8662a], bag: [0x2a1a14, 0x5a3420, 0x1b1c20, 0x7a2424, 0xb59a74, 0x3a4a5a],
 };
@@ -140,6 +159,7 @@ export function dressUp(ped) {
   const season = closet({ month: sky.month, snow: sky.snow, rain: sky.now.rain, hour: sky.hour });
   body.dress = dress(kind.id, kind.keys?.[body.layer], age > 60 ? closet({}, true) : season);
   body.girth = girth(age);
+  if (Math.random() < 0.6) body.brolly = { tone: COLOURS.brolly[Math.floor(Math.random() * COLOURS.brolly.length)], up: false };
   const sunny = sky.now.cloud < 0.6 && sky.hour > 9 && sky.hour < 18;
   body.worn = extras(kind.id, { season, sunny, age }, fit(kind).can).map((what) => ({
     kind: what === 'glasses' && sunny && age < 60 ? 'sunglasses' : what,
@@ -147,10 +167,32 @@ export function dressUp(ped) {
   }));
 }
 
+/** Who has an umbrella puts it up when the rain starts and down when it is over; the arm is that of a caller on the phone. */
+export function rainy(list, rain) {
+  for (const p of list) {
+    const { body } = p;
+    if (!body.brolly || p.gone) continue;
+    if (body.brolly.up && (body.held || body.over !== 'phone' || p.state !== 'foot')) body.brolly.up = false;
+    const may = p.state === 'foot' && p.health > 0 && !p.vehicle && !p.seated && !p.fear && !p.texts && !p.talks && !body.held && !body.loop;
+    if (!body.brolly.up && rain > 0.12 && may && !body.over) {
+      body.overlay('phone', 0);
+      body.brolly.up = true;
+    } else if (body.brolly.up && (rain < 0.05 || !may)) {
+      body.brolly.up = false;
+      body.overlay(null);
+    }
+  }
+}
+
 const m = new THREE.Matrix4();
+const o = new THREE.Vector3();
 /** Draws what a body wears; `bone(b, out)` gives the matrix of one of its bones. */
 export function drawWorn(body, bone) {
   if (body.distance > FAR) return;
+  if (body.brolly?.up && body.over === 'phone') {
+    o.setFromMatrixPosition(m.multiplyMatrices(bone(B.hand_r), body.kind.grip[0]));
+    G.held.put('brolly', m.makeTranslation(o.x, o.y, o.z).premultiply(body.matrix), body.brolly);
+  }
   const { at } = fit(body.kind);
   for (const w of body.worn) {
     if (body.distance > 22 && /glasses/.test(w.kind)) continue;

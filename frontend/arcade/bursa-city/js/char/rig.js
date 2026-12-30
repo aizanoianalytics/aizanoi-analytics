@@ -130,7 +130,7 @@ vec3 bcFolds(vec3 n, vec2 uv, vec3 pos, float bare) {
   if (k <= 0.) return n;
   vec3 sx = dFdx(pos), sy = dFdy(pos), r1 = cross(sy, n), r2 = cross(n, sx);
   float det = dot(sx, r1);
-  vec3 grad = sign(det) * (g.x * r1 + g.y * r2) * .0045 * k;
+  vec3 grad = sign(det) * (g.x * r1 + g.y * r2) * .0036 * k;
   float l = length(grad), most = abs(det) * .8;
   if (l > most) grad *= most / l;
   return normalize(abs(det) * n - grad);
@@ -141,7 +141,7 @@ const LIGHT = /* glsl */ `
   float hair = bcHead * (1. - smoothstep(.02, .3, bcSkin)) * (1. - smoothstep(.25, .5, diffuseColor.g));
   // Hair shines across its strands, twice: clear, and lower down in its own colour (after Kajiya and Kay, Scheuermann).
   vec3 T = normalize(vUpward - geometryNormal * dot(vUpward, geometryNormal) + 1e-4);
-  float strand = bcNoise(vMapUv * vec2(520., 24.)) - .5;
+  float strand = (bcNoise(vMapUv * vec2(520., 24.)) - .5) * smoothstep(5., 1.5, length(vViewPosition));
   #if NUM_HEMI_LIGHTS > 0
   vec3 sky = hemisphereLights[0].skyColor;
   reflectedLight.indirectDiffuse += sky * (diffuseColor.rgb * .75 + .035) * edge * .45;
@@ -174,7 +174,7 @@ const LIGHT = /* glsl */ `
     float f = saturate(dot(geometryNormal, L) * .8 + .2);
     vec3 lamp = (at * at * 2.2 + at * .12) * uLamp.x;
     reflectedLight.directDiffuse *= mix(1., mix(.5, 1.05, f), uLamp.x);
-    reflectedLight.directDiffuse += lamp * material.diffuseColor * f * .5 + lamp * (diffuseColor.rgb * .5 + .03) * edge * saturate(dot(geometryNormal, L) + .4) * .8;
+    reflectedLight.directDiffuse += lamp * material.diffuseColor * f * .5 + lamp * (diffuseColor.rgb * .5 + .03) * edge * saturate(dot(geometryNormal, L) + .4) * .45;
     reflectedLight.indirectDiffuse += sky * diffuseColor.rgb * uLamp.x * .1;
   }
   #endif
@@ -268,7 +268,7 @@ vFace = vec4(face.xy, face.z, (face.w + look.y) / uLayers);`,
       begin_vertex: /* glsl */ `
 // Stout or slender: the trunk and the legs widen about their own middle, the head and the arms stay.
 transformed.xz = (transformed.xz - vec2(0., uMid)) * (1. + look.w * vPart.z * vec2(.11, .17)) + vec2(0., uMid);
-transformed.yz += face.x * vLegs.w * vec2(-.011, -.004);
+transformed.yz += face.x * vLegs.w * vec2(-.0065, -.0025);
 transformed = (poseM * vec4(transformed, 1.)).xyz;`,
     },
     fs: { map_fragment: /* glsl */ `
@@ -285,13 +285,15 @@ if (eye) {
 diffuseColor.rgb *= vTone;
 float bcSkin = smoothstep(.06, .2, diffuseColor.r - diffuseColor.b) * smoothstep(.12, .3, diffuseColor.r);
 float bcHead = smoothstep(.75, .95, vPart.y) * smoothstep(.8, .2, vPart.x);`,
-      roughnessmap_fragment: 'if (eye) roughnessFactor = .12; else roughnessFactor = mix(roughnessFactor, .55, bcSkin * vPart.y);',
-      normal_fragment_maps: 'if (!eye) normal = bcFolds(normal, vMapUv, -vViewPosition, vPart.y);',
+      roughnessmap_fragment: 'if (eye) roughnessFactor = .12; else if (vFace.y > .5) roughnessFactor = .9; else roughnessFactor = mix(roughnessFactor, .55, bcSkin * vPart.y);',
+      normal_fragment_maps: 'if (vFace.y < .5) normal = bcFolds(normal, vMapUv, -vViewPosition, vPart.y);',
       // The street darkens legs and hems; without that a body looks pasted on.
       lights_physical_fragment: 'bcAO = mix(.62, 1., smoothstep(.05, 1.15, vWPos.y - bcGround(vWPos.xz)));',
       lights_fragment_end: LIGHT,
     },
   });
+  // Wet cloth goes dark, not glossy.
+  material.defines.WETSHINE = '.66';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   depth.onBeforeCompile = (s) => {
     s.uniforms.uPoses = { value: poses };

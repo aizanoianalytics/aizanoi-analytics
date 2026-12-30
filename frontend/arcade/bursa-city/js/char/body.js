@@ -602,8 +602,9 @@ export class Body {
       store(this.row, s, this.kind, !!seat?.eyes);
       this.hipAt = [s.p[B.pelvis * 3], s.p[B.pelvis * 3 + 1], s.p[B.pelvis * 3 + 2]];
       this.solved = s;
-      if (this.worn?.length && d < 45) {
-        this.bones ??= [new THREE.Matrix4(), new THREE.Matrix4()];
+      if (this.worn && d < 45 && (this.worn.length || this.brolly?.up)) {
+        this.bones ??= [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()];
+        if (this.brolly?.up) boneMatrix(s, this.kind, B.hand_r, this.bones[2]);
         boneMatrix(s, this.kind, B.head, this.bones[0]);
         boneMatrix(s, this.kind, B.spine_03, this.bones[1]);
       }
@@ -628,7 +629,7 @@ export class Body {
       this.matrix.setPosition(pos.x, pos.y, pos.z);
     }
     Crowd.put(this.kind, this.matrix, this.row, this.layer, this.tone, far, this.girth);
-    if (this.worn?.length && this.bones) drawWorn(this, (b) => this.bones[b === B.head ? 0 : 1]);
+    if (this.worn && this.bones) drawWorn(this, (b) => this.bones[b === B.head ? 0 : b === B.hand_r ? 2 : 1]);
     if (this.held && this.grip && d < 60) G.held?.put(this.held.kind, M2.multiplyMatrices(this.matrix, this.grip), this.held);
   }
 
