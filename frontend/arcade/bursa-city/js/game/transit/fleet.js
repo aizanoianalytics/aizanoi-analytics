@@ -160,8 +160,8 @@ export class RailFleet {
     for (const p of G.peds?.crowd ?? []) hitPed(p, false);
   }
 
-  boarding(train, pos, reach = 3.9) {
-    if (train.open < 0.83 || !train.state.stop) return null;
+  boarding(train, pos, reach = 3.9, open = 0.83) {
+    if (train.open < open || !train.state.stop) return null;
     const station = train.state.stop.station;
     let best = null;
     train.cars.forEach((car, index) => {
@@ -176,27 +176,14 @@ export class RailFleet {
     return best;
   }
 
-  platform(pos, now) {
-    const station = this.world.stations.find((s) => {
+  /** The station whose platform somebody stands on. */
+  stationAt(pos) {
+    return this.world.stations.find((s) => {
       const a = s.platforms[0], b = s.platforms[1];
       const x = pos.x - (a.x + b.x) / 2, z = pos.z - (a.z + b.z) / 2;
       const sn = Math.sin(a.heading), cs = Math.cos(a.heading);
       return Math.abs(x * sn + z * cs) < 57 && Math.abs(x * cs - z * sn) < 4.4 &&
         Math.abs(pos.y - this.world.height(pos.x, pos.z, pos.y)) < 0.6 && Math.abs(pos.y - a.y) < 2.7;
     });
-    if (!station) return null;
-    const minute = ((now % 1440) + 1440) % 1440;
-    if (minute >= 30 && minute < 360) return { station, closed: true, text: 'BursaRay is closed. Service resumes at 06:00.' };
-    const time = (when) => {
-      const t = Math.round(when) % 1440;
-      return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
-    };
-    const lines = this.lines.filter((line) => line.stops.some((s) => s.station === station)).map((line) => {
-      const stop = line.stops.find((s) => s.station === station);
-      const trip = this.cache.find((t) => t.line === line && t.start + stop.arrival + 16.8 >= now);
-      const arrival = trip ? trip.start + stop.arrival : null;
-      return `${line.track.toward}: ${arrival === null ? 'service ended' : arrival <= now ? 'boarding' : time(arrival)}`;
-    });
-    return { station, text: lines.join(' · ') };
   }
 }

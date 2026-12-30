@@ -4,7 +4,8 @@ import { BEYOND } from '../data/bursaray.js';
 import { showDepartures } from '../world/landmarks/boards.js';
 import { buildPlaces } from './places.js';
 import { busFare, minibusFare, railFare, railRefund, taxiFare, tl } from './transit/fares.js';
-import { DWELL, GAP, clock, entryAge, following, platformPoint, runAt } from './transit/railway.js';
+import { EARLY, OPEN, REACH, Press, WalkIn, WalkOut, ahead, doorText, field, gateText, hhmm, nextTrain, owed, platformText, rideText, side, step, walkNet, wayText, why } from './transit/flow.js';
+import { BLOCK, DWELL, GAP, clock, doorAmount, entryAge, following, platformPoint, runAt } from './transit/railway.js';
 import { NEAR, RailFleet } from './transit/fleet.js';
 import { halfPose } from './transit/train.js';
 import { RoadFleet, taxiRoute } from './transit/road-fleet.js';
@@ -17,6 +18,7 @@ const HUBS = ['station_ata', 'station_bes', 'station_fsm', 'station_nil', 'stati
 const names = { station_ata: 'Ataevler / 23 Nisan', station_bes: 'Beşevler / Barış' };
 const stationName = (s) => names[s.id] ?? s.name;
 const destinations = ['M2 Kestel', 'M2 Uludağ Üniversitesi', 'M1 Arabayatağı', 'M1 Geçit/Balat'];
+const RING = '#46d9b4';
 const safe = (p) => p && { x: p.x, z: p.z, heading: p.heading ?? 0, ...(Number.isFinite(p.y) ? { y: p.y } : {}) };
 const origin = (p) => ({ ...safe(p.pos), heading: p.heading ?? 0 });
 const taxiMeter = (r) => taxiFare(r.date, r.metres);
@@ -59,18 +61,13 @@ function service(line, day) {
   const out = [];
   // One game minute is one simulation second; keep only slots a train can safely occupy.
   for (let min = first, prev = -Infinity; min <= last; min += weekday === 0 ? 10 : min < 600 || min >= 960 && min < 1215 ? 8 : min < 1215 ? 9 : 16) {
-    if (min - prev < 39 || last - min < 39) continue;
+    if (min - prev < BLOCK || last - min < BLOCK) continue;
     out.push(min);
     prev = min;
   }
   out.push(last);
   return out.map((min, i) => ({ line, start: day * DAY + min - anchor.arrival, model: i % 3 ? 'metro_b' : 'metro_a', count: 2 }));
 }
-
-const hhmm = (when) => {
-  const min = ((Math.round(when) % DAY) + DAY) % DAY;
-  return `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
-};
 
 class LocalRail extends RailFleet {
   update(now, focus, ride, dt) {
@@ -96,19 +93,16 @@ class LocalRail extends RailFleet {
     });
   }
 
-  platform(pos, now) {
-    const waiting = super.platform(pos, now);
-    if (!waiting || waiting.closed) return waiting;
-    const { station } = waiting;
-    const lines = this.lines.filter((line) => line.stops.some((s) => s.station === station));
-    const times = lines.map((line) => {
+  /** Both directions of a station: the next train and the side of the platform it comes to. */
+  rows(station, now) {
+    const [a, b] = station.platforms;
+    return this.lines.flatMap((line) => {
       const stop = line.stops.find((s) => s.station === station);
-      const trip = this.cache.find((t) => t.line === line && t.start + stop.arrival + DWELL - 2 >= now);
-      const at = trip?.start + stop.arrival;
-      const next = !trip ? 'service ended' : at <= now ? 'boarding' : hhmm(at);
-      return `${destinations[line.index]}: ${next}`;
+      if (!stop) return [];
+      const [to, from] = station.stops[0].track === line.index ? [a, b] : [b, a];
+      const starts = this.cache.filter((t) => t.line === line).map((t) => t.start);
+      return [{ name: destinations[line.index], next: nextTrain(starts, stop.arrival, DWELL, now), dx: to.x - from.x, dz: to.z - from.z }];
     });
-    return { station, text: `${times.join(' · ')}. Change at Bursaspor / Acemler for ${lines[0]?.lead ? 'M2' : 'M1'}.` };
   }
 }
 
@@ -187,6 +181,9 @@ export class Transit {
     this.busy = null;
     this.hint = '';
     this.cool = 0;
+    this.press = new Press();
+    this.walkIn = new WalkIn();
+    this.walkOut = new WalkOut();
     this.off = [
       G.on('newGame', () => this.reset(false)),
       ...['death', 'arrested', 'missionStart', 'switchChar'].map((event) => G.on(event, () => this.interrupt(event))),
@@ -249,6 +246,8 @@ export class Transit {
 
   reset(load) {
     this.cancelChoice();
+    this.lead(null);
+    this.out = null;
     this.end(null, true, false);
     this.rail.clear();
     this.road.clear();
@@ -265,6 +264,7 @@ export class Transit {
 
   dispose() {
     this.reset(false);
+    this.ring?.remove();
     this.off.forEach((unsub) => unsub());
     this.pins.forEach((pin) => pin.remove());
     const items = new Set();
@@ -275,13 +275,14 @@ export class Transit {
     items.forEach((o) => o.dispose());
   }
 
-  prompt(text = '') {
-    const key = text ? hintKey() : null; // another one once the gamepad is picked up
+  /** `free`: a line to read, there is nothing to press. */
+  prompt(text = '', free = false) {
+    const key = text ? free ? '' : hintKey() : null; // another one once the gamepad is picked up
     if (text === this.hint && key === this.hintKey) return;
     this.hint = text;
     this.hintKey = key;
     if (G.ui?.prompt) G.ui.prompt(key, text);
-    else if (text) G.ui?.help?.(`${key} · ${text}`, 4);
+    else if (text) G.ui?.help?.(key ? `${key} · ${text}` : text, 4);
   }
 
   showNotice(message, title = 'Transit') { G.ui?.notify?.(message, { title }); }
@@ -304,6 +305,8 @@ export class Transit {
     this.remember(r);
     this.ride = r;
     this.calling = null;
+    this.lead(null);
+    this.out = null;
     p.control?.(false);
     p.play?.('sit', { loop: true });
     this.prompt();
@@ -378,7 +381,11 @@ export class Transit {
     const now = clock(G.sky), age = now - saved.start;
     if (!line || !Number.isFinite(age) || age < 0 || age >= line.duration || (saved.count !== 1 && saved.count !== 2) ||
       !Number.isInteger(saved.car) || saved.car < 0 || saved.car >= saved.count) return false;
-    const trip = { line, start: saved.start, model: saved.model, count: saved.count };
+    // The timetable may have moved by some seconds since the game was saved: aboard the train that runs now.
+    const day = Math.floor(now / DAY);
+    const run = [-1, 0, 1].flatMap((d) => service(line, day + d)).reduce((b, t) => (Math.abs(t.start - saved.start) < Math.abs(b.start - saved.start) ? t : b));
+    const start = Math.abs(run.start - saved.start) < 45 && now >= run.start && now - run.start < line.duration ? run.start : saved.start;
+    const trip = { line, start, model: saved.model, count: saved.count };
     const stop = this.world.stations.find((s) => s.id === saved.station);
     const r = { kind: 'rail', trip, index: saved.car, inside: saved.inside, stop, calls: saved.calls, ticket: saved.ticket, remote: saved.remote, safe: point };
     if (!this.begin(r)) return false;
@@ -386,61 +393,68 @@ export class Transit {
     return true;
   }
 
-  railTicket(st) {
-    const ledger = this.ledger(), price = railFare(dates()), old = ledger.ticket;
-    if (!G.econ?.spend?.(price, 'BursaKart · BursaRay')) return this.showNotice('Not enough money for a BursaKart journey.');
-    if (old?.paid && !old.tapped) G.econ.add(old.paid, 'Unused BursaKart journey'); // loaded elsewhere, never used
-    ledger.ticket = { station: st.id, paid: price, tapped: false, date: +dates() };
-    this.showNotice(`Journey loaded · ${tl(price)}. Tap in at the turnstile.`, 'BursaKart');
+  /** One key at turnstile, machine or door: a journey is loaded and tapped in. False without the money. */
+  pay(st) {
+    const ledger = this.ledger();
+    if (!ledger.ticket) {
+      const price = railFare(dates());
+      if (!G.econ?.spend?.(price, 'BursaKart · BursaRay')) return false;
+      ledger.ticket = { paid: price, date: +dates() };
+      G.audio?.ui?.('cash');
+    } else G.audio?.ui?.('ok');
+    Object.assign(ledger.ticket, { station: st.id, tapped: true }); // one that was never used is good at any station
+    return true;
   }
 
-  tap(st, post) {
-    const ticket = this.ledger().ticket;
-    if (!ticket || ticket.station !== st.id) return;
-    ticket.tapped = true;
-    const p = G.player;
-    const toward = st.platforms[0];
-    const dx = toward.x - post.x, dz = toward.z - post.z, d = Math.hypot(dx, dz) || 1;
-    const past = Math.max(0.68, (post.r ?? 0) + 0.5);
-    const x = post.x + dx / d * past, z = post.z + dz / d * past;
-    const spot = { x, z };
-    if (!this.world.solid.push(spot, 0.4, p.pos.y)) p.teleport?.(x, z, Math.atan2(dx, dz));
-    G.audio?.ui?.('ok');
-    this.showNotice('Tap accepted. Wait behind the yellow line.', 'BursaKart');
+  /** Pays and stands behind the turnstile, on the side of the way to the trains. */
+  goThrough(st, post) {
+    if (!this.pay(st)) return;
+    const p = G.player, to = post && this.wayTo(st, 'in', p.pos);
+    if (!to) return;
+    const dx = to.x - post.x, dz = to.z - post.z, d = Math.hypot(dx, dz) || 1;
+    if ((p.pos.x - post.x) * dx + (p.pos.z - post.z) * dz > 0.5 * d) return;
+    const past = (post.r ?? 0) + 0.6;
+    const spot = { x: post.x + dx / d * past, z: post.z + dz / d * past };
+    if (!this.world.solid.push(spot, 0.4, p.pos.y)) p.teleport?.(spot.x, spot.z, Math.atan2(dx, dz), p.pos.y);
   }
 
   boardTrain(train, board) {
-    const wallet = this.ledger(), ticket = wallet.ticket;
-    if (!ticket?.tapped || ticket.station !== board.station.id) return this.showNotice('Load a BursaKart journey and tap in at the station entrance.', 'BursaRay');
+    if (!this.pay(board.station)) return;
+    const wallet = this.ledger(), { ticket } = wallet, p = G.player;
     const rail = { line: train.line, start: train.start, model: train.model, count: train.count };
-    const r = { kind: 'rail', trip: rail, index: board.index, stop: board.station, calls: 0, ticket, safe: safe(board.point) };
+    const from = { x: p.pos.x, y: p.pos.y, z: p.pos.z };
+    const r = { kind: 'rail', trip: rail, index: board.index, stop: board.station, from: board.station, calls: 0, ticket, safe: safe(board.point) };
     if (!this.begin(r)) return;
     delete wallet.ticket;
-    this.showNotice(`${destinations[train.line.index]} · ${G.input?.label?.('camera') ?? 'V'} switches view.`, 'BursaRay');
-    G.audio?.play?.('metro_chime', { at: train.cars[board.index], volume: 0.4 });
-    this.announce('Hamile, engelli, bebek arabalı ve yaşlı kişilere öncelik verdiğiniz için teşekkür ederiz.',
-      'Please give priority to pregnant, disabled and older passengers, and to those with prams.');
+    this.press.take();
+    this.walkOut.held = true;
+    // Through the door first, then to the seat.
+    const car = train.cars[board.index];
+    const dx = car.x - board.point.x, dz = car.z - board.point.z, sn = Math.sin(car.heading), cs = Math.cos(car.heading);
+    const across = dx * cs - dz * sn;
+    r.enter = { t: 0, from, to: { x: board.point.x + cs * across * 0.8, y: board.point.y, z: board.point.z - sn * across * 0.8 } };
+    r.look = G.camera && { t: 0, at: G.camera.position.clone(), to: G.camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(8).add(G.camera.position) };
+    p.play?.('walk', { loop: true });
+    if (!this.told) this.showNotice(`${G.input?.label?.('camera') ?? 'V'} switches view.`, 'BursaRay');
+    this.told = true;
+    G.audio?.play?.('metro_chime', { at: car, volume: 0.4 });
   }
 
-  exitRail(r, point) {
-    const refund = railRefund(r.ticket.date, r.calls);
-    if (refund) {
-      const amount = refund + (r.ledger.refund?.amount ?? 0); // with what was not claimed last time
-      r.ledger.refund = { station: r.stop.id, amount };
-      this.showNotice(`Tap out at the BursaKart validator to claim ${tl(amount)}.`, 'BursaRay');
-    }
+  exitRail(r, stop) {
+    const point = platformPoint(r.pose, stop, 1.4, this.world);
+    const wallet = r.ledger, refund = railRefund(r.ticket.date, r.calls) + owed(wallet);
     this.end(point);
-  }
-
-  railwayTrip(r) {
-    this.modal(async (token) => {
-      const stops = BEYOND[r.trip.line.index].map((name, i) => ({ name, shift: 6 + i * 4 }));
-      const i = await G.ui.choice(`Beyond ${stationName(r.stop)} · return on the next train`, ['Stay on the train', ...stops.map((s) => s.name)], { signal: token.signal, none: 0 });
-      if (!(i > 0 && stops[i - 1]) || token.signal.aborted || G.police?.level || this.ride !== r) return;
-      r.remote = stops[i - 1];
-      this.remember(r);
-      this.showNotice(`${r.remote.name} selected. Return ticket included.`, 'BursaRay');
-    });
+    this.walkIn.pause();
+    this.press.take();
+    if (!r.calls) wallet.ticket = r.ticket; // out again where he got in: the journey is still his
+    else this.out = { station: stop, until: G.time + 90 };
+    if (refund) {
+      G.econ?.add?.(refund, 'BursaKart distance refund');
+      this.showNotice(`${tl(refund)} back on your BursaKart for the short trip.`, 'BursaRay');
+    }
+    const way = this.wayTo(stop, r.calls ? 'out' : 'in', point);
+    if (way && r.player === G.player) r.player.heading = Math.atan2(way.x - point.x, way.z - point.z);
+    G.cam?.snap?.();
   }
 
   returnRail(r, now) {
@@ -448,7 +462,7 @@ export class Transit {
     this.cancelChoice();
     if (G.police?.level || G.missions?.active || !G.ui?.fade) return this.end(r.safe);
     const stops = BEYOND[r.trip.line.index];
-    const remote = r.remote ?? { name: stops.at(-1), shift: 6 + (stops.length - 1) * 4 };
+    const remote = r.remote ?? { name: stops[0], shift: 6 };
     this.modal(async (token) => {
       r.returning = true;
       token.signal.addEventListener('abort', () => { r.returning = false; }, { once: true });
@@ -463,14 +477,15 @@ export class Transit {
       G.sky.pass(Math.max(0, at - clock(G.sky)) / 60);
       r.trip = trip;
       r.index = 0;
-      r.stop = null;
+      r.stop = r.from = null;
       r.remote = null;
+      r.want = false;
       r.returning = false;
       r.calls += 2 * (stops.indexOf(remote.name) + 1);
       this.remember(r);
       this.rail.update(at, r.player.pos, trip, 0);
       this.holdRail(r, at);
-      this.showNotice(`Returning from ${remote.name} · ${destinations[line.index]}.`, 'BursaRay');
+      this.showNotice(`Coming back from ${remote.name} · ${destinations[line.index]}.`, 'BursaRay');
       await G.ui.fade(false, 0.65, { signal: token.signal });
       token.black = false;
     });
@@ -485,32 +500,45 @@ export class Transit {
     return true;
   }
 
-  rideRail(r, now) {
-    const train = this.rail.live.get(`${r.trip.line.index}:${r.trip.start}`);
-    if (train?.state.s >= r.trip.line.track.length - 7 + r.index * GAP) return this.returnRail(r, now);
+  /** The first second aboard: in at the door, then to the seat. */
+  enterRail(r, dt) {
+    const e = r.enter;
+    if (!e) return;
+    e.t += dt / 0.8;
+    if (e.t >= 1) {
+      r.enter = null;
+      r.player.play?.('sit', { loop: true });
+      return;
+    }
+    const k = e.t * e.t * (3 - 2 * e.t), { from, to } = e;
+    this.attach(r, { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, z: from.z + (to.z - from.z) * k }, Math.atan2(to.x - from.x, to.z - from.z));
+  }
+
+  rideRail(r, now, dt) {
+    const { line } = r.trip, age = now - r.trip.start, state = runAt(line, age);
+    if (state?.s >= line.track.length - 7 + r.index * GAP) return this.returnRail(r, now);
     if (!this.holdRail(r, now)) return this.returnRail(r, now);
+    this.enterRail(r, dt);
     if (hit('camera') && !this.busy) { r.inside = !r.inside; this.remember(r); }
-    const { state, open } = train ?? {};
-    const stop = state?.stop?.station;
+    const next = ahead(line.stops, DWELL, age), stop = next.here ? next.stop.station : null;
     if (stop && r.stop !== stop) {
       r.stop = stop;
       r.calls++;
-      const point = platformPoint(r.pose, stop, 1.4, this.world);
-      this.remember(r, point);
-      const name = stationName(stop);
-      this.announce(`İstasyon: ${name}`, `${name} station · doors on the platform side`);
+      this.remember(r, platformPoint(r.pose, stop, 1.4, this.world));
+      this.announce(`İstasyon: ${stationName(stop)}`, `${stationName(stop)} station · doors on the platform side`);
     }
     if (this.busy) return;
-    if (stop && open > 0.83) {
-      this.prompt(`Get off at ${stationName(stop)}`);
-      if (hit('interact')) this.exitRail(r, platformPoint(r.pose, stop, 1.4, this.world));
-      return;
-    }
-    if (stop) return this.prompt(); // doors still moving: an early press must not open the menu below
-    if (!r.trip.line.stops.some((s) => s.s > state?.s) && !r.remote && !G.police?.level) {
-      this.prompt('Choose an off-map station');
-      if (hit('interact')) this.railwayTrip(r);
-    } else this.prompt();
+    const open = doorAmount(state?.dwell) > OPEN && !r.enter, boarded = !!stop && stop === r.from;
+    const walks = this.walkOut.tick(Math.hypot(G.input?.axis?.('moveX') ?? 0, G.input?.axis?.('moveY') ?? 0), open && !boarded);
+    const press = hit('interact');
+    if (press) G.input.eat?.('interact');
+    if (open && (press || walks || r.want && !boarded)) return this.exitRail(r, stop);
+    if (press && next.stop && !boarded) r.want = true;
+    if (press && !next.stop) return this.returnRail(r, now);
+    const { key, text } = rideText({
+      line: destinations[line.index], name: next.stop && stationName(next.stop.station), here: next.here, eta: next.eta, left: next.left, last: next.last, open, boarded, want: r.want,
+    }, stationName(line.stops.at(-1).station));
+    this.prompt(text, !key);
   }
 
   boardRoad(rec) {
@@ -651,30 +679,157 @@ export class Transit {
     r.rec.phase = 'pull-over';
   }
 
-  foot(p) {
+  /** The station somebody is at: on its platform, at its gates or on the way there. */
+  stationNear(pos, r = 70) {
+    let best = null, near = r;
+    for (const st of this.world.stations) {
+      const { gate } = this.rail.gates.get(st.id);
+      for (const q of [st, ...st.stairs, ...gate.slice(0, 1)]) {
+        const d = dist(pos, q);
+        if (d < near) { near = d; best = st; }
+      }
+    }
+    return best;
+  }
+
+  /** The next corner on the way to the turnstile ('pay'), the platform ('in') or the street ('out'). */
+  wayTo(st, kind, pos) {
+    const net = (this.nets ??= new Map()).get(st) ?? walkNet((this.world.walks ?? []).filter((w) => w.some(([x, , z]) => Math.hypot(x - st.x, z - st.z) < 30) || w.some(([x, , z]) => st.stairs.some((q) => Math.hypot(x - q.x, z - q.z) < 1))));
+    this.nets.set(st, net);
+    const { nodes } = net, { gate } = this.rail.gates.get(st.id);
+    const deck = st.platforms[0].y;
+    if (kind === 'pay') {
+      const post = gate.filter((q) => Math.abs(q.y1 - 1.9 - pos.y) < 2.5).sort((a, b) => dist(a, pos) - dist(b, pos))[0];
+      // Not straight over the rails.
+      const lat = (q) => Math.sign((q.x - st.x) * Math.cos(st.heading) - (q.z - st.z) * Math.sin(st.heading));
+      const up = gate.length && gate[0].y1 - 1.9 > deck + 3; // a hall over the tracks
+      if (post && (up ? dist(post, pos) < 16 : dist(post, pos) < 75 && lat(post) === lat(pos))) return { x: post.x, y: post.y1 - 1.9, z: post.z };
+      if (up) kind = 'hall';
+    }
+    const ways = net[kind] ??= field(net, nodes.flatMap((n, i) => {
+      const mid = Math.hypot(n.x - st.x, n.z - st.z) < 6;
+      const goal = kind === 'out' ? st.stairs.some((q) => dist(n, q) < 1) : mid && (Math.abs(n.y - deck) < 1.5) === (kind !== 'hall');
+      return goal ? [i] : [];
+    }));
+    const hall = this.world.hall;
+    return step(net, ways, pos, hall?.inside(pos.x, pos.z) && Math.abs(pos.y - hall.y) < 1.5 ? 11 : 5, st.stairs);
+  }
+
+  /** Puts the green ring at a place, or takes it away. */
+  lead(at) {
+    if (!at) { this.ring?.remove(); this.ring = null; return; }
+    if (!this.ring) this.ring = G.marker?.({ x: at.x, y: at.y, z: at.z, r: 1.1, color: RING });
+    else if (this.ringAt !== at && (this.ringAt.x !== at.x || this.ringAt.z !== at.z)) this.ring.set({ x: at.x, y: at.y, z: at.z });
+    this.ringAt = at;
+  }
+
+  where(pos, to) { return side(to.x - pos.x, to.z - pos.z, G.cam?.yaw ?? G.player.heading); }
+
+  /** The ring and its words. Looked up a few times a second, since nobody runs faster than that. */
+  guide(st, kind, pos) {
+    if (!(G.time < this.wayAt) || this.wayKind !== kind) {
+      this.wayAt = G.time + 0.2;
+      this.wayKind = kind;
+      this.way = this.wayTo(st, kind, pos);
+      this.lead(this.way);
+    }
+    return this.way ? wayText(kind, dist(pos, this.way), this.where(pos, this.way), this.way.y - pos.y) : '';
+  }
+
+  /** Everything BursaRay has to say to somebody on foot: `text` with what the key does (`free`: only to read), or a `hint` that gives way to a bus or taxi. */
+  footRail(p, now, dt) {
+    const { pos } = p, ledger = this.ledger(false);
+    const debt = owed(ledger);
+    if (debt) {
+      G.econ?.add?.(debt, 'BursaKart distance refund');
+      this.showNotice(`${tl(debt)} back from your last BursaRay trip.`, 'BursaKart');
+    }
+    const st = this.stationNear(pos);
+    if (!st) { this.lead(null); this.out = this.met = null; return null; }
+    const ticket = !!ledger?.ticket, price = railFare(dates()), balance = G.econ?.balance ?? 0;
+    if (this.board?.station !== st || Math.abs(now - this.board.now) > 0.1) this.board = { station: st, now, rows: this.rail.rows(st, now) };
+    const { rows } = this.board;
+    const reason = why({ rows, ticket, balance, price });
+    const at = this.rail.stationAt(pos);
+    if (this.out && (G.time > this.out.until || this.out.station !== st || G.activities?.active || st.stairs.some((q) => dist(pos, q) < 3))) this.out = null;
+    if (at) {
+      let train = null, door = null;
+      for (const t of this.rail.live.values()) {
+        const b = this.rail.boarding(t, pos, 14, OPEN);
+        if (b && (!door || b.d < door.d)) { door = b; train = t; }
+      }
+      const reach = !!door && door.d < REACH;
+      this.press.tick(dt, hit('interact'));
+      if (reach) {
+        const name = destinations[train.line.index], left = DWELL - train.state.dwell;
+        const poor = !ticket && balance < price;
+        const [a, b] = at.platforms, h = a.heading;
+        const lat = (pos.x - (a.x + b.x) / 2) * Math.cos(h) - (pos.z - (a.z + b.z) / 2) * Math.sin(h);
+        const sideways = (door.point.x - (a.x + b.x) / 2) * Math.cos(h) - (door.point.z - (a.z + b.z) / 2) * Math.sin(h);
+        const out = Math.sign(sideways), off = (p.vel.x * Math.cos(h) - p.vel.z * Math.sin(h)) * out;
+        const walks = this.walkIn.tick(dt, { x: door.point.x - pos.x, z: door.point.z - pos.z }, p.vel, lat * out > Math.abs(sideways) - 0.2 && off > 0.4);
+        if (!poor && (ticket && walks || !this.walkIn.rest && this.press.take())) return { act: () => this.boardTrain(train, door), now: true };
+        this.lead(this.out ? this.wayTo(st, 'out', pos) : door.point);
+        return poor ? { text: reason ?? why({ rows, balance, price }), free: true } : { text: doorText(name, left, price, ticket) };
+      }
+      this.walkIn.tick(dt, null);
+      if (reason) { this.lead(null); return { text: reason, free: true }; }
+      if (this.out) return { text: this.guide(st, 'out', pos), free: true };
+      this.wayKind = null;
+      this.lead(door?.point);
+      for (const row of rows) row.where = side(row.dx, row.dz, G.cam?.yaw ?? p.heading);
+      const coming = rows.find((r) => r.next && !r.next.here && r.next.eta < EARLY);
+      if (door && ticket) return { text: `${destinations[train.line.index]} is here: walk to the green ring · ${Math.ceil(DWELL - train.state.dwell)} s`, free: true };
+      if (this.press.kept && coming) return { text: `${coming.name} arriving ${coming.where} · you board when the doors open`, free: true };
+      return { text: `${platformText(rows)}${ticket ? '' : ` · pay ${tl(price)} at the door`}`, free: true };
+    }
+    this.press.take();
+    this.walkIn.time = 0;
+    if (this.out) return { hint: this.guide(st, 'out', pos) };
+    const { post, gate } = this.gateNear(pos);
+    if (post && reason) return { text: reason, free: true };
+    if (post && !(ticket && ledger.ticket.tapped)) return { text: gateText(price, ticket), act: () => this.goThrough(st, gate) };
+    if (reason) { this.lead(null); this.greet(st, reason); return null; }
+    if (ticket) return { hint: this.guide(st, 'in', pos) };
+    const text = this.guide(st, 'pay', pos);
+    if (!G.activities?.active) this.greet(st, text);
+    return null;
+  }
+
+  gateNear(pos) {
+    for (const { machine, gate } of this.rail.gates.values()) {
+      const g = gate.filter((q) => atHeight(pos, { ...q, y: q.y1 - 1.9 }, 2.2)).sort((a, b) => dist(a, pos) - dist(b, pos))[0];
+      const post = g ?? machine.find((q) => atHeight(pos, { ...q, y: q.y1 - 1.15 }, 2.2));
+      if (post) return { post, gate: g };
+    }
+    return {};
+  }
+
+  /** Some words in the corner when somebody comes to a station, not for as long as he lives next to it. */
+  greet(st, text) {
+    if (this.met?.station !== st) this.met = { station: st, until: G.time + 14 };
+    if (!text || G.time > this.met.until || G.ui?.helping && G.ui.helping !== this.met.said) return;
+    this.met.said = text;
+    G.ui?.help?.(text, 0.3);
+  }
+
+  /** Why there is no train, for somebody at a turnstile or on a platform who cannot ride whatever he presses. */
+  refuse(p) {
+    this.lead(null);
+    this.out = null;
+    if (Math.abs(p.vehicle?.speed ?? 0) > 2) return this.prompt();
+    const near = this.rail.stationAt(p.pos) || this.gateNear(p.pos).post;
+    this.prompt(near ? why({ vehicle: p.vehicle, stars: G.police?.level, mission: G.missions?.active, activity: true }) : '', true);
+  }
+
+  foot(p, dt) {
     const pos = p.pos;
-    let act = null, text = '';
-    const state = this.ledger(false);
-    for (const train of this.rail.live.values()) {
-      const b = this.rail.boarding(train, pos);
-      if (b) { text = `Board ${destinations[train.line.index]}`; act = () => this.boardTrain(train, b); break; }
-    }
-    for (const [id, posts] of this.rail.gates) {
-      if (act) break;
-      const st = this.world.stations.find((s) => s.id === id);
-      const machine = posts.machine.find((q) => atHeight(pos, { ...q, y: q.y1 - 1.15 }, 2));
-      const gate = posts.gate.find((q) => atHeight(pos, { ...q, y: q.y1 - 1.9 }, 1.8));
-      if (machine && state?.refund?.station === id) {
-        text = `Tap out · claim ${tl(state.refund.amount)}`;
-        act = () => { G.econ?.add?.(state.refund.amount, 'BursaKart distance refund'); delete state.refund; };
-      } else if (gate && state?.ticket?.station === id && !state.ticket.tapped) {
-        text = 'Tap in · BursaKart turnstile'; act = () => this.tap(st, gate);
-      } else if (machine && state?.ticket?.station !== id) {
-        text = `Load a BursaKart journey · ${tl(railFare(dates()))}`; act = () => this.railTicket(st);
-      } else if ((machine || gate) && state?.ticket?.station === id && state.ticket.tapped) text = 'BursaKart validated · follow the platform signs';
-    }
+    const rail = this.footRail(p, clock(G.sky), dt);
+    if (rail?.now) { this.cool = 0.3; return rail.act(); }
+    let act = rail?.act ?? null, text = rail?.text ?? '';
+    let free = !!rail?.free;
     for (const r of this.road.live) {
-      if (act || r.phase !== 'wait' || r.seatUntil || r.open < 0.62 || !atHeight(pos, this.road.roadDoor(r), r.kind === 'citybus' ? 5 : r.kind === 'taxi' ? 5.5 : 3.7)) continue;
+      if (text || r.phase !== 'wait' || r.seatUntil || r.open < 0.62 || !atHeight(pos, this.road.roadDoor(r), r.kind === 'citybus' ? 5 : r.kind === 'taxi' ? 5.5 : 3.7)) continue;
       text = r.kind === 'citybus' ? `Board ${r.line.name} · ${tl(busFare(dates()))}` : r.kind === 'taxi' ? 'Take taxi' : `Board minibus · ${tl(minibusFare(dates()))}`;
       act = () => this.boardRoad(r);
     }
@@ -684,13 +839,7 @@ export class Transit {
       text = 'Call a taxi';
       act = () => (hubs.length ? this.fastTravel(pos, hubs) : this.hail(pos, 'taxi', true));
     }
-    if (!text) {
-      const waiting = this.rail.platform(pos, clock(G.sky));
-      if (waiting) {
-        text = 'Check the BursaRay departures';
-        act = () => this.showNotice(waiting.text, stationName(waiting.station));
-      }
-    }
+    if (!text && rail?.hint) { text = rail.hint; free = true; }
     if (!text && !G.shops?.hintId && !G.activities?.active && (!this.calling || this.calling.phase !== 'pickup' && this.calling.phase !== 'wait')) {
       const n = this.world.nearestRoad(pos.x, pos.z, mainRoad);
       const sf = this.world.surface(pos.x, pos.z);
@@ -702,8 +851,8 @@ export class Transit {
         });
       }
     }
-    this.prompt(text);
-    if (act && hit('interact')) { this.cool = 0.3; act(); }
+    this.prompt(text, free);
+    if (act && hit('interact')) { G.input.eat?.('interact'); this.cool = 0.3; act(); }
   }
 
   /** A station or rank the player has stood at is a place to travel straight to from then on. */
@@ -777,19 +926,20 @@ export class Transit {
       if (p !== r.player || p.health <= 0 || p.vehicle) return this.end(null);
       if (G.missions?.active) return this.interrupt('missionStart');
       if (G.input?.hit?.('cancel') && this.busy && !this.busy.black) this.cancelChoice();
-      if (r.kind === 'rail') this.rideRail(r, now);
+      if (r.kind === 'rail') this.rideRail(r, now, dt);
       else this.rideRoad(r);
-      this.camera();
+      this.camera(dt);
       return;
     }
     if (this.calling?.car.gone || this.calling?.phase === 'roam') this.calling = null;
     if (this.busy && hit('cancel') && !this.busy.black) this.cancelChoice();
     if ((this.cool -= dt) > 0 || this.busy) return;
-    if (p.vehicle || p.health <= 0 || G.missions?.active || (G.activities?.active && G.activities.active.id !== 'railrun') || G.police?.level || G.paused || G.phone?.shown || G.mode !== 'play') return this.prompt();
-    this.foot(p);
+    if (p.health <= 0 || G.paused || G.phone?.shown || G.mode !== 'play') { this.lead(null); return this.prompt(); }
+    if (p.vehicle || G.missions?.active || G.activities?.active && G.activities.active.id !== 'railrun' || G.police?.level) return this.refuse(p);
+    this.foot(p, dt);
   }
 
-  camera() {
+  camera(dt = 0) {
     const r = this.ride, c = G.camera;
     if (!r || G.lookMode || G.missions?.active || !c) return;
     if (r.player === G.player) r.player.invisible = !!r.inside;
@@ -812,6 +962,11 @@ export class Transit {
       const room = this.world.solid.ray(to.x, to.y, to.z, dx / length, dz / length, length, v / length);
       const t = clamp((room - 0.24) / length, 0.18, 1);
       from = { x: to.x + dx * t, y: to.y + v * t, z: to.z + dz * t };
+    }
+    const e = r.look;
+    if (e && (e.t += dt / 1.1) < 1) {
+      const k = e.t * e.t * (3 - 2 * e.t);
+      for (const q of ['x', 'y', 'z']) { from[q] = e.at[q] + (from[q] - e.at[q]) * k; to[q] = e.to[q] + (to[q] - e.to[q]) * k; }
     }
     c.position.set(from.x, from.y, from.z);
     c.lookAt(to.x, to.y, to.z);

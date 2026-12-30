@@ -44,6 +44,18 @@
         "url": "https://github.com/emnakyz/istanbul-two-sides"
       },
       {
+        "name": "istanbul-two-sides (boarding and leaving a train on foot)",
+        "by": "Muhammet Emin Akyüz",
+        "licence": "MIT",
+        "url": "https://github.com/emnakyz/istanbul-two-sides"
+      },
+      {
+        "name": "leonida (kept key press)",
+        "by": "BridgeMind",
+        "licence": "MIT",
+        "url": "https://github.com/bridge-mind/leonida"
+      },
+      {
         "name": "istanbul-3d (car handling and follow camera)",
         "by": "İstanbul 3D katkıcıları",
         "licence": "MIT",

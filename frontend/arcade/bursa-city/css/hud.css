@@ -96,6 +96,7 @@
 .bc-hud-prompt, .bc-hud-choice button { color: inherit; font: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
 .bc-hud-prompt { display: flex; align-items: center; gap: .5em; min-height: 38px; }
 .bc-hud kbd { color: var(--bc-green); font: 900 1em var(--bc-display); background: #23394c; padding: .15em .37em; }
+.bc-hud-prompt kbd:empty { display: none; }
 .bc-hud-choice {
   grid-area: choice;
   align-self: center;
