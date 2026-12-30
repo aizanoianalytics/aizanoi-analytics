@@ -390,7 +390,8 @@ export class Phone {
         }
         return;
       }
-      const action = keyboard[event.key];
+      // The key that took the call answers it and goes on in it too.
+      const action = keyboard[event.key] ?? (this.activeCall && this.screen === 'call' && G.input?.map?.interact?.includes(event.code) ? 'ok' : '');
       if (!action) return;
       if (action === 'ok' && nav.contains(document.activeElement)) return;
       event.preventDefault();

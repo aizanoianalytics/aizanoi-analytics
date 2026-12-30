@@ -15,6 +15,7 @@ export default {
   brief: 'Follow the repeat buyer and identify who collects his envelopes.',
 
   async run(m) {
+    const arcade = m.near('mall', -65, 0);
     if (!m.from) {
       await m.talk([
         ['defne', 'He bought a flat yesterday. This morning he asked me which floor it was on.'],
@@ -25,11 +26,14 @@ export default {
         ['cengiz', 'Good question. Try it after he\'s paid.'],
       ]);
 
-      const arcade = m.near('mall', -65, 0);
       await m.goto(arcade, {
         vehicle: false,
         text: 'Spot the buyer at the retail park’s shop entrance.',
       });
+      m.checkpoint('the_entrance');
+    }
+
+    if (m.from !== 'the_handoff') {
       const buyer = m.ped('m_suit', m.near(arcade, 17, 0), {
         name: 'The buyer',
         clip: 'phone',
