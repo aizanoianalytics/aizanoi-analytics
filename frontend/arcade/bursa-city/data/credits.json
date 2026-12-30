@@ -84,6 +84,24 @@
         "by": "BridgeMind",
         "licence": "MIT",
         "url": "https://github.com/bridge-mind/leonida"
+      },
+      {
+        "name": "pedal-istanbul (hanging cables)",
+        "by": "Pedal İstanbul contributors",
+        "licence": "MIT",
+        "url": "https://github.com/hwbates/pedal-istanbul"
+      },
+      {
+        "name": "istanbul-two-sides (projecting upper floors)",
+        "by": "Muhammet Emin Akyüz",
+        "licence": "MIT",
+        "url": "https://github.com/emnakyz/istanbul-two-sides"
+      },
+      {
+        "name": "istanbul-3d (window reveals, road sign places)",
+        "by": "İstanbul 3D katkıcıları",
+        "licence": "MIT",
+        "url": "https://github.com/yakupekncii/istanbul-3d"
       }
     ]
   },

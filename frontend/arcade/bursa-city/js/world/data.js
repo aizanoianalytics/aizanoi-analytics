@@ -41,6 +41,7 @@ export class World {
     this.beyond = beyond;
     [this.terrainBin, this.groundBin, this.roofsBin, this.kerbsBin, this.horizonBin] = bins;
     const m = this.meta;
+    m.lift[SURF.walk] = 0.18; // the kerb height the building rules ask for; the survey has 14 cm
     [this.x0, this.z0, this.x1, this.z1] = m.rect;
     this.pad = m.pad;
     this.cell = m.cell;

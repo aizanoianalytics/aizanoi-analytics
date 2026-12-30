@@ -6,8 +6,8 @@ const TREE = /^tree_/;
 /** [what goes, what it gives way to], in this order; what is gone no longer stands in the way. */
 const RULES = [
   [/^scenery_aircon_unit$/, /^balcony_|^scenery_(aircon_unit|awning_(fabric|plain|tone))$/],
-  [/^scenery_satellite_dish$/, /^(balcony_closed|stairhouse)$|^scenery_satellite_dish$/],
-  [/^scenery_awning_(fabric|plain|tone)$/, /^balcony_closed$/],
+  [/^scenery_satellite_dish$/, /^(balcony_(closed|cam)|stairhouse)$|^scenery_satellite_dish$/],
+  [/^scenery_awning_(fabric|plain|tone)$/, /^balcony_(closed|cam)$/],
   [/^laundry$/, /^scenery_satellite_dish$/],
   [/^scenery_(chimney_brick|chimney_pipe|solar_water_heater)$/, /^stairhouse$/],
   [/^(pv|ac)$/, /^(stairhouse|pv|ac)$/],

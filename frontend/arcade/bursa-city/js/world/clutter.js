@@ -4,6 +4,7 @@ import { Mesher } from '../gfx/mesher.js';
 import { M, propMaterial } from '../gfx/props.js';
 import { along, SURF } from './data.js';
 import { inCity, PARTS } from './bounds.js';
+import { glazed } from './dressing.js';
 
 const PI = Math.PI;
 const TAU = PI * 2;
@@ -748,7 +749,9 @@ function findRoundabouts(world) {
 function place(world) {
   const F = G.field;
   const S = world.solid;
-  const rand = seeded(4417);
+  let rand = seeded(4417);
+  // Each part below goes on with dice of its own, from where the common ones lay: a change in one leaves the others alone.
+  const turn = (skip) => (rand = seeded(4417, skip));
   const accessGrid = buildAccessGrid(world);
   const put = (name, x, z, a = 0, sx = 1, sy = 1, sz = sx, r = 0.3, h = 1, color = null, ax = 0, az = 0) => {
     if (!offRoadRing(world, x, z, Math.max(r, 0.22) + 0.14)) return null;
@@ -790,7 +793,7 @@ function place(world) {
     }
   }
 
-  // 2. Guard rails & concrete median barriers on İzmir Yolu & Ata Bulvarı (4 m segments, continuous collision).
+  // 2. Guard rails & concrete median barriers on İzmir Yolu, not on the town's avenues (4 m segments, continuous collision).
   const blockedBarrier = (k) => k === SURF.asphalt || k === SURF.service || k === SURF.rail || k === SURF.building;
   const barrierFree = (x, z, tx = 0, tz = 0) => {
     if (nearAccess(accessGrid, x, z, 1.0)) return false;
@@ -815,7 +818,7 @@ function place(world) {
     F.add(kind, x, rise ? (a + b) / 2 : ground(x, z), z, Math.atan2(tx, tz), 1, 1, Math.hypot(4, rise) / 4, null, -Math.atan2(rise, 4));
   };
   for (const road of world.roads) {
-    const highway = /İzmir Yolu|İzmir Bulvarı|Ata Bulvarı/.test(road.name);
+    const highway = /İzmir Yolu|İzmir Bulvarı/.test(road.name);
     if (highway && !road.round && !road.link && !road.bridge && !road.tunnel && road.length > 14) {
       const d = road.width / 2 + 0.46;
       const rightSides = road.oneway ? [1] : [1, -1];
@@ -879,6 +882,7 @@ function place(world) {
   }
 
   // 4. Municipality flower beds on roundabouts (true roundabout centroids + ring beds).
+  turn(99913);
   for (const rb of findRoundabouts(world)) {
     const { cx, cz, r } = rb;
     const okBed = (x, z) => [SURF.lawn, SURF.yard, SURF.paved, SURF.walk].includes(world.surface(x, z)) && clear(world, x, z, 2.5);
@@ -899,6 +903,7 @@ function place(world) {
   }
 
   // 5. Newspaper & simit kiosks near bus stops + simit carts, each of the latter with its seller.
+  turn(99938);
   const seller = (handle, x, z, heading, behind, roofed) => {
     if (handle == null) return;
     const at = { x: x - Math.sin(heading) * behind, z: z - Math.cos(heading) * behind };
@@ -933,6 +938,7 @@ function place(world) {
   }
 
   // 6. Plastic stools, small tea tables, gas bottle cages & water-can racks outside corner shops.
+  turn(100894);
   const STOOL_COLS = [[0.78, 0.14, 0.12], [0.14, 0.34, 0.68], [0.88, 0.86, 0.8], [0.16, 0.52, 0.3]];
   const tables = world.tables ?? [];
   // Whoever goes in stands 1.2 m in front of the shop: that spot stays free, next door too.
@@ -988,6 +994,7 @@ function place(world) {
   }
 
   // 7. Electric meter boxes (flush on exterior wall beside entrances) & parked bicycles at entrances.
+  turn(106553);
   const BIKE_COLS = [[0.72, 0.14, 0.14], [0.14, 0.36, 0.62], [0.16, 0.48, 0.28], [0.76, 0.78, 0.8], [0.82, 0.58, 0.12]];
   for (const d of world.doors ?? []) {
     const fx = Math.sin(d.heading);
@@ -1019,6 +1026,7 @@ function place(world) {
   }
 
   // 9. Green glass-recycling bells + grounded recycling information signposts.
+  turn(160547);
   for (const road of world.roads) {
     if (!['secondary', 'tertiary', 'residential'].includes(road.cls) || road.length < 75 || road.bridge || road.tunnel) continue;
     if (rand() > 0.25) continue;
@@ -1033,6 +1041,7 @@ function place(world) {
   }
 
   // 10. Satellite dish poles & event posters on exterior building walls (using true outward normal!).
+  turn(164519);
   for (const b of world.buildings) {
     if (b.style === 'canopy' || b.style === 'mosque' || b.own) continue;
     // Satellite dish pole outside residential apartment blocks.
@@ -1077,8 +1086,9 @@ function place(world) {
   }
 
   // 11. Balconies: SATILIK / KİRALIK banners (outside railing), folding laundry racks (inside), & a few Turkish flags.
+  turn(201296);
   for (const p of world.facades?.balconies ?? []) {
-    if (p.kind === 'closed') continue;
+    if (glazed(p)) continue;
     const fx = Math.sin(p.heading);
     const fz = Math.cos(p.heading);
     const on = (s, d) => [p.x + fz * s + fx * d, p.z - fx * s + fz * d];
@@ -1098,6 +1108,7 @@ function place(world) {
   }
 
   // Also a few freestanding laundry racks in sunny residential yards near ground-floor doors.
+  turn(516374);
   for (const d of world.doors ?? []) {
     if (rand() > 0.06) continue;
     const fx = Math.sin(d.heading);
@@ -1110,6 +1121,7 @@ function place(world) {
   }
 
   // 12. SATILIK ARSA real estate boards on empty plots, facing the nearest street.
+  turn(535184);
   for (const box of PARTS) for (let z0 = box[1] + 40; z0 < box[3] - 40; z0 += 50) {
     for (let x0 = box[0] + 40; x0 < box[2] - 40; x0 += 50) {
       const x = x0 + (rand() - 0.5) * 20;
@@ -1123,6 +1135,7 @@ function place(world) {
   }
 
   // 13. Concert & event posters mounted flush on the road-facing front of transformer boxes.
+  turn(567927);
   const cabinets = (world.solid.posts ?? []).filter((p) => p.ref === 'transformer');
   for (const p of cabinets) {
     const road = world.nearestRoad(p.x, p.z);
@@ -1141,6 +1154,7 @@ function place(world) {
   }
 
   // 14. Children's sandboxes in playgrounds, parks & residential park lawns.
+  turn(568411);
   for (const area of (world.areas ?? []).filter((a) => a[0] === 'playground')) {
     const ringPts = area[3];
     if (!ringPts?.length) continue;
@@ -1178,6 +1192,7 @@ function place(world) {
   }
 
   // 15. Street cats and dogs (drawn by scenery.js) & neighbour water bowls.
+  turn(568703);
   const CAT_COLS = [
     [0.72, 0.42, 0.18], // ginger tabby
     [0.16, 0.16, 0.17], // black

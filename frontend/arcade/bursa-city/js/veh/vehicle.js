@@ -17,7 +17,7 @@ const GRAV = 9.81;
 /** share of the top speed where each gear ends */
 const GEARS = [0.17, 0.31, 0.48, 0.67, 0.86, 1.02];
 /** impact speed (m/s) at which street furniture gives way, and how much speed it takes */
-const BREAK = { bin: [2, 0.6], bench: [3, 0.8], phone: [5, 1.6], postbox: [4, 1], sign: [99, 0], lamp: [9, 4], signal: [8, 3], transformer: [11, 5], bush: [0, 0.5], cone: [0, 0.1], table: [2, 0.4], light: [8, 3] };
+const BREAK = { bin: [2, 0.6], bench: [3, 0.8], phone: [5, 1.6], postbox: [4, 1], sign: [99, 0], roadsign: [2, 0.4], lamp: [9, 4], signal: [8, 3], transformer: [11, 5], bush: [0, 0.5], cone: [0, 0.1], table: [2, 0.4], light: [8, 3] };
 /** Middle of the left grip of a handlebar and the way it points outwards. */
 const GRIPS = {
   motor: { at: [0.385, 1.185, 0.17], out: [1, -0.05, -0.13] },

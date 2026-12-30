@@ -101,10 +101,31 @@ function wall(part, w) {
     const { b } = w;
     const c1 = [...w.c1.map((v) => byte(v)), byte(w.seed / 256)];
     const c2 = [...w.c2.map((v) => byte(v)), byte(b.style === 'industrial' ? 0.5 : b.style === 'construction' ? 1 : 0)];
+    if (w.runs && w.v0 >= 1) return stepped(part, w, c1, c2);
     part.quad(
       [w.ax, w.y0, w.az], [w.bx, w.y0, w.bz], [w.bx, w.y1, w.bz], [w.ax, w.y1, w.az], [w.nx, 0, w.nz],
       [0, w.v0, w.n, w.v0, w.n, w.v1, 0, w.v1], [w.start, w.bays, w.rows, w.L / w.n], c1, c2,
     );
+}
+
+const FLAT = [0, 1, 0, 1]; // no bays: plain render
+/** Upper floors whose rooms step out: every run of bays with its cheeks, its underside and the edge of its roof (after istanbul-two-sides, MIT). */
+function stepped(part, w, c1, c2) {
+  const { ax, az, bx, bz, nx, nz, n, y0, v0, v1 } = w;
+  const at = (k, z, y) => [ax + ((bx - ax) * k) / n + nx * z, y, az + ((bz - az) * k) / n + nz * z];
+  const up = w.b.roof ? 0 : 0.85, top = w.y1 + up;
+  const uv = (L, h) => [0, 0, L / 3.2, 0, L / 3.2, h / 3, 0, h / 3];
+  const cell = [w.start, w.bays, w.rows, w.L / n];
+  for (const [k0, k1, z] of w.runs) {
+    part.quad(at(k0, z, y0), at(k1, z, y0), at(k1, z, w.y1), at(k0, z, w.y1), [nx, 0, nz], [k0, v0, k1, v0, k1, v1, k0, v1], cell, c1, c2);
+    if (!z) continue;
+    const L = ((k1 - k0) * w.L) / n, H = top - y0;
+    part.quad(at(k0, 0, y0), at(k0, z, y0), at(k0, z, top), at(k0, 0, top), [-nz, 0, nx], uv(z, H), FLAT, c1, c1);
+    part.quad(at(k1, z, y0), at(k1, 0, y0), at(k1, 0, top), at(k1, z, top), [nz, 0, -nx], uv(z, H), FLAT, c1, c1);
+    part.quad(at(k0, 0, y0), at(k1, 0, y0), at(k1, z, y0), at(k0, z, y0), [0, -1, 0], uv(L, z), FLAT, c1, c1);
+    if (up) part.quad(at(k0, z, w.y1), at(k1, z, w.y1), at(k1, z, top), at(k0, z, top), [nx, 0, nz], uv(L, up), FLAT, c1, c1);
+    part.quad(at(k0, z, top), at(k1, z, top), at(k1, 0, top), at(k0, 0, top), [0, 1, 0], uv(L, z), FLAT, c1, c1);
+  }
 }
 
 /** Low wall around a flat roof: outside, top and inside. */
@@ -116,7 +137,6 @@ function parapet(part, b) {
   const c1 = [...b.c1.map(byte), byte((b.seed % 251) / 256)];
   const y0 = b.top;
   const y1 = b.top + h;
-  const flat = [0, 1, 0, 1];
   for (let i = 0; i < b.n; i++) {
     const j = (i + 1) % b.n;
     const [ax, az, bx, bz] = [b.pts[i * 2], b.pts[i * 2 + 1], b.pts[j * 2], b.pts[j * 2 + 1]];
@@ -125,9 +145,9 @@ function parapet(part, b) {
     const n = [-(bz - az) / L, 0, (bx - ax) / L];
     const [ix, iz, jx, jz] = [inner[i * 2], inner[i * 2 + 1], inner[j * 2], inner[j * 2 + 1]];
     const uv = [0, 0, L / 3.2, 0, L / 3.2, h / 3, 0, h / 3];
-    part.quad([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az], n, uv, flat, c1, c1);
-    part.quad([ax, y1, az], [bx, y1, bz], [jx, y1, jz], [ix, y1, iz], [0, 1, 0], uv, flat, c1, c1);
-    part.quad([jx, y0, jz], [ix, y0, iz], [ix, y1, iz], [jx, y1, jz], [-n[0], 0, -n[2]], uv, flat, c1, c1);
+    part.quad([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az], n, uv, FLAT, c1, c1);
+    part.quad([ax, y1, az], [bx, y1, bz], [jx, y1, jz], [ix, y1, iz], [0, 1, 0], uv, FLAT, c1, c1);
+    part.quad([jx, y0, jz], [ix, y0, iz], [ix, y1, iz], [jx, y1, jz], [-n[0], 0, -n[2]], uv, FLAT, c1, c1);
   }
 }
 
@@ -209,6 +229,16 @@ bool shed = vPB.a > .4 && vPB.a < .6, raised = mod_ == ${F.open}; if (raised) mo
 vec2 dx = dFdx(vF), dy = dFdy(vF);
 vec2 fu = vF; if (bays < 1.5 && vF.x < 1. && bayW > 3.2) fu.x = vF.x * bayW / 3.2;
 vec4 fa = textureGrad(wA, vec3(fu, float(mod_)), dx, dy), fb = textureGrad(wB, vec3(fu, float(mod_)), dx, dy);
+// Windows and shop fronts lie behind the wall (idea of istanbul-3d, MIT): the picture is read where the line of sight meets the pane, the rest is reveal.
+float jamb = 0.; bool front_ = mod_ == ${F.shopDoor} || mod_ == ${F.shopWindow} || mod_ == ${F.shopShut} || mod_ == ${F.tea} || mod_ == ${F.grocer};
+if (inside && !shed && vFogDepth < 70. && fa.a < .5 && (front_ || (mod_ > 0 && mod_ < 6) || mod_ == ${F.wood} || mod_ == ${F.modern} || mod_ == ${F.sliding} || mod_ == ${F.old})) {
+  vec3 eye = normalize(vWPos - cameraPosition); float into = max(-dot(eye, vWN), .15);
+  float deep = (front_ ? .32 : .16) * smoothstep(70., 40., vFogDepth);
+  vec2 hole = fu + vec2(dot(eye, vec3(vWN.z, 0., -vWN.x)) / (fu.x == vF.x ? bayW : 3.2), eye.y / (front_ ? 3.6 : 2.9)) * deep / into;
+  vec4 behind = floor(hole) == floor(fu) ? textureGrad(wA, vec3(hole, float(mod_)), dx, dy) : vec4(vec3(.3), 1.);
+  if (behind.a < .5) { fa = behind; fb = textureGrad(wB, vec3(hole, float(mod_)), dx, dy); }
+  else { jamb = 1.; fa = vec4(behind.rgb, 1.); fb = vec4(.5, .5, .9, 0.); }
+}
 float bh = bcHash(vec2(vPA.a * 255. + bay.x * 1.31 + vCell.x * .017, bay.y * 3.7 + vPA.a * 91.));
 vec3 tint = toLin(mix(vPA.rgb, vPB.rgb, second)) * 1.62;
 if (shed && (mod_ == ${F.clad} || mod_ == ${F.strip})) { // sheet metal in the colour of the house
@@ -220,7 +250,11 @@ if (shed && (mod_ == ${F.clad} || mod_ == ${F.strip})) { // sheet metal in the c
 }
 float above = vWPos.y - bcGround(vWPos.xz);
 float low = smoothstep(.62, .55, above + (bcNoise(vWPos.xz * .4) - .5) * .06);
-vec3 wall = fa.rgb * mix(vec3(1.), tint, fa.a);
+vec3 wall = fa.rgb * mix(vec3(1.), tint, fa.a) * mix(1., .5, jamb);
+if (!shed && inside && vPB.a < .4 && vF.y > 1.) { // half of the houses have a moulding at every floor
+  float line_ = fract(vF.y), px_ = fwidth(vF.y), band_ = 1. - smoothstep(.05, .05 + px_, line_);
+  wall *= mix(1., mix(1.2, .72, step(line_, .012)), band_ * fa.a * step(.5, fract(vPA.a * 37.)) * smoothstep(.12, .03, px_));
+}
 if (bay.y < 0.) { // stone or cement foot of the wall
   wall = fa.rgb * vec3(.55, .54, .52) * (vPA.a > .5 ? 1. : .8);
 } else wall = mix(wall, wall * vec3(.6, .58, .56), low * fa.a * step(vPB.a, .4));
@@ -507,13 +541,23 @@ function signs(world, group) {
   /** Gives a shop the sign of a place of the story, also once the signs hang. */
   world.resign = (s, id) => {
     if (!OWN[id]) return;
-    const [m, first, u, v] = marks.get(s);
+    const [m, first, u, v, band] = marks.get(s);
     const [u1, v1] = corner(index.get(`own:${id}`));
     const uv = built.get(m).getAttribute('uv');
     for (let q = first; q < first + 4; q++) uv.setXY(q, uv.getX(q) + u1 - u, uv.getY(q) + v1 - v);
     uv.needsUpdate = true;
+    const col = built.get(m).getAttribute('color');
+    for (let q = band; q < band + 4; q++) col.setXYZ(q, ...board(`own:${id}`));
+    col.needsUpdate = true;
     [s.name, s.sub] = OWN[id];
     s.sign = `own:${id}`;
+  };
+  const painted = new THREE.Color();
+  /** Colour of the board a name is printed on. */
+  const board = (key) => {
+    const [type, n] = key.split(':');
+    const [s, i] = type === 'own' ? [OWN_INK[Object.keys(OWN).indexOf(n) % OWN_INK.length], Object.keys(OWN).indexOf(n)] : [SHOPS[type], +n];
+    return painted.set(i % 4 === 3 ? s.text : s.sign).toArray();
   };
   for (const s of [...world.shops, ...workshops]) {
     const k = Math.floor((s.x - world.x0) / T) * 1000 + Math.floor((s.z - world.z0) / T);
@@ -522,17 +566,25 @@ function signs(world, group) {
     const i = index.get(s.sign);
     const { w, h, y } = signBox(s);
     const [u, v] = corner(i);
-    marks.set(s, [m, m.count, u, v]);
+    const start = m.count;
+    m.at(s.x, y, s.z, s.heading, () => {
+      // One band of boards over all shops of a front; the names keep their size.
+      const [W, H] = s.gate ? [w, h] : [s.w - 0.03, BAND];
+      const o = m.count;
+      m.data = M.plain;
+      m.color = s.gate ? [0.16, 0.16, 0.17] : board(s.sign);
+      m.quad([-W / 2, -H / 2, 0.15], [W / 2, -H / 2, 0.15], [W / 2, H / 2, 0.15], [-W / 2, H / 2, 0.15]);
+      m.data = M.iron;
+      m.color = [0.16, 0.16, 0.17];
+      m.box(0, 0, 0.075, W, H, 0.15, '+z-z');
+      for (let q = o * 2; q < m.t.length; q += 2) m.t[q] = -1;
+    });
+    marks.set(s, [m, m.count, u, v, start]);
     m.at(s.x, y, s.z, s.heading, () => {
       m.color = [1, 1, 1];
       m.data = s.shut ? M.plain : [0, 0.45, 0, 0.16];
       const a = [w / 2, h / 2, 0.16];
       m.quad([-a[0], -a[1], a[2]], [a[0], -a[1], a[2]], [a[0], a[1], a[2]], [-a[0], a[1], a[2]], 1 / COLS - 0.002, 1 / rows - 0.0004, u + 0.001, v + 0.0002);
-      m.data = M.iron;
-      m.color = [0.16, 0.16, 0.17];
-      const o = m.count;
-      m.box(0, 0, 0.075, w, h, 0.16, '+z-z');
-      for (let q = o * 2; q < m.t.length; q += 2) m.t[q] = -1;
     });
   }
   const built = new Map();
@@ -567,6 +619,9 @@ function trades(world) {
   }
   return list;
 }
+
+/** Height of the band of boards over the shops of a house. */
+const BAND = 0.76;
 
 /** Size of a shop's sign and the height of its middle. */
 export function signBox(s) {
