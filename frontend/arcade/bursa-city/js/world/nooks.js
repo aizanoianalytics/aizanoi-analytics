@@ -6,7 +6,7 @@ import { SURF } from './data.js';
 import { inCity } from './bounds.js';
 import { wallDistance } from './dressing.js';
 import { ROOF, WARE, YARD, beam, escape } from './lifekit.js';
-import { LANDING, LANE, RUN, flights } from './liferules.js';
+import { LANDING, LANE, RUN, flights, within } from './liferules.js';
 
 const GREEN = new Set([SURF.lawn, SURF.yard, SURF.paved]);
 const ROUGH = new Set([SURF.lawn, SURF.yard, SURF.soil, SURF.crop, SURF.track, SURF.paved]);
@@ -196,7 +196,7 @@ const BUILD = {
       }
     }
     // The roof itself, a step inside its parapet, and the parapet that holds one back everywhere else.
-    world.floors.push({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, indoors: true, at: (x, z) => (inside(b, x, z) ? b.top + 0.03 : null) });
+    world.floors.push({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, indoors: true, at: (x, z) => (within(b, x, z) ? b.top + 0.03 : null) });
     deck(world, f, end - 0.55, end + 0.55, -1, 0, b.top + 0.45);
     life.put(false, ...tuple(f.at(end, -0.6), b.top), f.heading, (m) => use(m, 'plain', 0x9a948a).box(0, 0.22, 0, 1.1, 0.45, 0.8, '-y'));
     for (let i = 0; i < b.n; i++) {
@@ -215,7 +215,7 @@ const BUILD = {
     // Where there is room between tanks, chimneys and stair head, as near the middle as can be.
     let best = null;
     for (let x = b.x0; x < b.x1; x += 0.8) for (let z = b.z0; z < b.z1; z += 0.8) {
-      if (!inside(b, x, z)) continue;
+      if (!within(b, x, z)) continue;
       const d = Math.min(wallDistance(b, x, z), 5) - (life.up.hits(x, z, 1.8) ? 3 : 0) - Math.hypot(x - f.x, z - f.z) * 0.02;
       if (!best || d > best[2]) best = [x, z, d];
     }
@@ -223,7 +223,7 @@ const BUILD = {
     const [sx, sz, fx, fz] = [Math.cos(heading), -Math.sin(heading), Math.sin(heading), Math.cos(heading)];
     ROOMS[n.id](life, (s, d, r, draw, posts, high) => {
       const [x, z] = [best[0] + sx * s + fx * d, best[1] + sz * s + fz * d];
-      if (!inside(b, x, z) || wallDistance(b, x, z) < r * 0.6) return;
+      if (!within(b, x, z) || wallDistance(b, x, z) < r * 0.6) return;
       life.put(false, x, b.top + 0.03, z, heading, draw);
       life.up.add(x, z, r);
       for (const [a, c, q] of posts) world.solid.addPost(x + sx * a + fx * c, z + sz * a + fz * c, q, b.top - 0.2, b.top + high, 'life');
@@ -457,11 +457,3 @@ const BUILD = {
   },
 };
 const tuple = ([x, z], y) => [x, y, z];
-function inside(b, x, z) {
-  let odd = false;
-  for (let i = 0, j = b.n - 1; i < b.n; j = i++) {
-    const [ax, az, bx, bz] = [b.pts[i * 2], b.pts[i * 2 + 1], b.pts[j * 2], b.pts[j * 2 + 1]];
-    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) odd = !odd;
-  }
-  return odd;
-}

@@ -88,3 +88,13 @@ export function stairAt(list, t, o, y = 1e9) {
 
 /** Has the player come upon a place? `p` and `n` have x, y, z; `n.r` is how near counts. */
 export const cameUpon = (p, n) => Math.abs(p.y - n.y) < 2.2 && (p.x - n.x) ** 2 + (p.z - n.z) ** 2 < n.r * n.r;
+
+/** Does x, z lie within the walls of a building? */
+export function within(b, x, z) {
+  let odd = false;
+  for (let i = 0, j = b.n - 1; i < b.n; j = i++) {
+    const [ax, az, bx, bz] = [b.pts[i * 2], b.pts[i * 2 + 1], b.pts[j * 2], b.pts[j * 2 + 1]];
+    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) odd = !odd;
+  }
+  return odd;
+}

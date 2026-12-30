@@ -13,7 +13,7 @@ import { SURF, along } from './data.js';
 import { inCity } from './bounds.js';
 import { face, glazed, signMaterial, solid, wallDistance } from './dressing.js';
 import { WARE, YARD, ROOF, blade, bunting, signSheet } from './lifekit.js';
-import { BLADES, OFFICES, besideDoor, bladeShare, waresOf } from './liferules.js';
+import { BLADES, OFFICES, besideDoor, bladeShare, waresOf, within } from './liferules.js';
 import { planNooks } from './nooks.js';
 
 const T = 120;
@@ -319,14 +319,6 @@ function roofs(life) {
       if (p) life.put(false, p[0], b.top + 0.02, p[1], turn, ROOF.corner, 'roofcorner');
     }
   }
-}
-export function within(b, x, z) {
-  let odd = false;
-  for (let i = 0, j = b.n - 1; i < b.n; j = i++) {
-    const [ax, az, bx, bz] = [b.pts[i * 2], b.pts[i * 2 + 1], b.pts[j * 2], b.pts[j * 2 + 1]];
-    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) odd = !odd;
-  }
-  return odd;
 }
 
 /* ---------- between the blocks ---------- */
