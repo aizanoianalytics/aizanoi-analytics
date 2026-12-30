@@ -15,7 +15,6 @@ const HANDS = /^(drive|ride_bike|pedal)$/;
 const SITS = /^(drive|sit)$/;
 /** From the floor up to the ankle. */
 const ANKLE = 0.11;
-const LOOSE = { ...HIS, stroll: 'walk_relaxed' };
 /** Nobody starts these in step with a neighbour. */
 const RANDOM = /^(sit|drive|tea|tavla|ride_bike|pedal|talk|listen|phone|idle|guard)/;
 const SEATED = /^(sit|drive|tea|tavla|ride_bike|pedal)/;
@@ -29,6 +28,8 @@ const LEAPS = /^(roll|climb|fall|get_up|knockback|jump|land|sit|stand|dodge|swim
  */
 const HIS = { idle: 'idle_m', walk: 'walk_m', walk_formal: 'walk_m', stroll: 'stroll_m', jog: 'run_m', sprint: 'sprint_m', talk: 'talk_m', talk2: 'talk_2', phone: 'phone_m', listen: 'listen_m', sit: 'sit_m', wave: 'wave_m', fall: 'fall_m', land: 'land_m', jump: 'jump_m', look: 'idle_look', shift: 'idle_shift' };
 const HERS = { ...HIS, idle: 'idle_f', walk: 'walk_f', walk_formal: 'walk_f', stroll: 'stroll_f', jog: 'run_f', talk: 'talk_f', talk2: 'talk_f2', phone: 'phone_f', listen: 'listen_f', sit: 'sit_f', look: 'idle_look_f', shift: 'idle_shift_f' };
+/** Some men stroll with looser arms. */
+const LOOSE = { ...HIS, stroll: 'walk_relaxed' };
 const FAR = 24;
 /** Feet are looked after up to here. */
 const NEAR = 17;
@@ -327,7 +328,7 @@ export class Body {
     const { names } = this;
     if (this.crouch > 0.5) return [['crouch', 0], ['crouch_walk', Clips.crouch_walk.speed]];
     if (this.gait === 'walk_text' && v < 1.3) return [[names.idle, 0], ['walk_text', Clips.walk_text.speed]];
-    const list = (this.paces ??= [[this.calm && Clips[this.calm] ? this.calm : names.idle, 0], ...['stroll', 'walk', 'jog', 'sprint'].map((n) => [names[n], Clips[names[n]].speed])]);
+    const list = (this.paces ??= [[names.idle, 0], ...['stroll', 'walk', 'jog', 'sprint'].map((n) => [names[n], Clips[names[n]].speed])]);
     list[0][0] = this.stance && Clips[this.stance] ? this.stance : names.idle;
     for (let i = 1; i < 4; i++) if (v <= list[i][1]) return [list[i - 1], list[i]];
     return [list[3], list[4]];
@@ -371,7 +372,7 @@ export class Body {
       if (Math.abs(this.speed) > 0.15 || this.over || this.loop || this.look || this.stance) this.end();
       return;
     }
-    if (a || this.speed || this.loop || this.over || this.stance || this.crouch > 0.1 || this.still) return void (this.rest = Math.max(this.rest, 5));
+    if (a || this.speed || this.loop || this.over || this.stance || this.crouch > 0.1) return void (this.rest = Math.max(this.rest, 5));
     if ((this.rest -= dt) > 0) return;
     this.rest = 9 + Math.random() * 18;
     void this.play(Math.random() < 0.5 ? 'look' : 'shift', { loop: false, fade: 0.5 });
