@@ -1011,7 +1011,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
   for (const [bx, bz, ba] of world.benches ?? []) {
     if (!inCity(bx, bz, 15)) continue;
     if (!guard.groundClear(bx, bz, 0.62, { doorPad: 1.4, bldgPad: 0.35, solidPad: 0.45 })) continue;
-    const { y } = emitGround('park_bench', bx, bz, ba, { sx: 1.32, sy: 1.0, sz: 1.05, r: 0.65, postR: 0.55, postH: 0.9, markR: 0.9 });
+    const { y } = emitGround('park_bench', bx, bz, ba, { sx: 1.32, sy: 0.7, sz: 1.05, r: 0.65, postR: 0.55, postH: 0.9, markR: 0.9 });
     (world.seats ??= []).push({ x: bx - Math.sin(ba) * 0.1, y, z: bz - Math.cos(ba) * 0.1, heading: ba, gap: 0.35, open: true });
   }
 
@@ -1100,7 +1100,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
         const z = pk.z + Math.sin(a) * rad;
         if (guard.groundClear(x, z, 0.9, { allow: PARK_SURFS, doorPad: 1.5, bldgPad: 0.8, solidPad: 0.7 })) {
           const yaw = Math.atan2(pk.x - x, pk.z - z) + (rng() - 0.5) * 0.5;
-          const { y } = emitGround('park_bench', x, z, yaw, { sx: 1.32, sy: 1.0, sz: 1.05, r: 0.8, postR: 0.55, postH: 0.9, markR: 1.5 });
+          const { y } = emitGround('park_bench', x, z, yaw, { sx: 1.32, sy: 0.7, sz: 1.05, r: 0.8, postR: 0.55, postH: 0.9, markR: 1.5 });
           (world.seats ??= []).push({ x: x - Math.sin(yaw) * 0.1, y, z: z - Math.cos(yaw) * 0.1, heading: yaw, gap: 0.35, open: true });
           // Small trash can beside ~35% of park benches.
           if (rng() < 0.35) {
