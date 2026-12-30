@@ -483,7 +483,7 @@ export class Player extends Person {
       ARMS.forEach((id, n) => i.hit(`weapon${n + 1}`) && c.select(id));
       const have = ARMS.filter((id) => c.weapons[id]);
       // The wheel goes through what he carries; with bare hands only it moves the camera instead.
-      const turn = i.hit('next') ? 1 : have.length > 1 ? Math.sign(i.turn) : 0;
+      const turn = i.hit('next') ? 1 : have.length > 1 && G.activities?.active?.id !== 'fight' ? Math.sign(i.turn) : 0;
       if (turn) c.select(have[(have.indexOf(c.weapon) + turn + have.length) % have.length]);
     }
     const weapon = c?.weapon ?? 'fists';

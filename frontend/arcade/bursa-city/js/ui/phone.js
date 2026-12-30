@@ -1024,8 +1024,8 @@ export class Phone {
     };
     if (service === 'mechanic' && G.vehicles?.spawn) {
       const bay = (G.state?.garage ?? []).find((g) => g?.car?.id);
-      if (!bay) return void G.ui?.notify?.('No car of yours is standing in a bay.', { title: 'Zafer’s Garage', icon: 'phone', seconds: 3 });
       const at = kerb();
+      if (!bay && at) return void this.fetchLast(at);
       if (!at) return void G.ui?.notify?.('Move closer to a road for vehicle delivery.', { title: 'Zafer’s Garage', icon: 'phone', seconds: 3 });
       const stored = bay.car;
       G.vehicles.clear?.(at.x, at.z, 5, stored.id, at.heading);
@@ -1071,12 +1071,33 @@ export class Phone {
       const at = kerb();
       if (!at) return void G.ui?.notify?.('Step out onto a street so your friend can pull up.', { title: 'Friend', icon: 'phone', seconds: 3 });
       G.vehicles.clear?.(at.x, at.z, 5, 'lineo', at.heading);
-      const v = G.vehicles.spawn('lineo', { ...at, color: '#3b6a8c', owned: true });
+      // The one of the last time goes home, if nobody took it.
+      if (this.lift && !this.lift.gone && !this.lift.driver && this.lift !== G.player.ride) this.lift.remove();
+      const v = this.lift = G.vehicles.spawn('lineo', { ...at, color: '#3b6a8c', owned: true });
       if (v) {
         v.owned = true;
         G.ui?.notify?.('Your friend pulled up at the kerb with the keys in.', { title: 'Lift arrived', icon: 'phone', seconds: 4 });
       }
     }
+  }
+
+  /** Whoever keeps no car in a bay gets the last one he drove, wherever it was left. */
+  fetchLast(at) {
+    const say = (text) => G.ui?.notify?.(text, { title: 'Zafer’s Garage', icon: 'phone', seconds: 4 });
+    const last = G.player.ride;
+    if (!last || last.mission || last.police || last.taxi || last.ambient && last.driver) return void say('Which car? You have not driven one yet.');
+    if (last.wrecked) return void say('That one I can only bring round in a bucket. Find another.');
+    if (last === G.player.vehicle || !last.gone && Math.hypot(last.pos.x - G.player.pos.x, last.pos.z - G.player.pos.z) < 40) return void say('It is standing right there, abi.');
+    if (G.police?.level) return void say('Not with the police behind you. Call again when it is quiet.');
+    const { id, color, plate, upgrades, health, fuelLitres, owned, stolen, livery } = last;
+    if (!last.gone) last.remove();
+    G.vehicles.clear?.(at.x, at.z, 5, id, at.heading);
+    const v = G.vehicles.spawn(id, { ...at, color, plate, livery });
+    if (!v) return;
+    Object.assign(v, { owned, stolen, authorized: true, health, fuelLitres });
+    G.shops?.setVehicleOptions?.(v, { upgrades });
+    G.player.ride = v;
+    say('Zafer left your last car at the kerb.');
   }
 
   renderCalls() {

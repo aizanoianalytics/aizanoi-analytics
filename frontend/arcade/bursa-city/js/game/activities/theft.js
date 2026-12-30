@@ -22,7 +22,8 @@ export default {
       await a.goto(p, { r: 10, text: `Locate the ${name}.` });
       await a.enter(v);
       const unwatch = a.protect(v);
-      G.police?.add?.(1, 'Scrapyard order');
+      // Whoever sells the car on has been seen: one star, or as many as there are already.
+      G.police?.set?.(Math.max(1, G.police.level));
       if (G.police) {
         a.objective('Lose the police.');
         await a.until('escape', { level: 0 }, () => {

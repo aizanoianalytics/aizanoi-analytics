@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { ahead, arrived, left, metres, nextTurn, snap } from '../frontend/arcade/bursa-city/js/game/guide.js';
 import { BREATH, breathe } from '../frontend/arcade/bursa-city/js/game/tough.js';
 
@@ -51,4 +52,31 @@ test('a sprint lasts long enough to cross a quarter, and breath comes back withi
   assert.ok(1 / BREATH.rest < 6);
   assert.equal(breathe(0.99, false, false, 1), 1);
   assert.equal(breathe(0.01, true, true, 1), 0);
+});
+
+const ROOT = 'frontend/arcade/bursa-city/js';
+const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory()
+  ? (/^(vendor|minigames)$/.test(f.name) ? [] : files(`${dir}/${f.name}`)) : f.name.endsWith('.js') ? [`${dir}/${f.name}`] : []));
+
+test('nobody calls the police, the fight, the shops or the railway by a name that is gone', () => {
+  // `G.police?.add?.()` failed without a word when the police were rebuilt: the optional call hides it.
+  const own = { police: 'game/police.js', combat: 'game/combat.js', shops: 'game/shops.js', transit: 'game/transit.js', input: 'core/input.js', cam: 'core/camera.js' };
+  const code = files(ROOT).map((f) => [f, readFileSync(f, 'utf8')]);
+  for (const [name, home] of Object.entries(own)) {
+    const text = readFileSync(`${ROOT}/${home}`, 'utf8');
+    for (const [file, body] of code) for (const [, called] of body.matchAll(new RegExp(`\\bG\\.${name}\\??\\.(\\w+)(?:\\?\\.)?\\(`, 'g'))) {
+      assert.match(text, new RegExp(`^  (?:async )?(?:get )?${called}\\(|${called} = `, 'm'), `${file} calls G.${name}.${called}`);
+    }
+  }
+});
+
+test('a stolen order really has the police after it', () => {
+  assert.match(readFileSync(`${ROOT}/game/activities/theft.js`, 'utf8'), /G\.police\?\.set\?\.\(Math\.max\(1, G\.police\.level\)\)/);
+});
+
+test('settings know the arrows on the road, and a save tells the picture that it was made', () => {
+  const state = readFileSync(`${ROOT}/game/state.js`, 'utf8');
+  assert.match(state, /roadline: true/);
+  assert.match(state, /\['shadows', 'invertY', 'subtitles', 'blood', 'roadline'\]/);
+  assert.match(state, /G\.emit\('saved', \{ slot \}\)/);
 });

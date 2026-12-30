@@ -1,5 +1,6 @@
 import { G, clamp, money } from '../core/g.js';
 import { el, installStyle } from './hud.js';
+import { free, mayFree } from '../game/unstuck.js';
 
 const tabs = ['Map', 'Brief', 'Stats', 'Settings', 'Save/Load', 'Controls', 'Quit to title'];
 const actions = 'forward back left right sprint jump interact enter attack aim block crouch handbrake horn lights radio phone map camera switch pause up down ok cancel'.split(' ');
@@ -709,6 +710,10 @@ export function createMenus() {
           break;
       }
       button(view.footer, 'Resume', () => resume(view));
+      button(view.footer, 'Stuck? Back to the street', () => {
+        resume(view);
+        if (!free()) G.ui?.help?.('No street to set you down on near here.', 3);
+      }, { disabled: !mayFree() });
     });
   }
 

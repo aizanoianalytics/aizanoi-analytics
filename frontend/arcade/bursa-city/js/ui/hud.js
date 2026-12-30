@@ -519,7 +519,8 @@ export function createUI(root = document.body) {
     }
     health.set((player?.health ?? 100) / 100);
     armor.set((player?.armor ?? 0) / 100);
-    G.map?.draw?.(mapCtx);
+    // Thirty times a second is plenty for the little map.
+    if (G.frame % 2 || G.paused) G.map?.draw?.(mapCtx);
   }
 
   const api = {

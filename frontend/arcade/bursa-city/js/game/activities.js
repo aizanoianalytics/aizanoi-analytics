@@ -91,6 +91,7 @@ export class Activities {
   }
 
   clearMarkers() {
+    this.groupsAt = 0;
     for (const m of this.markers.values()) m?.remove?.();
     this.markers.clear();
     this.hintKey = '';
@@ -277,15 +278,20 @@ export class Activities {
       return;
     }
     const pos = G.player.pos;
-    const groups = new Map();
-    for (const job of this.available()) {
-      const spot = this.markerSpot(job);
-      if (!spot) continue;
-      const key = job.place;
-      let entry = groups.get(key);
-      if (!entry) { entry = { spot, jobs: [] }; groups.set(key, entry); }
-      entry.jobs.push(job);
+    // What is on offer changes with the hour, not with the frame.
+    if (!(G.time < this.groupsAt) || this.groupsOf !== G.state) {
+      this.groupsAt = G.time + 0.5;
+      this.groupsOf = G.state;
+      this.groups = new Map();
+      for (const job of this.available()) {
+        const spot = this.markerSpot(job);
+        if (!spot) continue;
+        const entry = this.groups.get(job.place);
+        if (entry) entry.jobs.push(job);
+        else this.groups.set(job.place, { spot, jobs: [job] });
+      }
     }
+    const { groups } = this;
     for (const [key, mark] of this.markers) {
       const entry = groups.get(key);
       if (!entry || gap(pos, entry.spot) > 85) {
@@ -302,7 +308,7 @@ export class Activities {
       }
       if (d < best && Math.abs(G.player.vehicle?.speed ?? 0) <= 2) {
         best = d;
-        nearest = { key, ...entry };
+        nearest = { key, spot: entry.spot, jobs: entry.jobs };
       }
     }
     this.hintIn = Math.max(0, (this.hintIn ?? 0) - dt);

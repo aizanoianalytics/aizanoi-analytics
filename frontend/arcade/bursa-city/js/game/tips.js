@@ -11,6 +11,13 @@ const look = () => ({ pad: 'the right stick', touch: 'the right side' }[G.input.
 const by = (action) => (G.input.device === 'touch' ? `the ${key(action)} button` : key(action));
 /** Whoever walks off instead of taking the first job is shown the city all the same, a minute later. */
 let born = 0;
+/** When the player last woke up in a hospital or left the police station. */
+let lost = 0;
+/** A car he drove that is still whole and out of sight. */
+const left = () => {
+  const v = G.player.ride;
+  return !!v && !v.wrecked && !v.mission && !v.police && Math.hypot(v.pos.x - G.player.pos.x, v.pos.z - G.player.pos.z) > 80;
+};
 const settled = () => done('k01') || G.time - born > 60;
 const near = (p, r) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) < r;
 const fought = () => [...G.combat.fights.values()].some((f) => f.target === G.player);
@@ -45,6 +52,8 @@ const TIPS = [
     text: () => `Stand beside any vehicle and press ${by('enter')} to take it. Somebody may see you.` },
   { id: 'armed', when: () => feet() && G.state.flags.tip_walk && !G.missions.active && !armed() && near(G.places.weapons, 260), ok: () => armed() || near(G.places.weapons, 6), long: 12,
     text: () => 'The red W on the map is Pine Ridge Outdoor: a bat for little money, or a pistol. Open until 23:00.' },
+  { id: 'fetch', when: () => feet() && lost && G.time - lost < 90 && !G.missions.active && left(), ok: () => G.phone.shown || !left(), long: 12,
+    text: () => `Your car stayed where it was. Call Zafer’s Garage from the phone (${key('phone')}) and he brings it to the kerb.` },
   { id: 'jobs', when: () => feet() && G.state.flags.tip_car && !G.missions.active, ok: () => G.activities?.active || G.shops?.active, long: 12,
     text: () => `Side jobs are marked on the street and in your phone. Shops and cafés open with ${by('interact')}.` },
 ];
@@ -53,6 +62,7 @@ export function installTips() {
   let tip = null, since = 0, start, mine = '';
   const drop = () => {
     tip = null;
+    lost = 0;
     born = G.time;
   };
   const clear = (id) => {
@@ -65,6 +75,7 @@ export function installTips() {
   };
   G.on('newGame', drop);
   G.on('load', drop);
+  for (const event of ['death', 'arrested']) G.on(event, () => (lost = G.time));
   G.on('phoneOpen', () => clear('phone'));
   G.on('pause', () => { if (G.map?.isOpen) clear('map'); });
   G.tips = {
