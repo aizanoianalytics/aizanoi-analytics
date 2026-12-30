@@ -1,0 +1,230 @@
+{
+ "idle": {
+  "duration": 2.5,
+  "loop": true
+ },
+ "idle_fold": {
+  "duration": 2.5,
+  "loop": true
+ },
+ "lean_rail": {
+  "duration": 2.5,
+  "loop": true
+ },
+ "talk": {
+  "duration": 2.933,
+  "loop": true
+ },
+ "phone": {
+  "duration": 2.933,
+  "loop": true
+ },
+ "refuse": {
+  "duration": 2.5,
+  "loop": true
+ },
+ "nod": {
+  "duration": 2.5,
+  "loop": false
+ },
+ "walk": {
+  "duration": 1.333,
+  "loop": true
+ },
+ "walk_formal": {
+  "duration": 1.333,
+  "loop": true
+ },
+ "walk_carry": {
+  "duration": 2.0,
+  "loop": true
+ },
+ "jog": {
+  "duration": 0.933,
+  "loop": true
+ },
+ "sprint": {
+  "duration": 0.667,
+  "loop": true
+ },
+ "crouch": {
+  "duration": 2.933,
+  "loop": true
+ },
+ "crouch_walk": {
+  "duration": 2.0,
+  "loop": true
+ },
+ "jump_start": {
+  "duration": 1.333,
+  "loop": false
+ },
+ "fall": {
+  "duration": 2.5,
+  "loop": true
+ },
+ "land": {
+  "duration": 1.267,
+  "loop": false
+ },
+ "roll": {
+  "duration": 1.467,
+  "loop": false
+ },
+ "climb": {
+  "duration": 0.667,
+  "loop": false
+ },
+ "drive": {
+  "duration": 1.667,
+  "loop": true
+ },
+ "sit_down": {
+  "duration": 1.3,
+  "loop": false
+ },
+ "sit": {
+  "duration": 1.667,
+  "loop": true
+ },
+ "sit_talk": {
+  "duration": 2.933,
+  "loop": true
+ },
+ "stand_up": {
+  "duration": 1.033,
+  "loop": false
+ },
+ "jab": {
+  "duration": 0.867,
+  "loop": false
+ },
+ "cross": {
+  "duration": 1.0,
+  "loop": false
+ },
+ "hook": {
+  "duration": 0.467,
+  "loop": false
+ },
+ "bat_a": {
+  "duration": 0.433,
+  "loop": false
+ },
+ "bat_heavy": {
+  "duration": 4.333,
+  "loop": false
+ },
+ "bat_idle": {
+  "duration": 1.667,
+  "loop": true
+ },
+ "block": {
+  "duration": 1.233,
+  "loop": true
+ },
+ "hit_chest": {
+  "duration": 0.333,
+  "loop": false
+ },
+ "hit_head": {
+  "duration": 0.433,
+  "loop": false
+ },
+ "knockback": {
+  "duration": 0.833,
+  "loop": false
+ },
+ "fall_down": {
+  "duration": 2.4,
+  "loop": false
+ },
+ "get_up": {
+  "duration": 1.533,
+  "loop": false
+ },
+ "pistol_idle": {
+  "duration": 1.667,
+  "loop": true
+ },
+ "pistol_aim": {
+  "duration": 0.167,
+  "loop": true
+ },
+ "pistol_shoot": {
+  "duration": 0.633,
+  "loop": false
+ },
+ "pistol_reload": {
+  "duration": 1.667,
+  "loop": false
+ },
+ "throw": {
+  "duration": 1.333,
+  "loop": false
+ },
+ "push": {
+  "duration": 2.667,
+  "loop": true
+ },
+ "pick_up": {
+  "duration": 0.833,
+  "loop": false
+ },
+ "interact": {
+  "duration": 2.0,
+  "loop": false
+ },
+ "fix": {
+  "duration": 5.2,
+  "loop": true
+ },
+ "consume": {
+  "duration": 1.333,
+  "loop": false
+ },
+ "dance": {
+  "duration": 1.0,
+  "loop": true
+ },
+ "water": {
+  "duration": 3.8,
+  "loop": false
+ },
+ "swim": {
+  "duration": 1.333,
+  "loop": true
+ },
+ "stagger": {
+  "duration": 1.333,
+  "loop": true
+ },
+ "ride_bike": {
+  "duration": 2.0,
+  "loop": true
+ },
+ "pedal": {
+  "duration": 0.8,
+  "loop": true
+ },
+ "halay": {
+  "duration": 1.6,
+  "loop": true
+ },
+ "tea": {
+  "duration": 4.5,
+  "loop": true
+ },
+ "tavla": {
+  "duration": 4.0,
+  "loop": true
+ },
+ "hands_up": {
+  "duration": 1.0,
+  "loop": true
+ },
+ "wave": {
+  "duration": 1.6,
+  "loop": false
+ }
+}

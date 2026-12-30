@@ -1,0 +1,438 @@
+/* Okey at the teahouse: dark green felt, bone tiles and a tulip glass of çay. Scoped under .mini-okey. */
+
+.mini-okey.ok-live {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: auto;
+  background: #0b1712;
+  color: #f0e8d2;
+  font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mini-okey [hidden] {
+  display: none !important;
+}
+
+.mini-okey .ok-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* ---------- Top HUD ---------- */
+
+.mini-okey .ok-top {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(96vw, 980px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.mini-okey .ok-hud,
+.mini-okey .ok-turn,
+.mini-okey .ok-info {
+  max-width: 100%;
+}
+
+.mini-okey .ok-hud {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 12px);
+  width: 100%;
+  padding: 5px clamp(6px, 1.4vw, 14px);
+  border-radius: 16px;
+  background: rgba(8, 20, 15, 0.82);
+  border: 1px solid rgba(214, 184, 112, 0.32);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 236, 190, 0.08);
+  box-sizing: border-box;
+}
+
+.mini-okey .ok-seat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px 5px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  color: #d9cfb6;
+  font-size: clamp(10px, 1.25vw, 13.5px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.mini-okey .ok-seat-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-okey .ok-seat-pts {
+  flex: 0 0 auto;
+  min-width: 1.9em;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(240, 226, 190, 0.14);
+  color: #f7ecd0;
+  font-size: 0.92em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.mini-okey .ok-seat-you {
+  color: #f6ead0;
+}
+
+.mini-okey .ok-seat-ok {
+  background: rgba(214, 178, 96, 0.22);
+  border-color: rgba(244, 208, 120, 0.78);
+  color: #fff2cc;
+  box-shadow: 0 0 14px rgba(240, 196, 96, 0.28);
+}
+
+.mini-okey .ok-seat-ok .ok-seat-pts {
+  background: rgba(246, 208, 118, 0.34);
+  color: #fff8e4;
+}
+
+.mini-okey .ok-seat-low .ok-seat-pts {
+  background: rgba(210, 74, 58, 0.45);
+  color: #ffe6dd;
+}
+
+.mini-okey .ok-turn {
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: rgba(8, 20, 15, 0.7);
+  border: 1px solid rgba(214, 184, 112, 0.22);
+  color: #e8dcc0;
+  font-size: clamp(11.5px, 1.35vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.mini-okey .ok-turn.ok-turn-you {
+  color: #fff0c2;
+  border-color: rgba(246, 208, 118, 0.7);
+  background: rgba(72, 58, 22, 0.78);
+  box-shadow: 0 0 18px rgba(240, 196, 96, 0.22);
+}
+
+.mini-okey .ok-info {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(8, 20, 15, 0.56);
+  color: rgba(236, 224, 196, 0.86);
+  font-size: clamp(9.5px, 1.1vw, 12px);
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 96vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-okey .ok-talk {
+  max-width: min(88vw, 620px);
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: rgba(12, 26, 20, 0.86);
+  border: 1px solid rgba(214, 184, 112, 0.3);
+  color: #f1e8d2;
+  font-size: clamp(11px, 1.25vw, 13.5px);
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+  transition: opacity 0.25s;
+}
+
+.mini-okey .ok-talk b {
+  color: #ffd98a;
+  margin-right: 6px;
+}
+
+.mini-okey .ok-talk.ok-hide {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ---------- Bottom dock ---------- */
+
+.mini-okey .ok-dock {
+  position: absolute;
+  left: 50%;
+  bottom: max(6px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(97vw, 900px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.mini-okey .ok-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: auto;
+}
+
+.mini-okey .ok-btn {
+  appearance: none;
+  border: 1px solid rgba(214, 184, 112, 0.5);
+  border-radius: 10px;
+  padding: clamp(5px, 0.9vh, 8px) clamp(8px, 1.2vw, 14px);
+  background: linear-gradient(180deg, #e9dcbc 0%, #cdbb90 100%);
+  color: #1d2a20;
+  font: inherit;
+  font-size: clamp(11px, 1.3vw, 13.5px);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(40, 30, 14, 0.55), 0 5px 12px rgba(0, 0, 0, 0.28);
+  touch-action: manipulation;
+}
+
+.mini-okey .ok-btn:hover {
+  background: linear-gradient(180deg, #f6ebd0 0%, #dccca4 100%);
+}
+
+.mini-okey .ok-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(40, 30, 14, 0.55), 0 2px 6px rgba(0, 0, 0, 0.24);
+}
+
+.mini-okey .ok-btn:focus-visible {
+  outline: 2px solid #ffe08a;
+  outline-offset: 2px;
+}
+
+.mini-okey .ok-btn-main {
+  background: linear-gradient(180deg, #f6d98c 0%, #ddb253 100%);
+  border-color: rgba(255, 232, 166, 0.78);
+  color: #2a2011;
+}
+
+.mini-okey .ok-btn-main:hover {
+  background: linear-gradient(180deg, #ffe6a2 0%, #e8c268 100%);
+}
+
+.mini-okey .ok-btn-win {
+  background: linear-gradient(180deg, #8ee5a1 0%, #3ca65f 100%);
+  border-color: rgba(206, 255, 218, 0.85);
+  color: #0b2414;
+  box-shadow: 0 3px 0 rgba(14, 52, 26, 0.65), 0 0 18px rgba(102, 224, 138, 0.45);
+}
+
+.mini-okey .ok-btn-win:hover {
+  background: linear-gradient(180deg, #a6f2b6 0%, #4cb870 100%);
+}
+
+.mini-okey .ok-btn-quiet {
+  background: rgba(18, 34, 26, 0.86);
+  color: #e8dcc0;
+  border-color: rgba(214, 184, 112, 0.38);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 5px 12px rgba(0, 0, 0, 0.2);
+}
+
+.mini-okey .ok-btn-quiet:hover {
+  background: rgba(28, 48, 38, 0.92);
+}
+
+.mini-okey .ok-hint {
+  min-height: 1.25em;
+  max-width: 96vw;
+  padding: 0 6px;
+  color: rgba(240, 230, 208, 0.88);
+  font-size: clamp(10px, 1.15vw, 12.5px);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- Overlays ---------- */
+
+.mini-okey .ok-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(4, 10, 7, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+.mini-okey .ok-card {
+  width: min(92vw, 460px);
+  padding: clamp(16px, 3vw, 26px);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #1c2c22 0%, #122019 100%);
+  border: 1px solid rgba(226, 194, 118, 0.45);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 236, 190, 0.1);
+  color: #f0e8d2;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.mini-okey .ok-kicker {
+  color: #e6c879;
+  font-size: clamp(10.5px, 1.2vw, 12.5px);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.mini-okey .ok-title {
+  margin: 0 0 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(22px, 3.4vw, 32px);
+  font-weight: 800;
+  color: #fff0c8;
+  line-height: 1.15;
+}
+
+.mini-okey .ok-text {
+  margin: 0 0 16px;
+  color: rgba(236, 226, 204, 0.9);
+  font-size: clamp(12.5px, 1.45vw, 15px);
+  line-height: 1.5;
+}
+
+.mini-okey .ok-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mini-okey .ok-card-actions .ok-btn {
+  min-width: 112px;
+  padding: 9px 16px;
+  font-size: clamp(12.5px, 1.3vw, 14px);
+}
+
+.mini-okey .ok-btn-danger {
+  background: linear-gradient(180deg, #e58a70 0%, #c8563d 100%);
+  border-color: rgba(255, 190, 170, 0.65);
+  color: #2a0f09;
+}
+
+.mini-okey .ok-btn-danger:hover {
+  background: linear-gradient(180deg, #f09c84 0%, #d8674e 100%);
+}
+
+.mini-okey .ok-btn-sel {
+  outline: 2px solid #ffe08a;
+  outline-offset: 2px;
+}
+
+.mini-okey .ok-card-result.ok-win .ok-title {
+  color: #ffe08a;
+}
+
+.mini-okey .ok-card-result.ok-loss .ok-title {
+  color: #f0b6a4;
+}
+
+@media (max-width: 520px) {
+  .mini-okey .ok-hud {
+    padding: 3px 4px;
+    gap: 3px;
+  }
+
+  .mini-okey .ok-seat {
+    padding: 2px 3px;
+    gap: 2px;
+    flex-direction: column;
+    white-space: nowrap;
+  }
+
+  .mini-okey .ok-top {
+    gap: 3px;
+    width: min(98vw, 980px);
+  }
+
+  .mini-okey .ok-turn {
+    padding: 2px 11px;
+  }
+
+  .mini-okey .ok-info {
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .mini-okey .ok-talk {
+    padding: 4px 9px;
+    font-size: 11px;
+    line-height: 1.25;
+    max-width: 94vw;
+  }
+
+  .mini-okey .ok-actions {
+    gap: 4px;
+  }
+
+  .mini-okey .ok-btn {
+    padding: 6px 8px;
+  }
+}
+
+@media (max-height: 760px) {
+  .mini-okey .ok-talk {
+    max-width: min(80vw, 420px);
+  }
+}
+
+@media (max-height: 479px) and (min-aspect-ratio: 13/10) {
+  .mini-okey .ok-top {
+    flex-flow: row wrap;
+    justify-content: center;
+  }
+
+  .mini-okey .ok-hud {
+    padding-block: 2px;
+  }
+
+  .mini-okey .ok-dock {
+    left: auto;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    transform: none;
+    width: calc(50vw - 26vw - 10px);
+  }
+
+  .mini-okey .ok-actions {
+    flex-wrap: wrap;
+  }
+
+  .mini-okey .ok-btn {
+    min-height: 34px;
+  }
+}

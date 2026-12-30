@@ -1,0 +1,1601 @@
+/* Civciv Arena: modern Ataevler gaming lounge launcher, four minigames, chat, KlipTube, and retro corner. Scoped under .mini-arcade. */
+
+.mini-arcade.arc-live {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: auto;
+  background: #070b14;
+  color: #edf3fb;
+  font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  line-height: 1.38;
+}
+
+.mini-arcade [hidden] {
+  display: none !important;
+}
+
+.mini-arcade button {
+  font-family: inherit;
+}
+
+.mini-arcade .arc-direct,
+.mini-arcade .arc-game,
+.mini-arcade .arc-host,
+.mini-arcade .arc-desk {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Shared game shell ---------- */
+
+.mini-arcade .arc-game {
+  overflow: hidden;
+  background: #070b14;
+}
+
+.mini-arcade .arc-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #070b14;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+}
+
+.mini-arcade .arc-canvas-hi {
+  image-rendering: auto;
+}
+
+.mini-arcade .arc-quit {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 7;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(130, 210, 200, 0.42);
+  background: rgba(12, 20, 36, 0.82);
+  color: #edf3fb;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+  cursor: pointer;
+}
+
+.mini-arcade .arc-quit:hover {
+  background: rgba(26, 44, 74, 0.94);
+  border-color: #6fe8d2;
+}
+
+/* Tight Spot top toolbar */
+.mini-arcade .arc-park-bar {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 7;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.mini-arcade .arc-park-btn {
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid rgba(111, 232, 210, 0.35);
+  background: rgba(12, 20, 36, 0.86);
+  color: #edf3fb;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-arcade .arc-park-btn:hover {
+  background: rgba(24, 42, 68, 0.96);
+  border-color: #ffd35c;
+  color: #ffd35c;
+}
+
+.mini-arcade .arc-park-pause {
+  border-color: rgba(255, 211, 92, 0.5);
+  color: #ffd35c;
+}
+
+/* Touch pad for action games */
+.mini-arcade .arc-pad {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 6;
+  display: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.mini-arcade .arc-pad-btn {
+  pointer-events: auto;
+  flex: 1 1 0;
+  max-width: 96px;
+  min-width: 48px;
+  height: 52px;
+  padding: 0 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(180, 210, 255, 0.45);
+  background: rgba(16, 28, 54, 0.8);
+  color: #eef3fa;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.mini-arcade .arc-pad-btn:active {
+  background: rgba(255, 211, 92, 0.9);
+  border-color: #ffe9a8;
+  color: #16233a;
+}
+
+.mini-arcade .arc-pad-gas {
+  flex: 1.4 1 0;
+  background: rgba(255, 211, 92, 0.24);
+  border-color: #ffd35c;
+  color: #ffe9a8;
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .mini-arcade .arc-pad {
+    display: flex;
+  }
+}
+
+.mini-arcade.arc-touch .arc-pad {
+  display: flex;
+}
+
+/* Left thumb moves, right thumb acts. */
+.mini-arcade .arc-pad-btn { order: 3; }
+.mini-arcade .arc-pad-btn[data-k='left'], .mini-arcade .arc-pad-btn[data-k='sl'] { order: 1; }
+.mini-arcade .arc-pad-btn[data-k='right'], .mini-arcade .arc-pad-btn[data-k='sr'] { order: 2; }
+.mini-arcade .arc-pad-gas { order: 4; }
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .mini-arcade .arc-pad-btn { flex: 0 0 60px; height: 60px; }
+  .mini-arcade .arc-pad-gas { flex-basis: 76px; }
+  .mini-arcade .arc-pad-btn[data-k='right'], .mini-arcade .arc-pad-btn[data-k='sr'] { margin-right: auto; }
+}
+
+/* ---------- Overlays, cards, buttons ---------- */
+
+.mini-arcade .arc-ov {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 9, 18, 0.78);
+}
+
+.mini-arcade .arc-desk-ov {
+  z-index: 80;
+}
+
+.mini-arcade .arc-card {
+  width: min(100%, 440px);
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  padding: 20px 22px 22px;
+  border-radius: 14px;
+  border: 1px solid rgba(111, 232, 210, 0.32);
+  background: linear-gradient(180deg, #131f36 0%, #0d1526 100%);
+  color: #edf3fb;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65);
+  text-align: center;
+}
+
+.mini-arcade .arc-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #6fe8d2;
+  margin-bottom: 8px;
+}
+
+.mini-arcade .arc-title {
+  margin: 0 0 8px;
+  font-size: clamp(20px, 5vw, 28px);
+  line-height: 1.12;
+  font-weight: 800;
+  color: #fff;
+}
+
+.mini-arcade .arc-text {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: #c2d3ea;
+}
+
+.mini-arcade .arc-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mini-arcade .arc-btn {
+  flex: 1 1 auto;
+  min-width: 120px;
+  min-height: 40px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(155, 195, 240, 0.32);
+  background: #1b2b48;
+  color: #edf3fb;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-arcade .arc-btn:hover {
+  background: #253b62;
+  border-color: #6fe8d2;
+}
+
+.mini-arcade .arc-btn.is-picked {
+  outline: 3px solid #6fe8d2;
+  outline-offset: 2px;
+}
+
+.mini-arcade .arc-primary {
+  background: linear-gradient(180deg, #ffda6e 0%, #f0b234 100%);
+  border-color: #ffe9a8;
+  color: #161d2b;
+}
+
+.mini-arcade .arc-primary:hover {
+  background: linear-gradient(180deg, #ffe58e 0%, #f8c246 100%);
+  border-color: #fff3c4;
+}
+
+.mini-arcade .arc-mini-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(130, 175, 225, 0.36);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-arcade .arc-mini-btn:hover:not(:disabled) {
+  background: rgba(111, 232, 210, 0.16);
+  border-color: #6fe8d2;
+}
+
+/* ---------- Civciv Arena Lounge Shell ---------- */
+
+.mini-arcade .arc-lounge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(52, 198, 168, 0.14), transparent 38%),
+    radial-gradient(circle at 92% 10%, rgba(245, 184, 46, 0.12), transparent 36%),
+    linear-gradient(180deg, #0b1220 0%, #070b14 100%);
+}
+
+.mini-arcade .arc-desk.is-playing .arc-topbar,
+.mini-arcade .arc-desk.is-playing .arc-shell,
+.mini-arcade .arc-desk.is-playing .arc-toast {
+  visibility: hidden;
+}
+
+.mini-arcade .arc-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+  background: rgba(11, 18, 32, 0.94);
+  border-bottom: 1px solid rgba(111, 232, 210, 0.2);
+}
+
+.mini-arcade .arc-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mini-arcade .arc-brand-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #5ee6b8;
+  box-shadow: 0 0 12px rgba(94, 230, 184, 0.85);
+}
+
+.mini-arcade .arc-brand-name {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #ffd35c;
+}
+
+.mini-arcade .arc-brand-sub {
+  font-size: 11px;
+  color: #93abc9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-arcade .arc-telemetry {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(111, 232, 210, 0.25);
+  background: rgba(18, 30, 52, 0.82);
+  color: #8ee8d8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.mini-arcade .arc-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.mini-arcade .arc-rate {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(255, 211, 92, 0.14);
+  border: 1px solid rgba(255, 211, 92, 0.38);
+  color: #ffe285;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mini-arcade .arc-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.05;
+}
+
+.mini-arcade .arc-timer span {
+  font-size: 8.5px;
+  letter-spacing: 0.8px;
+  color: #8ea7c7;
+}
+
+.mini-arcade .arc-timer b {
+  font-size: 14px;
+  color: #ffd35c;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-arcade .arc-timer b.is-low {
+  color: #ff7a66;
+}
+
+.mini-arcade .arc-tray-clock {
+  padding-left: 9px;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 13px;
+  font-weight: 700;
+  color: #d7e4f6;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-arcade .arc-start,
+.mini-arcade .arc-leave-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-arcade .arc-start {
+  border: 1px solid rgba(111, 232, 210, 0.42);
+  background: rgba(25, 45, 76, 0.9);
+  color: #eef5ff;
+}
+
+.mini-arcade .arc-start:hover {
+  border-color: #6fe8d2;
+  background: rgba(34, 62, 102, 0.95);
+}
+
+.mini-arcade .arc-leave-btn {
+  border: 1px solid rgba(255, 130, 110, 0.44);
+  background: rgba(120, 34, 30, 0.48);
+  color: #ffd6ce;
+}
+
+.mini-arcade .arc-leave-btn:hover {
+  background: rgba(165, 48, 40, 0.72);
+  border-color: #ff9a8a;
+}
+
+.mini-arcade .arc-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.mini-arcade .arc-rail {
+  flex: 0 0 198px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 10px;
+  background: rgba(10, 16, 29, 0.88);
+  border-right: 1px solid rgba(130, 175, 225, 0.16);
+  overflow-y: auto;
+}
+
+.mini-arcade .arc-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #bfd1ea;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mini-arcade .arc-nav:hover {
+  background: rgba(111, 232, 210, 0.08);
+  color: #fff;
+}
+
+.mini-arcade .arc-nav.is-on {
+  background: linear-gradient(90deg, rgba(94, 230, 184, 0.18), rgba(45, 90, 150, 0.22));
+  border-color: rgba(111, 232, 210, 0.45);
+  color: #fff;
+}
+
+.mini-arcade .arc-nav-tag {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #ffd35c;
+}
+
+.mini-arcade .arc-stage {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.mini-arcade .arc-tab-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.mini-arcade .arc-gamehost {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: #070b14;
+}
+
+.mini-arcade .arc-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 72;
+  max-width: min(92vw, 560px);
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 211, 92, 0.55);
+  background: rgba(15, 24, 42, 0.96);
+  color: #ffe9a8;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  text-align: center;
+}
+
+/* Quick menu dropdown */
+.mini-arcade .arc-startmenu {
+  position: absolute;
+  right: 14px;
+  top: 52px;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(240px, calc(100vw - 24px));
+  padding: 6px;
+  border: 1px solid rgba(111, 232, 210, 0.35);
+  border-radius: 10px;
+  background: #101a2e;
+  color: #edf3fb;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.62);
+}
+
+.mini-arcade .arc-start-item {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mini-arcade .arc-start-item:hover {
+  background: rgba(111, 232, 210, 0.14);
+}
+
+.mini-arcade .arc-start-item[data-act="leave"] {
+  color: #ff9c86;
+}
+
+.mini-arcade .arc-start-sep {
+  height: 1px;
+  margin: 4px 2px;
+  background: rgba(130, 175, 225, 0.22);
+}
+
+/* ---------- Games Library Grid ---------- */
+
+.mini-arcade .arc-games-view {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mini-arcade .arc-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(111, 232, 210, 0.24);
+  background: linear-gradient(120deg, rgba(20, 34, 60, 0.92), rgba(15, 26, 44, 0.85));
+}
+
+.mini-arcade .arc-hero-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #5ee6b8;
+}
+
+.mini-arcade .arc-hero-title {
+  margin: 3px 0 4px;
+  font-size: clamp(18px, 2.5vw, 24px);
+  font-weight: 800;
+  color: #fff;
+}
+
+.mini-arcade .arc-hero-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: #a8bdd9;
+  max-width: 56ch;
+}
+
+.mini-arcade .arc-hatch-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 211, 92, 0.08);
+  border: 1px solid rgba(255, 211, 92, 0.28);
+}
+
+.mini-arcade .arc-hatch-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  color: #ffd35c;
+}
+
+.mini-arcade .arc-hatch-price {
+  font-size: 12px;
+  color: #dce8f8;
+  margin-bottom: 3px;
+}
+
+.mini-arcade .arc-tea-btn {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.mini-arcade .arc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.mini-arcade .arc-gcard {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgba(140, 180, 230, 0.22);
+  background: #101a2e;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+.mini-arcade .arc-gcard:hover {
+  border-color: rgba(111, 232, 210, 0.6);
+  transform: translateY(-2px);
+}
+
+.mini-arcade .arc-gcard-art {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  background: #09101e;
+  overflow: hidden;
+}
+
+.mini-arcade .arc-gcard-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mini-arcade .arc-gcard-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 13px 13px;
+  gap: 5px;
+}
+
+.mini-arcade .arc-gcard-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+}
+
+.mini-arcade .arc-gcard-genre {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: #6fe8d2;
+}
+
+.mini-arcade .arc-gcard-best {
+  color: #96aecf;
+}
+
+.mini-arcade .arc-gcard-best b {
+  color: #ffd35c;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-arcade .arc-gcard-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.mini-arcade .arc-gcard-blurb {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  color: #a9bed9;
+  flex: 1 1 auto;
+}
+
+.mini-arcade .arc-play-btn {
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 12px;
+}
+
+/* ---------- Rig & Menu View ---------- */
+
+.mini-arcade .arc-pc {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 18px 20px 24px;
+}
+
+.mini-arcade .arc-pc-head {
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(111, 232, 210, 0.22);
+}
+
+.mini-arcade .arc-pc-logo {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffd35c;
+}
+
+.mini-arcade .arc-pc-sub {
+  font-size: 12.5px;
+  color: #93abc9;
+}
+
+.mini-arcade .arc-pc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.mini-arcade .arc-pc-card {
+  padding: 14px;
+  border: 1px solid rgba(140, 180, 230, 0.22);
+  border-radius: 11px;
+  background: #101a2e;
+}
+
+.mini-arcade .arc-pc-card h3 {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #6fe8d2;
+}
+
+.mini-arcade .arc-pc-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mini-arcade .arc-pc-card li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+  font-size: 12.5px;
+}
+
+.mini-arcade .arc-pc-card li:last-child {
+  border-bottom: 0;
+}
+
+.mini-arcade .arc-pc-card li span {
+  color: #a9bed9;
+}
+
+.mini-arcade .arc-pc-card li b {
+  color: #fff;
+  text-align: right;
+}
+
+.mini-arcade .arc-pc-tea {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 36px;
+}
+
+.mini-arcade .arc-pc-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: #8ea7c7;
+}
+
+/* ---------- Lounge Chat ---------- */
+
+.mini-arcade .arc-chat {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  background: #0c1424;
+}
+
+.mini-arcade .arc-chat-side {
+  flex: 0 0 184px;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 10px;
+  border-right: 1px solid rgba(140, 180, 230, 0.18);
+  background: #0a101e;
+  overflow-y: auto;
+}
+
+.mini-arcade .arc-chat-brand {
+  font-size: 17px;
+  font-weight: 900;
+  color: #5ee6b8;
+}
+
+.mini-arcade .arc-chat-sub {
+  margin-bottom: 10px;
+  font-size: 10.5px;
+  color: #88a0c0;
+}
+
+.mini-arcade .arc-chat-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mini-arcade .arc-chat-contact {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 8px 9px 8px 22px;
+  border: 1px solid rgba(140, 180, 230, 0.18);
+  border-radius: 9px;
+  background: #121e36;
+  color: #eef3fa;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mini-arcade .arc-chat-contact:hover,
+.mini-arcade .arc-chat-contact.is-on {
+  background: #1a2d50;
+  border-color: #6fe8d2;
+}
+
+.mini-arcade .arc-chat-dot {
+  position: absolute;
+  left: 9px;
+  top: 13px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.mini-arcade .arc-chat-cname {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.mini-arcade .arc-chat-cstat {
+  font-size: 10px;
+  color: #93abc9;
+}
+
+.mini-arcade .arc-chat-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 10.5px;
+  color: #7d96b8;
+}
+
+.mini-arcade .arc-chat-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-arcade .arc-chat-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(140, 180, 230, 0.18);
+  background: #111c33;
+}
+
+.mini-arcade .arc-chat-head b {
+  font-size: 14px;
+}
+
+.mini-arcade .arc-chat-head span {
+  font-size: 11px;
+  color: #93abc9;
+}
+
+.mini-arcade .arc-chat-head .arc-mini-btn {
+  margin-left: auto;
+}
+
+.mini-arcade .arc-chat-log {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+}
+
+.mini-arcade .arc-chat-note {
+  font-size: 10.5px;
+  color: #839bbd;
+  text-align: center;
+}
+
+.mini-arcade .arc-chat-typing {
+  padding-left: 30px;
+  font-size: 11.5px;
+  font-style: italic;
+  color: #8ee8d8;
+}
+
+.mini-arcade .arc-msg {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  max-width: 88%;
+}
+
+.mini-arcade .arc-msg-me {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.mini-arcade .arc-msg-them {
+  align-self: flex-start;
+}
+
+.mini-arcade .arc-msg-av {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #3f8cff;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.mini-arcade .arc-msg-me .arc-msg-av {
+  background: #5ee6b8;
+  color: #0e1e1a;
+}
+
+.mini-arcade .arc-msg-bubble {
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+.mini-arcade .arc-msg-them .arc-msg-bubble {
+  background: #182846;
+  color: #ebf2fc;
+  border-bottom-left-radius: 4px;
+}
+
+.mini-arcade .arc-msg-me .arc-msg-bubble {
+  background: #ffd35c;
+  color: #161d2b;
+  border-bottom-right-radius: 4px;
+}
+
+.mini-arcade .arc-msg-sender {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #6fe8d2;
+  margin-bottom: 2px;
+}
+
+.mini-arcade .arc-voice-pill {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(94, 230, 184, 0.2);
+  color: #8ef2d2;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.mini-arcade .arc-chat-choices {
+  flex: 0 0 auto;
+  max-height: 44%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px 12px;
+  border-top: 1px solid rgba(140, 180, 230, 0.18);
+  background: #0e172a;
+}
+
+.mini-arcade .arc-chat-pick {
+  font-size: 11px;
+  color: #93abc9;
+}
+
+.mini-arcade .arc-choice {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid rgba(111, 232, 210, 0.3);
+  border-radius: 9px;
+  background: #162542;
+  color: #eef4fc;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mini-arcade .arc-choice:hover {
+  background: #203760;
+  border-color: #ffd35c;
+}
+
+/* ---------- KlipTube Video Site ---------- */
+
+.mini-arcade .arc-vid {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0a101d;
+}
+
+.mini-arcade .arc-vid-top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(140, 180, 230, 0.18);
+  background: #0f182b;
+}
+
+.mini-arcade .arc-vid-brand {
+  font-size: 17px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.mini-arcade .arc-vid-brand span {
+  color: #ff6956;
+}
+
+.mini-arcade .arc-vid-brand small {
+  margin-left: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #8ea7c7;
+}
+
+.mini-arcade .arc-vid-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.mini-arcade .arc-vid-cat {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(140, 180, 230, 0.25);
+  background: #15223c;
+  color: #c2d3ea;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-arcade .arc-vid-cat.is-on {
+  background: #ffd35c;
+  border-color: #ffe9a8;
+  color: #161d2b;
+}
+
+.mini-arcade .arc-vid-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.95fr);
+  gap: 14px;
+  padding: 14px;
+  overflow: hidden;
+}
+
+.mini-arcade .arc-vid-stage {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mini-arcade .arc-vid-screen {
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid rgba(140, 180, 230, 0.25);
+  background: #05080f;
+}
+
+.mini-arcade .arc-vid-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  cursor: pointer;
+}
+
+.mini-arcade .arc-vid-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: #10192c;
+}
+
+.mini-arcade .arc-vid-bar {
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.mini-arcade .arc-vid-prog {
+  height: 100%;
+  width: 0;
+  background: #ff6956;
+}
+
+.mini-arcade .arc-vid-dur {
+  font-size: 11px;
+  color: #9bb3d2;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-arcade .arc-vid-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mini-arcade .arc-vid-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.mini-arcade .arc-vid-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mini-arcade .arc-vid-chan {
+  font-size: 11.5px;
+  color: #93abc9;
+}
+
+.mini-arcade .arc-vid-like.is-liked {
+  background: rgba(255, 211, 92, 0.22);
+  border-color: #ffd35c;
+  color: #ffe285;
+}
+
+.mini-arcade .arc-vid-desc {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #111c32;
+  font-size: 12px;
+  color: #c7d7ec;
+}
+
+.mini-arcade .arc-vid-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mini-arcade .arc-vid-cm {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #101a2d;
+  border: 1px solid rgba(140, 180, 230, 0.14);
+  font-size: 12px;
+}
+
+.mini-arcade .arc-vid-cm b {
+  font-size: 11px;
+  color: #6fe8d2;
+}
+
+.mini-arcade .arc-vid-list {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mini-arcade .arc-vid-item {
+  display: flex;
+  gap: 9px;
+  padding: 7px;
+  border-radius: 9px;
+  border: 1px solid rgba(140, 180, 230, 0.16);
+  background: #101a2e;
+  color: #eef4fc;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mini-arcade .arc-vid-item:hover,
+.mini-arcade .arc-vid-item.is-on {
+  border-color: #ffd35c;
+  background: #172745;
+}
+
+.mini-arcade .arc-vid-thumb {
+  flex: 0 0 88px;
+  width: 88px;
+  height: 50px;
+  border-radius: 6px;
+  background: #05080f;
+}
+
+.mini-arcade .arc-vid-imeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mini-arcade .arc-vid-ititle {
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.mini-arcade .arc-vid-isub {
+  font-style: normal;
+  font-size: 10.5px;
+  color: #8ea7c7;
+}
+
+/* ---------- Retro Corner (affectionate classic blue-bar museum frame) ---------- */
+
+.mini-arcade .arc-retro {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.mini-arcade .arc-retro-win {
+  width: min(100%, 880px);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #4873ba;
+  background: #eef3fa;
+  color: #16233a;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+}
+
+.mini-arcade .arc-retro-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: linear-gradient(180deg, #5685d6 0%, #345eae 55%, #284b92 100%);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.mini-arcade .arc-retro-badge {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 10px;
+  letter-spacing: 0.7px;
+}
+
+.mini-arcade .arc-retro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px;
+}
+
+.mini-arcade .arc-retro-wall {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid #9cb1cf;
+  image-rendering: pixelated;
+  margin-bottom: 10px;
+}
+
+.mini-arcade .arc-retro-plaque {
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #c0cfe4;
+  background: #fff;
+}
+
+.mini-arcade .arc-retro-plaque h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #20468c;
+}
+
+.mini-arcade .arc-retro-plaque p {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: #263650;
+}
+
+.mini-arcade .arc-retro-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 7px;
+  border-top: 1px dashed #c4d2e6;
+  font-size: 11px;
+  font-weight: 700;
+  color: #3a5278;
+}
+
+.mini-arcade .arc-retro-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  color: #20468c;
+}
+
+.mini-arcade .arc-retro-board {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mini-arcade .arc-retro-thread {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  border: 1px solid #c0cfe4;
+  background: #fff;
+  color: #16233a;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mini-arcade .arc-retro-thread:hover {
+  border-color: #2d5eb2;
+  background: #f3f7ff;
+}
+
+.mini-arcade .arc-rt-no {
+  font-size: 11px;
+  font-weight: 800;
+  color: #6b7f9e;
+}
+
+.mini-arcade .arc-rt-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mini-arcade .arc-rt-mid small {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #a33a2e;
+}
+
+.mini-arcade .arc-rt-mid b {
+  font-size: 12.5px;
+}
+
+.mini-arcade .arc-retro-th {
+  margin: 0 0 4px;
+  font-size: 14.5px;
+  color: #16233a;
+}
+
+.mini-arcade .arc-retro-post {
+  padding: 9px 10px;
+  border-radius: 6px;
+  border: 1px solid #c0cfe4;
+  background: #fff;
+}
+
+.mini-arcade .arc-retro-post b {
+  font-size: 11.5px;
+  color: #20468c;
+}
+
+.mini-arcade .arc-retro-post p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: #263650;
+}
+
+.mini-arcade .arc-retro-foot {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #5b7091;
+}
+
+/* ---------- Narrow & mobile screens (390x700) ---------- */
+
+@media (max-width: 780px) {
+  .mini-arcade .arc-telemetry,
+  .mini-arcade .arc-brand-sub {
+    display: none;
+  }
+
+  .mini-arcade .arc-shell {
+    flex-direction: column;
+  }
+
+  .mini-arcade .arc-rail {
+    flex: 0 0 auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 7px 8px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(130, 175, 225, 0.16);
+  }
+
+  .mini-arcade .arc-nav {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .mini-arcade .arc-nav-tag {
+    display: none;
+  }
+
+  .mini-arcade .arc-vid-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+
+  .mini-arcade .arc-vid-stage,
+  .mini-arcade .arc-vid-list {
+    overflow: visible;
+  }
+
+  .mini-arcade .arc-retro-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mini-arcade .arc-chat {
+    flex-direction: column;
+  }
+
+  .mini-arcade .arc-chat-side {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 7px 8px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(140, 180, 230, 0.18);
+  }
+
+  .mini-arcade .arc-chat-brand,
+  .mini-arcade .arc-chat-sub,
+  .mini-arcade .arc-chat-foot,
+  .mini-arcade .arc-chat-cstat {
+    display: none;
+  }
+
+  .mini-arcade .arc-chat-contacts {
+    flex-direction: row;
+  }
+
+  .mini-arcade .arc-chat-contact {
+    flex: 0 0 auto;
+    padding: 6px 10px 6px 21px;
+  }
+}
+
+@media (max-width: 520px) {
+  .mini-arcade .arc-topbar {
+    padding: 7px 9px;
+    gap: 6px;
+  }
+
+  .mini-arcade .arc-brand-name {
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  .mini-arcade .arc-rate,
+  .mini-arcade .arc-tray-clock {
+    display: none;
+  }
+
+  .mini-arcade .arc-games-view {
+    padding: 10px 10px 18px;
+  }
+
+  .mini-arcade .arc-hatch-box {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .mini-arcade .arc-grid {
+    grid-template-columns: 1fr;
+  }
+}

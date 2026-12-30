@@ -7,6 +7,7 @@ Scope: lazy public application modules used by the canonical AizanoiOS registry.
 - [`aizanoi/index.md`](aizanoi/index.md) — Aizanoi flagship interactive world
 - [`analytics/index.md`](analytics/index.md) — Analytics launcher surface
 - [`browser/index.md`](browser/index.md) — sandboxed HTTPS browser surface
+- [`bursa-city/index.md`](bursa-city/index.md) — Bursa City framed open-world story game
 - [`calculator/index.md`](calculator/index.md) — Calculator
 - [`camera/index.md`](camera/index.md) — local Camera with explicit media capability
 - [`cvip-terminal/index.md`](cvip-terminal/index.md) — protected C-VIP Terminal 3D digital twin

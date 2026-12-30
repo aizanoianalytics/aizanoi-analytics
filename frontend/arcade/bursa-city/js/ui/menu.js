@@ -1,0 +1,933 @@
+import { G, clamp, money } from '../core/g.js';
+import { el, installStyle } from './hud.js';
+
+const tabs = ['Map', 'Brief', 'Stats', 'Settings', 'Save/Load', 'Controls', 'Quit to title'];
+const actions = 'forward back left right sprint jump interact enter attack aim block crouch handbrake horn lights radio phone map camera switch pause up down ok cancel'.split(' ');
+const labels = {
+  quality: 'Graphics quality', scale: 'Render scale', fov: 'Field of view', sens: 'Look sensitivity',
+  invertY: 'Invert vertical look', sfx: 'Sound effects', master: 'Master volume', voices: 'Voice volume',
+  radio: 'Radio volume', music: 'Music volume', touch: 'Touch controls', blood: 'Show blood',
+  enter: 'Enter / exit vehicle', switch: 'Switch character', ok: 'Confirm', cancel: 'Back / cancel',
+};
+const settingChoices = {
+  quality: ['lowest', 'low', 'medium', 'high', 'ultra'],
+  touch: ['auto', 'on', 'off'],
+};
+const keyNames = {
+  Mouse0: 'Left mouse', Mouse1: 'Middle mouse', Mouse2: 'Right mouse', ShiftLeft: 'Shift', ShiftRight: 'Right Shift', ControlLeft: 'Ctrl', ControlRight: 'Right Ctrl',
+  AltLeft: 'Alt', AltRight: 'Right Alt', Escape: 'Esc', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', BracketLeft: '[', BracketRight: ']',
+};
+const volumeRange = [0, 1, 0.05];
+const settingRanges = {
+  scale: [0.5, 2, 0.05], fov: [45, 100, 1], sens: [0.1, 4, 0.05],
+  master: volumeRange, music: volumeRange, sfx: volumeRange, radio: volumeRange, voices: volumeRange,
+};
+const facts = [
+  // docs/research/r5-today-transport.md §1–3, 9.
+  [null, 'BursaRay’s first stretch opened in 2002. Ataevler and Beşevler were on it.'],
+  [null, 'The M1 extension reached Geçit/Balat on 28 March 2024, one stop beyond Emek.'],
+  [null, 'Work on the M2 extension from Uludağ Üniversitesi towards Görükle began in January 2023.'],
+  [null, 'The lift and escalator at Beşevler / Barış went into service on 1 May 2016.'],
+  [null, 'Bursa-made GreenCity trains began joining the BursaRay fleet in 2016.'],
+  [null, 'Shared electric kick scooters reached Bursa in September 2021.'],
+  // docs/research/r6-today-places.md §3–4.
+  [null, 'Since November 2023, owners holding more than half the land shares can decide on a renewal project under Law 6306.'],
+  [null, 'After the November 2023 change to Law 6306, dissenting owners have 15 days to consider the offer for their shares.'],
+  [null, 'The dome of Edebali Camii spans the prayer hall without central columns. The mosque opened in 2007.'],
+  [null, 'İbrahim Yazıcı Stadyumu opened in May 2018, just south of Beşevler.'],
+  [null, 'Beşevler’s gymnastics hall opened in November 2017 with solar panels on the roof.'],
+  [null, 'The Barış youth centre and sports hall opened on the İbrahim Uyar school grounds on 19 May 2015.'],
+  [null, 'Uğur Mumcu Sahnesi opened in July 2006 inside Basın Kültür Sarayı. It seats 298.'],
+  [null, 'Akkılıç Kütüphanesi opened in December 2007 with 7,500 donated books.'],
+  [null, 'Work to replace the old open Ataevler market with a covered hall was already under way in 2022.'],
+  [null, 'The Ataevler Gençlik ve Spor Kulübü facility opened in August 2015.'],
+  // docs/research/r7-today-culture.md §2–3, 5.
+  ['2024-05-16', 'Görükle’s youth festival drew more than a thousand participants on 16 May 2024.'],
+  ['2024-06-19', 'Kurban Bayramı fell on 16–19 June in 2024.'],
+  ['2024-07-31', 'The 62nd International Bursa Festival ran from 5 to 31 July 2024.'],
+  ['2024-09-09', 'The 2024–25 school year began on Monday, 9 September.'],
+  ['2024-11-23', 'A strong lodos hit Bursa on 23 November 2024.'],
+  ['2024-12-31', 'Nilüfer’s December 2024 New Year festival brought an ice rink and a carousel to Cumhuriyet Meydanı.'],
+  ['2025-02-21', 'Heavy snow closed Bursa’s schools on 21 February 2025.'],
+  ['2025-04-20', 'The Bursa Book Fair moved to Merinos AKKM in April 2025.'],
+  // docs/research/r5-today-transport.md §4–5.
+  ['2024-08-01', 'A full BursaRay boarding cost 20 lira from 1 August 2024, before any refund.'],
+  ['2025-02-01', 'From 1 February 2025, a BursaRay rider could reclaim 6.50 lira after a trip of up to five stops.'],
+  ['2025-04-22', 'B9 began serving its revised route to Küçük Sanayi İstasyonu on 22 April 2025.'],
+  ['2025-07-07', 'On 7 July 2025, the full BursaRay boarding fare rose to 35 lira.'],
+  // docs/research/r7-today-culture.md §2–3, 5.
+  ['2025-07-28', 'On 28 July 2025, forest fires forced the postponement of the remaining Bursa Festival events.'],
+  ['2025-09-26', 'On 26 September 2025, Bursa’s main reservoirs had less than four percent of their combined capacity left.'],
+  ['2025-10-01', 'Bursa began rotating 12-hour water cuts on 1 October 2025.'],
+  ['2025-11-30', 'The second Bursa International Literature Festival took place in November 2025 under the theme “Cesaret”: courage.'],
+  ['2026-01-02', 'Schools in Bursa closed again for snow on 2 January 2026.'],
+  ['2026-03-22', 'In 2026, Ramazan Bayramı fell on the three-day weekend of 20–22 March.'],
+  ['2026-04-01', 'Commercial 5G launched in all 81 provincial centres of Türkiye on 1 April 2026.'],
+  ['2026-06-25', 'The free Nilüfer Jazz Festival called at 23 Nisan Parkı on 25 June 2026.'],
+  // docs/research/r6-today-places.md §4.1; docs/research/r5-today-transport.md §4, 6.2.
+  ['2026-07-20', 'Ataevler’s new covered market opened in July 2026 on the old market site.'],
+  ['2026-10-01', 'From 1 October 2026, BursaRay’s 50-lira fare refunded 12 lira for one to five stops and 5 lira for six to eleven.'],
+  ['2026-10-11', 'From 11 October 2026, the minimum city-centre taxi fare in Bursa was 190 lira.'],
+];
+const keyActions = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+const gamepadButtons = { up: 12, down: 13, left: 14, right: 15, ok: 0, cancel: 1, pause: 9 };
+const focusSelector = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]';
+const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+
+function label(key) {
+  const text = String(key).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([a-z])(\d)/g, '$1 $2').replace(/[_-]/g, ' ');
+  return Object.hasOwn(labels, key) ? labels[key] : text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function keyLabel(value) {
+  if (Array.isArray(value)) return value.map(keyLabel).join(' / ') || 'Unbound';
+  if (value && typeof value === 'object') return keyLabel(value.keys ?? value.key ?? value.code ?? value.keyboard);
+  if (Object.hasOwn(keyNames, value ?? '')) return keyNames[value];
+  return value == null || value === '' ? 'Unbound' : String(value).replace(/^Key([A-Z])$/, '$1').replace(/^Digit([0-9])$/, '$1');
+}
+
+function duration(secs) {
+  if (!Number.isFinite(secs)) return '—';
+  const mins = Math.floor(Math.max(0, secs) / 60);
+  return `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
+}
+
+function slotDetails(info) {
+  const date = new Date(info.date ?? NaN);
+  const mins = Number.isFinite(info.hour) ? Math.floor(info.hour * 60) : null;
+  const time = mins == null ? '' : `${String(Math.floor(mins / 60) % 24).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+  const done = Array.isArray(info.done) ? info.done.length : info.done;
+  return [
+    info.char ? label(info.char) : '', info.chapter != null ? `Chapter ${info.chapter}` : '',
+    [Number.isFinite(date.getTime()) ? dateFormat.format(date) : '', time].filter(Boolean).join(' · '),
+    Number.isFinite(info.playtime) ? `${duration(info.playtime)} played` : '',
+    Number.isFinite(info.money) ? money(info.money) : '', Number.isFinite(done) ? `${done} mission${done === 1 ? '' : 's'} done` : '',
+  ].filter(Boolean).join(' · ') || 'Saved game';
+}
+
+function slots() {
+  const found = G.slots?.() ?? [];
+  const result = [null, null, null, null];
+  if (Array.isArray(found)) found.forEach((info, index) => {
+    if (!info || typeof info !== 'object') return;
+    const slot = info.slot ?? index;
+    if (Number.isInteger(slot) && slot >= 0 && slot < result.length) result[slot] = info;
+  });
+  return result;
+}
+
+function latestSlot(saves) {
+  const stamp = (info) => {
+    const at = info.savedAt ?? info.timestamp;
+    return (typeof at === 'number' ? at : Date.parse(at)) || 0;
+  };
+  return [0, 1, 2, 3].filter((i) => saves[i]).sort((a, b) => {
+    const first = saves[a];
+    const second = saves[b];
+    return (stamp(second) - stamp(first)) || ((second.playtime ?? 0) - (first.playtime ?? 0)) || a - b;
+  })[0];
+}
+
+function statValue(value) {
+  if (typeof value === 'number') return value.toLocaleString('en-GB');
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  return String(value ?? '—');
+}
+
+export function createMenus() {
+  installStyle('menu');
+  const stack = [];
+  let main;
+  let loadScreen;
+  let creditFile;
+  let bindCapture;
+  let frame = 0;
+  let nextFact = 0;
+  let lastKeyboard = -Infinity;
+  const held = new Set();
+  let stickDirection = '';
+  let stickRepeat = 0;
+
+  const top = () => stack.at(-1);
+  const sound = (name) => G.audio?.ui?.(name);
+  const focus = (node) => node?.focus?.({ preventScroll: true });
+  const readControls = () => G.input?.bindings?.() ?? {};
+  const focusables = (view) => [...view.panel.querySelectorAll(focusSelector)]
+    .filter((node) => node.getClientRects().length && !node.closest('[inert]'));
+
+  function defaultFocus(view) {
+    view.panel.scrollTop = 0;
+    focus(focusables(view)[0] ?? view.panel);
+  }
+
+  function overlay(name, heading, kicker = 'Bursa City') {
+    const className = `bc-menu-layer${name ? ` bc-menu-${name}` : ''}`;
+    const layer = G.ui?.layer?.(className) ?? el('div', className);
+    const panel = el('section', 'bc-menu-panel');
+    panel.tabIndex = -1;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', heading);
+    const title = el('h1', 'bc-menu-heading', heading);
+    const nav = el('nav', 'bc-menu-nav');
+    const content = el('div', 'bc-menu-content');
+    const footer = el('div', 'bc-menu-actions');
+    panel.append(el('p', 'bc-menu-kicker', kicker), title, nav, content, footer);
+    layer.append(panel);
+    const view = { layer, panel, title, nav, content, footer, prior: document.activeElement, padReady: performance.now() + 220 };
+    if (top()) top().panel.inert = true;
+    if (!layer.isConnected) document.body.append(layer);
+    stack.push(view);
+    if (!frame) {
+      document.addEventListener('keydown', onKey, true);
+      frame = requestAnimationFrame(poll);
+    }
+    return view;
+  }
+
+  function remove(view) {
+    const index = stack.indexOf(view);
+    if (index < 0) return;
+    const wasTop = view === top();
+    const above = stack[index + 1];
+    if (above && view.layer.contains(above.prior)) above.prior = view.prior;
+    stack.splice(index, 1);
+    if (view === main) main = null;
+    if (view === loadScreen) loadScreen = null;
+    if (bindCapture?.view === view) bindCapture = null;
+    view.cleanup?.();
+    view.layer.remove();
+    if (wasTop) {
+      if (top()) top().panel.inert = false;
+      if (view.prior?.isConnected && (!top() || top().panel.contains(view.prior))) focus(view.prior);
+      else if (top()) defaultFocus(top());
+    }
+    if (!stack.length) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      document.removeEventListener('keydown', onKey, true);
+      held.clear();
+      stickDirection = '';
+    }
+  }
+
+  function button(parent, text, run, { disabled = false, cls = '' } = {}) {
+    const node = el('button', cls, text);
+    node.type = 'button';
+    node.disabled = disabled;
+    node.addEventListener('click', () => {
+      if (node.closest('[inert]')) return;
+      sound('click');
+      run();
+    });
+    parent.append(node);
+    return node;
+  }
+
+  function note(parent, text) {
+    const node = el('p', 'bc-menu-note', text);
+    parent.append(node);
+    return node;
+  }
+
+  function row(parent, text, detail, card = false) {
+    const node = el('div', card ? 'bc-menu-card' : 'bc-menu-row');
+    node.append(el('strong', '', text));
+    if (detail) note(node, detail);
+    parent.append(node);
+    return node;
+  }
+
+  function setPage(view, heading, render) {
+    if (bindCapture?.view === view) bindCapture = null;
+    exitMap(view);
+    view.title.textContent = heading;
+    view.panel.setAttribute('aria-label', heading);
+    view.content.replaceChildren();
+    view.footer.replaceChildren();
+    const result = render();
+    view.content.scrollTop = 0;
+    return result;
+  }
+
+  function exitMap(view) {
+    if (!view.map) return;
+    view.map.close?.();
+    view.map = null;
+  }
+
+  function navigate(view, delta) {
+    const buttons = focusables(view);
+    if (!buttons.length) return;
+    const index = buttons.indexOf(document.activeElement);
+    const next = index < 0 ? (delta > 0 ? 0 : buttons.length - 1) : (index + delta + buttons.length) % buttons.length;
+    if (buttons[next] !== document.activeElement) {
+      sound('move');
+      buttons[next].focus();
+    }
+  }
+
+  function dispatch(view, action, pad = false) {
+    if (action === 'cancel' || action === 'pause') {
+      if (bindCapture?.view === view) cancelBinding();
+      else view.back?.();
+      return;
+    }
+    const active = document.activeElement;
+    if (view.map && view.content.contains(active)) return;
+    if (view.wheelMove && action !== 'ok') {
+      view.wheelMove(action === 'left' || action === 'up' ? -1 : 1);
+    } else if (action === 'ok') {
+      if (view.panel.contains(active) && active.matches('button, a, input[type="checkbox"]')) active.click();
+      else if (view.panel.contains(active) && active.matches('input, select')) navigate(view, 1);
+      else focus(focusables(view)[0] ?? view.panel);
+    } else if (pad && active.matches('select, input[type="range"], input[type="number"]') && (action === 'left' || action === 'right')) {
+      const delta = action === 'right' ? 1 : -1;
+      if (active.tagName === 'SELECT') active.selectedIndex = clamp(active.selectedIndex + delta, 0, active.length - 1);
+      else if (delta > 0) active.stepUp();
+      else active.stepDown();
+      active.dispatchEvent(new Event('change', { bubbles: true }));
+    } else {
+      navigate(view, action === 'up' || action === 'left' ? -1 : 1);
+    }
+  }
+
+  function onKey(event) {
+    const view = top();
+    if (!view || event.isComposing) return;
+    lastKeyboard = performance.now();
+    const active = document.activeElement;
+    if (bindCapture?.view === view) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.repeat) return;
+      if (event.key === 'Escape') cancelBinding();
+      else if (!['Control', 'Alt', 'AltGraph', 'Meta'].includes(event.key) && event.code) applyBinding(event.code);
+      return;
+    }
+    if (event.key === 'Tab') {
+      const buttons = focusables(view);
+      const index = buttons.indexOf(active);
+      if (index < 0 || (event.shiftKey ? index === 0 : index === buttons.length - 1)) {
+        event.preventDefault();
+        focus((event.shiftKey ? buttons.at(-1) : buttons[0]) ?? view.panel);
+      }
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) dispatch(view, 'cancel');
+      return;
+    }
+    if (view.map && view.content.contains(active)) return;
+    const upDown = active.matches('input[type="checkbox"], input[type="range"]') && /^Arrow(Up|Down)$/.test(event.key);
+    if (active.matches('input, select, textarea') && !upDown) return;
+    if (view.wheelNumber && /^[1-9]$/.test(event.key)) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) view.wheelNumber(Number(event.key) - 1);
+    } else if (Object.hasOwn(keyActions, event.key)) {
+      event.preventDefault();
+      event.stopPropagation();
+      dispatch(view, keyActions[event.key]);
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      // The browser clicks the button itself, unless the game's own keys get to swallow the press.
+      event.stopPropagation();
+      if (!view.panel.contains(active)) {
+        event.preventDefault();
+        defaultFocus(view);
+      }
+    }
+  }
+
+  function poll(now) {
+    const view = top();
+    if (!view) { frame = 0; return; }
+    frame = requestAnimationFrame(poll);
+    const pads = navigator.getGamepads?.();
+    let pad;
+    if (pads) for (const item of pads) if (item?.connected && item.mapping === 'standard') { pad = item; break; }
+    const nativeStick = pad && Math.hypot(pad.axes[0], pad.axes[1]) > 0.28;
+    const x = nativeStick ? pad.axes[0] : G.input?.axis?.('moveX') || 0;
+    const y = nativeStick ? pad.axes[1] : G.input?.axis?.('moveY') || 0;
+    const direction = Math.hypot(x, y) < 0.55 ? '' : Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up');
+    const allowContract = now - lastKeyboard > 130;
+    if (view.wheelAim && direction && (nativeStick || allowContract)) view.wheelAim(x, y);
+    for (const action of Object.keys(gamepadButtons)) {
+      const hit = !!G.input?.hit?.(action);
+      const native = !!pad?.buttons[gamepadButtons[action]]?.pressed;
+      const pressed = (native || (allowContract && hit)) && !held.has(action);
+      if (hit || native) held.add(action); else held.delete(action);
+      if (pressed && top() === view && (now >= view.padReady || (action !== 'cancel' && action !== 'pause' && action !== 'ok'))) {
+        dispatch(view, action, true);
+      }
+    }
+    if (top() !== view) return;
+    if (!view.wheelAim && direction && (nativeStick || allowContract) && (direction !== stickDirection || now >= stickRepeat)) {
+      dispatch(view, direction, true);
+      stickRepeat = now + (direction === stickDirection ? 135 : 300);
+    }
+    stickDirection = direction;
+    if (view.fact && now >= view.factAt) showFact(view, now);
+  }
+
+  function confirm(text, detail, acceptLabel, accept) {
+    const view = overlay('confirm', text);
+    note(view.content, detail);
+    view.back = () => { sound('back'); remove(view); };
+    button(view.footer, 'Cancel', view.back);
+    button(view.footer, acceptLabel, () => { remove(view); accept(); });
+    defaultFocus(view);
+  }
+
+  async function run(view, task, success, failure) {
+    if (view.busy) return;
+    view.busy = true;
+    view.panel.setAttribute('aria-busy', 'true');
+    const old = view.content.querySelector('.bc-menu-error');
+    old?.remove();
+    try {
+      const result = await task();
+      if (result === false || result === null) throw new Error(failure);
+      if (!stack.includes(view)) return;
+      view.busy = false;
+      view.panel.removeAttribute('aria-busy');
+      sound('ok');
+      success?.();
+    } catch {
+      view.busy = false;
+      view.panel.removeAttribute('aria-busy');
+      if (!stack.includes(view)) return;
+      sound('error');
+      const message = el('p', 'bc-menu-note bc-menu-error', failure);
+      message.setAttribute('role', 'alert');
+      view.content.prepend(message);
+    }
+  }
+
+  function resume(view) {
+    if (view.busy) return;
+    remove(view);
+    G.pause?.(false);
+  }
+
+  function load(view, slot) {
+    if (view.busy || typeof G.load !== 'function') return;
+    const start = () => run(view, () => G.load(slot), () => resume(view), 'Could not load this save.');
+    if (view.kind === 'pause') confirm('Load this game?', 'Unsaved progress will be lost.', 'Load', start);
+    else start();
+  }
+
+  function showSaves(view, canSave) {
+    const saves = slots();
+    for (let slot = 0; slot < saves.length; slot += 1) {
+      const info = saves[slot];
+      const card = row(view.content, slot ? `Slot ${slot}` : 'Autosave', info ? slotDetails(info) : 'Empty', true);
+      const buttons = el('div', 'bc-menu-actions');
+      card.append(buttons);
+      const name = slot ? `slot ${slot}` : 'autosave';
+      const loadButton = button(buttons, 'Load', () => load(view, slot), { disabled: !info || typeof G.load !== 'function' });
+      loadButton.setAttribute('aria-label', `Load ${name}`);
+      if (!canSave || !slot) continue;
+      const save = () => run(view, () => G.save(slot), () => {
+        view.content.replaceChildren();
+        showSaves(view, canSave);
+        focus(view.content.querySelector(`[aria-label="Save ${name}"]`));
+      }, 'Could not save your game.');
+      const saveButton = button(buttons, 'Save', () => {
+        if (view.busy) return;
+        if (info) confirm(`Overwrite slot ${slot}?`, 'The existing save in this slot will be replaced.', 'Overwrite', save);
+        else save();
+      }, { disabled: typeof G.save !== 'function' });
+      saveButton.setAttribute('aria-label', `Save ${name}`);
+    }
+  }
+
+  function showBriefs(parent, view) {
+    const system = G.missions;
+    const source = system?.list;
+    const list = Array.isArray(source) ? source : source instanceof Map ? [...source.values()] : Object.values(source ?? {});
+    const known = new Map(list.map((item) => [item?.id, item]));
+    const done = G.state?.done ?? [];
+    const available = system?.available?.(true) ?? [];
+    const active = system?.active;
+    const brief = (value) => {
+      const item = typeof value === 'string' ? known.get(value) ?? { id: value } : value;
+      if (!item) return;
+      const title = item.side ? `Side story · ${item.title ?? item.id}` : (item.title ?? item.id ?? 'Mission');
+      row(parent, title, item.brief || 'No brief recorded.', true);
+    };
+    if (active) {
+      parent.append(el('h2', '', 'Under way'));
+      brief(active);
+      button(parent.lastElementChild, 'Abandon mission', () => {
+        confirm('Abandon this mission?', 'You can start it again from its marker.', 'Abandon', () => {
+          system.cancel();
+          resume(view);
+        });
+      });
+    }
+    const shift = !active && G.activities?.run;
+    if (shift) {
+      parent.append(el('h2', '', 'Under way'));
+      row(parent, shift.job?.title ?? 'Shift', shift.text || 'On shift.', true);
+      button(parent.lastElementChild, 'End shift', () => {
+        confirm('End this shift?', 'What you have not been paid for yet is lost.', 'End shift', () => {
+          G.activities.cancel();
+          resume(view);
+        });
+      });
+    }
+    parent.append(el('h2', '', 'Open'));
+    const open = available.filter((item) => (item.id ?? item) !== (active?.id ?? active));
+    if (open.length) open.forEach(brief);
+    else note(parent, 'No missions open for this character.');
+    parent.append(el('h2', '', 'Completed'));
+    if (done.length) done.forEach(brief);
+    else note(parent, 'No missions completed.');
+  }
+
+  function showStats(parent) {
+    const state = G.state;
+    if (!state) { note(parent, 'No game in progress.'); return; }
+    row(parent, 'Character', state.char ? label(state.char) : '—');
+    row(parent, 'Chapter', statValue(state.chapter));
+    row(parent, 'Time played', duration(state.playtime));
+    const list = Array.isArray(G.missions?.list) ? G.missions.list : [];
+    const sideIds = new Set(list.filter((m) => m.side).map((m) => m.id));
+    const isSide = (id) => sideIds.has(id) || /^s\d+$/.test(id);
+    const done = state.done ?? [];
+    const storyDone = done.filter((id) => !isSide(id)).length;
+    const sideDone = done.filter(isSide).length;
+    const storyTotal = list.filter((m) => !m.side).length || 28;
+    const sideTotal = sideIds.size || 3;
+    row(parent, 'Story progress', `${Math.min(100, Math.round((storyDone / storyTotal) * 100))}% (${storyDone}/${storyTotal})`);
+    row(parent, 'Side stories', `${sideDone}/${sideTotal}`);
+    const balance = G.econ?.balance ?? state.chars?.[state.char]?.money;
+    if (Number.isFinite(balance)) row(parent, 'Cash', money(balance));
+    function addStats(stats, prefix = '') {
+      for (const [key, value] of Object.entries(stats ?? {})) {
+        const name = prefix + label(key);
+        if (value && typeof value === 'object' && !Array.isArray(value)) addStats(value, `${name} · `);
+        else row(parent, name, Array.isArray(value) ? value.map(statValue).join(', ') || '—' : statValue(value));
+      }
+    }
+    addStats(state.stats);
+  }
+
+  function saveSettings() {
+    if (G.saveSettings) G.saveSettings();
+    else G.emit('settings', G.settings);
+  }
+
+  function cancelBinding() {
+    const capture = bindCapture;
+    if (!capture) return;
+    bindCapture = null;
+    capture.button.textContent = capture.text;
+    capture.button.setAttribute('aria-label', `${label(capture.action)}: ${capture.text}. Rebind`);
+    keepBindingNote(capture.hint);
+  }
+
+  function keepBindingNote(hint, message = 'Select an action, then press the new key. Escape cancels.') {
+    hint.textContent = message;
+  }
+
+  function applyBinding(key) {
+    const capture = bindCapture;
+    if (!capture) return;
+    cancelBinding();
+    try {
+      if (G.input?.bind?.(capture.action, key) === false) throw new Error('Binding rejected');
+      saveSettings();
+      capture.update();
+      keepBindingNote(capture.hint, `${label(capture.action)} bound to ${keyLabel(key)}.`);
+      sound('ok');
+    } catch {
+      keepBindingNote(capture.hint, `Could not bind ${keyLabel(key)}.`);
+      sound('error');
+    }
+  }
+
+  function showBindings(view, edit) {
+    const parent = view.content;
+    const source = readControls();
+    const keys = [...new Set([...actions, ...(source instanceof Map ? source.keys() : Object.keys(source))])];
+    const binding = (data, key) => data instanceof Map ? data.get(key) : data[key];
+    const canBind = edit && typeof G.input?.bind === 'function';
+    let hint;
+    const controls = new Map();
+    const update = () => {
+      const data = readControls();
+      for (const [key, node] of controls) {
+        const text = keyLabel(binding(data, key));
+        node.textContent = text;
+        node.setAttribute('aria-label', `${label(key)}: ${text}. Rebind`);
+      }
+    };
+    if (edit) {
+      parent.append(el('h2', '', 'Key bindings'));
+      hint = note(parent, canBind ? '' : 'Key rebinding is not available.');
+      hint.setAttribute('aria-live', 'polite');
+      if (canBind) keepBindingNote(hint);
+    } else {
+      note(parent, 'Menus: Tab or arrow keys to move, Enter to select, Escape to go back. On a controller, use the stick or D-pad, confirm and back. On touch, tap the options.');
+      note(parent, 'The quick wheel also responds to the mouse, stick, and number keys 1–9.');
+    }
+    if (typeof G.input?.bindings !== 'function' && !canBind) {
+      note(parent, 'In-game bindings are not available.');
+      return;
+    }
+    const list = parent.appendChild(el('div', 'bc-menu-keys'));
+    for (const key of keys) {
+      const item = row(list, key === 'radio' ? 'Radio station' : label(key), '');
+      item.classList.add('bc-menu-key');
+      const text = keyLabel(binding(source, key));
+      if (!canBind || G.input.fixed?.(key)) item.append(el('span', '', text));
+      else {
+        const control = button(item, text, () => {
+          cancelBinding();
+          bindCapture = { view, action: key, button: control, text: control.textContent, hint, update };
+          control.textContent = 'Press a key…';
+          control.setAttribute('aria-label', `${label(key)}: press a key`);
+          keepBindingNote(hint, `Press a key for ${label(key)}. Escape cancels.`);
+        });
+        controls.set(key, control);
+      }
+    }
+    if (canBind) {
+      button(view.content, 'Restore default keys', () => {
+        cancelBinding();
+        G.input.restore();
+        update();
+        keepBindingNote(hint, 'Default keys restored.');
+      });
+      update();
+    }
+  }
+
+  function showSettings(view) {
+    const settings = G.settings;
+    if (!settings) note(view.content, 'Settings are not available yet.');
+    for (const [key, value] of Object.entries(settings ?? {})) {
+      const line = el('label', 'bc-menu-row');
+      line.append(el('span', '', label(key)));
+      let input;
+      if (typeof value === 'string' && Object.hasOwn(settingChoices, key)) {
+        input = el('select');
+        for (const choice of new Set([...settingChoices[key], value])) {
+          const option = el('option', '', label(choice));
+          option.value = choice;
+          input.append(option);
+        }
+        input.value = value;
+      } else {
+        input = el('input');
+        if (typeof value === 'boolean') {
+          input.type = 'checkbox';
+          input.checked = value;
+        } else if (typeof value === 'number') {
+          input.type = Object.hasOwn(settingRanges, key) ? 'range' : 'number';
+          if (Object.hasOwn(settingRanges, key)) {
+            const [min, max, step] = settingRanges[key];
+            input.min = min;
+            input.max = max;
+            input.step = step;
+          } else input.step = Number.isInteger(value) ? '1' : '0.01';
+          input.valueAsNumber = value;
+        } else {
+          input.type = 'text';
+          input.value = value && typeof value === 'object' ? JSON.stringify(value) : value ?? '';
+        }
+      }
+      input.addEventListener('change', () => {
+        let next = input.value;
+        if (typeof value === 'boolean') next = input.checked;
+        if (typeof value === 'number') {
+          next = input.valueAsNumber;
+          if (!Number.isFinite(next)) { input.valueAsNumber = settings[key]; return; }
+          if (Object.hasOwn(settingRanges, key)) {
+            const [min, max] = settingRanges[key];
+            input.valueAsNumber = next = clamp(next, min, max);
+          }
+        }
+        if (value && typeof value === 'object') {
+          try { next = JSON.parse(next); }
+          catch { input.value = JSON.stringify(settings[key]); sound('error'); return; }
+        }
+        settings[key] = next;
+        if (key === 'quality') settings.picked = true;
+        saveSettings();
+      });
+      line.append(input);
+      if (input.type === 'range') {
+        const out = line.appendChild(el('output'));
+        const tell = () => {
+          const v = input.valueAsNumber;
+          out.textContent = key === 'fov' ? `${v}°` : key === 'sens' ? `${v.toFixed(2)}×` : `${Math.round(v * 100)}%`;
+        };
+        input.addEventListener('input', tell);
+        input.addEventListener('change', tell);
+        tell();
+      }
+      view.content.append(line);
+    }
+    showBindings(view, true);
+  }
+
+  function changePauseTab(view, tab, moveFocus = false) {
+    if (view.busy) return;
+    view.tab = tab;
+    for (const item of view.nav.children) {
+      const current = item.textContent === tab;
+      if (current) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+      if (current && moveFocus) focus(item);
+    }
+    setPage(view, tab, () => {
+      switch (tab) {
+        case 'Map':
+          if (G.map?.open) {
+            view.map = G.map;
+            view.map.open(view.content);
+            view.nav.querySelector('[aria-current]')?.focus({ preventScroll: true });
+          } else note(view.content, 'The city map is not available yet.');
+          break;
+        case 'Brief': showBriefs(view.content, view); break;
+        case 'Stats': showStats(view.content); break;
+        case 'Settings': showSettings(view); break;
+        case 'Save/Load': showSaves(view, true); break;
+        case 'Controls': showBindings(view, false); break;
+        case 'Quit to title':
+          note(view.content, 'Unsaved progress will be lost.');
+          button(view.content, 'Quit to title', () => {
+            confirm('Quit to title?', 'Unsaved progress will be lost.', 'Quit', title);
+          });
+          break;
+      }
+      button(view.footer, 'Resume', () => resume(view));
+    });
+  }
+
+  function pause() {
+    if (main?.kind === 'pause') return;
+    if (main) remove(main);
+    G.pause?.(true);
+    const view = overlay('pause', 'Map', 'Paused · Bursa City');
+    main = view;
+    view.kind = 'pause';
+    view.back = () => { if (!view.busy) { sound('back'); resume(view); } };
+    view.cleanup = () => exitMap(view);
+    view.nav.setAttribute('aria-label', 'Pause sections');
+    for (const tab of tabs) button(view.nav, tab, () => changePauseTab(view, tab, true));
+    changePauseTab(view, 'Map');
+    defaultFocus(view);
+  }
+
+  function title() {
+    if (main?.kind === 'title') { titlePage(main); return; }
+    if (main) remove(main);
+    G.toTitle?.();
+    const view = overlay('title', 'Bursa City', 'Ataevler · Nilüfer · 2024–2026');
+    main = view;
+    view.kind = 'title';
+    titlePage(view);
+  }
+
+  function titlePage(view, page = 'Bursa City', restore) {
+    if (view.busy) return;
+    view.nav.replaceChildren();
+    view.back = page === 'Bursa City' ? null : () => { sound('back'); titlePage(view, 'Bursa City', page); };
+    setPage(view, page, () => {
+      if (page === 'Load') showSaves(view, false);
+      else if (page === 'Settings') showSettings(view);
+      else {
+        const slot = latestSlot(slots());
+        const newGame = () => run(view, () => G.newGame(), () => resume(view), 'Could not start a new game.');
+        view.nav.setAttribute('aria-label', 'Main menu');
+        button(view.nav, 'New Game', () => {
+          if (view.busy) return;
+          if (slot != null) confirm('Start a new game?', 'Manual saves will remain, but the autosave may be replaced.', 'New Game', newGame);
+          else newGame();
+        }, { disabled: typeof G.newGame !== 'function' });
+        button(view.nav, 'Continue', () => load(view, slot), { disabled: slot == null || typeof G.load !== 'function' });
+        button(view.nav, 'Load', () => titlePage(view, 'Load'));
+        button(view.nav, 'Settings', () => titlePage(view, 'Settings'));
+        button(view.nav, 'Credits', credits);
+      }
+      if (view.back) button(view.footer, 'Back', view.back);
+    });
+    if (restore) focus([...view.nav.children].find((node) => node.textContent === restore));
+    else if (page === 'Bursa City') defaultFocus(view);
+    else focus(view.panel);
+  }
+
+  function credits() {
+    const view = overlay('credits', 'Credits');
+    view.back = () => { sound('back'); remove(view); };
+    button(view.footer, 'Back', view.back);
+    note(view.content, 'Loading credits…');
+    defaultFocus(view);
+    creditFile ??= fetch(new URL('../../data/credits.json', import.meta.url))
+      .then((response) => response.ok ? response.json() : null)
+      .catch(() => null);
+    return creditFile.then((sections) => {
+      if (!stack.includes(view)) return;
+      view.content.replaceChildren();
+      if (!Array.isArray(sections) || !sections.length) { note(view.content, 'No additional credits are listed.'); return; }
+      for (const section of sections) {
+        if (!section || !Array.isArray(section.items)) continue;
+        view.content.append(el('h2', '', section.title ?? 'Credits'));
+        for (const item of section.items) {
+          if (!item) continue;
+          const card = row(view.content, item.name ?? 'Untitled', [item.by, item.licence].filter(Boolean).join(' · '), true);
+          if (item.url) {
+            try {
+              const url = new URL(item.url, document.baseURI);
+              if (!['https:', 'http:'].includes(url.protocol)) continue;
+              const link = el('a', '', 'Source');
+              link.href = url.href;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.setAttribute('aria-label', `Source for ${item.name ?? 'credit'}`);
+              card.append(link);
+            } catch { /* The credit is still readable without its link. */ }
+          }
+        }
+      }
+    });
+  }
+
+  function wheel(items) {
+    if (!Array.isArray(items) || !items.some((item) => item != null && !item.disabled)) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      const view = overlay('radial', 'Quick select');
+      const dial = el('div', 'bc-menu-wheel');
+      const selectedLabel = el('span', 'bc-menu-wheel-label');
+      selectedLabel.setAttribute('aria-live', 'polite');
+      dial.append(selectedLabel);
+      view.content.append(dial);
+      let chosen = -1;
+      let result = null;
+      let buttons;
+      const finish = (index) => {
+        result = index;
+        remove(view);
+      };
+      const name = (item, index) => typeof item === 'string' || typeof item === 'number' ? String(item)
+        : item?.label ?? item?.name ?? item?.title ?? item?.id ?? `Option ${index + 1}`;
+      function select(index, moveFocus = false, speak = true) {
+        const current = buttons[index];
+        if (!current || current.disabled) return;
+        if (index !== chosen) {
+          buttons[chosen]?.setAttribute('aria-pressed', 'false');
+          chosen = index;
+          current.setAttribute('aria-pressed', 'true');
+          selectedLabel.textContent = name(items[index], index);
+          if (speak) sound('move');
+        }
+        if (moveFocus && current !== document.activeElement) focus(current);
+      }
+      buttons = Array.from(items, (item, index) => {
+        const angle = index * 2 * Math.PI / items.length;
+        const radius = 37;
+        const option = button(dial, name(item, index), () => finish(index), {
+          cls: 'bc-menu-wheel-item', disabled: item == null || !!item.disabled,
+        });
+        option.style.left = `${50 + radius * Math.sin(angle)}%`;
+        option.style.top = `${50 - radius * Math.cos(angle)}%`;
+        option.setAttribute('aria-pressed', 'false');
+        option.addEventListener('focus', () => select(index));
+        return option;
+      });
+      const aim = (x, y) => {
+        const turn = Math.atan2(x, -y) / (2 * Math.PI);
+        return (Math.round(turn * buttons.length) + buttons.length) % buttons.length;
+      };
+      view.wheelAim = (x, y) => select(aim(x, y), true);
+      view.wheelMove = (delta) => {
+        for (let i = 1; i <= buttons.length; i += 1) {
+          const index = (chosen + delta * i + buttons.length) % buttons.length;
+          if (!buttons[index].disabled) { select(index, true); break; }
+        }
+      };
+      view.wheelNumber = (index) => { if (buttons[index] && !buttons[index].disabled) buttons[index].click(); };
+      dial.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'touch') return;
+        const hovered = buttons.indexOf(event.target.closest('button'));
+        if (hovered >= 0) { select(hovered, true); return; }
+        const box = dial.getBoundingClientRect();
+        const x = (event.clientX - box.left) / box.width - 0.5;
+        const y = (event.clientY - box.top) / box.height - 0.5;
+        if (Math.hypot(x, y) > 0.12) select(aim(x, y), true);
+      });
+      view.back = () => { sound('back'); finish(null); };
+      view.cleanup = () => resolve(result);
+      button(view.footer, 'Cancel', view.back);
+      select(buttons.findIndex((item) => !item.disabled), true, false);
+    });
+  }
+
+  function showFact(view, now) {
+    const day = +(G.sky?.date ?? G.state?.date ?? Date.UTC(2024, 4, 11));
+    while (facts[nextFact][0] && Date.parse(facts[nextFact][0]) > day) nextFact = (nextFact + 1) % facts.length;
+    view.fact.textContent = facts[nextFact][1];
+    nextFact = (nextFact + 1) % facts.length;
+    view.factAt = now + 5100;
+  }
+
+  function loading(progress, line) {
+    if (progress == null || progress >= 1) {
+      if (loadScreen) remove(loadScreen);
+      return;
+    }
+    const value = Number.isFinite(progress) ? clamp(progress, 0, 1) : 0;
+    if (!loadScreen) {
+      const view = overlay('loading', 'Loading', 'On the streets of Bursa');
+      loadScreen = view;
+      view.line = note(view.content, '');
+      view.line.setAttribute('role', 'status');
+      view.progress = el('progress', 'bc-menu-progress');
+      view.progress.max = 1;
+      view.progress.setAttribute('aria-label', 'Loading progress');
+      view.content.append(view.progress);
+      view.content.append(el('p', 'bc-menu-kicker', 'About the quarter'));
+      view.fact = note(view.content, '');
+      showFact(view, performance.now());
+      focus(view.panel);
+    }
+    const text = line ?? 'Loading the city…';
+    if (loadScreen.line.textContent !== text) loadScreen.line.textContent = text;
+    if (loadScreen.progress.value !== value || !loadScreen.progress.hasAttribute('value')) loadScreen.progress.value = value;
+  }
+
+  function incident(which, detail) {
+    // The street behind the screen goes on; the keys belong to the screen.
+    G.incident = true;
+    G.input?.unlock?.();
+    return new Promise((resolve) => {
+      const view = overlay(`incident bc-menu-${which.toLowerCase()}`, which, 'Bursa City');
+      note(view.content, detail);
+      view.padReady = performance.now() + 350;
+      view.cleanup = () => {
+        G.incident = false;
+        resolve();
+      };
+      view.back = () => remove(view);
+      button(view.footer, 'Continue', view.back);
+      sound('lose');
+      defaultFocus(view);
+    });
+  }
+
+  function close() {
+    while (top()) remove(top());
+  }
+
+  return {
+    title, pause, wheel, loading, credits, close,
+    busted: () => incident('Busted', 'The police have taken you into custody.'),
+    wasted: () => incident('Wasted', 'You’re out of action.'),
+  };
+}

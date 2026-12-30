@@ -1,0 +1,857 @@
+/**
+ * The driver nobody plays. Builds a smooth path along the lanes, keeps to it, watches lights, priority, cars and people
+ * ahead, goes round what blocks the street, and backs out when stuck.
+ */
+import { G, clamp, damp, rnd } from '../core/g.js';
+import { signalState } from '../world/dressing.js';
+import { LIMIT, RANK, curbOffset, lanePoint, lanes, onward, roadsAt, setback } from './lanes.js';
+import { inCity } from '../world/bounds.js';
+
+/** corner grip used (m/s²), limit factor, braking planned with, obeys rules */
+const STYLE = {
+  calm: { corner: 1.75, limit: 1, brake: 3.0, law: true, gap: 2.6 },
+  brisk: { corner: 3.2, limit: 1.2, brake: 3.2, law: true, gap: 2 },
+  fast: { corner: 4.6, limit: 1.9, brake: 5, law: false, gap: 1.6 },
+  chase: { corner: 6, limit: 2.6, brake: 6.5, law: false, gap: 0 },
+};
+const AHEAD = 85;
+const junctions = new WeakMap();
+
+const across = (a, b) => Math.cos(a.heading - b.heading) < 0.6;
+/** Two traffic cars of which one is getting out of a knot do not touch. */
+export const passes = (a, b) =>
+  !!a.ambient && !!b.ambient && (a.pilot?.ghost > G.time || b.pilot?.ghost > G.time) && across(a, b);
+
+export class Pilot {
+  constructor(car, order) {
+    this.car = car;
+    this.angle = 0;
+    this.reverse = false;
+    this.honked = G.time + rnd(0, 0.1);
+    this.shift = this.wantShift = 0;
+    this.stuck = 0;
+    this.blocked = 0;
+    this.why = '';
+    this.v = 0;
+    this.order(order);
+  }
+
+  order({ to = null, speed = null, style = 'calm', target = null, roam = false, lane = null, start = null, park = null, fromCurb = false } = {}) {
+    this.to = to?.pos ?? to;
+    this.max = speed;
+    this.style = STYLE[style] ?? STYLE.calm;
+    this.target = target;
+    this.roam = roam || (!to && !target);
+    this.lane = lane ?? this.lane ?? rnd(0, 1);
+    this.start = start;
+    this.park = park;
+    this.fromCurb = fromCurb;
+    this.reverse = false;
+    this.wait = this.stuck = this.blocked = this.ghost = this.asked = 0;
+    this.pauseUntil = 0;
+    this.done = false;
+    if (this.roam && !start && !fromCurb && !this.car.speed) this.alignStart();
+    this.plan();
+  }
+
+  alignStart() {
+    const { car } = this;
+    const w = G.world;
+    const n = w.nearestRoad(car.pos.x, car.pos.z);
+    if (!n || n.d > n.road.width / 2 + 1 || !inCity(car.pos.x, car.pos.z, 25)) return;
+    const { road } = n;
+    const dir = road.oneway || n.tx * Math.sin(car.heading) + n.tz * Math.cos(car.heading) > 0 ? 1 : -1;
+    const list = lanes(road, dir);
+    const off = list[Math.min(list.length - 1, Math.floor(this.lane * list.length))];
+    const mid = dir > 0 ? n.s : road.length - n.s;
+    for (const delta of [0, 8, -8, 17, -17, 27, -27, 38, -38]) {
+      const d = clamp(mid + delta, 2, road.length - 2);
+      const [x, z, tx, tz] = lanePoint(road, dir, d, off);
+      const y = w.height(x, z, car.pos.y + 1);
+      const clear = (ox, oz, oy, half, long) => Math.abs(oy - y) > 2 ||
+        Math.abs((ox - x) * tz - (oz - z) * tx) > car.width / 2 + half + 0.22 ||
+        Math.abs((ox - x) * tx + (oz - z) * tz) > car.length / 2 + long + 3;
+      if (G.vehicles.list.some((o) => o !== car && !clear(o.pos.x, o.pos.z, o.pos.y, o.width / 2, o.length / 2))) continue;
+      let open = true;
+      G.vehicles.around?.(x, z, 12, (o) => { if (!clear(o.x, o.z, o.y, o.hw, o.hl)) open = false; });
+      if (!open) continue;
+      car.pos.set(x, y, z);
+      car.heading = Math.atan2(tx, tz);
+      car.settle?.();
+      this.start = { road, s: dir > 0 ? d : road.length - d, dir, tx, tz };
+      return;
+    }
+  }
+
+  // ---- the path ---------------------------------------------------------------------------------------------------
+  /** New path from where the car stands. */
+  plan() {
+    const { car } = this;
+    const w = G.world;
+    this.pts = [];
+    this.stops = [];
+    this.at = 0;
+    this.len = 0;
+    this.end = null;
+    this.free = false;
+    this.wantShift = this.shift = 0;
+    this.goalPath = this.target?.vehicle ?? this.target;
+    const goal = this.target ? this.goalPath.pos ?? this.goalPath : this.park ?? this.to;
+    this.planned = G.time;
+    if (goal) {
+      this.goalX = goal.x;
+      this.goalZ = goal.z;
+      const from = w.nearestRoad(car.pos.x, car.pos.z);
+      const dest = this.park ?? w.nearestRoad(goal.x, goal.z);
+      const dir = from && Math.sign(Math.sin(car.heading) * from.tx + Math.cos(car.heading) * from.tz);
+      const same = from && from.road === dest?.road && dir && (dir > 0 || !from.road.oneway) &&
+        (dest.s - from.s) * dir >= -0.3 && (!this.park || this.park.dir === dir);
+      let legs = same ? [{ road: from.road, dir, start: from.s, end: dest.s }] :
+        w.route(car.pos.x, car.pos.z, goal.x, goal.z, { heading: car.heading, oneway: true });
+      if (this.park && legs?.at(-1).dir !== this.park.dir) legs = null;
+      if (!legs) return void (this.free = true);
+      legs.forEach((l, i) => this.addLeg(l, i === legs.length - 1, legs[i + 1]));
+      if (this.pts.length < 2) this.free = true;
+      return;
+    }
+    const n = this.start ?? w.nearestRoad(car.pos.x, car.pos.z);
+    this.start = null;
+    if (!n) return void (this.free = true);
+    const ahead = Math.sin(car.heading) * n.tx + Math.cos(car.heading) * n.tz;
+    const dir = n.dir ?? (n.road.oneway || ahead >= 0 ? 1 : -1);
+    this.leg = { road: n.road, dir, start: n.s };
+    this.next = this.choose(this.leg);
+    this.addLeg(this.leg, !this.next, this.next);
+    this.extend();
+  }
+
+  /** A way out of the junction for someone who just drives around. */
+  choose(leg) {
+    const w = G.world;
+    const node = leg.dir > 0 ? leg.road.b : leg.road.a;
+    const [, , tx, tz] = lanePoint(leg.road, leg.dir, leg.road.length - 0.5, 0);
+    let best = null;
+    let sum = 0;
+    const options = onward(w, leg.road, node);
+    for (const o of options) {
+      const [, , ox, oz] = lanePoint(o.road, o.dir, 0.5, 0);
+      const turn = tx * ox + tz * oz;
+      let p = (0.12 + Math.max(0, turn + 0.4) ** 2) * (1 + RANK[o.road.cls] ** 1.4);
+      if (o.road.cls === 'service') p *= options.some((q) => q.road.cls !== 'service') ? 0 : 0.12;
+      if (turn < -0.6) p *= 0.05;
+      sum += p;
+      if (Math.random() * sum < p) best = o;
+    }
+    if (best) return { road: best.road, dir: best.dir };
+    if (!leg.road.oneway) return { road: leg.road, dir: -leg.dir };
+    return null;
+  }
+  extend() {
+    while (this.roam && this.next && this.len - (this.pts[this.at]?.s ?? 0) < 170) {
+      this.leg = this.next;
+      this.next = this.choose(this.leg);
+      this.addLeg(this.leg, !this.next, this.next);
+    }
+    if (this.at > 60) {
+      this.pts.splice(0, 50);
+      this.at -= 50;
+      this.stops = this.stops.filter((s) => s.s > this.pts[0].s);
+    }
+  }
+
+  push(x, z, tx, tz, v) {
+    const p = this.pts[this.pts.length - 1];
+    if (p) {
+      const d = Math.hypot(x - p.x, z - p.z);
+      if (d < 0.35) return;
+      this.len += d;
+    }
+    this.pts.push({ x, z, tx, tz, v, s: this.len });
+  }
+
+  addLeg({ road, dir, start, end }, last, next) {
+    const w = G.world;
+    const L = road.length;
+    const from = dir > 0 ? road.a : road.b;
+    const node = dir > 0 ? road.b : road.a;
+    let d0 = start === undefined ? setback(w, road, from) : dir > 0 ? start : L - start;
+    let d1 = end === undefined ? L - setback(w, road, node) : dir > 0 ? end : L - end;
+    const list = lanes(road, dir);
+    let k = Math.min(list.length - 1, Math.floor(this.lane * list.length));
+    if (next && list.length > 1) {
+      // Get into the right lane before the turn.
+      const [, , ax, az] = lanePoint(road, dir, L - 0.5, 0);
+      const [, , bx, bz] = lanePoint(next.road, next.dir, 0.5, 0);
+      const side = ax * bz - az * bx;
+      if (side > 0.5) k = 0;
+      else if (side < -0.5) k = list.length - 1;
+    }
+    const off = list[k];
+    const v = LIMIT[road.cls] ?? 8;
+    if (start !== undefined) d0 = Math.min(d0 + (this.fromCurb ? 13 : 6), Math.max(d1, d0 + 0.5));
+    if (d1 < d0) d1 = d0;
+    const pullIn = last && this.park ? curbOffset(road, dir) : null;
+    const first = lanePoint(road, dir, d0, off);
+    const st = this.stops.at(-1);
+    this.join(first, Math.min(v, 9));
+    if (st && st.exit === undefined) st.exit = this.len + Math.hypot(first[0] - this.pts.at(-1).x, first[1] - this.pts.at(-1).z);
+    const n = Math.max(1, Math.ceil((d1 - d0) / 4));
+    for (let i = 0; i <= n; i++) {
+      const d = d0 + (d1 - d0) * i / n;
+      const curb = pullIn === null ? 0 : clamp(1 - (d1 - d) / 9, 0, 1);
+      const p = lanePoint(road, dir, d, off + ((pullIn ?? off) - off) * curb * curb * (3 - 2 * curb));
+      this.push(p[0], p[1], p[2], p[3], curb > 0 ? Math.min(v, 3.5) : v);
+      this.pts.at(-1).road = road;
+    }
+    if (last) this.end = this.len;
+    else if (next) {
+      if (roadsAt(w, node).length > 2 || next.road === road || next.road.round || road.round) {
+        const kind = w.signalAt?.has(`${road.id}:${node}`) ? 'signal' : 'yield';
+        const rank = road.round ? 9 : RANK[road.cls] ?? 0;
+        this.stops.push({ s: this.len, kind, road, dir, node, rank });
+      }
+    }
+  }
+
+  /** Curve from the end of the path so far into the next lane. */
+  join(p, v) {
+    const { car } = this;
+    const q = this.pts[this.pts.length - 1];
+    const a = q ? [q.x, q.z, q.tx, q.tz] : [car.pos.x, car.pos.z, Math.sin(car.heading), Math.cos(car.heading)];
+    if (!q) this.push(a[0], a[1], a[2], a[3], v);
+    const d = Math.hypot(p[0] - a[0], p[1] - a[1]);
+    if (d < 1) return;
+    const dot = a[2] * p[2] + a[3] * p[3];
+    const back = dot < -0.7;
+    if (q && this.style.law && dot < 0.85) v = Math.min(v, 2.5 + 4 * Math.max(0, dot));
+    const h = back ? Math.max(d, 7.4) * 1.1 : d * 0.42;
+    const n = Math.max(back ? 8 : 2, Math.ceil(d / 1.7));
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      const u = 1 - t;
+      const c0 = u * u * u;
+      const c1 = 3 * u * u * t;
+      const c2 = 3 * u * t * t;
+      const c3 = t * t * t;
+      const x = c0 * a[0] + c1 * (a[0] + a[2] * h) + c2 * (p[0] - p[2] * h) + c3 * p[0];
+      const z = c0 * a[1] + c1 * (a[1] + a[3] * h) + c2 * (p[1] - p[3] * h) + c3 * p[1];
+      const l = this.pts[this.pts.length - 1];
+      const dl = Math.hypot(x - l.x, z - l.z) || 1;
+      this.push(x, z, (x - l.x) / dl, (z - l.z) / dl, v);
+    }
+  }
+
+  // ---- every frame ------------------------------------------------------------------------------------------------
+  update(dt) {
+    const { car } = this;
+    const c = car.control;
+    const u = car.speed;
+    c.hand = false;
+    if (this.pauseUntil > G.time) {
+      this.pedal(0, dt);
+      this.angle = 0;
+      return;
+    }
+    if (this.done) {
+      c.throttle = 0;
+      c.brake = 1;
+      this.angle = 0;
+      if (Math.abs(u) < 0.2) c.hand = true;
+      return;
+    }
+    if (this.reverse) {
+      this.back -= dt;
+      c.throttle = 0;
+      c.brake = u < -2.15 ? 0 : 0.42;
+      this.angle = this.backAngle;
+      if (this.back <= 0 || this.rearBlocked(1.5)) {
+        this.reverse = false;
+        this.stuck = 0;
+        c.brake = 0.65;
+        if (this.replan) {
+          this.replan = false;
+          this.plan();
+        }
+      }
+      return;
+    }
+    if (this.target || this.free) {
+      if (this.direct(dt)) return;
+    }
+    // Progress along the path
+    const { pts } = this;
+    const { x, z } = car.pos;
+    let best = Infinity;
+    this.s = 0;
+    const at = this.at;
+    for (let i = Math.max(0, at - 1); i < Math.min(at + 6, pts.length - 1); i++) {
+      const p = pts[i], q = pts[i + 1];
+      const f = clamp(((x - p.x) * (q.x - p.x) + (z - p.z) * (q.z - p.z)) / (q.s - p.s) ** 2, 0, 1);
+      const d = (x - p.x - f * (q.x - p.x)) ** 2 + (z - p.z - f * (q.z - p.z)) ** 2;
+      if (d > best + 0.2) break;
+      if (d > best) continue;
+      best = d;
+      this.at = i;
+      this.s = p.s + f * (q.s - p.s);
+    }
+    const p = pts[this.at];
+    if (!p) return;
+    if (best > 100 && G.time - this.planned > 2) return this.plan();
+
+    if ((this.wait -= dt) <= 0) {
+      this.wait += 0.1;
+      if (this.roam) this.extend();
+      this.think();
+    }
+    this.shift = damp(this.shift, this.wallShift ?? this.wantShift, this.wallShift == null ? 1.3 : 2.8, dt);
+
+    // Aim at a point ahead
+    const look = 2.7 + car.L * 0.27 + Math.max(0, u) * 0.39;
+    let i = this.at;
+    while (i < pts.length - 1 && pts[i].s < this.s + look) i++;
+    const q = pts[i];
+    let gx = q.x - q.tz * this.shift;
+    let gz = q.z + q.tx * this.shift;
+    if (i > this.at && this.s + look < q.s) {
+      const p = pts[i - 1];
+      const f = (q.s - this.s - look) / (q.s - p.s);
+      gx += (p.x - q.x) * f;
+      gz += (p.z - q.z) * f;
+    } else if (this.s + look > q.s) {
+      gx += q.tx * (this.s + look - q.s);
+      gz += q.tz * (this.s + look - q.s);
+    }
+    this.aim(gx, gz);
+    let v = this.v;
+    const sharp = Math.abs(this.angle);
+    if (sharp > 0.25) v = Math.min(v, Math.max(3.2, Math.sqrt((this.style.corner * car.L * 1.2) / Math.tan(sharp))));
+    const safe = this.sweep(u);
+    this.pedal(Math.min(v, safe), dt);
+    if (safe < u) {
+      c.throttle = 0;
+      c.brake = Math.max(c.brake, clamp((u - safe) * 0.36, 0.06, 1));
+    }
+
+    if (this.end !== null && this.s > this.end - (this.park ? 0.85 : 1.65) && Math.abs(u) < 1.2) {
+      if (this.target) return this.plan();
+      if (this.roam) {
+        const n = G.world.nearestRoad(x, z);
+        if (n && !n.road.oneway) {
+          const dir = Math.sin(car.heading) * n.tx + Math.cos(car.heading) * n.tz > 0 ? -1 : 1;
+          this.start = { ...n, dir };
+          this.plan();
+          return;
+        }
+      }
+      this.done = true;
+      car.arrived = true;
+      G.emit('arrived', { vehicle: car });
+    }
+    this.unstick(dt, v);
+  }
+
+  aim(gx, gz) {
+    const { car } = this;
+    // From the rear axle
+    const bx = car.pos.x + Math.sin(car.heading) * car.zb;
+    const bz = car.pos.z + Math.cos(car.heading) * car.zb;
+    const s = Math.sin(car.heading);
+    const c = Math.cos(car.heading);
+    const dx = gx - bx;
+    const dz = gz - bz;
+    const left = dx * c - dz * s;
+    const front = dx * s + dz * c;
+    const d2 = dx * dx + dz * dz;
+    this.angle = front > 0 || Math.abs(left) > 8 ? Math.atan((2 * car.L * left) / Math.max(d2, 4)) : Math.sign(left || 1) * 0.6;
+  }
+  sweep(speed) {
+    const { car } = this;
+    if (speed < 1.15 || (!car.near?.length && !car.posts?.length)) return Infinity;
+    const curve = Math.tan(clamp(this.angle, -0.6, 0.6)) / car.L;
+    const side = car.width / 2 + 0.16;
+    const reach = car.length / 2 + 1.25 + speed * 0.34;
+    for (let d = car.length * 0.36; d < reach; d += 0.65) {
+      const a = car.heading + curve * d * 0.43;
+      const x = car.pos.x + Math.sin(a) * d, z = car.pos.z + Math.cos(a) * d;
+      for (const o of car.near) {
+        const t = clamp((x - o.ax) * o.tx + (z - o.az) * o.tz, 0, o.L);
+        if ((x - o.ax - o.tx * t) ** 2 + (z - o.az - o.tz * t) ** 2 < side * side) return 0.95;
+      }
+      for (const o of car.posts) {
+        if (o.gone || o.ref === 'bush') continue;
+        if ((x - o.x) ** 2 + (z - o.z) ** 2 < (side + o.r) ** 2) return 0.95;
+      }
+    }
+    return Infinity;
+  }
+
+  pedal(v, dt) {
+    const c = this.car.control;
+    const e = v - this.car.speed;
+    if (v < 0.15 && this.car.speed < 0.8) {
+      c.throttle = 0;
+      c.brake = 0.6;
+      return;
+    }
+    const a = clamp(e * (this.hold || this.why ? 2 : 1.15), -9, 4);
+    c.throttle = damp(c.throttle, e > 0 ? clamp(a / 2.6 + this.car.speed / 60, 0, 1) : 0, 8, dt);
+    c.brake = e < -0.4 ? clamp(-a / 8, 0.05, 1) : 0;
+  }
+
+  /** Straight at the target when it is close and in the open. */
+  direct(dt) {
+    const { car, target } = this;
+    const t = target?.vehicle?.pos ?? target?.pos ?? target ?? this.to;
+    if (!t) {
+      car.control.throttle = 0;
+      car.control.brake = 1;
+      return true;
+    }
+    const dx = t.x - car.pos.x;
+    const dz = t.z - car.pos.z;
+    const d = Math.hypot(dx, dz);
+    if (!this.free) {
+      if (Math.hypot(t.x - this.goalX, t.z - this.goalZ) > 28 && G.time - this.planned > 1.2) this.plan();
+      this.look = (this.look ?? 0) - dt;
+      if (this.look <= 0) {
+        this.look = 0.25;
+        const aligned = (dx * Math.sin(car.heading) + dz * Math.cos(car.heading)) > d * 0.72;
+        this.open = aligned && d < 27 && G.world.solid.ray(car.pos.x, car.pos.y + 0.8, car.pos.z, dx / (d || 1), dz / (d || 1), d) >= d - 1;
+      }
+      if (!this.open) return false;
+    }
+    const ride = target?.vehicle ?? target;
+    const vx = ride?.vx ?? 0;
+    const vz = ride?.vz ?? 0;
+    const lead = clamp(d / Math.max(8, car.speed), 0, 1.2);
+    this.aim(t.x + vx * lead, t.z + vz * lead);
+    const their = Math.hypot(vx, vz);
+    const stopAt = target?.vehicle === null || (target && !ride?.id) ? 7 : 0;
+    const gap = stopAt || (car.length + (ride?.length ?? 4)) / 2 + 2 + their * 0.46;
+    let v = target ? Math.max(0, their + clamp((d - gap) * 1.2, -their, 12)) : clamp(d - 2, 0, 9);
+    if (stopAt) v = Math.min(v, Math.sqrt(4.1 * Math.max(0, d - stopAt - 0.6)));
+    if (Math.abs(this.angle) > 0.35) v = Math.min(v, 7);
+    if (this.max) v = Math.min(v, this.max);
+    this.v = v;
+    this.pedal(v, dt);
+    if (stopAt && car.speed > v) {
+      const a = Math.max(0, (car.speed ** 2 - v ** 2) / (2 * Math.max(1.2, d - stopAt)));
+      car.control.brake = Math.max(car.control.brake, clamp(a / 6.5, 0, 1));
+    }
+    if (!target && d < 3.5) {
+      this.done = true;
+      car.arrived = true;
+      G.emit('arrived', { vehicle: car });
+    }
+    this.unstick(dt, v);
+    return true;
+  }
+
+  /** Speed for the road ahead and everything on it. */
+  think() {
+    const { car, pts, style } = this;
+    const wet = 1 - 0.22 * (G.sky?.wet ?? 0) - 0.36 * (G.sky?.snow ?? 0);
+    const brake = style.brake * wet;
+    const cap = this.max ?? Infinity;
+    let v = Infinity;
+    for (let i = this.at; i < pts.length - 1 && pts[i].s < this.s + AHEAD; i++) {
+      const p = pts[i];
+      const n = pts[i + 1];
+      p.turn ??= Math.atan2(Math.abs(p.tx * n.tz - p.tz * n.tx), p.tx * n.tx + p.tz * n.tz) / Math.max(n.s - p.s, 0.5);
+      const limit = p.v * style.limit * (0.73 + 0.27 * wet);
+      const own = Math.min(this.max && !style.law ? cap : limit, Math.sqrt((style.corner * wet) / Math.max(p.turn, 1e-4)));
+      const d = Math.max(0, p.s - this.s);
+      v = Math.min(v, Math.sqrt(own * own + 2 * brake * d));
+    }
+    v = Math.min(v, cap);
+    this.why = '';
+    if (this.end !== null && !this.target) v = Math.min(v, Math.sqrt(2 * brake * 0.65 * Math.max(0, this.end - this.s - 0.18)));
+
+    this.approach = null;
+    if (style.law || car.siren)
+      for (const st of this.stops) {
+        const d = st.s - this.s - car.length / 2 - 0.6;
+        if (this.s > (st.exit ?? st.s) + car.length / 2 + 0.7 || d > 60) continue;
+        this.approach ??= st;
+        let halt = false;
+        if (style.law && !car.siren && st.kind === 'signal') {
+          const now = signalState(st.road.id, st.node);
+          halt = now === 'red' || now === 'ready' || (now === 'amber' && d > (car.speed * car.speed) / 7);
+          if (d < -1.5 || st.entered) halt = false;
+          if (halt && d < 9 && car.speed < 0.6) st.red = true;
+          if (now === 'green' && st.red) {
+            st.red = false;
+            this.green = G.time + 0.5;
+          }
+        }
+        if (d < 14 && !halt) halt = !this.clearJunction(st, d);
+        if (halt) {
+          v = Math.min(v, Math.sqrt(2 * brake * Math.max(0, d - 0.35)));
+          if (d < 14) this.why = st.kind;
+        }
+        break;
+      }
+    this.v = this.watch(this.walls(v, brake), brake);
+    if (this.green && G.time >= this.green) {
+      if (this.hold && car.speed < 1.5 && Math.random() < 0.45) this.complain();
+      this.green = 0;
+    }
+  }
+
+  walls(v, brake) {
+    const { car, pts } = this;
+    const reach = Math.min(24, Math.max(9, car.speed * 1.15 + 5));
+    const r = car.width / 2 + 0.24;
+    const top = car.pos.y + car.height * 0.9, low = car.pos.y + 0.32;
+    const solid = G.world.solid;
+    let x, z, hit;
+    const wall = (o) => {
+      if (hit || o.y0 > top || o.y1 < low) return;
+      const t = clamp((x - o.ax) * o.tx + (z - o.az) * o.tz, 0, o.L);
+      hit = (x - o.ax - o.tx * t) ** 2 + (z - o.az - o.tz * t) ** 2 < r * r;
+    };
+    const post = (o) => {
+      if (!hit && o.ref !== 'bush' && o.y0 < top && o.y1 > low) hit = (x - o.x) ** 2 + (z - o.z) ** 2 < (r + o.r) ** 2;
+    };
+    const test = (shift) => {
+      for (let i = this.at; i < pts.length - 1; i++) {
+        const p = pts[i], q = pts[i + 1];
+        if (p.s > this.s + reach) break;
+        const len = q.s - p.s, n = Math.max(1, Math.ceil(len / 1.7));
+        for (let j = 0; j < n; j++) {
+          const d = p.s + j * len / n - this.s;
+          if (d < car.length * 0.24) continue;
+          const off = this.shift + (shift - this.shift) * clamp(d / 5, 0, 1);
+          x = p.x + (q.x - p.x) * j / n - p.tz * off;
+          z = p.z + (q.z - p.z) * j / n + p.tx * off;
+          hit = false;
+          solid.near(x, z, r + 0.6, wall, post);
+          if (hit) return d;
+        }
+      }
+      return Infinity;
+    };
+    const gap = test(this.wantShift);
+    this.wallShift = null;
+    if (!Number.isFinite(gap)) return v;
+    for (const off of [-0.75, 0.75, -1.45, 1.25, -2.2, 2.05]) {
+      const want = this.wantShift + off;
+      if (Math.abs(want) > 2.4 || Number.isFinite(test(want))) continue;
+      this.wallShift = want;
+      return Math.min(v, Math.sqrt(11 + 2 * brake * Math.max(0, gap - 5)));
+    }
+    this.why ||= 'obstacle';
+    return Math.min(v, Math.sqrt(0.48 + 2 * brake * Math.max(0, gap - car.length / 2 - 2.1)));
+  }
+
+  /** Somebody with priority about to reach the junction. */
+  clearJunction(st, d) {
+    if (this.ghost > G.time) return true;
+    const w = G.world;
+    let claims = junctions.get(w);
+    if (!claims) junctions.set(w, (claims = new Map()));
+    const lock = claims.get(st.node);
+    if (lock) {
+      const p = lock.p;
+      if (p.car.pilot !== p || p.car.gone || p.car.wrecked || p.approach !== lock.st ||
+        p.s > (lock.st.exit ?? lock.st.s) + p.car.length / 2 + 0.7 || lock.until < G.time) claims.delete(st.node);
+      else if (p === this) {
+        if (d < -0.2) st.entered = true;
+        if (this.car.speed > 1) lock.until = G.time + 4;
+        return true;
+      } else return false;
+    }
+    st.waited ??= G.time;
+    for (const o of G.vehicles.list) {
+      const p = o.pilot, q = p?.approach;
+      if (o === this.car || q?.node !== st.node || q.road === st.road || o.wrecked) continue;
+      const gap = q.s - p.s - o.length / 2 - 0.6;
+      if (gap > 6 + Math.max(o.speed, 0) * 1.6 || gap < -o.length - 3 || p.why === 'signal' || p.hold) continue;
+      if (q.entered || o.siren || (!this.car.siren && G.time - st.waited < 3.2 &&
+        (q.rank > st.rank || (q.rank === st.rank && o.uid < this.car.uid && gap < d + 4)))) return false;
+    }
+    if (d < Math.max(6, Math.max(0, this.car.speed) * 0.85) && (!this.hold || this.hold.speed > 2)) {
+      claims.set(st.node, { p: this, st, until: G.time + 4 });
+    }
+    return true;
+  }
+
+  /** Cars and people on the path. Also decides whether to swing round something that will not move. */
+  watch(v, brake) {
+    const { car, pts, style } = this;
+    const u = Math.max(0, car.speed);
+    const reach = Math.max(20, car.length + 6 + u * 1.7 + u * u / 10);
+    let hold = null;
+    let gap = 1e9;
+    let their = 0;
+    // In a deadlock everyone folds the mirrors and creeps by.
+    const squeeze = Math.min(0.45, Math.max(0, this.blocked - 12) * 0.03);
+    const fx = Math.sin(car.heading);
+    const fz = Math.cos(car.heading);
+    const see = (ox, oz, half, long, heading, vx, vz, who) => {
+      const dx = ox - car.pos.x;
+      const dz = oz - car.pos.z;
+      const far = reach + long;
+      if (dx * dx + dz * dz > far * far) return;
+      const sh = Math.sin(heading) * Math.max(0, long - half);
+      const ch = Math.cos(heading) * Math.max(0, long - half);
+      const person = who.pos && !who.spec;
+      const wide = half + car.width / 2 + (person ? 0.55 : 0.08) - squeeze;
+      // Whoever stands beside the body, at a bus door say, is already being passed.
+      if (person && Math.abs(dx * fx + dz * fz) < car.length / 2 && Math.abs(dx * fz - dz * fx) > car.width / 2 + 0.1) return;
+      for (let i = this.at; i < pts.length - 1 && pts[i].s < this.s + reach; i++) {
+        const p = pts[i];
+        const n = pts[i + 1];
+        const len = n.s - p.s;
+        const tx = (n.x - p.x) / len, tz = (n.z - p.z) / len;
+        const px = p.x - tz * this.shift;
+        const pz = p.z + tx * this.shift;
+        for (let k = long > half ? -1 : 0; k <= (long > half ? 1 : 0); k++) {
+          const ex = ox + sh * k - px;
+          const ez = oz + ch * k - pz;
+          const fwd = ex * tx + ez * tz;
+          if (fwd < -1.2 || fwd > len + 1.2) continue;
+          const lat = ex * tz - ez * tx;
+          if (Math.abs(lat) > wide) continue;
+          const g = p.s + fwd - this.s - car.length / 2 - half;
+          if (p.s + fwd < this.s - Math.min(half, 0.85)) continue;
+          if (g < gap) {
+            gap = g;
+            hold = who;
+            their = vx * tx + vz * tz;
+            // Positive: it stands left of my line.
+            this.lat = lat;
+            this.holdHalf = half;
+          }
+        }
+        if (hold === who) break;
+      }
+    };
+    const chase = this.target?.vehicle ?? this.target;
+    const sin = Math.sin(car.heading), cos = Math.cos(car.heading);
+    // The last way out of a knot of traffic cars: one of them passes the others that stand across or against it.
+    const knot = this.hold;
+    if (car.ambient && this.blocked > 30 && knot?.ambient && across(car, knot)) this.ghost = G.time + 8;
+    let emergency = null;
+    let evasive = 0;
+    for (const o of G.vehicles.list) {
+      if (o === car || o === chase || Math.abs(o.pos.y - car.pos.y) > 3) continue;
+      const dx = o.pos.x - car.pos.x, dz = o.pos.z - car.pos.z;
+      if (dx * dx + dz * dz > (reach + 8) ** 2) continue;
+      if (passes(car, o)) {
+        const r = (car.length + o.length) / 2 + 0.3;
+        if (this.ghost > G.time && dx * dx + dz * dz < r * r) this.ghost = Math.max(this.ghost, G.time + 2);
+        continue;
+      }
+      const forward = dx * sin + dz * cos, left = dx * cos - dz * sin;
+      const align = Math.sin(o.heading) * sin + Math.cos(o.heading) * cos;
+      // One that stands ahead with its lights on is an obstacle like any other.
+      if (o.siren && forward < (o.speed > 1 ? 16 : 0) && forward > -45 && Math.abs(left) < 5 && Math.abs(align) > 0.7) emergency = o;
+      see(o.pos.x, o.pos.z, o.width / 2, o.length / 2, o.heading, o.vx, o.vz, o);
+      if (o === G.player?.vehicle && o.speed > 6) {
+        const vx = o.vx - car.vx, vz = o.vz - car.vz;
+        const t = clamp(-(dx * vx + dz * vz) / (vx * vx + vz * vz || 1), 0, 1.05);
+        if (t > 0 && (dx + vx * t) ** 2 + (dz + vz * t) ** 2 < 9 && (align < 0.6 || o.speed > u + 7)) {
+          evasive = left >= 0 ? 0.85 : -0.65;
+          if (G.time > (this.honked ?? 0)) this.complain();
+          if (forward > 0) v = Math.min(v, Math.max(0, u - 4));
+        }
+      }
+    }
+    G.vehicles.around?.(car.pos.x, car.pos.z, Math.min(reach, 42), (o) => {
+      if (Math.abs(o.y - car.pos.y) < 1.8) see(o.x, o.z, o.hw, o.hl, o.h, 0, 0, o);
+    });
+    const step = (p) => {
+      if (p.vehicle || p.gone || Math.abs(p.pos.y - car.pos.y) > 2.5) return;
+      see(p.pos.x, p.pos.z, 0.35, 0.35, 0, 0, 0, p);
+    };
+    if (style !== STYLE.chase) {
+      // Whoever rides along in this very car is not in its way.
+      if (G.player && !G.player.vehicle && !car.riders.includes(G.player)) step(G.player);
+      for (const p of G.peds?.crowd ?? []) if (p?.pos) step(p);
+    }
+    // Hemmed in, one no longer pulls over: getting out of there is what helps the siren.
+    if (this.blocked > 10) emergency = null;
+    if (emergency && !car.siren) {
+      this.wantShift = 0.95;
+      this.why = 'siren';
+      v = Math.min(v, 1.5);
+    } else if (evasive) this.wantShift = evasive;
+    this.hold = hold;
+    // A parked car that stays in the way (a street or a corner too narrow): it is honked at, and its owner comes out to drive it away.
+    const left = hold?.spec && hold.parked && !hold.pilot && !hold.driver && !hold.mission && !hold.stolen && !hold.wrecked;
+    if (((hold?.hw && !hold.spec) || left) && Math.abs(car.speed) < 0.5) {
+      if (this.sat?.rec !== hold || G.time - this.sat.last > 8) this.sat = { rec: hold, t: G.time };
+      this.sat.last = G.time;
+      if (G.time - this.sat.t > 18 && G.time > (this.towed ?? 0)) {
+        this.towed = G.time + 30;
+        this.complain();
+        G.traffic?.moveOut?.(hold);
+      }
+    }
+    if (!hold) {
+      this.blocked = Math.max(0, this.blocked - 0.3);
+      if (!emergency && !evasive && Math.abs(this.wantShift) > 0.05 && !this.beside()) this.wantShift = 0;
+      return v;
+    }
+    const still = Math.abs(hold.speed ?? 0) < 0.6 && (hold.spec || hold.hw);
+    const back = Math.max(0, their);
+    // Behind a bus at its stop one leaves the room to swing out.
+    const off = hold.spec && !hold.pilot && hold.length > 6 && style.law ? 1.6 : 0;
+    const space = Math.max(0, gap - off - Math.max(0.95, style.gap * 0.72) - Math.max(0, -their) * 0.35);
+    const safe = Math.sqrt(back * back + 2 * brake * space);
+    const desired = Math.max(0.5, v);
+    const headway = off + Math.max(1, style.gap * 0.68) + Math.max(0, u * 0.85 + u * (u - back) / (2 * Math.sqrt(2.1 * brake)));
+    const idm = 2.1 * (1 - Math.min(2, u / desired) ** 4 - (headway / Math.max(gap, 0.25)) ** 2);
+    const out = Math.min(v, safe, Math.max(0, u + clamp(idm, -8, 2.1) * 0.75));
+    if (out < 1) {
+      this.blocked += 0.09;
+      if (!this.why) this.why = 'blocked';
+      if (this.blocked > 3.5 && G.time > (this.honked ?? 0)) {
+        if (hold.spec || hold.makeWay?.(car)) this.complain();
+      }
+    }
+    const waiting = hold.pilot && (hold.pilot.why === 'signal' || hold.pilot.why === 'yield');
+    if (this.blocked > (car.uid < hold.uid ? 7 : 13) && !this.reverse && this.waitsForItself()) this.makeSpace();
+    // Whoever is hemmed in from the front asks the one behind for room, and so on to the end of the queue.
+    else if (this.asked > G.time && !this.reverse && Math.abs(car.speed) < 0.5) this.makeSpace();
+    else if (this.blocked > 10 && gap < 1.6 && still && !waiting && hold === G.player?.vehicle && G.time > (this.spaced ?? 0)) {
+      this.spaced = G.time + 9;
+      this.makeSpace();
+    }
+    const secondRow = hold.blink === -2 && this.blocked > 0.85;
+    if ((still && !waiting && (!hold.pilot || secondRow || this.blocked > 5)) || (their < -0.5 && gap < 22)) this.swing(hold, their);
+    return out;
+  }
+
+  complain() {
+    const { car } = this;
+    this.honked = G.time + rnd(3, 9);
+    car.honk(rnd(0.14, 0.32));
+    if (car.ambient) {
+      car.ambient.flashWasOn = car.lights;
+      car.lights = car.lights ? 0 : true;
+      car.ambient.flash = G.time + 0.22;
+    }
+  }
+
+  /** Everybody ahead waits for the next one, and the last one waits for this car. */
+  waitsForItself() {
+    let o = this.hold;
+    for (let i = 0; i < 5 && o; i++, o = o.pilot?.hold) if (o.pilot?.hold === this.car) return true;
+    return false;
+  }
+
+  /** Back a little, or have the one behind do it first. */
+  makeSpace() {
+    const { car } = this;
+    if (!this.rearBlocked(2.4)) {
+      this.asked = 0;
+      return this.backUp(true);
+    }
+    for (const o of G.vehicles.list) {
+      if (o === car || !o.pilot || o.pilot.hold !== car) continue;
+      o.pilot.asked = G.time + 3;
+    }
+  }
+
+  /** Room to pass: keep left of a standing car, right of an oncoming one. */
+  swing(o, their) {
+    // After a long wait one squeezes through.
+    const tight = this.blocked > 9;
+    const road = this.pts[this.at]?.road;
+    // Having made room on the right it now faces a car at the kerb: back to the line.
+    if (this.wantShift > 0 && this.lat < 0 && Math.abs(their) < 0.5 && !o.spec) return void (this.wantShift = 0);
+    const need = this.holdHalf + this.car.width / 2 + (tight ? 0.12 : 0.35);
+    // Where it stands, counted to the right of the path.
+    const its = this.shift - (this.lat ?? 0);
+    if (their < -0.5) return void ((road || this.blocked > 8) && (this.wantShift = clamp(its + need, 0, 0.9)));
+    // Within a junction one keeps to the line, unless nothing moves there any more.
+    if (road?.round || (!road && this.blocked < 8) || (this.approach?.s - this.s < 10 && this.blocked < 5)) return;
+    const { car } = this;
+    const s = Math.sin(car.heading);
+    const c = Math.cos(car.heading);
+    const sides = [its - need - (tight ? 0.1 : 0.27), its + need + (tight ? 0.1 : 0.27)];
+    // One that stands nose to nose is passed on the right, back in the proper lane.
+    if (Math.sin(o.heading ?? car.heading) * s + Math.cos(o.heading ?? car.heading) * c < -0.5) sides.reverse();
+    const patient = this.blocked < 15;
+    for (const want of sides) {
+      if (want < (tight ? -4.4 : -3.5) || want > 2.1 || (want > Math.max(0, this.shift) && this.blocked < 4)) continue;
+      const shift = want - this.shift;
+      const blocked = G.vehicles.list.some((q) => {
+        if (q === car || q === o || Math.abs(q.pos.y - car.pos.y) > 2) return false;
+        const dx = q.pos.x - car.pos.x, dz = q.pos.z - car.pos.z;
+        const f = dx * s + dz * c, l = dx * c - dz * s;
+        // After a while only what is close by, or coming, still counts.
+        const near = (car.length + q.length) / 2;
+        const back = q.speed > 2 ? 8 : near - 0.8;
+        const ahead = patient ? 48 : q.speed > 1 ? 34 : near + (o.length ?? 4) + 5;
+        return f > -back && f < ahead && Math.abs(l + shift) < (car.width + q.width) / 2 + 0.5;
+      });
+      if (blocked) continue;
+      this.pass = o;
+      this.wantShift = want;
+      return;
+    }
+  }
+  beside() {
+    const { car } = this;
+    if (this.pass && !this.pass.gone) {
+      const o = this.pass.pos ?? this.pass;
+      const [l, f] = car.local(o.x, o.z);
+      if (Math.abs(l) < 6 && f > -(car.length + (this.pass.length ?? this.pass.hl * 2)) / 2 - 2 && f < 22) return true;
+    }
+    this.pass = null;
+    for (const o of G.vehicles.list) {
+      if (o === car) continue;
+      const [l, f] = car.local(o.pos.x, o.pos.z);
+      if (Math.abs(l) < 4 && f > -car.length / 2 - o.length / 2 - 1 && f < car.length / 2 + o.length / 2 + 3) return true;
+    }
+    return false;
+  }
+
+  unstick(dt, v) {
+    const { car } = this;
+    const trying = (!this.hold || (this.why === 'obstacle' && !this.hold.spec && this.hold.hw)) && (!this.why || this.why === 'obstacle') && (v > 0.22 || this.why === 'obstacle');
+    if (trying && Math.abs(car.speed) < 0.29) this.stuck += dt;
+    else this.stuck = Math.max(0, this.stuck - dt * 2);
+    if (this.stuck > 1.7) {
+      this.backUp(true);
+    }
+  }
+
+  rearBlocked(extra) {
+    const { car } = this;
+    const { x, y, z } = car.pos;
+    const s = Math.sin(car.heading), c = Math.cos(car.heading);
+    const blocks = (p, w, n) => {
+      const dx = p.x - x, dz = p.z - z;
+      if (Math.abs(p.y - y) > 2 || dx * dx + dz * dz > 169) return false;
+      const f = dx * s + dz * c;
+      return f < 0 && f > -(car.length + n) / 2 - extra && Math.abs(dx * c - dz * s) < (car.width + w) / 2 + 0.3;
+    };
+    for (const o of G.vehicles.list) if (o !== car && blocks(o.pos, o.width, o.length)) return true;
+    let parked = false;
+    G.vehicles.around?.(x, z, car.length + 4, (r) => {
+      const a = Math.abs(Math.sin(r.h - car.heading)), b = Math.abs(Math.cos(r.h - car.heading));
+      if (blocks({ x: r.x, y: r.y ?? y, z: r.z }, 2 * (r.hl * a + r.hw * b), 2 * (r.hl * b + r.hw * a))) parked = true;
+    });
+    if (parked) return true;
+    if (G.player?.pos && !G.player.vehicle && !car.riders.includes(G.player) && blocks(G.player.pos, 0.75, 0.75)) return true;
+    for (const p of G.peds?.crowd ?? []) if (p?.pos && !p.vehicle && blocks(p.pos, 0.75, 0.75)) return true;
+    return false;
+  }
+
+  backUp(replan) {
+    if (this.rearBlocked(2.4)) return;
+    // Stuck at the same spot again: a longer run back each time, up to a car length or so.
+    const { x, z } = this.car.pos;
+    const again = this.jam && G.time - this.jam.time < 25 && Math.hypot(x - this.jam.x, z - this.jam.z) < 7;
+    this.jam = { x, z, time: G.time, n: again ? this.jam.n + 1 : 0 };
+    this.reverse = true;
+    this.back = 1.25 + Math.min(3, this.jam.n) * 0.9;
+    this.backAngle = -Math.sign(this.angle || 1) * 0.48;
+    this.replan = replan;
+    this.stuck = 0;
+  }
+}

@@ -1,0 +1,73 @@
+/** Puts the city together, in the order the parts need each other, and keeps far things switched off. */
+import * as THREE from '../vendor/three.module.min.js';
+import { G } from '../core/g.js';
+import { World } from './data.js';
+import { buildGround } from './ground.js';
+import { buildBuildings } from './buildings.js';
+import { buildEstates } from './estates.js';
+import { buildTrees, season, tuneTrees } from './trees.js';
+import { buildDressing, stopFaces } from './dressing.js';
+import { buildLandmarks, updateLandmarks } from './landmarks.js';
+import { buildGreenery, updateGreenery } from './greenery.js';
+import { buildClutter } from './clutter.js';
+import { buildScenery } from './scenery.js';
+import { tidy } from './tidy.js';
+import { buildMaps } from '../gfx/maps.js';
+import { loadTextures } from '../gfx/textures.js';
+import { Field } from '../gfx/field.js';
+import { Stream, detail } from './stream.js';
+
+const box = new THREE.Box3();
+const near = new THREE.Vector3();
+
+export class City {
+  async load(progress = () => {}) {
+    const world = (this.world = new World());
+    await Promise.all([world.load((p) => progress(p * 0.25)), loadTextures((p) => progress(0.25 + p * 0.35))]);
+    G.world = world;
+    const breathe = () => new Promise((r) => setTimeout(r));
+    G.field = new Field(G.scene);
+    G.stream = new Stream();
+    G.scene.add(buildGround(world));
+    progress(0.7);
+    await breathe();
+    G.scene.add(buildBuildings(world));
+    G.scene.add(buildEstates(world));
+    progress(0.85);
+    await breathe();
+    buildMaps(world);
+    await buildTrees(world);
+    G.scene.add(await buildDressing(world));
+    G.scene.add(await buildLandmarks(world));
+    const greenery = await buildGreenery(world);
+    G.scene.add(greenery);
+    G.scene.add(await buildClutter(world));
+    await buildScenery(world);
+    greenery.userData.hedges();
+    tidy(world);
+    G.scene.add(stopFaces(world));
+    tuneTrees();
+    progress(0.95);
+    await breathe();
+    for (const m of G.ranged) m.userData.box = box.setFromObject(m).clone();
+    progress(1);
+  }
+
+  update(dt) {
+    const eye = G.camera.position;
+    if (Math.hypot(eye.x - this.x, eye.z - this.z) < 150) {
+      if (G.frame % 10 === 5) G.stream.look(eye.x, eye.z);
+    } else G.stream.flush(eye.x, eye.z, 260);
+    [this.x, this.z] = [eye.x, eye.z];
+    G.stream.run(4);
+    if (G.frame % 10 === 0) {
+      season(G.sky.date);
+      tuneTrees();
+      const k = detail();
+      for (const m of G.ranged) m.visible = m.userData.box.clampPoint(eye, near).distanceTo(eye) < m.userData.range * k;
+    }
+    updateLandmarks(dt);
+    updateGreenery(dt);
+    G.field.update();
+  }
+}
