@@ -215,6 +215,7 @@ export function createUI(root = document.body) {
   let lastMoney;
   let gained = { sum: 0, until: 0 };
   let savedUntil = 0;
+  let weaponUntil = 0;
   let lastTurn = '';
   let lastMinute;
   let lastWeather;
@@ -503,8 +504,10 @@ export function createUI(root = document.body) {
     // In the magazine / in the pockets.
     const loaded = Math.min(slot?.loaded ?? 0, slot?.ammo ?? 0);
     const ammo = G.combat?.gun && slot ? `${loaded} / ${(slot.ammo ?? 0) - loaded}` : '';
+    // Empty hands are named only for a moment after the change.
+    if (id !== lastWeapon && lastWeapon) weaponUntil = now + 1.8;
+    show(weapon, id !== 'fists' || now < weaponUntil);
     if (id !== lastWeapon || ammo !== lastAmmo) {
-      show(weapon, id !== 'fists');
       text(weaponName, ammo ? `${label(id)} ${ammo}` : label(id));
       weapon.classList.toggle('is-empty', !!ammo && !loaded);
       lastWeapon = id;

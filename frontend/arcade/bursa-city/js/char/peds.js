@@ -479,12 +479,15 @@ export class Peds {
 
   /** Cars against people. */
   cars(dt) {
+    const all = this.all ??= [];
+    all.length = 0;
+    if (G.player && !G.player.vehicle && !G.transit?.ride) all.push(G.player);
+    for (const p of this.list) all.push(p);
     for (const v of G.vehicles.list) {
       const speed = Math.hypot(v.vx, v.vz);
       if (speed < 1.2 || (v.eye ?? 0) > 130) continue;
       const mine = v.driver === G.player && speed > 7;
       const r = v.length / 2 + 1 + (mine ? Math.max(LEAP.ahead, speed * 1.1) : speed * 1.1);
-      const all = G.player && !G.player.vehicle && !G.transit?.ride ? [G.player, ...this.list] : this.list;
       for (const p of all) {
         if (p.vehicle || p.gone || p.state === 'enter' || Math.abs(p.pos.y - v.pos.y) > 1.6) continue;
         // Its own driver takes the seat a moment after the car is there.
