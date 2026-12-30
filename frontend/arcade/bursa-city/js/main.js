@@ -15,6 +15,7 @@ import { Peds } from './char/peds.js';
 import { Player } from './char/player.js';
 import { Fx } from './gfx/fx.js';
 import { CarLights } from './gfx/carlights.js';
+import { Contact } from './gfx/contact.js';
 import { Cockpit } from './veh/cockpit.js';
 import { installState } from './game/state.js';
 import { buildPlaces, district, street } from './game/places.js';
@@ -94,6 +95,7 @@ async function boot() {
   G.combat = new Combat();
   G.fx = new Fx();
   G.carLights = new CarLights();
+  G.contact = new Contact();
   G.cockpit = new Cockpit();
   G.post = new Post();
   G.marker = marker;
@@ -437,6 +439,7 @@ function simulate(dt) {
   G.sky.update(dt);
   G.fx.update(dt);
   G.carLights.update(dt);
+  G.contact.update();
   G.cockpit.update(dt);
   G.city.update(dt);
   updateMarkers();

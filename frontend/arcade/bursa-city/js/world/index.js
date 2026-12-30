@@ -51,6 +51,8 @@ export class City {
     holdStairs(world);
     G.scene.add(stopFaces(world));
     tuneTrees();
+    G.field.settle();
+    world.facades.cells = world.facades.map.image.data; // the same bytes the graphics card reads: millions of windows need no second list
     progress(0.95);
     await breathe();
     for (const m of G.ranged) m.userData.box = box.setFromObject(m).clone();

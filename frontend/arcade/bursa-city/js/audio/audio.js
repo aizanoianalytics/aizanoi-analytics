@@ -125,6 +125,14 @@ const recipes = {
   tea_glass: bell(1680, 0.34),
   school_bell: [0, 0.28, 0.56].flatMap((t) => bell(740, 0.58, t)),
   simit_bell: [...bell(1180, 0.42, 0), ...bell(1180, 0.42, 0.21)],
+  // Neighbours one hears without seeing them (occasions.js).
+  scops_owl: [0, 2.7, 5.5].flatMap((t) => [s(1290, 1240, 0.24, 0.6, t), s(1240, 1225, 0.12, 0.2, t + 0.06)]),
+  carpet_beat: [0, 0.52, 1.02, 1.56, 2.9, 3.4, 3.95].flatMap((t) => [h(230, 120, 0.13, 0.9, t), s(88, 62, 0.12, 0.5, t), h(620, 380, 0.05, 0.3, t)]),
+  shutter_roll: [...Array.from({ length: 34 }, (_, i) => h(1500 - i * 12, 820, 0.045, 0.24 + 0.2 * ((i * 7) % 5) / 5, i * (0.036 + i * 0.0004))), ...hit(150, 0.16, 0.8, 1.7)],
+  cutlery: [0, 0.19, 0.31, 0.92, 1.04, 1.7].flatMap((t, i) => [s(2350 + 240 * (i % 3), 2320 + 240 * (i % 3), 0.09, 0.3, t), h(2400, 1500, 0.012, 0.3, t)]),
+  ball_bounce: [0, 0.62, 1.15, 1.6, 1.98, 2.3].flatMap((t, i) => [s(165, 105, 0.09, 0.8 - i * 0.1, t), h(540, 300, 0.05, 0.35 - i * 0.04, t)]),
+  gutter_drip: [0, 0.71, 1.18, 2.02, 2.6, 3.41, 3.9].flatMap((t, i) => [s(1050 + 130 * (i % 4), 1500 + 130 * (i % 4), 0.05, 0.42, t), h(1500, 900, 0.02, 0.1, t)]),
+  moped_far: [r(84, 116, 1.3, 0.5, 0), r(104, 90, 1.5, 0.5, 1.2)],
   bicycle_bell: [...bell(2100, 0.25, 0), ...bell(2100, 0.3, 0.16)],
   drill: [r(138, 165, 0.95, 0.48, 0), h(2600, 1950, 0.96, 0.75, 0)],
   hammer: [0, 0.38, 0.74].flatMap((t) => [...hit(210, 0.18, 0.95, t), h(2400, 1200, 0.06, 0.5, t)]),
@@ -404,7 +412,7 @@ function bake(ctx, name, variant) {
       data[i] = v;
     }
   } else {
-    const held = /^(car_horn|horn_|phone_ring|metro_pass|saw|drill)/.test(name);
+    const held = /^(car_horn|horn_|phone_ring|metro_pass|saw|drill|moped_far)/.test(name);
     for (const [start, len, f, end, gain, type] of layers) {
       let a = 0, b = 0, ph = 0;
       let fx1 = 0, fx2 = 0, fy1 = 0, fy2 = 0;

@@ -286,9 +286,18 @@ export function createMap(world) {
   const sheets = new Map();
   const SHEET = 1200;
 
+  /** Whether the sheets alone fill the round window, so that the big picture under them need not be drawn. */
+  function covered(x, z, reach) {
+    if (x - reach < x0 || z - reach < z0 || x + reach > x1 || z + reach > z1) return false;
+    for (let sz = Math.floor((z - reach - z0) / SHEET); sz <= (z + reach - z0) / SHEET; sz++)
+      for (let sx = Math.floor((x - reach - x0) / SHEET); sx <= (x + reach - x0) / SHEET; sx++) if (!sheets.get(sz * 64 + sx)) return false;
+    return true;
+  }
+
   /** The whole map is one coarse picture; close up, sharper sheets are painted one by one and laid over it. */
   function layGeometry(ctx, x, z, reach) {
     let fresh = false;
+    if (base && !covered(x, z, reach)) ctx.drawImage(base, x0, z0, x1 - x0, z1 - z0);
     for (let sz = Math.floor((z - reach - z0) / SHEET); sz <= (z + reach - z0) / SHEET; sz++)
       for (let sx = Math.floor((x - reach - x0) / SHEET); sx <= (x + reach - x0) / SHEET; sx++) {
         const [a, b] = [x0 + sx * SHEET, z0 + sz * SHEET];
@@ -407,8 +416,8 @@ export function createMap(world) {
     ctx.rotate(angle);
     ctx.scale(scale, scale);
     ctx.translate(-x, -z);
-    if (base) ctx.drawImage(base, x0, z0, x1 - x0, z1 - z0);
     if (scale > 0.42) layGeometry(ctx, x, z, Math.hypot(w, h) / 2 / scale);
+    else if (base) ctx.drawImage(base, x0, z0, x1 - x0, z1 - z0);
     ctx.strokeStyle = '#847c62';
     ctx.lineWidth = 1 / scale;
     ctx.strokeRect(x0, z0, x1 - x0, z1 - z0);

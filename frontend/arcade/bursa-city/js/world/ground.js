@@ -38,6 +38,7 @@ export function groundMaterial(opts = {}) {
 precision highp sampler2DArray;
 uniform sampler2DArray gA; uniform sampler2DArray gB; uniform float gScale[16]; flat varying float vLayer;
 #define PUDDLES
+#define WETSHINE (li < 3 ? .2 : .34)
 #define LAMP_TINT (li == 5 || li == 6 || li == 9 ? vec3(.5, .57, .52) : vec3(1.))
 #define SNOWMASK (vLayer < 1.5 ? .35 : 1.)`,
     vs: { begin_vertex: 'vLayer = layer;' },
@@ -106,6 +107,10 @@ else if (rural > 0) { // the plots of tools/build_world.py: 36 x 120 m, one dire
     ga.rgb = mix(leaf, vec3(.27, .19, .12), smoothstep(.45, .8, w + (rough - .5) * .5) * .65 * close) * (.8 + .4 * rough);
   }
 }
+if (vFogDepth < 11. && li < 9) { // grit and pores, for whoever looks down at his own feet
+  vec2 fine = guv * 5.3 + 3.7; float grit = texture(gA, vec3(fine, lay)).g / max(textureLod(gA, vec3(.5, .5, lay), 9.).g, .02);
+  ga.rgb *= mix(1., clamp(grit, .55, 1.5), (li < 3 ? .42 : .26) * smoothstep(11., 3., vFogDepth));
+}
 ga.rgb *= mix(.8, 1.12, big);
 float gao = texture2D(uLampMap, (vWPos.xz - uRect.xy) * uRect.zw).a;
 diffuseColor.rgb *= ga.rgb;`,
@@ -163,7 +168,7 @@ function tiles(world, group, mat) {
       for (let k = 0; k < ns; k++) next += (dv.getUint32(start + 4 + k * 4, true) * 2 + 3) & ~3;
       if (!n) continue;
       const [x, z] = [world.x0 + i * tile, world.z0 + j * tile];
-      G.stream.add(x, z, x + tile, z + tile, 900, () => build(i, j, start), (on) => flags.set(j * nx + i, on));
+      G.stream.add(x, z, x + tile, z + tile, 640, () => build(i, j, start), (on) => flags.set(j * nx + i, on));
     }
   plain(world, group, flags);
 
@@ -502,7 +507,7 @@ void main(){
   gl_Position.z = 0.; // past the far plane, yet never clipped
 }`,
     fragmentShader: /* glsl */ `
-uniform vec4 uFogA, uFogB, uSunDir, uSky; uniform vec3 sun, amb; uniform float snowLine; varying vec4 vD; varying vec3 vP;
+uniform vec4 uFogA, uFogB, uSunDir, uSky, uMood; uniform vec3 sun, amb; uniform float snowLine; varying vec4 vD; varying vec3 vP;
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float nz(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
@@ -517,9 +522,9 @@ void main(){
   c = mix(c, vec3(.42,.36,.31) * (.6 + .6 * h1(floor(real * .03))), town * .6);
   float s = max(smoothstep(snowLine - 130., snowLine + 130., vD.x + (k - .5) * 420.), uSky.z * .9);
   c = mix(c, vec3(.82,.87,.94), s);
-  vec3 col = c * (sun * max(dot(n, uSunDir.xyz), 0.) * .32 + amb);
+  vec3 col = c * (sun * max(dot(n, uSunDir.xyz), 0.) * mix(.34, .52, uMood.z) + amb);
   col += vec3(1., .62, .25) * step(.965, h1(floor(real * .012))) * step(vD.x, 330.) * uSky.x * .5;
-  float f = 1. - exp(-uFogA.w * .34 * vD.y * exp(-max(vD.x - 90., 0.) * .0009));
+  float f = 1. - exp(-uFogA.w * .27 * vD.y * exp(-max(vD.x - 90., 0.) * .0009));
   float g = pow(max(dot(normalize(vP), uSunDir.xyz), 0.), 6.) * uSunDir.w;
   gl_FragColor = vec4(mix(col, mix(uFogA.rgb, uFogB.rgb, g), clamp(f, 0., .94)), 1.);
 }`,

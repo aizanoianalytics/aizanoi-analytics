@@ -1,6 +1,7 @@
 /** Everything after the 3D picture: glow, exposure, film curve, colour, sharpening. Also keeps the frame rate up. */
 import * as THREE from '../vendor/three.module.min.js';
 import { G, clamp, lerp, damp } from '../core/g.js';
+import { exposureFor } from './daylight.js';
 import { Look, Models } from '../veh/models.js';
 import { railLook } from '../game/transit/train.js';
 
@@ -47,7 +48,7 @@ export class Post {
     this.last = shader(
       {
         t: { value: null }, glow: { value: null }, px: vec2(), exposure: { value: 1 }, bloom: { value: 0.06 }, sharp: { value: 0.2 },
-        grade: { value: new THREE.Vector4(1, 1, 0, 0) }, time: { value: 0 }, tone: { value: new THREE.Vector3(1, 1, 1) },
+        grade: { value: new THREE.Vector4(1, 1, 0, 0) }, time: { value: 0 }, split: { value: 0.5 }, tone: { value: new THREE.Vector3(1, 1, 1) },
       },
       LAST,
     );
@@ -96,7 +97,7 @@ export class Post {
     for (const k of G.field?.kinds.values() ?? [])
       for (const l of k.lods) {
         const id = `${l.material.uuid} ${l.receive} ${Object.keys(l.geometry.attributes).sort()}`;
-        if (l.mesh || seen.has(id)) continue;
+        if ((l.mesh && !l.cast) || seen.has(id)) continue;
         seen.add(id);
         const m = new THREE.InstancedMesh(l.geometry, l.material, 1);
         m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3), 3);
@@ -161,19 +162,21 @@ export class Post {
     }
     const u = last.uniforms;
     const night = G.sky?.night ?? 0;
-    const want = lerp(lerp(0.78, 0.98, G.sky?.now.cloud ?? 0), 2.1, night) * (G.covered ? 1.35 : 1);
+    const gold = G.sky?.gold ?? 0;
+    const want = exposureFor(night, G.sky?.now.cloud ?? 0, gold) * (G.covered ? 1.35 : 1);
     this.exposure = damp(this.exposure ?? want, want, 1.2, dt || 0.016);
     u.t.value = this.main.texture;
     u.glow.value = chain[0]?.texture ?? null;
-    u.bloom.value = chain.length ? lerp(0.035, 0.085, night) : 0;
+    u.bloom.value = chain.length ? lerp(0.035 + gold * 0.02, 0.09, night) : 0;
     u.px.value.set(1 / this.main.width, 1 / this.main.height);
     u.exposure.value = this.exposure;
     u.sharp.value = this.main.width < r.domElement.width * 0.98 ? 0.35 : 0.16;
     u.time.value = G.time % 60;
     const { grey, hurt, blur } = this.fx;
-    u.grade.value.set(lerp(1.08, 0.94, night) * (1 - grey), lerp(1.05, 1.02, night), hurt, blur);
-    // Warm highlights by day, cool shadows by night.
-    u.tone.value.set(lerp(1.025, 0.97, night), 1, lerp(0.955, 1.06, night));
+    u.grade.value.set(lerp(1.08 + gold * 0.05, 1, night) * (1 - grey), lerp(1.05, 1.02, night), hurt, blur);
+    // Warm highlights by day, more so under a low sun; cool shadows by night.
+    u.tone.value.set(lerp(1.025, 0.97, night) + gold * 0.02, 1, lerp(0.955, 1.06, night) - gold * 0.05);
+    u.split.value = lerp(0.5 + gold * 0.5, 0.8, night);
     this.pass(last, null);
     r.autoClear = true;
     G.cockpit?.mirrors.render();
@@ -225,7 +228,7 @@ void main(){
   gl_FragColor = vec4(o / 16., 1.);
 }`;
 const LAST = /* glsl */ `
-uniform sampler2D t, glow; uniform vec2 px; uniform float exposure, bloom, sharp, time; uniform vec4 grade; uniform vec3 tone; varying vec2 vUv;
+uniform sampler2D t, glow; uniform vec2 px; uniform float exposure, bloom, sharp, time, split; uniform vec4 grade; uniform vec3 tone; varying vec2 vUv;
 float lum(vec3 c){ return dot(c, vec3(.2126, .7152, .0722)); }
 vec3 film(vec3 c){ // ACES fit by Hill
   c = mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777) * c;
@@ -243,7 +246,10 @@ void main(){
   c *= exposure * tone;
   float v = dot(q, q); c *= 1. - v * .42;
   c = film(c * 1.22);
-  float l = lum(c); c = mix(vec3(l), c, grade.x); c = pow(max(c, 0.), vec3(grade.y));
+  float l = lum(c);
+  // Shade a little cooler, light a little warmer: the two pull apart and the picture gains depth.
+  c *= mix(vec3(1.), mix(vec3(.95, 1., 1.07), vec3(1.025, 1., .96), smoothstep(.04, .55, l)), split);
+  c = mix(vec3(l), c, grade.x); c = pow(max(c, 0.), vec3(grade.y));
   c = mix(c, vec3(l * .9, l * .12, l * .1), clamp(grade.z * smoothstep(.12, .5, v) * 1.6, 0., .85));
   c = mix(c * 12.92, 1.055 * pow(max(c, 0.), vec3(1. / 2.4)) - .055, step(.0031308, c));
   float d = fract(52.9829189 * fract(dot(gl_FragCoord.xy + time * 5.588, vec2(.06711056, .00583715)))) - .5;

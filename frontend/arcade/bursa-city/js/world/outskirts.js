@@ -163,7 +163,7 @@ if (vKind != 0.) {
     float blind = step(.62, bcHash(cell + vKind + 31.)) * step(.56, f.y);
     vec3 pane = mix(vec3(.045, .055, .065), vec3(.55, .53, .48), blind);
     diffuseColor.rgb = mix(mix(mix(diffuseColor.rgb, vec3(.72), frame), pane, glass), diffuseColor.rgb * .72, blur);
-    outerLit = glass * (1. - blind * .6) * step(.58, bcHash(cell * 1.7 + vKind + 5.)) * uLamp.y;
+    outerLit = glass * (1. - blind * .6) * step(bcHash(cell * 1.7 + vKind + 5.), uMood.x * .85) * uLamp.y;
   }
 }`,
       emissivemap_fragment: 'totalEmissiveRadiance += outerLit * vec3(1., .66, .34) * .55;',

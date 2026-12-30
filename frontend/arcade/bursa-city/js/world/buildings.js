@@ -27,7 +27,7 @@ export function buildBuildings(world) {
   tiles.forEach((t, i) => {
     const [x, z] = [world.x0 + (i % flags.nx) * T, world.z0 + Math.floor(i / flags.nx) * T];
     if (t.walls.length || t.roofs.length)
-      G.stream.add(x, z, x + T, z + T, 1300, () => [...wall(t.walls), ...roof(t.roofs)], (on) => flags.set(i, on));
+      G.stream.add(x, z, x + T, z + T, 1000, () => [...wall(t.walls), ...roof(t.roofs)], (on) => flags.set(i, on));
   });
   plain(world, group, flags);
   signs(world, group);
@@ -293,7 +293,7 @@ if (raised) { // the shutter is up in the daytime, a few stay late
   float power = uLamp.y, on, tv = 0.; vec3 warm;
   if (shop) { on = bay.y < .5 ? 1. : step(bh, mix(1., .3, power)); warm = mix(vec3(1., .86, .62), vec3(.86, .95, 1.), step(.4, bh)); }
   else {
-    on = step(bh, .46 * power + .02); float k = fract(bh * 13.7);
+    on = step(bh, uMood.x * power + .015); float k = fract(bh * 13.7);
     warm = k < .55 ? vec3(1., .66, .34) : vec3(.9, .94, 1.); tv = step(.88, k);
   }
   vec3 inner = rm * (shop ? .22 : .1) * (1. - power * .85);

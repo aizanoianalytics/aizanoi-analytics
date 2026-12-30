@@ -171,6 +171,9 @@ export class Shops {
     let best = Infinity;
     let result = null;
     for (const id of [...Object.keys(shops), ...(G.state?.safehouses ?? [])]) {
+      // Most are at the other end of town: those cost no more than a look at the map.
+      const known = Object.hasOwn(shops, id) && shops[id];
+      if (known && distance(at(id) ?? at(known.fallback), G.player?.pos) > (known.radius ?? 5)) continue;
       const shop = this.counter(id);
       if (!shop) continue;
       if (G.player?.vehicle && !driveUp(shop)) continue;

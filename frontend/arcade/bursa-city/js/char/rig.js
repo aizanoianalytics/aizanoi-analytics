@@ -135,7 +135,23 @@ async function loadModel(id, index) {
       beginnormal_vertex: 'mat4 poseM = poseSkin(); objectNormal = mat3(poseM) * objectNormal;',
       begin_vertex: 'transformed = (poseM * vec4(transformed, 1.)).xyz;',
     },
-    fs: { map_fragment: 'if (vArm < .5 && dot(vViewPosition, vViewPosition) < uLens * uLens) discard; diffuseColor.rgb *= vTone;' },
+    fs: { map_fragment: 'if (vArm < .5 && dot(vViewPosition, vViewPosition) < uLens * uLens) discard; diffuseColor.rgb *= vTone;',
+      // The street darkens legs and hems; without that a body looks pasted on.
+      lights_physical_fragment: 'bcAO = mix(.58, 1., smoothstep(.05, 1.15, vWPos.y - bcGround(vWPos.xz)));',
+      lights_fragment_end: /* glsl */ `
+{ // Light from behind catches cloth and hair at the edge, skin lets some of it through.
+  float edge = pow(1. - saturate(dot(geometryNormal, geometryViewDir)), 3.);
+  float skin = smoothstep(.06, .2, diffuseColor.r - diffuseColor.b) * smoothstep(.12, .3, diffuseColor.r);
+  #if NUM_HEMI_LIGHTS > 0
+  reflectedLight.indirectDiffuse += hemisphereLights[0].skyColor * (diffuseColor.rgb * .6 + .03) * edge * .3;
+  #endif
+  #if NUM_DIR_LIGHTS > 0
+  float behind = saturate(-dot(geometryViewDir, directLight.direction)), side = saturate(dot(geometryNormal, directLight.direction) + .35);
+  reflectedLight.directDiffuse += directLight.color * (diffuseColor.rgb * .5 + .02) * edge * side * (.12 + .5 * behind);
+  reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * vec3(1., .32, .18) * skin * side * .07;
+  #endif
+}`,
+    },
   });
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   depth.onBeforeCompile = (s) => {
@@ -150,6 +166,12 @@ async function loadModel(id, index) {
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     m.customDepthMaterial = depth;
     m.castShadow = m.receiveShadow = true;
+    // In the coarse shadow map a body is two dots wide.
+    m.onBeforeShadow = (r, o, c, light) => {
+      m.userData.count = m.count;
+      if (light === G.sky.far.shadow.camera) m.count = 0;
+    };
+    m.onAfterShadow = () => void (m.count = m.userData.count);
     m.frustumCulled = false;
     m.matrixAutoUpdate = false;
     m.count = 0;

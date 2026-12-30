@@ -2,6 +2,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { G, clamp, rnd, TAU } from '../core/g.js';
 import { SURF } from '../world/data.js';
 import { U } from './shading.js';
+import { roam } from './roaming.js';
 
 const CAP = 1536;
 const SOLIDS = 512;
@@ -26,6 +27,7 @@ const GOLD = [3.6, 1.65, 0.28];
 const WHITE = [4.0, 2.85, 1.35];
 const STEEL = [0.37, 0.43, 0.46];
 const LEAVES = [[0.48, 0.12, 0.02], [0.68, 0.32, 0.04], [0.34, 0.21, 0.04], [0.24, 0.32, 0.05]];
+const PAPER = [0.74, 0.73, 0.68];
 const BUTTERFLY_COLS = [[0.92, 0.88, 0.72], [0.95, 0.76, 0.16], [0.88, 0.46, 0.12]];
 
 const emitCount = (dt, rate) => Math.floor(Math.max(0, dt) * rate + Math.random());
@@ -901,6 +903,7 @@ export class Fx {
         continue;
       }
       const isLeaf = p.kind === 'leaf';
+      if (isLeaf && p.rest && (i + G.frame) % 6 === 0) this.stir(p);
       if (!p.rest) {
         if (isLeaf) {
           const sway = Math.sin(this.clock * 3.1 + p.seed);
@@ -988,6 +991,23 @@ export class Fx {
     }
   }
 
+  /** A car that passes takes the leaves on the road with it for a few metres. */
+  stir(p) {
+    const list = G.vehicles?.list ?? [];
+    for (let i = 0; i < list.length; i++) {
+      const v = list[i], dx = p.x - v.pos.x, dz = p.z - v.pos.z;
+      if (dx * dx + dz * dz > 9 || Math.abs(v.speed) < 5) continue;
+      p.rest = false;
+      p.vx = v.vx * 0.35 + dx * 0.8;
+      p.vz = v.vz * 0.35 + dz * 0.8;
+      p.vy = 0.7 + Math.min(2.2, Math.abs(v.speed) * 0.11);
+      p.wx = p.vz * 2;
+      p.wz = -p.vx * 2;
+      p.life = Math.max(p.life, p.age + 4);
+      return;
+    }
+  }
+
   glow(x, y, z, size, rgb, a) {
     const n = this.add.n++;
     this.add.at.setXYZW(n, x, y, z, GLOW);
@@ -1006,6 +1026,7 @@ export class Fx {
 
   wildlife(dt, eye) {
     if (!this.flocks.length) this.placeFlocks();
+    roam(this.flocks, eye);
     const rain = G.sky?.isRaining;
     const night = G.sky?.night ?? 0;
     const lodos = G.sky?.weather === 'lodos';
@@ -1075,13 +1096,15 @@ export class Fx {
       }
     }
 
-    if (autumn && !rain && Math.random() < dt * 4.5) {
+    // Some leaf or receipt is always on its way along the kerb; in autumn it rains leaves.
+    if (!rain && Math.random() < dt * (autumn ? 4.5 : 0.5 + (G.sky?.now.wind ?? 0) * 3)) {
       const a = rnd(0, TAU);
       const r = rnd(4, 52);
       const lx = eye.x + Math.sin(a) * r;
       const lz = eye.z + Math.cos(a) * r;
-      this.at.set(lx, G.world.height(lx, lz, eye.y) + rnd(4, 12), lz);
-      this.fragment('leaf', this.at, rnd(-0.8, 0.8), rnd(-0.2, 0.2), rnd(-0.8, 0.8));
+      this.at.set(lx, G.world.height(lx, lz, eye.y) + autumn ? rnd(4, 12) : rnd(0.4, 5), lz);
+      const drift = 0.6 + (G.sky?.now.wind ?? 0) * 3;
+      this.fragment('leaf', this.at, -drift * rnd(0.4, 1.4), rnd(-0.2, 0.2), drift * rnd(-0.3, 0.6), 0, !autumn && Math.random() < 0.3 ? PAPER : null);
     }
   }
 

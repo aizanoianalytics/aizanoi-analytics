@@ -209,6 +209,7 @@ export function createUI(root = document.body) {
   let placeUntil = 0;
   let radioUntil = 0;
   let nextPlace = 0;
+  let nextMap = 0;
   let lastVehicle;
   let lastStation;
   let lastStreet;
@@ -525,8 +526,11 @@ export function createUI(root = document.body) {
     }
     health.set((player?.health ?? 100) / 100);
     armor.set((player?.armor ?? 0) / 100);
-    // Thirty times a second is plenty for the little map.
-    if (G.frame % 2 || G.paused) G.map?.draw?.(mapCtx);
+    // Thirty pictures a second are plenty for the little map; its big sheets cost more than all the rest up here.
+    if (now >= nextMap || G.paused) {
+      nextMap = now + 0.03;
+      G.map?.draw?.(mapCtx);
+    }
   }
 
   const api = {
