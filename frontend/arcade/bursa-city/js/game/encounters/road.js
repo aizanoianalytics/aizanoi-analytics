@@ -219,8 +219,8 @@ const rage = {
       const a = v.ambient;
       if (v.bike || v.siren || v.length > 5.6 || !a?.driver || a.driver !== v.driver || a.kind || a.incident || a.park || v.wrecked) continue;
       const d = flat(v.pos, ctx.eye);
-      const [, f] = mine.local(v.pos.x, v.pos.z);
-      if (d < 7 || d > least || f > 2 || Math.cos(v.heading - mine.heading) < 0.3) continue;
+      const [l, f] = mine.local(v.pos.x, v.pos.z);
+      if (d < 7 || d > least || f > 0 || Math.abs(l) > 6 - f * 0.12 || Math.cos(v.heading - mine.heading) < 0.7) continue;
       [best, least] = [v, d];
     }
     return best && { x: best.pos.x, z: best.pos.z, y: best.pos.y, car: best };
@@ -233,13 +233,18 @@ const rage = {
     s.cars.push(v);
     s.peds.push(man);
     man.scene = s;
-    man.name = pick(['Şoför Nebi', 'Kornacı Hayri', 'Angry driver']);
+    const her = man.model?.[0] === 'f';
+    man.name = her ? pick(['Kornacı Nermin', 'Şoför Hülya']) : pick(['Şoför Nebi', 'Kornacı Hayri']);
     s.focus = v;
     const mine = G.player.vehicle;
     v.drive({ target: mine, style: 'brisk', speed: 14 });
     let horn = 0;
     s.tick(() => {
-      if (!v.pilot || G.time < horn || s.far(v) > 32) return;
+      if (!v.pilot || s.met) return;
+      // Up to the bumper or alongside, not past it and away.
+      const d = s.far(v);
+      if (d < 40) v.pilot.max = clamp(Math.abs(mine.speed) + (d - 8.5) * 0.7, 0, 14);
+      if (G.time < horn || d > 32) return;
       horn = G.time + rnd(1.2, 2.6);
       v.honk(rnd(0.3, 0.9));
       v.lights = !v.lights;
@@ -261,7 +266,7 @@ const rage = {
     if (man.vehicle) man.detach();
     const door = mine.point(mine.width / 2 + 0.75, 0, 0.2);
     void s.walk(man, door, { run: true, stop: 0.6 });
-    const lines = ['Open the window! OPEN IT!', 'I have a wife, I have children, I have BLOOD PRESSURE!', 'Look at me when I shout at you!', 'I learned to drive on a tractor, better than you!'];
+    const lines = ['Open the window! OPEN IT!', `I have a ${her ? 'husband' : 'wife'}, I have children, I have BLOOD PRESSURE!`, 'Look at me when I shout at you!', 'I learned to drive on a tractor, better than you!'];
     let next = G.time + 3.6;
     let thumps = 0;
     const end = await s.until((dt) => {
