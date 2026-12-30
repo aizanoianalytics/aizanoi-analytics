@@ -22,14 +22,14 @@ const PAINT = {
     ['#ece4d3', '#b98f72'], ['#e9e6df', '#a7a39b'], ['#e6dcc6', '#b88f7e'], ['#dcd9d1', '#8d8a85'], ['#e4d2bd', '#c9a386'], ['#d6d2a6', '#a9a56c'],
     ['#efebe2', '#c2b49c'], ['#dfc9b8', '#b69383'], ['#d9d3c6', '#7f7f80'], ['#ead9b4', '#c39a5f'],
     // rendered anew over foam boards, in two strong tones
-    ['#f1efe9', '#767b7e'], ['#efe2c6', '#a5532f'], ['#e8e6e1', '#8a5b48'], ['#f3ead8', '#c2703a'],
+    ['#f1efe9', '#767b7e'], ['#efe2c6', '#bb8468'], ['#e8e6e1', '#8a5b48'], ['#f3ead8', '#cc9a70'],
   ],
   apart: [
     ['#e9e0cd', '#b58a78'], ['#eeeae1', '#97938c'], ['#e2d3bb', '#efe9dc'], ['#dedbd4', '#929393'], ['#d3cfa2', '#eceadb'], ['#bd9c8e', '#ddd3c4'],
     ['#e6cdb9', '#f0e9dd'], ['#d8d8d4', '#8b8f93'], ['#e8dfd0', '#c48f58'], ['#d3c8b6', '#978577'], ['#dfc4ba', '#ede6db'], ['#eceae4', '#b8a888'],
     ['#cfd2d3', '#77797c'], ['#dcbf95', '#efe6d6'], ['#e5e1d8', '#a98078'], ['#efece5', '#8e8f90'],
-    ['#f1efe9', '#70757a'], ['#e8e6e1', '#8a5b48'], ['#d8cfc0', '#6c7276'], ['#f3ead8', '#b5532f'], ['#c9ced0', '#5b6974'], ['#efe9dc', '#8a6a3f'],
-    ['#e6d3b0', '#93402a'], ['#eef0ee', '#4a7480'],
+    ['#f1efe9', '#70757a'], ['#e8e6e1', '#8a5b48'], ['#d8cfc0', '#6c7276'], ['#f3ead8', '#bd8468'], ['#c9ced0', '#5b6974'], ['#efe9dc', '#8a6a3f'],
+    ['#e6d3b0', '#a8705c'], ['#eef0ee', '#4a7480'],
   ],
   newapart: [['#f2f1ee', '#646a6f'], ['#ece6da', '#85614b'], ['#dfe1e2', '#5d6a75'], ['#e9e5dc', '#8a8b8a'], ['#dcd6ca', '#7f7f7e'], ['#efece6', '#b3937a'], ['#d9d9d6', '#93969a'], ['#e6ddcc', '#a88f7a'], ['#cfcac1', '#85868a']],
   house: [['#f3ecdc', '#c98f6a'], ['#e9dcc3', '#f5efe2'], ['#f0e2b4', '#d49a55'], ['#dfe4dc', '#8fa58b'], ['#f2d6c4', '#faf0e6'], ['#e7e2d8', '#a58b70'], ['#cfdde2', '#f4f2ec']],

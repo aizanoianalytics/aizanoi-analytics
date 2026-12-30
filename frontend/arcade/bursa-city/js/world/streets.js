@@ -156,9 +156,13 @@ function medians(world, group, signs) {
     for (let i = 1; i < row.length; i++)
       for (let t = 0; t < 1; t += 0.25) {
         const [x, z, h] = [0, 1, 2].map((q) => row[i - 1][q] + (row[i][q] - row[i - 1][q]) * t);
+        const [tx, tz] = [row[i][3], row[i][4]];
         for (let o = -h; o <= h; o += 0.45) {
-          const at = Math.floor(z + row[i][3] * o - world.z0) * world.sw + Math.floor(x - row[i][4] * o - world.x0);
-          if (world.surf[at] === SURF.asphalt) world.surf[at] = SURF.lawn;
+          const [cx, cz] = [Math.floor(x - tz * o), Math.floor(z + tx * o)];
+          // Only squares whose middle lies on it, or grass would sprout from the lanes; long blades need a broad one.
+          if (Math.abs((cz + 0.5 - z) * tx - (cx + 0.5 - x) * tz) > h) continue;
+          const at = (cz - world.z0) * world.sw + cx - world.x0;
+          if (world.surf[at] === SURF.asphalt) world.surf[at] = h > 1.4 ? SURF.lawn : SURF.pitch;
         }
       }
   const mat = G.mats.ground;
@@ -287,22 +291,25 @@ class Signs {
     if (!inCity(x, z, 4) || this.near(x, z, gap)) return false;
     if (!median && (![...PAVED, SURF.lawn, SURF.yard].includes(world.surface(x, z)) || !roomy(world, x, z, 0.35) || world.facades.hides(x, z, 4, 0.2) || this.inTheWay(x, z))) return false;
     const y = median ? world.terrain(x, z) + KERB - 0.03 : world.height(x, z);
+    if (y - world.terrain(x, z) > 0.6) return false; // a footbridge or a hall above
     const sign = { kind, x, y, z, heading: Math.atan2(-tx, -tz) };
     this.list.push(sign);
     const k = `${Math.floor(x / 16)},${Math.floor(z / 16)}`;
     (this.grid.get(k) ?? this.grid.set(k, []).get(k)).push(sign);
     return true;
   }
-  /** Doors and the counters of shops want a way through. */
+  /** Doors, the counters of shops and whoever waits for a bus want room. */
   inTheWay(x, z) {
+    const { world } = this;
     if (!this.doors) {
       this.doors = new Map();
-      for (const d of [...this.world.doors, ...this.world.shops.filter((s) => !s.shut)]) {
+      for (const d of [...world.doors, ...world.shops.filter((s) => !s.shut)]) {
         const p = [d.x + Math.sin(d.heading) * 1.2, d.z + Math.cos(d.heading) * 1.2];
         const k = `${Math.floor(p[0] / 4)},${Math.floor(p[1] / 4)}`;
         (this.doors.get(k) ?? this.doors.set(k, []).get(k)).push(p);
       }
     }
+    if (world.stops.some((s) => Math.hypot(s.x - x, s.z - z) < 2.4)) return true;
     const [i, j] = [Math.floor(x / 4), Math.floor(z / 4)];
     for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) if (this.doors.get(`${a},${b}`)?.some((p) => Math.hypot(p[0] - x, p[1] - z) < 1.5)) return true;
     return false;
@@ -400,7 +407,7 @@ function yellow(world, group) {
     }
   }
   for (const c of world.zebras) if (!c.road.bridge && !c.road.tunnel) for (const side of [1, -1]) parts.at(c.x, c.z).push(['pad', c, side]);
-  const mat = patch(new THREE.MeshStandardMaterial({ color: 0xd9a21c, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), {
+  const mat = patch(new THREE.MeshStandardMaterial({ color: 0xcc9c2c, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), {
     key: 'tactile',
     fragment: 'float bcTile(vec2 p){ vec2 q = abs(fract(p) - .5); return max(q.x, q.y); }',
     fs: {
@@ -480,6 +487,7 @@ function lightBoxes(world) {
     if (![-1.6, 0, 1.6].every((k) => PAVED.has(world.surface(x + ax * k, z + az * k)) && !world.facades.hides(x + ax * k, z + az * k, 9, 0.8)) || !roomy(world, x, z, 1.5)) return false;
     if (world.doors.some((d) => Math.hypot(d.x - x, d.z - z) < 4)) return false;
     const y = world.height(x, z);
+    if (y - world.terrain(x, z) > 0.6) return false;
     G.field.add('street_lightbox', x, y, z, heading, 1, 1, 1, [(list.length % ADS.length) / 100, 0, 0]);
     world.solid.addSeg(x - ax, z - az, x + ax, z + az, y - 1, y + 2.5, 'billboard');
     return list.push([x, z]);
