@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AGAIN, FIRST, MEMORY, REST, RETRY, STALE, Planner, draw, fits } from '../frontend/arcade/bursa-city/js/game/encounters/schedule.js';
-import { STREET } from '../frontend/arcade/bursa-city/js/data/street-lines.js';
+import { STREET, address } from '../frontend/arcade/bursa-city/js/data/street-lines.js';
 
 /** Small seeded generator, so that a failure comes back. */
 const dice = (a) => () => {
@@ -113,4 +113,10 @@ test('every occasion has a few lines, none twice', () => {
     assert.equal(new Set(list).size, list.length, kind);
     for (const line of list) assert.ok(line.length < 100, line);
   }
+});
+
+test('nobody calls a woman brother', () => {
+  assert.equal(address('Abi! Are you mad, abi?', true), 'Abla! Are you mad, abla?');
+  assert.equal(address('My feet, oğlum!', true), 'My feet, kızım!');
+  assert.equal(address('Abi, one round?', false), 'Abi, one round?');
 });

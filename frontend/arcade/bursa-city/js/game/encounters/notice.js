@@ -1,6 +1,6 @@
 /** The street has eyes: a nod for whoever comes by, a word on his driving, his car, his running, and what he did yesterday. */
 import { G, dist2, hash, pick, rnd } from '../../core/g.js';
-import { STREET } from '../../data/street-lines.js';
+import { STREET, address } from '../../data/street-lines.js';
 
 const said = [];
 const SPORT = /^(bavyer|merzes|civik|kestrel)$/;
@@ -64,7 +64,7 @@ export class Notice {
     if (!best) return null;
     this.wait[kind] = G.time + rest * rnd(0.8, 1.3);
     best.lookAt(look);
-    best.say(fresh(kind));
+    best.say(address(fresh(kind), G.player.id === 'defne'));
     best.nextWord = G.time + 9;
     if (gesture && !best.speed && !best.seated) best.play(gesture, { loop: false, full: false });
     this.next = Math.max(this.next, 5);
@@ -115,7 +115,7 @@ export class Notice {
       if (hash(q.uid * 31) > 0.55) continue;
       q.lookAt(p);
       q.nextWord = G.time + 9;
-      q.say(fresh(this.topic()));
+      q.say(address(fresh(this.topic()), p.id === 'defne'));
       if (!q.seated && q.body.over !== 'phone') void q.play(Math.random() < 0.4 ? 'wave' : 'yes', { loop: false, full: false });
       this.next = rnd(16, 30);
       return;

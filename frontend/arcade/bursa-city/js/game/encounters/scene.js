@@ -1,5 +1,6 @@
 /** One happening while it lasts: its people, things and cars, what it waits for, and how all of it goes back to the street. */
 import { G, clamp, dist2, pick, rnd } from '../../core/g.js';
+import { address } from '../../data/street-lines.js';
 import { Animal } from './animals.js';
 import { poses } from './poses.js';
 import { Prop } from './props.js';
@@ -164,7 +165,8 @@ export class Scene {
   // ---- talk and choices ---------------------------------------------------------------------------------------------
   say(ped, line, seconds) {
     if (!ped || ped.gone || ped.health <= 0) return;
-    ped.say(Array.isArray(line) ? pick(line) : line, seconds);
+    const text = Array.isArray(line) ? pick(line) : line;
+    ped.say(this.kind.among ? text : address(text, G.player.id === 'defne'), seconds);
     ped.nextWord = G.time + 6;
   }
   /** Says it, and waits as long as it takes. */

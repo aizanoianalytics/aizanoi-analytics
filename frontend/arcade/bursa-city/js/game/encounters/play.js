@@ -85,7 +85,7 @@ const football = {
         G.audio?.play?.('playground', { at, loop: false, volume: 0.6 });
         if (mine) {
           score++;
-          s.say(pick(kids), ['GOOOL! Did you see that?!', 'Abi, are you from the Timsahlar?', 'What a shot! Again, again!', 'Goal! He is on MY team!']);
+          s.say(pick(kids), ['GOOOL! Did you see that?!', 'Abi, are you from the Timsahlar?', 'What a shot! Again, again!', 'Goal! That one is on MY team!']);
           s.audience(at, 3, { r: R + 1.5, seconds: 20, film: 0.2, clip: 'idle_clap' });
         } else s.say(pick(kids), [`${goals.theirs}–${goals.mine}! We change goals!`, 'That was high!', 'It was not! It was in!', 'Goal! Write it down!']);
         b.wait = G.time + 1.6;

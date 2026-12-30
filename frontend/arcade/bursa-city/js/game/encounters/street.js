@@ -121,7 +121,7 @@ const snatcher = {
     s.pay(pick([380, 460, 540]), 'Somebody’s bag');
     s.say(woman, ['And you are no better than him! I saw your face!', 'Police! Both of them! POLICE!'], 3);
     G.police.report?.('snatch', { at: G.player.pos, victim: thief });
-    if (G.state.flags.street) G.state.flags.street.kept = (G.state.flags.street.kept ?? 0) + 1;
+    s.street.memory.kept = (s.street.memory.kept ?? 0) + 1;
     await s.wait(2);
   },
 };
@@ -163,7 +163,7 @@ const wallet = {
     arrow.remove();
     if (!gave) {
       s.pay(cash, 'Found purse');
-      G.state.flags.street.kept = (G.state.flags.street.kept ?? 0) + 1;
+      s.street.memory.kept = (s.street.memory.kept ?? 0) + 1;
       return;
     }
     man.set_(null);
@@ -236,7 +236,7 @@ const strayed = {
 
 /** Two about a parking space. Leave them, calm them, or join in. */
 const quarrel = {
-  id: 'quarrel', weight: 0.9, hours: [9, 24], dry: false, on: 'foot',
+  id: 'quarrel', among: true, weight: 0.9, hours: [9, 24], dry: false, on: 'foot',
   place: (ctx) => spot(ctx, { r: 1.5, min: 22, max: 46 }),
   async run(s, at) {
     const h = at.heading + Math.PI / 2;
@@ -295,7 +295,7 @@ const quarrel = {
       s.done = true;
       for (const [i, p] of pair.entries()) p.lookAt(pair[1 - i]);
       await s.wait(3);
-      await s.talk(a, ['He is right. My mother is ill, I am not myself. Hakkını helal et.', 'Fine. Fine! You take it. I will walk, my doctor will be happy.']);
+      await s.talk(a, ['That is true. My mother is ill, I am not myself. Hakkını helal et.', 'Fine. Fine! You take it. I will walk, my doctor will be happy.']);
       pair.forEach((p) => p.play('interact', { loop: false, full: false }));
       await s.talk(b, ['Estağfurullah, abi. The tea is on me.', 'No, you take it. We have lost more petrol shouting.']);
       a.lookAt(G.player);

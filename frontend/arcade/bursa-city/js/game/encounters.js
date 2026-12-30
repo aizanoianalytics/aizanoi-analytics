@@ -155,7 +155,8 @@ export class Encounters {
       // A shop or the phone is no reason to break up; a mission, stars or a ride on the train are.
       const gone = G.missions?.active || G.activities?.active || (G.police.level > 0 && !s.kind.stars) || G.transit?.ride || G.player.health <= 0;
       const d = s.far(s.focus ?? s.at);
-      if (gone || d > (s.reach ?? (G.player.vehicle ? 190 : 95)) || s.age > (s.kind.lasts ?? 260)) s.close();
+      const rained = s.kind.dry !== false && G.sky.isRaining && (G.sky.wet ?? 0) > 0.4;
+      if (gone || rained || d > (s.reach ?? (G.player.vehicle ? 190 : 95)) || s.age > (s.kind.lasts ?? 260)) s.close();
     }
     this.pet?.tick(dt);
     if (this.pet?.gone) this.pet = null;

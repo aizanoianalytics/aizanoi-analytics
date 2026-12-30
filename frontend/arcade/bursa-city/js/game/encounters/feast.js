@@ -99,7 +99,7 @@ const wedding = party({
   words: {
     hello: ['Buyurun, buyurun! Whoever passes is a guest!', 'The bride is still at the hairdresser, so we dance!'],
     cheers: ['Haydi! Haydi! Louder!', 'The neighbours called. They ask if they may come too!', 'My son! My lion! He cannot dance at all!', 'Oy oy oy! One more time round!'],
-    gift: ['Look how he dances! Here, this goes on your jacket!', 'You are family now. You bring the dishes back!'],
+    gift: ['Look at those feet! Here, this goes on your jacket!', 'You are family now. You bring the dishes back!'],
     bye: ['She is here! The bride is here! To the cars, everybody!', 'A break! The drummer needs his lentil soup.'],
   },
 });

@@ -49,7 +49,7 @@ const breakdown = {
       });
       bar.remove();
       if (!ok) {
-        s.say(man, 'Wait! The clips! ...He took the clips.');
+        s.say(man, 'Wait! The clips! ...And there go the clips.');
         await s.wait(3);
         return;
       }
@@ -439,7 +439,7 @@ const sofa = {
       await s.talk(front, ['Eline sağlık! Without you we sleep on the pavement tonight.', 'And now only the wardrobe, the fridge, the piano... You have time?']);
       s.pay(130, 'A hand with the sofa');
       s.kind_();
-    } else await s.talk(back, 'He stood there and watched. WATCHED!');
+    } else await s.talk(back, 'Stood there and watched. WATCHED!');
     await s.wait(1);
   },
 };
