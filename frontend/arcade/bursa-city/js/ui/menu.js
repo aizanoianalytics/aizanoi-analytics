@@ -6,7 +6,8 @@ const actions = 'forward back left right sprint jump interact enter attack aim b
 const labels = {
   quality: 'Graphics quality', scale: 'Render scale', fov: 'Field of view', sens: 'Look sensitivity',
   invertY: 'Invert vertical look', sfx: 'Sound effects', master: 'Master volume', voices: 'Voice volume',
-  radio: 'Radio volume', music: 'Music volume', touch: 'Touch controls', blood: 'Show blood',
+  radio: 'Radio volume', music: 'Music volume', touch: 'Touch controls', blood: 'Show blood', roadline: 'Route arrows on the road',
+  next: 'Next weapon', walk: 'Walk slowly (on / off)', crouch: 'Crouch / look behind at the wheel', block: 'Guard', camera: 'Camera distance / seat',
   enter: 'Enter / exit vehicle', switch: 'Switch character', ok: 'Confirm', cancel: 'Back / cancel',
 };
 const settingChoices = {
@@ -573,7 +574,8 @@ export function createMenus() {
       if (canBind) keepBindingNote(hint);
     } else {
       note(parent, 'Menus: Tab or arrow keys to move, Enter to select, Escape to go back. On a controller, use the stick or D-pad, confirm and back. On touch, tap the options.');
-      note(parent, 'The quick wheel also responds to the mouse, stick, and number keys 1–9.');
+      note(parent, 'On foot: the mouse wheel changes the weapon, guard and jump together step aside, a guard raised just before the blow parries. In talks, hold the interact key to skip to the end.');
+      note(parent, 'Controller: left stick moves, right stick looks · A jumps, X interacts, Y gets in and out · RT strikes, fires and drives, LT aims and brakes · LB guards, RB takes the next weapon, B is the handbrake · LS runs, or sounds the horn · RS crouches, or looks behind at the wheel · D-pad: ↑ phone, ↓ the other character, ← lights, → radio · View: camera, Menu: pause and map.');
     }
     if (typeof G.input?.bindings !== 'function' && !canBind) {
       note(parent, 'In-game bindings are not available.');
@@ -746,12 +748,15 @@ export function createMenus() {
         const slot = latestSlot(slots());
         const newGame = () => run(view, () => G.newGame(), () => resume(view), 'Could not start a new game.');
         view.nav.setAttribute('aria-label', 'Main menu');
+        // Whoever has played before goes on where he was.
+        const go = () => button(view.nav, 'Continue', () => load(view, slot), { disabled: slot == null || typeof G.load !== 'function' });
+        if (slot != null) go();
         button(view.nav, 'New Game', () => {
           if (view.busy) return;
           if (slot != null) confirm('Start a new game?', 'Manual saves will remain, but the autosave may be replaced.', 'New Game', newGame);
           else newGame();
         }, { disabled: typeof G.newGame !== 'function' });
-        button(view.nav, 'Continue', () => load(view, slot), { disabled: slot == null || typeof G.load !== 'function' });
+        if (slot == null) go();
         button(view.nav, 'Load', () => titlePage(view, 'Load'));
         button(view.nav, 'Settings', () => titlePage(view, 'Settings'));
         button(view.nav, 'Credits', credits);

@@ -68,6 +68,15 @@
 .is-lit .bc-hud-light { fill: currentColor; }
 /* The last star runs empty from the top while the police see nobody. */
 .bc-hud-stars.is-losing .is-last .bc-hud-light { clip-path: inset(var(--gone, 0%) 0 0 0); }
+.bc-hud-gain { padding: 0 .3em; color: var(--bc-green); font-variant-numeric: tabular-nums; text-align: right; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
+.bc-hud-gain.is-out { color: #ff9a86; }
+.bc-hud-saved { color: var(--bc-soft); font-size: .85em; }
+.bc-hud-turn { display: flex; align-items: center; gap: .45em; border-inline-end: 3px solid #4d9be0; }
+.bc-hud-turn .bc-hud-icon { width: 1.7em; height: 1.7em; color: #8cc6f7; stroke-width: 2.4; }
+.bc-hud-turn strong { font: 900 1.25em var(--bc-display); white-space: nowrap; }
+.bc-hud-turn span { color: var(--bc-soft); font-size: .91em; }
+.bc-hud-subtitle small { display: block; margin-top: .15em; color: var(--bc-soft); font-size: .72em; }
+.bc-hud-care { display: block; color: #ff9a86; }
 .bc-hud-weapon { font-variant-numeric: tabular-nums; }
 .bc-hud-weapon.is-empty { color: #ff9a86; }
 .bc-hud-help { border-inline-start: 3px solid var(--bc-green); }
@@ -87,6 +96,8 @@
 .bc-hud-meter { display: flex; gap: 5px; align-items: center; color: var(--bc-green); font-size: .85em; }
 .bc-hud-mini .bc-hud-meter { margin: 4px 0 0; }
 .bc-hud-meter.bc-hud-armor { color: #aedbff; }
+.bc-hud-meter.bc-hud-breath { color: #f3d27a; }
+.bc-hud-meter.bc-hud-breath.is-out { color: #ff9a86; }
 .bc-hud-track { min-width: 20px; flex: 1; height: 5px; background: #495d70; }
 .bc-hud-track span { display: block; background: currentColor; height: 100%; }
 .bc-hud-meter-value { min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }

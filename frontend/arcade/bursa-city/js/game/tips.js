@@ -9,6 +9,9 @@ const move = () => ({ pad: 'Left stick', touch: 'The left side of the screen' }[
 const look = () => ({ pad: 'the right stick', touch: 'the right side' }[G.input.device] ?? 'the mouse');
 /** What to press. */
 const by = (action) => (G.input.device === 'touch' ? `the ${key(action)} button` : key(action));
+/** Whoever walks off instead of taking the first job is shown the city all the same, a minute later. */
+let born = 0;
+const settled = () => done('k01') || G.time - born > 60;
 const near = (p, r) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) < r;
 const fought = () => [...G.combat.fights.values()].some((f) => f.target === G.player);
 const armed = () => Object.keys(G.combat.weapons).length > 1;
@@ -18,26 +21,26 @@ const start = (text) => text[0].toUpperCase() + text.slice(1);
 const TIPS = [
   { id: 'walk', early: true, when: feet, mark: () => ({ ...G.player.pos }), ok: (p) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) > 3,
     text: () => `${move()} walks, ${look()} looks around. Hold ${by('sprint')} to run.` },
-  { id: 'work', when: () => feet() && !done('k01') && !G.missions.active && near(G.places.kerem_home, 90), ok: () => G.missions.active || done('k01'), long: 40,
+  { id: 'work', when: () => feet() && G.state.flags.tip_walk && !done('k01') && !G.missions.active && near(G.places.kerem_home, 90), ok: () => G.missions.active || done('k01'), long: 40,
     text: () => 'Talk to Nermin in the light by the door.' },
   { id: 'star', early: true, when: () => G.police.level > 0, ok: () => !G.police.level, long: 18,
     text: () => 'Get out of sight and out of the blue ring on the map: the stars drain one by one. Another car helps.' },
   { id: 'fight', early: true, when: () => feet() && fought(), ok: () => !fought(), long: 16,
     text: () => `Hold ${by('block')} to block, ${by('block')} + ${key('jump')} steps aside. Raise your guard just as the blow comes: he staggers, and your next one is a hook.` },
   { id: 'gun', early: true, when: () => feet() && G.combat.gun, ok: () => G.input.hit('attack') && G.input.down('aim'), long: 12,
-    text: () => `Hold ${key('aim')} to aim: the view turns to whoever comes at you. ${key('attack')} fires, ${key('reload')} changes the magazine.` },
+    text: () => `Hold ${key('aim')} to aim: the view turns to whoever comes at you. ${key('attack')} fires, ${key('reload')} changes the magazine${G.input.device === 'keys' ? ', the wheel changes the weapon' : ''}.` },
   { id: 'drive', early: true, when: () => G.player.vehicle && G.player.state !== 'foot', mark: () => ({ ...G.player.pos }), ok: (p) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) > 60,
     text: () => (G.input.device === 'keys' ? `${key('forward')} drives, ${key('back')} brakes and reverses, ${key('handbrake')} throws the tail round corners.` : G.input.device === 'pad' ? 'RT drives, LT brakes and reverses, B throws the tail round a corner.' : 'Pedals on the right, steering on the left.') },
-  { id: 'behind', when: () => G.player.vehicle && G.state.flags.tip_drive && G.input.device !== 'touch', ok: () => !G.player.vehicle || G.input.hit('crouch'), long: 8,
+  { id: 'behind', when: () => G.player.vehicle && G.state.flags.tip_drive, ok: () => !G.player.vehicle || G.input.hit('crouch'), long: 8,
     text: () => `Hold ${by('crouch')} at the wheel to look behind you.` },
-  { id: 'cabin', when: () => G.player.vehicle && (G.state.flags.tip_behind || (G.input.device === 'touch' && G.state.flags.tip_drive)), ok: () => !G.player.vehicle || G.input.hit('radio'), long: 9,
+  { id: 'cabin', when: () => G.player.vehicle && G.state.flags.tip_behind, ok: () => !G.player.vehicle || G.input.hit('radio'), long: 9,
     text: () => `${start(by('radio'))} changes the station, ${by('horn')} sounds the horn, ${by('enter')} gets you out.` },
   { id: 'hurt', early: true, when: () => feet() && G.player.health > 0 && G.player.health < 45 && !G.police.level, ok: () => G.player.health >= 45, long: 8,
     text: () => 'You are hurt. Food from a bakery, a grocer or a kebab shop puts you right.' },
-  { id: 'phone', when: () => done('k01') && !G.missions.active, ok: () => G.phone.shown,
+  { id: 'phone', when: () => settled() && !G.missions.active, ok: () => G.phone.shown,
     text: () => `Take out your phone with ${by('phone')}: contacts, jobs, the news and the camera are in it.` },
-  { id: 'map', when: () => done('k01') && !G.missions.active && G.state.flags.tip_phone, ok: () => G.map.isOpen,
-    text: () => (G.input.device !== 'keys' ? 'The map is in the pause menu. Mark a place on it and the way is drawn.' : `Open the map with ${by('map')}. Mark a place on it and the way is drawn.`) },
+  { id: 'map', when: () => settled() && !G.missions.active && G.state.flags.tip_phone, ok: () => G.map.isOpen,
+    text: () => (G.input.device !== 'keys' ? 'The map is in the pause menu. Mark a place on it and arrows on the road lead you there.' : `Open the map with ${by('map')}. Click a place on it: at the wheel, arrows on the road lead you there.`) },
   { id: 'car', when: () => feet() && G.state.flags.tip_map && !G.missions.active, ok: () => G.player.vehicle,
     text: () => `Stand beside any vehicle and press ${by('enter')} to take it. Somebody may see you.` },
   { id: 'armed', when: () => feet() && G.state.flags.tip_walk && !G.missions.active && !armed() && near(G.places.weapons, 260), ok: () => armed() || near(G.places.weapons, 6), long: 12,
@@ -48,7 +51,10 @@ const TIPS = [
 
 export function installTips() {
   let tip = null, since = 0, start, mine = '';
-  const drop = () => (tip = null);
+  const drop = () => {
+    tip = null;
+    born = G.time;
+  };
   const clear = (id) => {
     if (!G.state?.flags) return;
     if (tip?.id === id) {

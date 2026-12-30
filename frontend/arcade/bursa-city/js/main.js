@@ -7,6 +7,7 @@ import './gfx/shading.js';
 import { Sky } from './gfx/sky.js';
 import { Post } from './gfx/post.js';
 import { marker, pointer, updateMarkers } from './gfx/marker.js';
+import { updateRoadline } from './gfx/roadline.js';
 import { City } from './world/index.js';
 import { Models } from './veh/models.js';
 import { Vehicles } from './veh/vehicles.js';
@@ -425,6 +426,7 @@ function simulate(dt) {
   G.cockpit.update(dt);
   G.city.update(dt);
   updateMarkers();
+  updateRoadline();
   if (G.mode === 'title' || LOOK) return;
   hints();
   const fx = G.post.fx;

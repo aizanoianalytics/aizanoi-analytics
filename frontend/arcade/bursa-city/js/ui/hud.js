@@ -2,6 +2,7 @@ import { G, clamp, money } from '../core/g.js';
 import { CAST } from '../data/cast.js';
 import { RADIO } from '../data/radio.js';
 import { pixels, side as fromSide } from '../game/feel.js';
+import { metres } from '../game/guide.js';
 
 const art = {
   star: 'M12 2l3.05 6.18 6.82.99-4.94 4.81 1.17 6.79L12 17.56l-6.1 3.21 1.17-6.79-4.94-4.81 6.82-.99z',
@@ -12,6 +13,11 @@ const art = {
   clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 3v6l4 2',
   mark: 'M12 21c-3-4-7-7-7-12a7 7 0 1 1 14 0c0 5-4 8-7 12zM12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   phone: 'M6 2h12v20H6zM10 18h4',
+  breath: 'M13 2 5 14h6l-1 8 8-12h-6z',
+  left: 'M9 5 4 10l5 5M4 10h9a5 5 0 0 1 5 5v5',
+  right: 'M15 5l5 5-5 5m5-5h-9a5 5 0 0 0-5 5v5',
+  back: 'M9 4 4 9l5 5M4 9h10a5 5 0 0 1 0 11H9',
+  straight: 'M12 21V4M6 10l6-6 6 6',
   cross: 'M12 2v5m0 10v5M2 12h5m10 0h5m-10-1v2',
 };
 const weather = { clear: 'Clear', fair: 'Fair', overcast: 'Overcast', drizzle: 'Drizzle', rain: 'Rain',
@@ -92,6 +98,10 @@ export function createUI(root = document.body) {
   side.append(helpBox, notices);
   const dash = el('div', 'bc-hud-dash');
   const balance = box('money');
+  const gain = el('div', 'bc-hud-gain');
+  gain.setAttribute('aria-hidden', 'true');
+  const saved = box('saved');
+  saved.textContent = 'Saved';
   const stars = box('stars');
   const starIcons = Array.from({ length: 5 }, () => {
     // The outline, and the light in it that runs out while nobody sees the player.
@@ -108,7 +118,7 @@ export function createUI(root = document.body) {
   const time = box('time');
   const clock = el('span');
   time.append(icon('clock'), clock);
-  dash.append(balance, stars, weapon, time);
+  dash.append(balance, gain, stars, weapon, time, saved);
   const bannerBox = box('banner');
   const bannerTitle = el('strong');
   const bannerSub = el('span');
@@ -120,8 +130,14 @@ export function createUI(root = document.body) {
   const mapCtx = map.getContext('2d');
   const health = meter('Health', 'health');
   const armor = meter('Armour', 'armor');
-  mini.append(map, health.node, armor.node);
+  const breath = meter('Breath', 'breath');
+  mini.append(map, health.node, armor.node, breath.node);
   const drive = el('div', 'bc-hud-drive');
+  const turn = box('turn');
+  const turnIcon = icon('straight');
+  const turnFar = el('strong');
+  const turnTo = el('span');
+  turn.append(turnIcon, turnFar, turnTo);
   const place = box('place');
   const street = el('strong');
   const district = el('span');
@@ -132,8 +148,9 @@ export function createUI(root = document.body) {
   const speed = box('speed');
   const kmh = el('strong');
   const gear = el('span');
-  speed.append(kmh, gear);
-  drive.append(place, radio, speed);
+  const care = el('span', 'bc-hud-care');
+  speed.append(kmh, gear, care);
+  drive.append(turn, place, radio, speed);
   const captions = el('div', 'bc-hud-captions');
   const subtitleBox = box('subtitle');
   subtitleBox.setAttribute('aria-live', 'polite');
@@ -149,8 +166,20 @@ export function createUI(root = document.body) {
     interaction.blur();
     G.input?.tap?.(asks);
   });
+  // What the key does right here (a counter, somebody to talk to) stands in the middle as well, not among the tips.
+  const ask = box('prompt', 'button');
+  ask.classList.add('bc-hud-ask');
+  ask.type = 'button';
+  const askKey = el('kbd');
+  const askText = el('span');
+  ask.append(askKey, askText);
+  ask.addEventListener('click', () => {
+    sound('click');
+    ask.blur();
+    G.input?.tap?.('interact');
+  });
   const bars = el('div', 'bc-hud-bars');
-  captions.append(bars, interaction, goal, subtitleBox);
+  captions.append(bars, interaction, ask, goal, subtitleBox);
   const choiceBox = el('section', 'bc-hud-choice');
   choiceBox.setAttribute('aria-label', 'Dialogue choices');
   const cross = el('div', 'bc-hud-cross');
@@ -167,10 +196,11 @@ export function createUI(root = document.body) {
   grid.append(side, dash, bannerBox, mini, captions, drive, choiceBox);
   shell.append(damage, low, hurtArc, boxTop, boxBottom, grid, cross, black);
   root.append(shell);
-  for (const node of [helpBox, stars, bannerBox, place, radio, speed, subtitleBox, goal, interaction, choiceBox, cross, hurtArc, low]) show(node, false);
+  for (const node of [gain, saved, breath.node, turn, helpBox, stars, bannerBox, place, radio, speed, subtitleBox, goal, interaction, ask, choiceBox, cross, hurtArc, low]) show(node, false);
 
   let now = 0;
   let hintUntil = 0;
+  let asking = '';
   let said = '';
   let subUntil = 0;
   let bannerUntil = 0;
@@ -183,6 +213,9 @@ export function createUI(root = document.body) {
   let lastDistrict;
   let shownBalance;
   let lastMoney;
+  let gained = { sum: 0, until: 0 };
+  let savedUntil = 0;
+  let lastTurn = '';
   let lastMinute;
   let lastWeather;
   let lastWeapon;
@@ -252,6 +285,17 @@ export function createUI(root = document.body) {
     show(low, live && lowTime > 0 && lowTime < 10);
   }
   G.on('radio:set', tune);
+  // What came in or went out, and for what: several sums in a moment are added up.
+  G.on('money', ({ amount, reason }) => {
+    if (!amount) return;
+    if (now > gained.until || amount > 0 !== gained.sum > 0) gained.sum = 0;
+    gained.sum += amount;
+    gained.until = now + 3.2;
+    text(gain, `${gained.sum > 0 ? '+' : ''}${money(gained.sum)}${reason ? ` · ${reason}` : ''}`);
+    gain.classList.toggle('is-out', gained.sum < 0);
+  });
+  G.on('saved', ({ slot }) => { if (!slot) savedUntil = now + 2.2; });
+  for (const event of ['newGame', 'load']) G.on(event, () => { gained = { sum: 0, until: 0 }; });
 
   function finish(index) {
     if (!active) return;
@@ -348,7 +392,8 @@ export function createUI(root = document.body) {
   function update(dt = 0) {
     now += dt;
     for (let i = stack.length - 1; i >= 0; i--) if (now >= stack[i].until) stack.splice(i, 1)[0].node.remove();
-    show(helpBox, shown && now < hintUntil);
+    show(helpBox, shown && !asking && now < hintUntil);
+    show(ask, shown && !!asking && now < hintUntil);
     show(subtitleBox, G.settings?.subtitles !== false && now < subUntil);
     show(bannerBox, shown && now < bannerUntil);
     if (active && (G.paused || blocked())) active.until += dt;
@@ -383,6 +428,24 @@ export function createUI(root = document.body) {
     lastStation = car?.radioStation;
     show(radio, now < radioUntil);
     show(speed, !!car);
+    show(gain, now < gained.until);
+    show(saved, now < savedUntil);
+    show(breath.node, !car && (player?.stamina ?? 1) < 0.96);
+    breath.set(player?.stamina ?? 1);
+    breath.node.classList.toggle('is-out', !!player?.tired);
+    const way = car && car.driver === player ? G.map?.guide?.() : null;
+    show(turn, !!way);
+    if (way) {
+      // "In 80 m to the right"; far from the next corner only what is left of the way.
+      const said = way.turn === 'back' ? 'Turn around' : metres(way.d);
+      const line = `${way.turn}|${said}|${way.street}`;
+      if (line !== lastTurn) {
+        lastTurn = line;
+        turnIcon.firstChild.setAttribute('d', art[way.turn === 'arrive' ? 'mark' : way.turn]);
+        text(turnFar, said);
+        text(turnTo, way.street);
+      }
+    }
     show(gear, car?.id !== 'bicycle');
     if (car) {
       const g = car.engine?.gear;
@@ -392,6 +455,10 @@ export function createUI(root = document.body) {
         text(gear, `Gear ${g < 0 ? 'R' : g === 0 ? 'N' : g ?? '–'}`);
         lastGear = g;
       }
+      // Only what asks for something: a garage or a pump.
+      const worry = car.health < 35 && !car.bike ? 'Badly damaged' : car.fuelLitres / car.fuelCapacity < 0.1 && car.id !== 'bicycle' ? 'Fuel low' : '';
+      show(care, !!worry);
+      if (worry) text(care, worry);
     }
     if (player?.pos && now >= nextPlace) {
       nextPlace = now + .22;
@@ -476,9 +543,10 @@ export function createUI(root = document.body) {
     },
     /** The notices go at once: another game begins. */
     dismiss() { for (const { node } of stack.splice(0)) node.remove(); },
-    subtitle(who, message, seconds = 4) {
+    subtitle(who, message, seconds = 4, hint = '') {
       const name = who?.name ?? CAST[who]?.name ?? (typeof who === 'string' ? who : '');
       text(subtitleBox, message ? `${name ? `${name}: ` : ''}${message}` : '');
+      if (message && hint) subtitleBox.append(el('small', '', hint));
       subUntil = message ? now + seconds : now;
       show(subtitleBox, !!message && G.settings?.subtitles !== false);
     },
@@ -487,13 +555,20 @@ export function createUI(root = document.body) {
     objective(message) { text(goal, message || ''); show(goal, !!message); },
     /** What the help box says at the moment. */
     get helping() { return now < hintUntil ? said : ''; },
+    /** Is there something the interact key does right here? */
+    get asking() { return now < hintUntil && !!asking; },
     help(message, seconds = 5) {
       said = message || '';
       // Texts say Interact; the player reads the key that does it.
       const key = (word) => G.input?.label?.(word.toLowerCase());
-      text(helpBox, (message || '').replace(/\b(Hold |Press |press )?(Interact|Camera(?= or Interact))\b/g, (all, verb, word) => (key(word) ? `${verb ?? ''}${key(word)}` : all)));
+      asking = said.match(/^Interact(?::|\s{2,})\s*(.+)$/)?.[1] ?? '';
+      if (asking) {
+        text(askKey, key('Interact') || 'E');
+        text(askText, asking);
+      } else text(helpBox, (message || '').replace(/\b(Hold |Press |press )?(Interact|Camera(?= or Interact))\b/g, (all, verb, word) => (key(word) ? `${verb ?? ''}${key(word)}` : all)));
       hintUntil = message ? now + seconds : now;
-      show(helpBox, !!message && shown);
+      show(helpBox, !!message && shown && !asking);
+      show(ask, !!asking && shown);
     },
     banner(title, sub, { color } = {}) {
       text(bannerTitle, title || '');

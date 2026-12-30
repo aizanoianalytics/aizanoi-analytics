@@ -17,6 +17,7 @@ const at = new THREE.Vector3();
 const spot = new THREE.Vector3();
 const tilt = new THREE.Matrix4();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const NEAR = [2.3, 3.3, 5]; // metres behind who walks
 const WALL = 0.36; // what the eye keeps free on either side
 
 export class Camera {
@@ -311,7 +312,10 @@ export class Camera {
       if (Math.abs(off) < 2.2) this.yaw = wrap(this.yaw + off * (1 - Math.exp(-1.1 * dt)));
     }
     this.want = this.want ?? 3.3;
-    if (G.input.turn && G.mode === 'play') this.want = clamp(this.want + G.input.turn * 0.4, 1.8, 6);
+    // With something in the pockets the wheel changes that; the camera key goes through three distances.
+    const wheel = Object.keys(G.combat?.weapons ?? {}).length > 1 ? 0 : G.input.turn;
+    if (G.input.hit('camera') && p.free && !G.missions?.active && !G.activities?.run && G.collect?.target?.kind !== 'cat') this.want = NEAR.find((d) => d > this.want + 0.1) ?? NEAR[0];
+    if (wheel && G.mode === 'play') this.want = clamp(this.want + wheel * 0.4, 1.8, 6);
     this.boom(aim ? 1.35 : down ? 4.4 : this.want + (p.speed > 4.5 ? 0.5 : 0), this.side, dt, 0.35, !aim);
     this.fov = damp(this.fov, aim ? G.settings.fov - 17 : G.settings.fov + (p.speed > 4.5 ? 4 : 0), 8, dt);
     this.lens(this.fov);

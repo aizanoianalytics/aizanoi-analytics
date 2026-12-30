@@ -2,7 +2,7 @@
 import { G, clamp, damp, dampAngle, rnd, wrap } from '../core/g.js';
 import { SURF } from '../world/data.js';
 import { Person, blocked, doorPoint } from './person.js';
-import { PLAYER, taken as worn } from '../game/tough.js';
+import { PLAYER, breathe, taken as worn } from '../game/tough.js';
 
 const OUTFITS = { default: 0, sport: 1, smart: 2 };
 const NAMES = { kerem: 'Kerem', defne: 'Defne' };
@@ -284,6 +284,7 @@ export class Player extends Person {
     let push = Math.min(1, Math.hypot(x, y));
     let dir = push > 0.05 ? yaw + Math.atan2(-x, y) : this.heading;
     let want = 0;
+    let sprint = false;
     const aim = free && !!G.cam.aiming;
     if (free) {
       if (i.hit('walk')) this.walking = !this.walking;
@@ -298,14 +299,13 @@ export class Player extends Person {
       push = 1;
       want = 2.6;
     } else if (push > 0.05) {
-      const sprint = i.down('sprint') && !aim && !this.load && this.stamina > 0.02 && !this.tired;
+      sprint = i.down('sprint') && !aim && !this.load && this.stamina > 0.02 && !this.tired;
       if (sprint) this.crouching = false;
       want = aim ? PACE.aim : this.crouching ? PACE.crouch : sprint ? PACE.sprint : this.walking ? PACE.walk : PACE.jog;
       // Half a stick is a stroll.
       if (push < 0.95 && !sprint) want = Math.min(want, PACE.walk + (want - PACE.walk) * clamp((push - 0.45) / 0.5, 0, 1));
-      this.stamina = clamp(this.stamina + (sprint ? -0.085 : 0.05) * dt, 0, 1);
     }
-    if (!push) this.stamina = clamp(this.stamina + 0.14 * dt, 0, 1);
+    this.stamina = breathe(this.stamina, push > 0.05, sprint, dt);
     if (this.stamina <= 0.02) this.tired = true;
     else if (this.stamina > 0.25) this.tired = false;
 
@@ -481,10 +481,10 @@ export class Player extends Person {
     const foot = this.state === 'foot';
     if (c && this.free && foot) {
       ARMS.forEach((id, n) => i.hit(`weapon${n + 1}`) && c.select(id));
-      if (i.hit('next')) {
-        const have = ARMS.filter((id) => c.weapons[id]);
-        c.select(have[(have.indexOf(c.weapon) + 1) % have.length]);
-      }
+      const have = ARMS.filter((id) => c.weapons[id]);
+      // The wheel goes through what he carries; with bare hands only it moves the camera instead.
+      const turn = i.hit('next') ? 1 : have.length > 1 ? Math.sign(i.turn) : 0;
+      if (turn) c.select(have[(have.indexOf(c.weapon) + turn + have.length) % have.length]);
     }
     const weapon = c?.weapon ?? 'fists';
     const phone = foot && !!G.phone?.shown;

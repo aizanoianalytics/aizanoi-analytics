@@ -157,7 +157,7 @@ export class JobRun {
       const now = G.state?.waypoint;
       // A waypoint the player has set or cleared meanwhile stays as it is.
       if (hidden || now?.x !== ours?.x || now?.z !== ours?.z) return;
-      if (before) G.map?.route?.(before.x, before.z);
+      if (before) G.map?.route?.(before.x, before.z, before.name);
       else G.map?.clearRoute?.();
     });
     try {

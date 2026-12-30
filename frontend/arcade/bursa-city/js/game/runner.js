@@ -16,6 +16,8 @@ const point = (p) => ({ ...(typeof p === 'string' ? G.places[p] : p) });
 const ceil = (p) => p.y ?? G.world.height(p.x, p.z);
 const close = (a, b, r) => dist(a, b) <= r && Math.abs(ceil(a) - ceil(b)) < 6;
 const xyz = (p, y) => [p.x, ceil(p) + y, p.z];
+/** Seconds of holding the key that end a whole talk. */
+const HOLD = 0.7;
 const skipLine = () => G.input.hit('interact') || G.input.hit('attack');
 const inBounds = (x, z) => inCity(x, z);
 const surfaceIs = (s, name) => s === name || s === SURF[name];
@@ -489,13 +491,13 @@ class Run {
     return best;
   }
 
-  async line(who, text, scope = this.scope, phone = false, skip = skipLine, shot) {
+  async line(who, text, scope = this.scope, phone = false, skip = skipLine, shot, hint) {
     scope.guard();
     const name = typeof who === 'string' ? CAST[who]?.name ?? who : who.name;
     const time = Math.max(1.6, [...text].length / 14 + 0.7);
     const clear = scope.own(() => G.ui.subtitle('', '', 0));
     try {
-      G.ui.subtitle(phone ? `${name} (phone)` : name, text, time);
+      G.ui.subtitle(phone ? `${name} (phone)` : name, text, time, hint);
       const wait = scope.wait(time, skip);
       if (shot) {
         const camera = scope.watch(G.cam.shot(shot), skip);
@@ -531,11 +533,20 @@ class Run {
     G.ui.help('', 0);
     const unlock = this.lock();
     this.talking++;
+    // One press is the next line; held, it ends the talk.
+    let since = null;
+    let hurry = false;
+    const skip = () => {
+      if (!G.input.down('interact')) since = null;
+      else if (G.time - (since ??= G.time) > HOLD) hurry = true;
+      return hurry || skipLine();
+    };
     let release;
     try {
       let listener = G.player;
       for (const [who, text] of lines) {
         scope.guard();
+        if (hurry) break;
         const speaker = this.actor(who);
         const other = speaker === G.player
           ? (listener !== G.player ? listener : lines.map(([w]) => this.actor(w)).find((a) => a && a !== G.player))
@@ -558,7 +569,7 @@ class Run {
         }
         const phone = !shot && (speaker !== G.player || !other || !close(other.pos, G.player.pos, 18));
         if (speaker && speaker !== G.player) speaker.talking = G.time + clamp(text.length * 0.055, 1.6, 5);
-        await this.line(who, text, scope, phone, skipLine, shot);
+        await this.line(who, text, scope, phone, skip, shot, `${this.key('interact')} next · hold to skip`);
         listener = speaker && close(speaker.pos, G.player.pos, 12) ? speaker : G.player;
       }
     } finally {
@@ -585,7 +596,7 @@ class Run {
     return this.scope.own(() => {
       const now = G.state.waypoint;
       if (now && (now.x !== p.x || now.z !== p.z)) return;
-      if (before) G.map.route(before.x, before.z);
+      if (before) G.map.route(before.x, before.z, before.name);
       else G.map.clearRoute();
     });
   }

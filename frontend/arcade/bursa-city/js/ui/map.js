@@ -3,6 +3,7 @@ import { inCity } from '../world/bounds.js';
 import { G, clamp } from '../core/g.js';
 import { el, installStyle } from './hud.js';
 import { publicPlace } from '../world/names.js';
+import { ahead, arrived, left, metres, nextTurn, snap } from '../game/guide.js';
 
 const paper = '#eee3ca';
 const margin = '#d8c8a7';
@@ -321,6 +322,7 @@ export function createMap(world) {
   const direction = new G.THREE.Vector3();
   let overlay = null;
   let localTarget = null, target = null, lastOrigin = null;
+  let hint = null, hintAt = -Infinity;
   let routeLine = [], progress = null, nextCheck = -Infinity, nextSearch = -Infinity;
 
   function blip({ x, z, icon, color, label, follow, category } = {}) {
@@ -336,7 +338,9 @@ export function createMap(world) {
   function syncTarget() {
     const next = point(G.state ? G.state.waypoint : localTarget);
     if ((!next && !target) || (next && target && next.x === target.x && next.z === target.z)) return;
-    target = next ? { x: next.x, z: next.z } : null;
+    target = next ? { x: next.x, z: next.z, name: next.name } : null;
+    hint = null;
+    hintAt = -Infinity;
     routeLine = [];
     progress = null;
     lastOrigin = null;
@@ -350,6 +354,15 @@ export function createMap(world) {
     const now = performance.now();
     if (now < nextCheck) return;
     nextCheck = now + 100;
+    // There: the pin the player set himself has done its work. Missions and shifts take theirs away themselves.
+    if (!G.missions?.active && !G.activities?.run && G.mode === 'play' && 
+        (arrived(Math.hypot(p.x - target.x, p.z - target.z), !!G.player?.vehicle) || G.player?.vehicle && progress?.d2 < 100 && left(routeLine, progress) < 6)) {
+      const { name } = target;
+      clearRoute();
+      G.audio?.ui?.('ok');
+      G.ui?.notify?.(name ? `${name}.` : 'You have reached your pin.', { title: 'You are there', seconds: 3 });
+      return;
+    }
     if (routeLine.length > 1) progress = nearestSegment(routeLine, p, Math.max(0, (progress?.index ?? 0) - 1));
     const moved = lastOrigin && Math.hypot(p.x - lastOrigin.x, p.z - lastOrigin.z) > 32;
     const far = progress ? progress.d2 > 30 ** 2 : moved;
@@ -361,9 +374,9 @@ export function createMap(world) {
     progress = routeLine.length > 1 ? nearestSegment(routeLine, p, 0) : null;
   }
 
-  function route(x, z) {
+  function route(x, z, name) {
     if (!Number.isFinite(x) || !Number.isFinite(z)) return;
-    localTarget = { x: clamp(x, x0, x1), z: clamp(z, z0, z1) };
+    localTarget = { x: clamp(x, x0, x1), z: clamp(z, z0, z1), ...(name ? { name } : {}) };
     if (G.state) G.state.waypoint = { ...localTarget };
     syncTarget();
     update();
@@ -373,6 +386,19 @@ export function createMap(world) {
     localTarget = null;
     if (G.state) G.state.waypoint = null;
     syncTarget();
+  }
+
+  /** What the driver has to do next: { d, turn, street, rest }, worked out a few times a second. */
+  function guide() {
+    if (!target || !progress || progress.d2 > 40 ** 2) return null;
+    const now = performance.now();
+    if (now < hintAt) return hint;
+    hintAt = now + 250;
+    const v = G.player?.vehicle;
+    const next = nextTurn(routeLine, progress, { heading: v ? v.heading : null });
+    const at = ahead(routeLine, progress, next.d + (next.turn === 'arrive' ? 0 : 18));
+    hint = { ...next, rest: left(routeLine, progress), street: next.turn === 'arrive' ? target.name ?? '' : (G.world ?? world).street?.(at.x, at.z) ?? '' };
+    return hint;
   }
 
   function mapGeometry(ctx, scale, angle, x, z, w, h) {
@@ -529,6 +555,7 @@ export function createMap(world) {
     const busy = [];
     const seen = new Set();
     const reserved = [];
+    const spots = (view.spots = []); // what a tap may land on
     const captions = []; // written once every marker has its place, so none covers a name
     const visible = (q, pad = 10) => q.x >= pad && q.x <= w - pad && q.y >= pad && q.y <= h - pad;
     function text(name, q, { angle = 0, tone = ink, font = '600 11px system-ui, sans-serif' } = {}) {
@@ -558,6 +585,7 @@ export function createMap(world) {
       if (p.angle !== undefined) arrow(ctx, q.x, q.y, p.angle, 7, color);
       else glyph(ctx, q.x, q.y, color, style?.[2], p.category === 'missions' ? 9 : style ? 7 : 3);
       reserved.push(q);
+      if (p.label && p.angle === undefined) spots.push({ x: q.x, y: q.y, at: p, name: p.label });
       const r = style || p.angle !== undefined ? 7 : 3;
       busy.push({ a: q.x - r, b: q.y - r, c: q.x + r, d: q.y + r });
       if (p.label && (important || zoom >= 2.1)) captions.push(() => {
@@ -576,7 +604,7 @@ export function createMap(world) {
     if (zoom < 1.4) districts();
     if (target) {
       const q = project(target);
-      if (visible(q, 8)) { waypointPin(ctx, q.x, q.y); reserved.push(q); text('Waypoint', { x: q.x, y: q.y - 16 }, { tone: blue }); }
+      if (visible(q, 8)) { waypointPin(ctx, q.x, q.y); reserved.push(q); spots.push({ ...q, pin: true }); text(target.name ?? 'Waypoint', { x: q.x, y: q.y - 16 }, { tone: blue }); }
     }
     if (player) {
       const q = project(player);
@@ -648,6 +676,16 @@ export function createMap(world) {
     hold(view, view.x + (x - view.w / 2) * shift, view.z + (y - view.h / 2) * shift);
   }
 
+  /** A pin where the sheet was tapped: on the marker there if there is one, and off again on a second tap. */
+  function pin(view, x = view.w / 2, y = view.h / 2) {
+    const spot = snap(view.spots ?? [], x, y);
+    G.audio?.ui?.('click');
+    if (spot?.pin) return clearRoute();
+    const scale = fullScale(view);
+    if (spot) route(spot.at.x, spot.at.z, spot.name);
+    else route(view.x + (x - view.w / 2) / scale, view.z + (y - view.h / 2) / scale);
+  }
+
   function centerPlayer(view) {
     const pos = point(G.player?.pos) ?? center;
     hold(view, pos.x, pos.z);
@@ -705,7 +743,7 @@ export function createMap(world) {
     if (dx || dz) pan(view, dx * dt * 330, dz * dt * 330);
     const factor = axes(axisZoom, pad?.axes[3]);
     if (factor) zoom(view, Math.exp(-factor * dt * 1.65));
-    if (edge.has('ok')) route(view.x, view.z);
+    if (edge.has('ok')) pin(view);
     if (edge.has('interact')) clearRoute();
   }
 
@@ -752,7 +790,7 @@ export function createMap(world) {
     button(tools, 'Zoom in', () => zoom(view, 1.35));
     button(tools, 'Zoom out', () => zoom(view, 1 / 1.35));
     button(tools, 'Find player', () => { view.zoom = Math.max(2, view.zoom); centerPlayer(view); });
-    button(tools, 'Set waypoint', () => route(view.x, view.z));
+    button(tools, 'Set waypoint', () => pin(view));
     button(tools, 'Clear waypoint', clearRoute);
     if (!parent) button(tools, 'Close map', close);
     else {
@@ -792,7 +830,7 @@ export function createMap(world) {
       if (directions[key]) view.keys.add(directions[key]);
       else if (key === '+' || key === '=') zoom(view, 1.22);
       else if (key === '-' || key === '_') zoom(view, 1 / 1.22);
-      else if (key === 'Enter' || key === ' ') { if (!event.repeat) route(view.x, view.z); }
+      else if (key === 'Enter' || key === ' ') { if (!event.repeat) pin(view); }
       else if (key === 'Delete' || key === 'Backspace') clearRoute();
       else if (key === 'Home') centerPlayer(view);
       else return;
@@ -825,7 +863,7 @@ export function createMap(world) {
           lastPaint = now;
         }
       }
-      const info = target ? (progress ? 'Waypoint set.' : 'Waypoint set · no road route.') : 'No waypoint.';
+      const info = target ? `${target.name ?? 'Waypoint'} · ${progress ? `${metres(left(routeLine, progress))} by road` : 'no road route'}. Tap it again to take it off.` : 'No waypoint.';
       if (status.textContent !== info) status.textContent = info;
       view.raf = requestAnimationFrame(tick);
     }
@@ -869,8 +907,8 @@ export function createMap(world) {
     const end = (event) => {
       if (!fingers.delete(event.pointerId)) return;
       if (!multi && !drag?.moved && event.type === 'pointerup' && view.w) {
-        const p = at(event), scale = fullScale(view);
-        route(view.x + (p.x - view.w / 2) / scale, view.z + (p.y - view.h / 2) / scale);
+        const p = at(event);
+        pin(view, p.x, p.y);
       }
       if (!fingers.size) drag = null;
     };
@@ -897,5 +935,5 @@ export function createMap(world) {
     }
   }
 
-  return { blips, blip, route, clearRoute, update, draw, open, close, get isOpen() { return !!overlay; } };
+  return { blips, blip, route, clearRoute, update, draw, open, close, guide, get target() { return target; }, get line() { return progress && { line: routeLine, at: progress }; }, get isOpen() { return !!overlay; } };
 }

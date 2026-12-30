@@ -907,7 +907,9 @@ export class Transit {
       act = () => (hubs.length ? this.fastTravel(pos, hubs) : this.hail(pos, 'taxi', true));
     }
     if (!text && rail?.hint) { text = rail.hint; free = true; }
-    if (!text && !G.shops?.hintId && !G.activities?.active && (!this.calling || this.calling.phase !== 'pickup' && this.calling.phase !== 'wait')) {
+    // Only for somebody who stands at the kerb and waits, not for everybody who walks along a street or up to a car.
+    this.idle = (p.speed ?? 0) > 0.4 ? 0 : (this.idle ?? 0) + dt;
+    if (!text && this.idle > 0.9 && !G.ui?.asking && !G.vehicles?.reach?.(pos.x, pos.z, pos.y, 2.6) && !G.shops?.hintId && !G.activities?.active && (!this.calling || this.calling.phase !== 'pickup' && this.calling.phase !== 'wait')) {
       const n = this.world.nearestRoad(pos.x, pos.z, mainRoad);
       const sf = this.world.surface(pos.x, pos.z);
       if (n && n.d > n.road.width / 2 - 0.4 && n.d < n.road.width / 2 + 6.5 && sf !== 0 && sf !== 4 && sf !== 10) {

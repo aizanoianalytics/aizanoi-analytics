@@ -546,7 +546,7 @@ export class Shops {
       G.combat.select(id);
     }, reply);
     this.row('Wooden bat', armed.bat ? 'Already purchased.' : 'Puts most people on the ground in a few blows.', GOODS.bat,
-      buy(GOODS.bat, 'Wooden bat', 'bat', 0, 'Bat bought. The number keys change what you hold.'), !!armed.bat);
+      buy(GOODS.bat, 'Wooden bat', 'bat', 0, 'Bat bought. The mouse wheel or the number keys change what you hold.'), !!armed.bat);
     this.row('Compact pistol', armed.pistol ? 'Already purchased.' : 'With 24 rounds. Pointing it at people brings the police.', GOODS.pistol,
       buy(GOODS.pistol, 'Compact pistol', 'pistol', 24, 'Pistol bought. Hold aim to raise it, attack to fire.'), !!armed.pistol);
     this.row('Pistol rounds · 24', armed.pistol ? `You have ${armed.pistol.ammo ?? 0}.` : 'Pistol required.', GOODS.rounds,

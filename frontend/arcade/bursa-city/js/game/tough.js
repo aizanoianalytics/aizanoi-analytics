@@ -7,4 +7,11 @@ export const OWN = 1.35;
 /** Seconds a burning car leaves to get out. */
 export const BURN = [12, 16];
 
+/**
+ * Breath, as shares of the whole a second: a sprint of some forty seconds, back again within a few seconds of standing. The
+ * city is to be crossed on foot, not in gasps.
+ */
+export const BREATH = { sprint: 0.026, move: 0.08, rest: 0.22 };
+export const breathe = (left, moving, sprinting, dt) => Math.max(0, Math.min(1, left + (sprinting ? -BREATH.sprint : moving ? BREATH.move : BREATH.rest) * dt));
+
 export const taken = (amount, toughness) => amount / toughness;

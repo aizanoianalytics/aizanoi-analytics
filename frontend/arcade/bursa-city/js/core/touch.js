@@ -11,7 +11,7 @@ const CAR = [
 ];
 const TOP = [['pause', 'Menu'], ['phone', 'Phone'], ['switch', 'Swap'], ['camera', 'View']];
 /** What is written on the button for an action, for the texts that say which one to press. */
-export const touchName = (action) => [...(G.player?.vehicle ? CAR : FOOT), ...TOP].find(([a]) => a === action)?.[1]
+export const touchName = (action) => (action === 'crouch' && G.player?.vehicle ? 'Behind' : null) ?? [...(G.player?.vehicle ? CAR : FOOT), ...TOP].find(([a]) => a === action)?.[1]
   ?? action[0].toUpperCase() + action.slice(1);
 
 export class Touch {
@@ -39,6 +39,7 @@ export class Touch {
     this.keys = el('touch-keys', root);
     const top = el('touch-top', root);
     this.arms = this.button(top, 'next', 'Arms', 'touch-small');
+    this.rear = this.button(top, 'crouch', 'Behind', 'touch-small');
     for (const [a, text] of TOP) this.button(top, a, text, 'touch-small');
 
     // A button may open a menu under the finger: the click that follows belongs to the button, not to the menu.
@@ -136,6 +137,7 @@ export class Touch {
     this.root.hidden = false;
     this.arms.hidden = !!G.player?.vehicle || Object.keys(G.combat?.weapons ?? {}).length < 2;
     const set = G.player?.vehicle ? 'car' : 'foot';
+    this.rear.hidden = set !== 'car';
     if (set !== this.set) {
       this.set = set;
       this.keys.textContent = '';

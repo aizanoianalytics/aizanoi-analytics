@@ -13,7 +13,7 @@ const quality = ['lowest', 'low', 'medium', 'high', 'ultra'];
 const defaults = {
   quality: 'high', shadows: true, scale: 1, fov: 65, sens: 1, invertY: false,
   master: 1, music: 0.7, sfx: 0.9, radio: 0.7, voices: 1,
-  subtitles: true, blood: false, touch: 'auto',
+  subtitles: true, blood: false, roadline: true, touch: 'auto',
 };
 const volumes = ['master', 'music', 'sfx', 'radio', 'voices'];
 const number = (value, low = 0, high = Number.MAX_SAFE_INTEGER) =>
@@ -42,7 +42,7 @@ function settingsFrom(value) {
   const settings = { ...defaults };
   if (globalThis.matchMedia?.('(pointer: coarse)').matches) settings.quality = 'low';
   Object.defineProperty(settings, 'picked', { writable: true, value: quality.includes(saved.quality) });
-  for (const name of ['shadows', 'invertY', 'subtitles', 'blood']) {
+  for (const name of ['shadows', 'invertY', 'subtitles', 'blood', 'roadline']) {
     if (typeof saved[name] === 'boolean') settings[name] = saved[name];
   }
   for (const name of volumes) if (number(saved[name], 0, 1)) settings[name] = saved[name];
@@ -242,6 +242,7 @@ export function installState() {
       Object.assign(state, { date: snapshot.date, hour: snapshot.hour, weather: snapshot.weather, playtime: snapshot.playtime });
       Object.assign(state.chars[state.char], char, { money });
       lastSavedAt = G.time;
+      G.emit('saved', { slot });
       return true;
     } catch (error) {
       storageError(error, 'the game');
