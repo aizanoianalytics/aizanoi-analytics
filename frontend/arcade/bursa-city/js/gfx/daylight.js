@@ -27,7 +27,7 @@ export function litShare(hour) {
 /** Exposure the eye settles at. A lit street at night should look like night: lamps bright, the space between them dark. */
 export function exposureFor(night, cloud, gold) {
   const day = 0.78 + (0.98 - 0.78) * clamp(cloud);
-  return (day + 0.05 * gold) * (1 - night) + 2.05 * night;
+  return (day + 0.05 * gold) * (1 - night) + 2.2 * night;
 }
 
 /** Strength of a contact shadow: under a closed sky nothing else ties things to the ground, in the sun a little is enough. */
