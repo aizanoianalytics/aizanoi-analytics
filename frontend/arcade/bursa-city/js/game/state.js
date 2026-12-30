@@ -69,8 +69,9 @@ function fresh() {
     chars[id] = { x, z, heading, money: id === 'kerem' ? 5000 : 16000, health: 100, armor: 0,
       weapons: { fists: { ammo: 0 } }, outfit: 'default' };
   }
-  // The first scene waits for Kerem by the front door, so he comes home along the path.
-  if (chars.kerem.x) Object.assign(chars.kerem, { x: chars.kerem.x + 6, z: chars.kerem.z + 0.8, heading: -Math.PI / 2 });
+  // The first scene waits for Kerem by the front door. He comes home along the pavement: the first picture shows the street,
+  // his house and the way to the door instead of a wall.
+  if (chars.kerem.x) Object.assign(chars.kerem, { x: chars.kerem.x + 21.9, z: chars.kerem.z + 1.5, heading: -0.62 });
   return {
     version, date: Date.UTC(2024, 4, 11), hour: 17.2, weather: 'fair', playtime: 0,
     char: 'kerem', chars, done: [], chapter: 1, unlocked: ['kerem'],

@@ -11,6 +11,13 @@ const SODIUM = [1, 0.56, 0.2];
 const WHITE = [0.95, 0.86, 0.68];
 const PARK = [1, 0.8, 0.52];
 
+const LAMPS = { out: null, x0: 0, z0: 0 };
+/** How bright the lamps make the ground at a place, 0..1. */
+export function lampAt(x, z) {
+  const i = Math.floor((x - LAMPS.x0) / Q), j = Math.floor((z - LAMPS.z0) / Q);
+  return !LAMPS.out || i < 0 || j < 0 || i >= W || j >= H ? 0 : (LAMPS.out[(j * W + i) * 4] / 255) ** 2;
+}
+
 export function buildMaps(world) {
   const { x0, z0, x1, z1, pad } = world;
   W = Math.round((x1 - x0) / Q);
@@ -89,6 +96,9 @@ function lampMap(world) {
     for (let k = 0; k < 3; k++) out[i * 4 + k] = Math.sqrt(light[i * 3 + k] * k3) * 255;
     out[i * 4 + 3] = 255 * (1 - 0.62 * Math.min(1, shade[i] * 1.15));
   }
+  LAMPS.out = out;
+  LAMPS.x0 = world.x0;
+  LAMPS.z0 = world.z0;
   const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat);
   t.minFilter = t.magFilter = THREE.LinearFilter;
   t.needsUpdate = true;

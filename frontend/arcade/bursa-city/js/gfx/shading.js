@@ -18,6 +18,8 @@ export const U = {
   uLamp: v4(1, 0, 0, 0), // lamp power, interior light power, lightning, wind
   uArea: v4(-1600, -1720, 3200, 3440), // terrain rectangle for uHeightMap
   uRect: v4(-1200, -1320, 1 / 2400, 1 / 2640), // corner and inverse size of the city, for uLampMap
+  /** The one the camera follows as it sees them, and how wide the view to them stays open (0 = not at all). */
+  uClear: v4(0, 0, 0, 0),
   uMood: v4(0.4, 0, 0, 0), // share of lit windows, rain falling now 0..1, gold of a low sun 0..1
   uLampMap: { value: null },
   uHeadMap: { value: null },

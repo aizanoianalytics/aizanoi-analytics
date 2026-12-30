@@ -30,5 +30,8 @@ export function exposureFor(night, cloud, gold) {
   return (day + 0.05 * gold) * (1 - night) + 2.2 * night;
 }
 
+/** How much further the eye opens where no lamp stands: `lamp` 0..1 is the light on the ground around, wet asphalt swallows more. */
+export const darkAdapted = (night, lamp, wet = 0) => 1 + clamp(night) * (1 - clamp(lamp * 5)) * (0.32 + 0.33 * clamp(wet));
+
 /** Strength of a contact shadow: under a closed sky nothing else ties things to the ground, in the sun a little is enough. */
 export const contact = (cloud, night) => 0.42 + 0.2 * clamp(cloud) + 0.1 * clamp(night);

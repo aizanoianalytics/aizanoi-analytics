@@ -5,6 +5,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G, seeded, dist2, clamp } from '../core/g.js';
 import { patch } from '../gfx/shading.js';
+import { FADE } from '../gfx/props.js';
 import { SURF, along } from './data.js';
 import { inCity } from './bounds.js';
 import { hedgeKind } from './furniture.js';
@@ -208,7 +209,7 @@ function createSceneryMaterial(colMap, norMap, armMap) {
   return patch(mat, {
     key: 'city-scenery-atlas-v1',
     vertex: 'attribute vec2 extra; varying vec2 vScenExtra;',
-    fragment: 'varying vec2 vScenExtra;',
+    fragment: 'varying vec2 vScenExtra; uniform vec4 uClear;',
     vs: {
       '-color_vertex': /* glsl */ `
 vColor = vec3(1.);
@@ -221,6 +222,7 @@ vColor = vec3(1.);
 vScenExtra = extra;`,
     },
     fs: {
+      '-map_fragment': `${FADE}\n#include <map_fragment>`,
       lights_physical_fragment: 'bcAO *= mix(.35, 1., texture2D(roughnessMap, vRoughnessMapUv).r);',
       emissivemap_fragment: 'totalEmissiveRadiance += diffuseColor.rgb * vScenExtra.y * uLamp.x * 5.5;',
     },

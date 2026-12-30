@@ -5,7 +5,7 @@
  */
 import * as THREE from '../vendor/three.module.min.js';
 import { G, seeded, lerp, clamp } from '../core/g.js';
-import { patch } from '../gfx/shading.js';
+import { U, patch } from '../gfx/shading.js';
 import { card } from '../gfx/textures.js';
 import { Mesher } from '../gfx/mesher.js';
 import { outerHeight } from './outskirts.js';
@@ -23,7 +23,7 @@ const KIND = {
 const VARIANTS = 2;
 /** Leaf colour and how many leaves hang (shared by near and far trees); distance where models give way to pictures. */
 /** uClear: the player as the camera sees them, and how wide the view to them is kept open through the leaves (0 = not at all). */
-export const LEAF = { uClear: { value: new THREE.Vector4() }, uLeaf: { value: new THREE.Vector4(1, 1, 1, 1) }, uSwap: { value: 80 } };
+export const LEAF = { uClear: U.uClear, uLeaf: { value: new THREE.Vector4(1, 1, 1, 1) }, uSwap: { value: 80 } };
 
 /** Yearly course: [day of year, r, g, b, amount]. */
 const YEAR = [

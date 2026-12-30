@@ -568,7 +568,7 @@ class Run {
           this.facing = null;
         }
         const phone = !shot && (speaker !== G.player || !other || !close(other.pos, G.player.pos, 18));
-        if (speaker && speaker !== G.player) speaker.talking = G.time + clamp(text.length * 0.055, 1.6, 5);
+        if (speaker) speaker.talking = G.time + clamp(text.length * 0.055, 1.6, 5);
         await this.line(who, text, scope, phone, skip, shot, `${this.key('interact')} next · hold to skip`);
         listener = speaker && close(speaker.pos, G.player.pos, 12) ? speaker : G.player;
       }

@@ -8,6 +8,7 @@ import { Ped } from './ped.js';
 import { doorPoint } from './person.js';
 import { Riders, busRiders } from './riders.js';
 import { alight, lookOut, waitingPlaces } from './waiters.js';
+import { dressUp } from './worn.js';
 import { LEAP, startle } from '../game/feel.js';
 
 const OUT = 135;
@@ -96,6 +97,7 @@ export class Peds {
     });
     if (OLD.test(model)) ped.pace *= 0.72;
     else ped.texts = Math.random() < 0.09;
+    dressUp(ped);
     ped.ambient = true;
     ped.who = model;
     this.crowd.push(ped);

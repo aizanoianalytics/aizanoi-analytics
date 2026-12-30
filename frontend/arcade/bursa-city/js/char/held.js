@@ -13,6 +13,8 @@ const wood = 0x92512b;
 const tau = Math.PI * 2;
 const clamp = (n) => Math.max(0, Math.min(1, n));
 
+export const kit = { ink: (...a) => ink(...a), block: (...a) => block(...a), path: (...a) => path(...a), lathe: (...a) => lathe(...a), add: (...a) => add(...a) };
+
 function ink(m, color, material = M.plain, mask = 0) {
   m.data = [mask, ...material.slice(1)];
   return m.tint(color);
@@ -546,11 +548,17 @@ export const Grips = {
 const barrels = { pistol: [0, .056, .136], shotgun: [-.010, .048, .722] };
 const material = propMaterial({
   key: 'held',
+  solid: true,
   vertex: 'attribute float heldLit; varying float vHeldLit;',
   fragment: 'varying float vHeldLit;',
   vs: { begin_vertex: 'vHeldLit = heldLit;' },
   fs: { emissivemap_fragment: 'totalEmissiveRadiance += diffuseColor.rgb * vExtra.w * vHeldLit;' },
 });
+/** Things worn rather than held (worn.js): drawn the same way, already in the place of the body. */
+export function wearable(kind, build) {
+  models[kind] = build;
+  Grips[kind] = { matrix: new THREE.Matrix4(), second: null };
+}
 const toneColor = new THREE.Color();
 const posed = new THREE.Matrix4();
 
