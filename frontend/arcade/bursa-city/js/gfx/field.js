@@ -49,6 +49,7 @@ export class Field {
     this.light = new THREE.Vector3();
     this.stale = true;
     this.hook();
+    this.found = [];
     this.at = new THREE.Vector3(1e9, 0, 0);
     this.dir = new THREE.Vector3();
     this.group = new THREE.Group();
@@ -59,7 +60,7 @@ export class Field {
   /** lods: [{geometry, material, near, far, cast}] ; several entries of one distance band draw several materials.
    *  With `each` the band is chosen for every single thing, not for its whole tile: needed for bands narrower than a tile. */
   define(name, lods, each = false) {
-    this.kinds.set(name, { name, each, tiles: new Map(), reach: Math.max(...lods.map((l) => l.far ?? 250)), lods: lods.map((l) => ({ near: 0, far: 250, cast: false, receive: true, ...l, mesh: null, shade: null, key: '' })) });
+    this.kinds.set(name, { name, each, tiles: new Map(), reach: Math.max(...lods.map((l) => l.far ?? 250)), lods: lods.map((l) => ({ near: 0, far: 250, cast: false, receive: true, ...l, mesh: null, shade: null, drawn: [] })) });
     return this;
   }
   has(name) {
@@ -72,7 +73,7 @@ export class Field {
     if (!k) throw new Error(`no field kind ${name}`);
     const key = Math.floor((x + 8000) / T) * 1000 + Math.floor((z + 8000) / T);
     let t = k.tiles.get(key);
-    if (!t) k.tiles.set(key, (t = new Store({ x: (Math.floor((x + 8000) / T) + 0.5) * T - 8000, z: (Math.floor((z + 8000) / T) + 0.5) * T - 8000, y })));
+    if (!t) k.tiles.set(key, (t = new Store({ x: (Math.floor((x + 8000) / T) + 0.5) * T - 8000, z: (Math.floor((z + 8000) / T) + 0.5) * T - 8000, y, key })));
     mat.compose(p.set(x, y, z), q.setFromEuler(e.set(ax, ry, az, 'YXZ')), s.set(sx, sy, sz));
     t.add(mat.elements, color);
     this.dirty = true;
@@ -128,7 +129,7 @@ export class Field {
         if (!l.cast) continue;
         l.size ??= sizeOf(l.geometry);
         const near = [], rest = [];
-        for (const [, t] of this.around(k, Math.min(l.far, SHADE) + T)) {
+        for (const t of this.around(k, Math.min(l.far, SHADE) + T)) {
           const dist = Math.hypot(t.x - eye.x, t.z - eye.z);
           const some = inBox(quick, t.x, t.middle, t.z, t.tall);
           if (dist - T * 0.71 > Math.min(l.far, SHADE) || (!some && !far)) continue;
@@ -165,17 +166,18 @@ export class Field {
     this.dirty = false;
   }
 
-  /** Tiles of a kind that may lie within `r` metres of the camera. */
+  /** Tiles of a kind that may lie within `r` metres of the camera; good until it is asked again. */
   around(k, r) {
     const n = Math.ceil(r / T) + 1;
-    if ((2 * n + 1) ** 2 > k.tiles.size) return k.tiles;
-    const out = [];
+    if ((2 * n + 1) ** 2 > k.tiles.size) return k.tiles.values();
+    const out = this.found;
+    out.length = 0;
     const ci = Math.floor((this.at.x + 8000) / T);
     const cj = Math.floor((this.at.z + 8000) / T);
     for (let i = ci - n; i <= ci + n; i++)
       for (let j = cj - n; j <= cj + n; j++) {
         const t = k.tiles.get(i * 1000 + j);
-        if (t) out.push([i * 1000 + j, t]);
+        if (t) out.push(t);
       }
     return out;
   }
@@ -184,7 +186,7 @@ export class Field {
   fillEach(k, scale) {
     const cam = this.at;
     const lists = k.lods.map(() => []);
-    for (const [, t] of this.around(k, k.reach * Math.max(scale, 1))) {
+    for (const t of this.around(k, k.reach * Math.max(scale, 1))) {
       const dist = Math.hypot(t.x - cam.x, t.z - cam.z);
       around(t);
       const seen = dist < T * 1.1 || frustum.intersectsSphere(sphere) || rear.sees(sphere);
@@ -246,7 +248,7 @@ export class Field {
     if (k.each) return this.fillEach(k, scale);
     const cam = this.at;
     const lists = k.lods.map(() => []);
-    for (const [key, t] of this.around(k, k.reach * Math.max(scale, 1))) {
+    for (const t of this.around(k, k.reach * Math.max(scale, 1))) {
       const dist = Math.hypot(t.x - cam.x, t.z - cam.z);
       const close = dist < T * 1.1;
       around(t);
@@ -254,21 +256,22 @@ export class Field {
       k.lods.forEach((l, i) => {
         const far = l.limit ? l.limit() : l.fixed ? l.far : l.far * scale;
         if (dist < (l.near ? l.near * scale : 0) || dist >= far) return;
-        if (seen) lists[i].push(key);
+        if (seen) lists[i].push(t);
       });
     }
     k.lods.forEach((l, i) => {
       const list = lists[i];
-      const sign = list.join();
-      if (sign === l.key && !this.dirty) return;
-      l.key = sign;
+      const { drawn } = l;
+      let same = !this.dirty && drawn.length === list.length;
+      for (let q = 0; same && q < list.length; q++) same = drawn[q] === list[q];
+      if (same) return;
+      l.drawn = list;
       let n = 0;
-      for (const key of list) n += k.tiles.get(key).n;
+      for (const t of list) n += t.n;
       const m = this.room(k, l, n);
       if (!m) return;
       let o = 0;
-      for (const key of list) {
-        const t = k.tiles.get(key);
+      for (const t of list) {
         t.copyAll(m, o);
         o += t.n;
       }

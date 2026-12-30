@@ -51,6 +51,8 @@ async function halve() {
 }
 
 export class City {
+  way = 0;
+  eye = new THREE.Vector3();
   async load(progress = () => {}) {
     const world = (this.world = new World());
     await Promise.all([world.load((p) => progress(p * 0.25)), loadTextures((p) => progress(0.25 + p * 0.35))]);
@@ -105,7 +107,18 @@ export class City {
       season(G.sky.date);
       tuneTrees();
       const k = detail();
-      for (const m of G.ranged) m.visible = m.userData.box.clampPoint(eye, near).distanceTo(eye) < m.userData.range * k;
+      // Each is asked again once one has come far enough for the answer to change.
+      this.way += this.eye.distanceTo(eye);
+      this.eye.copy(eye);
+      if (k !== this.k) this.way += 1e5;
+      this.k = k;
+      for (const m of G.ranged) {
+        const u = m.userData;
+        if (this.way < u.due) continue;
+        const spare = u.box.clampPoint(eye, near).distanceTo(eye) - u.range * k;
+        m.visible = spare < 0;
+        u.due = this.way + Math.abs(spare);
+      }
     }
     updateLandmarks(dt);
     updateGreenery(dt);
