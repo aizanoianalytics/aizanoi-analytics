@@ -2,7 +2,7 @@
 
 Standalone route `/arcade/bursa-city/`. An open-world story game set in present-day Ataevler, Nilüfer, Bursa, with the surrounding quarters and the villages Çalı and Yaylacık. English interface, Turkish street life. Static, local, no request leaves the site.
 
-This folder is the packed release copy of an own project. Do not edit files here: replace the folder as a whole with the next package and keep this `index.md`.
+This folder came in as a packed release (`docs/BURSA_CITY_IMPORT.md`) and has been developed in this repository since the end of December 2026: edit the files here, there is no build step. The packed `.bin` data stays as it is unless a change needs it. Rules that can be tried without a browser live in files of their own (`js/game/law.js`, `js/game/brawl.js`, `js/veh/arcade.js`) and have tests in `tests/bursa-city-*.test.mjs`. What was looked at and taken from other projects is in `docs/BURSA_CITY_SOURCES.md`.
 
 ## The idea
 
