@@ -19,7 +19,7 @@ export const CRIMES = {
   assault: ['Assault', 2, 31, 0.6], theft: ['Vehicle theft', 2, 36, 0.6], collision: ['Dangerous driving', 2, 27, 0.4],
   speed: ['Speeding', 1, 0, 0.35], red: ['Running a red light', 1, 0, 0.35], weapon: ['Brandishing a weapon', 2, 25, 0.5],
   officer: ['Assault on an officer', 4, 40, 1.1], shot: ['Shots fired', 4, 75, 1], explosion: ['Explosion', 5, 110, 2.6],
-  trespass: ['Trespassing', 2, 28, 0.5],
+  trespass: ['Trespassing', 2, 28, 0.5], snatch: ['Bag theft', 1, 32, 0.6],
 };
 /** Weight at which each star comes. */
 export const STARS = [0, 1, 2.4, 4.4, 7, 10];

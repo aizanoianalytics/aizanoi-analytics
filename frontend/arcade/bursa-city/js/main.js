@@ -33,6 +33,7 @@ import { installShops } from './game/shops.js';
 import { installCollect } from './game/collect.js';
 import { installAchievements } from './game/achievements.js';
 import { installTips } from './game/tips.js';
+import { installEncounters } from './game/encounters.js';
 import { updateLimits } from './game/limits.js';
 
 const canvas = document.getElementById('view');
@@ -142,6 +143,7 @@ function people(world) {
   installCollect();
   installAchievements();
   installTips();
+  installEncounters();
   rules();
 }
 
@@ -385,7 +387,7 @@ function keys() {
 
 /** "F  Get in" beside a car, unless the bus or a mission has something to say. */
 function hints() {
-  if (G.frame % 8 || G.transit.hint) return;
+  if (G.frame % 8 || G.transit.hint || G.encounters.hint) return;
   const p = G.player;
   let text = '';
   if (p.free && p.state === 'foot' && !p.vehicle && !p.boarding) {
@@ -406,6 +408,7 @@ function simulate(dt) {
     if (G.paused) return;
     G.tips.update();
     G.missions.update(dt);
+    G.encounters.update(dt);
     G.activities.update(dt);
     G.shops.update(dt);
     G.collect.update(dt);

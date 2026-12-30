@@ -31,7 +31,7 @@ function officer(p) {
 }
 
 /** Whoever comes at the player may be hit back, and will not be the one to ring the police. */
-const defending = (ped) => G.combat?.fights?.get(ped)?.target === G.player;
+const defending = (ped) => ped?.outlaw || G.combat?.fights?.get(ped)?.target === G.player;
 
 export class Police {
   constructor() {

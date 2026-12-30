@@ -520,6 +520,13 @@ export class Peds {
   }
   struck(p, v, speed, side) {
     const by = v.driver ?? null;
+    if (p.kid) {
+      // Children are out of the way before anything happens.
+      p.pos.x += Math.cos(v.heading) * Math.sign(side || 1) * 0.45;
+      p.pos.z -= Math.sin(v.heading) * Math.sign(side || 1) * 0.45;
+      G.world.solid.push(p.pos, 0.28, p.pos.y);
+      return void (p.order?.kind === 'flee' || p.flee(v.pos, 4));
+    }
     // Traffic only shoves the people a mission depends on aside; the player can still run them over.
     const helpless = p === G.player && by !== G.player && (G.activities?.run?.choosing || (G.mode && G.mode !== 'play'));
     if (speed < 3.2 || helpless || (by && by !== G.player && p !== G.player && !p.ambient)) {

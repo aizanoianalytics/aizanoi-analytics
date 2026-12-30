@@ -18,7 +18,7 @@ const gear = {
 /** What a bullet of somebody else takes from the player, and how wide it may go. */
 const THEIRS = { power: 0.32, spread: 0.035 };
 const REACH = 2.7; // from here on a blow turns to the opponent and steps up to him
-const active = (p) => p?.pos && !p.gone && (p.health ?? 100) > 0;
+const active = (p) => p?.pos && !p.gone && !p.kid && (p.health ?? 100) > 0;
 const fallen = (p) => p.state !== 'foot';
 const meters = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const eye = (p, h = 1.4) => V(p.pos.x, p.pos.y + h, p.pos.z);

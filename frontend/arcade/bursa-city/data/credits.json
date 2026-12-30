@@ -102,6 +102,12 @@
         "by": "İstanbul 3D katkıcıları",
         "licence": "MIT",
         "url": "https://github.com/yakupekncii/istanbul-3d"
+      },
+      {
+        "name": "Emerald Bayou (weighted draw of street encounters)",
+        "by": "Dwayne Charrington",
+        "licence": "MIT",
+        "url": "https://github.com/Vheissu/emerald-bayou"
       }
     ]
   },
