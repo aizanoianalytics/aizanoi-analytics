@@ -22,9 +22,44 @@ export const STAGGER_ARMED = 1.1;
 /** After this many blows in a row without a pause the other one gets his hands up again. */
 export const STEADY = { after: 6, seconds: 0.7 };
 
-/** Who may attack now: those already at it keep their turn, then the nearest. `list` holds {id, d, busy, able}. */
+/** The player's three blows: damage, seconds until the fist arrives, seconds until the next may start, and the part of the clip that is shown. */
+export const BLOWS = [
+  { clip: 'jab', power: 9, wait: 0.115, rest: 0.28, from: 0.08, rate: 1.15 },
+  { clip: 'cross', power: 12, wait: 0.12, rest: 0.31, from: 0.1, rate: 1.2 },
+  { clip: 'hook', power: 17, wait: 0.19, rest: 0.46, from: 0.14, rate: 1 },
+];
+/** Seconds into each clip at which the hand is furthest out. */
+export const CONTACT = { jab: 0.19, cross: 0.24, hook: 0.27, bat_a: 0.27, bat_heavy: 0.4 };
+/** A fist that hits nothing takes this much longer to come back. */
+export const MISS = 0.08;
+
+/** A guard raised this shortly before the blow throws the other one off balance; `rest`: no second try sooner than that. */
+export const PARRY = { time: 0.24, rest: 0.4, stun: 1.35 };
+/** What a blow is worth against somebody off balance after a parry. */
+export const COUNTER = 1.5;
+export const parried = (now, raised, before) => now - raised <= PARRY.time && raised - before >= PARRY.rest;
+
+/** After a blow no other one reaches the player for so long; bullets and cars still do. */
+export const UNHURT = 0.32;
+/** Seconds between the start of two attacks, whoever makes them. */
+export const GAP = 0.5;
+/** Half the angle in front of the camera (radians) from which a blow may start. */
+export const VIEW = 1.1;
+
+/** Now and then an opponent sees the blow coming: chance to raise the guard or to step back, and for how long the guard stays. */
+export const WARY = { guard: 0.2, back: 0.05, delay: [0.03, 0.09], seconds: [0.4, 0.6] };
+export const wary = (r) => (r < WARY.guard ? 'guard' : r < WARY.guard + WARY.back ? 'back' : null);
+/** What the guard of an opponent lets through. A hook and anything held in the hand go through it. */
+export const SOAK = 0.25;
+export const breaks = (index, weapon) => index === 2 || weapon !== 'fists';
+
+/**
+ * Who may attack now: those already at it keep their turn, then the nearest. Nobody begins from outside the picture unless
+ * nobody is in it. `list` holds {id, d, busy, able, seen}.
+ */
 export function turns(list, most = ATTACKERS) {
-  const able = list.filter((f) => f.able);
+  let able = list.filter((f) => f.able);
+  if (able.some((f) => f.seen)) able = able.filter((f) => f.seen || f.busy);
   able.sort((a, b) => (b.busy ? 1 : 0) - (a.busy ? 1 : 0) || a.d - b.d);
   return new Set(able.slice(0, most).map((f) => f.id));
 }

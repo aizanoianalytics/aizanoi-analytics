@@ -117,14 +117,29 @@ export class Camera {
       const aim = this.aiming;
       const lx = looking ? i.look.x : 0;
       const ly = looking ? i.look.y : 0;
-      const slow = aim ? 0.6 : 1;
+      // The view goes slower over somebody who means harm.
+      const slow = aim ? (G.combat?.over && G.combat.isFoe(G.combat.over) ? 0.38 : 0.6) : 1;
       this.yaw = wrap(this.yaw - lx * slow);
       this.pitch = clamp(this.pitch - ly * slow, -1.25, 0.95);
       this.free = lx || ly ? (p.vehicle ? 0.35 : 1.4) : Math.max(0, this.free - dt);
       if (looking && i.hit('camera') && p.vehicle) this.view = (this.view + 1) % 3;
       if (p.vehicle && this.view === 2) this.inside(dt, p.vehicle);
       else if (p.vehicle) this.behind(dt, p.vehicle);
-      else this.shoulder(dt, p, aim);
+      else {
+        // The kick of a gun shows in the picture and never stays in the aim.
+        const { yaw, pitch } = this;
+        const r = G.combat?.recoil;
+        if (r) {
+          this.yaw += r.yaw;
+          this.pitch = Math.min(0.95, pitch + r.pitch);
+        }
+        this.shoulder(dt, p, aim);
+        if (r?.punch > 0.05) this.lens(this.fov + r.punch);
+        if (r) {
+          this.pitch += pitch - Math.min(0.95, pitch + r.pitch);
+          this.yaw = wrap(this.yaw + yaw - (yaw + r.yaw));
+        }
+      }
       this.fresh = false;
     }
     const q = this.quake;

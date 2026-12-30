@@ -443,7 +443,8 @@ function frame(now) {
   requestAnimationFrame(frame);
   const ms = now - last;
   last = now;
-  const dt = clamp(ms / 1000, 0.001, 0.05); // never 0: speeds are measured by dividing by it
+  let dt = clamp(ms / 1000, 0.001, 0.05); // never 0: speeds are measured by dividing by it
+  if (!G.paused && G.mode === 'play' && G.combat) dt *= G.combat.slow(dt);
   G.dt = dt;
   G.input.update(dt);
   if (!G.paused) {

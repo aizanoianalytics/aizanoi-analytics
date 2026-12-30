@@ -341,7 +341,7 @@ export class Player extends Person {
       if (this.speed < 0.05) this.speed = 0;
     }
     if (this.real > 0.05) this.brush(dt);
-    if (free && this.onGround && i.hit('jump') && !aim && !i.down('block')) this.jump();
+    if (free && this.onGround && i.hit('jump') && !aim && !i.down('block') && !G.combat?.threat) this.jump();
     if (this.onGround) {
       if (this.air > 0.25 && this.body.loop === 'fall') this.body.play('idle', { loop: true, fade: 0.12 });
       this.air = 0;

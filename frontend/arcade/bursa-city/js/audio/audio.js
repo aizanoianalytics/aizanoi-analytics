@@ -57,6 +57,12 @@ const recipes = {
     h(980, 260, 0.34, 0.34, 0.055),
     h(620, 180, 0.42, 0.18, 0.17),
   ],
+  // The same shot from some streets away: no crack left, only the thump and what the houses send back.
+  pistol_far: [
+    s(150, 58, 0.09, 0.7, 0),
+    h(720, 240, 0.2, 0.8, 0.004),
+    h(420, 140, 0.5, 0.4, 0.09),
+  ],
   shotgun: [
     h(5200, 950, 0.042, 1.0, 0),
     s(118, 38, 0.14, 0.95, 0),
@@ -467,7 +473,7 @@ export function glide(param, value, now, dur = 0.04) {
 // Balanced per-sound level trim: impactful shots/crashes, natural steps, clean UI, non-harsh sirens.
 const level = {
   whoosh: 0.08, static: 0.16,
-  pistol: 0.92, shotgun: 1.0, explosion: 0.98,
+  pistol: 0.92, pistol_far: 0.8, shotgun: 1.0, explosion: 0.98,
   crash_small: 0.65, crash_medium: 0.82, crash_big: 0.95, glass: 0.68,
   car_horn: 0.92, horn_van: 0.58, horn_bus: 0.64, horn_scooter: 0.44,
   siren: 0.34, siren_ambulance: 0.34,
@@ -904,11 +910,11 @@ export class Audio {
       if (!loop) src.stop(at + duration);
       const nodes = [src], sources = [src];
       // Add subtle low-end chassis thump / blast weight behind AAC crash & explosion samples.
-      if (!loop && samples?.[i] && ['crash_medium', 'crash_big', 'explosion'].includes(name)) {
+      if (!loop && samples?.[i] && ['crash_medium', 'crash_big', 'explosion', 'pistol'].includes(name)) {
         const sub = ctx.createOscillator();
         const sg = this.node(0);
-        const big = name === 'explosion' ? 0.75 : name === 'crash_big' ? 0.65 : 0.42;
-        const len = name === 'explosion' ? 0.55 : name === 'crash_big' ? 0.35 : 0.22;
+        const big = name === 'explosion' ? 0.75 : name === 'crash_big' ? 0.65 : 0.42; // a crash or the shot of a pistol
+        const len = name === 'explosion' ? 0.55 : name === 'crash_big' ? 0.35 : name === 'pistol' ? 0.12 : 0.22;
         sub.type = 'sine';
         sub.frequency.setValueAtTime(name === 'explosion' ? 78 : 96, at);
         sub.frequency.exponentialRampToValueAtTime(28, at + len);

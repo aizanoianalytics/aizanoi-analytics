@@ -1,5 +1,5 @@
 /** Everybody in the streets: spawning, the crowd around the camera, reactions, and being hit by cars. */
-import { G, clamp, dist2, pick, pickWeighted, rnd } from '../core/g.js';
+import { G, clamp, dampAngle, dist2, hash, pick, pickWeighted, rnd } from '../core/g.js';
 import { Crowd, loadPeople } from './rig.js';
 import { Nav } from './nav.js';
 import { Chatter } from './chatter.js';
@@ -8,6 +8,7 @@ import { Ped } from './ped.js';
 import { doorPoint } from './person.js';
 import { Riders, busRiders } from './riders.js';
 import { alight, lookOut, waitingPlaces } from './waiters.js';
+import { LEAP, startle } from '../game/feel.js';
 
 const OUT = 135;
 /** So many wait for a train or bus even if the street is full already. */
@@ -324,12 +325,15 @@ export class Peds {
   }
   witness(victim, by) {
     if (!victim?.pos) return;
+    // From two who box one steps back; from anything worse one runs.
+    const boxing = by === G.player && G.combat?.weapon === 'fists' && G.combat.fights.get(victim)?.target === by;
+    const run = boxing ? 4 : 15;
     for (const p of this.crowd) {
       if (p === victim || p === by || p.health <= 0 || Math.abs(p.pos.y - victim.pos.y) > 4) continue;
       const d = dist2(p.pos.x, p.pos.z, victim.pos.x, victim.pos.z);
-      if (d < 15 ** 2) {
+      if (d < run ** 2) {
         if (p.seated) this.rise(p, true);
-        p.flee(victim.pos);
+        p.flee(victim.pos, boxing ? rnd(2, 3) : undefined);
       } else if (d < 30 ** 2) p.lookAt(victim);
     }
   }
@@ -368,6 +372,95 @@ export class Peds {
       }
     }
   }
+  /** Up to four come nearer and watch a fight that goes on, most of them with the phone out. */
+  watchers(at) {
+    let n = 0;
+    for (const p of this.crowd) if ((p.watching ?? 0) > G.time) n++;
+    for (const p of this.crowd) {
+      if (n >= 4) return;
+      if ((p.watching ?? 0) > G.time || p.seated || p.vehicle || p.fear || p.health <= 0 || p.state !== 'foot' || OLD.test(p.who ?? '')) continue;
+      if (p.order && p.order.kind !== 'walk' || G.combat?.fights.has(p) || Math.abs(p.pos.y - at.y) > 1.5) continue;
+      const d = Math.hypot(p.pos.x - at.x, p.pos.z - at.z);
+      if (d < 5 || d > 28) continue;
+      n++;
+      const here = { x: at.x, y: at.y, z: at.z };
+      const stay = rnd(9, 16);
+      p.watching = G.time + stay + 6;
+      p.pause = 0;
+      const stop = () => {
+        if (p.gone || p.fear || p.health <= 0 || p.order) return;
+        p.pause = G.time + stay;
+        p.lookAt(here);
+        if (hash(p.uid) < 0.65) {
+          p.body.held = { kind: 'phone', hand: 'right', lit: true };
+          p.body.overlay('phone');
+        }
+      };
+      const r = 6 + hash(p.uid * 7) * 3;
+      if (d <= r + 0.5) {
+        p.set_(null);
+        stop();
+      } else {
+        const a = Math.atan2(p.pos.x - at.x, p.pos.z - at.z);
+        void p.walkTo(at.x + Math.sin(a) * r, at.z + Math.cos(a) * r, { y: p.pos.y, run: d > 14 }).then(stop);
+      }
+    }
+  }
+
+  /** A gun points at somebody: hands up after a moment, and away once it is gone. */
+  underGun(p, seconds) {
+    if (!p.ambient || p.seated || p.vehicle || p.friend || p.lawOfficer || p.fear || p.state !== 'foot' || p.health <= 0 || G.combat?.fights.has(p)) return;
+    if (p.order?.kind === 'yield') return void (p.order.until = G.time + 2);
+    p.pointed = G.time - (p.pointedAt ?? -9) < 0.5 ? (p.pointed ?? 0) + seconds : seconds;
+    p.pointedAt = G.time;
+    if (p.pointed < 0.3) return;
+    p.pause = 0;
+    p.body.held = null;
+    p.body.overlay(null);
+    p.set_({ kind: 'yield', target: G.player, until: G.time + 2 });
+    p.play('hands_up', { loop: false });
+    p.bark('scared', 5);
+  }
+
+  /** The player's car comes fast: a moment to notice, then a leap to the side; a few freeze. */
+  startled(p, v, side, gap, speed) {
+    if (p.leap || p.order?.kind === 'yield') return;
+    if (!(G.time - (p.saw ?? -9) < 2)) {
+      p.saw = G.time;
+      p.jumps = G.time + startle(hash(p.uid * 13));
+      p.held = Math.min(p.jumps, G.time + 1.2);
+      p.lookAt(v);
+    }
+    if (G.time < p.jumps || gap / speed < 0.1) return;
+    const s = Math.sign(side || 1);
+    p.saw = -9;
+    p.leap = { x: Math.cos(v.heading) * s, z: -Math.sin(v.heading) * s, left: LEAP.seconds, from: { x: v.pos.x, z: v.pos.z } };
+    p.body.held = null;
+    p.body.overlay(null);
+    p.set_(null);
+    p.play('roll', { loop: false, rate: 1.7, to: 0.86, fade: 0.08 });
+    p.bark('near_miss', 8);
+  }
+  leaps(dt) {
+    for (const p of this.crowd) {
+      const l = p.leap;
+      if (!l) continue;
+      if (p.state !== 'foot' || p.health <= 0) {
+        p.leap = null;
+        continue;
+      }
+      const speed = (LEAP.speed * Math.max(0, l.left)) / LEAP.seconds;
+      l.left -= dt;
+      p.want = p.speed = 0;
+      p.heading = dampAngle(p.heading, Math.atan2(l.x, l.z), 14, dt);
+      if (speed > 0) p.move(l.x * speed, l.z * speed, dt);
+      if (l.left < -0.35) {
+        p.leap = null;
+        p.flee(l.from, rnd(3, 6));
+      }
+    }
+  }
+
   honked(v) {
     const p = this.nearest(v.pos.x + Math.sin(v.heading) * 5, v.pos.z + Math.cos(v.heading) * 5, 6, (q) => q.ambient && !q.seated);
     if (p && Math.random() < 0.5) p.bark('horn', 10);
@@ -378,7 +471,8 @@ export class Peds {
     for (const v of G.vehicles.list) {
       const speed = Math.hypot(v.vx, v.vz);
       if (speed < 1.2 || (v.eye ?? 0) > 130) continue;
-      const r = v.length / 2 + 1 + speed * 1.1;
+      const mine = v.driver === G.player && speed > 7;
+      const r = v.length / 2 + 1 + (mine ? Math.max(LEAP.ahead, speed * 1.1) : speed * 1.1);
       const all = G.player && !G.player.vehicle && !G.transit?.ride ? [G.player, ...this.list] : this.list;
       for (const p of all) {
         if (p.vehicle || p.gone || p.state === 'enter' || Math.abs(p.pos.y - v.pos.y) > 1.6) continue;
@@ -392,6 +486,8 @@ export class Peds {
           if ((this.hitWait.get(p) ?? 0) > G.time) continue;
           this.hitWait.set(p, G.time + (speed > 3.5 ? 0.6 : 0.25));
           this.struck(p, v, speed, l);
+        } else if (mine && p.ambient && !p.seated && p.state === 'foot' && p.health > 0 && f * Math.sign(v.speed || 1) > 0 && Math.abs(f) < LEAP.ahead + v.length / 2 && Math.abs(l) < w + 0.7) {
+          this.startled(p, v, l, Math.abs(f) - nose, speed);
         } else if (p.ambient && !p.seated && p.state === 'foot' && speed > 4 && f * Math.sign(v.speed || 1) > 0 && Math.abs(l) < w + 0.5) {
           // Jump aside.
           const s = Math.sign(l || 1);
@@ -459,6 +555,7 @@ export class Peds {
       }
     }
     this.cars(dt);
+    this.leaps(dt);
     this.chatter.update(dt);
     Crowd.begin();
     G.held.begin();
