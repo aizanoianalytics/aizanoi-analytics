@@ -5,7 +5,7 @@ import { kerb } from './places.js';
 
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const slow = () => Math.abs(G.player.vehicle?.speed ?? 0) < 1.6;
-const rolling = (v) => ({ update: () => Object.assign(v.control, { throttle: 0, brake: 0, steer: 0, hand: false }) });
+const rolling = (v) => ({ angle: 0, reverse: false, update: () => Object.assign(v.control, { throttle: 0, brake: 0, steer: 0, hand: false }) });
 
 /** Bonnet up, warning triangle out. Push it, or stand your own car before it and lend it the battery. */
 const breakdown = {
@@ -149,7 +149,7 @@ const lift = {
     const v = G.player.vehicle;
     const seat = ped.freeSeat(v);
     s.focus = v;
-    s.reach = 60;
+    s.reach = 200;
     void ped.enter(v, seat);
     const inside = await s.until(() => (ped.vehicle === v ? true : G.player.vehicle !== v || s.far(ped) > 24 || s.age > 200 ? false : s.pending));
     if (!inside) {
@@ -370,7 +370,7 @@ const sofa = {
         q.pos.x += (w.x - q.pos.x) * Math.min(1, dt * 5);
         q.pos.z += (w.z - q.pos.z) * Math.min(1, dt * 5);
         q.heading = w.heading;
-        q.body.overlay(lifted > 0.4 ? 'idle_sofa' : null);
+        q.body.overlay(lifted > 0.4 ? (q === front ? 'idle_sofa_front' : 'idle_sofa') : null);
       }
       if (!s.stowed) {
         const y = G.world.height(b.x, b.z, at.y + 1);

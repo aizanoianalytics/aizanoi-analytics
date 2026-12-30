@@ -78,6 +78,8 @@ export function poses() {
   }));
   make('idle_tray', 2, (t) => ({ r: [-0.3, 1.72 + 0.004 * Math.sin(t * TAU), 0.06, [-1, 0, 0.35]] }));
   make('idle_sofa', 1.5, (t) => ({ r: [-0.3, 0.84 + 0.008 * Math.sin(t * TAU), 0.32], l: [0.3, 0.84 + 0.008 * Math.sin(t * TAU + 1), 0.32] }));
+  // The one in front has it behind him.
+  make('idle_sofa_front', 1.5, () => ({ r: [-0.27, 0.86, -0.2, [-0.6, 0, -1]], l: [0.27, 0.86, -0.2, [0.6, 0, -1]] }));
   // Clapping, and one hand up to call somebody over.
   make('idle_clap', 0.5, (t) => {
     const g = 0.05 + 0.13 * (0.5 - 0.5 * Math.cos(t * TAU));

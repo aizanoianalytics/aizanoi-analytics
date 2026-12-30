@@ -96,7 +96,7 @@ export class Notice {
     if (busy) return;
     this.still = p.speed < 0.2 ? this.still + dt : 0;
     this.run = p.speed > 5 ? this.run + dt : 0;
-    if (this.run > 1.4 && G.frame % 10 === 0) this.word('sprint', 6, 38);
+    if (this.run > 1.4 && G.frame % 10 === 0 && !G.encounters.close) this.word('sprint', 6, 38);
     if (this.still > 26 && !G.encounters.scene?.met) {
       const q = this.word('lost', 9, 150);
       if (q) this.still = -30;

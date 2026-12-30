@@ -48,12 +48,15 @@ const snatcher = {
     s.reach = 170;
     // He is quick at first and out of breath later; whoever jogs loses him, whoever sprints has him.
     const began = G.time;
+    const pace = () => Math.max(2.8, 5.2 - (G.time - began) * 0.11);
+    let breath = G.time + 7;
+    let pause = 0;
     let leg = null;
     const run = () => {
       const p = G.player.pos;
       const from = s.far(thief) < 32 ? p : woman.pos;
       const to = off(thief.pos, rnd(26, 44), from) ?? off(thief.pos, 24);
-      leg = to && thief.walkTo(to.x, to.z, { y: to.y, speed: Math.max(3.9, 5.5 - (G.time - began) * 0.06) });
+      leg = to && thief.walkTo(to.x, to.z, { y: to.y, speed: pace() });
       const mine = leg;
       void leg?.then(() => mine === leg && (leg = null));
     };
@@ -64,7 +67,16 @@ const snatcher = {
         drop();
         return true;
       }
-      if (thief.state === 'foot' && !leg) run();
+      if (thief.state === 'foot' && !leg && G.time > pause) run();
+      if (thief.order?.kind === 'walk') thief.order.speed = pace();
+      if (G.time > breath && thief.state === 'foot') {
+        // He looks round, and trips over the kerb.
+        breath = G.time + rnd(8, 11);
+        leg = null;
+        thief.set_(null);
+        thief.play('stagger', { loop: false, full: true });
+        pause = G.time + 1.1;
+      }
       calm = s.far(thief) > 60 ? calm + dt : 0;
       if (calm > 7 || thief.gone || flat(thief.pos, woman.pos) > 230) return false;
       if (G.player.vehicle || s.far(thief) > 1.75 || !s.ask('Grab him', thief.pos, 1.9)) return s.pending;

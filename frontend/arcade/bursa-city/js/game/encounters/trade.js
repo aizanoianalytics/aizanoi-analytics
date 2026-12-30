@@ -71,6 +71,7 @@ const melons = {
     const heap = { ...at.walk, heading: at.heading };
     s.prop('melons', heap);
     s.focus = heap;
+    s.solid(heap, 0.95);
     const man = s.ped(pick(['m_shop', 'm_old2', 'm_adult2']), { ...turned(heap, 0, 1.35), heading: at.walk.heading + Math.PI }, { name: 'Karpuzcu' });
     s.tick((dt) => s.far(man) < 8 && s.face(man, G.player, dt, 3));
     let next = 0;

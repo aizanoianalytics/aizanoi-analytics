@@ -84,6 +84,18 @@ export class Scene {
     o.follow();
     return o;
   }
+  /** Nobody walks through it. */
+  solid(p, r) {
+    this.tick(() => {
+      for (const q of [G.player, ...G.peds.crowd]) {
+        const x = q.pos.x - p.x, z = q.pos.z - p.z;
+        const d = Math.hypot(x, z);
+        if (d >= r || d < 0.01 || q.vehicle || q.state !== 'foot') continue;
+        q.pos.x = p.x + (x / d) * r;
+        q.pos.z = p.z + (z / d) * r;
+      }
+    });
+  }
   drop(o) {
     const i = this.props.indexOf(o);
     if (i >= 0) this.props.splice(i, 1);
