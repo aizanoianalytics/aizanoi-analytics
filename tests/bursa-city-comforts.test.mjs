@@ -87,3 +87,13 @@ test('what the key does right here is told apart from advice', () => {
   assert.equal(deed('Press Interact to hand back the carrier.'), 'Hand back the carrier');
   for (const advice of ['Press Interact.', 'Hold Interact to skip.', 'Keep between 10 and 36 metres.', '', null]) assert.equal(deed(advice), '');
 });
+
+test('the train driver sees whoever stands on the crossing, and nobody beside the track', async () => {
+  const { inTheWay } = await import('../frontend/arcade/bursa-city/js/game/transit/flow.js');
+  const nose = { x: 0, y: 10, z: 0, heading: Math.PI / 2 }; // it runs towards +x
+  assert.ok(Math.abs(inTheWay(nose, { x: 30, y: 10, z: 1 }, 10) - 30) < 1e-6);
+  assert.equal(inTheWay(nose, { x: 30, y: 10, z: 4 }, 10), 0);
+  assert.equal(inTheWay(nose, { x: -5, y: 10, z: 0 }, 10), 0);
+  assert.equal(inTheWay(nose, { x: 100, y: 10, z: 0 }, 10), 0);
+  assert.equal(inTheWay(nose, { x: 30, y: 16, z: 0 }, 10), 0);
+});

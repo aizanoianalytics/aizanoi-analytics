@@ -773,7 +773,7 @@ export class Transit {
     const reason = why({ rows, ticket, balance, price });
     const at = this.onStairs(st, pos) ? null : this.rail.stationAt(pos);
     // Whoever stands still for a while wants another train, not the street.
-    if (this.out && (G.time > this.out.until || this.out.station !== st || G.activities?.active || st.stairs.some((q) => dist(pos, q) < 3))) {
+    if (this.out && (G.time > this.out.until || this.out.station !== st || G.activities?.active || st.stairs.some((q) => dist(pos, q) < 0.8))) { // some ways out cross the rails: he is led all the way over
       this.out = null;
       this.been = { station: st, until: G.time + 60 }; // not straight back to the turnstile
     }

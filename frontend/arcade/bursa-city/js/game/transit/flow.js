@@ -205,3 +205,11 @@ export function step(net, { d, next }, pos, wide = 5, feet = []) {
   }
   return nodes[at];
 }
+
+/** Somebody on the rails before the train: metres left to its nose, or 0 if the way is clear. */
+export function inTheWay(nose, pos, speed) {
+  const x = pos.x - nose.x, z = pos.z - nose.z;
+  const sn = Math.sin(nose.heading), cs = Math.cos(nose.heading);
+  const ahead = x * sn + z * cs;
+  return ahead > 0 && ahead < 12 + speed * 5 && Math.abs(x * cs - z * sn) < 2.2 && Math.abs(pos.y - nose.y) < 3 ? ahead : 0;
+}

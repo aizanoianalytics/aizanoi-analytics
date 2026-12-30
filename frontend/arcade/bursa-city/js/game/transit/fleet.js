@@ -4,6 +4,7 @@ import { CAR, DWELL, GAP, PEAK, carPose, departures, doorAmount, follow, platfor
 import { nearest } from '../../world/landmarks/tracks.js';
 import { drawRail, railDoors, railLook } from './train.js';
 import { dist } from './roads.js';
+import { inTheWay } from './flow.js';
 
 const eye = new THREE.Vector3();
 const axis = new THREE.Vector3();
@@ -119,6 +120,12 @@ export class RailFleet {
     const passed = (t) => state.stop && (previous.stop ? previous.dwell : 0) < t && state.dwell >= t;
     if (passed(0.35) || passed(DWELL - 1.2)) G.audio.play('metro_doors', { at: p, volume: 0.65 });
     if (passed(DWELL - 2.8)) G.audio.play('metro_chime', { at: p, volume: 0.4 });
+    // The driver sees whoever stands on the crossing.
+    const me = G.player;
+    if (!mine && state.v > 1.4 && me?.pos && !(G.time < train.horn) && inTheWay(train.cars[0], me.pos, state.v)) {
+      train.horn = G.time + 2.4;
+      G.audio.play('horn_bus', { at: train.cars[0], volume: 0.9 });
+    }
     const speed = state.v / PEAK;
     const volume = (mine ? 0.3 : 0.58) * Math.min(1, 0.25 + speed);
     if (train.roll?.active) train.roll.set({ at: p, volume: state.v > 0.4 ? volume : 0 });
@@ -152,6 +159,10 @@ export class RailFleet {
     const hitPed = (p, player) => {
       if (!p?.pos || p.vehicle || p.health <= 0 || blocked(p) || !collides(car, p.pos, 0.2, extend)) return;
       this.contacts.set(p, G.time + 1.2);
+      if (player) { // off the rails, so that it is one blow and not one for each car
+        const side = Math.sign((p.pos.x - car.x) * tz - (p.pos.z - car.z) * tx) || 1;
+        p.ragdoll({ x: tz * side * 5 + tx * v * 0.4, y: 3, z: -tx * side * 5 + tz * v * 0.4 });
+      }
       if (p.hurt) p.hurt(Math.min(100, 18 + v * 5));
       else if (!player) p.ragdoll?.();
     };
