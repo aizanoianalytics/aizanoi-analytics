@@ -8,6 +8,7 @@ import { Ped } from './ped.js';
 import { doorPoint } from './person.js';
 import { Riders, busRiders } from './riders.js';
 import { alight, lookOut, waitingPlaces } from './waiters.js';
+import { dressUp, rainy } from './worn.js';
 import { LEAP, startle } from '../game/feel.js';
 
 const OUT = 135;
@@ -96,6 +97,7 @@ export class Peds {
     });
     if (OLD.test(model)) ped.pace *= 0.72;
     else ped.texts = Math.random() < 0.09;
+    dressUp(ped);
     ped.ambient = true;
     ped.who = model;
     this.crowd.push(ped);
@@ -563,6 +565,7 @@ export class Peds {
       this.fresh = false;
       this.clock = 0.5;
       this.fill(first);
+      rainy(this.crowd, G.sky.now.rain);
       alight(this);
       // Neighbours for keeping apart.
       const c = G.camera.position;

@@ -1,7 +1,8 @@
 /** Everything after the 3D picture: glow, exposure, film curve, colour, sharpening. Also keeps the frame rate up. */
 import * as THREE from '../vendor/three.module.min.js';
-import { G, lerp, damp } from '../core/g.js';
-import { exposureFor } from './daylight.js';
+import { G, clamp, lerp, damp } from '../core/g.js';
+import { darkAdapted, exposureFor } from './daylight.js';
+import { lampAt } from './maps.js';
 import { Bodies } from '../char/rig.js';
 import { Tempo } from './tempo.js';
 import { Look, Models } from '../veh/models.js';
@@ -165,7 +166,8 @@ export class Post {
     const u = last.uniforms;
     const night = G.sky?.night ?? 0;
     const gold = G.sky?.gold ?? 0;
-    const want = exposureFor(night, G.sky?.now.cloud ?? 0, gold) * (G.covered ? 1.35 : 1);
+    let want = exposureFor(night, G.sky?.now.cloud ?? 0, gold) * (G.covered ? 1.35 : 1);
+    if (night > 0.05) want *= this.adapt(night);
     this.exposure = damp(this.exposure ?? want, want, 1.2, dt || 0.016);
     u.t.value = this.main.texture;
     u.glow.value = chain[0]?.texture ?? null;
@@ -182,6 +184,14 @@ export class Post {
     this.pass(last, null);
     r.autoClear = true;
     G.cockpit?.mirrors.render();
+  }
+
+  /** The eye gets used to a road without lamps: looks at the ground here and some way ahead. */
+  adapt(night) {
+    const c = G.camera, e = c.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1;
+    let lamp = 0;
+    for (const d of [4, 14, 26]) lamp += lampAt(c.position.x - (e[8] / l) * d, c.position.z - (e[10] / l) * d) / 3;
+    return darkAdapted(night, lamp, G.sky.wet);
   }
 
   /** Lowers the inner resolution, then the quality, when frames take too long, and raises the resolution when there is room. */

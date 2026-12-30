@@ -91,6 +91,7 @@ export class Person {
     this.onGround = true;
     this.gone = false;
     this.body = new Body(model, { variant: typeof variant === 'number' ? variant : 0, scale, tone });
+    this.body.who = this;
   }
 
   play(clip, options = {}) {

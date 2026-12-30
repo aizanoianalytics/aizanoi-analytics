@@ -4,8 +4,10 @@ import { G, clamp, damp, smooth, wrap } from '../core/g.js';
 import { rear } from '../gfx/mirror.js';
 import { pose as postured } from './boarding.js';
 import { Feet } from './feet.js';
+import { drawWorn } from './worn.js';
 import { restFeet, steady, steerWith } from './hands.js';
-import { B, BONES, Bodies, Clips, Crowd, Pose, giveRow, solve, store, takeRow } from './rig.js';
+import { Blink, mouth } from './face.js';
+import { B, BONES, Bodies, Clips, Crowd, Pose, alive, dyed, giveRow, solve, store, takeRow } from './rig.js';
 
 const FULL = new Set(['roll', 'climb', 'fall_down', 'get_up', 'knockback', 'jump_start', 'land', 'sit_down', 'stand_up', 'bat_heavy', 'bat_a', 'kick', 'dodge_back', 'dodge_l', 'dodge_r']);
 /** one-shots that end in a pose worth keeping */
@@ -145,6 +147,9 @@ export class Body {
     this.headX = this.headY = 0;
     this.matrix = new THREE.Matrix4();
     this.held = null;
+    /** Colours of the clothes against the picture ({top, legs}, wardrobe.js), and −1 … 1 slender or stout. */
+    this.dress = null;
+    this.girth = 0;
     this.ragdoll = null;
     this.skip = Math.floor(Math.random() * 8);
     this.waited = 0;
@@ -408,6 +413,8 @@ export class Body {
       P.blend(this.arms(dt), this.overW, this.over === 'bat_idle' ? arm : upper);
       // Fists before the chin, not before the eyes.
       if (this.over === 'block') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.3 * this.overW);
+      // The fist round an umbrella is before the shoulder, not at the ear.
+      if (this.brolly?.up) P.turn(B.upperarm_r, 1, 0, 0, 0.42 * this.overW);
       // A pistol nobody points at anything is held low.
       // The arms of somebody who shoves, without his bent back: level again.
       if (this.over === 'push') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.85 * this.overW);
@@ -525,7 +532,9 @@ export class Body {
     }
     const fresh = this.row < 0;
     if (fresh && (this.row = takeRow()) < 0) return this.ticks(dt);
+    if (fresh && this.dress) dyed(this.row, this.dress.top, this.dress.legs);
     this.waited += dt;
+    if (d < 13) this.live(dt);
     const every = d < 26 ? 1 : d < 55 ? 2 : 4;
     const far = d > FAR;
     if (fresh || this.main || (G.frame + this.skip) % every === 0) {
@@ -595,6 +604,12 @@ export class Body {
       store(this.row, s, this.kind, !!seat?.eyes);
       this.hipAt = [s.p[B.pelvis * 3], s.p[B.pelvis * 3 + 1], s.p[B.pelvis * 3 + 2]];
       this.solved = s;
+      if (this.worn && d < 45 && (this.worn.length || this.brolly?.up)) {
+        this.bones ??= [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()];
+        if (this.brolly?.up) boneMatrix(s, this.kind, B.hand_r, this.bones[2]);
+        boneMatrix(s, this.kind, B.head, this.bones[0]);
+        boneMatrix(s, this.kind, B.spine_03, this.bones[1]);
+      }
       if (this.held) {
         const left = this.held.hand === 'left' ? 1 : 0;
         this.grip = boneMatrix(s, this.kind, left ? B.hand_l : B.hand_r, this.grip ?? new THREE.Matrix4()).multiply(this.kind.grip[left]);
@@ -615,8 +630,19 @@ export class Body {
       if (k !== 1) this.matrix.multiply(M2.makeScale(k, k, k));
       this.matrix.setPosition(pos.x, pos.y, pos.z);
     }
-    Crowd.put(this.kind, this.matrix, this.row, this.layer, this.tone, far);
+    Crowd.put(this.kind, this.matrix, this.row, this.layer, this.tone, far, this.girth);
+    if (this.worn && this.bones) drawWorn(this, (b) => this.bones[b === B.head ? 0 : b === B.hand_r ? 2 : 1]);
     if (this.held && this.grip && d < 60) G.held?.put(this.held.kind, M2.multiplyMatrices(this.matrix, this.grip), this.held);
+  }
+
+  /** Eyes and mouth, for whoever is near enough to see them. */
+  live(dt) {
+    this.blink ??= new Blink();
+    const down = this.ragdoll && (this.who?.health ?? 1) <= 0;
+    const talks = !down && (G.time < (this.who?.talking ?? 0) || /^(talk|sit_talk|insult|phone$)/.test(this.loop ?? ''));
+    this.open = damp(this.open ?? 0, talks ? mouth(G.time, this.skip) : 0, 26, dt);
+    const shut = this.blink.tick(dt);
+    alive(this.row, down ? 1 : shut, down ? 0.35 : this.open);
   }
 
   ticks(dt) {

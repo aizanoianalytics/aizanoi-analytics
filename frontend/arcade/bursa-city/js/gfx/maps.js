@@ -11,6 +11,13 @@ const SODIUM = [1, 0.56, 0.2];
 const WHITE = [0.95, 0.86, 0.68];
 const PARK = [1, 0.8, 0.52];
 
+const LAMPS = { out: null, x0: 0, z0: 0 };
+/** How bright the lamps make the ground at a place, 0..1. */
+export function lampAt(x, z) {
+  const i = Math.floor((x - LAMPS.x0) / Q), j = Math.floor((z - LAMPS.z0) / Q);
+  return !LAMPS.out || i < 0 || j < 0 || i >= W || j >= H ? 0 : (LAMPS.out[(j * W + i) * 4] / 255) ** 2;
+}
+
 export function buildMaps(world) {
   const { x0, z0, x1, z1, pad } = world;
   W = Math.round((x1 - x0) / Q);
@@ -58,7 +65,7 @@ function lampMap(world) {
     const k = main ? 1.8 : 1.1;
     glow(x + Math.sin(a) * k, z + Math.cos(a) * k, main ? 24 : 18, main ? 0.85 : 0.62, SODIUM);
   }
-  for (const s of world.shops ?? []) glow(s.x + Math.sin(s.heading) * 1.5, s.z + Math.cos(s.heading) * 1.5, 8, 0.3, WHITE);
+  for (const s of world.shops ?? []) glow(s.x + Math.sin(s.heading) * 1.5, s.z + Math.cos(s.heading) * 1.5, 9.5, 0.42, WHITE);
   // The lamps under the roofs of the stations, along either line.
   for (const { pts } of world.lines ?? [])
     for (let i = 3; i < pts.length; i += 3) {
@@ -92,6 +99,9 @@ function lampMap(world) {
     }
     out[i * 4 + 3] = shade[i] ? 255 * (1 - 0.62 * Math.min(1, shade[i] * 1.15)) : 255;
   }
+  LAMPS.out = out;
+  LAMPS.x0 = world.x0;
+  LAMPS.z0 = world.z0;
   const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat);
   t.minFilter = t.magFilter = THREE.LinearFilter;
   t.needsUpdate = true;

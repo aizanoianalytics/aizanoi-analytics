@@ -161,6 +161,12 @@
         "by": "Daniel Holden",
         "licence": "MIT",
         "url": "https://github.com/orangeduck/Motion-Matching"
+      },
+      {
+        "name": "TalkingHead (times of a blink)",
+        "by": "Mika Suominen",
+        "licence": "MIT",
+        "url": "https://github.com/met4citizen/TalkingHead"
       }
     ]
   },
