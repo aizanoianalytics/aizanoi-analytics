@@ -383,7 +383,8 @@ export class Ped extends Person {
       }
       case 'fight':
         if (!o.target || o.target.health <= 0 || o.target.gone) this.order = null;
-        else this.face(o.target.pos.x, o.target.pos.z, dt, 9);
+        // Once the blow is on its way its direction stands.
+        else if (!o.held) this.face(o.target.pos.x, o.target.pos.z, dt, 9);
         break;
       default:
         this.life?.(dt);

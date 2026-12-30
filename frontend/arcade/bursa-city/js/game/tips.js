@@ -10,6 +10,8 @@ const look = () => ({ pad: 'the right stick', touch: 'the right side' }[G.input.
 /** What to press. */
 const by = (action) => (G.input.device === 'touch' ? `the ${key(action)} button` : key(action));
 const near = (p, r) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) < r;
+const fought = () => [...G.combat.fights.values()].some((f) => f.target === G.player);
+const armed = () => Object.keys(G.combat.weapons).length > 1;
 const start = (text) => text[0].toUpperCase() + text.slice(1);
 
 /** when: it is of use; ok(start): it has been done; start is what mark() gave when the tip came up; early: during a mission too. */
@@ -19,7 +21,9 @@ const TIPS = [
   { id: 'work', when: () => feet() && !done('k01') && !G.missions.active && near(G.places.kerem_home, 90), ok: () => G.missions.active || done('k01'), long: 40,
     text: () => 'Talk to Nermin in the light by the door.' },
   { id: 'star', early: true, when: () => G.police.level > 0, ok: () => !G.police.level, long: 18,
-    text: () => 'The police are after you. Get out of sight, then stay out of the area they search.' },
+    text: () => 'The police are after you. Get out of their sight and stay there: the stars go out one by one.' },
+  { id: 'fight', early: true, when: () => feet() && fought(), ok: () => !fought(), long: 16,
+    text: () => `Hold ${by('block')} to block, ${by('block')} + ${key('jump')} steps aside. When he draws back, step away and hit him as he misses.` },
   { id: 'drive', early: true, when: () => G.player.vehicle && G.player.state !== 'foot', mark: () => ({ ...G.player.pos }), ok: (p) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) > 60,
     text: () => (G.input.device === 'keys' ? `${key('forward')} drives, ${key('back')} brakes and reverses, ${key('handbrake')} pulls the handbrake.` : G.input.device === 'pad' ? 'RT drives, LT brakes and reverses, B pulls the handbrake.' : 'Pedals on the right, steering on the left.') },
   { id: 'cabin', when: () => G.player.vehicle && G.state.flags.tip_drive, ok: () => !G.player.vehicle || G.input.hit('radio'), long: 9,
@@ -32,6 +36,8 @@ const TIPS = [
     text: () => (G.input.device !== 'keys' ? 'The map is in the pause menu. Mark a place on it and the way is drawn.' : `Open the map with ${by('map')}. Mark a place on it and the way is drawn.`) },
   { id: 'car', when: () => feet() && G.state.flags.tip_map && !G.missions.active, ok: () => G.player.vehicle,
     text: () => `Stand beside any vehicle and press ${by('enter')} to take it. Somebody may see you.` },
+  { id: 'armed', when: () => feet() && G.state.flags.tip_walk && !G.missions.active && !armed() && near(G.places.weapons, 260), ok: () => armed() || near(G.places.weapons, 6), long: 12,
+    text: () => 'The red W on the map is Pine Ridge Outdoor: a bat for little money, or a pistol. Open until 23:00.' },
   { id: 'jobs', when: () => feet() && G.state.flags.tip_car && !G.missions.active, ok: () => G.activities?.active || G.shops?.active, long: 12,
     text: () => `Side jobs are marked on the street and in your phone. Shops and cafés open with ${by('interact')}.` },
 ];

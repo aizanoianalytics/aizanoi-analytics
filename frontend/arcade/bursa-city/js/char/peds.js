@@ -426,7 +426,7 @@ export class Peds {
     }
     G.audio?.play?.('body_hit', { at: p.pos, volume: clamp(speed / 14, 0.3, 1) });
     if (p === G.player) {
-      p.hurt(power, by);
+      p.hurt(power * 0.7, by);
       return;
     }
     p.hurt(power, by);

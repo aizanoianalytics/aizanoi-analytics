@@ -12,7 +12,7 @@ const tau = Math.PI * 2;
 const labels = {
   missions: ['Missions', '#b32a1c', 'M'], shops: ['Shops', '#8d431e', 'S'],
   jobs: ['Jobs', '#5f4281', 'J'], homes: ['Homes', '#2f6649', 'H'],
-  transport: ['Transport', '#20615e', 'T'],
+  transport: ['Transport', '#20615e', 'T'], weapons: ['Weapons', '#8c1f2b', 'W'],
 };
 // Marker colours that vanish as lettering on the light paper are darkened for the label
 const readable = (hex, most = 0.45) => {
@@ -29,7 +29,7 @@ const placeKinds = {
   site_a: 'jobs', site_b: 'jobs', site_c: 'jobs', factory_gate: 'jobs', warehouse: 'jobs', fuel: 'shops',
   fuel_north: 'shops', mall: 'shops', fsm: 'shops', club: 'shops', underpass: 'transport',
   footbridge_s: 'transport', bank: 'shops', barber: 'shops', bakery: 'shops', grocer: 'shops',
-  clothes: 'shops', phoneshop: 'shops', weapons: 'shops', scrapyard: 'jobs', carpark_roof: 'transport',
+  clothes: 'shops', phoneshop: 'shops', weapons: 'weapons', scrapyard: 'jobs', carpark_roof: 'transport',
   ihsaniye_kebab: 'shops', karaman_bakery: 'shops', hurriyet_tea: 'shops', odunluk_clothes: 'shops', fsm_clothes: 'shops',
   karaman_garage: 'jobs', konak_garage: 'jobs', fuel_karaman: 'shops', fuel_sogukkuyu: 'shops',
   fuel_cali_road: 'shops', fuel_ucevler: 'shops', fuel_izmir_west: 'shops', fuel_sanayi: 'shops',

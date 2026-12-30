@@ -27,7 +27,7 @@ const shops = {
   barber: { name: 'Blue Chair Barber', kind: 'barber', hours: [9, 20], days: barberDays, off: 'Closed Mondays' },
   clothes: { name: 'Elm Street Clothing', kind: 'clothes', hours: [10, 20] },
   phoneshop: { name: 'Signal Corner', kind: 'phone', hours: [9, 21] },
-  weapons: { name: 'Pine Ridge Outdoor Supplies', kind: 'hunting', hours: [9, 18], days: marketDays, off: 'Closed Sundays' },
+  weapons: { name: 'Pine Ridge Outdoor Supplies', kind: 'hunting', hours: [9, 23] },
   garage: { name: 'Zafer’s Garage', kind: 'garage', hours: [8, 19], days: marketDays, off: 'Closed Sundays', radius: 12 },
   fuel: { name: 'Crossroads Fuel', kind: 'fuel', radius: 14 },
   fuel_north: { name: 'North Gate Fuel', kind: 'fuel', radius: 14 },
@@ -69,6 +69,8 @@ const properties = [
   { id: 'bay_industry', name: 'Foundry Lane garage bay', placeId: 'industry', price: 212500, bay: true },
   { id: 'bay_station', name: 'Station Road garage bay', placeId: 'station_ata', price: 275000, bay: true },
 ];
+/** The weapon counter, in lira. A new game starts with 5,000. */
+export const GOODS = { bat: 450, pistol: 2600, rounds: 240 };
 const fuelNames = { petrol: '95-octane petrol', diesel: 'Diesel', lpg: 'LPG' };
 const dieselModels = new Set(['transa', 'minibus', 'citybus', 'kamyon', 'ambulans', 'tractor', 'dobla', 'lineo', 'fluans', 'duster', 'estate', 'merzes', 'w123']);
 const noFuel = new Set(['bicycle']);
@@ -457,27 +459,27 @@ export class Shops {
 
   grocerMenu() {
     this.food('500 ml bottled water', priceAt([['2024-05-11', 5], ['2026-02-03', 10]]), 0, 0.15);
-    this.food('Ayran', retail(12, 20, 30), 3, 0.15);
-    this.food('Cheese sandwich', retail(45, 65, 95), 12, 0.22);
+    this.food('Ayran', retail(12, 20, 30), 8, 0.15);
+    this.food('Cheese sandwich', retail(45, 65, 95), 30, 0.22);
   }
 
   bakeryMenu() {
-    this.food('Simit', priceOfSimit(), 5, 0.12);
+    this.food('Simit', priceOfSimit(), 15, 0.12);
     const [, price, grams] = entry(bread) ?? bread[0];
-    this.food(`White loaf · ${grams} g`, price, 6, 0.10);
-    this.food('Poğaça', priceAt([['2024-05-11', 20], ['2025-04-09', 25]]), 10, 0.18);
+    this.food(`White loaf · ${grams} g`, price, 18, 0.10);
+    this.food('Poğaça', priceAt([['2024-05-11', 20], ['2025-04-09', 25]]), 25, 0.18);
   }
 
   teaMenu() {
     this.food('Glass of çay', priceAt(tea), 0, 0.18);
-    this.food('Simit', priceOfSimit(), 5, 0.12);
-    this.food('Toasted cheese sandwich', retail(55, 85, 120), 12, 0.22);
+    this.food('Simit', priceOfSimit(), 15, 0.12);
+    this.food('Toasted cheese sandwich', retail(55, 85, 120), 35, 0.22);
   }
 
   kebabMenu() {
-    this.food('İskender kebab', retail(280, 360, 440), 35, 0.35);
-    this.food('Adana dürüm', retail(160, 220, 280), 24, 0.28);
-    this.food('Ayran', retail(15, 25, 35), 4, 0.18);
+    this.food('İskender kebab', retail(280, 360, 440), 80, 0.35);
+    this.food('Adana dürüm', retail(160, 220, 280), 55, 0.28);
+    this.food('Ayran', retail(15, 25, 35), 8, 0.18);
     this.food('Glass of çay', priceAt(tea), 0, 0.18);
   }
 
@@ -536,6 +538,19 @@ export class Shops {
 
   huntingMenu() {
     const flags = this.charFlags();
+    // Something for the street first: no licence, no waiting, within reach of a new game's wallet.
+    const armed = G.combat?.weapons ?? {};
+    const wanted = () => (G.police?.level ? this.warn('Not while the police are after you.') : true);
+    const buy = (price, title, id, rounds, reply) => () => wanted() && this.purchase(price, title, () => {
+      G.combat.give(id, rounds);
+      G.combat.select(id);
+    }, reply);
+    this.row('Wooden bat', armed.bat ? 'Already purchased.' : 'Puts most people on the ground in three blows.', GOODS.bat,
+      buy(GOODS.bat, 'Wooden bat', 'bat', 0, 'Bat bought. The number keys change what you hold.'), !!armed.bat);
+    this.row('Compact pistol', armed.pistol ? 'Already purchased.' : 'With 24 rounds. Pointing it at people brings the police.', GOODS.pistol,
+      buy(GOODS.pistol, 'Compact pistol', 'pistol', 24, 'Pistol bought. Hold aim to raise it, attack to fire.'), !!armed.pistol);
+    this.row('Pistol rounds · 24', armed.pistol ? `You have ${armed.pistol.ammo ?? 0}.` : 'Pistol required.', GOODS.rounds,
+      () => wanted() && this.purchase(GOODS.rounds, 'Pistol rounds', () => G.combat.give('pistol', 24)), !armed.pistol);
     const pending = flags.sportingPermitAt;
     const licensed = Number.isFinite(pending) && +day() >= pending;
     const canSell = licensed && !G.police?.level && !!G.combat?.give;
@@ -852,7 +867,11 @@ export class Shops {
 }
 
 export function installShops() {
-  return G.shops ?? new Shops();
+  const system = G.shops ?? new Shops();
+  // The one counter that sells something to defend oneself with stands out on the map.
+  const { point } = system.counter('weapons');
+  if (point) G.map?.blip?.({ x: point.x, z: point.z, category: 'weapons', label: 'Weapons · Pine Ridge' });
+  return system;
 }
 
 if (!G.shops) G.shops = new Shops();

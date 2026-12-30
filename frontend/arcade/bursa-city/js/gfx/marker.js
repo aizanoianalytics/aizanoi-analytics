@@ -50,7 +50,7 @@ arrow.computeVertexNormals();
 const pointers = new Set();
 
 /** An arrow over the roof of a car or the head of a person: this one, not its neighbour. */
-export function pointer(e, color = '#e9b44c') {
+export function pointer(e, color = '#e9b44c', size = 1) {
   const mat = new THREE.ShaderMaterial({
     uniforms: { color: { value: new THREE.Color(color) } },
     vertexShader: 'varying vec3 n; void main() { n = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -62,7 +62,7 @@ export function pointer(e, color = '#e9b44c') {
   mesh.visible = false;
   G.scene.add(mesh);
   const m = {
-    e, mesh,
+    e, mesh, size,
     remove() {
       if (!pointers.delete(m)) return;
       G.scene.remove(mesh);
@@ -74,14 +74,14 @@ export function pointer(e, color = '#e9b44c') {
 }
 
 function updatePointers() {
-  for (const { e, mesh } of pointers) {
+  for (const { e, mesh, size } of pointers) {
     const p = (e.vehicle ?? e).pos;
     const d = p.distanceTo(G.camera.position);
     mesh.visible = d < 90 && G.mode === 'play' && !e.gone && (!G.player?.vehicle || G.player.vehicle !== (e.vehicle ?? e));
     if (!mesh.visible) continue;
     const k = Math.max(0.65, d * 0.055); // never smaller than a thumbnail on the screen
     mesh.position.set(p.x, p.y + ((e.vehicle ?? e).height ?? 1.8) + 0.35 + 0.12 * Math.sin(G.time * 3.5), p.z);
-    mesh.scale.setScalar(k);
+    mesh.scale.setScalar(k * size);
     mesh.rotation.y = G.time * 1.4;
   }
 }

@@ -1,4 +1,5 @@
-import { G, clamp, rnd } from '../core/g.js';
+import { G, clamp, rnd, wrap } from '../core/g.js';
+import { COMMIT, GUARD, HARM, PAUSE, RING, STAGGER, STAGGER_ARMED, STEADY, WINDUP, lands, turns } from './brawl.js';
 
 const V = (x = 0, y = 0, z = 0) => new G.THREE.Vector3(x, y, z);
 const gear = {
@@ -9,7 +10,10 @@ const gear = {
   pistol: { power: 34, range: 85, delay: .32, size: 8, reload: 1.35, spread: .012, pellets: 1 },
   shotgun: { power: 15, range: 48, delay: .86, size: 2, reload: 1.8, spread: .075, pellets: 6 },
 };
-const moves = [['jab', 8], ['cross', 11], ['hook', 14]];
+const moves = [['jab', 9], ['cross', 12], ['hook', 17]];
+/** What a bullet of somebody else takes from the player, and how wide it may go. */
+const THEIRS = { power: 0.32, spread: 0.035 };
+const REACH = 2.7; // from here on a blow turns to the opponent and steps up to him
 const active = (p) => p?.pos && !p.gone && (p.health ?? 100) > 0;
 const fallen = (p) => p.state !== 'foot';
 const meters = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -153,7 +157,7 @@ export class Combat {
 
   fight(a, b, { weapon = 'fists' } = {}) {
     if (!active(a) || !active(b) || a === b || a === G.player || !Object.hasOwn(gear, weapon)) return false;
-    this.fights.set(a, { target: b, weapon, wait: .2, move: 0 });
+    this.fights.set(a, { target: b, weapon, wait: rnd(.5, .9), move: 0, stun: 0, hits: 0, side: Math.random() < .5 ? 1 : -1 });
     return true;
   }
 
@@ -207,8 +211,9 @@ export class Combat {
   impact(ped, amount, by, part, dir, melee = false, knock = false) {
     if (!active(ped)) return;
     if (ped === G.player && (G.police?.booking || this.dodge > 0 && melee)) return;
+    this.stagger(ped, melee, part === 'head' ? 2 : 1, by);
     const front = Math.sin(ped.heading ?? 0) * dir.x + Math.cos(ped.heading ?? 0) * dir.z < -.3;
-    if (melee && front && this.guards.get(ped)) { amount *= .25; knock = false; }
+    if (melee && front && this.guards.get(ped)) { amount *= ped === G.player ? GUARD : .25; knock = false; }
     const absorbed = Math.min(ped.armor ?? 0, amount * .65);
     if (absorbed) ped.armor -= absorbed;
     ped.health = Math.max(0, (ped.health ?? 100) - amount + absorbed);
@@ -230,6 +235,25 @@ export class Combat {
       } else if (!melee || ped.health < 65) ped.flee?.(by);
       else this.answer(ped, by, 0);
     }
+  }
+
+  /** A blow breaks off what the other one was about to do and holds him for a moment, though not for ever. */
+  stagger(ped, melee, index, by) {
+    const f = this.fights.get(ped);
+    if (!f || by === ped) return;
+    if (G.time > (f.steady ?? 0)) {
+      f.hits = G.time - (f.last ?? -9) < 1.6 ? f.hits + 1 : 1;
+      f.stun = Math.max(f.stun, melee && this.weapon !== 'fists' && by === G.player ? STAGGER_ARMED : STAGGER[index]);
+      f.wind = null;
+      if (f.hits >= STEADY.after) {
+        f.hits = 0;
+        f.steady = G.time + STEADY.seconds;
+        f.stun = Math.min(f.stun, .3);
+      }
+      const d = meters(ped.pos, by?.pos ?? ped.pos);
+      if (melee && d > .1 && ped.state === 'foot') f.push = { x: (ped.pos.x - by.pos.x) / d, z: (ped.pos.z - by.pos.z) / d, v: index === 2 ? 2.6 : 1.5 };
+    }
+    f.last = G.time;
   }
 
   /** Somebody who was hit decides once: some hit back, the rest run. */
@@ -265,6 +289,7 @@ export class Combat {
   }
 
   fire(by, id, aim, tyre = null) {
+    const other = by !== G.player;
     if (!active(by) || !Object.hasOwn(gear, id) || !gear[id].size) return false;
     if (courtyard(by.pos)) {
       if (by === G.player) G.ui?.help?.('Put it away. This is a mosque courtyard.', 3);
@@ -282,7 +307,10 @@ export class Combat {
     const hits = new Map();
     for (let i = 0; i < (tyre ? 1 : spec.pellets); i++) {
       const ray = d.clone();
-      if (!tyre) ray.addScaledVector(right, rnd(-spec.spread, spec.spread)).addScaledVector(up, rnd(-spec.spread, spec.spread)).normalize();
+      if (!tyre) {
+        const wide = other ? Math.max(spec.spread, THEIRS.spread) : spec.spread;
+        ray.addScaledVector(right, rnd(-wide, wide)).addScaledVector(up, rnd(-wide, wide)).normalize();
+      }
       const q = this.trace(o, ray, spec.range, by);
       const end = o.clone().addScaledVector(ray, q.t);
       G.fx?.tracer?.(o, end, id);
@@ -296,7 +324,10 @@ export class Combat {
         hits.set(q.ped, { amount: (last?.amount ?? 0) + amount, part: last?.part === 'head' ? 'head' : q.part });
       }
     }
-    for (const [ped, h] of hits) this.impact(ped, h.amount, by, h.part, d, false, h.part === 'legs' && h.amount >= 27);
+    for (const [ped, h] of hits) {
+      const mine = other && ped === G.player;
+      this.impact(ped, h.amount * (mine ? THEIRS.power : 1), by, h.part, d, false, !mine && h.part === 'legs' && h.amount >= 27);
+    }
     return true;
   }
 
@@ -326,42 +357,116 @@ export class Combat {
     if (!victim) return false;
     const sound = id === 'bottle' ? 'glass' : id !== 'fists' ? 'bat_hit' : index === 2 ? 'punch_heavy' : 'punch';
     G.audio?.play?.(sound, { at: victim.pos });
-    this.impact(victim, spec.power ?? moves[index][1], by, index === 2 ? 'head' : 'torso', eye(victim, 1.14).sub(o).normalize(), true,
-      id === 'bat' || (id === 'fists' && index === 2 && victim.health < 46));
+    const harm = HARM[id] ?? HARM.fists;
+    const power = victim === G.player ? harm[index % harm.length] : spec.power ?? moves[index][1];
+    this.impact(victim, power, by, index === 2 ? 'head' : 'torso', eye(victim, 1.14).sub(o).normalize(), true,
+      victim !== G.player && (id === 'bat' && victim.health < 60 || (id === 'fists' && index === 2 && victim.health < 46)));
     if (id === 'bottle' && by === G.player) this.take('bottle');
     return true;
   }
 
-  update(dt) {
-    this.sync();
+  /** Those who fight, one frame: come up, wait for the turn, draw back, strike. */
+  brawl(dt) {
+    const at = [];
     for (const [p, f] of this.fights) {
       if (!active(p) || !active(f.target)) { this.fights.delete(p); continue; }
-      if (fallen(p) || p.vehicle) continue;
-      if (p.ambient && p.health < 40 && f.target === G.player) {
+      if (p.ambient && p.health < 40 && f.target === G.player && !fallen(p)) {
         this.fights.delete(p);
         p.flee?.(G.player);
         continue;
       }
+      if (f.target === G.player) at.push({ id: p, d: meters(p.pos, f.target.pos), busy: !!f.wind || !!f.turn, able: !fallen(p) && !p.vehicle && !(f.stun > 0) && !gear[f.weapon].size });
+    }
+    const mayAttack = turns(at);
+    for (const [p, f] of this.fights) {
+      if (f.push) {
+        // Shoved back by the blow; walls and cars stop him as they stop everybody.
+        p.move?.(f.push.x * f.push.v, f.push.z * f.push.v, dt);
+        if ((f.push.v -= 9 * dt) <= 0) f.push = null;
+      }
+      if (fallen(p) || p.vehicle) { f.wind = null; f.stun = Math.max(f.stun, .4); continue; }
       f.wait -= dt;
-      if (f.wait > 0) continue;
+      if (f.stun > 0) { f.stun -= dt; f.turn = false; continue; }
+      const { target } = f;
       const spec = gear[f.weapon];
-      const d = meters(p.pos, f.target.pos);
-      if (d > (spec.size ? 22 : spec.range)) {
-        p.walkTo?.(f.target.pos.x, f.target.pos.z, { run: true, stop: spec.size ? 3 : spec.range * .6 });
-        f.wait = .65;
+      const d = meters(p.pos, target.pos);
+      f.turn = target !== G.player || !!spec.size || mayAttack.has(p);
+      const stand = () => { if (p.order?.kind !== 'fight') p.set_?.({ kind: 'fight', target, until: Infinity }); };
+      if (f.wind) {
+        f.wind.left -= dt;
+        if (p.order?.kind === 'fight') p.order.held = f.wind.left < COMMIT;
+        if (f.wind.left > 0) continue;
+        const { index } = f.wind;
+        f.wind = null;
+        if (p.order) p.order.held = false;
+        f.wait = rnd(...PAUSE);
+        if (lands(p.pos, p.heading, target.pos, spec.range + .25) && this.melee(p, f.weapon, index, target) && f.weapon === 'bottle') f.weapon = 'fists';
         continue;
       }
-      p.lookAt?.(f.target);
+      if (!f.turn) {
+        // Not his turn: he keeps his distance and works his way round.
+        if (f.wait > 0) continue;
+        f.wait = rnd(.5, .9);
+        if (d > RING + 1.6 || d < RING - .8) {
+          const a = Math.atan2(p.pos.x - target.pos.x, p.pos.z - target.pos.z) + f.side * .7;
+          p.walkTo?.(target.pos.x + Math.sin(a) * RING, target.pos.z + Math.cos(a) * RING, { run: d > 6, stop: .4 });
+        } else stand();
+        continue;
+      }
+      if (d > (spec.size ? 22 : spec.range * .92)) {
+        if (f.near > 0 && (f.near -= dt) > 0) continue;
+        f.near = .25;
+        p.walkTo?.(target.pos.x, target.pos.z, { run: d > 2.6, stop: spec.size ? 3 : spec.range * .6 });
+        continue;
+      }
+      stand();
+      p.lookAt?.(target);
+      if (f.wait > 0) continue;
       if (spec.size) {
         const o = eye(p);
-        this.fire(p, f.weapon, { o, d: eye(f.target, 1.19).sub(o).normalize() });
+        this.fire(p, f.weapon, { o, d: eye(target, 1.19).sub(o).normalize() });
+        f.wait = spec.delay + rnd(.8, 1.5);
       } else if (f.weapon === 'fists' || !courtyard(p.pos)) {
         const index = f.move++ % 3;
-        p.play?.(spec.clip ?? moves[index][0], { loop: false });
-        if (this.melee(p, f.weapon, index, f.target) && f.weapon === 'bottle') f.weapon = 'fists';
-      }
-      f.wait = spec.delay + rnd(.24, .7);
+        const clip = p.clips?.[spec.clip ?? moves[index][0]];
+        const wind = WINDUP[f.weapon];
+        f.wind = { index, left: wind };
+        // Slowly back, so that the fist arrives when the blow does.
+        p.play?.(spec.clip ?? moves[index][0], { loop: false, rate: clip ? (clip.length * .42) / wind : 1, fade: .12 });
+      } else f.wait = 1;
     }
+    this.warnings();
+  }
+
+  /** A red mark over the head of whoever is about to strike the player. */
+  warnings() {
+    this.marks ??= new Map();
+    for (const [p, mark] of this.marks) if (!this.fights.get(p)?.wind) { mark.remove(); this.marks.delete(p); }
+    for (const [p, f] of this.fights) if (f.wind && f.target === G.player && !this.marks.has(p) && G.pointer) this.marks.set(p, G.pointer(p, '#e0452c', 0.5));
+  }
+
+  /** The opponent a blow is meant for: the nearest in front of the player or in the middle of the picture. */
+  foe(p) {
+    const cam = G.cam?.yaw ?? p.heading;
+    let best = null;
+    let least = REACH;
+    for (const q of G.peds?.list ?? []) {
+      if (!active(q) || q.vehicle || q.friend || q.state === 'ragdoll' || Math.abs(q.pos.y - p.pos.y) > 1) continue;
+      const d = meters(q.pos, p.pos);
+      if (d > REACH) continue;
+      const h = Math.atan2(q.pos.x - p.pos.x, q.pos.z - p.pos.z);
+      const off = Math.min(Math.abs(wrap(h - p.heading)), Math.abs(wrap(h - cam)));
+      const fighting = this.fights.get(q)?.target === p;
+      if (off > (fighting ? 2.2 : .9)) continue;
+      const cost = d + off * .5 - (fighting ? 1 : 0);
+      if (cost < least) { least = cost; best = { q, d, h }; }
+    }
+    return best;
+  }
+
+  update(dt) {
+    this.sync();
+    this.brawl(dt);
     const p = G.player, input = G.input;
     this.cool = Math.max(0, this.cool - dt);
     this.chain -= dt;
@@ -425,6 +530,12 @@ export class Combat {
         slot.ammo--;
       }
     } else {
+      // Turn to whoever is meant and close the last step.
+      const foe = this.foe(p);
+      if (foe) {
+        p.heading = foe.h;
+        if (foe.d > 1.15 && !p.dashing) p.dashing = { dir: foe.h, t: .13, speed: Math.min(6, (foe.d - 1) / .13) };
+      }
       this.combo = id === 'fists' && this.chain > 0 ? (this.combo + 1) % 3 : 0;
       this.chain = .85;
       p.play?.(spec.clip ?? moves[this.combo][0], { loop: false });

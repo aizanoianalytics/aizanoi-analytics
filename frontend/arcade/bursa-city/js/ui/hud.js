@@ -371,7 +371,7 @@ export function createUI(root = document.body) {
     const ammo = G.combat?.weapons?.[id]?.ammo;
     if (id !== lastWeapon || ammo !== lastAmmo) {
       show(weapon, id !== 'fists');
-      text(weaponName, Number.isFinite(ammo) ? `${label(id)} / ${ammo}` : label(id));
+      text(weaponName, Number.isFinite(ammo) && id in { pistol: 1, shotgun: 1 } ? `${label(id)} / ${ammo}` : label(id));
       lastWeapon = id;
       lastAmmo = ammo;
     }

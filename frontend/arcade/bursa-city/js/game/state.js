@@ -66,7 +66,7 @@ function fresh() {
     const start = G.places?.[place];
     const { x, z } = position(start) ? start : { x: 0, z: 0 };
     const heading = Number.isFinite(start?.heading) ? start.heading : 0;
-    chars[id] = { x, z, heading, money: id === 'kerem' ? 2100 : 16000, health: 100, armor: 0,
+    chars[id] = { x, z, heading, money: id === 'kerem' ? 5000 : 16000, health: 100, armor: 0,
       weapons: { fists: { ammo: 0 } }, outfit: 'default' };
   }
   // The first scene waits for Kerem by the front door, so he comes home along the path.

@@ -6,7 +6,12 @@ import { Person, blocked, doorPoint } from './person.js';
 const OUTFITS = { default: 0, sport: 1, smart: 2 };
 const NAMES = { kerem: 'Kerem', defne: 'Defne' };
 const ARMS = ['fists', 'bat', 'wrench', 'bottle', 'pistol', 'shotgun'];
+/** How a weapon is carried by who stands or walks; whoever runs lets the arms swing. */
+const READY = { pistol: ['pistol_idle', 2.2], bat: ['bat_idle', 4.6], wrench: ['bat_idle', 2.2] };
 const GUNS = { pistol: 'pistol_aim', shotgun: 'pistol_aim' };
+/** Unharmed for this many seconds, wounds close at this many points a second. */
+export const REST = 5;
+export const MEND = 5;
 const PACE = { walk: 1.5, jog: 3.2, sprint: 6.2, crouch: 1.3, aim: 1.6 };
 
 export class Player extends Person {
@@ -482,7 +487,8 @@ export class Player extends Person {
     const load = foot && !phone ? this.load : null;
     const gun = foot && !phone && !load && this.free && GUNS[weapon] && (G.cam.aiming || G.time < (this.raised ?? 0)) ? GUNS[weapon] : null;
     if (gun && i.hit('attack')) this.raised = G.time + 1;
-    const pose = phone ? 'phone' : load ? 'walk_carry' : gun;
+    const [ready, pace] = foot && this.free && this.onGround ? READY[weapon] ?? [] : [];
+    const pose = phone ? 'phone' : load ? 'walk_carry' : gun ?? (ready && this.speed < pace ? ready : null);
     if (pose !== this.pose) {
       this.pose = pose;
       this.body.overlay(pose);
@@ -536,7 +542,7 @@ export class Player extends Person {
       this.dead(null);
       return;
     }
-    if ((this.quiet += dt) > 9 && this.health < 50) this.health = Math.min(50, this.health + 2.2 * dt);
+    if ((this.quiet += dt) > REST && this.health < 100) this.health = Math.min(100, this.health + MEND * dt);
     if (this.vehicle) return this.drive(dt);
     if (this.over) return this.climbing(dt);
     if (this.state === 'foot') {

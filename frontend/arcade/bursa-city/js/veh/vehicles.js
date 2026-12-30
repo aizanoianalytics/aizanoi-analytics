@@ -321,7 +321,7 @@ export class Vehicles {
     b.hit(j / b.mass, cx, cz, a);
     if (a.driver === G.player || b.driver === G.player) {
       const other = a.driver === G.player ? b : a;
-      if (j / other.mass > 1.2) G.emit('rammed', { vehicle: other, by: G.player, power: j / other.mass });
+      if (j / other.mass > 1.2) G.emit('rammed', { vehicle: other, by: G.player, power: j / other.mass, speed: -vn });
     }
   }
 
