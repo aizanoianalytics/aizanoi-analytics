@@ -15,12 +15,6 @@
         "url": "https://github.com/microsoft/GlobalMLBuildingFootprints"
       },
       {
-        "name": "Overture Maps buildings, release 2026-12-16 (storeys of 46 houses)",
-        "by": "OpenStreetMap contributors, Overture Maps Foundation",
-        "licence": "ODbL 1.0",
-        "url": "https://docs.overturemaps.org/attribution/"
-      },
-      {
         "name": "Mapzen / AWS Open Data Terrarium Elevation Tiles",
         "by": "Mapzen / AWS Open Data (SRTM, GMTED, NED, ETOPO1)",
         "licence": "Public Domain / Open Data",
@@ -31,6 +25,12 @@
         "by": "European Union / ESA Copernicus",
         "licence": "Copernicus Sentinel Data Terms (open access)",
         "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+      },
+      {
+        "name": "Overture Maps buildings, release 2026-12-16 (storeys of 46 houses)",
+        "by": "OpenStreetMap contributors, Overture Maps Foundation",
+        "licence": "ODbL 1.0",
+        "url": "https://docs.overturemaps.org/attribution/"
       }
     ]
   },
