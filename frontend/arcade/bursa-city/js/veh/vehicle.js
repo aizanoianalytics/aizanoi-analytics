@@ -9,7 +9,7 @@ import { Look } from './models.js';
 import { Pilot } from './pilot.js';
 import { LIVERY, signs } from './signs.js';
 import { toPaint } from './specs.js';
-import { brush, drive, temper } from './arcade.js';
+import { THIN, brush, drive, kindOf, steady, temper } from './arcade.js';
 import { fitDoors } from '../game/transit/view.js';
 
 const GRAV = 9.81;
@@ -282,25 +282,25 @@ export class Vehicle {
   /** The player's car on the ground: arcade rules, see arcade.js. */
   handle(dt, u, lat) {
     const { spec, upgrades: up } = this;
-    this.temper ??= temper({ power: spec.power, mass: this.mass, top: spec.top, L: this.L, bike: this.bike, heavy: /bus|truck|tractor/.test(spec.class) && spec.class !== 'minibus', long: /van|minibus|estate/.test(spec.class) });
+    this.temper ??= temper({ power: spec.power, mass: this.mass, top: spec.top, L: this.L, kind: kindOf(spec) });
     const flat = Math.min(4, this.punctured?.size ?? 0);
     const soft = this.surface === SURF.lawn || this.surface === SURF.yard || this.surface >= SURF.crop;
+    const rough = /suv|tractor/.test(spec.class);
     const s = (this.arc ??= {});
     Object.assign(s, { u, lat, w: this.w, steer: this.steer });
     drive(s, this.control, this.temper, {
       mu: this.mu() * (1 - 0.1 * flat),
       slope: this.groundPitch,
-      drag: (soft ? 0.12 : 0) + 0.05 * flat,
+      drag: (soft ? (rough ? 0.035 : 0.12) : 0) + 0.05 * flat,
       live: this.engine.on && this.fuelLitres > 0,
-      power: (1 + 0.1 * (up.engine || 0)) * (this.health < 35 ? 0.55 + this.health / 80 : 1),
+      // The pull lets up for a moment while the gear changes.
+      power: (1 + 0.1 * (up.engine || 0)) * (this.health < 35 ? 0.55 + this.health / 80 : 1) * (this.shift > 0.1 && this.speed > 4 ? 0.7 : 1),
       brakes: 1 + 0.06 * (up.brakes || 0),
     }, dt);
     this.steer = s.steer;
     this.w = s.w;
     this.backing = s.backing;
-    const fast = Math.abs(s.u);
-    const skid = this.control.hand && fast > 5 ? 0.45 : this.control.brake > 0.92 && !s.backing && fast > 11 ? 0.3 : 0;
-    this.slip = damp(this.slip, Math.max(s.slide, skid), 14, dt);
+    this.slip = damp(this.slip, s.slide, 14, dt);
     return s;
   }
 
@@ -311,6 +311,8 @@ export class Vehicle {
     let lat = this.vx * k - this.vz * s;
     if (this.mine && this.onGround) ({ u, lat } = this.handle(dt, u, lat));
     else ({ u, lat } = this.tyres(dt, u, lat));
+    // Lands the way it took off.
+    if (this.mine && !this.onGround) this.w *= Math.exp(-2.5 * dt);
     this.vx = s * u + k * lat;
     this.vz = k * u - s * lat;
     this.heading = wrap(this.heading + this.w * dt);
@@ -477,7 +479,7 @@ export class Vehicle {
         const nx = dx / d;
         const nz = dz / d;
         const vn = -((this.vx + this.w * c * o) * nx + (this.vz - this.w * s * o) * nz);
-        const soft = BREAK[p.ref];
+        const soft = (this.mine && THIN[p.ref]) || BREAK[p.ref];
         if (soft && p.handle !== undefined && vn > soft[0] * Math.sqrt(1200 / Math.max(this.mass, 150)) && (p.handle || p.ref === 'bush')) {
           this.smash(p, vn, soft[1]);
           continue;
@@ -500,7 +502,7 @@ export class Vehicle {
       return;
     }
     p.gone = true;
-    if (p.handle) G.field.hide(p.handle);
+    G.vehicles?.fell(p);
     const v = Math.hypot(this.vx, this.vz) || 1;
     const k = Math.max(0.2, 1 - (cost * Math.min(1.5, 1200 / this.mass)) / v);
     this.vx *= k;
@@ -522,7 +524,10 @@ export class Vehicle {
         this.pre = [this.vx, this.vz];
       }
       const lost = brush(this, nx, nz, rx, rz);
-      if (lost) this.hit(lost, cx, cz);
+      // Working its way along a wall it scrapes, it does not crash again and again.
+      const again = (this.arc?.pinned ?? 9) < 0.5;
+      if (this.arc) this.arc.pinned = 0;
+      if (lost > (again ? 2.5 : 0)) this.hit(lost, cx, cz);
       return lost * this.mass;
     }
     const vx = this.vx + this.w * rz - ovx;
@@ -548,7 +553,8 @@ export class Vehicle {
     }
     this.vx += jx / this.mass;
     this.vz += jz / this.mass;
-    this.w = clamp(this.w + (rz * jx - rx * jz) / this.inertia, -7, 7);
+    const turn = (rz * jx - rx * jz) / this.inertia;
+    this.w = this.mine ? steady(this.w, turn) : clamp(this.w + turn, -7, 7);
     this.asleep = false;
   }
 
@@ -558,7 +564,7 @@ export class Vehicle {
     const power = clamp((dv - 0.6) / 13, 0, 1);
     const [lx, lz] = this.local(x, z);
     if (dv > 1.6) {
-      const tough = this.mass > 3000 ? 0.35 : this.bike ? 1.4 : 1;
+      const tough = (this.mass > 3000 ? 0.35 : this.bike ? 1.4 : 1) * (this.mine ? 0.6 : 1);
       this.damage((dv - 1.4) * 3.1 * tough, by);
       this.dent(lx, clamp(0.35 + power * 0.35, 0.3, 0.9), lz, clamp(dv / 13, 0.12, 1));
       if (dv > 4) {
@@ -580,12 +586,12 @@ export class Vehicle {
 
   /** Whoever sits inside feels it: a rider is thrown off, somebody in a car is bruised. */
   hurtInside(dv, by) {
-    if (dv < (this.bike ? 3.4 : 7)) return;
+    if (dv < (this.bike ? (this.mine ? 5 : 3.4) : this.mine ? 9 : 7)) return;
     const [px, pz] = this.pre ?? [this.vx, this.vz];
     const out = { x: px * 0.8, y: 1.6 + dv * 0.12, z: pz * 0.8 };
     for (const p of [this.driver, ...this.riders]) {
       if (!p?.hurt || !(this.bike || p === G.player)) continue;
-      const harm = this.bike ? (dv - 3) * 2.6 : Math.min(45, (dv - 7) * 2.6);
+      const harm = this.bike ? (dv - 3) * (this.mine ? 2 : 2.6) : Math.min(35, (dv - 8) * 1.8);
       if (p === G.player) {
         if (this.bike) p.eject(out, harm, by);
         else p.hurt(harm, by);
@@ -787,6 +793,8 @@ export class Vehicle {
     let rpm = 0.13 + 0.87 * clamp(v / reach, 0, 1.05);
     if (v < 3 && gas) rpm = Math.max(rpm, 0.2 + 0.35 * gas * (this.slip > 0.2 ? 1.6 : 1));
     if (!this.onGround && gas) rpm = 0.95;
+    // Wheels that slide under power let the engine run up.
+    if (this.slip > 0.35 && gas && e.gear > 0) rpm += 0.14 * gas;
     if (this.shift && this.speed > 0) rpm *= 0.8;
     e.rpm = damp(e.rpm, clamp(rpm, 0, 1), 9, dt);
     this.fuelLitres = Math.max(0, this.fuelLitres - dt * (0.0006 + (this.spec.power / 1e5) * 0.011 * e.load));
@@ -813,7 +821,7 @@ export class Vehicle {
       const n = Math.max(1, Math.ceil(dt / 0.012));
       const h = dt / n;
       const long = clamp(this.accel ?? 0, -11, 9) * (this.bike ? 0.4 : 1);
-      const side = clamp(this.side ?? 0, -11, 11);
+      const side = clamp(this.side ?? 0, -11, 11) * (this.temper?.sway ?? 1);
       for (let i = 0; i < n; i++) {
         sp.hv += (-150 * sp.h - 13 * sp.hv) * h;
         sp.h += sp.hv * h;

@@ -25,7 +25,7 @@ const TIPS = [
   { id: 'fight', early: true, when: () => feet() && fought(), ok: () => !fought(), long: 16,
     text: () => `Hold ${by('block')} to block, ${by('block')} + ${key('jump')} steps aside. When he draws back, step away and hit him as he misses.` },
   { id: 'drive', early: true, when: () => G.player.vehicle && G.player.state !== 'foot', mark: () => ({ ...G.player.pos }), ok: (p) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) > 60,
-    text: () => (G.input.device === 'keys' ? `${key('forward')} drives, ${key('back')} brakes and reverses, ${key('handbrake')} pulls the handbrake.` : G.input.device === 'pad' ? 'RT drives, LT brakes and reverses, B pulls the handbrake.' : 'Pedals on the right, steering on the left.') },
+    text: () => (G.input.device === 'keys' ? `${key('forward')} drives, ${key('back')} brakes and reverses, ${key('handbrake')} throws the tail round a corner. Hold ${key('crouch')} to look back.` : G.input.device === 'pad' ? 'RT drives, LT brakes and reverses, B throws the tail round a corner.' : 'Pedals on the right, steering on the left.') },
   { id: 'cabin', when: () => G.player.vehicle && G.state.flags.tip_drive, ok: () => !G.player.vehicle || G.input.hit('radio'), long: 9,
     text: () => `${start(by('radio'))} changes the station, ${by('horn')} sounds the horn, ${by('enter')} gets you out.` },
   { id: 'hurt', early: true, when: () => feet() && G.player.health > 0 && G.player.health < 45 && !G.police.level, ok: () => G.player.health >= 45, long: 8,

@@ -14,6 +14,8 @@ export class Vehicles {
   constructor() {
     this.list = [];
     this.cells = new Map();
+    /** Lamps and other furniture run over, until somebody has put them up again. */
+    this.felled = [];
     this.park();
     G.on('explosion', (e) => this.blast(e));
   }
@@ -213,6 +215,26 @@ export class Vehicles {
     v.remove();
   }
 
+  /** Street furniture that gave way: gone until nobody has looked for a while. */
+  fell(p) {
+    const { t, i } = p.handle ?? {};
+    if (!t) return;
+    this.felled.push({ p, m: t.m.slice(i * 16, i * 16 + 16), time: G.time });
+    G.field.hide(p.handle);
+  }
+  repair() {
+    const eye = G.camera.position;
+    for (let k = this.felled.length - 1; k >= 0; k--) {
+      const { p, m, time } = this.felled[k];
+      if (G.time - time < 90 || Math.hypot(p.x - eye.x, p.z - eye.z) < 260) continue;
+      this.felled.splice(k, 1);
+      const { t, i } = p.handle;
+      for (let j = 0; j < 16; j++) t.m[i * 16 + j] = m[j];
+      G.field.dirty = true;
+      p.gone = false;
+    }
+  }
+
   /** Takes parked cars out of the way, e.g. for a mission; with `id` and `heading` also all that would touch that
    *  vehicle there or bar its doors. */
   clear(x, z, r, id, heading = 0) {
@@ -253,7 +275,10 @@ export class Vehicles {
       }
       if (moving && a.spec.class !== 'rail') this.touchParked(a);
     }
-    if (G.frame % 30 === 0) this.tidy();
+    if (G.frame % 30 === 0) {
+      this.tidy();
+      this.repair();
+    }
   }
 
   circles(v) {
@@ -312,7 +337,9 @@ export class Vehicles {
     const j = (-(vn < -3 ? 1.18 : 1) * vn) / (1 / a.mass + 1 / b.mass + (la * la) / a.inertia + (lb * lb) / b.inertia);
     const tx = -nz;
     const tz = nx;
-    const jt = clamp((-(vx * tx + vz * tz) * a.mass * b.mass) / sum / 2, -0.25 * j, 0.25 * j);
+    // Paint against paint slows the player's car less, so that brushing past somebody does not hang on to it.
+    const rub = a.mine || b.mine ? 0.1 : 0.25;
+    const jt = clamp((-(vx * tx + vz * tz) * a.mass * b.mass) / sum / 2, -rub * j, rub * j);
     const jx = nx * j + tx * jt;
     const jz = nz * j + tz * jt;
     a.kick(jx, jz, ax, az);

@@ -4,10 +4,13 @@
  *
  * The steering curve, the grip and turning limits, the pedals and the way a wall lets go again follow
  * `src/oyuncu/araba.js` of istanbul-3d, Copyright (c) 2026 İstanbul 3D katkıcıları, MIT. Licence text:
- * js/vendor/ported.LICENSE. What makes one car differ from the next is this game's own.
+ * js/vendor/ported.LICENSE. The slide that lives on under power, and lets go softly instead of snapping, follows
+ * `src/physics/vehicle.js` of pursuit-3d, Copyright (c) 2026 MTechno, MIT (same file). Steering as far as the car
+ * slides is an idea of Sketchbook. What makes one car differ from the next is this game's own.
  */
 const GRAV = 9.81;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, k) => a + (b - a) * k;
 /** The same as THREE.MathUtils.damp. */
 const damp = (v, to, rate, dt) => v + (to - v) * (1 - Math.exp(-rate * dt));
 
@@ -15,49 +18,88 @@ const damp = (v, to, rate, dt) => v + (to - v) * (1 - Math.exp(-rate * dt));
 const DRAG = [0.055, 0.28];
 export const LOCK = 0.62;
 
+/**
+ * What each kind does with the wheel. lock: farthest turn; calm: speed (m/s) at which half of it is left; turnIn: how
+ * quickly it answers; hold: grip; stop: brakes, m/s²; back: reversing pull; sway: how much the body rolls; tail: the
+ * handbrake turn, see TAIL; lean: how far the tail comes round under full power alone.
+ */
+const KINDS = {
+  hatchback: { calm: 14, turnIn: 8.5, sway: 0.9 },
+  saloon: {},
+  old: { turnIn: 5.8, hold: 0.93, stop: 11.5, sway: 1.35, lean: 0.16 },
+  estate: { calm: 12, turnIn: 6.2, hold: 0.95, sway: 1.15 },
+  sport: { calm: 15, turnIn: 9, hold: 1.12, stop: 15, sway: 0.65, lean: 0.2 },
+  suv: { calm: 12, turnIn: 6.2, hold: 0.93, sway: 1.2 },
+  van: { calm: 11, turnIn: 5.4, hold: 0.86, stop: 11.5, sway: 1.25, tail: 'long' },
+  minibus: { calm: 11, turnIn: 5, hold: 0.82, stop: 11, sway: 1.25, tail: 'long' },
+  heavy: { lock: 0.6, calm: 10, turnIn: 4, settle: 6, hold: 0.62, stop: 8.5, back: 2.6, tail: 'heavy' },
+  scooter: { lock: 0.5, calm: 11, turnIn: 9, hold: 0.76, stop: 10.5, tail: 'bike' },
+  motor: { lock: 0.5, calm: 13, turnIn: 8, hold: 0.86, stop: 11.5, tail: 'bike' },
+};
+const PLAIN = { lock: LOCK, calm: 13, turnIn: 7, settle: 9, hold: 1, stop: 13.5, back: 4.6, sway: 1, tail: 'car', lean: 0 };
+/** Handbrake: side grip left, turning allowed (times the grip), how fast it comes round, drag (m/s²), least lock. */
+const TAIL = {
+  car: { side: 0.3, most: 3.2, round: 7, drag: 3.5, lock: 0.42 },
+  long: { side: 0.34, most: 2.4, round: 5, drag: 4.2, lock: 0.34 },
+  heavy: { side: 0.36, most: 1.48, round: 3.2, drag: 6.5, lock: 0 },
+  bike: { side: 0.42, most: 1.9, round: 5, drag: 5, lock: 0.3 },
+};
+
+/** Which of the kinds a data sheet belongs to: the old saloons with a carburettor are a kind of their own. */
+export function kindOf({ class: cls, engine, id }) {
+  if (/bus|truck|tractor/.test(cls) && cls !== 'minibus') return 'heavy';
+  if (cls === 'saloon' && (engine === 'carb' || id === 'w123')) return 'old';
+  if (cls === 'bicycle') return 'scooter';
+  return KINDS[cls] ? cls : 'saloon';
+}
+
 /** The temper of a car, from what its data sheet says. */
-export function temper({ power, mass, top, L, bike = false, heavy = false, long = false }) {
-  const pull = 8.6 * clamp((power / mass / 68) ** 0.8, 0.22, 1.3);
+export function temper({ power, mass, top, L, kind = 'saloon' }) {
+  const pull = 6.6 * clamp((power / mass / 68) ** 0.8, 0.22, 1.45);
   // The engine fades towards a speed picked so that the car really ends at its top speed.
   const rest = clamp((DRAG[0] * top + DRAG[1]) / pull, 0, 0.9);
-  return {
-    pull, top, L,
-    fade: top / (1 - rest) ** (1 / 1.6),
-    stop: heavy ? 8.5 : bike ? 10.5 : 13.5,
-    back: heavy ? 2.6 : 4.6,
-    // A long or heavy one answers the wheel later and turns wider.
-    lock: heavy ? 0.6 : bike ? 0.5 : LOCK,
-    calm: heavy ? 10 : long ? 12 : 13,
-    turnIn: heavy ? 4 : long ? 6 : 7,
-    settle: heavy ? 6 : 9,
-    hold: bike ? 0.78 : heavy ? 0.62 : 1,
-  };
+  const own = { ...PLAIN, ...KINDS[kind] };
+  return { ...own, tail: TAIL[own.tail], kind, pull, top, L, fade: top / (1 - rest) ** (1 / 1.6) };
 }
 
 /** Farthest the front wheels go at this speed (m/s). */
 export const steerLimit = (t, v) => t.lock / (1 + (Math.abs(v) / t.calm) ** 1.35);
 
 /**
- * One step on the ground. `s` is what the car does: u forwards, lat to the left, w turning to the left, steer.
+ * One step on the ground. `s` is what the car does: u forwards, lat to the left, w turning to the left, steer; it also
+ * keeps loose (0 … 1, how far the tail has let go), rest, hard and pinned (seconds since a wall was touched).
  * `c` the pedals and wheel (steer −1 left … 1 right). `road`: mu of the ground (1.2 is dry asphalt under ordinary
  * tyres), slope in radians, drag extra m/s² per m/s, live false with the engine off, power and brakes as factors.
  */
 export function drive(s, c, t, road, dt) {
   const V = Math.abs(s.u);
   const { mu = 1.2, slope = 0, drag = 0, live = true, power = 1, brakes = 1 } = road;
+  const { tail } = t;
   const wheel = clamp(c.steer, -1, 1);
-  s.steer = damp(s.steer, -wheel * steerLimit(t, s.u), wheel ? t.turnIn : 11, dt);
+  s.loose ??= 0;
+  s.rest ??= 0;
+  s.hard ??= 0;
+  s.pinned ??= 9;
+
+  // The front wheels may always point as far as the car slides, and cross the middle faster than they leave it.
+  const slip = V > 4 ? Math.atan2(s.lat, V) : 0;
+  let want = -wheel * steerLimit(t, s.u);
+  if (wheel && want * slip > 0) want = Math.sign(want) * Math.min(t.lock, Math.max(Math.abs(want), Math.abs(slip)));
+  if (c.hand && wheel && s.u > 4 && Math.abs(want) < tail.lock) want = -wheel * tail.lock;
+  s.steer = damp(s.steer, want, !wheel ? 11 : want * s.steer < 0 ? t.turnIn * 1.8 : t.turnIn, dt);
 
   const gas = live ? c.throttle : 0;
-  s.backing = live && c.brake > 0.05 && !c.throttle && s.u < 0.8;
+  // Somebody who brakes to a stop wants to stand; only holding on goes backwards.
+  s.rest = s.u > 2 ? 0.3 : Math.max(0, s.rest - (c.brake > 0.05 ? dt : dt * 3));
+  s.backing = live && c.brake > 0.05 && !c.throttle && s.u < 0.8 && s.rest <= 0;
   // Tyres on wet leaves or grass can neither pull nor stop as they do on asphalt.
   const bite = clamp(mu / 1.1, 0.25, 1.1);
   let a = 0;
   if (gas && s.u > -0.8) a += Math.min(gas * t.pull * power, 11 * bite) * Math.max(0, 1 - (V / t.fade) ** 1.6) * (c.hand ? 0.35 : 1);
   else if (c.throttle && s.u <= -0.8) a += t.stop * bite * c.throttle;
-  if (s.backing) a -= t.back * c.brake * Math.max(0, 1 - V / 11);
+  if (s.backing) a -= t.back * c.brake * Math.max(0, 1 - V / 9);
   else if (c.brake) a -= Math.sign(s.u) * Math.min(t.stop * brakes * bite * c.brake, V / dt);
-  if (c.hand) a -= Math.sign(s.u) * Math.min(6.5 * bite, V / dt);
+  if (c.hand) a -= Math.sign(s.u) * Math.min(tail.drag * (wheel ? 1 : 2) * bite, V / dt);
   a -= s.u * (DRAG[0] + drag) + Math.sign(s.u) * Math.min(DRAG[1], V / dt);
   if (!c.throttle && !c.brake) a -= s.u * 0.12;
   // Nobody lets the car roll away at a standstill.
@@ -66,12 +108,28 @@ export function drive(s, c, t, road, dt) {
   if (V < 0.25 && !gas && !s.backing) s.u = 0;
 
   const grip = 11.5 * (mu / 1.2) * t.hold;
-  const side = grip * (c.hand ? 0.36 : 1 - 0.3 * Math.min(1, Math.abs(s.lat) / 7));
-  s.lat -= clamp(s.lat, -side * dt, side * dt);
+  const ask = (s.u * Math.tan(s.steer)) / t.L;
+  // How far the tail has let go: at once by the handbrake, a little by power in the cars that like to, and it comes
+  // back slowly under gas, quickly without. Steering against it helps.
+  const swing = t.lean * gas * (V > 9 && Math.abs(ask) * V > grip * 1.05 ? clamp((V - 9) / 6, 0, 1) : 0);
+  const back = (gas ? 1.9 : 3.4) * (wheel && want * slip > 0 ? 1.5 : 1);
+  s.loose = c.hand && s.u > 3 ? Math.min(1, s.loose + 9 * dt) : s.loose < swing ? Math.min(swing, s.loose + 0.9 * dt) : Math.max(swing, s.loose - back * dt);
+  const hold = lerp(1 - 0.3 * Math.min(1, Math.abs(s.lat) / 7), tail.side, s.loose);
+  const caught = clamp(s.lat, -grip * hold * dt, grip * hold * dt);
+  s.lat -= caught;
+  // With the foot down a slide ends in the new direction rather than in a standstill. Never more than it took away.
+  if (gas && !c.hand && s.u > 0) s.u += Math.min(0.45, (0.9 * Math.abs(s.lat)) / Math.max(1, V)) * Math.abs(caught);
   // What the front wheels ask for, but no more than the road lets the car turn.
-  const most = grip * (c.hand ? 1.48 : 1) / Math.max(3, V);
-  s.w = damp(s.w, clamp((s.u * Math.tan(s.steer)) / t.L, -most, most), c.hand ? 3.2 : t.settle, dt);
-  s.slide = clamp((Math.abs(s.lat) - 1.1) / 5, 0, 1);
+  const most = (grip * lerp(1, tail.most, c.hand ? 1 : s.loose * 0.35)) / Math.max(3, V);
+  let turn = clamp(ask, -most, most);
+  // Nose against a wall with the foot down: it works its way round instead of standing there for good.
+  s.pinned += dt;
+  if (s.pinned < 0.2 && wheel && V < 2.5 && (gas || s.backing)) turn = -wheel * (s.backing ? -1 : 1) * 0.9;
+  s.w = damp(s.w, turn, c.hand ? tail.round : t.settle, dt);
+
+  s.hard = c.brake > 0.92 && !s.backing && V > 9 ? s.hard + dt : 0;
+  const limit = V > 9 ? clamp((Math.abs(ask) * V) / grip - 1.25, 0, 1) * 0.3 : 0;
+  s.slide = Math.max(clamp((Math.abs(s.lat) - 0.9) / 5, 0, 1), limit, c.hand && V > 5 ? 0.45 : 0, s.hard > 0.25 ? 0.3 : 0);
   return a;
 }
 
@@ -89,3 +147,12 @@ export function brush(s, nx, nz, rx, rz) {
   s.w = clamp(s.w + (rz * nx - rx * nz) * -vn * 0.05, -2.2, 2.2);
   return -vn;
 }
+
+/**
+ * What a hit from another car does to the one the player drives: it is pushed, but hardly turned, so that nobody is
+ * thrown round by a stranger. dw is the turning the hit would give; returns the one it gives.
+ */
+export const steady = (w, dw) => (Math.abs(w + dw) <= Math.abs(w) ? w + dw : w + clamp(dw * 0.25, -0.45, 0.45));
+
+/** Thin posts give way to a car: from which speed (m/s, for 1200 kg) and how much speed they take. Others stand. */
+export const THIN = { lamp: [6, 1.7], signal: [5, 1.3], phone: [4, 1.3], postbox: [3.5, 1], bin: [1.5, 0.3], bench: [2.5, 0.7] };
