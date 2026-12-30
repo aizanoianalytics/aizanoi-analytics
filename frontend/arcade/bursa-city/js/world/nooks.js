@@ -268,15 +268,32 @@ const BUILD = {
 
   view(life, n) {
     const { world } = life;
-    const p = life.spot(...n.at, 60, 1.8, GREEN, { step: 0.5 });
-    if (!p) return null;
-    // It looks to where the ground falls away most.
-    let look = 0, drop = -1e9;
-    for (let k = 0; k < 16; k++) {
-      const a = (k * Math.PI) / 8;
-      const d = world.terrain(...p) - world.terrain(p[0] + Math.sin(a) * 60, p[1] + Math.cos(a) * 60);
-      if (d > drop) [drop, look] = [d, a];
+    // Where the ground falls away most, with the fewest trees and no house before one's eyes.
+    const [cx, cz] = n.at;
+    const trees = world.trees.filter((t) => Math.hypot(t[0] - cx, t[1] - cz) < 720);
+    const list = [];
+    for (let x = cx - 420; x <= cx + 420; x += 11) for (let z = cz - 420; z <= cz + 420; z += 11) {
+      if (!inCity(x, z, 14) || !ROUGH.has(world.surface(x, z)) || (world.nearestRoad(x, z)?.d ?? 99) > 70) continue;
+      const y = world.terrain(x, z);
+      for (let k = 0; k < 16; k++) {
+        const a = (k * Math.PI) / 8, [fx, fz] = [Math.sin(a), Math.cos(a)];
+        const drop = y - world.terrain(x + fx * 110, z + fz * 110);
+        if (drop < 6 || y < world.terrain(x + fx * 20, z + fz * 20) || [-0.45, -0.2, 0, 0.2, 0.45].some((q) => [12, 24, 36, 50, 65, 80, 95].some((d) => world.surface(x + Math.sin(a + q) * d, z + Math.cos(a + q) * d) === SURF.building))) continue;
+        list.push([drop, x, z, a]);
+      }
     }
+    for (const q of list) {
+      const [, x, z, a] = q;
+      for (const t of trees) {
+        const [dx, dz] = [t[0] - x, t[1] - z];
+        const d = dx * Math.sin(a) + dz * Math.cos(a);
+        if (d > 2 && d < 110 && Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < 3 + d * 0.4) q[0] -= 24 / (6 + d);
+      }
+    }
+    list.sort((a, b) => b[0] - a[0]);
+    const best = list.find(([, x, z]) => life.free(x, z, 1.8, ROUGH, { step: 0.6 }));
+    if (!best) return null;
+    const p = [best[1], best[2]], look = best[3];
     life.put(false, p[0], world.height(...p), p[1], look, (m) => {
       use(m, 'plain', 0xa9a396).box(0, 0.04, 0.2, 3.4, 0.1, 2.6, '-y');
       use(m, 'plain', 0x8a5f3c);
@@ -290,6 +307,7 @@ const BUILD = {
       m.at(1.1, 1.42, 0.6, 0, () => m.box(0, 0.06, 0.05, 0.16, 0.16, 0.6));
       use(m, 'glass', 0x20303a).box(1.1, 1.48, 0.955, 0.12, 0.12, 0.01);
     }, 'viewpoint');
+    life.bare(...p, 1.7);
     life.hold(...p, 1.7, 1, [[-1, -0.4, 0.35], [-0.4, -0.4, 0.35], [0.1, -0.4, 0.35], [1.1, 0.6, 0.18]], look);
     return { x: p[0], z: p[1], y: world.height(...p), r: 4, look };
   },
@@ -330,12 +348,12 @@ const BUILD = {
           const L = 0.22 + r(k + a * 3) * 0.3;
           use(m, 'plain', [0xc92a2f, 0xf1ece0, 0x2f6fb0, 0xe0b22f, 0x3f8a4f, 0xc55a9a][Math.floor(r(k * 3 + a * 5) * 6)]).box(q[0], q[1] - L / 2, q[2], 0.05, L, 0.012);
         }
+        for (let k = 0; k < 7; k++) {
+          const t = 0.62 + k * 0.07, j = (q) => (r(k * 5 + q + a * 11) - 0.5) * 0.34;
+          use(m, 'plain', 0x6d7f4a, 0.55 + r(k + a * 17) * 0.6).sphere(from[0] + (to[0] - from[0]) * t + j(1), from[1] + (to[1] - from[1]) * t + 0.1 + j(2) * 0.5, from[2] + (to[2] - from[2]) * t + j(3), 0.13 + r(k + a * 23) * 0.12, 5, 3, 0.6);
+        }
       };
       for (let k = 0; k < 11; k++) twig(k * 0.571, 0.9 + r(k) * 1.4, 1.2 + r(k + 20) * 1, 0.05 + r(k + 40) * 0.05);
-      for (let k = 0; k < 16; k++) {
-        const [a, d, y] = [r(k + 60) * 6.28, 0.5 + r(k + 80) * 1.4, 2.7 + r(k + 100) * 0.9];
-        use(m, 'plain', 0x6d7f4a, 0.7 + r(k + 120) * 0.5).sphere(Math.sin(a) * d, y, Math.cos(a) * d, 0.3 + r(k + 140) * 0.25, 7, 5, 0.6);
-      }
       use(m, 'plain', 0x9d9789);
       for (let k = 0; k < 9; k++) m.sphere(Math.sin(k * 0.7) * 0.95, 0.05, Math.cos(k * 0.7) * 0.95, 0.2, 6, 4, 0.6);
     }, 'wishes');
@@ -372,7 +390,7 @@ const BUILD = {
       for (let i = 0; i < 12; i++) use(m, 'plain', [0x8a6a35, 0x6f5a2a, 0xa07a3a][i % 3]).box(Math.sin(i * 2.1) * 0.6, 0.17 + (i % 3) * 0.01, 0.1 + Math.cos(i * 1.7) * 0.16, 0.13, 0.008, 0.09);
     }, 'fountain');
     life.hold(...p, 1.4, 2.6, [[-0.9, -0.2, 0.45], [0, -0.2, 0.5], [0.9, -0.2, 0.45], [-0.5, 0.25, 0.25], [0.5, 0.25, 0.25]], a);
-    return { x: p[0] + Math.sin(a), z: p[1] + Math.cos(a), y: world.height(...p), r: 4 };
+    return { x: p[0] + Math.sin(a), z: p[1] + Math.cos(a), y: world.height(...p), r: 4, look: a + Math.PI };
   },
 
   wreck(life, n) {

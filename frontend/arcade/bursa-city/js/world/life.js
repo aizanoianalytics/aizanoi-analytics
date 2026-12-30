@@ -119,7 +119,23 @@ export class Life {
       world.solid.addPost(px, pz, q, y - 1, y + high, name);
     }
   }
+  /** Nothing grows through a floor laid here. */
+  bare(x, z, r) {
+    const { world } = this;
+    (this.floors ??= new Taken([])).add(x, z, r);
+    for (let i = -r; i <= r; i += 0.5) for (let j = -r; j <= r; j += 0.5) {
+      const at = (Math.floor(z + j) - world.z0) * world.sw + Math.floor(x + i) - world.x0;
+      if (GREEN.has(world.surf[at])) world.surf[at] = SURF.pitch;
+    }
+  }
+  weed() {
+    for (const kind of G.field.kinds.values()) {
+      if (!this.floors || !/^green_(scrub|ornament|stone)$/.test(kind.name)) continue;
+      for (const t of kind.tiles.values()) for (let i = 0; i < t.n; i++) if (t.m[i * 16 + 5] && this.floors.hits(t.m[i * 16 + 12], t.m[i * 16 + 14], 0.2)) G.field.hide({ t, i });
+    }
+  }
   yard(kind, x, z, heading, r, high, posts, far = false) {
+    if (['arbour', 'teahut', 'guard', 'flag'].includes(kind)) this.bare(x, z, kind === 'arbour' ? 1.9 : 1.1);
     this.put(far, x, this.world.height(x, z), z, heading, YARD[kind], kind);
     this.hold(x, z, r, high, posts, heading);
   }
@@ -176,6 +192,7 @@ export function buildLife(world) {
   mosques(life);
   sites(life);
   flagsAcross(life);
+  life.weed();
   life.stream(group);
   return group;
 }
@@ -441,11 +458,7 @@ function schools(life) {
       const [x, z] = [p[0] + Math.sin(a) * s * 5.2, p[1] + Math.cos(a) * s * 5.2];
       life.yard('hoop', x, z, s > 0 ? a + Math.PI : a, 0.4, 3, [[0, 0, 0.1]], true);
     }
-    // No grass comes through it.
-    for (let i = -4; i <= 4; i += 0.5) for (let j = -5.8; j <= 5.8; j += 0.5) {
-      const at = (Math.floor(p[1] - Math.sin(a) * i + Math.cos(a) * j) - world.z0) * world.sw + Math.floor(p[0] + Math.cos(a) * i + Math.sin(a) * j) - world.x0;
-      if (GREEN.has(world.surf[at])) world.surf[at] = SURF.pitch;
-    }
+    for (const i of [-2, 2]) for (const j of [-4, 0, 4]) life.bare(p[0] + Math.cos(a) * i + Math.sin(a) * j, p[1] - Math.sin(a) * i + Math.cos(a) * j, 2);
     // Rubber floor and lines of the little court.
     life.put(false, p[0], world.height(p[0], p[1]), p[1], a, (m) => {
       m.data = [0, 0.9, 0, 0];
