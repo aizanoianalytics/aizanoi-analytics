@@ -12,6 +12,7 @@ Scope: maintained documentation and operator runbooks.
 - Kasaba Arena v2 shared 16× world, loopback API, secrets layout and host verification → [KASABA_ARENA_V2.md](KASABA_ARENA_V2.md)
 - C-VIP Terminal import scope, private page-lock config, provenance and byte inventory → [CVIP_TERMINAL_IMPORT.md](CVIP_TERMINAL_IMPORT.md)
 - Bursa City import scope, package hashes, desktop app and Nginx note → [BURSA_CITY_IMPORT.md](BURSA_CITY_IMPORT.md)
+- Bursa City development: open-source projects looked at, what was taken and why the rest was not → [BURSA_CITY_SOURCES.md](BURSA_CITY_SOURCES.md)
 - Mağaza Stüdyosu import scope, host verification and route policy → [MAGAZA_STUDYOSU_IMPORT.md](MAGAZA_STUDYOSU_IMPORT.md)
 - Accessibility release checks → `ACCESSIBILITY.md`
 - AizanoiOS field/system behavior → `FIELD_SYSTEM.md`

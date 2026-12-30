@@ -1,4 +1,5 @@
 import { G, clamp, rnd, wrap } from '../core/g.js';
+import { PEOPLE, PLAYER, taken } from './tough.js';
 import {
   BLOWS, COMMIT, CONTACT, COUNTER, GAP, GUARD, HARM, MISS, PARRY, PAUSE, RING, SOAK, STAGGER, STAGGER_ARMED, STEADY, UNHURT, VIEW, WARY, WINDUP,
   breaks, lands, parried, turns, wary,
@@ -275,9 +276,10 @@ export class Combat {
       this.stagger(ped, melee, part === 'head' ? 2 : 1, by);
     }
     if (ped === G.player && melee) this.safe = G.time + UNHURT;
-    const absorbed = Math.min(ped.armor ?? 0, amount * .65);
+    const worn = taken(amount, ped === G.player ? PLAYER : PEOPLE);
+    const absorbed = Math.min(ped.armor ?? 0, worn * .65);
     if (absorbed) ped.armor -= absorbed;
-    ped.health = Math.max(0, (ped.health ?? 100) - amount + absorbed);
+    ped.health = Math.max(0, (ped.health ?? 100) - worn + absorbed);
     if (ped === G.player) {
       G.emit('hurt', { amount, by, part });
       G.cam?.shake?.(.12, .18);
@@ -618,7 +620,7 @@ export class Combat {
       const h = Math.atan2(q.pos.x - p.pos.x, q.pos.z - p.pos.z);
       const off = Math.min(Math.abs(wrap(h - p.heading)), Math.abs(wrap(h - cam)));
       const fighting = this.fights.get(q)?.target === p;
-      if (off > (fighting ? 2.2 : .9)) continue;
+      if (off > (fighting ? 3.2 : .9)) continue;
       const cost = d + off * .5 - (fighting ? 1 : 0);
       if (cost < least) { least = cost; best = { q, d, h }; }
     }
