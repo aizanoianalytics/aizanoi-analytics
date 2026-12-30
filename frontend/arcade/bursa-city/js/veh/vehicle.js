@@ -10,7 +10,7 @@ import { Pilot } from './pilot.js';
 import { LIVERY, signs } from './signs.js';
 import { toPaint } from './specs.js';
 import { THIN, brush, drive, kindOf, steady, temper } from './arcade.js';
-import { BURN, CARS, OWN, taken } from '../game/tough.js';
+import { BURN, CARS, OWN, OWN_HIT, SCRAPE, taken } from '../game/tough.js';
 import { SMOKE, TORN, smoking, tear, turnBack, wheelie } from '../game/stuntrules.js';
 import { fitDoors } from '../game/transit/view.js';
 
@@ -218,7 +218,7 @@ export class Vehicle {
       for (let i = 0; i < n; i++) this.step(dt / n, i === n - 1);
       this.keepOut();
       this.ground(dt);
-      if (this.bike) this.rear_(dt);
+      if (this.bike && this.id !== 'bicycle') this.rear_(dt);
       this.motor(dt);
       if (!this.driver && !this.pilot && Math.hypot(this.vx, this.vz) < 0.06 && this.onGround && Math.abs(this.sp.pv) + Math.abs(this.sp.hv) < 0.02) {
         this.vx = this.vz = this.w = 0;
@@ -599,8 +599,9 @@ export class Vehicle {
     const power = clamp((dv - 0.6) / 13, 0, 1);
     const [lx, lz] = this.local(x, z);
     if (dv > 1.6) {
-      const tough = (this.mass > 3000 ? 0.35 : this.bike ? 1.4 : 1) * (this.mine ? 0.6 : 1);
-      this.damage((dv - 1.4) * 3.1 * tough, by);
+      const tough = (this.mass > 3000 ? 0.35 : this.bike ? 1.4 : 1) * (this.mine ? OWN_HIT : 1);
+      // One's own car shrugs off scrapes: a quarter of an hour of careless driving must not end in flames.
+      this.damage(Math.max(0, dv - (this.mine ? SCRAPE : 1.4)) * 3.1 * tough, by);
       this.dent(lx, clamp(0.35 + power * 0.35, 0.3, 0.9), lz, clamp(dv / 13, 0.12, 1));
       if (dv > 4) {
         const bit = lz > 0 ? (lx > 0 ? 1 : 2) : lx > 0 ? 4 : 8;
@@ -778,7 +779,9 @@ export class Vehicle {
       this.tumble(dt);
       if (this.pos.y <= target) {
         this.touchdown(pitch, roll);
-        const slam = Math.max(0, climb - this.vy);
+        // How hard it comes down is a matter of the ground, not of how the car lies in the air.
+        const rising = this.speed * Math.sin(pitch);
+        const slam = Math.max(0, rising - this.vy);
         this.pos.y = target;
         this.onGround = true;
         this.sp.hv -= Math.min(slam * 0.35, 2.4);
@@ -786,7 +789,7 @@ export class Vehicle {
           this.damage((slam - 5) * 4);
           G.emit('crash', { vehicle: this, power: clamp(slam / 16, 0, 1), at: { x, y, z }, landing: true });
         }
-        this.vy = climb;
+        this.vy = rising;
       }
       return;
     }

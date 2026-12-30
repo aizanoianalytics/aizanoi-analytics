@@ -111,6 +111,8 @@ export class Traffic {
           continue;
         }
       }
+      // Somebody the player races stays, however far ahead.
+      if (a.racing && !v.wrecked) continue;
       const far = d > 255 ** 2 || (this.cars.size > want && d > 150 ** 2 && now - a.since > 12);
       const jam = !v.wrecked && !a.incident && v.pilot?.blocked > 20 && Math.abs(v.speed) < 0.5 && d > 17 ** 2;
       if (d > 440 ** 2 || ((far || jam) && !this.seen(eye, v.pos))) {

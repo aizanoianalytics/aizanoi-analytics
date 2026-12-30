@@ -106,7 +106,7 @@ export class StreetRace {
       base: clamp(Math.min(him.spec.top * 0.42, me.spec.top * 0.4), me.bike ? 11 : 13, 19),
     };
     const a = him.ambient;
-    Object.assign(a, { incident: null, park: false, next: Infinity, panicUntil: 0 });
+    Object.assign(a, { incident: null, park: false, next: Infinity, panicUntil: 0, racing: true });
     G.audio?.ui?.('ok');
     G.ui.banner('Street race', `${(course.long / 1000).toFixed(1)} km · ${money(stake)} each`);
     G.emit('streetRace', { stake });
@@ -203,6 +203,7 @@ export class StreetRace {
     this.rest = 90;
     this.waited = 0;
     if (v?.ambient && !v.gone) {
+      v.ambient.racing = false;
       v.ambient.next = G.time + 15;
       if (r) G.traffic.resume(v);
     }

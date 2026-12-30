@@ -36,20 +36,20 @@ export function flightOf(v, angle, drop, g = 9.81) {
 
 /** Where the ramps stand: foot of the ramp, the way it points, what it is made of. */
 export const JUMPS = [
-  { id: 'besevler_gate', name: 'Beşevler Gate', kind: 'dirt', x: -465, z: 880, h: 5.11 },
-  { id: 'acemler_bend', name: 'Acemler Bend', kind: 'site', x: -591, z: 61, h: 3.14 },
-  { id: 'ata_crossing', name: 'Ata Crossing', kind: 'site', x: -402, z: -137, h: 2.75 },
-  { id: 'ahiska_mound', name: 'Ahıska Mound', kind: 'dirt', x: -573, z: 1447, h: 5.89 },
-  { id: 'north_verge', name: 'North Verge', kind: 'dirt', x: -132, z: -416, h: 5.11 },
-  { id: 'ata_top', name: 'Top of Ata', kind: 'dirt', x: 12, z: -542, h: 5.89 },
-  { id: 'camlik_drop', name: 'Garden Drop', kind: 'dirt', x: 354, z: 772, h: 4.32 },
-  { id: 'fuzuli_hill', name: 'Fuzuli Hill', kind: 'dirt', x: 237, z: 421, h: 4.71 },
-  { id: 'nene_yard', name: 'Nene Hatun Yard', kind: 'site', x: 21, z: -110, h: 4.32 },
-  { id: 'tanay_dock', name: 'Tanay Loading Ramp', kind: 'dock', x: -1014, z: 1051, h: 4.32 },
-  { id: 'besevler_dock', name: 'Yard Number Eight', kind: 'dock', x: 831, z: 871, h: 4.32 },
-  { id: 'kizil_leap', name: 'Hillside Leap', kind: 'dirt', x: 1538, z: 1990, h: 2.75 },
-  { id: 'sanayi_dock', name: 'Sanayi Dock', kind: 'dock', x: 3736, z: 716, h: 4.32 },
-  { id: 'stadium_ramp', name: 'Stadium Ramp', kind: 'dock', x: 4310, z: 1220, h: 4.71 },
+  { id: 'besevler_gate', name: 'Beşevler Gate', kind: 'dirt', x: -464, z: 881, h: 5.19 },
+  { id: 'acemler_bend', name: 'Acemler Bend', kind: 'site', x: -602, z: 86, h: 2.98 },
+  { id: 'ata_crossing', name: 'Ata Crossing', kind: 'site', x: -407, z: -130, h: 2.67 },
+  { id: 'ahiska_mound', name: 'Ahıska Mound', kind: 'dirt', x: -569, z: 1424, h: 6.13 },
+  { id: 'north_verge', name: 'North Verge', kind: 'dirt', x: -125, z: -391, h: 5.35 },
+  { id: 'ata_top', name: 'Top of Ata', kind: 'dirt', x: 19, z: -553, h: 5.81 },
+  { id: 'camlik_drop', name: 'Garden Drop', kind: 'dirt', x: 355, z: 773, h: 4.4 },
+  { id: 'fuzuli_hill', name: 'Fuzuli Hill', kind: 'dirt', x: 256, z: 422, h: 4.63 },
+  { id: 'nene_yard', name: 'Nene Hatun Yard', kind: 'site', x: 16, z: -115, h: 4.48 },
+  { id: 'tanay_dock', name: 'Tanay Loading Ramp', kind: 'dock', x: -1016, z: 1046, h: 4.24 },
+  { id: 'besevler_dock', name: 'Yard Number Eight', kind: 'dock', x: 841, z: 872, h: 4.4 },
+  { id: 'kizil_leap', name: 'Hillside Leap', kind: 'dirt', x: 1527, z: 2006, h: 2.91 },
+  { id: 'sanayi_dock', name: 'Sanayi Dock', kind: 'dock', x: 3746, z: 720, h: 4.32 },
+  { id: 'stadium_ramp', name: 'Stadium Ramp', kind: 'dock', x: 4326, z: 1221, h: 5.03 },
 ];
 
 // ---- a flight -------------------------------------------------------------------------------------------------------

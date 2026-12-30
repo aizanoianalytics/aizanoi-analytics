@@ -41,7 +41,7 @@ export class CarLife {
     if (armed() && G.cam.aiming) return this.surrender(v, d);
     const ahead = v.pilot?.hold;
     const boxed = ahead && flat(ahead.pos ?? ahead, v.pos) < (v.length + (ahead.length ?? 4)) / 2 + 2.2;
-    if (boxed || flat(G.player.pos, v.pos) < 1.9 || Math.random() > (armed() ? 0.5 : 0.27)) return;
+    if (boxed || flat(G.player.pos, v.pos) < 1.9 || Math.random() > (armed() ? 0.45 : 0.22)) return;
     a.incident = null;
     a.park = false;
     d.lookAt?.(G.player);
@@ -212,7 +212,7 @@ export class CarLife {
       return true;
     };
     let best = null;
-    for (let r = 7; r < 70; r += 2.5)
+    for (let r = 11; r < 70; r += 2.5)
       for (let a = 0; a < 24; a++) {
         const t = (a / 24) * Math.PI * 2;
         const x = home.x + Math.sin(t) * r, z = home.z + Math.cos(t) * r;

@@ -161,6 +161,10 @@ export class Stunts {
   }
   fly(v, dt) {
     const f = this.flight;
+    if (this.car !== v) {
+      f.on = false;
+      this.car = v;
+    }
     if (v.onGround) {
       if (f.on) this.landed(v, f.land({ x: v.pos.x, z: v.pos.z, upright: v.upright !== false }));
       if (this.view && G.time > this.linger) this.release();
@@ -265,7 +269,7 @@ export class Stunts {
     const near = this.ramps.find((r) => Math.hypot(r.x - v.pos.x, r.z - v.pos.z) < 45);
     if (!near) return;
     G.state.flags.tip_ramp = true;
-    G.ui.help(`A ramp. Take it at speed; in the air ${G.input.label('handbrake')} with the steering or the pedals throws the car about.`, 9);
+    G.ui.help(`A ramp: take it at speed. In the air, ${G.input.label('handbrake')} and the steering roll the car.`, 9);
   }
 }
 export const installStunts = () => (G.stunts = new Stunts());

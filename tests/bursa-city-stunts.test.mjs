@@ -181,3 +181,12 @@ test('the bays at home hold three cars and forget what cannot be put together', 
   assert.deepEqual(yard({ a: 1 }, () => true), []);
   assert.deepEqual(yard([car('a'), null, 3, car('b', 'nosuch'), { ...car('c'), x: null }], (id) => id !== 'nosuch').map((c) => c.plate), ['a']);
 });
+
+test('a quarter of an hour of ordinary bad driving does not finish the car', async () => {
+  const { CARS, OWN, OWN_HIT, SCRAPE, taken } = await import('../frontend/arcade/bursa-city/js/game/tough.js');
+  const harm = (dv) => taken(Math.max(0, dv - SCRAPE) * 3.1 * OWN_HIT, CARS * OWN);
+  // Every half minute a proper crash (8 m/s lost), six scrapes a minute, one bad one (13 m/s) every five minutes.
+  const sum = 30 * harm(8) + 90 * harm(3) + 3 * harm(13);
+  assert.ok(sum < 86, `loses ${sum.toFixed(0)} of 100`);
+  assert.ok(sum > 45, 'and still is no tank');
+});
