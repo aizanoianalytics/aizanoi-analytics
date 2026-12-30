@@ -18,23 +18,27 @@ const paint = (c, k = 0.94) => c.map((v) => v ** 2.2 * k);
 export async function buildDressing(world, progress = () => {}) {
   await buildFurniture();
   buildStoops(world);
-  const r = seeded(2013);
-  balconies(world, r);
-  roofs(world, r);
-  shopFronts(world, r);
-  street(world, r);
+  // Every part throws its own dice, from where they lay when all of them shared one row: one balcony more moves no bus stop.
+  const r = (skip) => seeded(2013, skip);
+  balconies(world, r(0));
+  roofs(world, r(706928));
+  shopFronts(world, r(814558));
+  street(world, r(834680));
   progress(0.5);
   crossings(world);
-  stops(world, r);
+  stops(world, r(835738));
   const group = new THREE.Group();
   group.name = 'dressing';
   fences(world, group);
   plates(world, group);
-  billboards(world, group, r);
+  billboards(world, group, r(837838));
   return group;
 }
 
 /* ---------- houses ---------- */
+
+/** Behind glass nothing hangs out over the railing. */
+export const glazed = (p) => p.kind === 'closed' || p.kind === 'cam';
 
 const CLOTH = [[0.5, 0.05, 0.04], [0.04, 0.12, 0.3], [0.05, 0.22, 0.1], [0.55, 0.26, 0.04], [0.42, 0.1, 0.12], [0.1, 0.24, 0.26]];
 
@@ -45,7 +49,7 @@ function balconies(world, r) {
     const w = p.w / BALCONY;
     const c = paint(p.band ? b.c2 : b.c1);
     F.add(`balcony_${p.kind}`, p.x, y, p.z, a, w, 1, 1, c);
-    if (p.kind === 'closed') continue;
+    if (glazed(p)) continue;
     const [fx, fz] = [Math.sin(a), Math.cos(a)];
     // A place on the balcony: s metres to the side, d metres out.
     const on = (s, d) => [p.x + fz * s + fx * d, p.z - fx * s + fz * d];
@@ -149,8 +153,8 @@ function shopFronts(world, r) {
     const on = (side, d) => [s.x + fz * side + fx * d, s.z - fx * side + fz * d];
     const color = CLOTH[Math.floor(r() * CLOTH.length)];
     const sign = Math.min(s.top - 0.45, s.y + 3.12);
-    if (s.type === 'pharmacy') F.add('sign_e', ...at(on(s.w / 2 - 0.3, 0), sign + 0.75), s.heading);
-    else if (r() < 0.22) F.add('sign_box', ...at(on(s.w / 2 - 0.3, 0), sign + 0.7), s.heading, 1, 1, 1, color);
+    if (s.type === 'pharmacy') F.add('sign_e', ...at(on(s.w / 2 - 0.3, s.jut ?? 0), sign + 0.75), s.heading);
+    else if (r() < 0.22) F.add('sign_box', ...at(on(s.w / 2 - 0.3, s.jut ?? 0), sign + 0.7), s.heading, 1, 1, 1, color);
     if (s.shut) continue;
     // Only where a pavement lies in front, and never on the carriageway.
     const free = (side, d) => {
@@ -503,7 +507,7 @@ function beam(m, a, b, tx, tz, t, lo, hi, uv = 1) {
 
 /* ---------- plates and boards ---------- */
 
-function atlas(cols, cw, ch, n, draw) {
+export function atlas(cols, cw, ch, n, draw) {
   // As wide as it takes to stay within the largest texture.
   cols = Math.max(cols, Math.ceil((n * ch) / 16000));
   const c = document.createElement('canvas');
@@ -525,14 +529,15 @@ function atlas(cols, cw, ch, n, draw) {
   map.anisotropy = 8;
   return { map, uv: (i) => [((i % cols) + 0.004) / cols, 1 - (Math.floor(i / cols) + 0.99) / rows, 0.992 / cols, 0.98 / rows] };
 }
-const signMaterial = (key, map) => propMaterial({ key: `mapsign-${key}`, map, fs: { map_fragment: 'if (vMapUv.x < 0.) diffuseColor.rgb = vColor;' } });
+/** `more`: other settings of the material, for boards that are not square. */
+export const signMaterial = (key, map, more = {}) => propMaterial({ key: `mapsign-${key}`, map, fs: { map_fragment: 'if (vMapUv.x < 0.) diffuseColor = vec4(vColor, 1.);' }, ...more });
 /** Solid parts share the sign material; uv below zero means "vertex colour only". */
-const solid = (m, fn) => {
+export const solid = (m, fn) => {
   const o = m.count;
   fn();
   for (let q = o * 2; q < m.t.length; q += 2) m.t[q] = -1;
 };
-const face = (m, w, h, y, z, [u, v, du, dv], back = true) => {
+export const face = (m, w, h, y, z, [u, v, du, dv], back = true) => {
   m.color = [1, 1, 1];
   m.quad([-w / 2, y - h / 2, z], [w / 2, y - h / 2, z], [w / 2, y + h / 2, z], [-w / 2, y + h / 2, z], du, dv, u, v);
   if (back) m.quad([w / 2, y - h / 2, -z], [-w / 2, y - h / 2, -z], [-w / 2, y + h / 2, -z], [w / 2, y + h / 2, -z], du, dv, u, v);
@@ -660,7 +665,7 @@ function plates(world, group) {
 }
 
 /** Large hoardings with the campaigns of the day; every brand is made up. */
-const ADS = [
+export const ADS = [
   { back: ['#b3121d', '#5e0710'], big: 'KEŞİŞ GAZOZU', small: 'Dağdan geldi, buz gibi!', ink: '#fff' },
   { back: ['#0b63b8', '#06315f'], big: 'NİLCELL MOBİL', small: '20 GB + 1000 dk · 349 TL', ink: '#ffe14a' },
   { back: ['#f1e6cf', '#d8bf8f'], big: 'YEŞİLVADİ EVLERİ', small: '2+1 · 3+1 · 4+1   Örnek dairemiz hazır', ink: '#2e4a23' },

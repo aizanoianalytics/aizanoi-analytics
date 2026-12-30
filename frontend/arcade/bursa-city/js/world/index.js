@@ -11,6 +11,7 @@ import { buildLandmarks, updateLandmarks } from './landmarks.js';
 import { buildGreenery, updateGreenery } from './greenery.js';
 import { buildClutter } from './clutter.js';
 import { buildScenery } from './scenery.js';
+import { buildStreets } from './streets.js';
 import { tidy } from './tidy.js';
 import { buildMaps } from '../gfx/maps.js';
 import { loadTextures } from '../gfx/textures.js';
@@ -43,6 +44,7 @@ export class City {
     G.scene.add(greenery);
     G.scene.add(await buildClutter(world));
     await buildScenery(world);
+    G.scene.add(buildStreets(world));
     greenery.userData.hedges();
     tidy(world);
     G.scene.add(stopFaces(world));
