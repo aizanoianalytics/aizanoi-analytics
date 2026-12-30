@@ -57,7 +57,7 @@ export async function buildTrees(world) {
     const near = { near: 0, far: 150, cast: true, fixed: true, limit: () => LEAF.uSwap.value + 50 };
     G.field.define(`tree_${s.name}_${s.v}`, [
       { ...near, geometry: s.wood, material: s.mats.wood },
-      { ...near, geometry: s.crown, material: s.mats.leaf, depth: s.mats.shade },
+      { ...near, geometry: s.crown, material: s.mats.leaf, depth: s.mats.shade, thin: Math.round(s.crown.userData.leafy / 6 * 0.45) * 6 },
       { near: 25, far: 900, geometry: picture(s, i, shots.length), material: atlas[s.kind.evergreen ? 1 : 0], cast: false, receive: false },
     ]);
   });
@@ -171,11 +171,23 @@ function grow(kind, seed) {
       crown.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
     }
   const leafy = crown.i.length;
+  crown.i = scatter(crown.i, 6);
   if (!kind.evergreen) balls.forEach((b, i) => spray(crown, b, axis(0.5), seeded(seed * 100 + i), new THREE.Color(kind.twig ?? kind.tint)));
   const cg = crown.build();
   cg.userData.leafy = leafy;
   cg.setAttribute('phase', new THREE.Float32BufferAttribute(crown.phase, 1));
   return { wood: wood.build(), crown: cg };
+}
+
+/** The same quads in another order, so that the first half of them is a thinner crown and not half a tree. */
+export function scatter(index, size) {
+  const n = index.length / size;
+  let step = Math.max(1, Math.floor(n * 0.618));
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  while (gcd(step, n) > 1) step++;
+  const out = new Array(index.length);
+  for (let k = 0; k < n; k++) for (let v = 0; v < size; v++) out[k * size + v] = index[((k * step) % n) * size + v];
+  return out;
 }
 
 /** Cards with twigs around the end of a bough, all pointing outwards and a little up; their phase is 2 and more. */

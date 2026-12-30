@@ -277,7 +277,7 @@ export class Pose {
       r[i + 1] = r[i + 1] * x + s[i + 1] * y;
       r[i + 2] = r[i + 2] * x + s[i + 2] * y;
       r[i + 3] = r[i + 3] * x + s[i + 3] * y;
-      const l = 1 / Math.hypot(r[i], r[i + 1], r[i + 2], r[i + 3]);
+      const l = 1 / Math.sqrt(r[i] * r[i] + r[i + 1] * r[i + 1] + r[i + 2] * r[i + 2] + r[i + 3] * r[i + 3]);
       r[i] *= l;
       r[i + 1] *= l;
       r[i + 2] *= l;
@@ -319,7 +319,8 @@ export function solve(pose, body, far) {
     const u = PARENT[b];
     const i = b * 4;
     const at = body.at[b];
-    const w = 1 / Math.hypot(r[i], r[i + 1], r[i + 2], r[i + 3]);
+    // Not hypot: that makes a list of its numbers every time, and this runs for every bone of everybody.
+    const w = 1 / Math.sqrt(r[i] * r[i] + r[i + 1] * r[i + 1] + r[i + 2] * r[i + 2] + r[i + 3] * r[i + 3]);
     const bx = r[i] * w;
     const by = r[i + 1] * w;
     const bz = r[i + 2] * w;

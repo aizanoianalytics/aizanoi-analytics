@@ -21,8 +21,11 @@ const SHADE = 165;
 const TINY = 0.95;
 
 /** The sharp map takes the first of them, the coarse one all. */
-function pick(renderer, object, camera, shadowCamera) {
-  object.count = shadowCamera === G.sky.sun.shadow.camera ? object.userData.near : object.userData.all;
+function pick(renderer, object, camera, shadowCamera, geometry) {
+  const sharp = shadowCamera === G.sky.sun.shadow.camera;
+  object.count = sharp ? object.userData.near : object.userData.all;
+  // Every second leaf is enough for the coarse one.
+  if (!sharp && object.userData.thin) geometry.setDrawRange(0, object.userData.thin);
 }
 function around(t) {
   sphere.center.set(t.x, t.middle, t.z);
@@ -222,6 +225,8 @@ export class Field {
       if (shade) {
         if (l.depth) m.customDepthMaterial = l.depth;
         m.onBeforeShadow = pick;
+        if (l.thin) m.onAfterShadow = () => l.geometry.setDrawRange(0, Infinity);
+        m.userData.thin = l.thin;
       }
       (shade ? this.casters : this.group).add(m);
     }

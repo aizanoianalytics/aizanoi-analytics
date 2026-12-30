@@ -228,7 +228,7 @@ export class CarLights {
             this.halo(headOut.x, headOut.y, headOut.z, haloSize, HEAD, alpha, 0.52 + front * 0.55, 0.24);
           }
 
-          if (goodHead && lit && d < 90) this.beam(headOut, s, c, v.groundPitch ?? 0, 9 + 5 * mist, fade * (night * 0.03 + (0.2 + night) * mist * 0.06) * (own ? 0.5 : 1));
+          if (goodHead && lit && d < 90) this.beam(headOut, s, c, v.groundPitch ?? 0, 9 + 5 * mist, fade * (night * 0.017 + (0.2 + night) * mist * 0.016) * (own ? 0.5 : 1));
 
           if (v.bike) {
             if (left) this.halo(headOut.x + c * 0.22, headOut.y - 0.06, headOut.z - s * 0.22, 0.24 + distBoost * 0.45, AMBER, fade * (0.22 + front) * (0.55 + night * 0.85), 0.12, 0.18);
@@ -371,7 +371,8 @@ void main() {
   vec3 dir = normalize(beamTo.xyz), mid = beamAt.xyz + dir * position.y * beamTo.w;
   vec3 eye = normalize(cameraPosition - mid), side = normalize(cross(dir, eye) + 1e-4);
   // Right into the lamp the strip would be seen from its end: there the halo does the work.
-  a = beamAt.w * transmission(mid) * smoothstep(.02, .35, length(cross(dir, eye)));
+  a = beamAt.w * transmission(mid) * smoothstep(.02, .35, length(cross(dir, eye)))
+    * smoothstep(3., 16., distance(mid, cameraPosition)); // from within it is no beam but the road that is bright
   q = position.xy;
   gl_Position = projectionMatrix * viewMatrix * vec4(mid + side * position.x * (.16 + position.y * 2.1), 1.);
 }`;

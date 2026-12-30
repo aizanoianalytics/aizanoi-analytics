@@ -27,7 +27,7 @@ export function buildBuildings(world) {
   tiles.forEach((t, i) => {
     const [x, z] = [world.x0 + (i % flags.nx) * T, world.z0 + Math.floor(i / flags.nx) * T];
     if (t.walls.length || t.roofs.length)
-      G.stream.add(x, z, x + T, z + T, 1300, () => [...wall(t.walls), ...roof(t.roofs)], (on) => flags.set(i, on));
+      G.stream.add(x, z, x + T, z + T, 1000, () => [...wall(t.walls), ...roof(t.roofs)], (on) => flags.set(i, on));
   });
   plain(world, group, flags);
   signs(world, group);
