@@ -155,7 +155,7 @@ export class RailFleet {
       if (p.hurt) p.hurt(Math.min(100, 18 + v * 5));
       else if (!player) p.ragdoll?.();
     };
-    if (!ridden) hitPed(G.player, true);
+    if (!ridden && G.transit?.ride?.kind !== 'rail') hitPed(G.player, true); // not somebody on his way between two trains
     for (const p of G.peds?.list ?? []) hitPed(p, false);
     for (const p of G.peds?.crowd ?? []) hitPed(p, false);
   }

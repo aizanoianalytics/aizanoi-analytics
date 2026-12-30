@@ -12,8 +12,15 @@ export const railStations = [
   ['station_bag', 'Bağlarbaşı'],
 ];
 
+const riding = () => G.transit?.ride?.kind === 'rail';
 /** Aboard a train that has called at this station: places say station_ata, the railway ata. */
-const aboard = (id) => G.transit?.ride?.kind === 'rail' && [id, id.replace('station_', '')].includes(G.transit.ride.stop?.id);
+const aboard = (id) => riding() && [id, id.replace('station_', '')].includes(G.transit.ride.stop?.id);
+
+/** The train rolls past the entrance before it stands: then the stamp waits for the platform. False for somebody on foot. */
+async function stamped(a, id) {
+  while (riding() && !aboard(id)) await a.wait(0.2);
+  return aboard(id);
+}
 
 export default {
   id: 'railrun',
@@ -36,7 +43,7 @@ export default {
       const p = points[i];
       bar.set(i / list.length);
       const label = `Station ${i + 1}/${list.length} · ${name}`;
-      const there = !aboard(id) && await a.goto(p, { r: 18, text: `${label} · ride BursaRay or reach the entrance`, or: () => aboard(id) });
+      const there = !aboard(id) && await a.goto(p, { r: 18, text: `${label} · ride BursaRay or reach the entrance`, or: () => aboard(id) }) && !await stamped(a, id);
       if (!there) {
         G.audio?.ui?.('ok');
         G.ui?.notify?.(`Stamped aboard train · ${name} (${i + 1}/${list.length}).`, { title: 'BursaRay', seconds: 3 });
