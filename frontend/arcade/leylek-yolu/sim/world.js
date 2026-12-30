@@ -17,6 +17,8 @@ export class World {
     this.ribbons = [];
     this.storms = [];
     this.eagles = [];
+    this.balloons = [];
+    this.swarms = [];
     this.tiles = [];
     this.nextSlice = 0;
     this.nextId = 1;
@@ -36,6 +38,8 @@ export class World {
     if (this.ribbons.length > 14) this.ribbons = this.ribbons.filter((r) => r.points[r.points.length - 1].z < behind);
     if (this.storms.length > 14) this.storms = this.storms.filter(keep);
     if (this.eagles.length > 14) this.eagles = this.eagles.filter(keep);
+    if (this.balloons.length > 30) this.balloons = this.balloons.filter(keep);
+    if (this.swarms.length > 14) this.swarms = this.swarms.filter(keep);
   }
 
   #slice(index) {
@@ -86,6 +90,8 @@ export class World {
     for (let i = count(leg.storms, 2); i > 0; i--) this.#storm(r, from, to);
     for (let i = count(leg.eagles, 3); i > 0; i--) this.#eagle(r, from, to);
     for (let i = count(leg.ribbons, 4); i > 0; i--) this.#ribbon(r, from, to);
+    for (let i = count(leg.balloons, 5); i > 0; i--) this.#balloon(r, from, to);
+    for (let i = count(leg.swarms, 6); i > 0; i--) this.#swarm(r, from, to);
   }
 
   #thermal(x, s, ground, radius, strength, r, main) {
@@ -156,6 +162,7 @@ export class World {
     }
     this.storms.push({
       id: this.nextId++,
+      kind: this.leg.weather || 'storm',
       x,
       z: -s,
       r: 150 + r() * 60,
@@ -184,6 +191,66 @@ export class World {
       bank: 0,
       cool: 0,
     });
+  }
+
+  /** A hot-air balloon breathes up and down, and the air over its crown is warm. */
+  #balloon(r, from, to) {
+    const s = clamp(from + r() * (to - from), 420, this.length - 420),
+      x = (r() * 2 - 1) * this.leg.thermals.wide * 0.95,
+      base = this.terrain.floor(x, -s) + 90 + r() * 110;
+    if (this.balloons.some((b) => Math.hypot(b.x - x, b.z + s) < 62)) return;
+    const plume = {
+      id: this.nextId++,
+      x,
+      z: -s,
+      r: 46,
+      w: 8.5,
+      ground: base + 16,
+      top: base + 170,
+      cloud: false,
+      devil: false,
+      small: true,
+      spin: 1,
+      phase: r() * 6.28,
+      known: 0,
+      guests: null,
+    };
+    this.thermals.push(plume);
+    this.balloons.push({
+      id: this.nextId++,
+      x,
+      y: base,
+      z: -s,
+      base,
+      swing: 12 + r() * 18,
+      phase: r() * 6.28,
+      look: Math.floor(r() * 5),
+      cool: 0,
+      plume,
+    });
+  }
+
+  #swarm(r, from, to) {
+    const s = clamp(from + r() * (to - from), 500, this.length - 500),
+      x = (r() * 2 - 1) * this.leg.thermals.wide * 0.8;
+    this.swarms.push({
+      id: this.nextId++,
+      x,
+      y: this.terrain.floor(x, -s) + 90 + r() * 120,
+      z: -s,
+      r: 34,
+      seed: r() * 100,
+      eaten: 0,
+    });
+  }
+
+  /** What moves by itself, whether or not anybody looks. */
+  drift(time) {
+    for (const b of this.balloons) {
+      b.y = b.base + Math.sin(time * 0.11 + b.phase) * b.swing;
+      b.plume.ground = b.y + 16;
+      b.plume.top = b.y + 170;
+    }
   }
 
   #ribbon(r, from, to) {
@@ -253,7 +320,8 @@ export class World {
         d = Math.sqrt(dx * dx + dz * dz) / s.r;
       if (d > 1.7 || y > s.base + 60) continue;
       if (d < 1) {
-        out.w -= 6.5 * (1 - d * d * 0.7);
+        // Dust is carried up by hot wind; a spring shower only cools the air.
+        out.w += (s.kind === 'dust' ? 5.5 : s.kind === 'rain' ? -2.4 : -6.5) * (1 - d * d * 0.7);
         out.storm = s;
       } else out.w += 4.6 * Math.sin(((d - 1) / 0.7) * Math.PI);
     }

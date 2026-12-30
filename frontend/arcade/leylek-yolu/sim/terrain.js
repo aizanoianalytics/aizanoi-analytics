@@ -36,6 +36,10 @@ const PAL = {
   taurus: hex('a99bc0 c6a5b4 8fa9b8 d9b9a4 9d93b8 b6b9c9'),
   coast: hex('b3c78e d9cf9a c8b98a a3bd97 e4c497 bcae92'),
   desert: hex('ecc68f e2ac7f f0d3a1 dd9d81 e8b98c d8a68e'),
+  savanna: hex('d8b45e c3b062 cf9f52 a9ab5c b8a452 dfb873'),
+  granite: hex('b9604e c97a58 a4505a d08f6a 9a5a72 c26a5c'),
+  tuff: hex('f3dfc6 edcdb0 f6e6d3 e8bfae f0d5c0 e3c7c0'),
+  poppy: hex('93bd6c a9cb78 d8bd58 c4604c 9fc57c dc95a2 b4cf83 dcc56a'),
   delta: hex('9cc07e b4cd86 86b27d c7d48f a0bf8b 7fae84'),
   crop: hex('ead07a c9cf7a 9fbf72 d99b62 e7b95a b6c98c d8c79a c96f58 a8b56a f0dda0'),
 };
@@ -254,6 +258,88 @@ const BIOMES = {
       o.p = PATTERN.rock;
     } else o.p = PATTERN.sand;
     o.heat = 1.25;
+  },
+  // Golden grass to the horizon, with worn granite domes standing out of it.
+  savan(x, s, seed, o) {
+    const m = mounds(x, s, 460, 34, seed, o);
+    const id = o.id,
+      crease = o.crease;
+    const k = vnoise(x / 175 + 5, s / 175, seed + 151),
+      kop = smooth(0.42, 0.86, k);
+    o.h = 11 + fbm(x / 800, s / 800, 2, seed + 150) * 5 + m * 0.7 + Math.sqrt(kop) * 58;
+    if (kop > 0.03) {
+      pick(PAL.granite, hash2(Math.floor(o.h / 17), 2, seed), o);
+      o.r = mix(o.r, 214, 0.35);
+      o.g = mix(o.g, 168, 0.35);
+      o.b = mix(o.b, 130, 0.35);
+      o.p = PATTERN.rock;
+      o.crease = 0;
+    } else {
+      pick(PAL.savanna, id, o);
+      o.p = PATTERN.meadow;
+      o.crease = crease * 0.6;
+    }
+    o.heat = 1.15;
+  },
+  // Sinai: red granite in hard ridges over pale wadis.
+  sina(x, s, seed, o) {
+    const wadi = Math.sin(s / 640 + 1) * 260 + Math.sin(s / 270) * 70;
+    const wall = smooth(90, 620, Math.abs(x - wadi));
+    const r = ridged(x / 560, s / 520, 4, seed + 160);
+    const m = mounds(x, s, 190, 34, seed, o);
+    o.h = 18 + wall * (46 + r * 280) + m * (0.35 + wall * 0.6);
+    if (o.h > 62) {
+      pick(PAL.granite, hash2(Math.floor((o.h + x * 0.05) / 34), Math.floor(x / 240), seed), o);
+      o.p = PATTERN.rock;
+      o.crease *= 0.5;
+    } else {
+      pick(PAL.desert, o.id, o);
+      o.p = PATTERN.sand;
+    }
+    o.heat = 1.1;
+  },
+  // Cappadocia: pale tuff pleated into ribs and valleys, orchards along the bottom.
+  kapa(x, s, seed, o) {
+    const n = fbm(x / 640, s / 560, 2, seed + 170) * 0.5 + 0.5;
+    const plateau = smooth(0.44, 0.6, n);
+    const w = vnoise(x / 260, s / 260, seed + 171) * 60;
+    const rib = Math.abs(Math.sin((x + w) / 34 + Math.sin(s / 90) * 0.8));
+    const flank = plateau * (1 - plateau) * 4;
+    const m = mounds(x, s, 300, 44, seed, o);
+    o.h = 12 + plateau * 80 + flank * rib * 32 + m * (0.4 + plateau * 0.5);
+    if (flank > 0.24) {
+      pick(PAL.tuff, hash2(Math.floor(o.h / 20), 4, seed), o);
+      o.p = PATTERN.rock;
+      o.crease = rib < 0.12 ? 0.55 : 0;
+    } else if (plateau < 0.5) {
+      if (m < 9) fields(x, s, seed, o);
+      else {
+        pick(PAL.blossom, o.id, o);
+        o.p = PATTERN.meadow;
+      }
+    } else {
+      pick(o.id & 256 ? PAL.tuff : PAL.steppe, o.id, o);
+      o.p = PATTERN.meadow;
+    }
+    o.heat = 1;
+  },
+  // The home plain in April: young wheat, poppies and orchards in flower.
+  bahar(x, s, seed, o) {
+    const mask = smooth(-0.25, 0.3, fbm(x / 900, s / 900, 2, seed + 180));
+    const m = mounds(x, s, 380, 78, seed, o) * mask;
+    o.h = 13 + fbm(x / 700, s / 700, 2, seed + 181) * 6 + m;
+    if (m < 6 && o.id & 512) {
+      fields(x, s, seed, o);
+      o.p = PATTERN.fieldB;
+      if (!o.fine) {
+        o.r *= 0.86;
+        o.g *= 1.02;
+      }
+    } else {
+      pick(PAL.poppy, o.id, o);
+      o.p = PATTERN.meadow;
+    }
+    o.heat = 0.95;
   },
   // Black-earth valley inside the desert.
   nil(x, s, seed, o) {

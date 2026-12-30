@@ -20,7 +20,7 @@ export function sinkRate(v, bank) {
 }
 
 export class Flight {
-  constructor(leg, { flock = leg.flock, perks = [], seed = 1, taken = [], extra = 0 } = {}) {
+  constructor(leg, { flock = leg.flock, perks = [], seed = 1, taken = [], extra = 0, ease = false } = {}) {
     this.leg = leg;
     this.terrain = createTerrain(leg, leg.seed);
     this.world = new World(leg, this.terrain);
@@ -52,7 +52,9 @@ export class Flight {
     this.strain = 0;
     this.peel = 0;
     this.time = 0;
-    this.daylight = leg.daylight + this.tally.daylight + extra;
+    // The relaxed journey: a longer day and fewer left behind.
+    this.ease = ease;
+    this.daylight = (leg.daylight + this.tally.daylight + extra) * (ease ? 1.3 : 1);
     this.day = leg.dawn;
     this.call = 0;
     this.pulse = 0;
@@ -107,6 +109,7 @@ export class Flight {
     this.call = Math.max(0, this.call - dt);
     this.pulse = Math.max(0, this.pulse - dt);
     this.world.ensure(-this.z);
+    this.world.drift((this.clock = (this.clock || 0) + dt));
     if (this.mode === 'ground') this.#grounded(dt);
     else this.#fly(dt, input);
     this.#company(dt, input);
@@ -164,7 +167,7 @@ export class Flight {
     const w = this.air.w;
     this.lift = damp(this.lift, w, 5, dt);
     const zoom = (-(this.dv * this.v) / G) * 0.92;
-    let climb = w - sinkRate(this.v, this.bank) * tally.sink + zoom + this.flap * 7.6;
+    let climb = w - sinkRate(this.v, this.bank) * tally.sink + zoom + this.flap * 7.6 + (this.beam || 0);
 
     let gx = Math.sin(this.yaw) * this.v,
       gz = -Math.cos(this.yaw) * this.v;
@@ -223,7 +226,7 @@ export class Flight {
     this.landings++;
     // The open sky has no nests to rest at, so a landing there costs more.
     const hard = this.leg.endless && !this.leg.zen ? 2.6 : 1;
-    const share = (wet ? 0.24 : 0.13) * hard * this.tally.landing;
+    const share = (wet ? 0.24 : 0.13) * hard * this.tally.landing * (this.ease ? 0.5 : 1);
     const n = Math.min(this.flock, Math.max(this.flock > 0 ? 1 : 0, Math.round(this.flock * share)));
     this.flock -= n;
     this.lost += n;
@@ -346,7 +349,8 @@ export class Flight {
     // A flock pushed too hard comes apart one bird at a time.
     const fast = smooth(38, 47, this.v);
     let gain = fast * 0.24;
-    if (this.air.storm) gain += 0.2;
+    const kind = this.air.storm?.kind;
+    if (kind && kind !== 'rain') gain += (kind === 'dust' ? 0.17 : 0.2) * this.tally.weather;
     if (this.inRibbon) gain = 0;
     gain *= this.tally.strain;
     this.strain = clamp(this.strain + (gain > 0.01 ? gain : -0.13) * dt, 0, 1);
@@ -364,6 +368,7 @@ export class Flight {
   #hazards(dt) {
     for (const s of this.world.storms) {
       s.x += s.vx * dt;
+      if (s.kind !== 'storm') continue;
       s.next -= dt;
       s.flash = Math.max(0, s.flash - dt * 3.5);
       if (s.next <= 0) {
@@ -375,10 +380,43 @@ export class Flight {
     }
     if (this.air.storm && !this.inStorm && this.mode === 'fly') {
       this.inStorm = true;
-      this.emit('storm');
+      this.emit('storm', { kind: this.air.storm.kind });
     }
     if (!this.air.storm) this.inStorm = false;
     for (const e of this.world.eagles) this.#eagle(e, dt);
+    for (const b of this.world.balloons) {
+      b.cool = Math.max(0, b.cool - dt);
+      const dx = this.x - b.x,
+        dy = this.y - b.y,
+        dz = this.z - b.z,
+        d = Math.hypot(dx, dy * 0.9, dz);
+      if (d > 18 || this.mode !== 'fly') continue;
+      // Silk is soft: the bird slides off it, startled.
+      this.x += (dx / (d || 1)) * (18 - d);
+      this.y += Math.max(0, dy / (d || 1)) * (18 - d);
+      this.z += (dz / (d || 1)) * (18 - d);
+      if (b.cool > 0) continue;
+      b.cool = 6;
+      const n = this.flock > 3 ? 1 : 0;
+      this.flock -= n;
+      this.lost += n;
+      this.v = Math.max(18, this.v * 0.8);
+      this.emit('bump', { n });
+    }
+    for (const w of this.world.swarms) {
+      if (w.eaten >= 1) continue;
+      if (Math.hypot(w.x - this.x, w.y - this.y, w.z - this.z) > w.r + 8 || this.mode !== 'fly') continue;
+      w.eaten = 1;
+      // Storks are the farmer's friends: a good meal and word gets round.
+      const n = Math.round(3 * this.tally.feast);
+      this.stamina = this.maxStamina;
+      this.winded = false;
+      this.strain = 0;
+      this.flock += n;
+      this.met += n;
+      this.best = Math.max(this.best, this.flock);
+      this.emit('feast', { n, x: w.x, y: w.y, z: w.z });
+    }
   }
 
   #eagle(e, dt) {

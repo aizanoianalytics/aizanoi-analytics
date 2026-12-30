@@ -1,8 +1,12 @@
 import { Scene } from './render/scene.js';
 import { FlockView } from './render/flockview.js';
-import { LEGS, endlessLeg } from './sim/legs.js';
+import { LEGS, TURN, endlessLeg } from './sim/legs.js';
 import { Flight } from './sim/flight.js';
 import { Pilot } from './sim/pilot.js';
+import { Assist } from './sim/assist.js';
+import { Ghost, Recorder } from './sim/ghost.js';
+import { Eggs, EGG_IDS, festive } from './eggs.js';
+import { Photo } from './photo.js';
 import { offer } from './sim/perks.js';
 import { rng } from './sim/noise.js';
 import { Input } from './input.js';
@@ -34,6 +38,9 @@ class App {
     this.paused = false;
     this.running = false;
     this.tries = {};
+    this.assist = new Assist();
+    this.eggs = null;
+    this.wear = {};
     this.tierDrop = matchMedia('(pointer: coarse)').matches ? 1 : 0;
     this.screens = new Screens($('screens'), this);
     document.documentElement.lang = this.lang;
@@ -69,6 +76,7 @@ class App {
     });
     this.input = new Input(canvas, $('stick'), { onPause: () => this.pause(), onDevice: () => {} });
     this.input.device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'key';
+    this.photo = new Photo(this);
     this.#buildHud();
     this.settingsChanged(false);
     this.#size();
@@ -149,7 +157,11 @@ class App {
     if (save) this.save();
     this.sound.settings = s;
     this.sound.applyVolume();
-    if (this.input) this.input.invert = s.invert;
+    if (this.input) {
+      this.input.invert = s.invert;
+      this.input.feel = s.feel;
+    }
+    hudRoot.classList.toggle('left', s.left);
     if (this.scene) {
       this.scene.calm = this.calm;
       this.#quality();
@@ -171,6 +183,25 @@ class App {
   #size() {
     if (this.scene && canvas.clientWidth) this.scene.resize(canvas.clientWidth, canvas.clientHeight, this.dpr || 1);
   }
+  get #golden() {
+    return EGG_IDS.every((id) => this.state.eggs[id]);
+  }
+  /** A tap in the palm, on phones that can. */
+  #buzz(pattern) {
+    if (this.state.settings.haptic && this.input.device === 'touch') navigator.vibrate?.(pattern);
+  }
+  /** Shows the pink flock, or puts it away. */
+  blush() {
+    this.state.pink = !this.state.pink;
+    this.sound.play(this.state.pink ? 'joined' : 'tap');
+    if (this.state.pink) this.#egg({ id: 'flamingo', fresh: !this.state.eggs.flamingo });
+    this.save();
+    this.#dress();
+  }
+  #dress() {
+    this.scene.look = this.state.pink ? 2 : this.#golden ? 4 : 0;
+  }
+
   #away() {
     this.sound.hold(true);
     if (this.mode === 'fly' && !this.paused) this.pause(true);
@@ -208,6 +239,13 @@ class App {
     this.flight = f;
     this.view = new FlockView(f);
     this.view.tileBase = Math.max(0, LEGS.indexOf(leg)) * 3;
+    this.eggs = new Eggs(f, this.state.eggs);
+    this.view.actors = this.eggs.actors;
+    this.view.extras = this.eggs.extras;
+    this.wear = {};
+    this.scene.milk = this.scene.bow = this.scene.night = 0;
+    this.scene.skyward = false;
+    this.#dress();
     this.acc = 0;
     this.paused = false;
     this.last = performance.now();
@@ -226,7 +264,11 @@ class App {
       const leg = endlessLeg(this.today() + 5, { zen: true, biome: 'ova' });
       const f = await this.#open(leg, { flock: 26 }, false);
       if (!f) return;
+      const hour = new Date().getHours();
       f.time = f.daylight * 0.5;
+      // Late visitors find the flock under the stars.
+      this.scene.night = hour >= 21 || hour < 6 ? 1 : 0;
+      this.scene.skyward = this.scene.night > 0 || festive();
       this.pilot = new Pilot({ tour: true });
       this.mode = 'title';
       this.sound.setMood('title');
@@ -254,6 +296,11 @@ class App {
         toros: 'toros',
         korfez: 'deniz',
         nil: 'col',
+        savan: 'savan',
+        sina: 'sina',
+        kapadokya: 'kapa',
+        kutahya: 'bahar',
+        yuva: 'bahar',
       }[seen[Math.floor(Math.random() * seen.length)].id];
     const leg = endlessLeg(Math.floor(Math.random() * 1e6) + 1, { zen: true, biome });
     this.screens.brief(leg, -1, () => this.fly(leg, -1));
@@ -274,12 +321,19 @@ class App {
         taken: this.state.tiles[leg.id] || [],
         seed: 1 + Math.floor(Math.random() * 999),
         extra: leg.endless ? 0 : Math.min(3, tries) * 40,
+        ease: this.state.settings.ease && leg.id !== 'gunluk',
       },
       true,
     );
     if (!f) return;
     this.pilot = params.has('auto') ? new Pilot({}) : null;
     this.mode = 'fly';
+    this.assist = new Assist();
+    this.recorder = leg.zen ? null : new Recorder();
+    const kept = this.state.settings.ghost && (leg.id !== 'gunluk' || this.state.daily?.date === this.today());
+    const trail = kept && !leg.zen ? this.state.ghosts[leg.id] : null;
+    this.ghost = trail ? new Ghost(trail) : null;
+    this.ghostSaid = false;
     $('game').dataset.screen = 'fly';
     this.input.active = true;
     hudRoot.hidden = false;
@@ -302,6 +356,10 @@ class App {
   #hudTiles() {
     const f = this.flight;
     if (f) this.hud.setTiles(f.world.tiles.map((t) => t.old || t.taken));
+  }
+  /** The still camera from the rest page. */
+  shoot() {
+    this.photo.open();
   }
   pause(quiet = false) {
     if (this.mode !== 'fly' || this.paused || this.ended) return;
@@ -338,6 +396,7 @@ class App {
     const { lang, settings } = this.state;
     this.state = Save.clean({ lang, settings });
     this.save();
+    this.#dress();
     this.screens.title();
   }
 
@@ -351,13 +410,25 @@ class App {
         prev = this.state.daily?.date === date ? this.state.daily.distance : 0;
       r.record = f.distance > this.state.best && this.state.best > 0;
       this.state.best = Math.max(this.state.best, Math.floor(f.distance));
-      if (f.distance > prev) this.state.daily = { date, distance: Math.floor(f.distance), flock: f.flock };
+      if (f.distance > prev) {
+        // Days in a row: yesterday's flight carries the count on.
+        const was = this.state.daily,
+          day = new Date();
+        day.setDate(day.getDate() - 1);
+        const streak =
+          was?.date === date ? was.streak || 1 : was?.date === Save.daySeed(day) ? (was.streak || 1) + 1 : 1;
+        this.state.daily = { date, distance: Math.floor(f.distance), flock: f.flock, streak };
+        this.state.ghosts.gunluk = this.recorder.text();
+      }
+      r.streak = this.state.daily?.streak || 1;
       r.best = this.state.best;
     } else if (!r.win) {
       this.tries[leg.id] = (this.tries[leg.id] || 0) + 1;
     } else {
       this.tries[leg.id] = 0;
       const old = this.state.legs[leg.id];
+      r.quicker = old && Math.round(f.time) < old.time;
+      if (!old || r.quicker || !this.state.ghosts[leg.id]) this.state.ghosts[leg.id] = this.recorder.text();
       r.feathers = f.grade(this.from);
       r.grew = f.flock >= this.from + (leg.id === 'uluabat' ? 4 : 5);
       r.clean = f.dayT < 0.9 && f.landings === 0;
@@ -379,10 +450,18 @@ class App {
       next = LEGS[i + 1],
       here = this.state.reached[this.current.leg.id];
     if (!next) {
+      this.state.home = true;
+      this.save();
+      this.sound.play('arrived');
+      this.screens.ending('home', r.flight.flock, () => this.screens.map());
+      return;
+    }
+    if (i === TURN - 1 && !r.seen) {
+      r.seen = true;
       this.state.finished = true;
       this.save();
       this.sound.play('arrived');
-      this.screens.ending(r.flight.flock);
+      this.screens.ending('nile', r.flight.flock, () => this.afterWin(r));
       return;
     }
     const known = this.state.reached[next.id];
@@ -399,6 +478,10 @@ class App {
     this.state.reached[next.id] = { flock: r.flight.flock, perks: [...here.perks] };
     this.save();
     const options = offer(here.perks, rng(r.flight.flock * 31 + i * 977 + Math.floor(r.flight.time)));
+    if (!options.length) {
+      this.toMap();
+      return;
+    }
     this.screens.perk(options, (id) => {
       this.sound.play('choose');
       go([...here.perks, id]);
@@ -445,11 +528,13 @@ class App {
           : this.mode === 'fly'
             ? this.input.read(dt)
             : { x: 0, y: 0 };
-      f.step(dt, input);
+      const easy = this.mode === 'fly' && !this.pilot && this.state.settings.assist;
+      f.step(dt, easy ? this.assist.steer(f, input, dt) : input);
       const events = f.drain();
       this.view.sync(f, events);
       for (const e of events) this.#event(e);
       this.view.update(dt, f);
+      this.#company(dt, f, events);
       if (this.mode === 'title') {
         if (f.mode === 'night') f.time = f.daylight * 0.3;
       }
@@ -462,7 +547,14 @@ class App {
             this.#finish();
           }
         } else hudRoot.classList.remove('ending');
-        this.hud.update(dt, f, this.scene, this.input.device);
+        this.hud.update(
+          dt,
+          f,
+          this.scene,
+          this.input.device,
+          this.ghost?.lead(-f.distance, f.time) ?? null,
+          this.assist.circling,
+        );
         this.#coach(dt, f, input);
         if (f.flap > 0.5 && f.mode === 'fly') {
           this.beat = (this.beat || 0) + dt;
@@ -479,6 +571,84 @@ class App {
       goalAlpha: this.mode === 'fly' && f.mode === 'fly' ? 1 : 0,
     });
     this.sound.update(this.mode === 'fly' && !still ? f : null);
+  }
+  /** Everything around the flight: the remembered bird, the weather's colours, and surprises. */
+  #company(dt, f, events) {
+    const s = this.scene,
+      fly = this.mode === 'fly';
+    if (fly && f.mode !== 'arrived' && f.mode !== 'night') this.recorder?.add(f);
+    this.view.ghost = fly && f.mode !== 'arrived' ? this.ghost?.at(f.time) || null : null;
+    if (this.view.ghost && !this.ghostSaid && f.time > 4) {
+      this.ghostSaid = true;
+      if (!this.state.seen.ghost) {
+        this.state.seen.ghost = true;
+        this.hud.say(this.t.tips.best, 'good', 4);
+      }
+    }
+    let shower = 0;
+    for (const w of f.world.storms)
+      if (w.kind === 'rain' && f.air.storm !== w && Math.hypot(w.x - f.x, w.z - f.z) < 1100) shower = 1;
+    s.bow += (shower - s.bow) * Math.min(1, dt * 0.5);
+    this.wear.milk = Math.max(0, (this.wear.milk || 0) - dt);
+    s.milk += ((this.wear.milk > 0 ? 1 : 0) - s.milk) * Math.min(1, dt * 1.6);
+    if (this.eggs && fly) {
+      for (const e of this.eggs.update(
+        dt,
+        events.some((x) => x.type === 'call'),
+      ))
+        this.#egg(e);
+      if (this.eggs.shell) {
+        const n = this.eggs.shell;
+        this.eggs.shell = 0;
+        this.#shell(n, f);
+      }
+      if (this.wear.ears) {
+        const e = this.wear.ears,
+          k = 2.12;
+        e.x = f.x + Math.sin(f.yaw) * k;
+        e.y = f.y + 0.16 + Math.sin(f.pitch) * k;
+        e.z = f.z - Math.cos(f.yaw) * k;
+        e.rot = f.yaw;
+      }
+    } else if (this.mode === 'title' && festive()) {
+      this.shellT = (this.shellT ?? 1.5) - dt;
+      if (this.shellT <= 0) {
+        this.shellT = 0.6 + Math.random() * 1.6;
+        this.#shell(Math.floor(Math.random() * 97), f);
+      }
+    }
+  }
+  #shell(n, f) {
+    const a = this.scene.cam.yaw + (((n * 0.618) % 1) - 0.5) * 1.5,
+      d = 260 + ((n * 47) % 180);
+    this.scene.firework(f.x + Math.sin(a) * d, f.y + 60 + ((n * 31) % 90), f.z - Math.cos(a) * d, n);
+    if (this.mode === 'fly') this.sound.play('firework');
+  }
+  #egg(e) {
+    const f = this.flight,
+      [name, line] = this.t.eggs[e.id];
+    if (e.fresh) {
+      this.state.eggs[e.id] = true;
+      this.save();
+      this.#dress();
+    }
+    this.#buzz([30, 60, 30, 60, 80]);
+    this.sound.play(e.id);
+    if (this.mode === 'fly') {
+      this.hud.note(name, line);
+      $('say').textContent = `${name}. ${line}`;
+      this.scene.burst(f.x, f.y, f.z, 60);
+    }
+    if (e.id === 'yaren') {
+      f.flock++;
+      f.met++;
+      this.view.sync(f, [{ type: 'joined', n: 1, x: e.x, y: e.y, z: e.z }]);
+      this.hud.plus(1);
+    }
+    if (e.id === 'hoca') this.wear.milk = 24;
+    if (e.id === 'midas') this.view.actors.push((this.wear.ears = { kind: 'ears', x: 0, y: 0, z: 0, rot: 0 }));
+    if (e.id === 'tribun')
+      for (let i = 0; i < 6; i++) this.scene.firework(f.x + (i - 2.5) * 22, f.y + 26, f.z - 60, i);
   }
   /**
    * Trades resolution for smoothness when the picture setting is automatic.
@@ -521,8 +691,28 @@ class App {
       }
     };
     switch (e.type) {
+      case 'crown':
+        this.sound.play('crown');
+        this.#buzz(18);
+        this.hud.say(t.crown, '', 2.4);
+        break;
+      case 'bump':
+        this.sound.play('bump');
+        this.#buzz([40, 30, 40]);
+        if (e.n) this.hud.plus(-e.n);
+        this.hud.say(t.bump, 'bad');
+        break;
+      case 'feast':
+        this.sound.play('feast');
+        this.#buzz([15, 25, 15, 25, 15]);
+        this.hud.plus(e.n);
+        this.hud.say(`${t.feast}: +${e.n}`, 'good');
+        $('say').textContent = `${t.feast}, +${e.n}`;
+        s.burst(f.x, f.y, f.z, 34);
+        break;
       case 'joined':
         this.sound.play('joined');
+        this.#buzz(24);
         this.hud.plus(e.n);
         this.hud.say(`+${e.n} ${t.joined}`, 'good');
         $('say').textContent = `${e.n} ${t.joined}`;
@@ -540,6 +730,7 @@ class App {
         break;
       case 'tile': {
         this.sound.play('tile');
+        this.#buzz([20, 40, 60]);
         this.hud.say(e.fresh ? t.tile : t.tileOld, 'good');
         s.burst(f.x, f.y, f.z, 40);
         const id = f.leg.id,
@@ -559,6 +750,7 @@ class App {
         break;
       case 'struck':
         this.sound.play('struck');
+        this.#buzz([90, 40, 60]);
         this.hud.plus(-e.n);
         this.hud.say(t.struck, 'bad');
         s.burst(f.x, f.y, f.z, 30, 1);
@@ -571,8 +763,11 @@ class App {
         once('ribbon', t.ribbon);
         break;
       case 'storm':
-        once('storm', t.storm);
-        this.hud.say(t.storm, 'bad');
+        {
+          const text = e.kind === 'dust' ? t.dust : e.kind === 'rain' ? t.rain : t.storm;
+          once(e.kind, text);
+          this.hud.say(text, e.kind === 'rain' ? '' : 'bad');
+        }
         break;
       case 'thunder':
         this.sound.play('thunder', e.d);
@@ -583,6 +778,7 @@ class App {
         break;
       case 'landed':
         this.sound.play(e.wet ? 'wet' : 'landed');
+        this.#buzz(70);
         if (e.lost) this.hud.plus(-e.lost);
         this.hud.say(f.flock < 3 && !f.leg.zen ? t.few : e.wet ? t.wet : t.landed, 'bad', 3);
         s.burst(f.x, f.y, f.z, 24, 1);
@@ -592,6 +788,7 @@ class App {
         break;
       case 'arrived':
         this.sound.play('arrived');
+        this.#buzz([30, 50, 30, 50, 120]);
         this.hud.say(this.t.arrived, 'name', 5);
         this.hud.hint('');
         $('say').textContent = this.t.arrived;
@@ -653,7 +850,7 @@ class App {
           L.y0 = f.y;
         }
       } else if (L.step === 3) {
-        this.hud.hint(t.turn, 'turn');
+        this.hud.hint(this.state.settings.assist ? t.turnEasy : t.turn, this.state.settings.assist ? '' : 'turn');
         this.hud.target = null;
         L.out = f.air.core > 0.05 ? 0 : (L.out || 0) + dt;
         if (f.y - L.y0 > 90) done();

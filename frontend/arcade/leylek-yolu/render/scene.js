@@ -1,7 +1,7 @@
 import { program, vao, draw, perspective, viewRotation, multiply } from './gl.js';
 import * as S from './shaders.js';
 import { Window, gridMesh } from './ground.js';
-import { buildStork, buildPlants, buildMark } from './meshes.js';
+import { buildStork, buildPlants, buildMark, buildActor } from './meshes.js';
 import { PATTERN } from '../sim/terrain.js';
 import { rand2, clamp, mix, smooth, damp } from '../sim/noise.js';
 import { paintTile } from '../ornament.js';
@@ -42,6 +42,11 @@ const EVENING = Object.fromEntries(
     toros: ['473f86', '9a62a6', 'ef8f7c'],
     korfez: ['3f7299', '7fb0a6', 'f9b069'],
     nil: ['5d4a86', 'df7550', 'fdab3c'],
+    savan: ['4f3f7a', 'c9504e', 'fb8f3a'],
+    sina: ['54488c', 'c96a78', 'f9a26a'],
+    kapadokya: ['6a72b0', 'e79aa4', 'fcc288'],
+    kutahya: ['3f62a0', 'c98fb0', 'fbb878'],
+    yuva: ['4a5a9c', 'e58a80', 'ffc061'],
   }).map(([id, sky]) => [id, sky.map(rgb)]),
 );
 function rgb(h) {
@@ -49,6 +54,7 @@ function rgb(h) {
 }
 const lerp3 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 
+const SPARK = ['ffd069', 'ff6a4a', '5fd6cf', 'ff9ac0', 'b8f08a', 'fff3cf'].map(rgb);
 const PLANT_RANGE = 1000,
   CELL = 34;
 const TINT = {
@@ -66,6 +72,17 @@ const TINT = {
   gold: [
     [0.9, 0.7, 0.34],
     [0.88, 0.56, 0.32],
+  ],
+  acacia: [
+    [0.5, 0.58, 0.26],
+    [0.58, 0.6, 0.3],
+    [0.44, 0.52, 0.28],
+  ],
+  april: [
+    [0.98, 0.72, 0.76],
+    [1.0, 0.94, 0.92],
+    [0.58, 0.74, 0.38],
+    [0.5, 0.7, 0.36],
   ],
   dark: [
     [0.26, 0.44, 0.4],
@@ -209,6 +226,11 @@ export class Scene {
     }
     this.tube = vao(gl, [{ data: new Float32Array(tube), layout: [[0, 3]] }]);
     this.tileTex = new Map();
+    this.actors = new Map();
+    this.night = 0;
+    this.bow = 0;
+    this.milk = 0;
+    this.look = 0;
     this.roads = new Map();
     this.marks = [];
     this.view = new Float32Array(16);
@@ -325,6 +347,7 @@ export class Scene {
       });
       yield 0.94;
     }
+    this.bow = this.milk = 0;
     this.plantKey = null;
     this.motes.length = 0;
     this.cam.set = false;
@@ -348,6 +371,7 @@ export class Scene {
       f = this.flight,
       seed = f.leg.seed;
     this.plantRange = R * CELL - CELL * 2;
+    const clear = f.leg.features.filter((q) => q.type === 'pad');
     for (const p of this.plants) p.n = 0;
     for (let j = -R; j <= R; j++)
       for (let i = -R; i <= R; i++) {
@@ -361,6 +385,8 @@ export class Scene {
           r3 = rand2(ix, iz, seed + 303);
         const x = (ix + 0.1 + r1 * 0.8) * CELL,
           z = (iz + 0.1 + r2 * 0.8) * CELL;
+        // Nothing grows through a roof.
+        if (clear.some((q) => (q.x - x) ** 2 + (q.s + z) ** 2 < (q.r * 0.92) ** 2)) continue;
         f.terrain.sample(x, z, o);
         if (o.h < 3.4 || o.crease > 0.9) continue;
         const biome = f.terrain.biomeAt(z);
@@ -393,6 +419,20 @@ export class Scene {
         } else if (o.p === PATTERN.sand && biome === 'nil') {
           want = 0.3;
           kind = 3;
+        }
+        if (biome === 'savan' && (o.p === PATTERN.sand || o.p === PATTERN.meadow)) {
+          want = 0.26;
+          kind = r3 < 0.8 ? 5 : 1;
+          tints = TINT.acacia;
+          s = kind === 5 ? 2.1 : 0.7;
+        } else if (biome === 'bahar' && o.p === PATTERN.meadow) {
+          want = 0.4;
+          kind = r3 < 0.16 ? 4 : 1;
+          tints = TINT.april;
+        } else if (biome === 'kapa' && o.p !== PATTERN.rock) {
+          want = 0.2;
+          kind = r3 < 0.3 ? 4 : 1;
+          tints = kind === 1 ? TINT.april : TINT.green;
         }
         if (r > want) continue;
         const m = this.plants[kind];
@@ -434,6 +474,16 @@ export class Scene {
     this.skyMid = lerp3(sky(a, 'mid', 1), sky(b, 'mid', 1), k);
     this.skyLow = lerp3(sky(a, 'low', 2), sky(b, 'low', 2), k);
     this.dusk = mix(a.dusk, b.dusk, k);
+    this.dark = Math.max(this.night, smooth(0.93, 1, t) * 0.8);
+    if (this.night > 0) {
+      const n = this.night,
+        deep = (c, b) => lerp3(c, b, n);
+      this.skyTop = deep(this.skyTop, [0.008, 0.016, 0.065]);
+      this.skyMid = deep(this.skyMid, [0.035, 0.075, 0.2]);
+      this.skyLow = deep(this.skyLow, [0.14, 0.17, 0.32]);
+      this.sunCol = deep(this.sunCol, [0.3, 0.36, 0.56]);
+      this.amb = deep(this.amb, [0.17, 0.21, 0.36]);
+    }
     if (this.flash > 0) {
       const f = this.flash * 0.5;
       this.amb = this.amb.map((v) => v + f);
@@ -442,6 +492,7 @@ export class Scene {
 
   /* ---------- camera ---------- */
   camera(dt, f, mode) {
+    if (this.shot) return this.#posed(f);
     const c = this.cam,
       turning = clamp(Math.abs(f.turned) * 2, 0, 1),
       aspect = this.w / this.h,
@@ -449,7 +500,7 @@ export class Scene {
     const fast = smooth(26, 50, Math.hypot(f.vx, f.vz));
     const orbit = mode === 'orbit';
     const back = orbit ? 34 : mix(tall ? 21 : 17.5, tall ? 40 : 37, turning) - fast * 2 + Math.min(7, f.flock * 0.07),
-      up = orbit ? 9 : mix(4.6, 15, turning);
+      up = orbit ? (this.skyward ? -9 : 9) : mix(4.6, 15, turning);
     const k = c.set ? 1 : 0;
     c.t = (c.t || 0) + dt;
     c.back = k ? damp(c.back, back, 0.9, dt) : back;
@@ -474,7 +525,7 @@ export class Scene {
     if (c.y < floor) c.y = floor;
     const ahead = orbit ? 0 : mix(30, 6, turning),
       lx = f.x + sy * ahead - c.x,
-      ly = f.y + (orbit ? (tall ? -9 : -2) : -1.5 + c.slope * ahead * 0.7) - c.y,
+      ly = f.y + (orbit ? (this.skyward ? (tall ? -3 : 4) : tall ? -9 : -2) : -1.5 + c.slope * ahead * 0.7) - c.y,
       lz = f.z - cy * ahead - c.z;
     c.fx = lx;
     c.fy = ly;
@@ -484,6 +535,23 @@ export class Scene {
     const fov = (tall ? 1.12 : 0.84) + (this.calm ? 0 : fast * 0.16);
     c.fov = k ? damp(c.fov, fov, 2, dt) : fov;
     c.set = true;
+  }
+
+  /** The still camera: turned round the leader by hand. */
+  #posed(f) {
+    const c = this.cam,
+      p = this.shot,
+      a = f.yaw + p.yaw,
+      flat = Math.cos(p.pitch) * p.dist;
+    c.x = f.x - Math.sin(a) * flat;
+    c.z = f.z + Math.cos(a) * flat;
+    c.y = Math.max(f.y + Math.sin(p.pitch) * p.dist, f.terrain.floor(c.x, c.z) + 3);
+    c.fx = f.x - c.x;
+    c.fy = f.y - c.y + p.rise;
+    c.fz = f.z - c.z;
+    c.yaw = a;
+    c.roll = 0;
+    c.fov = this.w / this.h < 0.8 ? 1.12 : 0.84;
   }
 
   /* ---------- frame ---------- */
@@ -581,6 +649,9 @@ export class Scene {
       gl.uniform1f(u.uGlow, 0);
       this.#draw(m.mesh);
     }
+    for (const b of f.world.balloons)
+      this.#actor(u, `balloon:${b.look}`, b.x, b.y, b.z, b.phase + this.time * 0.03, 2600);
+    for (const a of view.actors || []) this.#actor(u, a.kind, a.x, a.y, a.z, a.rot || 0, a.far || 1500, a.glow || 0);
     u = this.#use('plants');
     gl.uniform1f(u.uRange, this.plantRange);
     for (const m of this.plants) if (m.n) this.#draw(m, m.n);
@@ -608,6 +679,7 @@ export class Scene {
       hr = half;
     }
     u = this.#use('water');
+    gl.uniform1f(u.uMilk, this.milk);
     for (const s of [40, 280]) {
       gl.uniform4f(u.uLevel, s, Math.round(c.x / s) * s, Math.round(c.z / s) * s, 0);
       this.#draw(s === 40 ? this.grid : this.ring);
@@ -636,6 +708,8 @@ export class Scene {
     // Sky last, only where nothing was painted.
     u = this.#use('sky');
     gl.uniformMatrix4fv(u.uInv, false, this.inv);
+    gl.uniform1f(u.uNight, this.dark);
+    gl.uniform1f(u.uBow, this.bow * (1 - this.dusk));
     gl.bindVertexArray(this.empty);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.stats.calls++;
@@ -654,6 +728,8 @@ export class Scene {
       gl.uniform4f(u.uAt, s.x, 0, s.z, s.r);
       gl.uniform2f(u.uSpan, g, s.base);
       gl.uniform1f(u.uFlash, this.calm ? 0 : s.flash);
+      if (s.kind === 'dust') gl.uniform4f(u.uTint, 0.78, 0.46, 0.22, 1);
+      else gl.uniform4f(u.uTint, 0.33, 0.37, 0.56, 0);
       this.#draw(this.tube);
     }
     const goal = f.world.goal;
@@ -705,9 +781,44 @@ export class Scene {
     gl.uniform1f(q.uVig, f.strain * 0.5);
     gl.uniform1f(q.uFlash, this.calm ? 0 : this.flash);
     gl.uniform1f(q.uGrain, 1);
+    // Light shafts only where there is a sun to throw them and strength to draw them.
+    const ray = this.project(
+        c.x + this.sun[0] * 900,
+        c.y + this.sun[1] * 900,
+        c.z + this.sun[2] * 900,
+        (this.rayAt ||= {}),
+      ),
+      out = Math.max(Math.abs(ray.x), Math.abs(ray.y));
+    const power =
+      ray.behind || this.msaa < 2 ? 0 : (1 - smooth(0.9, 1.5, out)) * (0.55 + this.dusk * 0.6) * (1 - this.night);
+    gl.uniform4f(q.uRay, ray.x * 0.5 + 0.5, ray.y * 0.5 + 0.5, power, this.w / this.h);
+    gl.uniform3f(q.uRayCol, this.sunCol[0] * 0.34, this.sunCol[1] * 0.3, this.sunCol[2] * 0.22);
     gl.bindVertexArray(this.empty);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.stats.calls++;
+  }
+
+  #actor(u, name, x, y, z, rot, far, glow = 0) {
+    const gl = this.gl;
+    if (Math.hypot(x - this.cam.x, z - this.cam.z) > far) return;
+    let m = this.actors.get(name);
+    if (!m) {
+      m = vao(gl, [
+        {
+          data: buildActor(name),
+          layout: [
+            [0, 3],
+            [1, 3],
+            [2, 4],
+          ],
+        },
+      ]);
+      this.actors.set(name, m);
+    }
+    gl.uniform4f(u.uAt, x, y, z, rot);
+    gl.uniform4f(u.uSpin, 0, 0, 0, 0);
+    gl.uniform1f(u.uGlow, glow);
+    this.#draw(m);
   }
 
   #invert() {
@@ -779,7 +890,7 @@ export class Scene {
       const d = Math.hypot(b.x - c.x, b.y - c.y, b.z - c.z);
       scale *= smooth(10, 21, d);
       if (scale <= 0.01) return;
-      put(d < 44 && !kind && fine.n < fine.cap ? fine : coarse, b, scale, kind);
+      put(d < 44 && kind !== 1 && fine.n < fine.cap ? fine : coarse, b, scale, kind);
       if (d < 700) put(shade, b, scale, kind);
     };
     this.heroPhase = (this.heroPhase || 0) + dt * (5 + f.flap * 6.5);
@@ -797,10 +908,13 @@ export class Scene {
         tuck: smooth(33, 47, f.v),
       },
       K,
-      0,
+      this.look,
     );
-    for (const b of view.birds) add(b, K * (0.92 + b.r * 0.12), 0);
-    for (const b of view.leaving) add(b, K * 0.95, 0);
+    const others = this.look === 2 ? 2 : 0;
+    for (const b of view.birds) add(b, K * (0.92 + b.r * 0.12), others);
+    for (const b of view.leaving) add(b, K * 0.95, others);
+    if (view.ghost) add({ ...view.ghost, phase: this.time * 6, flap: 0.02 }, K, 3);
+    for (const b of view.extras || []) add(b, K * (b.size || 1), b.kind);
     for (const t of f.world.thermals) {
       const g = t.guests;
       if (!g || g.joined || Math.hypot(t.x - c.x, t.z - c.z) > 2300) continue;
@@ -870,7 +984,8 @@ export class Scene {
           t.r * 0.86,
           0,
         );
-    for (const s of f.world.storms) add(s.id + 5000, s.x, s.base + 30, s.z, s.r * 1.12, 1);
+    for (const s of f.world.storms)
+      if (s.kind !== 'dust') add(s.id + 5000, s.x, s.base + 30, s.z, s.r * 1.12, s.kind === 'rain' ? 0.42 : 1);
     // Scenery clouds far out and high.
     const gx = Math.floor(c.x / 1500),
       gz = Math.floor(c.z / 1500);
@@ -1077,6 +1192,25 @@ export class Scene {
         });
     let n = 0;
     const D = this.speckData;
+    for (const w of f.world.swarms) {
+      if (w.eaten >= 1 || Math.hypot(w.x - c.x, w.z - c.z) > 1500) continue;
+      const m = this.calm ? 40 : 90;
+      for (let i = 0; i < m; i++) {
+        const a = i * 2.4 + this.time * (0.7 + (i % 5) * 0.13) + w.seed,
+          e = Math.sin(i * 1.7 + this.time * 0.9) * 0.8,
+          R = w.r * (0.35 + ((i * 37) % 100) / 150);
+        const q = n++ * 8;
+        D[q] = w.x + Math.cos(a) * R + Math.sin(this.time * 5 + i) * 1.5;
+        D[q + 1] = w.y + e * w.r * 0.6;
+        D[q + 2] = w.z + Math.sin(a) * R;
+        D[q + 3] = 1.5;
+        const g = i % 3 === 0;
+        D[q + 4] = g ? 0.62 : 0.2;
+        D[q + 5] = g ? 0.66 : 0.3;
+        D[q + 6] = g ? 0.16 : 0.08;
+        D[q + 7] = 0.95;
+      }
+    }
     for (let i = M.length - 1; i >= 0; i--) {
       const m = M[i];
       m.life -= dt;
@@ -1084,6 +1218,11 @@ export class Scene {
         M[i] = M[M.length - 1];
         M.pop();
         continue;
+      }
+      if (m.fall) {
+        m.vy -= m.fall * dt;
+        m.vx *= 1 - dt * 0.9;
+        m.vz *= 1 - dt * 0.9;
       }
       m.x += m.vx * dt;
       m.y += m.vy * dt;
@@ -1098,6 +1237,11 @@ export class Scene {
       if (m.c === 1) {
         D[q + 4] = D[q + 5] = 1;
         D[q + 6] = 0.95;
+      } else if (m.c >= 3) {
+        const p = SPARK[(m.c - 3) % SPARK.length];
+        D[q + 4] = p[0];
+        D[q + 5] = p[1];
+        D[q + 6] = p[2];
       } else if (m.c === 2) {
         D[q + 4] = 1;
         D[q + 5] = 0.45;
@@ -1135,6 +1279,28 @@ export class Scene {
         life: 0.8 + Math.random(),
         s: 0.7,
         c: color,
+      });
+    }
+  }
+
+  /** A shell of sparks that opens and falls, for a festive night. */
+  firework(x, y, z, color) {
+    if (this.motes.length > 700) return;
+    for (let i = 0; i < 90; i++) {
+      const u = Math.random() * 2 - 1,
+        a = Math.random() * 6.28,
+        k = Math.sqrt(1 - u * u) * (34 + (i % 3) * 5);
+      this.motes.push({
+        x,
+        y,
+        z,
+        vx: Math.cos(a) * k,
+        vy: u * 38 + 5,
+        vz: Math.sin(a) * k,
+        life: 1.7 + Math.random() * 0.9,
+        s: 3.2,
+        fall: 13,
+        c: 3 + ((color + (i % 5 === 0 ? 1 : 0)) % SPARK.length),
       });
     }
   }
