@@ -938,6 +938,6 @@ export function createMenus() {
   return {
     title, pause, wheel, loading, credits, close,
     busted: () => incident('Busted', 'The police have taken you into custody.'),
-    wasted: () => incident('Wasted', 'You’re out of action.'),
+    wasted: () => incident('Wasted', 'The hospital patches you up. Your things stay with you.'),
   };
 }

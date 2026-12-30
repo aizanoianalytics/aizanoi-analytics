@@ -291,7 +291,8 @@ export function createUI(root = document.body) {
   // What came in or went out, and for what: several sums in a moment are added up.
   G.on('money', ({ amount, reason }) => {
     if (!amount) return;
-    if (now > gained.until || amount > 0 !== gained.sum > 0) gained.sum = 0;
+    if (now > gained.until || amount > 0 !== gained.sum > 0 || (reason ?? '') !== gained.why) gained.sum = 0;
+    gained.why = reason ?? '';
     gained.sum += amount;
     gained.until = now + 3.2;
     text(gain, `${gained.sum > 0 ? '+' : ''}${money(gained.sum)}${reason ? ` · ${reason}` : ''}`);
