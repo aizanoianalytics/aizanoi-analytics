@@ -2,14 +2,15 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G, clamp, lerp, smooth, damp, rnd, pickWeighted } from '../core/g.js';
 import { U } from './shading.js';
+import { golden, litShare } from './daylight.js';
 
 const LAT = (40.22 * Math.PI) / 180;
 const C = (hex) => new THREE.Color(hex);
 
 /** Sky colours by sun height (sine of the elevation): zenith, horizon, sun, ambient. Linear light. */
 const KEYS = [
-  { h: -0.32, z: [0.0035, 0.006, 0.016], o: [0.012, 0.016, 0.03], s: [0.24, 0.29, 0.46], a: [0.088, 0.1, 0.15] },
-  { h: -0.12, z: [0.014, 0.026, 0.075], o: [0.1, 0.075, 0.09], s: [0.16, 0.18, 0.27], a: [0.11, 0.122, 0.19] },
+  { h: -0.32, z: [0.0035, 0.006, 0.016], o: [0.012, 0.016, 0.03], s: [0.19, 0.24, 0.4], a: [0.052, 0.062, 0.1] },
+  { h: -0.12, z: [0.014, 0.026, 0.075], o: [0.1, 0.075, 0.09], s: [0.15, 0.17, 0.27], a: [0.085, 0.096, 0.16] },
   { h: -0.02, z: [0.05, 0.1, 0.25], o: [0.62, 0.3, 0.17], s: [0.9, 0.32, 0.12], a: [0.2, 0.2, 0.29] },
   { h: 0.08, z: [0.09, 0.2, 0.45], o: [0.85, 0.55, 0.34], s: [2.6, 1.35, 0.62], a: [0.32, 0.34, 0.44] },
   { h: 0.25, z: [0.11, 0.27, 0.62], o: [0.62, 0.68, 0.74], s: [3.5, 2.75, 1.9], a: [0.46, 0.53, 0.66] },
@@ -45,6 +46,30 @@ const CLIMATE = [
   { overcast: 4, drizzle: 3, rain: 3, fog: 2, fair: 4, clear: 3, lodos: 3 },
   { overcast: 5, drizzle: 3, rain: 4, snow: 1.5, fog: 2, fair: 3, clear: 2, lodos: 3 },
 ];
+
+/** What pale streets throw back up. */
+const BOUNCE = new THREE.Color(0.62, 0.56, 0.48);
+const UP = new THREE.Vector3(0, 1, 0);
+const ORIGIN = new THREE.Vector3();
+const turn = new THREE.Matrix4(), back = new THREE.Matrix4();
+const spot = new THREE.Vector3(), ahead = new THREE.Vector3();
+
+/** Puts a light with its shadow map over the place looked at, `dist` metres away and `lead` metres before the camera. */
+function place(l, dir, p, dist, lead) {
+  const texel = (l.userData.size * 2) / l.shadow.mapSize.x;
+  // Snap to whole texels in light space, otherwise edges crawl while walking.
+  turn.lookAt(dir, ORIGIN, UP);
+  back.copy(turn).invert();
+  G.camera.getWorldDirection(ahead);
+  spot.set(p.x + ahead.x * lead, p.y, p.z + ahead.z * lead).applyMatrix4(back);
+  spot.x = Math.round(spot.x / texel) * texel;
+  spot.y = Math.round(spot.y / texel) * texel;
+  spot.applyMatrix4(turn);
+  l.target.position.copy(spot);
+  l.position.copy(spot).addScaledVector(dir, dist);
+  l.target.updateMatrixWorld();
+  l.updateMatrixWorld();
+}
 
 export class Sky {
   constructor() {
@@ -227,7 +252,7 @@ export class Sky {
     while (i < KEYS.length - 2 && KEYS[i + 1].h < sinH) i++;
     const [a, b] = [KEYS[i], KEYS[i + 1]];
     const t = clamp((sinH - a.h) / (b.h - a.h), 0, 1);
-    const mixTo = (c, k) => c.setRGB(...[0, 1, 2].map((q) => lerp(a[k][q], b[k][q], t)));
+    const mixTo = (c, k) => c.setRGB(lerp(a[k][0], b[k][0], t), lerp(a[k][1], b[k][1], t), lerp(a[k][2], b[k][2], t));
     const now = this.now;
     const grey = smooth(0.55, 1, now.cloud);
     mixTo(u.zen.value, 'z');
@@ -243,6 +268,14 @@ export class Sky {
     dull(u.hor.value, grey * 0.9, 0.82 - now.rain * 0.25);
     dull(this.ambColor.value, grey * 0.7, 1.02 - now.rain * 0.2);
     if (now.dust > 0.05) u.hor.value.lerp(new THREE.Color(0.85, 0.7, 0.5).multiplyScalar(lum(u.hor.value) * 1.2), now.dust * 0.6);
+    const gold = (this.gold = golden(sinH, angle > 0, now.cloud));
+    if (gold > 0.001) {
+      const { value: h } = u.hor, { value: s } = this.sunColor;
+      s.setRGB(s.r * lerp(1, 1.1, gold), s.g * lerp(1, 0.86, gold), s.b * lerp(1, 0.56, gold));
+      const l = lum(h);
+      h.setRGB(lerp(h.r, l * 1.32, gold * 0.75), lerp(h.g, l * 0.97, gold * 0.75), lerp(h.b, l * 0.66, gold * 0.75));
+      this.ambColor.value.b *= lerp(1, 0.9, gold);
+    }
     const cut = 1 - grey * 0.93;
     this.sunColor.value.multiplyScalar(cut);
     const night = smooth(0.06, -0.09, sinH);
@@ -253,7 +286,7 @@ export class Sky {
     this.lightDir.normalize();
     const fade = useMoon ? smooth(-0.035, -0.12, sinH) : smooth(-0.035, 0.03, sinH);
     this.sun.color.copy(this.sunColor.value);
-    this.sun.intensity = fade * (1 + this.flash * 6) * (useMoon ? 0.75 : 1);
+    this.sun.intensity = fade * (1 + this.flash * 6) * (useMoon ? 0.58 : 1);
     u.stars.value = smooth(-0.05, -0.25, sinH) * (1 - now.cloud);
     u.cover.value = now.cloud;
     const wind = 0.002 + now.wind * 0.012;
@@ -263,13 +296,14 @@ export class Sky {
     const amb = this.ambColor.value;
     amb.b *= lerp(0.86, 1, night);
     this.hemi.color.copy(amb);
-    this.hemi.groundColor.copy(this.ambColor.value).multiply(new THREE.Color(0.62, 0.56, 0.48)).addScalar(night * 0.02);
+    this.hemi.groundColor.copy(this.ambColor.value).multiply(BOUNCE).addScalar(night * 0.02);
     this.hemi.intensity = lerp(2.3, 2.9, night) + this.flash * 3;
     U.uSunDir.value.set(this.lightDir.x, this.lightDir.y, this.lightDir.z, (useMoon ? 0.15 : 1) * (1 - grey * 0.8));
     const f = u.hor.value;
     U.uFogA.value.set(f.r * 0.93, f.g * 0.95, f.b, now.fog * (1 + 0.8 * smooth(0.25, -0.02, sinH)));
     const s = this.sunColor.value;
     U.uFogB.value.set(f.r + s.r * 0.22, f.g + s.g * 0.2, f.b + s.b * 0.16, now.fog > 0.008 ? 0.03 : 0.0075);
+    U.uMood.value.set(litShare(this.hour), now.rain, gold, 0);
     U.uSky.value.set(night, this.wet, this.snow, G.time);
     U.uLamp.value.set(smooth(0.03, -0.05, sinH - grey * 0.05), dark, this.flash, now.wind);
     this.lampsOn = U.uLamp.value.x > 0.4;
@@ -278,33 +312,15 @@ export class Sky {
 
   shadows() {
     const p = G.focus ?? G.camera.position;
-    const place = (l, dist, ahead) => {
-      const cam = l.shadow.camera;
-      const texel = (l.userData.size * 2) / l.shadow.mapSize.x;
-      // Snap to whole texels in light space, otherwise edges crawl while walking.
-      const m = new THREE.Matrix4().lookAt(this.lightDir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0));
-      const inv = m.clone().invert();
-      const c = new THREE.Vector3(p.x, p.y, p.z);
-      if (ahead) {
-        const f = G.camera.getWorldDirection(new THREE.Vector3());
-        c.x += f.x * ahead;
-        c.z += f.z * ahead;
-      }
-      c.applyMatrix4(inv);
-      c.x = Math.round(c.x / texel) * texel;
-      c.y = Math.round(c.y / texel) * texel;
-      c.applyMatrix4(m);
-      l.target.position.copy(c);
-      l.position.copy(c).addScaledVector(this.lightDir, dist);
-      l.target.updateMatrixWorld();
-      l.updateMatrixWorld();
-      void cam;
-    };
-    place(this.sun, 200, this.sun.userData.size * 0.55);
+    place(this.sun, this.lightDir, p, 200, this.sun.userData.size * 0.55);
+    // On modest machines the sharp map is drawn every other frame: nobody sees a shadow come a sixtieth late.
+    const every = ['low', 'medium'].includes(G.settings.quality);
+    this.sun.shadow.autoUpdate = !every;
+    if (every && G.frame % 2 === 0) this.sun.shadow.needsUpdate = true;
     this.farAge = (this.farAge ?? 1e9) + 1;
     const q = this.farPos;
     if (!q || this.farAge > 90 || (q.x - p.x) ** 2 + (q.z - p.z) ** 2 > 900) {
-      place(this.far, 350, 60);
+      place(this.far, this.lightDir, p, 350, 60);
       this.far.shadow.needsUpdate = true;
       this.farAge = 0;
       this.farPos = { x: p.x, z: p.z };

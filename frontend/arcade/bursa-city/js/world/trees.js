@@ -54,7 +54,7 @@ export async function buildTrees(world) {
   }
   const atlas = photograph(shots);
   shots.forEach((s, i) => {
-    const near = { near: 0, far: 150, cast: true, fixed: true };
+    const near = { near: 0, far: 150, cast: true, fixed: true, limit: () => LEAF.uSwap.value + 50 };
     G.field.define(`tree_${s.name}_${s.v}`, [
       { ...near, geometry: s.wood, material: s.mats.wood },
       { ...near, geometry: s.crown, material: s.mats.leaf, depth: s.mats.shade },
@@ -247,7 +247,7 @@ function bough(m, a, b, r0, r1, seg) {
 
 /* ---------- materials ---------- */
 
-const VERT = 'uniform float uSwap; uniform vec4 uLeaf; attribute float phase; varying float vPhase;';
+const VERT = 'uniform float uSwap; uniform vec4 uLeaf; attribute float phase; varying float vPhase; varying float vSwap;';
 /** Set once the canvas is painted. */
 const TWIG = { uTwig: { value: null } };
 /** Leaves that have fallen and twigs among full leaves are not drawn at all, nor do they throw a shadow. */
@@ -259,11 +259,15 @@ const SPRAY = `if (vPhase > 1.5) {
   float fine = texture2D(uTwig, vMapUv).a * (1.1 + .1 * level);
   diffuseColor = vec4(vec3(1.15), step(mix(.42, .12 + .8 * ${GRAIN}, smoothstep(.6, 2., level)), fine));
 }`;
+/** Metres over which a tree changes from model to picture, grain by grain. */
+const BLEND = 7;
 /** Models vanish beyond uSwap, pictures inside it: decided per tree, not per tile. */
 const swap = (near) => `
+vSwap = ${near ? 1 : 0}.;
 #ifdef USE_INSTANCING
   float treeD = distance(cameraPosition.xz, instanceMatrix[3].xz);
-  if (${near ? 'treeD > uSwap' : 'treeD <= uSwap'}) transformed *= 0.;
+  vSwap = smoothstep(uSwap + ${BLEND}., uSwap - ${BLEND}., treeD);
+  if (${near ? 'treeD > uSwap + 7.' : 'treeD <= uSwap - 7.'}) transformed *= 0.;
 #endif`;
 const sway = (power) => `
 #ifdef USE_INSTANCING
@@ -276,11 +280,12 @@ const UNI = 'uniform vec4 uSky; uniform vec4 uLamp;';
 /** The painted leaves are greener than any real crown. */
 const TONE = 'diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))), diffuseColor.rgb, .74) * vec3(1.04, .97, 1.);';
 
-const SHED = 'uniform vec4 uLeaf; uniform vec4 uClear; uniform sampler2D uTwig; varying float vPhase;';
+const SHED = 'uniform vec4 uLeaf; uniform vec4 uClear; uniform sampler2D uTwig; varying float vPhase; varying float vSwap;';
 
 /** Leaves and boughs right before the lens thin out instead of filling the picture. */
 const CLEAR = `
 float grain = ${GRAIN};
+if (grain >= vSwap && vSwap < 1.) discard;
 if (length(vViewPosition) < 1. + 1.6 * grain) discard;
 if (uClear.w > 0.) {
   float along = dot(-vViewPosition, uClear.xyz) / dot(uClear.xyz, uClear.xyz);
@@ -333,8 +338,8 @@ function woodMaterial(map) {
   return patch(new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.95 }), {
     key: 'bark',
     uniforms: LEAF,
-    vertex: `${UNI}uniform float uSwap;`,
-    fragment: 'uniform vec4 uClear;',
+    vertex: `${UNI}uniform float uSwap; varying float vSwap;`,
+    fragment: 'uniform vec4 uClear; varying float vSwap;',
     vs: { begin_vertex: sway(0) + swap(true) },
     fs: { map_fragment: CLEAR },
   });
@@ -407,8 +412,8 @@ function photograph(shots) {
     patch(picture(), {
       key: `treepic${evergreen}`,
       uniforms: LEAF,
-      vertex: `${UNI}uniform float uSwap; varying vec2 vQ;`,
-      fragment: 'uniform vec4 uLeaf; varying vec2 vQ;',
+      vertex: `${UNI}uniform float uSwap; varying vec2 vQ; varying float vSwap;`,
+      fragment: 'uniform vec4 uLeaf; varying vec2 vQ; varying float vSwap;',
       vs: {
         '-beginnormal_vertex': 'vec3 objectNormal = vec3(0., 0., 1.);',
         // Turn towards the eye around the trunk; the instance matrix brings place and size only.
@@ -424,6 +429,7 @@ function photograph(shots) {
       },
       fs: {
         map_fragment: `
+if (vSwap > 0. && ${GRAIN} < vSwap) discard;
 diffuseColor.rgb /= max(diffuseColor.a, .02);
 diffuseColor.a = smoothstep(.12, .5, diffuseColor.a);
 ${evergreen ? '' : `{ float leafy = smoothstep(.0, .06, diffuseColor.g - diffuseColor.r * .92);
@@ -435,6 +441,8 @@ ${TONE}`,
 vec3 toEye = normalize(vec3(cameraPosition.x - vWPos.x, 0., cameraPosition.z - vWPos.z)); vec3 sideW = vec3(toEye.z, 0., -toEye.x);
 vec3 round_ = normalize(sideW * vQ.x * 1.3 + vec3(0., vQ.y * .9, 0.) + toEye * .75);
 vec3 normal = normalize((viewMatrix * vec4(round_, 0.)).xyz); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;`,
+        // The picture gets no shadow, not even its own: on average a crown keeps this much of the light.
+        lights_fragment_end: 'reflectedLight.directDiffuse *= mix(.38, .74, smoothstep(1., 8., vQ.y));',
       },
     }),
   );

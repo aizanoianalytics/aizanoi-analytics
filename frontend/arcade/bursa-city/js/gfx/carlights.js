@@ -7,6 +7,7 @@ const HALOS = CAP * 10;
 const POOLS = CAP * 3;
 const COLS = 3;
 const ROWS = 5;
+const BEAMS = 48;
 const GRID = (COLS + 1) * (ROWS + 1);
 
 const HEAD = [1.0, 0.90, 0.72];
@@ -91,6 +92,17 @@ export class CarLights {
     ground.setDrawRange(0, 0);
     this.pools = mesh(ground, POOL_V, POOL_F, true);
 
+    // The light that hangs in the air before the lamps: a flat strip turned to the eye, broad and faint at its far end.
+    const strip = new THREE.PlaneGeometry(2, 1).translate(0, 0.5, 0);
+    const air = new THREE.InstancedBufferGeometry().copy(strip);
+    strip.dispose();
+    this.beamAt = buffer(air, 'beamAt', BEAMS, 4, true); // the lamp, strength
+    this.beamTo = buffer(air, 'beamTo', BEAMS, 4, true); // where it points, length
+    this.beams = mesh(air, BEAM_V, BEAM_F, false);
+    this.beams.name = 'car light beams';
+    air.instanceCount = 0;
+    this.nBeam = 0;
+
     this.at = new THREE.Vector3();
     this.headL = new THREE.Vector3();
     this.headR = new THREE.Vector3();
@@ -107,6 +119,13 @@ export class CarLights {
     this.haloAt.setXYZW(i, x, y, z, size);
     this.haloColor.setXYZW(i, rgb[0], rgb[1], rgb[2], alpha);
     this.haloFlare.setXY(i, streak, bias);
+  }
+
+  beam(p, s, c, pitch, length, alpha) {
+    if (alpha < 0.004 || this.nBeam >= BEAMS) return;
+    const i = this.nBeam++;
+    this.beamAt.setXYZW(i, p.x, p.y, p.z, alpha);
+    this.beamTo.setXYZW(i, s, Math.sin(pitch) - 0.045, c, length);
   }
 
   pool(x, y, z, s, c, length, nearW, farW, rgb, alpha, mode = 0, slopePitch = 0, sampleTerrain = true) {
@@ -154,12 +173,15 @@ export class CarLights {
     this.clock += dt;
     this.nHalo = 0;
     this.nPool = 0;
+    this.nBeam = 0;
     const eye = G.camera?.position;
     const list = G.vehicles?.list;
     if (eye && list) {
       const night = G.sky?.night ?? 0;
       const wet = G.sky?.wet ?? 0;
       const fogLift = clamp((U.uFogA.value.w - 0.0005) * 90, 0, 0.45);
+      const now = G.sky?.now;
+      const mist = clamp((now?.rain ?? 0) * 0.8 + fogLift * 2.2 + (now?.snow ?? 0) * 0.6, 0, 1);
       for (let i = 0; i < list.length; i++) {
         const v = list[i];
         if (v.exploded || v.spec.engine === 'none') continue;
@@ -205,6 +227,8 @@ export class CarLights {
             const haloSize = 0.2 + front * (0.52 + distBoost + wet * 0.18 + fogLift * 0.22);
             this.halo(headOut.x, headOut.y, headOut.z, haloSize, HEAD, alpha, 0.52 + front * 0.55, 0.24);
           }
+
+          if (goodHead && lit && d < 90) this.beam(headOut, s, c, v.groundPitch ?? 0, 9 + 5 * mist, fade * (night * 0.03 + (0.2 + night) * mist * 0.06) * (own ? 0.5 : 1));
 
           if (v.bike) {
             if (left) this.halo(headOut.x + c * 0.22, headOut.y - 0.06, headOut.z - s * 0.22, 0.24 + distBoost * 0.45, AMBER, fade * (0.22 + front) * (0.55 + night * 0.85), 0.12, 0.18);
@@ -264,6 +288,10 @@ export class CarLights {
     upload(this.haloAt, this.nHalo);
     upload(this.haloColor, this.nHalo);
     upload(this.haloFlare, this.nHalo);
+    this.beams.geometry.instanceCount = this.nBeam;
+    this.beams.visible = this.nBeam > 0;
+    upload(this.beamAt, this.nBeam);
+    upload(this.beamTo, this.nBeam);
     const n = this.nPool * GRID;
     upload(this.poolAt, n);
     upload(this.poolUv, n);
@@ -332,6 +360,30 @@ void main() {
   float glow = (core + streak + crossG) * rim;
   if (glow * col.a < .003) discard;
   gl_FragColor = vec4(col.rgb, glow * col.a);
+}`;
+
+const BEAM_V = /* glsl */ `
+attribute vec4 beamAt, beamTo;
+varying vec2 q;
+varying float a;
+${fog}
+void main() {
+  vec3 dir = normalize(beamTo.xyz), mid = beamAt.xyz + dir * position.y * beamTo.w;
+  vec3 eye = normalize(cameraPosition - mid), side = normalize(cross(dir, eye) + 1e-4);
+  // Right into the lamp the strip would be seen from its end: there the halo does the work.
+  a = beamAt.w * transmission(mid) * smoothstep(.02, .35, length(cross(dir, eye)));
+  q = position.xy;
+  gl_Position = projectionMatrix * viewMatrix * vec4(mid + side * position.x * (.16 + position.y * 2.1), 1.);
+}`;
+
+const BEAM_F = /* glsl */ `
+varying vec2 q;
+varying float a;
+void main() {
+  float x = 1. - abs(q.x);
+  float g = x * x * (3. - 2. * x) * exp(-q.y * 3.2) * (1. - q.y) * smoothstep(0., .1, q.y) * a;
+  if (g < .0015) discard;
+  gl_FragColor = vec4(1., .92, .76, g);
 }`;
 
 const POOL_V = /* glsl */ `

@@ -18,13 +18,14 @@ export const U = {
   uLamp: v4(1, 0, 0, 0), // lamp power, interior light power, lightning, wind
   uArea: v4(-1600, -1720, 3200, 3440), // terrain rectangle for uHeightMap
   uRect: v4(-1200, -1320, 1 / 2400, 1 / 2640), // corner and inverse size of the city, for uLampMap
+  uMood: v4(0.4, 0, 0, 0), // share of lit windows, rain falling now 0..1, gold of a low sun 0..1
   uLampMap: { value: null },
   uHeadMap: { value: null },
   uHeightMap: { value: null },
 };
 
 const pars = /* glsl */ `
-uniform vec4 uFogA; uniform vec4 uFogB; uniform vec4 uSunDir; uniform vec4 uSky; uniform vec4 uLamp; uniform vec4 uArea; uniform vec4 uRect;
+uniform vec4 uFogA; uniform vec4 uFogB; uniform vec4 uSunDir; uniform vec4 uSky; uniform vec4 uLamp; uniform vec4 uMood; uniform vec4 uArea; uniform vec4 uRect;
 uniform sampler2D uLampMap; uniform sampler2D uHeadMap; uniform sampler2D uHeightMap;
 varying vec3 vWPos;
 float bcGround(vec2 p){ return texture2D(uHeightMap, (p - uArea.xy + 5.) / (uArea.zw + 10.)).r; }
@@ -41,6 +42,20 @@ float bcNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(bcHash(i), bcHash(i+vec2(1,0)), f.x), mix(bcHash(i+vec2(0,1)), bcHash(i+vec2(1,1)), f.x), f.y); }
 `;
 
+/** Rings of raindrops on standing water: two grids of cells, a drop at a new place in each cell every second or so. */
+const rings = /* glsl */ `
+vec2 bcRings(vec2 p, float t){
+  vec2 s = vec2(0.);
+  for (int k = 0; k < 2; k++) {
+    vec2 q = p * (k == 0 ? 2.3 : 3.7) + float(k) * 17.3, c = floor(q);
+    float h = bcHash(c), a = t * (.85 + .4 * h) + h * 9., n = floor(a); a -= n;
+    vec2 o = q - c - .5 - (vec2(bcHash(c + n * 1.7 + 3.1), bcHash(c + n * 2.3 + 8.7)) - .5) * .5;
+    float d = length(o), w = d - a * .4;
+    s += o / max(d, .02) * sin(w * 62.) * exp(-w * w * 700.) * (1. - a) * (1. - a) * smoothstep(.5, .4, d);
+  }
+  return s;
+}
+`;
 ShaderChunk.fog_pars_vertex = `
 #ifdef USE_FOG
   varying float vFogDepth; varying vec3 vWPos;
@@ -53,6 +68,7 @@ ShaderChunk.fog_pars_fragment = `
 #ifdef USE_FOG
   varying float vFogDepth;
   ${pars}
+  ${rings}
 #endif`;
 ShaderChunk.fog_fragment = `
 #ifdef USE_FOG
@@ -62,7 +78,7 @@ ShaderChunk.fog_fragment = `
 #endif`;
 
 // Rain darkens and polishes, snow covers what faces up.
-ShaderChunk.lights_physical_fragment = ShaderChunk.lights_physical_fragment.replace(
+ShaderChunk.lights_physical_fragment = '#ifndef WETSHINE\n#define WETSHINE .32\n#endif\n' + ShaderChunk.lights_physical_fragment.replace(
   'PhysicalMaterial material;',
   /* glsl */ `
 float bcAO = 1.;
@@ -75,12 +91,16 @@ float bcAO = 1.;
     #ifdef PUDDLES
       float pud = smoothstep(.52, .66, bcNoise(vWPos.xz * .22) * .7 + bcNoise(vWPos.xz * .9) * .3) * smoothstep(.35, 1., uSky.y);
       wet = min(wet + pud * .5, 1.);
-      normal = normalize(mix(normal, nonPerturbedNormal, pud));
+      normal = normalize(mix(normal, nonPerturbedNormal, max(pud, uSky.y * up * .45)));
+      if (uMood.y > .04 && vFogDepth < 26.) {
+        vec2 ring = bcRings(vWPos.xz, uSky.w) * uMood.y * up * (.16 + .5 * pud) * smoothstep(26., 12., vFogDepth);
+        normal = normalize(normal + mat3(viewMatrix) * vec3(ring.x, 0., ring.y));
+      }
     #else
       float pud = 0.;
     #endif
     diffuseColor.rgb *= mix(1., .58, wet);
-    roughnessFactor = mix(roughnessFactor, mix(.32, .05, pud), wet * mix(.65, 1., up));
+    roughnessFactor = mix(roughnessFactor, mix(WETSHINE, .04, pud), wet * mix(.65, 1., up));
     float sn = uSky.z * up * smoothstep(.15, .55, uSky.z * 1.1 + bcNoise(vWPos.xz * 1.7) * .45 - .25);
     #ifdef PUDDLES
       sn *= SNOWMASK;

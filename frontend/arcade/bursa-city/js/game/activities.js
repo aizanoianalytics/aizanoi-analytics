@@ -59,7 +59,18 @@ export class Activities {
     G.jobs = { list: () => this.available().map((job) => ({ ...job, start: () => this.start(job.id) })) };
   }
 
-  available() { return this.list.filter((job) => job.unlock() && resolve(job.place)); }
+  available() { return this.list.filter((job) => job.unlock() && this.known(job.place)); }
+
+  /** Whether a place can be stood at: looked up once, for it means going through all houses. */
+  known(place) {
+    if (this.seenPlaces !== G.places) {
+      this.seenPlaces = G.places;
+      this.found = new Map();
+    }
+    let p = this.found.get(place);
+    if (p === undefined) this.found.set(place, (p = !!resolve(place)));
+    return p;
+  }
 
   jobsAt(placeId) {
     if (!placeId) return [];

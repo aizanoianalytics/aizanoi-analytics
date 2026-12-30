@@ -293,7 +293,7 @@ if (raised) { // the shutter is up in the daytime, a few stay late
   float power = uLamp.y, on, tv = 0.; vec3 warm;
   if (shop) { on = bay.y < .5 ? 1. : step(bh, mix(1., .3, power)); warm = mix(vec3(1., .86, .62), vec3(.86, .95, 1.), step(.4, bh)); }
   else {
-    on = step(bh, .46 * power + .02); float k = fract(bh * 13.7);
+    on = step(bh, uMood.x * power + .015); float k = fract(bh * 13.7);
     warm = k < .55 ? vec3(1., .66, .34) : vec3(.9, .94, 1.); tv = step(.88, k);
   }
   vec3 inner = rm * (shop ? .22 : .1) * (1. - power * .85);

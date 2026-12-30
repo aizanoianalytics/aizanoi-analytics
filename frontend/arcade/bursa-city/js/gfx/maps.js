@@ -43,7 +43,7 @@ function lampMap(world) {
         const q = 1 - ((i - cx) ** 2 + (j - cz) ** 2) / (R * R);
         if (q <= 0) continue;
         const o = (j * W + i) * 3;
-        const p = q * q * power;
+        const p = q * q * q * power * 1.35; // round pools, with some dark between them
         light[o] += c[0] * p;
         light[o + 1] += c[1] * p;
         light[o + 2] += c[2] * p;
