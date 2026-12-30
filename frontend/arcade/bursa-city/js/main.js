@@ -6,6 +6,7 @@ import { Camera } from './core/camera.js';
 import './gfx/shading.js';
 import { Sky } from './gfx/sky.js';
 import { Post } from './gfx/post.js';
+import { firstQuality } from './gfx/tempo.js';
 import { marker, pointer, updateMarkers } from './gfx/marker.js';
 import { updateRoadline } from './gfx/roadline.js';
 import { City } from './world/index.js';
@@ -63,6 +64,15 @@ const step = (share, text) => {
   return new Promise((r) => setTimeout(r));
 };
 
+function device(renderer) {
+  const gl = renderer.getContext();
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return {
+    coarse: matchMedia('(pointer: coarse)').matches, memory: navigator.deviceMemory, cores: navigator.hardwareConcurrency,
+    gpu: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)),
+  };
+}
+
 async function boot() {
   installState();
   if (query.has('q')) Object.assign(G.settings, { quality: query.get('q'), picked: true });
@@ -70,6 +80,7 @@ async function boot() {
   G.paused = false;
   G.input = new Input(canvas);
   const renderer = (G.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }));
+  if (!G.settings.picked) G.settings.quality = firstQuality(device(renderer));
   renderer.info.autoReset = false;
   renderer.debug.checkShaderErrors = G.debug; // asking costs seconds
   renderer.toneMapping = THREE.NoToneMapping;

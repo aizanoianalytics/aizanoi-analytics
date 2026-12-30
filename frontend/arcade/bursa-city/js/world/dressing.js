@@ -199,6 +199,11 @@ function street(world, r) {
     const h = F.add(['lamp_side', 'lamp_main', 'lamp_park'][main], x, y, z, a);
     S.addPost(x, z, 0.12, y - 1, y + (main === 2 ? 3.6 : 6), 'lamp', h);
   }
+  const lamp = (q) => {
+    let hit = false;
+    S.near(q.x, q.z, 2, null, (p) => (hit ||= p.ref === 'lamp' && Math.hypot(p.x - q.x, p.z - q.z) < 2));
+    return hit;
+  };
   // Switch cabinets, telephones and letter boxes at a few corners of named streets.
   let k = 0;
   for (const road of world.roads) {
@@ -207,7 +212,6 @@ function street(world, r) {
     let p = beside(world, road, s, road.width / 2 + 1.6);
     if (!p) continue;
     // Not right behind a lamp post.
-    const lamp = (q) => world.lamps.some(([x, z]) => Math.hypot(x - q.x, z - q.z) < 2);
     if (lamp(p)) p = [3, -3].map((d) => beside(world, road, s + d, road.width / 2 + 1.6)).find((q) => q && !lamp(q)) ?? p;
     const kind = ['transformer', 'phone', 'transformer', 'postbox', 'phone'][k++ % 5];
     if (world.facades.hides(p.x, p.z, 9, 1)) continue;
@@ -576,8 +580,8 @@ export const face = (m, w, h, y, z, [u, v, du, dv], back = true) => {
  */
 function nameSheet(names) {
   const max = G.renderer.capabilities.maxTextureSize;
-  const small = /low/.test(G.settings.quality) || Math.ceil(names.length / Math.floor(max / 340)) * 64 > max;
-  const [w, h] = small ? [170, 32] : [340, 64];
+  const big = Math.ceil(names.length / Math.floor(max / 340)) * 64 <= max;
+  const [w, h] = !big || /low/.test(G.settings.quality) ? [170, 32] : G.settings.quality === 'medium' ? [255, 48] : [340, 64];
   const cols = Math.min(Math.floor(max / w), Math.max(6, Math.ceil(Math.sqrt((names.length * h) / w))));
   const rows = Math.max(1, Math.ceil(names.length / cols));
   const out = new Uint8Array(cols * w * rows * h);

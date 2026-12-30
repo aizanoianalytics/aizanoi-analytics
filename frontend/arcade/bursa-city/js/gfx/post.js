@@ -1,7 +1,8 @@
 /** Everything after the 3D picture: glow, exposure, film curve, colour, sharpening. Also keeps the frame rate up. */
 import * as THREE from '../vendor/three.module.min.js';
-import { G, clamp, lerp, damp } from '../core/g.js';
+import { G, lerp, damp } from '../core/g.js';
 import { exposureFor } from './daylight.js';
+import { Tempo } from './tempo.js';
 import { Look, Models } from '../veh/models.js';
 import { railLook } from '../game/transit/train.js';
 
@@ -54,9 +55,7 @@ export class Post {
     );
     /** grey 0..1 (dying), hurt 0..1, blur 0..1 (dizzy) */
     this.fx = { grey: 0, hurt: 0, blur: 0 };
-    this.auto = 1;
-    this.slow = 0;
-    this.ms = 16;
+    this.tempo = new Tempo();
     this.resize();
   }
 
@@ -71,7 +70,7 @@ export class Post {
     r.setSize(Math.round(w * out), Math.round(h * out), false);
     // Tablets and 4K screens would otherwise ask for eight million pixels.
     const cap = Math.sqrt((q === 'ultra' ? 5.2e6 : 2.3e6) / (w * h * out * out));
-    const k = Math.min(base * (G.settings.scale ?? 1) * this.auto, cap) * out;
+    const k = Math.min(base * (G.settings.scale ?? 1) * this.tempo.auto, cap) * out;
     const sw = Math.max(320, Math.round(w * k));
     const sh = Math.max(180, Math.round(h * k));
     G.camera.aspect = w / h;
@@ -182,28 +181,16 @@ export class Post {
     G.cockpit?.mirrors.render();
   }
 
-  /** Lowers the inner resolution when frames take too long and raises it again when there is room. */
+  /** Lowers the inner resolution, then the quality, when frames take too long, and raises the resolution when there is room. */
   watch(ms) {
-    if (ms > 200 || document.hidden) return;
-    this.ms = damp(this.ms, ms, 1.5, ms / 1000);
-    this.slow += this.ms > 25 ? ms : this.ms < 17.4 ? -ms * 0.35 : -this.slow * 0.02;
-    const fewer = G.settings.picked ? null : { high: 'medium', medium: 'low', low: 'lowest' }[G.settings.quality];
-    if (this.slow > 1800 && fewer && this.auto <= (fewer === 'lowest' ? 0.55 : 0.75)) {
-      G.settings.quality = fewer;
-      this.auto = Math.min(1, this.auto + 0.2);
-      this.slow = 0;
-      G.emit('settings', G.settings);
-    } else if (this.slow > 1800 && this.auto > 0.55) {
-      this.auto = Math.max(0.55, this.auto - 0.1);
-      this.slow = 0;
-      this.resize();
-    } else if (this.slow < -9000) {
-      this.slow = 0;
-      if (this.auto < 1) {
-        this.auto = clamp(this.auto + 0.05, 0.55, 1);
-        this.resize();
-      }
-    }
+    if (document.hidden) return;
+    const { settings } = G;
+    const next = this.tempo.step(ms, settings.quality, settings.picked);
+    if (!next) return;
+    if (next.quality !== settings.quality) {
+      settings.quality = next.quality;
+      G.emit('settings', settings);
+    } else this.resize();
   }
 }
 

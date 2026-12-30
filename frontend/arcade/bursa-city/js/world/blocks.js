@@ -1,6 +1,7 @@
-/** A large map of one byte per square metre, kept as blocks: what is all one surface costs four bytes. No imports, so that tests can run it. */
-const B = 5;
+/** A large map of one small number (0..15) per square metre, kept as blocks: what is all one surface costs four bytes, the rest half a byte a square. No imports, so that tests can run it. */
+const B = 4;
 const N = 1 << B;
+const SIZE = (N * N) / 2;
 
 export class Blocks {
   constructor(data, w, h) {
@@ -13,25 +14,27 @@ export class Blocks {
     const mixed = [];
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < this.cols; c++) {
-        const [x1, y1] = [Math.min(w, (c + 1) * N), Math.min(h, (r + 1) * N)];
+        const x1 = Math.min(w, (c + 1) * N), y1 = Math.min(h, (r + 1) * N);
         const first = data[r * N * w + c * N];
         let same = true;
-        for (let y = r * N; same && y < y1; y++) for (let o = y * w + c * N, e = y * w + x1; o < e; o++) if (data[o] !== first) { same = false; break; }
+        for (let y = r * N; same && y < y1; y++) for (let o = y * w + c * N, e = y * w + x1; same && o < e; o++) same = data[o] === first;
         if (same) this.at[r * this.cols + c] = -1 - first;
         else {
-          this.at[r * this.cols + c] = mixed.length * N * N;
+          this.at[r * this.cols + c] = mixed.length * SIZE;
           mixed.push(r * this.cols + c);
         }
       }
-    this.data = new Uint8Array(mixed.length * N * N);
-    mixed.forEach((k, i) => {
-      const [c, r] = [k % this.cols, Math.floor(k / this.cols)];
-      for (let y = 0; y < N && r * N + y < h; y++) this.data.set(data.subarray((r * N + y) * w + c * N, (r * N + y) * w + Math.min(w, (c + 1) * N)), (i * N + y) * N);
+    this.data = new Uint8Array(mixed.length * SIZE);
+    mixed.forEach((k, n) => {
+      const c = k % this.cols, r = (k - c) / this.cols;
+      for (let y = r * N; y < Math.min(h, (r + 1) * N); y++)
+        for (let x = c * N; x < Math.min(w, (c + 1) * N); x++) this.data[n * SIZE + (((y & (N - 1)) << B) + (x & (N - 1)) >> 1)] |= data[y * w + x] << ((x & 1) << 2);
     });
   }
   get(i, j) {
     const a = this.at[(j >> B) * this.cols + (i >> B)];
-    return a < 0 ? -1 - a : this.data[a + ((j & (N - 1)) << B) + (i & (N - 1))];
+    if (a < 0) return -1 - a;
+    return (this.data[a + (((j & (N - 1)) << B) + (i & (N - 1)) >> 1)] >> ((i & 1) << 2)) & 15;
   }
 }
 

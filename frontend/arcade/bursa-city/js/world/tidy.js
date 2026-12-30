@@ -34,9 +34,13 @@ const SLIM = /^tree|^lamp|^clutter_dish_pole$/;
 const FIXED = /^(lamp|stop|signal|pole)/;
 const DEEP = 0.12;
 const S = 5;
+/** One bit of memory per cell of the grid, folded: most cells hold nothing, and that is quicker known than looked up. */
+const MASK = (1 << 20) - 1;
+const spot = (i, j) => (i * 4099 + j) & MASK;
+const filled = new Uint8Array(MASK + 1);
 
-/** Every standing instance of a kind as an oriented box. */
-function boxes(kind) {
+/** Every standing instance of a kind as an oriented box, or only those on some of its tiles. */
+function boxes(kind, tiles = kind.tiles.values()) {
   const g = kind.lods[0].geometry;
   if (!g.boundingBox) g.computeBoundingBox();
   const { min, max } = g.boundingBox;
@@ -44,7 +48,7 @@ function boxes(kind) {
   const [x0, x1, z0, z1] = slim ? [-0.15, 0.15, -0.15, 0.15] : [min.x, max.x, min.z, max.z];
   const [cx, cz] = [(x0 + x1) / 2, (z0 + z1) / 2];
   const out = [];
-  for (const t of kind.tiles.values())
+  for (const t of tiles)
     for (let i = 0; i < t.n; i++) {
       const m = t.m;
       const o = i * 16;
@@ -90,7 +94,10 @@ export function tidy(world, field = G.field) {
   // Nothing grows or stands in the stairs of a footbridge.
   for (const k of world.flights?.length ? kinds : []) {
     if (FIXED.test(k.name)) continue;
-    for (const a of of(k))
+    // A tile is 60 m wide, and the largest thing on it reaches a good way over its edge.
+    const close = [...k.tiles.values()].filter((t) => world.flights.some((f) => Math.hypot(t.x - f.x, t.z - f.z) < f.reach + f.half + 80));
+    if (!close.length) continue;
+    for (const a of boxes(k, close))
       for (const f of world.flights) {
         const [px, pz] = [a.x - f.x, a.z - f.z];
         const s = px * f.dx + pz * f.dz;
@@ -102,13 +109,15 @@ export function tidy(world, field = G.field) {
   for (const [out, stay] of RULES) {
     // The ones that may go lie in the grid; whatever stays is walked past them.
     const grid = new Map();
+    filled.fill(0);
     let wide = 0;
     const trees = out === TREE;
     for (const k of kinds)
       if (out.test(k.name))
         for (const a of of(k)) {
           if (a.gone) continue;
-          const key = Math.floor(a.x / S) * 1e5 + Math.floor(a.z / S);
+          const i = Math.floor(a.x / S), j = Math.floor(a.z / S), key = i * 1e5 + j;
+          filled[spot(i, j)] = 1;
           const list = grid.get(key);
           if (list) list.push(a);
           else grid.set(key, [a]);
@@ -120,13 +129,15 @@ export function tidy(world, field = G.field) {
         for (const b of of(k)) {
           if (b.gone) continue;
           const R = b.r + wide;
-          const [i1, j1] = [Math.floor((b.x + R) / S), Math.floor((b.z + R) / S)];
+          const i1 = Math.floor((b.x + R) / S), j1 = Math.floor((b.z + R) / S);
           for (let i = Math.floor((b.x - R) / S); i <= i1; i++)
-            for (let j = Math.floor((b.z - R) / S); j <= j1; j++)
+            for (let j = Math.floor((b.z - R) / S); j <= j1; j++) {
+              if (!filled[spot(i, j)]) continue;
               for (const a of grid.get(i * 1e5 + j) ?? []) {
                 if (a === b || a.gone || !clash(a, b)) continue;
                 drop(a, trees);
               }
+            }
         }
   }
   // What is gone can no longer be run into.

@@ -8,6 +8,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G } from '../core/g.js';
 import { patch } from '../gfx/shading.js';
+import { releaseTexture } from '../gfx/release.js';
 import { B, BONES, PARENT, loadClips, open } from './clips.js';
 import { smooth } from './smooth.js';
 
@@ -113,9 +114,16 @@ async function loadModel(id, index) {
   }
   // The two whose eyes one looks through have their own arms before them.
   if (id === 'kerem' || id === 'defne') smooth(geo.near, BONES.map((n) => (/^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)_/.test(n) ? 1 : 0)));
-  const pictures = await Promise.all([createImageBitmap(j.blob(0)), ...index.variants.map((v, i) => get(`${id}_v${i + 1}.webp`).then((r) => r.blob()).then((b) => createImageBitmap(b)))]);
-  // On the small steps nobody is drawn larger than half of that.
-  const size = pictures[0].width / (/low/.test(G.settings.quality) ? 2 : 1);
+  const blobs = await Promise.all([j.blob(0), ...index.variants.map((v, i) => get(`${id}_v${i + 1}.webp`).then((r) => r.blob()))]);
+  let pictures = await Promise.all(blobs.map((b) => createImageBitmap(b)));
+  let size = pictures[0].width;
+  if (/low/.test(G.settings.quality)) {
+    // On the small steps nobody is drawn larger than half of that; the browser shrinks them beside the main thread.
+    size /= 2;
+    const whole = pictures;
+    pictures = await Promise.all(whole.map((p) => createImageBitmap(p, { resizeWidth: size, resizeHeight: size, resizeQuality: 'medium' })));
+    for (const p of whole) p.close();
+  }
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size * pictures.length;

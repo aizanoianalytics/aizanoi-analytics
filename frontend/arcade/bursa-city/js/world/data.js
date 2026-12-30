@@ -179,7 +179,7 @@ export class World {
     const j = Math.floor(z - this.z0);
     return i < 0 || j < 0 || i >= this.sw || j >= this.sh ? SURF.yard : this.surf ? this.surf[j * this.sw + i] : this.blocks.get(i, j);
   }
-  /** The city is built, nobody paints on its surfaces any more: 82 MB become about 20. */
+  /** The city is built, nobody paints on its surfaces any more: 82 MB become 18. */
   settle() {
     this.blocks = new Blocks(this.surf, this.sw, this.sh);
     this.surf = null;
