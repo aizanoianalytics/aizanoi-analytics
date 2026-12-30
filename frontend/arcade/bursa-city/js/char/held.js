@@ -496,6 +496,8 @@ const batHand = [[-.37, .78, -.17], [-.01, -.32, .95], [-.87, .47, .16], [-.50, 
 const fix = [[-.09, .16, .54], [.85, .19, -.49], [.41, .34, .84], [.33, -.92, .21]];
 const teaHand = [[.07, 1.02, .38], [.74, -.64, .21], [.07, -.24, -.97], [.67, .73, -.14]];
 const talk = [[-.16, 1.14, .39], [.72, .58, -.37], [-.57, .81, .16], [.40, .10, .91]];
+/** The right hand on the stock with the gun at the shoulder, from the clip 'rifle_aim'. */
+const shoulder = [[-.08, 1.35, .30], [.99, .08, .11], [-.10, .98, .17], [-.09, -.18, .98]];
 const leftInteract = [[.08, 1.23, .66], [.63, .77, .08], [-.75, .63, -.21], [-.21, .07, .97]];
 
 function basis(y, z) {
@@ -518,7 +520,7 @@ function grip(clip, frame, at, y = up, z = front, other = null, hand = 'right') 
 export const Grips = {
   phone: grip('phone', phoneHand, [-.160, 1.525, .183], [.21, .97, .11], [.82, -.13, -.56]),
   pistol: grip('pistol_aim', aim, [-.150, 1.385, .560], up, front, [-.182, 1.347, .535]),
-  shotgun: grip('walk_carry', carry, [-.136, 1.112, .352], up, [1, .02, .06], [.072, 1.114, .366]),
+  shotgun: grip('rifle_aim', shoulder, [-.072, 1.365, .355], up, [.03, -.01, 1], [-.066, 1.325, .575]),
   bat: grip('bat_idle', batHand, [-.373, .790, -.161], [-.84, .49, .21], [.17, .19, .97]),
   wrench: grip('fix', fix, [-.088, .169, .548], [.70, .12, .70], [.20, .96, -.35]),
   bottle: grip('talk', talk, [-.162, 1.153, .405], [.09, .98, .16]),

@@ -101,6 +101,24 @@
         "by": "Quaternius",
         "licence": "CC0 1.0",
         "url": "https://www.patreon.com/quaternius"
+      },
+      {
+        "name": "Rocketbox walking, standing, talking and sitting clips, way into a car and feet on the ground (Istanbul: Two Sides)",
+        "by": "Muhammet Emin Akyüz; clips Microsoft Corporation",
+        "licence": "MIT",
+        "url": "https://github.com/emnakyz/istanbul-two-sides"
+      },
+      {
+        "name": "Mesh2Motion animations (fight, shotgun, bat, phone)",
+        "by": "Scott Petrovic and contributors, Quaternius",
+        "licence": "CC0 1.0",
+        "url": "https://github.com/Mesh2Motion/mesh2motion-app"
+      },
+      {
+        "name": "Motion-Matching (inertialized transitions)",
+        "by": "Daniel Holden",
+        "licence": "MIT",
+        "url": "https://github.com/orangeduck/Motion-Matching"
       }
     ]
   },

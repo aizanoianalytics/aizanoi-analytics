@@ -1,0 +1,188 @@
+{
+ "walk_relaxed": {
+  "duration": 1.4,
+  "loop": true,
+  "speed": 0.849
+ },
+ "walk_text": {
+  "duration": 1.167,
+  "loop": true,
+  "speed": 0.732
+ },
+ "rifle_idle": {
+  "duration": 1.9,
+  "loop": true
+ },
+ "rifle_run": {
+  "duration": 0.833,
+  "loop": true,
+  "speed": 2.599
+ },
+ "rifle_fire": {
+  "duration": 1.2,
+  "loop": false
+ },
+ "rifle_reload": {
+  "duration": 2.7,
+  "loop": false
+ },
+ "guard": {
+  "duration": 1.667,
+  "loop": true
+ },
+ "punch_l": {
+  "duration": 0.867,
+  "loop": false
+ },
+ "kick": {
+  "duration": 1.333,
+  "loop": false
+ },
+ "dodge_back": {
+  "duration": 1.0,
+  "loop": false
+ },
+ "dodge_l": {
+  "duration": 1.0,
+  "loop": false
+ },
+ "dodge_r": {
+  "duration": 1.0,
+  "loop": false
+ },
+ "bat_swing": {
+  "duration": 1.633,
+  "loop": false
+ },
+ "bat_slam": {
+  "duration": 1.8,
+  "loop": false
+ },
+ "idle_hurt": {
+  "duration": 1.633,
+  "loop": true
+ },
+ "yes": {
+  "duration": 2.467,
+  "loop": false
+ },
+ "insult": {
+  "duration": 2.767,
+  "loop": false
+ },
+ "idle_look": {
+  "duration": 11.867,
+  "loop": false
+ },
+ "idle_shift": {
+  "duration": 8.167,
+  "loop": false
+ },
+ "listen_m": {
+  "duration": 7.467,
+  "loop": true
+ },
+ "talk_2": {
+  "duration": 8.2,
+  "loop": true
+ },
+ "idle_f": {
+  "duration": 10.0,
+  "loop": true
+ },
+ "talk_f": {
+  "duration": 8.4,
+  "loop": true
+ },
+ "sit_f": {
+  "duration": 6.667,
+  "loop": true
+ },
+ "walk_m": {
+  "duration": 1.067,
+  "loop": true,
+  "speed": 1.474
+ },
+ "stroll_m": {
+  "duration": 1.467,
+  "loop": true,
+  "speed": 0.791
+ },
+ "run_m": {
+  "duration": 0.767,
+  "loop": true,
+  "speed": 3.063
+ },
+ "phone_m": {
+  "duration": 7.867,
+  "loop": true
+ },
+ "walk_f": {
+  "duration": 1.233,
+  "loop": true,
+  "speed": 1.212
+ },
+ "stroll_f": {
+  "duration": 1.5,
+  "loop": true,
+  "speed": 0.826
+ },
+ "run_f": {
+  "duration": 0.833,
+  "loop": true,
+  "speed": 2.844
+ },
+ "phone_f": {
+  "duration": 10.967,
+  "loop": true
+ },
+ "sprint_m": {
+  "duration": 0.533,
+  "loop": true,
+  "speed": 5.614
+ },
+ "idle_m": {
+  "duration": 10.0,
+  "loop": true
+ },
+ "sit_m": {
+  "duration": 6.667,
+  "loop": true
+ },
+ "talk_m": {
+  "duration": 12.0,
+  "loop": true
+ },
+ "talk_f2": {
+  "duration": 10.2,
+  "loop": true
+ },
+ "listen_f": {
+  "duration": 6.667,
+  "loop": true
+ },
+ "idle_look_f": {
+  "duration": 4.467,
+  "loop": false
+ },
+ "idle_shift_f": {
+  "duration": 12.567,
+  "loop": false
+ },
+ "wave_m": {
+  "duration": 2.833,
+  "loop": false
+ },
+ "fall_m": {
+  "duration": 1.2,
+  "loop": true
+ },
+ "land_m": {
+  "duration": 0.6,
+  "loop": false
+ },
+ "jump_m": {
+  "duration": 0.533,
+  "loop": false
+ }
+}
