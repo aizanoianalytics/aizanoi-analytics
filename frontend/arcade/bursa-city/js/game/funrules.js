@@ -96,18 +96,18 @@ export const DARES = [
   { id: 'fsm_skittles', kind: 'skittles', name: 'Boulevard Skittles', x: 150, z: 640, seconds: 75, marks: [4, 8, 14] },
   { id: 'ata_slide', kind: 'drift', name: 'Sideways in Ataevler', x: -480, z: 560, seconds: 60, marks: [40, 90, 160] },
   { id: 'west_shave', kind: 'near', name: 'Close Shave West', x: -700, z: 330, seconds: 75, marks: [2, 5, 9] },
-  { id: 'home_dash', kind: 'dash', name: 'Late for the Bus', x: -330, z: 240, seconds: 90, marks: [1.45, 1.22, 1.05] },
+  { id: 'home_dash', kind: 'dash', name: 'Late for the Bus', x: -330, z: 240, seconds: 90, marks: [1.45, 1.15, 0.95] },
   { id: 'north_skittles', kind: 'skittles', name: 'Bin Day', x: -260, z: -300, seconds: 75, marks: [4, 8, 14] },
-  { id: 'besevler_dash', kind: 'dash', name: 'Last Metro', x: 520, z: 760, seconds: 90, marks: [1.45, 1.22, 1.05] },
+  { id: 'besevler_dash', kind: 'dash', name: 'Last Metro', x: 520, z: 760, seconds: 90, marks: [1.45, 1.15, 0.95] },
   { id: 'east_shave', kind: 'near', name: 'Close Shave East', x: 1900, z: 1010, seconds: 75, marks: [2, 5, 9] },
   { id: 'nilufer_slide', kind: 'drift', name: 'Nilüfer Sideways', x: 2380, z: 420, seconds: 60, marks: [40, 90, 160] },
-  { id: 'karaman_dash', kind: 'dash', name: 'Forgot the Oven', x: 3300, z: 520, seconds: 90, marks: [1.45, 1.22, 1.05] },
+  { id: 'karaman_dash', kind: 'dash', name: 'Forgot the Oven', x: 3200, z: 420, seconds: 90, marks: [1.45, 1.15, 0.95] },
   { id: 'stadium_skittles', kind: 'skittles', name: 'Stadium Skittles', x: 4080, z: 1010, seconds: 75, marks: [4, 8, 14] },
 ];
 export const MEDALS = ['no medal', 'bronze', 'silver', 'gold'];
 export const DARE_PAY = [0, 300, 700, 1500];
-/** For a dash: seconds that bronze, silver and gold allow on a way of so many metres, at 5.4 m/s. */
-export const dashMarks = (dare, metres) => dare.marks.map((k) => Math.round((metres / 5.4) * k));
+/** For a dash: seconds that bronze, silver and gold allow on a way of so many metres, at 6.6 m/s (the way as the map draws it; corners can be cut). */
+export const dashMarks = (dare, metres) => dare.marks.map((k) => Math.round((metres / 6.6) * k));
 /** 0 to 3. `marks` ascending counts, or falling seconds when `less`. */
 export const medal = (n, marks, less = false) => marks.filter((m) => (less ? n <= m : n >= m)).length;
 /** Only what is better than the medal of last time pays. */

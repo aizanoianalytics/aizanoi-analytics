@@ -86,11 +86,11 @@ export class Dares {
     let best = null;
     for (let k = 0; k < 10; k++) {
       const a = dare.heading + 0.7 + k * 0.63;
-      for (const d of [230, 170]) {
+      for (const d of [230, 170, 120]) {
         const to = G.nav.pavement(dare.x + Math.sin(a) * d, dare.z + Math.cos(a) * d, 25);
         if (!to) continue;
         const way = G.nav.path(G.player.pos, to);
-        if (!way?.length || flat(way.at(-1), to) > 3) continue;
+        if (!way?.length || flat(way.at(-1), to) > 6) continue;
         let metres = 0;
         let run = 0;
         let last = G.player.pos;
@@ -111,7 +111,7 @@ export class Dares {
         rings.metres = metres;
         // Rather one with corners than a straight pavement, and never a tour of the quarter.
         const bends = metres / Math.max(1, flat(G.player.pos, to));
-        if (metres > 170 && metres < 420 && rings.length > 2 && (!best || Math.min(1.6, bends) > best.bends)) best = { rings, bends: Math.min(1.6, bends) };
+        if (metres > 130 && metres < 460 && rings.length > 2 && (!best || Math.min(1.6, bends) > best.bends)) best = { rings, bends: Math.min(1.6, bends) };
       }
       if (best && k > 4) break;
     }

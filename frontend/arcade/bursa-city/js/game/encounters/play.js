@@ -193,7 +193,8 @@ const dice = {
       if (sat) G.player.control(true);
     };
     let sat = false;
-    if (!(await s.near(8, 150, at))) return;
+    s.reach = 150;
+    if (!(await s.near(8, 180, at))) return;
     s.say(old, ['Nobody dares any more. You, young one! Sit down.', 'My partner is at his daughter’s wedding. Do you know how to throw?', 'One game of dice. I have not lost since Tuesday.']);
     const yes = await s.until(() => (s.ask('Throw dice with him · 50 TL', at, 2.4) ? true : s.far(at) > 26 ? false : s.pending));
     if (!yes || !s.cost(50, 'A round of dice')) return;
@@ -356,9 +357,13 @@ const scooter = {
     s.goal = goal;
     const ring = G.marker({ ...goal, r: 6, color: '#efae63' });
     const blip = G.map?.blip?.({ ...goal, icon: 'flag', label: 'Finish' });
+    G.map.route(goal.x, goal.z);
+    const pin = G.state.waypoint;
     s.onEnd = () => {
       ring.remove();
       blip?.remove?.();
+      const now = G.state?.waypoint;
+      if (now && pin && now.x === pin.x && now.z === pin.z) G.map.clearRoute();
       G.ui.objective('');
     };
     for (const n of ['3', '2', '1']) {
@@ -384,7 +389,8 @@ const scooter = {
       G.emit('streetRaceEnd', { won: true });
       G.audio?.ui?.('win');
       s.say(boy, ['The petrol was bad! Take it, take it.', 'All right, it moves. Respect, abi.'], 3.5);
-    } else if (won === false) s.say(boy, ['125 cc! One hundred and twenty-five!', 'Send me a postcard when you arrive!'], 3.5);
+    } else if (won === null) G.ui.help(`${boy.name} is off his scooter. Nobody wins today.`, 4);
+    else if (won === false) s.say(boy, ['125 cc! One hundred and twenty-five!', 'Send me a postcard when you arrive!'], 3.5);
     await s.wait(3);
   },
 };

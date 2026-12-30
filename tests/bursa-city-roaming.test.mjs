@@ -96,7 +96,8 @@ test('medals: more is better, for a dash less is, and only a better one pays', (
   const marks = dashMarks(DARES.find((d) => d.kind === 'dash'), 270);
   assert.ok(marks[0] > marks[1] && marks[1] > marks[2]);
   // Gold needs running nearly all the way, but not more than the legs give.
-  assert.ok(270 / marks[2] < 6 && 270 / marks[2] > 4.5);
+  assert.ok(270 / marks[2] < 7.4 && 270 / marks[2] > 6);
+  assert.ok(270 / marks[0] < 5);
   assert.equal(medal(marks[2], marks, true), 3);
   assert.equal(medal(marks[0] + 1, marks, true), 0);
   assert.equal(darePay(2, 0), DARE_PAY[2]);
