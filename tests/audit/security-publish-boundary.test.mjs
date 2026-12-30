@@ -308,7 +308,7 @@ const ALLOWED_JSON = [
   /^frontend\/analytics\/football\/arena\/(?:index|entrants|ledger)\.json$/,
   /^frontend\/analytics\/football\/arena\/rounds\/[a-z0-9-]+\/(?:round|results|p\/[a-z0-9.-]+)\.json$/,
   // Bursa City: public map data, model tables and the list of licences, read by the game itself.
-  /^frontend\/arcade\/bursa-city\/data\/(?:credits|models\/city\/index|models\/people\/anims|models\/people\/index|models\/veh\/index|sfx\/index|tex\/index|world\/buildings|world\/outskirts|world\/world)\.json$/,
+  /^frontend\/arcade\/bursa-city\/data\/(?:credits|models\/city\/index|models\/people\/anims|models\/people\/anims_extra|models\/people\/index|models\/veh\/index|sfx\/index|tex\/index|world\/buildings|world\/outskirts|world\/world)\.json$/,
   /\/js\/v3\/apps\/analytics\/manifest\.json$/,
   /\/js\/v3\/apps\/aizanoi\/manifest\.json$/,
   /\/js\/v3\/apps\/browser\/manifest\.json$/,

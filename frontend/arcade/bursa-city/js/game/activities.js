@@ -30,6 +30,18 @@ export const JOBS = [taxi, minibus, bus, bakery, water, parcel, tow, ambulance, 
 const medals = ['bronze', 'silver', 'gold'];
 const notify = (text) => G.ui?.notify?.(text, { title: 'Jobs', seconds: 4 });
 
+/** The titles are jokes; the prompt on the street says what the work is. */
+const KIND = {
+  ambulance: 'ambulance shift', arcade: 'arcade games', bakery: 'bread round', bus: 'bus shift', fight: 'fight night', harvest: 'farm work',
+  keepie: 'keepie-uppie', minibus: 'minibus shift', notice: 'handing out notices', okey: 'okey table', parcel: 'parcel round',
+  penalties: 'penalty shoot-out', photos: 'photo walk', race: 'street races', railrun: 'metro stamps', rent: 'showing flats',
+  tavla: 'tavla table', taxi: 'taxi shift', theft: 'car orders', tow: 'tow truck', trial: 'time trials', water: 'water delivery',
+  wrestling: 'oil wrestling'
+};
+
+/** Work that waits for its hour: the phone says when, so that nobody has to stumble over it at night. */
+const HOURS = { bakery: '04:45–08:00', fight: '19:00–02:00', race: '21:00–04:00', theft: '21:00–05:00' };
+
 export function medalRank(seconds, par) {
   if (seconds <= par) return 3;
   if (seconds <= par * 1.35) return 2;
@@ -56,10 +68,23 @@ export class Activities {
       })),
       G.on('missionStart', () => { this.closePicker(); this.clearMarkers(); }),
     ];
-    G.jobs = { list: () => this.available().map((job) => ({ ...job, start: () => this.start(job.id) })) };
+    G.jobs = { list: () => this.available().map((job) => ({ ...job, start: () => this.start(job.id) })),
+      later: () => (G.state?.char === 'defne' ? [] : this.list.filter((job) => HOURS[job.id] && !job.unlock())
+        .map((job) => ({ title: job.title, brief: job.brief, hours: HOURS[job.id], where: G.places?.[job.place]?.name ?? '' }))) };
   }
 
-  available() { return this.list.filter((job) => job.unlock() && resolve(job.place)); }
+  available() { return this.list.filter((job) => job.unlock() && this.known(job.place)); }
+
+  /** Whether a place can be stood at: looked up once, for it means going through all houses. */
+  known(place) {
+    if (this.seenPlaces !== G.places) {
+      this.seenPlaces = G.places;
+      this.found = new Map();
+    }
+    let p = this.found.get(place);
+    if (p === undefined) this.found.set(place, (p = !!resolve(place)));
+    return p;
+  }
 
   jobsAt(placeId) {
     if (!placeId) return [];
@@ -91,6 +116,7 @@ export class Activities {
   }
 
   clearMarkers() {
+    this.groupsAt = 0;
     for (const m of this.markers.values()) m?.remove?.();
     this.markers.clear();
     this.hintKey = '';
@@ -277,15 +303,20 @@ export class Activities {
       return;
     }
     const pos = G.player.pos;
-    const groups = new Map();
-    for (const job of this.available()) {
-      const spot = this.markerSpot(job);
-      if (!spot) continue;
-      const key = job.place;
-      let entry = groups.get(key);
-      if (!entry) { entry = { spot, jobs: [] }; groups.set(key, entry); }
-      entry.jobs.push(job);
+    // What is on offer changes with the hour, not with the frame.
+    if (!(G.time < this.groupsAt) || this.groupsOf !== G.state) {
+      this.groupsAt = G.time + 0.5;
+      this.groupsOf = G.state;
+      this.groups = new Map();
+      for (const job of this.available()) {
+        const spot = this.markerSpot(job);
+        if (!spot) continue;
+        const entry = this.groups.get(job.place);
+        if (entry) entry.jobs.push(job);
+        else this.groups.set(job.place, { spot, jobs: [job] });
+      }
     }
+    const { groups } = this;
     for (const [key, mark] of this.markers) {
       const entry = groups.get(key);
       if (!entry || gap(pos, entry.spot) > 85) {
@@ -302,15 +333,15 @@ export class Activities {
       }
       if (d < best && Math.abs(G.player.vehicle?.speed ?? 0) <= 2) {
         best = d;
-        nearest = { key, ...entry };
+        nearest = { key, spot: entry.spot, jobs: entry.jobs };
       }
     }
     this.hintIn = Math.max(0, (this.hintIn ?? 0) - dt);
-    if (!nearest || G.shops?.closest?.()) { this.hintKey = ''; return; }
+    if (!nearest || G.shops?.closest?.() || G.fares?.on || G.dares?.on || G.leisure?.sat) { this.hintKey = ''; return; }
     if (this.hintKey !== nearest.key || this.hintIn === 0) {
       this.hintKey = nearest.key;
       this.hintIn = 1.5;
-      const text = nearest.jobs.length === 1 ? `Interact: ${nearest.jobs[0].title}`
+      const text = nearest.jobs.length === 1 ? `Interact: ${nearest.jobs[0].title}${KIND[nearest.jobs[0].id] ? ` · ${KIND[nearest.jobs[0].id]}` : ''}`
         : `Interact: Shifts (${nearest.jobs.map((j) => j.title).join(' / ')})`;
       G.ui?.help?.(text, 1.6);
     }

@@ -4,6 +4,7 @@ import { CAR, DWELL, GAP, PEAK, carPose, departures, doorAmount, follow, platfor
 import { nearest } from '../../world/landmarks/tracks.js';
 import { drawRail, railDoors, railLook } from './train.js';
 import { dist } from './roads.js';
+import { inTheWay } from './flow.js';
 
 const eye = new THREE.Vector3();
 const axis = new THREE.Vector3();
@@ -119,6 +120,12 @@ export class RailFleet {
     const passed = (t) => state.stop && (previous.stop ? previous.dwell : 0) < t && state.dwell >= t;
     if (passed(0.35) || passed(DWELL - 1.2)) G.audio.play('metro_doors', { at: p, volume: 0.65 });
     if (passed(DWELL - 2.8)) G.audio.play('metro_chime', { at: p, volume: 0.4 });
+    // The driver sees whoever stands on the crossing.
+    const me = G.player;
+    if (!mine && state.v > 1.4 && me?.pos && !(G.time < train.horn) && inTheWay(train.cars[0], me.pos, state.v)) {
+      train.horn = G.time + 2.4;
+      G.audio.play('horn_bus', { at: train.cars[0], volume: 0.9 });
+    }
     const speed = state.v / PEAK;
     const volume = (mine ? 0.3 : 0.58) * Math.min(1, 0.25 + speed);
     if (train.roll?.active) train.roll.set({ at: p, volume: state.v > 0.4 ? volume : 0 });
@@ -152,16 +159,20 @@ export class RailFleet {
     const hitPed = (p, player) => {
       if (!p?.pos || p.vehicle || p.health <= 0 || blocked(p) || !collides(car, p.pos, 0.2, extend)) return;
       this.contacts.set(p, G.time + 1.2);
+      if (player) { // off the rails, so that it is one blow and not one for each car
+        const side = Math.sign((p.pos.x - car.x) * tz - (p.pos.z - car.z) * tx) || 1;
+        p.ragdoll({ x: tz * side * 5 + tx * v * 0.4, y: 3, z: -tx * side * 5 + tz * v * 0.4 });
+      }
       if (p.hurt) p.hurt(Math.min(100, 18 + v * 5));
       else if (!player) p.ragdoll?.();
     };
-    if (!ridden) hitPed(G.player, true);
+    if (!ridden && G.transit?.ride?.kind !== 'rail') hitPed(G.player, true); // not somebody on his way between two trains
     for (const p of G.peds?.list ?? []) hitPed(p, false);
     for (const p of G.peds?.crowd ?? []) hitPed(p, false);
   }
 
-  boarding(train, pos, reach = 3.9) {
-    if (train.open < 0.83 || !train.state.stop) return null;
+  boarding(train, pos, reach = 3.9, open = 0.83) {
+    if (train.open < open || !train.state.stop) return null;
     const station = train.state.stop.station;
     let best = null;
     train.cars.forEach((car, index) => {
@@ -176,27 +187,14 @@ export class RailFleet {
     return best;
   }
 
-  platform(pos, now) {
-    const station = this.world.stations.find((s) => {
+  /** The station whose platform somebody stands on. */
+  stationAt(pos) {
+    return this.world.stations.find((s) => {
       const a = s.platforms[0], b = s.platforms[1];
       const x = pos.x - (a.x + b.x) / 2, z = pos.z - (a.z + b.z) / 2;
       const sn = Math.sin(a.heading), cs = Math.cos(a.heading);
       return Math.abs(x * sn + z * cs) < 57 && Math.abs(x * cs - z * sn) < 4.4 &&
         Math.abs(pos.y - this.world.height(pos.x, pos.z, pos.y)) < 0.6 && Math.abs(pos.y - a.y) < 2.7;
     });
-    if (!station) return null;
-    const minute = ((now % 1440) + 1440) % 1440;
-    if (minute >= 30 && minute < 360) return { station, closed: true, text: 'BursaRay is closed. Service resumes at 06:00.' };
-    const time = (when) => {
-      const t = Math.round(when) % 1440;
-      return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
-    };
-    const lines = this.lines.filter((line) => line.stops.some((s) => s.station === station)).map((line) => {
-      const stop = line.stops.find((s) => s.station === station);
-      const trip = this.cache.find((t) => t.line === line && t.start + stop.arrival + 16.8 >= now);
-      const arrival = trip ? trip.start + stop.arrival : null;
-      return `${line.track.toward}: ${arrival === null ? 'service ended' : arrival <= now ? 'boarding' : time(arrival)}`;
-    });
-    return { station, text: lines.join(' · ') };
   }
 }

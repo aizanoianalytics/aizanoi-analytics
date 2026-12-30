@@ -5,20 +5,51 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G } from '../core/g.js';
 import { rear } from './mirror.js';
+import { Store, inBox, pack, spare } from './instances.js';
 
 const T = 60;
-const sphere = new THREE.Sphere(new THREE.Vector3(), T * 0.75 + 12);
+const sphere = new THREE.Sphere();
 const frustum = new THREE.Frustum();
 const mat = new THREE.Matrix4();
 const e = new THREE.Euler();
 const q = new THREE.Quaternion();
 const p = new THREE.Vector3();
 const s = new THREE.Vector3();
+/** Beyond this nothing of the field is worth a place in the coarse shadow map. */
+const SHADE = 165;
+/** Too thin or small to leave a mark of its own in the coarse shadow map (22 cm a texel). */
+const TINY = 0.95;
+
+/** The sharp map takes the first of them, the coarse one all. */
+function pick(renderer, object, camera, shadowCamera, geometry) {
+  const sharp = shadowCamera === G.sky.sun.shadow.camera;
+  object.count = sharp ? object.userData.near : object.userData.all;
+  // Every second leaf is enough for the coarse one.
+  if (!sharp && object.userData.thin) geometry.setDrawRange(0, object.userData.thin);
+}
+function around(t) {
+  sphere.center.set(t.x, t.middle, t.z);
+  sphere.radius = T * 0.75 + 12 + t.tall;
+}
+function sizeOf(g) {
+  if (!g.boundingSphere) g.computeBoundingSphere();
+  return g.boundingSphere.center.length() + g.boundingSphere.radius;
+}
 
 export class Field {
   constructor(scene) {
     this.scene = scene;
     this.kinds = new Map();
+    /** What throws shadows is drawn by meshes of its own, so that each picture gets no more than it needs: they only show
+     *  while the shadow maps are drawn, and hold first what lies in the sharp map, then the rest for the coarse one. */
+    this.casters = new THREE.Group();
+    this.casters.name = 'casters';
+    this.casters.visible = false;
+    scene.add(this.casters);
+    this.light = new THREE.Vector3();
+    this.stale = true;
+    this.hook();
+    this.found = [];
     this.at = new THREE.Vector3(1e9, 0, 0);
     this.dir = new THREE.Vector3();
     this.group = new THREE.Group();
@@ -29,7 +60,7 @@ export class Field {
   /** lods: [{geometry, material, near, far, cast}] ; several entries of one distance band draw several materials.
    *  With `each` the band is chosen for every single thing, not for its whole tile: needed for bands narrower than a tile. */
   define(name, lods, each = false) {
-    this.kinds.set(name, { name, each, tiles: new Map(), reach: Math.max(...lods.map((l) => l.far ?? 250)), lods: lods.map((l) => ({ near: 0, far: 250, cast: false, receive: true, ...l, mesh: null, key: '' })) });
+    this.kinds.set(name, { name, each, tiles: new Map(), reach: Math.max(...lods.map((l) => l.far ?? 250)), lods: lods.map((l) => ({ near: 0, far: 250, cast: false, receive: true, ...l, mesh: null, shade: null, drawn: [] })) });
     return this;
   }
   has(name) {
@@ -42,11 +73,9 @@ export class Field {
     if (!k) throw new Error(`no field kind ${name}`);
     const key = Math.floor((x + 8000) / T) * 1000 + Math.floor((z + 8000) / T);
     let t = k.tiles.get(key);
-    if (!t) k.tiles.set(key, (t = { x: (Math.floor((x + 8000) / T) + 0.5) * T - 8000, z: (Math.floor((z + 8000) / T) + 0.5) * T - 8000, y, m: [], c: [], n: 0 }));
+    if (!t) k.tiles.set(key, (t = new Store({ x: (Math.floor((x + 8000) / T) + 0.5) * T - 8000, z: (Math.floor((z + 8000) / T) + 0.5) * T - 8000, y, key })));
     mat.compose(p.set(x, y, z), q.setFromEuler(e.set(ax, ry, az, 'YXZ')), s.set(sx, sy, sz));
-    t.m.push(...mat.elements);
-    t.c.push(...(color ?? [1, 1, 1]));
-    t.n++;
+    t.add(mat.elements, color);
     this.dirty = true;
     return { t, i: t.n - 1 };
   }
@@ -60,29 +89,96 @@ export class Field {
     this.dirty = true;
   }
 
+  /** Everything is in its place: gives back the room kept for more. */
+  settle() {
+    for (const k of this.kinds.values()) pack([...k.tiles.values()]);
+    spare();
+  }
+
+  hook() {
+    const map = G.renderer?.shadowMap;
+    if (!map) return;
+    const draw = map.render;
+    map.render = (lights, scene, camera) => {
+      if (scene !== this.scene || !lights.length || (!map.autoUpdate && !map.needsUpdate)) return draw.call(map, lights, scene, camera);
+      const far = G.sky.far.shadow.needsUpdate;
+      if (this.stale || far || this.light.dot(G.sky.lightDir) < 0.9998) this.shade(far);
+      this.casters.visible = true;
+      draw.call(map, lights, scene, camera);
+      this.casters.visible = false;
+    };
+  }
+
+  /** Fills the meshes that throw the shadows; `far`: the coarse map is due as well. */
+  shade(far) {
+    const { sun, lightDir } = G.sky;
+    const cam = sun.shadow.camera;
+    this.stale = false;
+    this.light.copy(lightDir);
+    // As the sharp map sees it; the picture may run on for a few metres before this is asked again.
+    mat.lookAt(sun.position, sun.target.position, cam.up).invert();
+    const e = mat.elements;
+    const { x, y, z } = sun.position;
+    const box = { ax: e[0], ay: e[4], az: e[8], bx: e[1], by: e[5], bz: e[9], u: 0, v: 0, r: sun.userData.size + 8 };
+    box.u = box.ax * x + box.ay * y + box.az * z;
+    box.v = box.bx * x + box.by * y + box.bz * z;
+    const quick = { ...box, r: box.r + T * 0.75 + 6 };
+    const eye = G.focus ?? G.camera.position;
+    for (const k of this.kinds.values()) {
+      if (!k.lods.some((l) => l.cast)) continue;
+      for (const l of k.lods) {
+        if (!l.cast) continue;
+        l.size ??= sizeOf(l.geometry);
+        const near = [], rest = [];
+        for (const t of this.around(k, Math.min(l.far, SHADE) + T)) {
+          const dist = Math.hypot(t.x - eye.x, t.z - eye.z);
+          const some = inBox(quick, t.x, t.middle, t.z, t.tall);
+          if (dist - T * 0.71 > Math.min(l.far, SHADE) || (!some && !far)) continue;
+          for (let i = 0; i < t.n; i++) {
+            const o = i * 16, m = t.m;
+            if (m[o + 5] === 0) continue;
+            const d = Math.hypot(m[o + 12] - eye.x, m[o + 14] - eye.z);
+            if (d < l.near || d >= Math.min(l.far, SHADE)) continue;
+            if (some && inBox(box, m[o + 12], m[o + 13], m[o + 14], l.size * Math.max(m[o + 5], 1))) near.push(t, i);
+            else if (far && l.size > TINY) rest.push(t, i);
+          }
+        }
+        const n = near.length / 2, all = n + rest.length / 2;
+        const mesh = this.room(k, l, all, true);
+        if (!mesh) continue;
+        mesh.userData.near = n;
+        mesh.userData.all = l.size > TINY ? all : 0;
+        near.forEach((t, j) => j % 2 || t.copy(near[j + 1], mesh, j / 2));
+        rest.forEach((t, j) => j % 2 || t.copy(rest[j + 1], mesh, n + j / 2));
+      }
+    }
+  }
+
   update() {
     const c = G.camera;
     const d = c.getWorldDirection(p);
     if (!this.dirty && this.at.distanceToSquared(c.position) < 20 && d.dot(this.dir) > 0.992) return;
     this.at.copy(c.position);
     this.dir.copy(d);
+    this.stale = true;
     frustum.setFromProjectionMatrix(mat.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse));
     const scale = { lowest: 0.45, low: 0.6, medium: 0.85, high: 1, ultra: 1.35 }[G.settings.quality] ?? 1;
     for (const k of this.kinds.values()) this.fill(k, scale);
     this.dirty = false;
   }
 
-  /** Tiles of a kind that may lie within `r` metres of the camera. */
+  /** Tiles of a kind that may lie within `r` metres of the camera; good until it is asked again. */
   around(k, r) {
     const n = Math.ceil(r / T) + 1;
-    if ((2 * n + 1) ** 2 > k.tiles.size) return k.tiles;
-    const out = [];
+    if ((2 * n + 1) ** 2 > k.tiles.size) return k.tiles.values();
+    const out = this.found;
+    out.length = 0;
     const ci = Math.floor((this.at.x + 8000) / T);
     const cj = Math.floor((this.at.z + 8000) / T);
     for (let i = ci - n; i <= ci + n; i++)
       for (let j = cj - n; j <= cj + n; j++) {
         const t = k.tiles.get(i * 1000 + j);
-        if (t) out.push([i * 1000 + j, t]);
+        if (t) out.push(t);
       }
     return out;
   }
@@ -91,17 +187,17 @@ export class Field {
   fillEach(k, scale) {
     const cam = this.at;
     const lists = k.lods.map(() => []);
-    for (const [, t] of this.around(k, k.reach * Math.max(scale, 1))) {
+    for (const t of this.around(k, k.reach * Math.max(scale, 1))) {
       const dist = Math.hypot(t.x - cam.x, t.z - cam.z);
-      sphere.center.set(t.x, t.y, t.z);
+      around(t);
       const seen = dist < T * 1.1 || frustum.intersectsSphere(sphere) || rear.sees(sphere);
-      if (!seen && dist > 110) continue;
+      if (!seen) continue;
       for (let i = 0; i < t.n; i++) {
         if (t.m[i * 16 + 5] === 0) continue; // hidden
         const d = Math.hypot(t.m[i * 16 + 12] - cam.x, t.m[i * 16 + 14] - cam.z);
         k.lods.forEach((l, j) => {
           const f = l.fixed ? 1 : scale;
-          if (d >= l.near && d < l.far * f && (seen || l.cast)) lists[j].push(t, i);
+          if (seen && d >= l.near && d < l.far * f) lists[j].push(t, i);
         });
       }
     }
@@ -109,32 +205,35 @@ export class Field {
       const list = lists[j];
       const m = this.room(k, l, list.length / 2);
       if (!m) return;
-      const a = m.instanceMatrix.array, c = m.instanceColor.array;
-      for (let n = 0; n < list.length; n += 2) {
-        const t = list[n], i = list[n + 1], o = n / 2;
-        for (let v = 0; v < 16; v++) a[o * 16 + v] = t.m[i * 16 + v];
-        for (let v = 0; v < 3; v++) c[o * 3 + v] = t.c[i * 3 + v];
-      }
+      for (let n = 0; n < list.length; n += 2) list[n].copy(list[n + 1], m, n / 2);
     });
   }
 
-  /** The mesh of a level with room for `n` things, marked for upload; null when there is nothing to draw. */
-  room(k, l, n) {
-    if (!l.mesh || l.mesh.instanceMatrix.count < n) {
+  /** The mesh of a level with room for `n` things, marked for upload; null when there is nothing to draw. `shade`: the one
+   *  for the shadow maps. */
+  room(k, l, n, shade = false) {
+    const which = shade ? 'shade' : 'mesh';
+    if (!l[which] || l[which].instanceMatrix.count < n) {
       if (!n) return null;
-      l.mesh?.dispose();
-      l.mesh?.removeFromParent();
-      const m = (l.mesh = new THREE.InstancedMesh(l.geometry, l.material, Math.ceil(n * 1.3) + 8));
+      l[which]?.dispose();
+      l[which]?.removeFromParent();
+      const m = (l[which] = new THREE.InstancedMesh(l.geometry, l.material, Math.ceil(n * 1.3) + 8));
       m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3), 3);
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       m.frustumCulled = false;
-      m.castShadow = l.cast;
+      m.matrixAutoUpdate = false;
+      m.castShadow = shade;
       m.receiveShadow = l.receive;
       m.name = k.name;
-      if (l.depth) m.customDepthMaterial = l.depth;
-      this.group.add(m);
+      if (shade) {
+        if (l.depth) m.customDepthMaterial = l.depth;
+        m.onBeforeShadow = pick;
+        if (l.thin) m.onAfterShadow = () => l.geometry.setDrawRange(0, Infinity);
+        m.userData.thin = l.thin;
+      }
+      (shade ? this.casters : this.group).add(m);
     }
-    const m = l.mesh;
+    const m = l[which];
     m.count = n;
     m.visible = n > 0;
     if (!n) return null;
@@ -150,31 +249,31 @@ export class Field {
     if (k.each) return this.fillEach(k, scale);
     const cam = this.at;
     const lists = k.lods.map(() => []);
-    for (const [key, t] of this.around(k, k.reach * Math.max(scale, 1))) {
+    for (const t of this.around(k, k.reach * Math.max(scale, 1))) {
       const dist = Math.hypot(t.x - cam.x, t.z - cam.z);
       const close = dist < T * 1.1;
-      sphere.center.set(t.x, t.y, t.z);
+      around(t);
       const seen = close || frustum.intersectsSphere(sphere) || rear.sees(sphere);
       k.lods.forEach((l, i) => {
-        const far = l.fixed ? l.far : l.far * scale;
+        const far = l.limit ? l.limit() : l.fixed ? l.far : l.far * scale;
         if (dist < (l.near ? l.near * scale : 0) || dist >= far) return;
-        if (seen || (l.cast && dist < 110)) lists[i].push(key);
+        if (seen) lists[i].push(t);
       });
     }
     k.lods.forEach((l, i) => {
       const list = lists[i];
-      const sign = list.join();
-      if (sign === l.key && !this.dirty) return;
-      l.key = sign;
+      const { drawn } = l;
+      let same = !this.dirty && drawn.length === list.length;
+      for (let q = 0; same && q < list.length; q++) same = drawn[q] === list[q];
+      if (same) return;
+      l.drawn = list;
       let n = 0;
-      for (const key of list) n += k.tiles.get(key).n;
+      for (const t of list) n += t.n;
       const m = this.room(k, l, n);
       if (!m) return;
       let o = 0;
-      for (const key of list) {
-        const t = k.tiles.get(key);
-        m.instanceMatrix.array.set(t.m, o * 16);
-        m.instanceColor.array.set(t.c, o * 3);
+      for (const t of list) {
+        t.copyAll(m, o);
         o += t.n;
       }
     });

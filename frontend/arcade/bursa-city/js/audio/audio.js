@@ -57,6 +57,12 @@ const recipes = {
     h(980, 260, 0.34, 0.34, 0.055),
     h(620, 180, 0.42, 0.18, 0.17),
   ],
+  // The same shot from some streets away: no crack left, only the thump and what the houses send back.
+  pistol_far: [
+    s(150, 58, 0.09, 0.7, 0),
+    h(720, 240, 0.2, 0.8, 0.004),
+    h(420, 140, 0.5, 0.4, 0.09),
+  ],
   shotgun: [
     h(5200, 950, 0.042, 1.0, 0),
     s(118, 38, 0.14, 0.95, 0),
@@ -119,6 +125,14 @@ const recipes = {
   tea_glass: bell(1680, 0.34),
   school_bell: [0, 0.28, 0.56].flatMap((t) => bell(740, 0.58, t)),
   simit_bell: [...bell(1180, 0.42, 0), ...bell(1180, 0.42, 0.21)],
+  // Neighbours one hears without seeing them (occasions.js).
+  scops_owl: [0, 2.7, 5.5].flatMap((t) => [s(1290, 1240, 0.24, 0.6, t), s(1240, 1225, 0.12, 0.2, t + 0.06)]),
+  carpet_beat: [0, 0.52, 1.02, 1.56, 2.9, 3.4, 3.95].flatMap((t) => [h(230, 120, 0.13, 0.9, t), s(88, 62, 0.12, 0.5, t), h(620, 380, 0.05, 0.3, t)]),
+  shutter_roll: [...Array.from({ length: 34 }, (_, i) => h(1500 - i * 12, 820, 0.045, 0.24 + 0.2 * ((i * 7) % 5) / 5, i * (0.036 + i * 0.0004))), ...hit(150, 0.16, 0.8, 1.7)],
+  cutlery: [0, 0.19, 0.31, 0.92, 1.04, 1.7].flatMap((t, i) => [s(2350 + 240 * (i % 3), 2320 + 240 * (i % 3), 0.09, 0.3, t), h(2400, 1500, 0.012, 0.3, t)]),
+  ball_bounce: [0, 0.62, 1.15, 1.6, 1.98, 2.3].flatMap((t, i) => [s(165, 105, 0.09, 0.8 - i * 0.1, t), h(540, 300, 0.05, 0.35 - i * 0.04, t)]),
+  gutter_drip: [0, 0.71, 1.18, 2.02, 2.6, 3.41, 3.9].flatMap((t, i) => [s(1050 + 130 * (i % 4), 1500 + 130 * (i % 4), 0.05, 0.42, t), h(1500, 900, 0.02, 0.1, t)]),
+  moped_far: [r(84, 116, 1.3, 0.5, 0), r(104, 90, 1.5, 0.5, 1.2)],
   bicycle_bell: [...bell(2100, 0.25, 0), ...bell(2100, 0.3, 0.16)],
   drill: [r(138, 165, 0.95, 0.48, 0), h(2600, 1950, 0.96, 0.75, 0)],
   hammer: [0, 0.38, 0.74].flatMap((t) => [...hit(210, 0.18, 0.95, t), h(2400, 1200, 0.06, 0.5, t)]),
@@ -398,7 +412,7 @@ function bake(ctx, name, variant) {
       data[i] = v;
     }
   } else {
-    const held = /^(car_horn|horn_|phone_ring|metro_pass|saw|drill)/.test(name);
+    const held = /^(car_horn|horn_|phone_ring|metro_pass|saw|drill|moped_far)/.test(name);
     for (const [start, len, f, end, gain, type] of layers) {
       let a = 0, b = 0, ph = 0;
       let fx1 = 0, fx2 = 0, fy1 = 0, fy2 = 0;
@@ -467,7 +481,7 @@ export function glide(param, value, now, dur = 0.04) {
 // Balanced per-sound level trim: impactful shots/crashes, natural steps, clean UI, non-harsh sirens.
 const level = {
   whoosh: 0.08, static: 0.16,
-  pistol: 0.92, shotgun: 1.0, explosion: 0.98,
+  pistol: 0.92, pistol_far: 0.8, shotgun: 1.0, explosion: 0.98,
   crash_small: 0.65, crash_medium: 0.82, crash_big: 0.95, glass: 0.68,
   car_horn: 0.92, horn_van: 0.58, horn_bus: 0.64, horn_scooter: 0.44,
   siren: 0.34, siren_ambulance: 0.34,
@@ -904,11 +918,11 @@ export class Audio {
       if (!loop) src.stop(at + duration);
       const nodes = [src], sources = [src];
       // Add subtle low-end chassis thump / blast weight behind AAC crash & explosion samples.
-      if (!loop && samples?.[i] && ['crash_medium', 'crash_big', 'explosion'].includes(name)) {
+      if (!loop && samples?.[i] && ['crash_medium', 'crash_big', 'explosion', 'pistol'].includes(name)) {
         const sub = ctx.createOscillator();
         const sg = this.node(0);
-        const big = name === 'explosion' ? 0.75 : name === 'crash_big' ? 0.65 : 0.42;
-        const len = name === 'explosion' ? 0.55 : name === 'crash_big' ? 0.35 : 0.22;
+        const big = name === 'explosion' ? 0.75 : name === 'crash_big' ? 0.65 : 0.42; // a crash or the shot of a pistol
+        const len = name === 'explosion' ? 0.55 : name === 'crash_big' ? 0.35 : name === 'pistol' ? 0.12 : 0.22;
         sub.type = 'sine';
         sub.frequency.setValueAtTime(name === 'explosion' ? 78 : 96, at);
         sub.frequency.exponentialRampToValueAtTime(28, at + len);

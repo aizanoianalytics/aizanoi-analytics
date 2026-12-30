@@ -1,11 +1,11 @@
 import { G } from '../../core/g.js';
-import { chapter, isKerem } from './locations.js';
+import { isKerem } from './locations.js';
 
 const breakdown = [-599, -427];
 
 export default {
   id: 'tow', title: 'On the Hook', place: 'garage', brief: 'Recover a stopped Taurus and bring it back to Zafer without another scrape.',
-  unlock: () => isKerem() && chapter(2),
+  unlock: () => isKerem(),
   async run(a) {
     const start = a.place('garage', true);
     const truck = a.car('kamyon', start);

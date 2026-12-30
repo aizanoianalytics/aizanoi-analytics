@@ -1,0 +1,23 @@
+/** What people say to somebody in particular: how he drives, what he drives, how he runs, what he did for the quarter. */
+export const STREET = {
+  hello: ['Selam!', 'Kolay gelsin!', 'Merhaba, hayırlı günler.', 'Ooo, look who is walking today.', 'Selamün aleyküm, neighbour.', 'Good day to you!', 'Hoş geldin, stranger.', 'How are the mother and father?'],
+  morning: ['Günaydın!', 'Günaydın! The bread is still warm, hurry.', 'Morning. Do not speak to me before my tea.', 'Early bird, eh? The metro is full already.'],
+  evening: ['İyi akşamlar!', 'İyi akşamlar. Dinner calls.', 'Good evening! Have you eaten?', 'Hayırlı akşamlar, evlat.'],
+  fast: ['Slow down! This is a street, not İstanbul Park!', 'My HAT! He took my hat along!', 'There are children here, you maniac!', 'Is somebody giving birth in there?!', 'I have your number plate, güzel kardeşim!', 'Yavaaaaş!', 'My slippers are over there now! Over THERE!', 'Is your tea boiling over at home?!'],
+  crash: ['Did you see that?! Did you FILM that?!', 'Whoa! Straight into it!', 'Geçmiş olsun! Is everybody alive?', 'That will not polish out.', 'I am sending this to my brother-in-law right now.', 'Stand back, let me get the whole car in the picture!', 'Insurance! Call the insurance before the wife!'],
+  sporty: ['Nice machine! What does it drink?', 'Is it paid for, or is it the bank’s?', 'Abi, one round? Just one? I hold on to my seat!', 'With that car you do not need manners, I see.'],
+  classic: ['My father had one of these! He cried when he sold it.', 'They do not build them like that any more. Thank God.', 'That is a car with a soul. And a leak.', 'Şahin! King of the road since 1988!'],
+  wreck: ['Did you wash it with stones?', 'Abi, half of your car is still on the last corner.', 'My cousin does bodywork. You need the whole family.', 'It smokes more than my uncle.'],
+  police_car: ['You are no policeman. Are you? ...Officer?', 'I saw nothing. I was never here. Good day.', 'That is not your car, evladım.'],
+  big: ['And where do you want to park THAT?', 'The street is three metres wide, usta. Three!', 'Do you deliver? I need gravel.'],
+  bike: ['Where is your helmet? I ask as a mother.', 'Two wheels, four broken bones. My brother knows.', 'Put a jacket on, you catch cold in the kidneys!'],
+  sprint: ['What did you steal?!', 'Run, run! The bus waits for nobody!', 'Is there a sale? Where is the sale?', 'My husband runs like that, from the washing-up.', 'Sit down, drink some water, you are all red!'],
+  hurt: ['You are bleeding! Sit down, for God’s sake!', 'There is a clinic, you know? With doctors in it!', 'Who did that to you? ...No, do not tell me.'],
+  lost: ['Are you lost? You have been standing there for a while.', 'Waiting for somebody? She is not coming, take my word.', 'You stand there like a statue. Shall I dust you?'],
+  helped: ['You are the one who helps people! They talk about you at the baker’s.', 'Look, there goes the good one!', 'My aunt told me about you. She wants to know if you are married.', 'Allah razı olsun. The street needs more like you.'],
+  kept: ['Hold on to your bag, Gülay. I know that face.', 'They say you find things that nobody has lost.', 'I keep my hand on my purse, no offence.'],
+  dance: ['I saw you in the halay! Your left foot is not from here.', 'You dance like my father. That is not a compliment.'],
+};
+
+/** The same line to a woman: nobody calls her brother. */
+export const address = (line, woman) => (woman ? line.replace(/\b([Aa])bi\b/g, '$1bla').replace(/Oğlum/g, 'Kızım').replace(/oğlum/g, 'kızım') : line);

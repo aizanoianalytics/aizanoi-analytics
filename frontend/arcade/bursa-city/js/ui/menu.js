@@ -1,12 +1,15 @@
 import { G, clamp, money } from '../core/g.js';
 import { el, installStyle } from './hud.js';
+import { free, mayFree } from '../game/unstuck.js';
+import { showBook } from './bookpage.js';
 
-const tabs = ['Map', 'Brief', 'Stats', 'Settings', 'Save/Load', 'Controls', 'Quit to title'];
-const actions = 'forward back left right sprint jump interact enter attack aim block crouch handbrake horn lights radio phone map camera switch pause up down ok cancel'.split(' ');
+const tabs = ['Map', 'City Book', 'Brief', 'Stats', 'Settings', 'Save/Load', 'Controls', 'Quit to title'];
+const actions = 'forward back left right sprint jump interact enter attack aim block crouch handbrake kick horn lights radio phone photo keys map camera switch pause up down ok cancel'.split(' ');
 const labels = {
   quality: 'Graphics quality', scale: 'Render scale', fov: 'Field of view', sens: 'Look sensitivity',
   invertY: 'Invert vertical look', sfx: 'Sound effects', master: 'Master volume', voices: 'Voice volume',
-  radio: 'Radio volume', music: 'Music volume', touch: 'Touch controls', blood: 'Show blood',
+  radio: 'Radio volume', music: 'Music volume', touch: 'Touch controls', blood: 'Show blood', roadline: 'Route arrows on the road',
+  next: 'Next weapon', kick: 'Kick', photo: 'Photo mode', keys: 'All keys on one card', aimhelp: 'Aim assist with the mouse', walk: 'Walk slowly (on / off)', crouch: 'Crouch / look behind at the wheel', block: 'Guard', camera: 'Camera distance / seat',
   enter: 'Enter / exit vehicle', switch: 'Switch character', ok: 'Confirm', cancel: 'Back / cancel',
 };
 const settingChoices = {
@@ -514,6 +517,13 @@ export function createMenus() {
       }
     }
     addStats(state.stats);
+    const wheels = G.stunts?.list();
+    if (!wheels) return;
+    parent.append(el('h2', '', `Stunt jumps ${wheels.found}/${wheels.total}`));
+    for (const j of wheels.jumps) row(parent, j.best ? j.name : 'Not found yet', j.best ? `${j.best[0]} m · ${j.best[1]} s${j.best[2] ? ` · ${j.best[2]}×` : ''}` : `near ${G.world.street(j.x, j.z) || G.world.district(j.x, j.z)}`);
+    const words = { far: ['Longest flight', 'm'], air: ['Longest in the air', 's'], drift: ['Longest drift', 'm'], wheelie: ['Longest wheelie', 'm'], near: ['Close passes in a row', ''], speed: ['Top speed', 'km/h'], streak: ['Best run', 'TL'] };
+    parent.append(el('h2', '', 'Best at the wheel'));
+    for (const [key, [name, unit]] of Object.entries(words)) if (wheels.best[key]) row(parent, name, `${wheels.best[key]} ${unit}`.trim());
   }
 
   function saveSettings() {
@@ -573,7 +583,8 @@ export function createMenus() {
       if (canBind) keepBindingNote(hint);
     } else {
       note(parent, 'Menus: Tab or arrow keys to move, Enter to select, Escape to go back. On a controller, use the stick or D-pad, confirm and back. On touch, tap the options.');
-      note(parent, 'The quick wheel also responds to the mouse, stick, and number keys 1–9.');
+      note(parent, 'On foot: the mouse wheel changes the weapon, guard and jump together step aside, a guard raised just before the blow parries. In talks, hold the interact key to skip to the end.');
+      note(parent, 'Controller: left stick moves, right stick looks · A jumps, X interacts, Y gets in and out · RT strikes, fires and drives, LT aims and brakes · LB guards, RB takes the next weapon, B is the handbrake · LS runs, or sounds the horn · RS crouches, or looks behind at the wheel · D-pad: ↑ phone, ↓ the other character, ← lights, → radio · View: camera, Menu: pause and map.');
     }
     if (typeof G.input?.bindings !== 'function' && !canBind) {
       note(parent, 'In-game bindings are not available.');
@@ -694,6 +705,7 @@ export function createMenus() {
             view.nav.querySelector('[aria-current]')?.focus({ preventScroll: true });
           } else note(view.content, 'The city map is not available yet.');
           break;
+        case 'City Book': showBook(view.content, { button, resume: () => resume(view) }); break;
         case 'Brief': showBriefs(view.content, view); break;
         case 'Stats': showStats(view.content); break;
         case 'Settings': showSettings(view); break;
@@ -707,6 +719,18 @@ export function createMenus() {
           break;
       }
       button(view.footer, 'Resume', () => resume(view));
+      button(view.footer, 'Photo mode', () => {
+        resume(view);
+        if (!G.photomode.open()) G.ui.help('Not just now.', 2);
+      });
+      button(view.footer, 'Keys', () => {
+        resume(view);
+        G.keycard.open();
+      });
+      button(view.footer, 'Stuck? Back to the street', () => {
+        resume(view);
+        if (!free()) G.ui?.help?.('No street to set you down on near here.', 3);
+      }, { disabled: !mayFree() });
     });
   }
 
@@ -744,14 +768,20 @@ export function createMenus() {
       else if (page === 'Settings') showSettings(view);
       else {
         const slot = latestSlot(slots());
-        const newGame = () => run(view, () => G.newGame(), () => resume(view), 'Could not start a new game.');
-        view.nav.setAttribute('aria-label', 'Main menu');
-        button(view.nav, 'New Game', () => {
+        const newGame = (roam) => run(view, () => G.newGame({ roam }), () => resume(view), 'Could not start a new game.');
+        const begin = (roam) => {
           if (view.busy) return;
-          if (slot != null) confirm('Start a new game?', 'Manual saves will remain, but the autosave may be replaced.', 'New Game', newGame);
-          else newGame();
-        }, { disabled: typeof G.newGame !== 'function' });
-        button(view.nav, 'Continue', () => load(view, slot), { disabled: slot == null || typeof G.load !== 'function' });
+          if (slot != null) confirm(roam ? 'Roam the city afresh?' : 'Start a new game?', 'Manual saves will remain, but the autosave may be replaced.', roam ? 'Roam Freely' : 'New Game', () => newGame(roam));
+          else newGame(roam);
+        };
+        view.nav.setAttribute('aria-label', 'Main menu');
+        // Whoever has played before goes on where he was.
+        const go = () => button(view.nav, 'Continue', () => load(view, slot), { disabled: slot == null || typeof G.load !== 'function' });
+        if (slot != null) go();
+        const off = { disabled: typeof G.newGame !== 'function' };
+        button(view.nav, 'Roam Freely', () => begin(true), off).append(el('small', '', 'The whole city, money in your pocket, no story in the way'));
+        button(view.nav, 'New Game: the story', () => begin(false), off).append(el('small', '', 'Kerem, Defne and the forged building files'));
+        if (slot == null) go();
         button(view.nav, 'Load', () => titlePage(view, 'Load'));
         button(view.nav, 'Settings', () => titlePage(view, 'Settings'));
         button(view.nav, 'Credits', credits);
@@ -928,6 +958,6 @@ export function createMenus() {
   return {
     title, pause, wheel, loading, credits, close,
     busted: () => incident('Busted', 'The police have taken you into custody.'),
-    wasted: () => incident('Wasted', 'You’re out of action.'),
+    wasted: () => incident('Wasted', 'The hospital patches you up. Your things stay with you.'),
   };
 }

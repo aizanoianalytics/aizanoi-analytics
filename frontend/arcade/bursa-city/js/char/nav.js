@@ -1131,7 +1131,7 @@ export class Nav {
     let cross = 0;
     for (;;) {
       if (cx < wx0 || cx >= wx1 || cz < wz0 || cz >= wz1) return -1;
-      const s = surf[(cz - wz0) * sw + (cx - wx0)];
+      const s = surf ? surf[(cz - wz0) * sw + (cx - wx0)] : w.blocks.get(cx - wx0, cz - wz0);
       if (COST[s] < 0) return -1;
       if (s === SURF.asphalt) {
         const id = this.crossCells.get((cx + 4000) * 8192 + (cz + 4000));

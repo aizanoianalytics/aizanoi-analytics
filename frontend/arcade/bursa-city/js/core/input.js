@@ -6,6 +6,7 @@ const KEYS = {
   forward: ['KeyW'], back: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
   sprint: ['ShiftLeft', 'ShiftRight'], jump: ['Space'], handbrake: ['Space'], interact: ['KeyE'], enter: ['KeyF'],
   attack: ['Mouse0'], aim: ['Mouse2'], block: ['KeyQ'], crouch: ['KeyC'], horn: ['KeyH'], lights: ['KeyL'], radio: ['KeyR'], reload: ['KeyR'],
+  kick: ['KeyG'], photo: ['KeyO'], keys: ['F1'],
   phone: ['KeyP'], map: ['KeyM'], camera: ['KeyV'], switch: ['Tab'], pause: ['Escape'], walk: ['KeyX'],
   up: ['ArrowUp'], down: ['ArrowDown'], ok: ['Enter'], cancel: ['Escape', 'Backspace'], next: ['KeyZ'],
   weapon1: ['Digit1'], weapon2: ['Digit2'], weapon3: ['Digit3'], weapon4: ['Digit4'], weapon5: ['Digit5'], weapon6: ['Digit6'],
@@ -79,12 +80,16 @@ export class Input {
     addEventListener('wheel', (e) => this.playing && (this.wheel += Math.sign(e.deltaY)), { passive: true });
     document.addEventListener('pointerlockchange', () => {
       const was = this.wasLocked;
+      if (this.locked) this.mine = true;
+      else if (!this.letting) this.mine = false;
       this.wasLocked = this.locked;
       // Escape under pointer lock never reaches the page.
       if (was && !this.locked && !this.letting && this.playing) G.emit('wantPause');
       this.letting = false;
       if (!this.locked) this.codes.clear();
     });
+    // The mouse goes back to looking round by itself once whatever needed the pointer is closed.
+    for (const e of ['resume', 'start']) G.on(e, () => this.mine !== undefined && this.lock());
     const stop = () => this.unlock();
     for (const e of ['pause', 'phoneOpen']) G.on(e, stop);
   }
@@ -99,6 +104,11 @@ export class Input {
     if (this.device === 'touch' || this.locked) return;
     // Refused when the page is not focused or right after Escape; the next click tries again.
     this.canvas.requestPointerLock?.()?.catch?.(() => {});
+  }
+  /** A script that let the pointer go may take it back without a click. */
+  regain() {
+    if (!this.mine || this.locked || this.device !== 'keys' || G.frame % 20) return;
+    if (G.player?.free && !G.ui?.choosing && !G.shops?.active && !G.activities?.picker && !G.map?.isOpen && !G.incident && document.hasFocus()) this.lock();
   }
   unlock() {
     if (!this.locked) return;
@@ -162,6 +172,7 @@ export class Input {
   update(dt) {
     this.readPad();
     this.touch.update();
+    this.regain();
     this.hits = this.fresh;
     this.fresh = new Set();
     const s = G.settings;
@@ -211,7 +222,7 @@ export class Input {
     if ([...FIXED].some((a) => KEYS[a].includes(code)) || /^(Control|Alt|Meta)/.test(code)) return false;
     // Jumping and the handbrake may share a key, as may other pairs of foot and car.
     const car = new Set(['handbrake', 'horn', 'lights', 'radio']);
-    const foot = new Set(['jump', 'crouch', 'block', 'sprint', 'walk', 'next', 'reload']);
+    const foot = new Set(['jump', 'crouch', 'block', 'sprint', 'walk', 'next', 'reload', 'kick']);
     const old = this.map[action][0];
     for (const a in this.map) {
       if (a === action || !this.map[a].includes(code)) continue;

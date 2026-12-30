@@ -16,6 +16,8 @@ const dir = new THREE.Vector3();
 const at = new THREE.Vector3();
 const spot = new THREE.Vector3();
 const tilt = new THREE.Matrix4();
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const NEAR = [2.3, 3.3, 5]; // metres behind who walks
 const WALL = 0.36; // what the eye keeps free on either side
 
 export class Camera {
@@ -117,14 +119,29 @@ export class Camera {
       const aim = this.aiming;
       const lx = looking ? i.look.x : 0;
       const ly = looking ? i.look.y : 0;
-      const slow = aim ? 0.6 : 1;
+      // The view goes slower over somebody who means harm.
+      const slow = aim ? (G.combat?.over && G.combat.isFoe(G.combat.over) ? 0.38 : 0.6) : 1;
       this.yaw = wrap(this.yaw - lx * slow);
       this.pitch = clamp(this.pitch - ly * slow, -1.25, 0.95);
-      this.free = lx || ly ? 1.4 : Math.max(0, this.free - dt);
+      this.free = lx || ly ? (p.vehicle ? 0.35 : 1.4) : Math.max(0, this.free - dt);
       if (looking && i.hit('camera') && p.vehicle) this.view = (this.view + 1) % 3;
       if (p.vehicle && this.view === 2) this.inside(dt, p.vehicle);
       else if (p.vehicle) this.behind(dt, p.vehicle);
-      else this.shoulder(dt, p, aim);
+      else {
+        // The kick of a gun shows in the picture and never stays in the aim.
+        const { yaw, pitch } = this;
+        const r = G.combat?.recoil;
+        if (r) {
+          this.yaw += r.yaw;
+          this.pitch = Math.min(0.95, pitch + r.pitch);
+        }
+        this.shoulder(dt, p, aim);
+        if (r?.punch > 0.05) this.lens(this.fov + r.punch);
+        if (r) {
+          this.pitch += pitch - Math.min(0.95, pitch + r.pitch);
+          this.yaw = wrap(this.yaw + yaw - (yaw + r.yaw));
+        }
+      }
       this.fresh = false;
     }
     const q = this.quake;
@@ -148,7 +165,7 @@ export class Camera {
   }
 
   /** Puts the camera at `length` from the pivot, nearer if something is in between. */
-  boom(length, side, dt, close = 0.35, over = false) {
+  boom(length, side, dt, close = 0.35, over = false, out = 0) {
     const c = this.camera;
     const w = G.world;
     if (this.room) length = Math.min(length, this.room); // indoors
@@ -207,6 +224,13 @@ export class Camera {
     c.position.z += sx * this.shift;
     pivot.x -= sz * this.shift;
     pivot.z += sx * this.shift;
+    // In a bend the eye alone goes to the outside, as far as there is room.
+    if (out) {
+      const s = Math.sign(out);
+      const go = Math.max(0, Math.min(Math.abs(out), w.solid.ray(c.position.x, c.position.y, c.position.z, -sz * s, sx * s, Math.abs(out) + WALL) - WALL)) * s;
+      c.position.x -= sz * go;
+      c.position.z += sx * go;
+    }
     // A car behind the player would fill the picture with its roof: look over it.
     let lift = 0;
     if (over && this.dist > 1.2) {
@@ -288,7 +312,10 @@ export class Camera {
       if (Math.abs(off) < 2.2) this.yaw = wrap(this.yaw + off * (1 - Math.exp(-1.1 * dt)));
     }
     this.want = this.want ?? 3.3;
-    if (G.input.turn && G.mode === 'play') this.want = clamp(this.want + G.input.turn * 0.4, 1.8, 6);
+    // With something in the pockets the wheel changes that; the camera key goes through three distances.
+    const wheel = Object.keys(G.combat?.weapons ?? {}).length > 1 ? 0 : G.input.turn;
+    if (G.input.hit('camera') && p.free && !G.missions?.active && !G.activities?.run && G.collect?.target?.kind !== 'cat') this.want = NEAR.find((d) => d > this.want + 0.1) ?? NEAR[0];
+    if (wheel && G.mode === 'play') this.want = clamp(this.want + wheel * 0.4, 1.8, 6);
     this.boom(aim ? 1.35 : down ? 4.4 : this.want + (p.speed > 4.5 ? 0.5 : 0), this.side, dt, 0.35, !aim);
     this.fov = damp(this.fov, aim ? G.settings.fov - 17 : G.settings.fov + (p.speed > 4.5 ? 4 : 0), 8, dt);
     this.lens(this.fov);
@@ -296,27 +323,57 @@ export class Camera {
     p.invisible = this.close = this.dist < 0.55 && !aim;
   }
 
+  /**
+   * The car leans on the camera without hanging behind it: the boom grows under gas and shrinks under brakes, swings to
+   * the outside of a bend and looks ahead of the car; it turns round only for whoever really reverses. After
+   * src/gameplay/cameraSystem.ts of grand-theft-austerity (MIT, js/vendor/ported.LICENSE), at half its strength.
+   */
   behind(dt, v) {
     const speed = Math.hypot(v.vx, v.vz);
-    const back = v.speed < -1.5;
+    const fast = Math.min(1, speed / 26);
+    if (this.fresh || this.ridden !== v) this.lag = this.swing = this.away = 0;
+    this.away = v.speed < -1.8 ? Math.min(1, this.away + dt) : Math.max(0, this.away - 2.5 * dt);
+    this.back = this.fresh ? false : this.back ? this.away > 0.15 && v.speed < 1 : this.away > 0.75;
+    const { back } = this;
+    // Whoever looks round with the mouse keeps that look relative to the car, which goes on turning under it.
+    if (this.free && !this.fresh && this.ridden === v) this.yaw = wrap(this.yaw + wrap(v.heading - this.course));
+    this.ridden = v;
+    this.course = v.heading;
+    // Then, and always without the mouse, the camera comes round behind; how fast follows kamera.js of istanbul-3d
+    // (MIT, js/vendor/ported.LICENSE).
+    this.come = this.free ? 0 : Math.min(1, (this.come ?? 1) + dt * 2.5);
     if (!this.free) {
-      const drift = speed > 4 && !back ? Math.atan2(v.vx, v.vz) : v.heading;
+      const drift = speed > 4 && v.speed > 0 ? Math.atan2(v.vx, v.vz) : v.heading;
       const off = wrap(drift - v.heading);
-      const want = v.heading + clamp(off, -0.5, 0.5) * 0.6 + (back ? Math.PI : 0);
-      this.yaw = this.fresh ? want : dampAngle(this.yaw, want, clamp(speed * 0.35, 0.3, 3.6), dt);
-      this.pitch = damp(this.pitch, -0.17 + clamp(v.pitch ?? 0, -0.2, 0.2) * 0.4, 1.6, dt);
+      const want = v.heading + clamp(off, -0.6, 0.6) * 0.6 + (back ? Math.PI : 0);
+      const next = this.fresh ? want : dampAngle(this.yaw, want, (1.2 + Math.min(3.2, speed * 0.16)) * this.come, dt);
+      // However the car is thrown about, the picture never turns faster than one can follow.
+      this.yaw = this.fresh ? next : wrap(this.yaw + clamp(wrap(next - this.yaw), -3.4 * dt, 3.4 * dt));
+      this.pitch = damp(this.pitch, -0.17 + clamp(v.groundPitch ?? 0, -0.2, 0.2) * 0.4, 1.6, dt);
     }
+    const still = calm.matches ? 0 : 1;
+    this.lag = damp(this.lag, still * clamp((v.accel ?? 0) * 0.14, -0.6, 1.1), 3.5, dt);
+    // A turn to the left (w positive) throws the camera to the right.
+    // In a slide it stays behind the way the car goes, so that one sees it slide.
+    this.swing = damp(this.swing, still * clamp(v.w * (0.4 + fast * 1.2), -1.1, 1.1) * (1 - 0.9 * (v.slip ?? 0)), 4, dt);
     const far = this.view === 1 ? 1.45 : 1;
-    const k = this.fresh ? 1 : 1 - Math.exp(-22 * dt);
-    this.at.x = lerp(this.at.x, v.pos.x, k);
-    this.at.z = lerp(this.at.z, v.pos.z, k);
+    // Straight on the car: trailing behind it only reads as slow steering.
+    this.at.x = v.pos.x;
+    this.at.z = v.pos.z;
     this.at.y = this.fresh ? v.pos.y : damp(this.at.y, v.pos.y, 9, dt);
+    const behind = this.yaw;
+    const over = G.mode === 'play' && G.player?.free && G.input.down('crouch');
+    if (over) this.yaw = wrap(v.heading + (back ? 0 : Math.PI));
     pivot.set(this.at.x, this.at.y + v.height * 0.85 + 0.45, this.at.z);
     // Its own roof must not count as an obstacle; the boom only knows walls and posts.
-    this.boom((v.length * 0.75 + 2.9) * far + clamp(speed * 0.035, 0, 1.4), 0, dt, 1.4);
-    this.fov = damp(this.fov, G.settings.fov + clamp((speed - 8) * 0.5, 0, 14), 3, dt);
+    this.boom((v.length * 0.75 + 2.9) * far + clamp(speed * 0.035, 0, 1.4) + (over ? 0 : this.lag), 0, dt, 1.4, false, over ? 0 : this.swing);
+    if (over !== !!this.over) this.dist = Math.min(this.dist, v.length * 0.75 + 2.9);
+    this.over = over;
+    this.yaw = behind;
+    // Wider with speed, and in good time: that is what makes 60 feel like 60 in a street.
+    this.fov = damp(this.fov, G.settings.fov + (still ? 15 * clamp((speed - 6) / 30, 0, 1) ** 0.8 : 0), 3, dt);
     this.lens(this.fov);
-    if (speed > 30 && this.quake.left <= 0) this.shake((speed - 30) * 0.004, 0.2);
+    if (speed > 34 && still && this.quake.left <= 0) this.shake((speed - 34) * 0.004, 0.2);
   }
 
   inside(dt, v) {

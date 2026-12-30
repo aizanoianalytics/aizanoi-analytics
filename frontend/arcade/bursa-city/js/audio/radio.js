@@ -147,6 +147,11 @@ export class Radio {
       this.select(-1, null, false);
     }
     if (this.inside && G.input?.hit?.('radio')) this.cycle();
+    // The mouse wheel turns the knob both ways, one station at a time however the wheel stutters.
+    else if (this.inside && G.input?.turn && G.mode === 'play' && !G.paused && G.player.free && this.t > (this.knob ?? 0)) {
+      this.knob = this.t + 0.28;
+      this.cycle(Math.sign(G.input.turn));
+    }
     if (this.car && valid(this.car.radioStation) !== this.index) this.select(this.car.radioStation, this.car, false);
     const done = G.state?.done ?? [];
     if (!this.sawState) {

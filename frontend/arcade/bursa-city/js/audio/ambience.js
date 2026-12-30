@@ -1,4 +1,5 @@
 import { G, clamp } from '../core/g.js';
+import { PLACE, occasion } from './occasions.js';
 
 const zones = {
   market: [76, 'market', 'old_market', 'covered_market', 'agora_bazaar', 'fsm'],
@@ -216,7 +217,14 @@ export class Ambience {
     const plant = nearest(p, plants);
     const school = G.places?.school;
     const market = nearest(p, zones.market.slice(1));
-    if (area === 'courtyard' && !rain) {
+    const month = (G.sky?.date?.getUTCMonth?.() ?? 5) + 1;
+    const extra = occasion({ h: hour, a: area, month, wet: G.sky?.wet ?? 0, rain, night, car: !!G.player?.vehicle, shop: dist(p, nearest(p, shops)) < 26 }, this.lastExtra, [Math.random(), Math.random()]);
+    if (extra) {
+      this.lastExtra = name = extra;
+      const [far, up] = PLACE[extra];
+      const angle = Math.random() * Math.PI * 2;
+      at = { x: p.x + Math.sin(angle) * far, y: (p.y ?? 0) + up, z: p.z + Math.cos(angle) * far };
+    } else if (area === 'courtyard' && !rain) {
       name = night > 0.55 ? null : 'doves';
       const angle = Math.random() * Math.PI * 2;
       at = { x: p.x + Math.sin(angle) * 11, y: (p.y ?? 0) + 4, z: p.z + Math.cos(angle) * 11 };

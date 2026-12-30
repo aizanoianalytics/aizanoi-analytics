@@ -1,5 +1,5 @@
 import { G, money } from '../../core/g.js';
-import { chapter, clock, empty, gap, isKerem, length, point, sweep } from './locations.js';
+import { clock, empty, gap, isKerem, length, point, sweep } from './locations.js';
 
 // No checkpoint lies down a side road: its way out never doubles back along its way in.
 export const circuits = [
@@ -30,7 +30,7 @@ const lapKm = ([name, list]) => {
 
 export default {
   id: 'race', title: 'After Hours', place: 'roundabout', brief: 'Fourteen night circuits from Acemler to Çalı. Pick a bet and beat the field.',
-  unlock: () => isKerem() && chapter(2) && (clock() >= 21 || clock() < 4),
+  unlock: () => isKerem() && (clock() >= 21 || clock() < 4),
   async run(a) {
     const circuit = await a.choose('Tonight’s circuit', circuits.map((c) => `${c[0]} · ${lapKm(c)} km`));
     const [name, list] = circuits[circuit];

@@ -15,6 +15,8 @@ const STYLE = {
   chase: { corner: 6, limit: 2.6, brake: 6.5, law: false, gap: 0 },
 };
 const AHEAD = 85;
+/** Every driver has a distance and a foot of his own, -1 ... 1, from the number of the car: nobody drives in step. */
+const temperOf = (uid, k) => { const v = Math.sin(uid * 12.9898 + k * 78.233) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };
 const junctions = new WeakMap();
 
 const across = (a, b) => Math.cos(a.heading - b.heading) < 0.6;
@@ -33,6 +35,8 @@ export class Pilot {
     this.blocked = 0;
     this.why = '';
     this.v = 0;
+    this.near = 1 + 0.35 * temperOf(car.uid, 1);
+    this.foot = 1 + 0.25 * temperOf(car.uid, 2);
     this.order(order);
   }
 
@@ -691,6 +695,11 @@ export class Pilot {
     }
     if (!hold) {
       this.blocked = Math.max(0, this.blocked - 0.3);
+      // Honked at from behind: to the side, a little slower, until he has gone by.
+      if (this.courtesy > G.time && !emergency && !evasive) {
+        this.wantShift = 0.85;
+        return Math.min(v, 7);
+      }
       if (!emergency && !evasive && Math.abs(this.wantShift) > 0.05 && !this.beside()) this.wantShift = 0;
       return v;
     }
@@ -701,8 +710,10 @@ export class Pilot {
     const space = Math.max(0, gap - off - Math.max(0.95, style.gap * 0.72) - Math.max(0, -their) * 0.35);
     const safe = Math.sqrt(back * back + 2 * brake * space);
     const desired = Math.max(0.5, v);
-    const headway = off + Math.max(1, style.gap * 0.68) + Math.max(0, u * 0.85 + u * (u - back) / (2 * Math.sqrt(2.1 * brake)));
-    const idm = 2.1 * (1 - Math.min(2, u / desired) ** 4 - (headway / Math.max(gap, 0.25)) ** 2);
+    // How far apart and how briskly differs from driver to driver (after highway-traffic-simulator, MIT, own words).
+    const [near, foot] = style.law ? [this.near, this.foot] : [1, 1];
+    const headway = off + Math.max(1, style.gap * 0.68) * near + Math.max(0, u * 0.85 * near + u * (u - back) / (2 * Math.sqrt(2.1 * brake)));
+    const idm = 2.1 * foot * (1 - Math.min(2, u / desired) ** 4 - (headway / Math.max(gap, 0.25)) ** 2);
     const out = Math.min(v, safe, Math.max(0, u + clamp(idm, -8, 2.1) * 0.75));
     if (out < 1) {
       this.blocked += 0.09;

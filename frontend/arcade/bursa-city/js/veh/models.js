@@ -208,13 +208,26 @@ function carMaterial(glass) {
     vertex: /* glsl */ `
 attribute vec4 extra; attribute vec4 tone;
 varying vec4 vExtra; varying vec4 vTone; varying vec3 vAtlas; varying vec4 vLook; varying vec3 vCar; flat varying int vKind;
+flat varying vec2 vHurt;
 #ifdef USE_SKINNING
   mat4 carA, carB, carC;
 #endif
 float carHash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }`,
     fragment: /* glsl */ `
 uniform sampler2D uSigns, uSkins; uniform float uCabin; uniform vec2 uLining;
-varying vec4 vExtra; varying vec4 vTone; varying vec3 vAtlas; varying vec4 vLook; varying vec3 vCar; flat varying int vKind;`,
+varying vec4 vExtra; varying vec4 vTone; varying vec3 vAtlas; varying vec4 vLook; varying vec3 vCar; flat varying int vKind;
+flat varying vec2 vHurt;
+// Starred glass: jagged spokes from the blow, joined by broken rings (after the crack drawn in src/car/damage/crack.ts
+// of coastline, MIT, js/vendor/ported.LICENSE; here worked out in the shader).
+float bcStar(vec2 p) {
+  float r = length(p), a = atan(p.y, p.x), w = max(fwidth(r) * 1.3, .0035);
+  float k = floor((a + 3.1416) / .4833), n = bcHash(vec2(k, floor(r * 9.)));
+  float at = (k + .5 + (n - .5) * .5) * .4833 - 3.1416;
+  float spoke = 1. - smoothstep(.0, w, abs(a - at) * r), reach = .22 + .5 * bcHash(vec2(k, 7.));
+  float ring = 0.;
+  for (int i = 1; i < 4; i++) ring = max(ring, (1. - smoothstep(0., w, abs(r - float(i * i) * .052 * (.85 + .3 * bcHash(vec2(k, float(i))))))) * step(.35, bcHash(vec2(k, float(i) + 3.))));
+  return max(spoke * step(r, reach), ring * step(r, reach)) + .8 * (1. - smoothstep(.0, .045, r));
+}`,
     vs: {
       color_vertex: /* glsl */ `
 int kindRaw = int(extra.w * 255. + .5);
@@ -232,7 +245,7 @@ vec4 lampA = vec4(0.), lampB = vec4(0., 0., 0., 1.), ids = vec4(0.);
   #endif
   { vec2 q = instanceMatrix[3].xz; ids.x = ${parkedPlateGlsl}; soil.x = .1 + .5 * fract(dot(q, vec2(3.17, 1.73))); }
 #endif
-vKind = kind; vExtra = extra; vCar = position;
+vKind = kind; vExtra = extra; vCar = position; vHurt = vec2(0.);
 vTone = vec4(tone.rgb * tone.rgb, tone.a);
 if (extra.x > .75) vTone.rgb = paint; else if (extra.x > .25) vTone.rgb = paint2;
 vAtlas = vec3(0.);
@@ -259,6 +272,17 @@ else if (kind == ${K.plate}) glow = lampA.x * .12;
 #endif
 vLook = vec4(glow, isWheel ? .4 : 0., soil.x, soil.y);`,
       begin_vertex: /* glsl */ `
+#ifdef USE_SKINNING
+  // A torn bumper hangs down on one side and sticks out; the cars whose bumper is a part of its own tilt that (vehicle.js).
+  if (carC[1].y > .5 && !isWheel) {
+    float end = position.z > 0. ? 1. - carBroken(ids.w, 16.) : 1. - carBroken(ids.w, 32.);
+    float low = smoothstep(carC[1].y - .34, carC[1].y - .2, abs(position.z)) * smoothstep(.62, .5, position.y);
+    float tip = clamp((position.x * (position.z > 0. ? 1. : -1.) + .75) / 1.5, 0., 1.);
+    transformed.y -= end * low * tip * min(.2, max(0., position.y - .07));
+    transformed.z += end * low * tip * .07 * sign(position.z);
+  }
+  vHurt = vec2(carBroken(ids.w, 64.) < .5 ? 1. : 0., carBroken(ids.w, 128.) < .5 ? 1. : 0.);
+#endif
 #ifdef USE_SKINNING
   if (!isWheel) for (int i = 0; i < 4; i++) {
     vec4 d = carB[i];
@@ -291,9 +315,13 @@ else if (vAtlas.z > .5) {
   if (vKind == ${K.livery}) diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, .01), t.a);
   else { diffuseColor.rgb = t.rgb; if (vKind == ${K.display}) boardGlow = t.rgb * 1.8; }
 }
+if (vKind == ${K.head} && vAtlas.z < 1.5) { // an unlit lamp: round reflectors in a dark housing behind the glass
+  float cup = length(fract(vec2(abs(vCar.x) * 7.5, vCar.y * 8.) + vec2(.2, .1)) - .5);
+  diffuseColor.rgb = mix(vec3(.05), vec3(.62, .64, .66), smoothstep(.47, .38, cup) * (.45 + .55 * smoothstep(.12, .34, cup))) + .5 * smoothstep(.1, .05, cup);
+}
 if (uCabin > 0. && vExtra.x > .25 && vCar.y > uLining.y && abs(vCar.x) < uLining.x && length(vViewPosition) < 1.35) diffuseColor.rgb = vec3(.035, .034, .036);
 float soilN = bcNoise(vCar.zy * 6. + vCar.x) * .5 + bcNoise(vCar.zy * 23.) * .5;
-float soilK = clamp(vLook.z * (smoothstep(1.15, .15, vCar.y) * .9 + .22) * (.45 + soilN), 0., .85);
+float soilK = clamp(vLook.z * (smoothstep(1.15, .15, vCar.y) * .9 + .1) * (.4 + .85 * soilN), 0., .85);
 if (vLook.y > 0.) soilK = min(soilK, .45);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.19, .155, .115), soilK);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.014, .012, .011) + .03 * soilN, clamp(vLook.w, 0., 1.) * (.7 + .3 * soilN));`,
@@ -310,17 +338,80 @@ else if (vKind == ${K.plate} || vKind == ${K.interior}) glowC = diffuseColor.rgb
 if (uCabin > 0.) totalEmissiveRadiance += (diffuseColor.rgb * .9 + .018) * uCabin * (1. - smoothstep(.95, 1.6, length(vViewPosition))) * (.55 + .45 * abs(normalize(vNormal).y));
 totalEmissiveRadiance += vKind == ${K.display} ? boardGlow : glowC * vLook.x * (1. - clamp(vLook.w, 0., 1.));`,
       lights_physical_fragment: 'bcAO = mix(.25, 1., vTone.a);',
+      lights_fragment_end: COAT,
       ...(glass && {
         normal_fragment_maps: /* glsl */ `
+float bcCrack = 0.;
+if (vHurt.x + vHurt.y > 0.) {
+  // Seen from ahead or behind the pane lies in x and y, from the side in z and y.
+  bool side = abs(vCar.x) > .62 && vCar.z < .75;
+  vec2 q = side ? vec2(vCar.z, vCar.y) : vec2(vCar.x, vCar.y * 1.35);
+  float k = side ? 0. : vCar.z > 0. ? vHurt.x * bcStar(q - vec2(.28, 1.62)) : 0.;
+  if (vHurt.y > 0.) { k = max(k, bcStar(q - vec2(-.31, 1.5))); k = max(k, bcStar(fract(q * .9) - .5) * .8); }
+  k = clamp(k, 0., 1.);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .9, .92), k);
+  bcCrack = k;
+}
 { float f = pow(1. - abs(dot(normal, normalize(vViewPosition))), 4.);
-  diffuseColor.a = mix(.62, .94, f);
+  diffuseColor.a = max(mix(.52, .94, f), bcCrack * .9);
   // Clear for whoever sits behind it.
-  if (uCabin > 0.) diffuseColor.a *= mix(.12, 1., smoothstep(2.2, 3.2, length(vViewPosition)));
+  if (uCabin > 0.) diffuseColor.a *= mix(mix(.12, .8, bcCrack), 1., smoothstep(2.2, 3.2, length(vViewPosition)));
   if (vLook.w > .45) { if (vLook.w > .8 || bcHash(floor(vCar.zy * 9.) + floor(vCar.x * 9.)) < vLook.w) discard; } }`,
       }),
     },
   });
 }
+
+/**
+ * The clear lacquer over the paint and the panes mirror what stands around: the sky, a line of houses under it, by night the
+ * lamps of the street. Base coat below, sharp coat above, brighter towards the edge, as in the "Automotive Paint" shader by
+ * ChefC after Ben Cloward (CC0, godotshaders.com); the houses and lamps are our own.
+ */
+const COAT = /* glsl */ `
+#ifndef NO_COAT
+{
+  float coat = vKind == ${K.glass} ? .55 : vKind == ${K.head} || vKind == ${K.tail} ? .8 : vExtra.x > .25 ? 1. : 0.;
+  coat *= (1. - soilK * .9) * (1. - clamp(vLook.w, 0., 1.)) * smoothstep(90., 60., vFogDepth);
+  if (uCabin > 0.) coat *= smoothstep(1.4, 2.6, length(vViewPosition));
+  if (coat > .01) {
+    vec3 n = geometryNormal, eyeDir = geometryViewDir;
+    float nv = saturate(dot(n, eyeDir)), F = .045 + .955 * pow(1. - nv, 5.);
+    vec3 r = reflect(-eyeDir, n) * mat3(viewMatrix);
+    #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_CUBE_UV)
+    vec3 sky = getIBLRadiance(eyeDir, n, .06);
+    #elif NUM_HEMI_LIGHTS > 0
+    vec3 sky = hemisphereLights[0].skyColor * .4;
+    #else
+    vec3 sky = vec3(0.);
+    #endif
+    // Roofs of unequal height all round; they lie in the lower part of the mirror and slide along as the car drives by.
+    float az = atan(r.x, r.z) * 3.2 + dot(vWPos.xz, vec2(.045, .038)), roof = .13 + .2 * bcHash(vec2(floor(az * 2.), 3.)) + .02;
+    float house = smoothstep(roof + .035, roof, r.y) * smoothstep(-.03, .01, r.y);
+    float pane = step(.55, fract(az * 9.)) * step(.5, fract(r.y * 26.));
+    #if NUM_HEMI_LIGHTS > 0
+    vec3 wall = hemisphereLights[0].skyColor * (.16 - .07 * pane) + smoothstep(.45, .9, bcNoise(vec2(az * 5., r.y * 16.))) * vec3(1., .66, .32) * uSky.x * .16;
+    #else
+    vec3 wall = sky * .4;
+    #endif
+    vec3 seen = mix(sky, wall, house * .85);
+    if (uLamp.x > .02 && r.y > .03) {
+      vec2 at = (vWPos.xz + r.xz * min(max(7.2 - (vWPos.y - bcGround(vWPos.xz)), 0.) / r.y, 70.) - uRect.xy) * uRect.zw;
+      vec3 q = texture2D(uLampMap, at).rgb; float h = texture2D(uHeadMap, at).r;
+      seen += q * (h * h * h * 7. + .25 * q) * uLamp.x;
+    }
+    reflectedLight.indirectSpecular += seen * F * coat * bcAO;
+    #if NUM_DIR_LIGHTS > 0
+    float nh = saturate(dot(n, normalize(eyeDir + directLight.direction)));
+    reflectedLight.directSpecular += directLight.color * coat * (F + .02) * (pow(nh, 1800.) * 26. + pow(nh, 260.) * 1.2);
+    // Flakes in the base coat glitter close by.
+    if (vKind != ${K.glass} && length(vViewPosition) < 7.) {
+      float flake = step(.965, bcHash(floor(vCar.zy * 420. + vCar.x * 170.)));
+      reflectedLight.directSpecular += directLight.color * vTone.rgb * flake * pow(nh, 18.) * .9 * smoothstep(7., 3., length(vViewPosition));
+    }
+    #endif
+  }
+}
+#endif`;
 
 /** `carBroken(mask, bit)` is 0 for a broken lamp. */
 const helper = 'float carBroken(float m, float b){ return mod(floor(m / b), 2.) > .5 ? 0. : 1.; }\n';

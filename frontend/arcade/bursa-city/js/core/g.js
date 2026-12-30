@@ -65,9 +65,9 @@ export const wrap = (a) => {
 export const dampAngle = (a, b, rate, dt) => a + wrap(b - a) * (1 - Math.exp(-rate * dt));
 export const dist2 = (ax, az, bx, bz) => (ax - bx) ** 2 + (az - bz) ** 2;
 
-/** Small seeded generator (mulberry32) for everything that must look the same on every visit. */
-export function seeded(seed) {
-  let a = seed >>> 0;
+/** Small seeded generator (mulberry32) for everything that must look the same on every visit; `skip` starts it that many throws later. */
+export function seeded(seed, skip = 0) {
+  let a = (seed + Math.imul(skip, 0x6d2b79f5)) >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);

@@ -61,7 +61,7 @@ export class Chatter {
   }
 
   quiet() {
-    return G.mode !== 'play' || G.ui?.speaking || G.phone?.shown || G.shops?.active || G.cam?.still;
+    return G.mode !== 'play' || G.ui?.speaking || G.phone?.shown || G.shops?.active || G.cam?.still || G.encounters?.close;
   }
 
   update(dt) {

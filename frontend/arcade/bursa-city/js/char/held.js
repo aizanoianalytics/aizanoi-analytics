@@ -13,6 +13,8 @@ const wood = 0x92512b;
 const tau = Math.PI * 2;
 const clamp = (n) => Math.max(0, Math.min(1, n));
 
+export const kit = { ink: (...a) => ink(...a), block: (...a) => block(...a), path: (...a) => path(...a), lathe: (...a) => lathe(...a), add: (...a) => add(...a) };
+
 function ink(m, color, material = M.plain, mask = 0) {
   m.data = [mask, ...material.slice(1)];
   return m.tint(color);
@@ -496,6 +498,8 @@ const batHand = [[-.37, .78, -.17], [-.01, -.32, .95], [-.87, .47, .16], [-.50, 
 const fix = [[-.09, .16, .54], [.85, .19, -.49], [.41, .34, .84], [.33, -.92, .21]];
 const teaHand = [[.07, 1.02, .38], [.74, -.64, .21], [.07, -.24, -.97], [.67, .73, -.14]];
 const talk = [[-.16, 1.14, .39], [.72, .58, -.37], [-.57, .81, .16], [.40, .10, .91]];
+/** The right hand on the stock with the gun at the shoulder, from the clip 'rifle_aim'. */
+const shoulder = [[-.08, 1.35, .30], [.99, .08, .11], [-.10, .98, .17], [-.09, -.18, .98]];
 const leftInteract = [[.08, 1.23, .66], [.63, .77, .08], [-.75, .63, -.21], [-.21, .07, .97]];
 
 function basis(y, z) {
@@ -518,7 +522,7 @@ function grip(clip, frame, at, y = up, z = front, other = null, hand = 'right') 
 export const Grips = {
   phone: grip('phone', phoneHand, [-.160, 1.525, .183], [.21, .97, .11], [.82, -.13, -.56]),
   pistol: grip('pistol_aim', aim, [-.150, 1.385, .560], up, front, [-.182, 1.347, .535]),
-  shotgun: grip('walk_carry', carry, [-.136, 1.112, .352], up, [1, .02, .06], [.072, 1.114, .366]),
+  shotgun: grip('rifle_aim', shoulder, [-.072, 1.365, .355], up, [.03, -.01, 1], [-.066, 1.325, .575]),
   bat: grip('bat_idle', batHand, [-.373, .790, -.161], [-.84, .49, .21], [.17, .19, .97]),
   wrench: grip('fix', fix, [-.088, .169, .548], [.70, .12, .70], [.20, .96, -.35]),
   bottle: grip('talk', talk, [-.162, 1.153, .405], [.09, .98, .16]),
@@ -544,11 +548,17 @@ export const Grips = {
 const barrels = { pistol: [0, .056, .136], shotgun: [-.010, .048, .722] };
 const material = propMaterial({
   key: 'held',
+  solid: true,
   vertex: 'attribute float heldLit; varying float vHeldLit;',
   fragment: 'varying float vHeldLit;',
   vs: { begin_vertex: 'vHeldLit = heldLit;' },
   fs: { emissivemap_fragment: 'totalEmissiveRadiance += diffuseColor.rgb * vExtra.w * vHeldLit;' },
 });
+/** Things worn rather than held (worn.js): drawn the same way, already in the place of the body. */
+export function wearable(kind, build) {
+  models[kind] = build;
+  Grips[kind] = { matrix: new THREE.Matrix4(), second: null };
+}
 const toneColor = new THREE.Color();
 const posed = new THREE.Matrix4();
 

@@ -3,6 +3,8 @@ import { G, hash, seeded, pick, pickWeighted } from '../core/g.js';
 import { SHOPS } from '../data/shops.js';
 import { roomBits } from './shoprooms.js';
 import { planStoops } from './stoops.js';
+import { jutDepth, jutRuns, jutAt } from './streetrules.js';
+import { cladding, turnsNuts } from './liferules.js';
 
 /** Facade modules in the order of the texture. */
 export const F = {
@@ -20,13 +22,17 @@ const PAINT = {
   coop: [
     ['#ece4d3', '#b98f72'], ['#e9e6df', '#a7a39b'], ['#e6dcc6', '#b88f7e'], ['#dcd9d1', '#8d8a85'], ['#e4d2bd', '#c9a386'], ['#d6d2a6', '#a9a56c'],
     ['#efebe2', '#c2b49c'], ['#dfc9b8', '#b69383'], ['#d9d3c6', '#7f7f80'], ['#ead9b4', '#c39a5f'],
+    // rendered anew over foam boards, in two strong tones
+    ['#f1efe9', '#767b7e'], ['#efe2c6', '#bb8468'], ['#e8e6e1', '#8a5b48'], ['#f3ead8', '#cc9a70'],
   ],
   apart: [
     ['#e9e0cd', '#b58a78'], ['#eeeae1', '#97938c'], ['#e2d3bb', '#efe9dc'], ['#dedbd4', '#929393'], ['#d3cfa2', '#eceadb'], ['#bd9c8e', '#ddd3c4'],
     ['#e6cdb9', '#f0e9dd'], ['#d8d8d4', '#8b8f93'], ['#e8dfd0', '#c48f58'], ['#d3c8b6', '#978577'], ['#dfc4ba', '#ede6db'], ['#eceae4', '#b8a888'],
     ['#cfd2d3', '#77797c'], ['#dcbf95', '#efe6d6'], ['#e5e1d8', '#a98078'], ['#efece5', '#8e8f90'],
+    ['#f1efe9', '#70757a'], ['#e8e6e1', '#8a5b48'], ['#d8cfc0', '#6c7276'], ['#f3ead8', '#bd8468'], ['#c9ced0', '#5b6974'], ['#efe9dc', '#8a6a3f'],
+    ['#e6d3b0', '#a8705c'], ['#eef0ee', '#4a7480'],
   ],
-  newapart: [['#e9e5dc', '#8a8b8a'], ['#dcd6ca', '#7f7f7e'], ['#efece6', '#b3937a'], ['#d9d9d6', '#93969a'], ['#e6ddcc', '#a88f7a'], ['#cfcac1', '#85868a']],
+  newapart: [['#f2f1ee', '#646a6f'], ['#ece6da', '#85614b'], ['#dfe1e2', '#5d6a75'], ['#e9e5dc', '#8a8b8a'], ['#dcd6ca', '#7f7f7e'], ['#efece6', '#b3937a'], ['#d9d9d6', '#93969a'], ['#e6ddcc', '#a88f7a'], ['#cfcac1', '#85868a']],
   house: [['#f3ecdc', '#c98f6a'], ['#e9dcc3', '#f5efe2'], ['#f0e2b4', '#d49a55'], ['#dfe4dc', '#8fa58b'], ['#f2d6c4', '#faf0e6'], ['#e7e2d8', '#a58b70'], ['#cfdde2', '#f4f2ec']],
   industrial: [
     ['#d9dcdc', '#4d6d86'], ['#e4e0d4', '#a0563c'], ['#cfd3cf', '#5d7a62'], ['#dcd8cb', '#6b6f73'], ['#e9e7e0', '#2f5d8c'], ['#d8cba8', '#7a5a3c'],
@@ -77,14 +83,18 @@ export class Facades {
     this.walls = [];
     this.shops = world.shops = [];
     this.balconies = [];
+    /** of storeys known only from the map: last in the row, so that nobody else's dice move */
+    this.late = [];
     this.doors = world.doors = [];
     this.gates = world.gates = [];
     for (const b of world.buildings) this.building(b);
+    this.balconies.push(...this.late);
     this.sunk();
     this.steps = planStoops(world);
     this.raised();
     for (const [type, x, z] of KEPT) this.keep(type, x, z);
     for (const [type, name, x, z] of SITES) this.site(type, name, x, z);
+    for (const s of this.shops) this.nuts(s);
     for (const s of this.shops) for (let i = 0; i < s.bays; i++) this.cells[(s.cell + i) * 2 + 1] |= roomBits(s.type, i, s.bays);
     // Behind the ground-floor glass of a hospital are desks and waiting rooms, not a clothes shop.
     for (const w of this.walls) {
@@ -151,6 +161,15 @@ export class Facades {
     Object.assign(near[0], { type, name: names[0], sub: sub[0], sign: `${type}:0` });
   }
 
+  /** An office nobody asks for becomes a roastery, with its own names. */
+  nuts(s) {
+    const luck = hash(Math.round(s.x * 7) * 8191 + Math.round(s.z * 7));
+    if (!turnsNuts(s.type, luck) || TOLD.some(([, x, z]) => Math.hypot(s.x - x, s.z - z) < 6)) return;
+    const { names, sub } = SHOPS.nuts;
+    const i = Math.floor(luck * 997) % names.length;
+    Object.assign(s, { type: 'nuts', name: names[i], sub: sub[i % sub.length], sign: `nuts:${i}` });
+  }
+
   site(type, name, x, z) {
     const far = (s) => Math.hypot(s.x - x, s.z - z);
     const s = this.shops.reduce((a, b) => (far(b) < far(a) ? b : a));
@@ -166,16 +185,16 @@ export class Facades {
     if (!this.near) {
       this.near = new Map();
       for (const s of this.shops) {
-        const k = `${Math.floor(s.x / 16)},${Math.floor(s.z / 16)}`;
+        const k = Math.floor(s.x / 16) * 65536 + Math.floor(s.z / 16);
         if (!this.near.has(k)) this.near.set(k, []);
         this.near.get(k).push(s);
       }
     }
-    const [i, j] = [Math.floor(x / 16), Math.floor(z / 16)];
+    const i = Math.floor(x / 16), j = Math.floor(z / 16);
     for (let a = i - 1; a <= i + 1; a++)
       for (let b = j - 1; b <= j + 1; b++)
-        for (const s of this.near.get(`${a},${b}`) ?? []) {
-          const [fx, fz] = [Math.sin(s.heading), Math.cos(s.heading)];
+        for (const s of this.near.get(a * 65536 + b) ?? []) {
+          const fx = Math.sin(s.heading), fz = Math.cos(s.heading);
           const d = (x - s.x) * fx + (z - s.z) * fz;
           if (d > -0.5 && d < out && Math.abs((x - s.x) * fz - (z - s.z) * fx) < s.w / 2 + margin) return true;
         }
@@ -193,6 +212,7 @@ export class Facades {
     const [c1, c2] = b.paint.map((c) => c.map((v) => Math.min(1, v * fade)));
     b.c1 = c1;
     b.c2 = c2;
+    b.clad = cladding(b.style, b.levels, hash((b.fam || b.seed) * 5 + 71));
     if (b.own) return;
     const look = this.look(b, q);
     const edges = [];
@@ -213,7 +233,33 @@ export class Facades {
     const front = edges.reduce((a, e) => (e.score > a.score ? e : a), edges[0]);
     const door = b.shops && front.shop ? edges.reduce((a, e) => (!e.shop && e.score > a.score ? e : a), { score: -98 }) : front;
     b.front = front;
+    this.jutting(b, edges, front);
     for (const e of edges) this.edge(b, e, look, r, e === door || (door.score <= -98 && e === front));
+  }
+
+  /** Which walls step out above the ground floor: the front, and others along a street that share no corner with one that does. */
+  jutting(b, edges, front) {
+    const key = b.fam || b.seed;
+    const depth = jutDepth(b, hash(key * 7 + 41), hash(key * 7 + 43));
+    if (!depth || !front) return;
+    const n = edges.length;
+    const order = [front, ...edges.filter((e) => e !== front && (e.shop || e.score > 0))];
+    for (const e of order) {
+      const i = edges.indexOf(e);
+      if (e.L < 6 || e.blind || edges[(i + 1) % n].jut || edges[(i + n - 1) % n].jut) continue;
+      if (e.score > -90 && this.airy(b, e, depth)) e.jut = depth;
+    }
+  }
+
+  /** Air under and before floors that reach `d` metres out: no neighbour, no carriageway, no slope in the way. */
+  airy(b, e, d) {
+    for (const t of [0.04, 0.3, 0.5, 0.7, 0.96]) {
+      const [x, z] = [e.ax + (e.bx - e.ax) * t, e.az + (e.bz - e.az) * t];
+      if (this.world.surface(x + e.nx * (d + 2), z + e.nz * (d + 2)) === 10) return false;
+      if ([0, 4].includes(this.world.surface(x + e.nx * (d + 0.4), z + e.nz * (d + 0.4)))) return false;
+      if (b.floor + b.ground - this.world.terrain(x + e.nx * d, z + e.nz * d) < 2.6) return false;
+    }
+    return true;
   }
 
   /** Choices that hold for the whole house. */
@@ -225,11 +271,13 @@ export class Facades {
       balcony: b.style === 'newapart' ? 'glass' : r() < 0.36 ? 'iron' : r() < 0.8 ? 'solid' : 'mixed',
       /** balconies run on past the living room, as one band along the front */
       long: r() < 0.45,
+      /** the same, for more of them than were thrown for */
+      longer: hash((b.fam || b.seed) * 3 + 19) < 0.4,
       /** parapets in the second colour */
       band: r() < 0.6,
       /** share of balconies the owners have closed with glass */
       closed: b.style === 'coop' ? 0.3 + r() * 0.35 : b.style === 'apart' ? 0.15 + r() * 0.35 : 0,
-      accent: b.style === 'coop' ? pickWeighted({ none: 3, ground: 3, columns: 2 }, r()) : pickWeighted({ none: 2, columns: 4, ground: 2, top: 1, bands: 1 }, r()),
+      accent: b.style === 'coop' ? pickWeighted({ none: 2, ground: 3, columns: 3 }, r()) : pickWeighted(b.style === 'newapart' ? { none: 1, columns: 6, ground: 2, top: 1 } : { none: 2, columns: 4, ground: 2, top: 1, bands: 1 }, r()),
       mirror: r() < 0.5,
       variant: r(),
       bars: r() < 0.7,
@@ -240,15 +288,19 @@ export class Facades {
     const n = Math.max(1, Math.round(e.L / BAY));
     const cols = this.columns(b, e, n, look, r, entrance);
     const start = this.cells.length / 2;
+    const runs = (e.runs = e.jut ? jutRuns(cols, e.jut) : null);
+    const known = this.shops.length;
     const units = e.shop ? this.units(b, e, n, r, cols) : null;
+    // Signs and boards over the shops hang on the floors above.
+    if (runs) for (const s of this.shops.slice(known)) s.jut = jutAt(runs, s.cell - start + s.bays - 1);
     const open = e.L >= 1.5;
     for (let row = 0; row < b.levels; row++)
       for (let k = 0; k < n; k++) {
-        let m = open ? this.module(b, cols[k], row, look, r, e, k, n) : b.style === 'mosque' ? F.ashlar : b.style === 'industrial' ? F.clad : F.plain;
+        let m = open ? this.module(b, cols[k], row, look, row < b.was ? r : (b.high ??= seeded(b.seed * 53 + b.id)), e, k, n) : b.style === 'mosque' ? F.ashlar : b.style === 'industrial' ? F.clad : F.plain;
         if (units && row === 0 && units[k] !== undefined) m = units[k];
         const a = look.accent;
         const second =
-          (a === 'columns' && (cols[k] === 'B' || cols[k] === 'S')) || (a === 'ground' && row === 0) || (a === 'top' && row === b.levels - 1) || (a === 'bands' && row % 2 === 1);
+          (a === 'columns' && 'BbS'.includes(cols[k])) || (a === 'ground' && row === 0) || (a === 'top' && row === b.levels - 1) || (a === 'bands' && row % 2 === 1);
         if (m === F.gate || m === F.open) this.gates.at(-1).cell = this.cells.length;
         this.cells.push(m, second ? 1 : 0);
       }
@@ -256,14 +308,14 @@ export class Facades {
     const wall = { ...e, n: open ? n : e.L / BAY, rows: b.levels, start, bays: n, seed, c1: b.c1, c2: b.c2, b };
     const { floor, ground, storey, top } = b;
     const low = b.base - 1.2;
-    if (Math.abs(ground - storey) < 0.01) this.walls.push({ ...wall, y0: low, y1: top, v0: (low - floor) / storey, v1: b.levels });
+    if (Math.abs(ground - storey) < 0.01 && !runs) this.walls.push({ ...wall, y0: low, y1: top, v0: (low - floor) / storey, v1: b.levels });
     else {
       this.walls.push({ ...wall, y0: low, y1: floor + ground, v0: (low - floor) / ground, v1: 1 });
       if (b.levels > 1) this.walls.push({ ...wall, y0: floor + ground, y1: top, v0: 1, v1: b.levels });
     }
   }
 
-  /** One letter per bay: W window, L living room, B balcony, S stairs, T bathroom, N nothing. */
+  /** One letter per bay: W window, L living room, B balcony, b the same without a throw of the dice, S stairs, T bathroom, N nothing. */
   columns(b, e, n, look, r, entrance) {
     if (e.blind || e.L < 1.5) return Array(n).fill('N');
     if (!['coop', 'apart', 'newapart', 'house', 'construction'].includes(b.style)) return Array.from({ length: n }, (_, k) => (entrance && k === n >> 1 ? 'S' : 'W'));
@@ -292,6 +344,7 @@ export class Facades {
       out.push(...a, ...(mid ? ['S'] : []), ...right);
     }
     if (look.long) for (let k = 0; k < out.length; k++) if (out[k] === 'L' && (out[k - 1] === 'B' || out[k + 1] === 'B')) out[k] = 'B';
+    if (!look.long && look.longer && b.style !== 'house') for (let k = 0; k < out.length; k++) if (out[k] === 'L' && (out[k - 1] === 'B' || out[k + 1] === 'B')) out[k] = 'b';
     return out;
   }
 
@@ -319,15 +372,19 @@ export class Facades {
       return row === 0 ? F.entrance : F.stairs;
     }
     if (c === 'T') return F.bath;
-    if (c === 'B' && row > 0) {
+    if ((c === 'B' || c === 'b') && row > 0) {
       const p = this.spot(b, e, k, n);
-      const kind = r() < look.closed ? 'closed' : look.balcony === 'mixed' ? (k % 2 ? 'iron' : 'solid') : look.balcony;
-      this.balconies.push({ x: p.x, z: p.z, y: b.floor + b.ground + b.storey * (row - 1), heading: p.heading, w: (e.L / n) * (look.long ? 1 : 0.985), kind, b, band: look.band });
+      const own = hash(Math.round(p.x * 7) * 31 + Math.round(p.z * 7) * 17 + row);
+      const luck = c === 'B' ? r() : own;
+      let kind = luck < look.closed ? 'closed' : look.balcony === 'mixed' ? (k % 2 ? 'iron' : 'solid') : look.balcony;
+      // Glazed in: white plastic frames, or lately sheets of glass that fold away.
+      if (kind === 'closed' ? own > 0.55 : kind === 'glass' && own > 0.6) kind = 'cam';
+      (row < b.was ? this.balconies : this.late).push({ x: p.x, z: p.z, y: b.floor + b.ground + b.storey * (row - 1), heading: p.heading, w: (e.L / n) * (look.long || look.longer ? 1 : 0.985), kind, b, band: look.band, runs: e.runs, k });
       return b.style === 'newapart' ? F.sliding : F.balcony;
     }
     if (b.style === 'house' && b.levels < 3 && look.variant < 0.3) return F.old;
     if (row === 0 && look.bars) return F.bars;
-    if (c === 'L' || c === 'B') return look.living;
+    if (c === 'L' || c === 'B' || c === 'b') return look.living;
     return r() < 0.13 && look.window !== F.modern ? F.ac : look.window;
   }
 

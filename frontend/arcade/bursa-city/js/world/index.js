@@ -11,16 +11,48 @@ import { buildLandmarks, updateLandmarks } from './landmarks.js';
 import { buildGreenery, updateGreenery } from './greenery.js';
 import { buildClutter } from './clutter.js';
 import { buildScenery } from './scenery.js';
+import { holdStairs } from './landmarks/rail.js';
+import { buildStreets } from './streets.js';
 import { tidy } from './tidy.js';
+import { buildLife } from './life.js';
 import { buildMaps } from '../gfx/maps.js';
 import { loadTextures } from '../gfx/textures.js';
 import { Field } from '../gfx/field.js';
 import { Stream, detail } from './stream.js';
+import { releaseTexture, releaseTree } from '../gfx/release.js';
+import { U } from '../gfx/shading.js';
 
 const box = new THREE.Box3();
 const near = new THREE.Vector3();
+/** Groups whose geometry nobody reads or changes once it is built. */
+const STILL = new Set(['ground', 'buildings', 'estates', 'dressing', 'landmarks', 'streets', 'life', 'stops']);
+
+/** The small steps get the large sheets at half size, a quarter of the memory: phones have little, and draw fewer pixels anyway. */
+async function halve() {
+  const all = new Set();
+  const see = (o) => {
+    for (const m of [o.material].flat()) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) if (m?.[k]) all.add(m[k]);
+  };
+  for (const g of G.scene.children) if (STILL.has(g.name)) g.traverse(see);
+  for (const k of G.field.kinds.values()) k.lods.forEach(see);
+  await Promise.all([...all].map(async (t) => {
+    const { image } = t, bitmap = !!image?.close && !t.flipY;
+    if (!(bitmap || image?.getContext) || t.version === 0 || Math.max(image.width, image.height) < 2048) return;
+    const [w, h] = [image.width >> 1, image.height >> 1];
+    if (bitmap) t.image = await createImageBitmap(image, { resizeWidth: w, resizeHeight: h, resizeQuality: 'medium' });
+    else {
+      t.image = Object.assign(document.createElement('canvas'), { width: w, height: h });
+      t.image.getContext('2d').drawImage(image, 0, 0, w, h);
+    }
+    t.needsUpdate = true;
+    if (bitmap) image.close();
+    else image.width = image.height = 1;
+  }));
+}
 
 export class City {
+  way = 0;
+  eye = new THREE.Vector3();
   async load(progress = () => {}) {
     const world = (this.world = new World());
     await Promise.all([world.load((p) => progress(p * 0.25)), loadTextures((p) => progress(0.25 + p * 0.35))]);
@@ -43,13 +75,24 @@ export class City {
     G.scene.add(greenery);
     G.scene.add(await buildClutter(world));
     await buildScenery(world);
+    G.scene.add(buildStreets(world));
     greenery.userData.hedges();
     tidy(world);
+    holdStairs(world);
+    G.scene.add(buildLife(world));
     G.scene.add(stopFaces(world));
     tuneTrees();
+    G.field.settle();
+    world.facades.cells = world.facades.map.image.data; // the same bytes the graphics card reads: millions of windows need no second list
     progress(0.95);
     await breathe();
+    if (/low/.test(G.settings.quality)) await halve();
     for (const m of G.ranged) m.userData.box = box.setFromObject(m).clone();
+    // From here on everything stands where it stands: what was only needed to find the places goes.
+    world.settle();
+    world.facades.settle();
+    for (const g of G.scene.children) if (STILL.has(g.name)) releaseTree(g);
+    for (const u of [U.uLampMap, U.uHeadMap, U.uHeightMap]) releaseTexture(u.value);
     progress(1);
   }
 
@@ -64,7 +107,18 @@ export class City {
       season(G.sky.date);
       tuneTrees();
       const k = detail();
-      for (const m of G.ranged) m.visible = m.userData.box.clampPoint(eye, near).distanceTo(eye) < m.userData.range * k;
+      // Each is asked again once one has come far enough for the answer to change.
+      this.way += this.eye.distanceTo(eye);
+      this.eye.copy(eye);
+      if (k !== this.k) this.way += 1e5;
+      this.k = k;
+      for (const m of G.ranged) {
+        const u = m.userData;
+        if (this.way < u.due) continue;
+        const spare = u.box.clampPoint(eye, near).distanceTo(eye) - u.range * k;
+        m.visible = spare < 0;
+        u.due = this.way + Math.abs(spare);
+      }
     }
     updateLandmarks(dt);
     updateGreenery(dt);

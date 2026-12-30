@@ -2,6 +2,9 @@
 import { clamp } from '../core/g.js';
 import { inCity } from './bounds.js';
 import { unpack } from './unpack.js';
+import { LEVELS } from '../data/levels.js';
+import { storeys } from './liferules.js';
+import { Blocks, firstBytes } from './blocks.js';
 
 const get = async (name, kind = 'arrayBuffer') => {
   const r = await fetch(new URL(`../../data/world/${name}`, import.meta.url));
@@ -9,6 +12,16 @@ const get = async (name, kind = 'arrayBuffer') => {
   const data = await r[kind]();
   return kind === 'arrayBuffer' ? unpack(data) : data;
 };
+
+/** The surface pictures unpacked by a worker, or null where there is none. */
+const beside = (names, w, h, strip) => new Promise((done) => {
+  if (typeof Worker !== 'function') return done(null);
+  const worker = new Worker(new URL('./surface-worker.js', import.meta.url), { type: 'module' });
+  const end = (v) => (worker.terminate(), done(v));
+  worker.onmessage = ({ data }) => end(typeof data === 'string' ? null : data);
+  worker.onerror = () => end(null);
+  worker.postMessage({ urls: names.map((n) => new URL(`../../data/world/${n}`, import.meta.url).href), w, h, strip });
+});
 
 export const SURF = { asphalt: 0, walk: 1, service: 2, paved: 3, rail: 4, pitch: 5, lawn: 6, concrete: 7, apron: 8, yard: 9, building: 10, crop: 11, soil: 12, track: 13 };
 
@@ -31,8 +44,12 @@ export class World {
     const names = ['terrain.bin', 'ground.bin', 'roofs.bin', 'kerbs.bin', 'horizon.bin'];
     let done = 0;
     const tick = (v) => (progress(++done / 9), v);
+    // The surface takes longest: it is unpacked while the rest still comes in.
+    const plan = get('world.json', 'json').then(tick);
+    const surface = plan.then(({ meta }) => this.readSurface(meta));
+    surface.catch(() => {});
     const [meta, buildings, beyond, ...bins] = await Promise.all([
-      get('world.json', 'json').then(tick),
+      plan,
       get('buildings.json', 'json').then(tick),
       get('outskirts.json', 'json').then(tick),
       ...names.map((n) => get(n).then(tick)),
@@ -41,6 +58,7 @@ export class World {
     this.beyond = beyond;
     [this.terrainBin, this.groundBin, this.roofsBin, this.kerbsBin, this.horizonBin] = bins;
     const m = this.meta;
+    m.lift[SURF.walk] = 0.18; // the kerb height the building rules ask for; the survey has 14 cm
     [this.x0, this.z0, this.x1, this.z1] = m.rect;
     this.pad = m.pad;
     this.cell = m.cell;
@@ -48,7 +66,7 @@ export class World {
     const cm = new Int16Array(this.terrainBin);
     this.H = Float32Array.from(cm, (v) => v / 100);
     this.level(4245.1, 1091.6, 78, 100);
-    await this.readSurface().then(tick);
+    await surface.then(tick);
     this.readBuildings(buildings);
     this.solid = new Solid(this);
     this.readGraph();
@@ -121,19 +139,20 @@ export class World {
   }
 
   /** One byte per square metre, stored as pictures of `strip` rows each. */
-  async readSurface() {
-    const { strip } = this.meta;
-    this.sw = this.x1 - this.x0;
-    this.sh = this.z1 - this.z0;
+  async readSurface({ strip, rect: [x0, z0, x1, z1] }) {
+    this.sw = x1 - x0;
+    this.sh = z1 - z0;
+    const names = Array.from({ length: Math.ceil(this.sh / strip) }, (_, k) => `surface_${k}.png`);
+    this.surf = await beside(names, this.sw, this.sh, strip);
+    if (this.surf) return;
     this.surf = new Uint8Array(this.sw * this.sh);
     const c = new OffscreenCanvas(this.sw, strip);
     const x = c.getContext('2d', { willReadFrequently: true });
-    const files = Array.from({ length: Math.ceil(this.sh / strip) }, (_, k) => get(`surface_${k}.png`, 'blob'));
+    const files = names.map((n) => get(n, 'blob'));
     for (let k = 0; k < files.length; k++) {
       const img = await createImageBitmap(await files[k], { colorSpaceConversion: 'none' });
       x.drawImage(img, 0, 0);
-      const d = x.getImageData(0, 0, this.sw, img.height).data;
-      for (let i = 0, o = k * strip * this.sw; i < d.length; i += 4) this.surf[o++] = d[i];
+      firstBytes(x.getImageData(0, 0, this.sw, img.height).data, this.surf, k * strip * this.sw);
       img.close();
     }
   }
@@ -158,7 +177,12 @@ export class World {
   surface(x, z) {
     const i = Math.floor(x - this.x0);
     const j = Math.floor(z - this.z0);
-    return i < 0 || j < 0 || i >= this.sw || j >= this.sh ? SURF.yard : this.surf[j * this.sw + i];
+    return i < 0 || j < 0 || i >= this.sw || j >= this.sh ? SURF.yard : this.surf ? this.surf[j * this.sw + i] : this.blocks.get(i, j);
+  }
+  /** The city is built, nobody paints on its surfaces any more: 82 MB become 18. */
+  settle() {
+    this.blocks = new Blocks(this.surf, this.sw, this.sh);
+    this.surf = null;
   }
 
   /** Bridges and the slabs over the underpass, as strips with their own height. */
@@ -214,7 +238,8 @@ export class World {
     for (const f of over.floors) {
       if (x < f.x0 || x > f.x1 || z < f.z0 || z > f.z1 || (f.indoors && y === 1e9)) continue;
       const h = f.at(x, z);
-      if (h !== null && h > best && h <= y + 0.7) best = h;
+      // A ramp is taken at speed: a wheel may find itself well up it within one frame.
+      if (h !== null && h > best && h <= y + (f.step ?? 0.7)) best = h;
     }
     return best;
   }
@@ -310,7 +335,8 @@ export class World {
       let style = styles[r[at.style]] ?? r[at.style];
       // Nobody trades from a brick shell.
       if (shops && style === 'construction') style = 'newapart';
-      const levels = r[at.levels];
+      const was = r[at.levels];
+      const levels = storeys(was, LEVELS[id], shops);
       // The file holds the lowest and highest ground along the walls. Shops need a level door, homes sit a step above.
       let floor = r[at.top] / 100 + (style === 'canopy' ? 0 : 0.18);
       if (shops) {
@@ -324,7 +350,7 @@ export class World {
       const storey = STOREY[style] ?? 2.9;
       const ground = shops ? 3.6 : storey;
       return {
-        id, pts, n, style, levels, shops, floor, storey, ground,
+        id, pts, n, style, levels, was, shops, floor, storey, ground,
         /** lowest ground at the walls, height of the eaves */
         base: r[at.base] / 100,
         top: floor + ground + storey * (levels - 1),
@@ -359,6 +385,8 @@ export class World {
         cls: this.meta.classes[cls] ?? cls,
         oneway: !!(flags & 1), link: !!(flags & 2), bridge: !!(flags & 4), tunnel: !!(flags & 8), round: !!(flags & 16),
       };
+      r.box = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const p of pts) (r.box[0] = Math.min(r.box[0], p.x)), (r.box[1] = Math.min(r.box[1], p.z)), (r.box[2] = Math.max(r.box[2], p.x)), (r.box[3] = Math.max(r.box[3], p.z));
       this.out[a].push({ road: r, dir: 1, to: b });
       if (!r.oneway) this.out[b].push({ road: r, dir: -1, to: a });
       return r;
@@ -400,13 +428,17 @@ export class World {
   /** Nearest road point: {road, s, d, x, z, tx, tz} or null when nothing is within about 60 m. */
   nearestRoad(x, z, filter) {
     let best = null;
+    let bp = null, bq = null, bt = 0;
     let bd = 1e9;
     for (let j = -1; j <= 1; j++)
       for (let i = -1; i <= 1; i++) {
         const set = this.roadGrid.get(gridKey(x + i * 50, z + j * 50));
         if (!set) continue;
         for (const r of set) {
-          if (filter && !filter(r)) continue;
+          // Farther off than what is found already, all of it: most roads of a cell are.
+          const c = r.box;
+          const bx = Math.max(c[0] - x, 0, x - c[2]), bz = Math.max(c[1] - z, 0, z - c[3]);
+          if (bx * bx + bz * bz > bd + 1e-6 || (filter && !filter(r))) continue;
           for (let k = 1; k < r.pts.length; k++) {
             const p = r.pts[k - 1];
             const q = r.pts[k];
@@ -420,13 +452,17 @@ export class World {
             const d = (x - qx) ** 2 + (z - qz) ** 2;
             if (d < bd) {
               bd = d;
-              best = { road: r, s: p.s + t, d: 0, x: qx, z: qz, tx, tz };
+              best = r;
+              bp = p;
+              bq = q;
+              bt = t;
             }
           }
         }
       }
-    if (best) best.d = Math.sqrt(bd);
-    return best;
+    if (!best) return null;
+    const L = bq.s - bp.s, tx = (bq.x - bp.x) / L, tz = (bq.z - bp.z) / L;
+    return { road: best, s: bp.s + bt, d: Math.sqrt(bd), x: bp.x + tx * bt, z: bp.z + tz * bt, tx, tz };
   }
 
   /** Driving route between two points along the graph (A*), as a list of {road, dir}. */

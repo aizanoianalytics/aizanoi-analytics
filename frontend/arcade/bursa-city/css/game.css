@@ -98,6 +98,7 @@ body:has(.touch:not([hidden])) .bc-hud-captions { padding-right: 48px; }
 body:has(.touch:not([hidden])) .bc-hud-help { -webkit-line-clamp: 4; }
 body:has(.touch:not([hidden])) .bc-hud-choice button { min-height: 40px; }
 @media (orientation: portrait) {
+  .touch-top { top: 166px; }
   body:has(.touch:not([hidden])) .bc-hud-drive { grid-area: drive; align-items: flex-end; transform: translateY(-270px); }
   body:has(.touch:not([hidden])) .bc-hud-captions { padding-right: 0; margin-bottom: 116px; }
 }

@@ -6,7 +6,9 @@ import { Camera } from './core/camera.js';
 import './gfx/shading.js';
 import { Sky } from './gfx/sky.js';
 import { Post } from './gfx/post.js';
+import { firstQuality } from './gfx/tempo.js';
 import { marker, pointer, updateMarkers } from './gfx/marker.js';
+import { updateRoadline } from './gfx/roadline.js';
 import { City } from './world/index.js';
 import { Models } from './veh/models.js';
 import { Vehicles } from './veh/vehicles.js';
@@ -14,6 +16,7 @@ import { Peds } from './char/peds.js';
 import { Player } from './char/player.js';
 import { Fx } from './gfx/fx.js';
 import { CarLights } from './gfx/carlights.js';
+import { Contact } from './gfx/contact.js';
 import { Cockpit } from './veh/cockpit.js';
 import { installState } from './game/state.js';
 import { buildPlaces, district, street } from './game/places.js';
@@ -30,9 +33,20 @@ import { Missions } from './game/runner.js';
 import { installActivities } from './game/activities.js';
 import { installShops } from './game/shops.js';
 import { installCollect } from './game/collect.js';
+import { discover, installDiscover } from './game/discover.js';
 import { installAchievements } from './game/achievements.js';
 import { installTips } from './game/tips.js';
+import { installEncounters } from './game/encounters.js';
 import { updateLimits } from './game/limits.js';
+import { installStunts } from './game/stunts.js';
+import { installCarLife } from './game/carlife.js';
+import { installStreetRace } from './game/streetrace.js';
+import { installBook } from './game/book.js';
+import { installDares } from './game/dares.js';
+import { installFares } from './game/fares.js';
+import { installLeisure } from './game/leisure.js';
+import { installPhotoMode } from './ui/photomode.js';
+import { installHelpCard } from './ui/helpcard.js';
 
 const canvas = document.getElementById('view');
 const bar = document.getElementById('boot-bar');
@@ -56,6 +70,15 @@ const step = (share, text) => {
   return new Promise((r) => setTimeout(r));
 };
 
+function device(renderer) {
+  const gl = renderer.getContext();
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return {
+    coarse: matchMedia('(pointer: coarse)').matches, memory: navigator.deviceMemory, cores: navigator.hardwareConcurrency,
+    gpu: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)),
+  };
+}
+
 async function boot() {
   installState();
   if (query.has('q')) Object.assign(G.settings, { quality: query.get('q'), picked: true });
@@ -63,6 +86,7 @@ async function boot() {
   G.paused = false;
   G.input = new Input(canvas);
   const renderer = (G.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }));
+  if (!G.settings.picked) G.settings.quality = firstQuality(device(renderer));
   renderer.info.autoReset = false;
   renderer.debug.checkShaderErrors = G.debug; // asking costs seconds
   renderer.toneMapping = THREE.NoToneMapping;
@@ -82,6 +106,7 @@ async function boot() {
   await step(0.72, 'Parking the cars');
   await Models.load();
   G.vehicles = new Vehicles();
+  installDiscover();
   await step(0.82, 'Waking the neighbours');
   await Peds.load();
   G.peds = new Peds();
@@ -89,6 +114,7 @@ async function boot() {
   G.combat = new Combat();
   G.fx = new Fx();
   G.carLights = new CarLights();
+  G.contact = new Contact();
   G.cockpit = new Cockpit();
   G.post = new Post();
   G.marker = marker;
@@ -112,7 +138,7 @@ async function boot() {
   await G.post.warm();
   await step(1);
   if (LOOK) G.lookMode = true;
-  else if (query.has('play')) play(() => G.newGame());
+  else if (query.has('play')) play(() => G.newGame({ roam: query.has('roam') }));
   else G.menu.title();
   requestAnimationFrame((now) => {
     last = now;
@@ -141,6 +167,16 @@ function people(world) {
   installCollect();
   installAchievements();
   installTips();
+  installEncounters();
+  installStunts();
+  installCarLife();
+  installStreetRace();
+  installBook();
+  installFares();
+  installDares();
+  installLeisure();
+  installPhotoMode();
+  installHelpCard();
   rules();
 }
 
@@ -249,7 +285,7 @@ function rules() {
   addEventListener('pagehide', () => quiet() && G.save(0));
   G.on('wantPause', () => {
     const { player, phone, shops, police } = G;
-    if (G.paused || switching || G.map.isOpen || G.mode === 'title') return;
+    if (G.photomode?.on || G.paused || switching || G.map.isOpen || G.mode === 'title') return;
     if (G.incident || police.booking || player.health <= 0 || phone?.shown || shops?.active) return;
     G.menu.pause();
   });
@@ -378,13 +414,14 @@ function keys() {
   if (G.mode !== 'play' || G.paused || G.map.isOpen || switching) return;
   if (G.player.health <= 0 || G.police.booking) return void (G.phone.shown && G.phone.close());
   if (i.hit('pause') && !G.phone.shown && !G.shops.active) return G.menu.pause();
+  if (i.hit('photo') && G.photomode.open()) return;
   if (i.hit('map') && !G.phone.shown) G.map.open();
   if (i.hit('switch') && !G.phone.shown && !G.shops.active) void G.switchChar();
 }
 
 /** "F  Get in" beside a car, unless the bus or a mission has something to say. */
 function hints() {
-  if (G.frame % 8 || G.transit.hint) return;
+  if (G.frame % 8 || G.transit.hint || G.encounters.hint || G.race.hint || G.fares.hint || G.dares.hint || G.leisure.hint) return;
   const p = G.player;
   let text = '';
   if (p.free && p.state === 'foot' && !p.vehicle && !p.boarding) {
@@ -404,10 +441,13 @@ function simulate(dt) {
     keys();
     if (G.paused) return;
     G.tips.update();
+    G.carlife.update(dt);
     G.missions.update(dt);
+    G.encounters.update(dt);
     G.activities.update(dt);
     G.shops.update(dt);
     G.collect.update(dt);
+    discover();
     G.achievements.update?.(dt);
     G.player.update(dt);
     updateLimits();
@@ -416,15 +456,25 @@ function simulate(dt) {
   }
   G.traffic.update(dt);
   G.vehicles.update(dt);
+  if (G.mode !== 'title' && !LOOK) {
+    G.stunts.update(dt);
+    G.race.update(dt);
+    G.fares.update(dt);
+    G.dares.update(dt);
+    G.leisure.update(dt);
+    G.book.update();
+  }
   if (!G.lookMode) G.cam.update(dt);
   G.transit.update(dt);
   G.peds.update(dt);
   G.sky.update(dt);
   G.fx.update(dt);
   G.carLights.update(dt);
+  G.contact.update();
   G.cockpit.update(dt);
   G.city.update(dt);
   updateMarkers();
+  updateRoadline();
   if (G.mode === 'title' || LOOK) return;
   hints();
   const fx = G.post.fx;
@@ -443,7 +493,8 @@ function frame(now) {
   requestAnimationFrame(frame);
   const ms = now - last;
   last = now;
-  const dt = clamp(ms / 1000, 0.001, 0.05); // never 0: speeds are measured by dividing by it
+  let dt = clamp(ms / 1000, 0.001, 0.05); // never 0: speeds are measured by dividing by it
+  if (!G.paused && G.mode === 'play' && G.combat) dt *= G.combat.slow(dt) * G.stunts.slow(dt);
   G.dt = dt;
   G.input.update(dt);
   if (!G.paused) {
@@ -452,6 +503,7 @@ function frame(now) {
   }
   try {
     simulate(dt);
+    if (G.photomode?.on) G.photomode.update(dt);
     G.phone.update(dt);
     G.map.update?.(dt);
     G.ui.update(dt);

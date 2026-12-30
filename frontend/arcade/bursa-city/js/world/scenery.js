@@ -5,10 +5,13 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G, seeded, dist2, clamp } from '../core/g.js';
 import { patch } from '../gfx/shading.js';
+import { FADE } from '../gfx/props.js';
 import { SURF, along } from './data.js';
 import { inCity } from './bounds.js';
 import { hedgeKind } from './furniture.js';
 import { signBox } from './buildings.js';
+import { glazed } from './dressing.js';
+import { jutAt } from './streetrules.js';
 
 const MODEL_DIR = new URL('../../data/models/city/', import.meta.url);
 const TEX_DIR = new URL('../../data/tex/city/', import.meta.url);
@@ -180,7 +183,7 @@ function makeAtlasTex(srgb) {
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.magFilter = THREE.LinearFilter;
-  t.anisotropy = G.settings?.quality === 'low' ? 2 : 8;
+  t.anisotropy = /low/.test(G.settings?.quality) ? 2 : 8;
   return t;
 }
 
@@ -206,7 +209,7 @@ function createSceneryMaterial(colMap, norMap, armMap) {
   return patch(mat, {
     key: 'city-scenery-atlas-v1',
     vertex: 'attribute vec2 extra; varying vec2 vScenExtra;',
-    fragment: 'varying vec2 vScenExtra;',
+    fragment: 'varying vec2 vScenExtra; uniform vec4 uClear;',
     vs: {
       '-color_vertex': /* glsl */ `
 vColor = vec3(1.);
@@ -219,6 +222,7 @@ vColor = vec3(1.);
 vScenExtra = extra;`,
     },
     fs: {
+      '-map_fragment': `${FADE}\n#include <map_fragment>`,
       lights_physical_fragment: 'bcAO *= mix(.35, 1., texture2D(roughnessMap, vRoughnessMapUv).r);',
       emissivemap_fragment: 'totalEmissiveRadiance += diffuseColor.rgb * vScenExtra.y * uLamp.x * 5.5;',
     },
@@ -529,6 +533,9 @@ class SpatialGuard {
 
 /* ---------- placement helpers ---------- */
 
+/** How far the wall beside a balcony steps out, to its right (side > 0) or left. */
+const jutBeside = (p, side) => jutAt(p.runs, p.k + (side > 0 ? 1 : -1));
+
 function besideRoad(world, road, s, d, side = 1) {
   const [x0, z0, tx, tz] = along(road, s);
   for (const more of [0, 0.65, 1.35]) {
@@ -577,6 +584,8 @@ function buildingAxis(b) {
  */
 export function placeScenery(world, field, rng = seeded(2026), { record = false, guard: extGuard = null } = {}) {
   const guard = extGuard ?? new SpatialGuard(world);
+  // Each part goes on with dice of its own, from where the common ones lay: a change in one leaves the others alone.
+  const next = (skip) => (rng = seeded(2026, skip));
   const counts = Object.fromEntries(Object.keys(SCENERY_KINDS).map((k) => [k, 0]));
   const items = record ? [] : null;
   let total = 0;
@@ -611,7 +620,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
     const older = OLD_STYLES.has(b.style);
     // Air conditioner outdoor unit beside ~15% of balcony bays (~2.68 balconies/flat -> about a third of flats).
     const doAc = RES_STYLES.has(b.style) && rng() < 0.15;
-    const isOpen = p.kind !== 'closed';
+    const isOpen = !glazed(p);
     const dishChance = b.style === 'coop' ? 0.08 : b.style === 'house' ? 0.08 : b.style === 'apart' ? 0.05 : 0.005;
     const doDish = isOpen && rng() < dishChance;
     const doAwn = isOpen && older && rng() < 0.032;
@@ -624,7 +633,8 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
       const ax = p.x + fz * side + fx * 0.06;
       const az = p.z - fx * side + fz * 0.06;
       if (!guard.onRoad(ax, az) && pointInPoly(b.pts, b.n, ax + (fz * Math.sign(side)) * 0.45 - fx * 0.25, az - (fx * Math.sign(side)) * 0.45 - fz * 0.25) && world.surface(ax + fx * 0.5, az + fz * 0.5) !== SURF.building && !guard.nearDoor(ax, az, 1.15)) {
-        emit('aircon_unit', ax, y + 1.42, az, a, 1, 1, 1, null, 'facade');
+        const out = jutBeside(p, side);
+        emit('aircon_unit', ax + fx * out, y + 1.42, az + fz * out, a, 1, 1, 1, null, 'facade');
       }
     }
     if (doDish) {
@@ -648,6 +658,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
   }
 
   // Air conditioners on residential/commercial walls without balconies (~1/3 of flats without balconies).
+  next(988397);
   for (const w of world.facades?.walls ?? []) {
     const b = w.b;
     if (balconyBldgs.has(b.id)) continue;
@@ -662,8 +673,9 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
       for (let k = 0; k < bays; k += step) {
         if (rng() >= 0.30) continue;
         const t = (k + 0.35 + rng() * 0.3) / bays;
-        const ax = w.ax + (w.bx - w.ax) * t + w.nx * 0.06;
-        const az = w.az + (w.bz - w.az) * t + w.nz * 0.06;
+        const out = 0.06 + jutAt(w.runs, t * bays);
+        const ax = w.ax + (w.bx - w.ax) * t + w.nx * out;
+        const az = w.az + (w.bz - w.az) * t + w.nz * out;
         if (guard.onRoad(ax, az) || world.surface(ax + w.nx * 0.6, az + w.nz * 0.6) === SURF.building || guard.nearDoor(ax, az, 1.15)) continue;
         emit('aircon_unit', ax, y, az, heading, 1, 1, 1, null, 'facade');
       }
@@ -671,6 +683,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
   }
 
   /* 2. Roofs: solar water heaters, brick chimneys, flue pipes & rooftop dishes on older blocks. */
+  next(1008114);
   for (const b of world.buildings ?? []) {
     if (b.own || !inCity(b.x, b.z, 15)) continue;
     if (!['coop', 'apart', 'house', 'school'].includes(b.style)) continue;
@@ -788,6 +801,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
   }
 
   /* 4. Rubbish containers in pairs at kerbs. */
+  next(1513644);
   const binSpots = world.bins ?? [];
   for (let i = 0; i < binSpots.length; i++) {
     const [bx, bz, a] = binSpots[i];
@@ -837,6 +851,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
   }
 
   /* 5. Shops: awnings, bollards, bins, café sets and plastic chairs. */
+  next(1514828);
   const FOOD_SHOPS = new Set(['grocer', 'greengrocer', 'bakery', 'butcher', 'patisserie', 'cafe', 'tea', 'florist', 'kebab', 'pide']);
   const CAFE_SHOPS = new Set(['cafe', 'tea', 'patisserie', 'kebab', 'pide']);
 
@@ -947,6 +962,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
   }
 
   /* 6. Parks & Playgrounds: benches, picnic tables, slide, swings, outdoor gym, park lamps. */
+  next(1539205);
   const parks = (world.pois ?? []).filter((p) => /leisure=park/i.test(p[1])).map((p) => ({ name: p[0], x: p[2], z: p[3] }));
   const isNearPark = (x, z, r = 68) => parks.some((pk) => dist2(x, z, pk.x, pk.z) < r * r);
 
@@ -1011,11 +1027,12 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
   for (const [bx, bz, ba] of world.benches ?? []) {
     if (!inCity(bx, bz, 15)) continue;
     if (!guard.groundClear(bx, bz, 0.62, { doorPad: 1.4, bldgPad: 0.35, solidPad: 0.45 })) continue;
-    const { y } = emitGround('park_bench', bx, bz, ba, { sx: 1.32, sy: 1.0, sz: 1.05, r: 0.65, postR: 0.55, postH: 0.9, markR: 0.9 });
+    const { y } = emitGround('park_bench', bx, bz, ba, { sx: 1.32, sy: 0.7, sz: 1.05, r: 0.65, postR: 0.55, postH: 0.9, markR: 0.9 });
     (world.seats ??= []).push({ x: bx - Math.sin(ba) * 0.1, y, z: bz - Math.cos(ba) * 0.1, heading: ba, gap: 0.35, open: true });
   }
 
   // 6c. Full park furnishing across all 45 Nilufer parks: picnic tables, benches, outdoor gym, park lamps, extra playgrounds.
+  next(1539647);
   const PARK_SURFS = new Set([SURF.lawn, SURF.yard, SURF.paved, SURF.walk]);
   const LAWN_SURFS = new Set([SURF.lawn, SURF.yard]);
   for (const pk of parks) {
@@ -1100,7 +1117,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
         const z = pk.z + Math.sin(a) * rad;
         if (guard.groundClear(x, z, 0.9, { allow: PARK_SURFS, doorPad: 1.5, bldgPad: 0.8, solidPad: 0.7 })) {
           const yaw = Math.atan2(pk.x - x, pk.z - z) + (rng() - 0.5) * 0.5;
-          const { y } = emitGround('park_bench', x, z, yaw, { sx: 1.32, sy: 1.0, sz: 1.05, r: 0.8, postR: 0.55, postH: 0.9, markR: 1.5 });
+          const { y } = emitGround('park_bench', x, z, yaw, { sx: 1.32, sy: 0.7, sz: 1.05, r: 0.8, postR: 0.55, postH: 0.9, markR: 1.5 });
           (world.seats ??= []).push({ x: x - Math.sin(yaw) * 0.1, y, z: z - Math.cos(yaw) * 0.1, heading: yaw, gap: 0.35, open: true });
           // Small trash can beside ~35% of park benches.
           if (rng() < 0.35) {
@@ -1133,6 +1150,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
   }
 
   /* 7. Hedges at yard edges (OSM hedge lines + apartment garden boundaries). */
+  next(1545126);
   const YARD_SURFS = new Set([SURF.lawn, SURF.yard, SURF.walk, SURF.paved]);
   for (const [kind, pts] of world.walls ?? []) {
     if (kind !== 3) continue;
@@ -1174,6 +1192,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
   }
 
   // Extra trimmed garden hedges along residential site yard edges bordering pavements.
+  next(1557076);
   for (const b of world.buildings ?? []) {
     if (!RES_STYLES.has(b.style) || !inCity(b.x, b.z, 20) || rng() > 0.34) continue;
     const i = Math.floor(rng() * b.n);
@@ -1210,6 +1229,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
   }
 
   /* 8. Street animals in small numbers: cats, dogs, pigeons. */
+  next(1581438);
   // 8a. Turkish street cats (~80): near cafés, bakeries, grocers, park edges & apartment gardens.
   const catSpots = [];
   for (const s of world.shops ?? []) {
@@ -1245,6 +1265,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
   }
 
   // 8b. Street dogs (~42): parks, mosque courtyards, quiet residential corners.
+  next(1583864);
   const dogSpots = [];
   for (const pk of parks) {
     if (dogSpots.length >= 36 || rng() > 0.78) continue;
@@ -1284,6 +1305,7 @@ export function placeScenery(world, field, rng = seeded(2026), { record = false,
   }
 
   // 8c. Rock pigeons (~24 small flocks of 2-4 birds): mosque courtyards, parks, paved squares.
+  next(1584333);
   const pigeonHubs = [
     ...(world.pois ?? []).filter((p) => /place_of_worship|marketplace|leisure=park/i.test(p[1])).map((p) => [p[2], p[3]]),
   ];

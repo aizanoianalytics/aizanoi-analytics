@@ -86,3 +86,10 @@ script or style and requests nothing off-origin.
 - Not verified here: real gameplay in a browser on this host (the game needs WebGL 2 and
   about 92 MB of assets), real phones and tablets, Firefox and Safari. The supplier's own
   report covers Chromium on Windows 11.
+
+## After the import
+
+By the owner's decision of 30 December 2026 the game is developed in this repository. The
+folder is no longer replaced as a whole and its files may be edited; the supplier manifest
+above describes the import commit, not the present state. New third-party work is listed in
+`docs/BURSA_CITY_SOURCES.md` and, when it ships, in `data/credits.json`.

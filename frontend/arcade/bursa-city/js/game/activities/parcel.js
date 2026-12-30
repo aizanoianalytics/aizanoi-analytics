@@ -1,4 +1,4 @@
-import { chapter, isKerem } from './locations.js';
+import { isKerem } from './locations.js';
 
 export const routes = [
   {
@@ -43,7 +43,7 @@ export const routes = [
 
 export default {
   id: 'parcel', title: 'Signed For', place: 'warehouse', brief: 'Accept a four-stop parcel route west, east or out to the villages and confirm each scooter delivery.',
-  unlock: () => isKerem() && chapter(1),
+  unlock: () => isKerem(),
   async run(a) {
     const pick = routes[await a.choose('Semt Kurye · Select parcel route',
       routes.map((r) => `${r.name} · 4 parcels · ${r.reward.toLocaleString('en-US')} TL`))];

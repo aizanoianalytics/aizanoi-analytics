@@ -134,3 +134,4 @@ label.bc-menu-row { display: flex; align-items: center; gap: 12px; justify-conte
 @media (prefers-reduced-motion: reduce) {
   .bc-menu-layer *, .bc-map-panel * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+.bc-menu-title .bc-menu-nav small { display: block; margin-top: 2px; color: var(--bc-soft, #c6d4df); font-weight: 500; }

@@ -164,6 +164,19 @@ function railed(a, b, mouths) {
   return out;
 }
 
+/**
+ * Makes the handrails of the stairs hold whoever leans on them. In steps, so that nobody is stopped by the height of the
+ * upper end; after everything else has found its place, which must not change by it.
+ */
+export function holdStairs(world) {
+  const PARTS = 8;
+  for (const [a, b] of world.handrails ?? [])
+    for (let i = 0; i < PARTS; i++) {
+      const [p, q] = [i, i + 1].map((k) => a.map((v, n) => v + ((b[n] - v) * k) / PARTS));
+      world.solid.addSeg(p[0], p[2], q[0], q[2], b[1] - 1.4, Math.max(p[1], q[1]), 'stair-rail');
+    }
+}
+
 /** A length of green lattice railing from a to b, standing on a deck that is ya and yb high there. */
 function railing(world, m, a, b, ya, yb) {
   use(m, 'iron', 0x2f7b4a, 0.85);
@@ -350,6 +363,7 @@ function buildFootbridges(world, mats, parent, rng) {
           use(m, 'iron', 0x2f7b4a, 0.85);
           const a0 = [ex + ox, yTop + 0.9, ez + oz], a1 = [px + ox, yBot + 0.9, pz + oz];
           bar(m, a0, a1, 0.05, 0.05);
+          (world.handrails ??= []).push([a0, a1]);
           for (const t of [0, 0.5, 1]) {
             const qx = ex + (px - ex) * t + ox, qz = ez + (pz - ez) * t + oz;
             const yy = yTop + (yBot - yTop) * t;

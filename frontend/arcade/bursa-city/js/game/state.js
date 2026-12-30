@@ -13,7 +13,7 @@ const quality = ['lowest', 'low', 'medium', 'high', 'ultra'];
 const defaults = {
   quality: 'high', shadows: true, scale: 1, fov: 65, sens: 1, invertY: false,
   master: 1, music: 0.7, sfx: 0.9, radio: 0.7, voices: 1,
-  subtitles: true, blood: false, touch: 'auto',
+  subtitles: true, blood: false, roadline: true, aimhelp: false, touch: 'auto',
 };
 const volumes = ['master', 'music', 'sfx', 'radio', 'voices'];
 const number = (value, low = 0, high = Number.MAX_SAFE_INTEGER) =>
@@ -42,9 +42,10 @@ function settingsFrom(value) {
   const settings = { ...defaults };
   if (globalThis.matchMedia?.('(pointer: coarse)').matches) settings.quality = 'low';
   Object.defineProperty(settings, 'picked', { writable: true, value: quality.includes(saved.quality) });
-  for (const name of ['shadows', 'invertY', 'subtitles', 'blood']) {
+  for (const name of ['shadows', 'invertY', 'subtitles', 'blood', 'roadline']) {
     if (typeof saved[name] === 'boolean') settings[name] = saved[name];
   }
+  if (typeof saved.aimhelp === 'boolean') settings.aimhelp = saved.aimhelp;
   for (const name of volumes) if (number(saved[name], 0, 1)) settings[name] = saved[name];
   if (quality.includes(saved.quality)) settings.quality = saved.quality;
   if (number(saved.scale, 0.25, 3)) settings.scale = saved.scale;
@@ -66,11 +67,12 @@ function fresh() {
     const start = G.places?.[place];
     const { x, z } = position(start) ? start : { x: 0, z: 0 };
     const heading = Number.isFinite(start?.heading) ? start.heading : 0;
-    chars[id] = { x, z, heading, money: id === 'kerem' ? 2100 : 16000, health: 100, armor: 0,
+    chars[id] = { x, z, heading, money: id === 'kerem' ? 5000 : 16000, health: 100, armor: 0,
       weapons: { fists: { ammo: 0 } }, outfit: 'default' };
   }
-  // The first scene waits for Kerem by the front door, so he comes home along the path.
-  if (chars.kerem.x) Object.assign(chars.kerem, { x: chars.kerem.x + 6, z: chars.kerem.z + 0.8, heading: -Math.PI / 2 });
+  // The first scene waits for Kerem by the front door. He comes home along the pavement: the first picture shows the street,
+  // his house and the way to the door instead of a wall.
+  if (chars.kerem.x) Object.assign(chars.kerem, { x: chars.kerem.x + 21.9, z: chars.kerem.z + 1.5, heading: -0.62 });
   return {
     version, date: Date.UTC(2024, 4, 11), hour: 17.2, weather: 'fair', playtime: 0,
     char: 'kerem', chars, done: [], chapter: 1, unlocked: ['kerem'],
@@ -206,8 +208,15 @@ export function installState() {
     return state;
   }
 
-  G.newGame = () => {
-    const state = apply(fresh());
+  /** `roam`: both people and some money at once, a fine morning, and nobody waiting at the door. The story stays where it is. */
+  G.newGame = ({ roam = false } = {}) => {
+    const start = fresh();
+    if (roam) {
+      Object.assign(start, { hour: 9.5, weather: 'clear', unlocked: ['kerem', 'defne'], flags: { roam: true } });
+      start.chars.kerem.money = 15000;
+      start.chars.defne.money = 20000;
+    }
+    const state = apply(start);
     G.emit('newGame', { state });
     return state;
   };
@@ -242,6 +251,7 @@ export function installState() {
       Object.assign(state, { date: snapshot.date, hour: snapshot.hour, weather: snapshot.weather, playtime: snapshot.playtime });
       Object.assign(state.chars[state.char], char, { money });
       lastSavedAt = G.time;
+      G.emit('saved', { slot });
       return true;
     } catch (error) {
       storageError(error, 'the game');

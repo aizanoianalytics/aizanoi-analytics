@@ -11,6 +11,13 @@ const SODIUM = [1, 0.56, 0.2];
 const WHITE = [0.95, 0.86, 0.68];
 const PARK = [1, 0.8, 0.52];
 
+const LAMPS = { out: null, x0: 0, z0: 0 };
+/** How bright the lamps make the ground at a place, 0..1. */
+export function lampAt(x, z) {
+  const i = Math.floor((x - LAMPS.x0) / Q), j = Math.floor((z - LAMPS.z0) / Q);
+  return !LAMPS.out || i < 0 || j < 0 || i >= W || j >= H ? 0 : (LAMPS.out[(j * W + i) * 4] / 255) ** 2;
+}
+
 export function buildMaps(world) {
   const { x0, z0, x1, z1, pad } = world;
   W = Math.round((x1 - x0) / Q);
@@ -43,7 +50,7 @@ function lampMap(world) {
         const q = 1 - ((i - cx) ** 2 + (j - cz) ** 2) / (R * R);
         if (q <= 0) continue;
         const o = (j * W + i) * 3;
-        const p = q * q * power;
+        const p = q * q * q * power * 1.35; // round pools, with some dark between them
         light[o] += c[0] * p;
         light[o + 1] += c[1] * p;
         light[o + 2] += c[2] * p;
@@ -58,7 +65,7 @@ function lampMap(world) {
     const k = main ? 1.8 : 1.1;
     glow(x + Math.sin(a) * k, z + Math.cos(a) * k, main ? 24 : 18, main ? 0.85 : 0.62, SODIUM);
   }
-  for (const s of world.shops ?? []) glow(s.x + Math.sin(s.heading) * 1.5, s.z + Math.cos(s.heading) * 1.5, 8, 0.3, WHITE);
+  for (const s of world.shops ?? []) glow(s.x + Math.sin(s.heading) * 1.5, s.z + Math.cos(s.heading) * 1.5, 9.5, 0.42, WHITE);
   // The lamps under the roofs of the stations, along either line.
   for (const { pts } of world.lines ?? [])
     for (let i = 3; i < pts.length; i += 3) {
@@ -72,12 +79,13 @@ function lampMap(world) {
     }
 
   const shade = new Float32Array(W * H);
+  const { surf, sw } = world;
   for (let j = 0; j < H; j++)
     for (let i = 0; i < W; i++) {
-      const o = j * Q * world.sw + i * Q;
+      const o = j * Q * sw + i * Q;
       let n = 0;
-      for (let b = 0; b < Q; b++) for (let a = 0; a < Q; a++) if (world.surf[o + b * world.sw + a] === 10) n++;
-      shade[j * W + i] = n / (Q * Q);
+      for (let b = 0, q = o; b < Q; b++, q += sw) n += (surf[q] === 10) + (surf[q + 1] === 10) + (surf[q + 2] === 10);
+      if (n) shade[j * W + i] = n / (Q * Q);
     }
   blur(shade);
   blur(shade);
@@ -85,10 +93,15 @@ function lampMap(world) {
   for (let i = 0; i < W * H; i++) {
     // Where several lamps meet the light levels off but keeps its colour, instead of turning into a flat white patch.
     const m = Math.max(light[i * 3], light[i * 3 + 1], light[i * 3 + 2]);
-    const k3 = m > 0 ? (0.72 * (1 - Math.exp(-1.35 * m))) / m : 0;
-    for (let k = 0; k < 3; k++) out[i * 4 + k] = Math.sqrt(light[i * 3 + k] * k3) * 255;
-    out[i * 4 + 3] = 255 * (1 - 0.62 * Math.min(1, shade[i] * 1.15));
+    if (m > 0) {
+      const k3 = (0.72 * (1 - Math.exp(-1.35 * m))) / m;
+      for (let k = 0; k < 3; k++) out[i * 4 + k] = Math.sqrt(light[i * 3 + k] * k3) * 255;
+    }
+    out[i * 4 + 3] = shade[i] ? 255 * (1 - 0.62 * Math.min(1, shade[i] * 1.15)) : 255;
   }
+  LAMPS.out = out;
+  LAMPS.x0 = world.x0;
+  LAMPS.z0 = world.z0;
   const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat);
   t.minFilter = t.magFilter = THREE.LinearFilter;
   t.needsUpdate = true;
@@ -117,18 +130,25 @@ function headMap(world) {
 
 /** Mean of three neighbours, along and across. */
 function blur(a) {
-  const run = (n, m, along, across) => {
-    for (let k = 0; k < m; k++) {
-      let before = a[k * across];
-      let here = before;
-      for (let i = 0, o = k * across; i < n; i++, o += along) {
-        const after = i < n - 1 ? a[o + along] : here;
-        a[o] = (before + here + after) / 3;
-        before = here;
-        here = after;
-      }
+  for (let j = 0; j < H; j++) {
+    const e = (j + 1) * W;
+    let before = a[j * W], here = before;
+    for (let o = j * W; o < e; o++) {
+      const after = o + 1 < e ? a[o + 1] : here;
+      a[o] = (before + here + after) / 3;
+      before = here;
+      here = after;
     }
-  };
-  run(W, H, 1, W);
-  run(H, W, W, 1);
+  }
+  // Down the columns, but walked along the rows: jumping through memory would take five times as long.
+  const before = a.slice(0, W), here = a.slice(0, W);
+  for (let j = 0; j < H; j++) {
+    const o = j * W, last = j === H - 1;
+    for (let i = 0; i < W; i++) {
+      const after = last ? here[i] : a[o + W + i];
+      a[o + i] = (before[i] + here[i] + after) / 3;
+      before[i] = here[i];
+      here[i] = after;
+    }
+  }
 }

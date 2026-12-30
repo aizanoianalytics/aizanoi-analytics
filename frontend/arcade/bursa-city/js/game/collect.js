@@ -139,7 +139,7 @@ export class Collect {
     if (G.player.vehicle || G.missions?.active || G.activities?.active || G.shops?.active || G.phone?.shown) closest = null;
     if (closest && this.target !== closest) {
       G.ui?.help?.(closest.kind === 'cat' ? 'Look up toward the satellite dish. Camera or Interact to photograph.'
-        : `Interact to collect: ${types[closest.kind][0]}.`, 4);
+        : `Interact: Collect · ${types[closest.kind][0]}`, 4);
     }
     this.target = closest;
     if (!closest || this.pending) return;

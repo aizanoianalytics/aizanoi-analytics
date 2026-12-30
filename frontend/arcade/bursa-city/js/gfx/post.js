@@ -1,6 +1,10 @@
 /** Everything after the 3D picture: glow, exposure, film curve, colour, sharpening. Also keeps the frame rate up. */
 import * as THREE from '../vendor/three.module.min.js';
 import { G, clamp, lerp, damp } from '../core/g.js';
+import { darkAdapted, exposureFor } from './daylight.js';
+import { lampAt } from './maps.js';
+import { Bodies } from '../char/rig.js';
+import { Tempo } from './tempo.js';
 import { Look, Models } from '../veh/models.js';
 import { railLook } from '../game/transit/train.js';
 
@@ -47,15 +51,15 @@ export class Post {
     this.last = shader(
       {
         t: { value: null }, glow: { value: null }, px: vec2(), exposure: { value: 1 }, bloom: { value: 0.06 }, sharp: { value: 0.2 },
-        grade: { value: new THREE.Vector4(1, 1, 0, 0) }, time: { value: 0 }, tone: { value: new THREE.Vector3(1, 1, 1) },
+        grade: { value: new THREE.Vector4(1, 1, 0, 0) }, time: { value: 0 }, split: { value: 0.5 }, tone: { value: new THREE.Vector3(1, 1, 1) },
       },
       LAST,
     );
+    /** a filter of the photo mode: {sat, gamma, tone, split} */
+    this.look = null;
     /** grey 0..1 (dying), hurt 0..1, blur 0..1 (dizzy) */
     this.fx = { grey: 0, hurt: 0, blur: 0 };
-    this.auto = 1;
-    this.slow = 0;
-    this.ms = 16;
+    this.tempo = new Tempo();
     this.resize();
   }
 
@@ -70,7 +74,7 @@ export class Post {
     r.setSize(Math.round(w * out), Math.round(h * out), false);
     // Tablets and 4K screens would otherwise ask for eight million pixels.
     const cap = Math.sqrt((q === 'ultra' ? 5.2e6 : 2.3e6) / (w * h * out * out));
-    const k = Math.min(base * (G.settings.scale ?? 1) * this.auto, cap) * out;
+    const k = Math.min(base * (G.settings.scale ?? 1) * this.tempo.auto, cap) * out;
     const sw = Math.max(320, Math.round(w * k));
     const sh = Math.max(180, Math.round(h * k));
     G.camera.aspect = w / h;
@@ -96,7 +100,7 @@ export class Post {
     for (const k of G.field?.kinds.values() ?? [])
       for (const l of k.lods) {
         const id = `${l.material.uuid} ${l.receive} ${Object.keys(l.geometry.attributes).sort()}`;
-        if (l.mesh || seen.has(id)) continue;
+        if ((l.mesh && !l.cast) || seen.has(id)) continue;
         seen.add(id);
         const m = new THREE.InstancedMesh(l.geometry, l.material, 1);
         m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3), 3);
@@ -105,9 +109,11 @@ export class Post {
         if (l.depth) m.customDepthMaterial = l.depth;
         extras.add(m);
       }
+    // The clothes of everybody: handed over now, not one by one as they first come round a corner.
+    for (const id in Bodies) r.initTexture(Bodies[id].near.material.map);
     // The detailed houses and the first car on the road come later still.
     const speck = new THREE.PlaneGeometry(1, 1);
-    for (const mat of [G.mats?.walls, G.mats?.roofs]) if (mat) extras.add(Object.assign(new THREE.Mesh(speck, mat), { castShadow: true }));
+    for (const name of ['walls', 'roofs', 'plain', 'railing', 'fence', 'hedge', 'hedgetips']) if (G.mats?.[name]) extras.add(Object.assign(new THREE.Mesh(speck, G.mats[name]), { castShadow: true, receiveShadow: true }));
     const car = Object.keys(Models.list)[0];
     if (car) extras.add(new Look(car).group);
     const trains = ['metro_a', 'metro_b'].map((id) => railLook(extras, id, 0));
@@ -161,46 +167,53 @@ export class Post {
     }
     const u = last.uniforms;
     const night = G.sky?.night ?? 0;
-    const want = lerp(lerp(0.78, 0.98, G.sky?.now.cloud ?? 0), 2.1, night) * (G.covered ? 1.35 : 1);
+    const gold = G.sky?.gold ?? 0;
+    let want = exposureFor(night, G.sky?.now.cloud ?? 0, gold) * (G.covered ? 1.35 : 1);
+    if (night > 0.05) want *= this.adapt(night);
     this.exposure = damp(this.exposure ?? want, want, 1.2, dt || 0.016);
     u.t.value = this.main.texture;
     u.glow.value = chain[0]?.texture ?? null;
-    u.bloom.value = chain.length ? lerp(0.035, 0.085, night) : 0;
+    u.bloom.value = chain.length ? lerp(0.035 + gold * 0.02, 0.09, night) : 0;
     u.px.value.set(1 / this.main.width, 1 / this.main.height);
     u.exposure.value = this.exposure;
     u.sharp.value = this.main.width < r.domElement.width * 0.98 ? 0.35 : 0.16;
     u.time.value = G.time % 60;
     const { grey, hurt, blur } = this.fx;
-    u.grade.value.set(lerp(1.08, 0.94, night) * (1 - grey), lerp(1.05, 1.02, night), hurt, blur);
-    // Warm highlights by day, cool shadows by night.
-    u.tone.value.set(lerp(1.025, 0.97, night), 1, lerp(0.955, 1.06, night));
+    u.grade.value.set(lerp(1.08 + gold * 0.05, 1, night) * (1 - grey), lerp(1.05, 1.02, night), hurt, blur);
+    // Warm highlights by day, more so under a low sun; cool shadows by night.
+    u.tone.value.set(lerp(1.025, 0.97, night) + gold * 0.02, 1, lerp(0.955, 1.06, night) - gold * 0.05);
+    u.split.value = lerp(0.5 + gold * 0.5, 0.8, night);
+    // A filter of the photo mode goes on top.
+    if (this.look) {
+      const { sat, gamma, tone, split } = this.look;
+      u.grade.value.x *= sat;
+      u.grade.value.y *= gamma;
+      u.tone.value.set(u.tone.value.x * tone[0], u.tone.value.y * tone[1], u.tone.value.z * tone[2]);
+      u.split.value *= split;
+    }
     this.pass(last, null);
     r.autoClear = true;
     G.cockpit?.mirrors.render();
   }
 
-  /** Lowers the inner resolution when frames take too long and raises it again when there is room. */
+  /** The eye gets used to a road without lamps: looks at the ground here and some way ahead. */
+  adapt(night) {
+    const c = G.camera, e = c.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1;
+    let lamp = 0;
+    for (const d of [4, 14, 26]) lamp += lampAt(c.position.x - (e[8] / l) * d, c.position.z - (e[10] / l) * d) / 3;
+    return darkAdapted(night, lamp, G.sky.wet);
+  }
+
+  /** Lowers the inner resolution, then the quality, when frames take too long, and raises the resolution when there is room. */
   watch(ms) {
-    if (ms > 200 || document.hidden) return;
-    this.ms = damp(this.ms, ms, 1.5, ms / 1000);
-    this.slow += this.ms > 25 ? ms : this.ms < 17.4 ? -ms * 0.35 : -this.slow * 0.02;
-    const fewer = G.settings.picked ? null : { high: 'medium', medium: 'low', low: 'lowest' }[G.settings.quality];
-    if (this.slow > 1800 && fewer && this.auto <= (fewer === 'lowest' ? 0.55 : 0.75)) {
-      G.settings.quality = fewer;
-      this.auto = Math.min(1, this.auto + 0.2);
-      this.slow = 0;
-      G.emit('settings', G.settings);
-    } else if (this.slow > 1800 && this.auto > 0.55) {
-      this.auto = Math.max(0.55, this.auto - 0.1);
-      this.slow = 0;
-      this.resize();
-    } else if (this.slow < -9000) {
-      this.slow = 0;
-      if (this.auto < 1) {
-        this.auto = clamp(this.auto + 0.05, 0.55, 1);
-        this.resize();
-      }
-    }
+    if (document.hidden) return;
+    const { settings } = G;
+    const next = this.tempo.step(ms, settings.quality, settings.picked);
+    if (!next) return;
+    if (next.quality !== settings.quality) {
+      settings.quality = next.quality;
+      G.emit('settings', settings);
+    } else this.resize();
   }
 }
 
@@ -225,7 +238,7 @@ void main(){
   gl_FragColor = vec4(o / 16., 1.);
 }`;
 const LAST = /* glsl */ `
-uniform sampler2D t, glow; uniform vec2 px; uniform float exposure, bloom, sharp, time; uniform vec4 grade; uniform vec3 tone; varying vec2 vUv;
+uniform sampler2D t, glow; uniform vec2 px; uniform float exposure, bloom, sharp, time, split; uniform vec4 grade; uniform vec3 tone; varying vec2 vUv;
 float lum(vec3 c){ return dot(c, vec3(.2126, .7152, .0722)); }
 vec3 film(vec3 c){ // ACES fit by Hill
   c = mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777) * c;
@@ -243,7 +256,10 @@ void main(){
   c *= exposure * tone;
   float v = dot(q, q); c *= 1. - v * .42;
   c = film(c * 1.22);
-  float l = lum(c); c = mix(vec3(l), c, grade.x); c = pow(max(c, 0.), vec3(grade.y));
+  float l = lum(c);
+  // Shade a little cooler, light a little warmer: the two pull apart and the picture gains depth.
+  c *= mix(vec3(1.), mix(vec3(.95, 1., 1.07), vec3(1.025, 1., .96), smoothstep(.04, .55, l)), split);
+  c = mix(vec3(l), c, grade.x); c = pow(max(c, 0.), vec3(grade.y));
   c = mix(c, vec3(l * .9, l * .12, l * .1), clamp(grade.z * smoothstep(.12, .5, v) * 1.6, 0., .85));
   c = mix(c * 12.92, 1.055 * pow(max(c, 0.), vec3(1. / 2.4)) - .055, step(.0031308, c));
   float d = fract(52.9829189 * fract(dot(gl_FragCoord.xy + time * 5.588, vec2(.06711056, .00583715)))) - .5;

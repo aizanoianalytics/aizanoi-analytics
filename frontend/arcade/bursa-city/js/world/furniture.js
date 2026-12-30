@@ -161,6 +161,19 @@ function balconies(kind, plain, railing) {
     use(m, 'plain', 0xb8b2a6).box(0, 2.52, DEEP / 2, BALCONY + 0.06, 0.12, DEEP + 0.06, '-z');
   }]]);
 
+  // The later fashion: sheets of clear glass from the parapet to the slab above, which slide and fold away.
+  kind('balcony_cam', 260, [[plain, (m) => {
+    slab(m);
+    use(m, 'paint', 0xffffff, 0.94);
+    m.box(0, 0.42, DEEP - 0.06, BALCONY, 0.86, 0.12, '-y');
+    for (const x of [-1, 1]) m.box(x * (BALCONY / 2 - 0.06), 0.42, DEEP / 2 - 0.06, 0.12, 0.86, DEEP - 0.12, '-y-z');
+    use(m, 'glass', 0x6c7b80).box(0, 1.68, DEEP / 2 - 0.05, BALCONY - 0.1, 1.6, DEEP - 0.1, '-y-z+y');
+    use(m, 'steel', 0xc2c5c8);
+    for (const y of [0.88, 2.5]) m.box(0, y, DEEP / 2, BALCONY + 0.01, 0.05, DEEP + 0.01, '-z');
+    for (const x of [-1.06, -0.53, 0, 0.53, 1.06]) m.box(x, 1.69, DEEP - 0.05, 0.018, 1.6, 0.012, '-y+y-z');
+    use(m, 'paint', 0xffffff, 0.9).box(0, 2.62, DEEP / 2, BALCONY, 0.2, DEEP, '-z');
+  }]]);
+
   /* what people keep on them */
   kind('laundry', 110, [[plain, (m) => {
     use(m, 'steel', 0xc9ccd0);

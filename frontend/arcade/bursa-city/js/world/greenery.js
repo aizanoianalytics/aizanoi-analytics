@@ -219,13 +219,21 @@ function seasonState(date) {
 
 /** Whether a wall stands within r metres. */
 function byWall(world, x, z, r) {
-  let found = false;
-  world.solid.near(x, z, r, (s) => {
-    if (found || !s.ref?.pts) return;
-    const t = THREE.MathUtils.clamp((x - s.ax) * s.tx + (z - s.az) * s.tz, 0, s.L);
-    if (Math.hypot(x - s.ax - t * s.tx, z - s.az - t * s.tz) < r) found = true;
-  });
-  return found;
+  // Asked half a million times: written out, and done with the first one found.
+  const { cells } = world.solid;
+  const i1 = Math.floor((x + r + 8000) / 10), j0 = Math.floor((z - r + 8000) / 10), j1 = Math.floor((z + r + 8000) / 10);
+  for (let i = Math.floor((x - r + 8000) / 10); i <= i1; i++)
+    for (let j = j0; j <= j1; j++) {
+      const segs = cells.get(i * 4096 + j)?.segs;
+      if (segs) for (let k = 0; k < segs.length; k++) {
+        const s = segs[k];
+        if (!s.ref?.pts) continue;
+        const dx = x - s.ax, dz = z - s.az;
+        const t = Math.max(0, Math.min(s.L, dx * s.tx + dz * s.tz));
+        if ((dx - t * s.tx) ** 2 + (dz - t * s.tz) ** 2 < r * r) return true;
+      }
+    }
+  return false;
 }
 
 function fillTile(world, tx, tz) {

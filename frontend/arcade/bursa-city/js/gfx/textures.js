@@ -13,7 +13,7 @@ export const GROUND = [
 export const LAYER = Object.fromEntries(GROUND.map((g, i) => [g[0], i]));
 
 export async function loadTextures(progress = () => {}) {
-  const size = G.settings.quality === 'low' ? 256 : 512;
+  const size = /low/.test(G.settings.quality) ? 256 : 512;
   const T = (G.tex = { metres: GROUND.map((g) => g[1]) });
   const index = await fetch(new URL('index.json', dir))
     .then((r) => (r.ok ? r.json() : null))
