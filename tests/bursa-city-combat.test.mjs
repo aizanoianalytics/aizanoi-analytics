@@ -103,7 +103,7 @@ test('spread: aimed and still is best; the hip, running and quick fire open it',
   assert.ok(spreadOf(0.012, { aim: true, bloom: BLOOM * 3 }) > still * 2);
   assert.ok(spreadOf(0.012, { aim: true, crouch: true }) < still);
   assert.ok(spreadOf(0.012, { aim: false, speed: 6.2, bloom: 0.04 }) <= 0.05, 'never hopeless');
-  assert.ok(BLOOM / CALM < 0.32, 'at the pace of the pistol an aimed shot is steady again');
+  assert.ok(BLOOM / CALM <= 0.6, 'half a second of patience and an aimed shot is steady again');
   assert.ok(Math.abs(pixels(Math.PI / 6, 60, 1000) - 500) < 1e-6, 'the crosshair measures the same angle');
 });
 

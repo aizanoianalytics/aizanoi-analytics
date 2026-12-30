@@ -337,6 +337,7 @@ export class Combat {
         f.hits = 0;
         f.steady = G.time + STEADY.seconds;
         f.stun = Math.min(f.stun, .3);
+        f.wait = Math.min(f.wait, .1);
       }
       const d = meters(ped.pos, by?.pos ?? ped.pos);
       if (melee && d > .1 && ped.state === 'foot') f.push = { x: (ped.pos.x - by.pos.x) / d, z: (ped.pos.z - by.pos.z) / d, v: index === 2 ? 3.3 : 1.5 };
@@ -624,19 +625,25 @@ export class Combat {
     return best;
   }
 
-  /** The view turns to the opponent nearest to the middle when a gun is raised: once, and the mouse has the last word. */
+  /**
+   * The view turns to the opponent nearest to the middle when a gun is raised, then keeps up with him a little while the
+   * mouse rests. The hand always has the last word.
+   */
   help(dt) {
     const h = this.helping;
     if (!h) return;
-    const look = G.input.look;
+    const { look } = G.input;
+    const moved = Math.abs(look.x) + Math.abs(look.y);
     h.left -= dt;
-    if (h.left <= 0 || !active(h.ped) || Math.abs(look.x) + Math.abs(look.y) > .012) return void (this.helping = null);
+    h.stay -= dt;
     const c = (G.cam.camera ?? G.camera).position;
     const { x, y, z } = h.ped.pos;
-    const k = Math.min(1, dt / Math.max(dt, h.left));
-    const flat = Math.hypot(x - c.x, z - c.z);
-    G.cam.yaw = wrap(G.cam.yaw + wrap(Math.atan2(x - c.x, z - c.z) - G.cam.yaw) * k);
-    G.cam.pitch = clamp(G.cam.pitch + (Math.atan2(y + 1.15 - c.y, flat) - G.cam.pitch) * k, -1.25, .95);
+    const turn = wrap(Math.atan2(x - c.x, z - c.z) - G.cam.yaw);
+    if (h.stay <= 0 || !active(h.ped) || moved > .02 || Math.abs(turn) > HELP.angle * 1.6) return void (this.helping = null);
+    if (moved > .001 && h.left <= 0) return;
+    const k = h.left > 0 ? Math.min(1, dt / Math.max(dt, h.left)) : 1 - Math.exp(-HELP.follow * dt);
+    G.cam.yaw = wrap(G.cam.yaw + turn * k);
+    G.cam.pitch = clamp(G.cam.pitch + (Math.atan2(y + 1.15 - c.y, Math.hypot(x - c.x, z - c.z)) - G.cam.pitch) * k, -1.25, .95);
   }
   /** Whom raising the gun is meant for. */
   mark(p) {
@@ -665,7 +672,7 @@ export class Combat {
     if (!this.aimed) {
       this.aimed = true;
       const ped = this.mark(p);
-      this.helping = ped ? { ped, left: .22 } : null;
+      this.helping = ped ? { ped, left: HELP.turn, stay: HELP.stay } : null;
       this.look = 0;
     }
     this.help(dt);

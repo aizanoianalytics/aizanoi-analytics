@@ -19,8 +19,8 @@ export const GUARD = 0.12;
 /** Seconds somebody who was hit cannot answer: jab, cross, hook, and a blow with something in the hand. */
 export const STAGGER = [0.5, 0.65, 1];
 export const STAGGER_ARMED = 1.1;
-/** After this many blows in a row without a pause the other one gets his hands up again. */
-export const STEADY = { after: 6, seconds: 0.7 };
+/** After this many blows in a row without a pause the other one gets his hands up again and strikes back: time to guard. */
+export const STEADY = { after: 4, seconds: 1 };
 
 /** The player's three blows: damage, seconds until the fist arrives, seconds until the next may start, and the part of the clip that is shown. */
 export const BLOWS = [

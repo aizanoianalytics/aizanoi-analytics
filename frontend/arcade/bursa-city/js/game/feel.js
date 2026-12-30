@@ -86,8 +86,8 @@ export class Recoil {
 }
 
 /** What every shot adds to the spread (radians), and how fast that calms down again (radians a second). */
-export const BLOOM = 0.008;
-export const CALM = 0.03;
+export const BLOOM = 0.01;
+export const CALM = 0.02;
 /** Half the angle of the cone a shot may go to. The crosshair shows the same number. */
 export function spreadOf(base, { aim, speed = 0, bloom = 0, crouch = false } = {}) {
   const wide = base * (aim ? 1 : 2.2) * (1 + Math.min(6.2, Math.abs(speed)) / 4) * (crouch ? 0.75 : 1) + bloom;
@@ -96,8 +96,8 @@ export function spreadOf(base, { aim, speed = 0, bloom = 0, crouch = false } = {
 /** Pixels from the middle of the picture for an angle; `fov` in degrees, `height` of the picture in pixels. */
 export const pixels = (angle, fov, height) => (Math.tan(angle) / Math.tan((fov * Math.PI) / 360)) * (height / 2);
 
-/** Pressing aim turns the view to somebody this near to the middle (radians, metres). */
-export const HELP = { angle: 0.17, range: 45 };
+/** Pressing aim turns the view to somebody this near to the middle (radians, metres) within `turn` seconds, and follows him gently for `stay` seconds while the mouse rests. */
+export const HELP = { angle: 0.17, range: 45, turn: 0.2, stay: 1.6, follow: 5 };
 /** The one an aim is meant for. `list` holds {angle, d, foe}; people who mean no harm are never picked. */
 export function pick(list, { angle = HELP.angle, range = HELP.range } = {}) {
   let best = null;

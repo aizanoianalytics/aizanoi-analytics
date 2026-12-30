@@ -476,8 +476,8 @@ export function createMap(world) {
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.strokeStyle = blue;
-    ctx.lineWidth = 2;
-    ctx.setLineDash([7, 5]);
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([9, 5]);
     ctx.stroke();
     ctx.setLineDash([]);
   }
