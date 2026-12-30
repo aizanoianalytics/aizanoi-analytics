@@ -453,9 +453,16 @@ const sofa = {
 /** Flags, horns, and a groom with envelopes for whoever stands in the way. */
 const convoy = {
   id: 'convoy', weight: 0.8, hours: [11, 23], lasts: 130, again: 600,
-  place() {
+  place(ctx) {
     const { sites } = G.traffic;
-    if (!sites || !G.traffic.convoy(G.traffic.local(G.camera.position, G.traffic.clock(G.camera.position)))) return null;
+    if (!sites) return null;
+    // It has to come his way, or he only hears of it.
+    const { eye } = ctx;
+    const near = G.traffic.local(G.camera.position, G.traffic.clock(G.camera.position)).filter((p) => {
+      const d = flat(p, eye);
+      return d < 170 && (p.tx * (eye.x - p.x) + p.tz * (eye.z - p.z)) / d > 0.8;
+    });
+    if (!near.length || !G.traffic.convoy(near)) return null;
     const cars = [...G.traffic.cars].slice(-3);
     return { x: cars[0].pos.x, z: cars[0].pos.z, y: cars[0].pos.y, cars };
   },
@@ -471,7 +478,11 @@ const convoy = {
       horns++;
       cars.forEach((v, i) => void s.wait(0.35 + i * 0.25).then(() => !v.gone && v.honk(0.25 + i * 0.12), () => {}));
     });
-    s.onEnd = answer;
+    let free = () => {};
+    s.onEnd = () => {
+      answer();
+      free();
+    };
     let block = 0;
     let warned = false;
     let hint = false;
@@ -486,15 +497,24 @@ const convoy = {
       if (horns >= 4) return 'horn';
       const at = G.player.vehicle?.pos ?? G.player.pos;
       const [l, f] = lead.local(at.x, at.z);
-      const before = f > 0 && f < 11 && Math.abs(l) < 2.4;
-      block = before && Math.abs(lead.speed) < 1.2 ? block + dt : 0;
-      if (block > 1.2 && !warned) {
+      const before = f > 0 && f < 14 && Math.abs(l) < 3;
+      block = before && Math.abs(lead.speed) < 3.5 ? block + dt : 0;
+      if (block > 0.4 && !warned) {
         warned = true;
+        // Custom is custom: the driver does not look for a way round.
+        if (lead.pilot) {
+          const { pilot } = lead;
+          const { max } = pilot;
+          pilot.max = 0;
+          free = () => (pilot.max = max);
+        }
         if (lead.driver) s.say(lead.driver, ['The bridal car! They stopped the bridal car!', 'Eyvah, the envelope! Who has the envelopes?'], 3);
         lead.honk(0.8);
       }
+      if (warned && !before) free();
       return block > 3.4 ? 'zarf' : s.pending;
     });
+    free();
     if (end === 'zarf') {
       G.ui.subtitle('Groom', pick(['There, there is your envelope! Now let me get married!', 'Two hundred! It is my last! The rest went to the drummer!']), 4);
       s.pay(200, 'Envelope from the groom');
