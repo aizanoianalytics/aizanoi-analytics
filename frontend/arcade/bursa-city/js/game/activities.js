@@ -30,6 +30,15 @@ export const JOBS = [taxi, minibus, bus, bakery, water, parcel, tow, ambulance, 
 const medals = ['bronze', 'silver', 'gold'];
 const notify = (text) => G.ui?.notify?.(text, { title: 'Jobs', seconds: 4 });
 
+/** The titles are jokes; the prompt on the street says what the work is. */
+const KIND = {
+  ambulance: 'ambulance shift', arcade: 'arcade games', bakery: 'bread round', bus: 'bus shift', fight: 'fight night', harvest: 'farm work',
+  keepie: 'keepie-uppie', minibus: 'minibus shift', notice: 'handing out notices', okey: 'okey table', parcel: 'parcel round',
+  penalties: 'penalty shoot-out', photos: 'photo walk', race: 'street races', railrun: 'metro stamps', rent: 'showing flats',
+  tavla: 'tavla table', taxi: 'taxi shift', theft: 'car orders', tow: 'tow truck', trial: 'time trials', water: 'water delivery',
+  wrestling: 'oil wrestling'
+};
+
 export function medalRank(seconds, par) {
   if (seconds <= par) return 3;
   if (seconds <= par * 1.35) return 2;
@@ -316,7 +325,7 @@ export class Activities {
     if (this.hintKey !== nearest.key || this.hintIn === 0) {
       this.hintKey = nearest.key;
       this.hintIn = 1.5;
-      const text = nearest.jobs.length === 1 ? `Interact: ${nearest.jobs[0].title}`
+      const text = nearest.jobs.length === 1 ? `Interact: ${nearest.jobs[0].title}${KIND[nearest.jobs[0].id] ? ` · ${KIND[nearest.jobs[0].id]}` : ''}`
         : `Interact: Shifts (${nearest.jobs.map((j) => j.title).join(' / ')})`;
       G.ui?.help?.(text, 1.6);
     }

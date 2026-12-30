@@ -178,6 +178,8 @@
   .bc-hud-choice button { min-height: 26px; }
   /* clear of the buttons on the right */
   body:has(.touch:not([hidden])) .bc-hud-choice { justify-self: start; width: min(100%, 335px); }
+  /* money and stars, below them weapon and clock: never down into the row of buttons */
+  body:has(.touch:not([hidden])) .bc-hud-dash { flex-flow: row-reverse wrap; justify-self: end; align-items: center; width: 330px; }
   .bc-hud.is-letterbox { --bc-gutter: 3vh; }
 }
 @media (prefers-reduced-motion: reduce) {
