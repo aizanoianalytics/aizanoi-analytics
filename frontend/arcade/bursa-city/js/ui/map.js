@@ -365,7 +365,7 @@ export function createMap(world) {
     if (now < nextCheck) return;
     nextCheck = now + 100;
     // There: the pin the player set himself has done its work. Missions and shifts take theirs away themselves.
-    if (!G.missions?.active && !G.activities?.run && !G.fares?.on && !G.race?.race && G.mode === 'play' && 
+    if (!G.missions?.active && !G.activities?.run && !G.fares?.on && !G.race?.race && G.mode === 'play' &&
         (arrived(Math.hypot(p.x - target.x, p.z - target.z), !!G.player?.vehicle) || G.player?.vehicle && progress?.d2 < 100 && left(routeLine, progress) < 6)) {
       const { name } = target;
       clearRoute();

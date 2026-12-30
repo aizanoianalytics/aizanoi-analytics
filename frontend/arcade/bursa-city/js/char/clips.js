@@ -361,4 +361,3 @@ export function solve(pose, body, far) {
     }
   return S;
 }
-
