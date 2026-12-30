@@ -108,6 +108,18 @@
         "by": "Dwayne Charrington",
         "licence": "MIT",
         "url": "https://github.com/Vheissu/emerald-bayou"
+      },
+      {
+        "name": "coastline (race from a standstill, starred glass)",
+        "by": "Neel Satyavolu",
+        "licence": "MIT",
+        "url": "https://github.com/neelsatyavolu/coastline"
+      },
+      {
+        "name": "astra-highway (close passes and their multiplier)",
+        "by": "Kelvinn212",
+        "licence": "MIT",
+        "url": "https://github.com/Kelvinn212/astra-highway"
       }
     ]
   },

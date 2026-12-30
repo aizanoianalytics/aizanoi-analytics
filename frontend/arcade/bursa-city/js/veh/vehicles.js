@@ -458,6 +458,11 @@ export class Vehicles {
     for (const v of [...this.list]) {
       if (v.keep || v.driver === G.player || v === G.player?.vehicle || v.mission) continue;
       const d = Math.hypot(v.pos.x - eye.x, v.pos.z - eye.z);
+      // One's own at home is put away as a whole and fetched again (game/carlife.js).
+      if (v.home) {
+        if (d > 190) v.remove();
+        continue;
+      }
       if (v.parked && v.asleep && !v.driver && !v.pilot && d > 95 && v.health > 96 && v.color) this.sleep(v);
       else if (d > 190 && !v.pilot && (v.wrecked || v.parked)) v.remove();
     }

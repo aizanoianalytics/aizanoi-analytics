@@ -35,6 +35,9 @@ import { installAchievements } from './game/achievements.js';
 import { installTips } from './game/tips.js';
 import { installEncounters } from './game/encounters.js';
 import { updateLimits } from './game/limits.js';
+import { installStunts } from './game/stunts.js';
+import { installCarLife } from './game/carlife.js';
+import { installStreetRace } from './game/streetrace.js';
 
 const canvas = document.getElementById('view');
 const bar = document.getElementById('boot-bar');
@@ -144,6 +147,9 @@ function people(world) {
   installAchievements();
   installTips();
   installEncounters();
+  installStunts();
+  installCarLife();
+  installStreetRace();
   rules();
 }
 
@@ -387,7 +393,7 @@ function keys() {
 
 /** "F  Get in" beside a car, unless the bus or a mission has something to say. */
 function hints() {
-  if (G.frame % 8 || G.transit.hint || G.encounters.hint) return;
+  if (G.frame % 8 || G.transit.hint || G.encounters.hint || G.race.hint) return;
   const p = G.player;
   let text = '';
   if (p.free && p.state === 'foot' && !p.vehicle && !p.boarding) {
@@ -407,6 +413,7 @@ function simulate(dt) {
     keys();
     if (G.paused) return;
     G.tips.update();
+    G.carlife.update(dt);
     G.missions.update(dt);
     G.encounters.update(dt);
     G.activities.update(dt);
@@ -420,6 +427,10 @@ function simulate(dt) {
   }
   G.traffic.update(dt);
   G.vehicles.update(dt);
+  if (G.mode !== 'title' && !LOOK) {
+    G.stunts.update(dt);
+    G.race.update(dt);
+  }
   if (!G.lookMode) G.cam.update(dt);
   G.transit.update(dt);
   G.peds.update(dt);
@@ -449,7 +460,7 @@ function frame(now) {
   const ms = now - last;
   last = now;
   let dt = clamp(ms / 1000, 0.001, 0.05); // never 0: speeds are measured by dividing by it
-  if (!G.paused && G.mode === 'play' && G.combat) dt *= G.combat.slow(dt);
+  if (!G.paused && G.mode === 'play' && G.combat) dt *= G.combat.slow(dt) * G.stunts.slow(dt);
   G.dt = dt;
   G.input.update(dt);
   if (!G.paused) {

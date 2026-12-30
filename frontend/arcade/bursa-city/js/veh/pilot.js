@@ -695,6 +695,11 @@ export class Pilot {
     }
     if (!hold) {
       this.blocked = Math.max(0, this.blocked - 0.3);
+      // Honked at from behind: to the side, a little slower, until he has gone by.
+      if (this.courtesy > G.time && !emergency && !evasive) {
+        this.wantShift = 0.85;
+        return Math.min(v, 7);
+      }
       if (!emergency && !evasive && Math.abs(this.wantShift) > 0.05 && !this.beside()) this.wantShift = 0;
       return v;
     }

@@ -215,7 +215,8 @@ export class World {
     for (const f of over.floors) {
       if (x < f.x0 || x > f.x1 || z < f.z0 || z > f.z1 || (f.indoors && y === 1e9)) continue;
       const h = f.at(x, z);
-      if (h !== null && h > best && h <= y + 0.7) best = h;
+      // A ramp is taken at speed: a wheel may find itself well up it within one frame.
+      if (h !== null && h > best && h <= y + (f.step ?? 0.7)) best = h;
     }
     return best;
   }

@@ -409,6 +409,8 @@ export class Body {
       // Fists before the chin, not before the eyes.
       if (this.over === 'block') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.3 * this.overW);
       // A pistol nobody points at anything is held low.
+      // The arms of somebody who shoves, without his bent back: level again.
+      if (this.over === 'push') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.85 * this.overW);
       if (this.over === 'pistol_idle') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.7 * this.overW);
     } else if (!this.overOn) this.over = null;
     const a = this.action;

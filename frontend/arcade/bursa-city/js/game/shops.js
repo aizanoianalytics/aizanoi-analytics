@@ -71,6 +71,7 @@ const properties = [
 ];
 /** The weapon counter, in lira. A new game starts with 5,000. */
 export const GOODS = { bat: 450, pistol: 2600, rounds: 240 };
+const WASH = 120;
 const fuelNames = { petrol: '95-octane petrol', diesel: 'Diesel', lpg: 'LPG' };
 const dieselModels = new Set(['transa', 'minibus', 'citybus', 'kamyon', 'ambulans', 'tractor', 'dobla', 'lineo', 'fluans', 'duster', 'estate', 'merzes', 'w123']);
 const noFuel = new Set(['bicycle']);
@@ -222,7 +223,8 @@ export class Shops {
     if (this.hintId !== shop.id || this.hintIn === 0) {
       this.hintId = shop.id;
       this.hintIn = 1.5;
-      const statusTag = this.isOpen(shop) ? '' : shop.kind === 'bank' ? ' (24h ATM)' : ' (closed)';
+      const paint = shop.kind === 'garage' && G.carlife?.sprayText();
+      const statusTag = paint ? `: ${paint}` : this.isOpen(shop) ? '' : shop.kind === 'bank' ? ' (24h ATM)' : ' (closed)';
       G.ui?.help?.(`Interact: ${shop.name}${statusTag}`, 1.6);
     }
     if (G.input?.hit?.('interact')) { G.input?.eat?.('interact'); this.open(shop.id); }
@@ -653,6 +655,15 @@ export class Shops {
   }
 
   fuelMenu() {
+    const dusty = this.serviceVehicle();
+    if (dusty) this.row('Car wash', dusty.dirt > 0.08 ? 'Brushes, foam and a rinse.' : 'It shines already.', WASH, () => {
+      if (dusty !== this.serviceVehicle()) return this.warn('Keep the vehicle stopped.');
+      const done = this.purchase(WASH, 'Car wash');
+      if (done === false) return false;
+      this.close();
+      void G.carlife.washCar(dusty);
+      return false;
+    }, dusty.dirt <= 0.08);
     const prices = fuelPrices();
     const anchor = entry(pumps)?.[0];
     if (anchor) this.note(`Rate board · ${anchor}`, 'bc-shops-pump');

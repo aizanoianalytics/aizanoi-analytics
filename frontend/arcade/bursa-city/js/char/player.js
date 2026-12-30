@@ -3,6 +3,7 @@ import { G, clamp, damp, dampAngle, rnd, wrap } from '../core/g.js';
 import { SURF } from '../world/data.js';
 import { Person, blocked, doorPoint } from './person.js';
 import { PLAYER, breathe, taken as worn } from '../game/tough.js';
+import { drag } from './jack.js';
 
 const OUTFITS = { default: 0, sport: 1, smart: 2 };
 const NAMES = { kerem: 'Kerem', defne: 'Defne' };
@@ -117,13 +118,14 @@ export class Player extends Person {
     try {
       const passenger = v.driver && (v.mission || v.driver.friend) && !v.driver.hostile;
       const seat = passenger ? 1 : 0;
+      if (!passenger && v.driver) G.emit('boarding', { vehicle: v, by: this });
       const way = await this.approach(v, seat);
       if (!way) return;
       const mine = v.owned || v.authorized;
       let stolen = false;
       if (!passenger && v.driver) {
         stolen = !mine;
-        await this.pull(v);
+        if (!(await this.pull(v))) return;
         v.lock?.(false);
       } else if (v.locked && !mine) {
         stolen = true;
@@ -195,12 +197,14 @@ export class Player extends Person {
 
   async pull(v) {
     let d = v.driver;
-    this.play('interact', { from: 0.1, to: 0.45, rate: 1.4 });
-    v.door(this.doorName(v, 0), true);
-    G.audio?.play?.(v.id === 'citybus' ? 'bus_doors' : 'door_open', { at: v.pos });
-    await this.wait(0.4);
-    if (this.boarding !== v || v.driver !== d || !d) return;
-    v.stop?.();
+    // Out by himself in the meantime.
+    if (!d) return this.boarding === v;
+    if (v.id === 'citybus') {
+      v.door(this.doorName(v, 0), true);
+      G.audio?.play?.('bus_doors', { at: v.pos });
+      await this.wait(0.4);
+      if (this.boarding !== v || v.driver !== d) return false;
+    }
     if (!d.climbOut) {
       // Buses and taxis on the move only carry a name at the wheel; now somebody has to be there.
       const at = v.point(0, 0, 0);
@@ -208,12 +212,7 @@ export class Player extends Person {
       d.attach(v, 0);
       G.peds.join(d);
     }
-    d.climbOut(true);
-    d.bark?.('carjacked', 0);
-    d.ragdoll?.({ x: Math.cos(v.heading) * 2.4, y: 0.8, z: -Math.sin(v.heading) * 2.4 }, { power: 0.3 });
-    if (Math.random() < 0.22) d.wait(3.2).then(() => !d.gone && d.health > 0 && d.attack?.(this));
-    else d.wait(3).then(() => !d.gone && d.flee?.(this, 14));
-    await this.wait(0.3);
+    return drag(this, v, d);
   }
 
   async breakIn(v) {
@@ -225,25 +224,13 @@ export class Player extends Person {
       G.audio?.play?.('glass', { at: this.pos });
       G.cam.shake(0.12, 0.2);
       G.emit('noise', { at: this.pos.clone(), by: this });
-      if (Math.random() < 0.4) this.alarm(v);
+      if (Math.random() < 0.4) G.carlife?.alarm(v);
     }
     await this.wait(v.bike ? 1.4 : 0.6);
     if (this.boarding !== v) return false;
     v.lock(false);
     return !v.gone;
   }
-  async alarm(v) {
-    for (let i = 0; i < 14; i++) {
-      if (v.gone || v.wrecked) return;
-      v.honk(0.35);
-      v.lights = i % 2 === 0;
-      await this.wait(0.7);
-      if (this.gone) return;
-      if (this.vehicle === v && i > 7) break;
-    }
-    v.lights = false;
-  }
-
   drive(dt) {
     const v = this.vehicle;
     const i = G.input;
@@ -260,6 +247,12 @@ export class Player extends Person {
     c.brake = i.axis('brake');
     c.steer = i.axis('steer');
     c.hand = i.down('handbrake');
+    // On two wheels: leaning back lifts the front one; on a bicycle it is standing on the pedals, and the jump key hops.
+    c.lean = v.bike && (i.device === 'pad' ? (i.pad?.y ?? 0) > 0.55 : i.down('sprint')) ? 1 : 0;
+    if (v.id === 'bicycle') {
+      c.hand = false;
+      if (i.hit('jump')) v.hop();
+    }
     if (i.hit('horn')) v.honk(0.45);
     else if (!i.down('horn')) this.horn = 0;
     else if ((this.horn = (this.horn ?? 0) + dt) > 0.4) {

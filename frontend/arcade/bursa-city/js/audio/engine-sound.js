@@ -9,6 +9,12 @@ const models = {
   scooter2:  [1500, 8600, [1],                0.30, 0.10, 620, 250, 0.12, 0.38, 2],
   scooter4:  [1450, 8800, [1],                0.16, 0.06, 560, 225, 0.08, 0.38, 4],
   motorbike: [1150, 10800, [1, 2],            0.22, 0.05, 610, 205, 0.09, 0.40, 4],
+  // Cars with a voice of their own.
+  six:       [740,  7000, [1, 5, 3, 6, 2, 4], 0.15, 0.03, 500, 150, 0.02, 0.36, 4],
+  rev:       [880,  8000, [1, 3, 4, 2],       0.17, 0.05, 540, 192, 0.03, 0.38, 4],
+  small:     [860,  6500, [1, 3, 4, 2],       0.15, 0.07, 430, 182, 0.06, 0.30, 4],
+  tuned:     [840,  6000, [1, 3, 4, 2],       0.36, 0.15, 440, 124, 0.08, 0.52, 4],
+  diesel6:   [640,  4400, [1, 4, 2, 5, 3, 6], 0.24, 0.05, 310, 96,  0.20, 0.42, 4],
   tractor:   [610,  2300, [1, 3, 2],          0.46, 0.22, 250, 80,  0.50, 0.56, 4],
 };
 
@@ -19,8 +25,12 @@ const byId = {
   scooter: 'scooter4', courier: 'scooter4', motor: 'motorbike', tractor: 'tractor', bicycle: 'none',
 };
 
+/** Which cars do not sound like the others with their kind of engine. */
+const VOICE = { bavyer: 'six', civik: 'rev', shaheen: 'tuned', fyesta: 'small', clio2: 'small', merzes: 'diesel6', estate: 'diesel6' };
+
 export function engineClass(v) {
   if (!v) return 'petrol';
+  if (Object.hasOwn(VOICE, v.id)) return VOICE[v.id];
   const kind = v?.engine?.type ?? v?.spec?.class ?? G.vehicles?.spec?.(v?.id)?.class ?? v?.class;
   if (v?.id === 'scooter' && (v.engine?.stroke === 2 || kind === 'two-stroke')) return 'scooter2';
   if (v?.id === 'citybus' || v?.id === 'kamyon') return 'heavy';
@@ -245,7 +255,7 @@ export class Engines {
 
         // 6. Subtle airy turbo spool ONLY for diesel/heavy under high boost (never loud hiss).
         let turbo = null, boost = null;
-        if (kind === 'diesel' || kind === 'heavy') {
+        if (kind === 'diesel' || kind === 'heavy' || kind === 'diesel6') {
           const tBp = hold(ctx.createBiquadFilter());
           tBp.type = 'bandpass';
           tBp.frequency.value = 2600;
@@ -336,17 +346,26 @@ export class Engines {
       rec.surface = null;
       rec.pendingSurf = null;
     }
+    this.skid(rec, v, spd, full, surface);
+  }
+
+  /** Rubber on the road: a heavy car groans, a light one squeals, on a wet or loose surface it is only a rub. */
+  skid(rec, v, spd, full, surface) {
     const slip = v.onGround === false ? 0 : v.slip ?? 0;
-    if (slip > 0.19 && spd > 2) {
-      const cabin = full && a.inCabin();
-      if (!rec.skid?.active) rec.skid = a.play('skid', { volume: 0, at: full ? null : v.pos, priority: 5, attack: 0.056 });
+    const least = full ? 0.19 : 0.38;
+    if (slip > least && spd > 2) {
+      const cabin = full && this.a.inCabin();
+      const loose = surface === 'gravel' || surface === 'grass';
+      const wet = (G.sky?.wet ?? 0) > 0.3;
+      const weight = clamp((v.mass ?? 1200) / 1200, 0.2, 4);
+      if (!rec.skid?.active) rec.skid = this.a.play('skid', { volume: 0, at: full ? null : v.pos, priority: full ? 5 : 3, attack: 0.056 });
       rec.skid.set({
         at: full ? null : v.pos,
-        volume: clamp(slip, 0, 1) * (cabin ? 0.29 : 0.50),
-        rate: 0.86 + 0.015 * spd,
-        cut: cabin ? (surface === 'gravel' ? 1200 : 2400) : (surface === 'gravel' ? 2200 : 7200),
+        volume: clamp(slip, 0, 1) * (cabin ? 0.29 : full ? 0.5 : 0.42) * (loose ? 0.45 : wet ? 0.5 : 1),
+        rate: (0.84 + 0.013 * spd + 0.09 * slip) * clamp(weight ** -0.16, 0.8, 1.24),
+        cut: (cabin ? 2400 : 7200) * (loose ? 0.3 : wet ? 0.4 : 1),
       });
-    } else if (slip < 0.12 || spd <= 2) {
+    } else if (slip < least * 0.63 || spd <= 2) {
       rec.skid?.stop(0.09);
       rec.skid = null;
     }
@@ -446,7 +465,7 @@ export class Engines {
             target(n.rough.gain, (8 + 18 * grit) * (0.35 + 0.65 * rpm) * (0.6 + 0.4 * load + 0.5 * overrun), t, 0.06);
             // Cylinder firing pulse AM-modulation on exhaust air & tailpipe cavity (always positive, zero crackle).
             target(n.chugOsc.frequency, clamp(firingHz * doppler, 10, 250), t, 0.045);
-            const burble = (kind === 'carb' || kind === 'motorbike' || kind === 'scooter2') ? overrun * 0.45 : overrun * 0.25;
+            const burble = (kind === 'carb' || kind === 'motorbike' || kind === 'scooter2' || kind === 'tuned' || kind === 'six' || kind === 'rev') ? overrun * 0.45 : overrun * 0.25;
             const chugEnv = (0.55 + 0.45 * (1 - rpm * 0.35)) * (0.72 + 0.58 * load + burble);
             target(n.exhBp.frequency, bodyHz * (1.45 + 2.1 * rpm + 0.65 * load) * cFreq, t, 0.05);
             target(n.pipeBp.frequency, bodyHz * (2.5 + 2.6 * rpm + 0.8 * load) * cFreq, t, 0.05);
@@ -482,6 +501,7 @@ export class Engines {
         rec.engine = null;
       }
       if (full) this.rolling(rec, v, speed, full);
+      else if (d < 60) this.skid(rec, v, speed, false, 'asphalt');
       if (v.siren) {
         const cabin = full && this.a.inCabin();
         if (!rec.siren?.active) rec.siren = this.a.play('siren', { at: full ? null : v.pos, vehicle: v, loop: true });
