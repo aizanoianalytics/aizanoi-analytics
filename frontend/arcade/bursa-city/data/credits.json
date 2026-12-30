@@ -36,6 +36,18 @@
         "by": "three.js authors",
         "licence": "MIT",
         "url": "https://github.com/mrdoob/three.js"
+      },
+      {
+        "name": "istanbul-two-sides (wanted level rules)",
+        "by": "Muhammet Emin Akyüz",
+        "licence": "MIT",
+        "url": "https://github.com/emnakyz/istanbul-two-sides"
+      },
+      {
+        "name": "istanbul-3d (car handling and follow camera)",
+        "by": "İstanbul 3D katkıcıları",
+        "licence": "MIT",
+        "url": "https://github.com/yakupekncii/istanbul-3d"
       }
     ]
   },

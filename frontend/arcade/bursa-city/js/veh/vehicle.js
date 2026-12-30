@@ -9,6 +9,7 @@ import { Look } from './models.js';
 import { Pilot } from './pilot.js';
 import { LIVERY, signs } from './signs.js';
 import { toPaint } from './specs.js';
+import { brush, drive, temper } from './arcade.js';
 import { fitDoors } from '../game/transit/view.js';
 
 const GRAV = 9.81;
@@ -273,12 +274,59 @@ export class Vehicle {
     return mu * (1 - 0.52 * snow);
   }
 
+  /** Whether the player's own hands are on the wheel. */
+  get mine() {
+    return !!this.driver && this.driver === G.player && !this.pilot;
+  }
+
+  /** The player's car on the ground: arcade rules, see arcade.js. */
+  handle(dt, u, lat) {
+    const { spec, upgrades: up } = this;
+    this.temper ??= temper({ power: spec.power, mass: this.mass, top: spec.top, L: this.L, bike: this.bike, heavy: /bus|truck|tractor/.test(spec.class) && spec.class !== 'minibus', long: /van|minibus|estate/.test(spec.class) });
+    const flat = Math.min(4, this.punctured?.size ?? 0);
+    const soft = this.surface === SURF.lawn || this.surface === SURF.yard || this.surface >= SURF.crop;
+    const s = (this.arc ??= {});
+    Object.assign(s, { u, lat, w: this.w, steer: this.steer });
+    drive(s, this.control, this.temper, {
+      mu: this.mu() * (1 - 0.1 * flat),
+      slope: this.groundPitch,
+      drag: (soft ? 0.12 : 0) + 0.05 * flat,
+      live: this.engine.on && this.fuelLitres > 0,
+      power: (1 + 0.1 * (up.engine || 0)) * (this.health < 35 ? 0.55 + this.health / 80 : 1),
+      brakes: 1 + 0.06 * (up.brakes || 0),
+    }, dt);
+    this.steer = s.steer;
+    this.w = s.w;
+    this.backing = s.backing;
+    const fast = Math.abs(s.u);
+    const skid = this.control.hand && fast > 5 ? 0.45 : this.control.brake > 0.92 && !s.backing && fast > 11 ? 0.3 : 0;
+    this.slip = damp(this.slip, Math.max(s.slide, skid), 14, dt);
+    return s;
+  }
+
   step(dt, last) {
-    const { spec, mass, control: c } = this;
     const s = Math.sin(this.heading);
     const k = Math.cos(this.heading);
     let u = this.vx * s + this.vz * k;
     let lat = this.vx * k - this.vz * s;
+    if (this.mine && this.onGround) ({ u, lat } = this.handle(dt, u, lat));
+    else ({ u, lat } = this.tyres(dt, u, lat));
+    this.vx = s * u + k * lat;
+    this.vz = k * u - s * lat;
+    this.heading = wrap(this.heading + this.w * dt);
+    this.pos.x += this.vx * dt;
+    this.pos.z += this.vz * dt;
+    if (last) {
+      this.accel = damp(this.accel ?? 0, (u - this.speed) / Math.max(G.dt, 1e-3), 12, G.dt);
+      this.side = u * this.w;
+      this.speed = u;
+    }
+    this.collide();
+  }
+
+  /** Everybody else's car, and any car in the air: pedals, drag and the tyres of both axles. */
+  tyres(dt, u, lat) {
+    const { spec, mass, control: c } = this;
     const flat = this.punctured?.size ?? 0;
     const top = spec.top * (1 + 0.06 * (this.upgrades.engine || 0)) * (1 - 0.12 * Math.min(flat, 4));
     const power = spec.power * (1 + 0.18 * (this.upgrades.engine || 0)) * (this.health < 35 ? 0.45 + this.health / 80 : 1);
@@ -368,18 +416,7 @@ export class Vehicle {
       // Keep a drift from turning into an endless spin.
       this.w -= this.w * Math.min(1, dt * (Math.abs(u) < 1.5 ? 6 : 0.55));
     } else this.slip = damp(this.slip, 0, 10, dt);
-
-    this.vx = s * u + k * lat;
-    this.vz = k * u - s * lat;
-    this.heading = wrap(this.heading + this.w * dt);
-    this.pos.x += this.vx * dt;
-    this.pos.z += this.vz * dt;
-    if (last) {
-      this.accel = damp(this.accel ?? 0, (u - this.speed) / Math.max(G.dt, 1e-3), 12, G.dt);
-      this.side = u * this.w;
-    }
-    if (last) this.speed = u;
-    this.collide();
+    return { u, lat };
   }
 
   /** However hard a lorry shoves: the middle of a car never gets to the other side of a wall. */
@@ -479,6 +516,15 @@ export class Vehicle {
   impulse(cx, cz, nx, nz, ovx, ovz, om) {
     const rx = cx - this.pos.x;
     const rz = cz - this.pos.z;
+    if (om === Infinity && this.mine) {
+      if (this.preFrame !== G.frame) {
+        this.preFrame = G.frame;
+        this.pre = [this.vx, this.vz];
+      }
+      const lost = brush(this, nx, nz, rx, rz);
+      if (lost) this.hit(lost, cx, cz);
+      return lost * this.mass;
+    }
     const vx = this.vx + this.w * rz - ovx;
     const vz = this.vz - this.w * rx - ovz;
     const vn = vx * nx + vz * nz;

@@ -120,7 +120,7 @@ export class Camera {
       const slow = aim ? 0.6 : 1;
       this.yaw = wrap(this.yaw - lx * slow);
       this.pitch = clamp(this.pitch - ly * slow, -1.25, 0.95);
-      this.free = lx || ly ? 1.4 : Math.max(0, this.free - dt);
+      this.free = lx || ly ? (p.vehicle ? 0.35 : 1.4) : Math.max(0, this.free - dt);
       if (looking && i.hit('camera') && p.vehicle) this.view = (this.view + 1) % 3;
       if (p.vehicle && this.view === 2) this.inside(dt, p.vehicle);
       else if (p.vehicle) this.behind(dt, p.vehicle);
@@ -299,17 +299,24 @@ export class Camera {
   behind(dt, v) {
     const speed = Math.hypot(v.vx, v.vz);
     const back = v.speed < -1.5;
+    // Whoever looks round with the mouse keeps that look relative to the car, which goes on turning under it.
+    if (this.free && !this.fresh && this.ridden === v) this.yaw = wrap(this.yaw + wrap(v.heading - this.course));
+    this.ridden = v;
+    this.course = v.heading;
+    // Then, and always without the mouse, the camera comes round behind; how fast follows kamera.js of istanbul-3d
+    // (MIT, js/vendor/ported.LICENSE).
+    this.come = this.free ? 0 : Math.min(1, (this.come ?? 1) + dt * 2.5);
     if (!this.free) {
       const drift = speed > 4 && !back ? Math.atan2(v.vx, v.vz) : v.heading;
       const off = wrap(drift - v.heading);
       const want = v.heading + clamp(off, -0.5, 0.5) * 0.6 + (back ? Math.PI : 0);
-      this.yaw = this.fresh ? want : dampAngle(this.yaw, want, clamp(speed * 0.35, 0.3, 3.6), dt);
+      this.yaw = this.fresh ? want : dampAngle(this.yaw, want, (1.2 + Math.min(3.2, speed * 0.16)) * this.come, dt);
       this.pitch = damp(this.pitch, -0.17 + clamp(v.pitch ?? 0, -0.2, 0.2) * 0.4, 1.6, dt);
     }
     const far = this.view === 1 ? 1.45 : 1;
-    const k = this.fresh ? 1 : 1 - Math.exp(-22 * dt);
-    this.at.x = lerp(this.at.x, v.pos.x, k);
-    this.at.z = lerp(this.at.z, v.pos.z, k);
+    // Straight on the car: trailing behind it only reads as slow steering.
+    this.at.x = v.pos.x;
+    this.at.z = v.pos.z;
     this.at.y = this.fresh ? v.pos.y : damp(this.at.y, v.pos.y, 9, dt);
     pivot.set(this.at.x, this.at.y + v.height * 0.85 + 0.45, this.at.z);
     // Its own roof must not count as an obstacle; the boom only knows walls and posts.
