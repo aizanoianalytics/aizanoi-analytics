@@ -3,7 +3,7 @@ import { along, SURF } from '../world/data.js';
 import { signalState } from '../world/dressing.js';
 import { LIMIT } from '../veh/lanes.js';
 import { inCity } from '../world/bounds.js';
-import { CRIMES, LIGHT_BUMP, PATIENCE, SPAWN, TRAFFIC, arrestSeconds, arrestTick, carsFor, chaseSpeed, confiscated, dropAfter, fineFor, officerPace, raise } from './law.js';
+import { CRIMES, LIGHT_BUMP, PATIENCE, SPAWN, TRAFFIC, arrestSeconds, arrestTick, breath, carsFor, chaseSpeed, confiscated, dropAfter, fineFor, hidingPace, officerPace, raise, sightRange } from './law.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const live = (p) => p?.pos && !p.gone && (p.health ?? 100) > 0;
@@ -184,7 +184,7 @@ export class Police {
     const p = player.vehicle;
     // Whoever ducks is hidden by less, and is not made out from as far.
     const low = !p && player.crouching;
-    const sighted = this.witnesses(at, low ? .65 : p ? .8 : 1.23, (G.sky?.weather === 'fog' ? 39 : 66) * (low ? .55 : 1)).length;
+    const sighted = this.witnesses(at, low ? .65 : p ? .8 : 1.23, sightRange(this.level || 3, { fog: G.sky?.weather === 'fog', low, riding: !!p })).length;
     if (sighted) return true;
     return !!(this.air?.at && distance(this.air.aim, at) < 14 && sight({ x: this.air.at.x, y: at.y, z: this.air.at.z }, at, 46, 1, 95));
   }
@@ -295,7 +295,16 @@ export class Police {
       choices.push({ x, z, y: w.height(x, z), heading: Math.atan2(tx * dir, tz * dir), score, s, road: n.road, dir });
     }
     choices.sort((a, b) => b.score - a.score);
-    return choices.find((q) => w.route(q.x, q.z, near.x, near.z, { heading: q.heading, oneway: false }));
+    // The first from which the way there is not a tour of the town, as cars have to drive it; else the shortest.
+    let best = null, least = Infinity;
+    for (const q of choices.slice(0, 8)) {
+      const legs = w.route(q.x, q.z, near.x, near.z, { heading: q.heading, oneway: true });
+      if (!legs) continue;
+      const way = legs.reduce((sum, l) => sum + Math.abs((l.end ?? (l.dir > 0 ? l.road.length : 0)) - (l.start ?? (l.dir > 0 ? 0 : l.road.length))), 0);
+      if (way < distance(q, near) * 1.9) return q;
+      if (way < least) [best, least] = [q, way];
+    }
+    return best;
   }
 
   spawnOfficer(p, road = false) {
@@ -535,7 +544,7 @@ export class Police {
       u.ped = this.spawnOfficer({ x: exit.x, z: exit.z, heading: car.heading });
       if (u.ped) {
         u.foot = true;
-        u.next = u.tyreTries = 0;
+        u.next = u.tyreTries = u.ran = u.puffed = 0;
         car.lawEmpty = true;
         car.stop();
         car.door?.('fl', true);
@@ -570,7 +579,19 @@ export class Police {
         u.fire = this.clock + 2.4;
         // One at a time, however many there are.
         this.volley = this.clock + 1.1;
-      } else if (!canSee || space > 2) q.walkTo?.(at.x, at.z, { run: true, speed: officerPace(this.level), straight: 50 });
+      } else if (this.clock < (u.puffed ?? 0)) q.lookAt?.(p);
+      else if (!canSee || space > 2) {
+        q.walkTo?.(at.x, at.z, { run: true, speed: officerPace(this.level), straight: 50 });
+        // Only a long run after somebody takes his breath away, not the last steps to one who waits.
+        const [run, rest] = breath(this.level);
+        u.ran = slow || space < 3 ? 0 : (u.ran ?? 0) + .55;
+        if (u.ran > run) {
+          u.ran = 0;
+          u.puffed = this.clock + rest;
+          q.walkTo?.(q.pos.x, q.pos.z, { run: false });
+          q.say?.('Stop… I said stop…');
+        }
+      }
       if ((ride && Math.abs(ride.speed) > 5 || !seen) && (space > 34 || d > 39) && !u.boarding) {
         const finish = () => {
           if (!this.cars.includes(u) || u.ped !== q || !live(q)) return;
@@ -724,7 +745,7 @@ export class Police {
     if (seen) this.mark(at);
     else {
       this.searching = true;
-      this.hidden += dt;
+      this.hidden += dt * hidingPace(distance(at, this.lastSeen));
       this.radius = Math.min(125, 24 + this.hidden * 3.1);
       this.evading = this.hidden >= 1.8;
       this.losing = this.evading ? clamp((this.hidden + this.bonus) / dropAfter(this.level), 0, 1) : 0;
@@ -738,8 +759,18 @@ export class Police {
     for (let i = this.cars.length - 1; i >= 0; i--) {
       const u = this.cars[i];
       if (!live(u.car)) { this.cars.splice(i, 1); this.dropUnit(u); }
+      // One that gets no nearer for a while (a knot of traffic, the wrong side of a barrier) hands over to a colleague.
+      else if (!u.foot && this.lastSeen) {
+        const d = distance(u.car.pos, this.lastSeen);
+        if (!(d > (u.best ?? Infinity) - 6)) [u.best, u.bestAt] = [d, this.clock];
+        if (d < 70 || this.clock - u.bestAt < 9 || G.peds?.sees?.(u.car.pos)) continue;
+        this.cars.splice(i, 1);
+        this.dropUnit(u);
+        this.tries++;
+        this.dispatch = Math.min(this.dispatch, this.clock + .5);
+      }
     }
-    if (this.cars.length < carsFor(this.level) && this.clock >= this.dispatch && (!this.evading || this.hidden < 5)) {
+    if (this.cars.length < carsFor(this.level) && this.clock >= this.dispatch && (!this.evading || this.hidden < 7 || distance(at, this.lastSeen) < 24)) {
       this.dispatch = this.clock + (this.cars.length ? 2 : 1);
       this.unit(this.lastSeen);
     }

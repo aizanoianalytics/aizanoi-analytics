@@ -30,12 +30,19 @@ export function raise(level, kind) {
 
 /** Seconds out of sight after which one star goes. */
 export const dropAfter = (level) => 8 + 4 * level;
+/** The clock of getting away runs fully only for somebody who has left the spot; who stays put is still looked for there. */
+export const hidingPace = (far) => (far > 24 ? 1 : 0.35);
 /** Cars that come at once. */
 export const carsFor = (level) => Math.min(4, Math.max(0, level));
 /** Top speed of a pursuit (m/s): at one and two stars any car in town gets away from it. */
 export const chaseSpeed = (level) => [0, 13, 16, 20, 25, 30][level] ?? 30;
 /** A runner on foot (sprint 6.2, jog 3.2 m/s) shakes off the officers of the first two stars. */
 export const officerPace = (level) => (level <= 2 ? 3.7 : 4.4);
+/** Seconds an officer runs before he has to get his breath back, and how long that takes: getting away on foot is a matter of nerve. */
+export const breath = (level) => (level <= 1 ? [8, 5] : level === 2 ? [11, 4.5] : [24, 3]);
+/** How far off (m) somebody is still made out: at one and two stars they are not looking that hard. */
+export const sightRange = (level, { fog = false, low = false, riding = false } = {}) =>
+  (fog ? 39 : level <= 1 ? (riding ? 52 : 40) : level === 2 ? (riding ? 58 : 48) : 66) * (low ? 0.55 : 1);
 /** Metres from the player at which a unit may appear, always out of the picture. */
 export const SPAWN = [90, 220];
 
