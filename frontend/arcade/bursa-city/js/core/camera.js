@@ -335,7 +335,8 @@ export class Camera {
     const still = calm.matches ? 0 : 1;
     this.lag = damp(this.lag, still * clamp((v.accel ?? 0) * 0.14, -0.6, 1.1), 3.5, dt);
     // A turn to the left (w positive) throws the camera to the right.
-    this.swing = damp(this.swing, still * clamp(v.w * (0.4 + fast * 1.2), -1.1, 1.1), 4, dt);
+    // In a slide it stays behind the way the car goes, so that one sees it slide.
+    this.swing = damp(this.swing, still * clamp(v.w * (0.4 + fast * 1.2), -1.1, 1.1) * (1 - 0.9 * (v.slip ?? 0)), 4, dt);
     const far = this.view === 1 ? 1.45 : 1;
     // Straight on the car: trailing behind it only reads as slow steering.
     this.at.x = v.pos.x;
