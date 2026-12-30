@@ -582,9 +582,9 @@ export class Transit {
     options.sort((a, b) => first(a) - first(b) || a.name.localeCompare(b.name, 'tr'));
     this.modal(async (token) => {
       rec.wait = Math.max(rec.wait, 36); // for both questions
-      const selected = await G.ui.choice('Taxi · Where to?', ['Cancel', ...options.map((p) => p.name)], { signal: token.signal, seconds: 20, none: 0 });
-      if (token.signal.aborted || !options[selected - 1] || rec.phase !== 'wait' || rec.car.gone || G.police?.level || this.ride || dist(car.pos, G.player.pos) > 13) return;
-      const destination = options[selected - 1];
+      const selected = await G.ui.choice('Taxi · Where to?', [...options.map((p) => p.name), 'Cancel'], { signal: token.signal, seconds: 20, none: options.length });
+      if (token.signal.aborted || !options[selected] || rec.phase !== 'wait' || rec.car.gone || G.police?.level || this.ride || dist(car.pos, G.player.pos) > 13) return;
+      const destination = options[selected];
       const stop = this.road.placeStop(destination, car);
       const route = stop && taxiRoute(car, stop);
       if (!route) return this.showNotice('I can’t get there from this road.', 'Taxi');
@@ -901,6 +901,16 @@ export class Transit {
       act = () => this.boardRoad(r);
     }
     this.visit(pos);
+    // The one he called: where it stands, not an offer to call the next.
+    const mine = this.calling;
+    if (!text && mine && (mine.phase === 'pickup' || mine.phase === 'wait')) {
+      const door = this.road.roadDoor(mine), left = dist(door, pos);
+      if (left < 60) {
+        text = mine.phase === 'wait' ? `Your ${mine.kind} waits · ${Math.max(1, Math.round(left))} m ${this.where(pos, door)}` : `Your ${mine.kind} is on its way`;
+        free = true;
+        act = null;
+      }
+    }
     if (!text && this.road.ranks.some((q) => atHeight(pos, q, 3.2))) {
       const hubs = this.hubs(pos);
       text = 'Call a taxi';
