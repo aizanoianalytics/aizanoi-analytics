@@ -250,13 +250,13 @@ async function loadModel(id, index) {
   canvas.height = size * pictures.length;
   const c = canvas.getContext('2d');
   pictures.forEach((p, i) => c.drawImage(p, 0, i * size, size, size));
-  for (const p of pictures) p.close();
   const map = releaseTexture(new THREE.CanvasTexture(canvas));
   map.flipY = false;
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
   map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
   const keys = coloursOf(near, pictures);
+  for (const p of pictures) p.close();
   const scarf = /scarf/.test(id);
   const part = BONES.map((n) => new THREE.Vector3(
     /^(lowerarm|hand|thumb|index|middle|ring|pinky)_/.test(n) ? 1 : 0,
