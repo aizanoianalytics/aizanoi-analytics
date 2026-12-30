@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { ahead, arrived, left, metres, nextTurn, snap } from '../frontend/arcade/bursa-city/js/game/guide.js';
+import { ahead, arrived, deed, left, metres, nextTurn, snap } from '../frontend/arcade/bursa-city/js/game/guide.js';
 import { BREATH, breathe } from '../frontend/arcade/bursa-city/js/game/tough.js';
 
 // What makes roaming the city comfortable: the way to a pin in words, breath that lasts, a tap that hits the marker.
@@ -79,4 +79,11 @@ test('settings know the arrows on the road, and a save tells the picture that it
   assert.match(state, /roadline: true/);
   assert.match(state, /\['shadows', 'invertY', 'subtitles', 'blood', 'roadline'\]/);
   assert.match(state, /G\.emit\('saved', \{ slot \}\)/);
+});
+
+test('what the key does right here is told apart from advice', () => {
+  assert.equal(deed('Interact: First Light Bakery (closed)'), 'First Light Bakery (closed)');
+  assert.equal(deed('Interact  Talk to Zafer'), 'Talk to Zafer');
+  assert.equal(deed('Press Interact to hand back the carrier.'), 'Hand back the carrier');
+  for (const advice of ['Press Interact.', 'Hold Interact to skip.', 'Keep between 10 and 36 metres.', '', null]) assert.equal(deed(advice), '');
 });

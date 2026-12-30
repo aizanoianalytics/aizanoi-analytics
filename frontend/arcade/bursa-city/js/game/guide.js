@@ -76,3 +76,9 @@ export function snap(spots, x, y, reach = 14) {
   }
   return best;
 }
+
+/** "Interact: Bakery", "Interact  Pick up", "Press Interact to hand it back.": what the key does here, or nothing. */
+export const deed = (message) => {
+  const m = /^(?:Interact(?::|\s{2,})\s*|Press Interact to )(.+?)\.?$/.exec(message ?? '');
+  return m ? m[1][0].toUpperCase() + m[1].slice(1) : '';
+};

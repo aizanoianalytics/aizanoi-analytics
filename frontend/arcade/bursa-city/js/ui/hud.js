@@ -2,7 +2,7 @@ import { G, clamp, money } from '../core/g.js';
 import { CAST } from '../data/cast.js';
 import { RADIO } from '../data/radio.js';
 import { pixels, side as fromSide } from '../game/feel.js';
-import { metres } from '../game/guide.js';
+import { deed, metres } from '../game/guide.js';
 
 const art = {
   star: 'M12 2l3.05 6.18 6.82.99-4.94 4.81 1.17 6.79L12 17.56l-6.1 3.21 1.17-6.79-4.94-4.81 6.82-.99z',
@@ -562,7 +562,7 @@ export function createUI(root = document.body) {
       said = message || '';
       // Texts say Interact; the player reads the key that does it.
       const key = (word) => G.input?.label?.(word.toLowerCase());
-      asking = said.match(/^Interact(?::|\s{2,})\s*(.+)$/)?.[1] ?? '';
+      asking = deed(said);
       if (asking) {
         text(askKey, key('Interact') || 'E');
         text(askText, asking);
