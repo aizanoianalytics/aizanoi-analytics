@@ -3,6 +3,7 @@ import { inCity } from '../world/bounds.js';
 import { G, clamp } from '../core/g.js';
 import { el, installStyle } from './hud.js';
 import { publicPlace } from '../world/names.js';
+import { foundNooks } from '../data/nooks.js';
 
 const paper = '#eee3ca';
 const margin = '#d8c8a7';
@@ -12,7 +13,7 @@ const tau = Math.PI * 2;
 const labels = {
   missions: ['Missions', '#b32a1c', 'M'], shops: ['Shops', '#8d431e', 'S'],
   jobs: ['Jobs', '#5f4281', 'J'], homes: ['Homes', '#2f6649', 'H'],
-  transport: ['Transport', '#20615e', 'T'], weapons: ['Weapons', '#8c1f2b', 'W'],
+  transport: ['Transport', '#20615e', 'T'], weapons: ['Weapons', '#8c1f2b', 'W'], nooks: ['Found on foot', '#7a5a12', '★'],
 };
 // Marker colours that vanish as lettering on the light paper are darkened for the label
 const readable = (hex, most = 0.45) => {
@@ -508,6 +509,7 @@ export function createMap(world) {
       }
     };
     add(G.missions?.available?.(), 'missions');
+    for (const n of foundNooks(G.world?.nooks, G.state?.collected)) result.push({ x: n.x, z: n.z, label: n.name, category: 'nooks' });
     for (const [system, category] of [[G.jobs, 'jobs'], [G.property, 'homes']]) {
       const list = typeof system?.list === 'function' ? system.list() : system?.list;
       add(list instanceof Map ? list.values() : list?.[Symbol.iterator] ? list : Object.values(list ?? {}), category);

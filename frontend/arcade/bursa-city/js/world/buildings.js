@@ -8,6 +8,7 @@ import { propMaterial, M } from '../gfx/props.js';
 import { OWN, SHOPS, TRADES } from '../data/shops.js';
 import { Facades, F } from './facades.js';
 import { ROOM_BITS, STORE, WORKS } from './shoprooms.js';
+import { CLAD } from './liferules.js';
 import { Flags } from './stream.js';
 
 const T = 240;
@@ -100,7 +101,7 @@ function walls(facades, tileOf, world, group) {
 function wall(part, w) {
     const { b } = w;
     const c1 = [...w.c1.map((v) => byte(v)), byte(w.seed / 256)];
-    const c2 = [...w.c2.map((v) => byte(v)), byte(b.style === 'industrial' ? 0.5 : b.style === 'construction' ? 1 : 0)];
+    const c2 = [...w.c2.map((v) => byte(v)), byte(b.style === 'industrial' ? 0.5 : b.style === 'construction' ? 1 : CLAD[b.clad ?? 0])];
     if (w.runs && w.v0 >= 1) return stepped(part, w, c1, c2);
     part.quad(
       [w.ax, w.y0, w.az], [w.bx, w.y0, w.bz], [w.bx, w.y1, w.bz], [w.ax, w.y1, w.az], [w.nx, 0, w.nz],
@@ -251,6 +252,21 @@ if (shed && (mod_ == ${F.clad} || mod_ == ${F.strip})) { // sheet metal in the c
 float above = vWPos.y - bcGround(vWPos.xz);
 float low = smoothstep(.62, .55, above + (bcNoise(vWPos.xz * .4) - .5) * .06);
 vec3 wall = fa.rgb * mix(vec3(1.), tint, fa.a) * mix(1., .5, jamb);
+if (!shed && inside && vPB.a > .05 && vPB.a < .4 && second > .5 && fa.a > .5) { // composite sheets, wood-look boards, glass mosaic
+  vec2 w = vec2(dot(vWPos.xz, vec2(vWN.z, -vWN.x)), vWPos.y), fw = fwidth(w) + 1e-4;
+  if (vPB.a < .15) {
+    vec2 g = w / vec2(1.6, .95), e = abs(fract(g) - .5) * vec2(1.6, .95), j = smoothstep(vec2(.8, .475) - .012 - fw, vec2(.8, .475) - .012 + fw, e);
+    wall = mix(tint * .5, wall, .35) * mix(.92, 1.08, bcHash(floor(g))) * mix(1., .3, max(j.x, j.y) * smoothstep(.12, .02, fw.y)); fb = vec4(.5, .5, .45, fb.a);
+  } else if (vPB.a < .25) {
+    float row_ = floor(w.y / .15), plank = floor(w.x / 2.4 + bcHash(vec2(row_, 3.)));
+    float grain = bcNoise(vec2(w.x * 1.6, w.y * 34.) + plank * 7.);
+    wall = mix(vec3(.17, .085, .04), vec3(.34, .19, .095), bcHash(vec2(row_, plank)) * .6 + grain * .4 * smoothstep(.05, .01, fw.y)) * mix(1., .45, smoothstep(.055, .072, abs(fract(w.y / .15) - .5) * .15) * smoothstep(.06, .015, fw.y));
+  } else {
+    vec2 c = floor(w / .05); float n = mix(.5, bcHash(c), smoothstep(.04, .008, fw.y));
+    wall *= mix(.72, 1.22, n) * mix(.9, 1.06, bcHash(floor(w / .6)));
+    vec2 e = abs(fract(w / .05) - .5); wall = mix(wall, vec3(.42), step(.44, max(e.x, e.y)) * .5 * smoothstep(.012, .004, fw.y));
+  }
+}
 if (!shed && inside && vPB.a < .4 && vF.y > 1.) { // half of the houses have a moulding at every floor
   float line_ = fract(vF.y), px_ = fwidth(vF.y), band_ = 1. - smoothstep(.05, .05 + px_, line_);
   wall *= mix(1., mix(1.2, .72, step(line_, .012)), band_ * fa.a * step(.5, fract(vPA.a * 37.)) * smoothstep(.12, .03, px_));

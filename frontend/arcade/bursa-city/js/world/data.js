@@ -2,6 +2,8 @@
 import { clamp } from '../core/g.js';
 import { inCity } from './bounds.js';
 import { unpack } from './unpack.js';
+import { LEVELS } from '../data/levels.js';
+import { storeys } from './liferules.js';
 
 const get = async (name, kind = 'arrayBuffer') => {
   const r = await fetch(new URL(`../../data/world/${name}`, import.meta.url));
@@ -311,7 +313,8 @@ export class World {
       let style = styles[r[at.style]] ?? r[at.style];
       // Nobody trades from a brick shell.
       if (shops && style === 'construction') style = 'newapart';
-      const levels = r[at.levels];
+      const was = r[at.levels];
+      const levels = storeys(was, LEVELS[id], shops);
       // The file holds the lowest and highest ground along the walls. Shops need a level door, homes sit a step above.
       let floor = r[at.top] / 100 + (style === 'canopy' ? 0 : 0.18);
       if (shops) {
@@ -325,7 +328,7 @@ export class World {
       const storey = STOREY[style] ?? 2.9;
       const ground = shops ? 3.6 : storey;
       return {
-        id, pts, n, style, levels, shops, floor, storey, ground,
+        id, pts, n, style, levels, was, shops, floor, storey, ground,
         /** lowest ground at the walls, height of the eaves */
         base: r[at.base] / 100,
         top: floor + ground + storey * (levels - 1),
