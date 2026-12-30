@@ -161,6 +161,7 @@ const lift = {
     const goal = pick(all.length ? all : Object.values(G.places));
     const road = G.world.nearestRoad(goal.x, goal.z, (r) => r.cls !== 'service' && !r.tunnel && !r.link) ?? goal;
     const stop = { x: road.x, z: road.z };
+    s.goal = stop;
     const metres = flat(stop, v.pos) * 1.35;
     const par = metres / 9 + 15;
     const ring = G.marker({ ...stop, r: 5, color: '#efae63' });

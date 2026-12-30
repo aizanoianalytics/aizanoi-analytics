@@ -352,6 +352,7 @@ const scooter = {
       if (n && n.d < 40 && G.world.route(at.x, at.z, n.x, n.z, { heading: h, oneway: true })) goal = { x: n.x, z: n.z };
     }
     if (!goal) return;
+    s.goal = goal;
     const ring = G.marker({ ...goal, r: 6, color: '#efae63' });
     const blip = G.map?.blip?.({ ...goal, icon: 'flag', label: 'Finish' });
     s.onEnd = () => {

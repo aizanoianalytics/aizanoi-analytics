@@ -61,6 +61,8 @@ export function kerb(ctx, { id = 'lineo', min = 40, max = 110, rank = 4, side = 
   const t = G.traffic;
   if (!spec || !t?.sites) return null;
   const { x, z } = ctx.eye;
+  // At the wheel one sees a straight street to its end: far down it nobody notices what comes to stand at the kerb.
+  if (ctx.riding) max = Math.max(max, 200);
   const list = [];
   for (let i = Math.floor((x - max) / 80); i <= Math.floor((x + max) / 80); i++) for (let j = Math.floor((z - max) / 80); j <= Math.floor((z + max) / 80); j++) {
     for (const p of t.sites.get(i * 1024 + j) ?? []) {
@@ -82,7 +84,7 @@ export function kerb(ctx, { id = 'lineo', min = 40, max = 110, rank = 4, side = 
     const off = p.road.width / 2 + side;
     const [wx, wz] = lanePoint(p.road, p.dir, p.d, off);
     if (!FIRM.has(G.world.surface(wx, wz)) || G.nav.blocked(wx, wz, G.world.height(wx, wz), 0.4)) continue;
-    if (!hidden(q)) continue;
+    if (!hidden(q) && flat(q, ctx.eye) < 125) continue;
     looks++;
     if (!t.space(q, spec, q.heading, head, y)) continue;
     q.walk = { x: wx, z: wz, y: G.world.height(wx, wz), heading: Math.atan2(cx - wx, cz - wz) };

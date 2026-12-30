@@ -24,8 +24,8 @@ function party({ id, who, weight, hours, again, words, name, reward, gift }) {
       s.worn('cubuk', drum, [0, 0, 0.02], [-1.2, 0.35, 0], 'hand_l');
       s.worn('zurna', pipe, [0.005, 1.51, 0.13], [0, 0.38, 0]);
       const n = 4;
-      const models = pick([['m_young2', 'f_adult', 'm_adult', 'f_scarf'], ['m_young', 'm_adult', 'f_young2', 'm_worker'], ['f_young', 'm_adult', 'f_suit', 'm_young2']]);
-      const line = models.map((m, i) => s.ped(m, place(at, (i - (n - 1) / 2) * LINE - 0.3, 0.7, Math.PI), { name: '', scale: rnd(0.97, 1.02) }));
+      const models = pick([['m_young2', 'f_adult', 'm_adult', 'f_scarf'], ['m_young', 'm_adult', 'f_young2', 'm_suit'], ['f_young', 'm_adult', 'f_suit', 'm_young2']]);
+      const line = models.map((m, i) => s.ped(m, place(at, (i - (n - 1) / 2) * LINE - 0.3, 0.7, Math.PI), { name: 'A guest', scale: rnd(0.97, 1.02) }));
       const t = Math.random();
       for (const p of line) {
         p.play('halay', { loop: true });
@@ -56,7 +56,8 @@ function party({ id, who, weight, hours, again, words, name, reward, gift }) {
         if (s.far() > 38 || p.vehicle) return true;
         if (G.time > cheer) {
           cheer = G.time + rnd(9, 14);
-          s.say(pick([host, ...line]), words.cheers, 3);
+          if (Math.random() < 0.45) s.say(host, words.proud, 3);
+          else s.say(pick(line), words.cheers, 3);
           s.audience(at, 2, { r: 4.4, seconds: 25, film: 0.3, clip: 'idle_clap' });
         }
         const end = place(at, ((n - 1) / 2 + 1) * LINE - 0.3, 0.7, Math.PI);
@@ -98,7 +99,8 @@ const wedding = party({
   id: 'wedding', weight: 1, hours: [11, 23.5], again: 600, who: 'f_old', name: 'Mother of the groom', reward: 100, gift: 'Pinned to your jacket',
   words: {
     hello: ['Buyurun, buyurun! Whoever passes is a guest!', 'The bride is still at the hairdresser, so we dance!'],
-    cheers: ['Haydi! Haydi! Louder!', 'The neighbours called. They ask if they may come too!', 'My son! My lion! He cannot dance at all!', 'Oy oy oy! One more time round!'],
+    proud: ['My son! My lion! He cannot dance at all!', 'The neighbours called. They ask if they may come too!', 'Eat! Why does nobody eat?'],
+    cheers: ['Haydi! Haydi! Louder!', 'Oy oy oy! One more time round!', 'Who brought a drum to MY parking space?!'],
     gift: ['Look at those feet! Here, this goes on your jacket!', 'You are family now. You bring the dishes back!'],
     bye: ['She is here! The bride is here! To the cars, everybody!', 'A break! The drummer needs his lentil soup.'],
   },
@@ -108,7 +110,8 @@ const sendoff = party({
   id: 'sendoff', weight: 0.8, hours: [18, 24], again: 900, who: 'm_old', name: 'Uncle Mustafa', reward: 60, gift: 'From the soldier’s uncle',
   words: {
     hello: ['Our Emre goes to the army tonight! Come, make noise!', 'En büyük asker bizim asker!'],
-    cheers: ['En büyük asker bizim asker!', 'He has never made his own bed! Six months!', 'Emre! Write to your mother!', 'Louder! They must hear us in Mudanya!'],
+    proud: ['He has never made his own bed! Six months!', 'I served in Erzurum. The tea froze in the glass!', 'My nephew! The tallest on the photograph!'],
+    cheers: ['En büyük asker bizim asker!', 'Emre! Write to your mother!', 'Louder! They must hear us in Mudanya!'],
     gift: ['Bless you for sending him off. Buy yourself a kebab.'],
     bye: ['The bus! The bus is leaving! Emre! Where is Emre?!', 'He has gone behind the house to cry. Leave him.'],
   },

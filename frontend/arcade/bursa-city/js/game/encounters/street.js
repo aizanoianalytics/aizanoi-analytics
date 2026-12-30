@@ -199,7 +199,7 @@ const strayed = {
     s.tick((dt) => s.far(old) < 9 && !old.order && s.face(old, G.player, dt, 3));
     if (!(await s.near(13, 80))) return;
     s.say(old, ['There was a peach orchard here. Where is the orchard?', 'Evladım, this street was shorter this morning.', 'I went out for bread. Then they moved my house.']);
-    const yes = await s.until(() => (s.ask(`Take ${name} home`, old.pos, 2.4) ? true : s.age > 130 ? false : s.pending));
+    const yes = await s.until(() => (s.ask(`Take ${name} home`, old.pos, 3.2) ? true : s.age > 130 ? false : s.pending));
     if (!yes) return;
     old.play('idle', { loop: true });
     s.gesture('yes', old, { full: false });
