@@ -48,6 +48,18 @@
         "by": "İstanbul 3D katkıcıları",
         "licence": "MIT",
         "url": "https://github.com/yakupekncii/istanbul-3d"
+      },
+      {
+        "name": "pursuit-3d (slides that live on under power)",
+        "by": "MTechno",
+        "licence": "MIT",
+        "url": "https://github.com/MeTheHan/pursuit-3d"
+      },
+      {
+        "name": "grand-theft-austerity (chase camera with weight)",
+        "by": "Alex Constantin",
+        "licence": "MIT",
+        "url": "https://github.com/alexdevmotion/grand-theft-austerity-open-world"
       }
     ]
   },

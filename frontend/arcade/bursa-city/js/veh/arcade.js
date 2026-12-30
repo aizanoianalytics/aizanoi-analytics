@@ -90,7 +90,7 @@ export function drive(s, c, t, road, dt) {
 
   const gas = live ? c.throttle : 0;
   // Somebody who brakes to a stop wants to stand; only holding on goes backwards.
-  s.rest = s.u > 2 ? 0.3 : Math.max(0, s.rest - (c.brake > 0.05 ? dt : dt * 3));
+  s.rest = s.u > 2 ? 0.36 : Math.max(0, s.rest - (c.brake > 0.05 ? dt : dt * 3));
   s.backing = live && c.brake > 0.05 && !c.throttle && s.u < 0.8 && s.rest <= 0;
   // Tyres on wet leaves or grass can neither pull nor stop as they do on asphalt.
   const bite = clamp(mu / 1.1, 0.25, 1.1);
@@ -112,9 +112,10 @@ export function drive(s, c, t, road, dt) {
   // How far the tail has let go: at once by the handbrake, a little by power in the cars that like to, and it comes
   // back slowly under gas, quickly without. Steering against it helps.
   const swing = t.lean * gas * (V > 9 && Math.abs(ask) * V > grip * 1.05 ? clamp((V - 9) / 6, 0, 1) : 0);
-  const back = (gas ? 1.9 : 3.4) * (wheel && want * slip > 0 ? 1.5 : 1);
+  const back = (gas ? (t.lean ? 2 : 3.2) : 4.2) * (wheel && want * slip > 0 ? 1.5 : 1);
   s.loose = c.hand && s.u > 3 ? Math.min(1, s.loose + 9 * dt) : s.loose < swing ? Math.min(swing, s.loose + 0.9 * dt) : Math.max(swing, s.loose - back * dt);
-  const hold = lerp(1 - 0.3 * Math.min(1, Math.abs(s.lat) / 7), tail.side, s.loose);
+  // Letting go of the handbrake catches the car for whoever drives; the tail-happy ones are caught later.
+  const hold = lerp(1 + (t.lean ? -0.1 : 0.3) * Math.min(1, Math.abs(s.lat) / 7), tail.side, s.loose);
   const caught = clamp(s.lat, -grip * hold * dt, grip * hold * dt);
   s.lat -= caught;
   // With the foot down a slide ends in the new direction rather than in a standstill. Never more than it took away.
