@@ -214,7 +214,8 @@ export class Shops {
       }
       return;
     }
-    if (this.busy()) return;
+    // Somebody in the street has something to say first.
+    if (this.busy() || G.encounters?.hint) return;
     this.hintIn = Math.max(0, (this.hintIn ?? 0) - dt);
     const shop = this.closest();
     if (!shop) { this.hintId = null; return; }
