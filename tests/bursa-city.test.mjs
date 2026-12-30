@@ -29,11 +29,19 @@ test('the route document boots from one same-origin module with no inline script
   const html = read(path.join(ROUTE, 'index.html'));
   assert.doesNotMatch(html, /style="/, 'the site CSP forbids inline style attributes');
   assert.doesNotMatch(html, /\son[a-z]+="/, 'the site CSP forbids inline event handlers');
-  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
-  assert.equal(scripts.length, 1, 'the page must boot from exactly one script');
-  assert.match(scripts[0][1], /type="module"/);
-  assert.match(scripts[0][1], /src="js\/main\.js"/);
-  assert.equal(scripts[0][2].trim(), '', 'no inline script body');
+  // Read the script tags by position: a hand-rolled HTML regex is a poor filter,
+  // and the contract here is the single module boot plus an empty body.
+  const lower = html.toLowerCase();
+  const opens = [];
+  for (let at = lower.indexOf('<script'); at !== -1; at = lower.indexOf('<script', at + 1)) opens.push(at);
+  assert.equal(opens.length, 1, 'the page must boot from exactly one script');
+  const openEnd = html.indexOf('>', opens[0]);
+  const openTag = html.slice(opens[0], openEnd + 1);
+  assert.match(openTag, /type="module"/);
+  assert.match(openTag, /src="js\/main\.js"/);
+  const close = lower.indexOf('</script', openEnd);
+  assert.ok(close > openEnd, 'the script tag must be closed');
+  assert.equal(html.slice(openEnd + 1, close).trim(), '', 'no inline script body');
   const origins = [...html.matchAll(/https?:\/\/[^"'` )]+/g)].map((m) => m[0]).filter((url) => !url.startsWith('https://aizanoianalytics.com/'));
   assert.deepEqual(origins, [], 'the page must not reference another origin');
   for (const file of files(path.join(ROUTE, 'js')).filter((name) => !name.includes(`${path.sep}vendor${path.sep}`))) {
