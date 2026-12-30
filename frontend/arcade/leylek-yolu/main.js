@@ -396,6 +396,7 @@ class App {
     const { lang, settings } = this.state;
     this.state = Save.clean({ lang, settings });
     this.save();
+    this.#dress();
     this.screens.title();
   }
 
