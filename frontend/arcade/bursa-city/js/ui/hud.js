@@ -155,6 +155,8 @@ export function createUI(root = document.body) {
   const subtitleBox = box('subtitle');
   subtitleBox.setAttribute('aria-live', 'polite');
   const goal = box('objective');
+  /** Some jobs say the same line as objective and as help. */
+  const twice = () => !goal.hidden && goal.textContent === said;
   const interaction = box('prompt', 'button');
   let asks = 'interact';
   interaction.type = 'button';
@@ -393,7 +395,7 @@ export function createUI(root = document.body) {
   function update(dt = 0) {
     now += dt;
     for (let i = stack.length - 1; i >= 0; i--) if (now >= stack[i].until) stack.splice(i, 1)[0].node.remove();
-    show(helpBox, shown && !asking && now < hintUntil);
+    show(helpBox, shown && !asking && now < hintUntil && !twice());
     show(ask, shown && !!asking && now < hintUntil);
     show(subtitleBox, G.settings?.subtitles !== false && now < subUntil);
     show(bannerBox, shown && now < bannerUntil);
@@ -571,7 +573,7 @@ export function createUI(root = document.body) {
         text(askText, asking);
       } else text(helpBox, (message || '').replace(/\b(Hold |Press |press )?(Interact|Camera(?= or Interact))\b/g, (all, verb, word) => (key(word) ? `${verb ?? ''}${key(word)}` : all)));
       hintUntil = message ? now + seconds : now;
-      show(helpBox, !!message && shown && !asking);
+      show(helpBox, !!message && shown && !asking && !twice());
       show(ask, !!asking && shown);
     },
     banner(title, sub, { color } = {}) {
