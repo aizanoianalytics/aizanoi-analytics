@@ -413,6 +413,8 @@ export class Body {
       P.blend(this.arms(dt), this.overW, this.over === 'bat_idle' ? arm : upper);
       // Fists before the chin, not before the eyes.
       if (this.over === 'block') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.3 * this.overW);
+      // The fist round an umbrella is before the shoulder, not at the ear.
+      if (this.brolly?.up) P.turn(B.upperarm_r, 1, 0, 0, 0.42 * this.overW);
       // A pistol nobody points at anything is held low.
       // The arms of somebody who shoves, without his bent back: level again.
       if (this.over === 'push') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.85 * this.overW);

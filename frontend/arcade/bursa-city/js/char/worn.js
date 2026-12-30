@@ -196,6 +196,7 @@ export function drawWorn(body, bone) {
   const { at } = fit(body.kind);
   for (const w of body.worn) {
     if (body.distance > 22 && /glasses/.test(w.kind)) continue;
+    if (w.kind === 'sunglasses' && (G.sky.night > 0.4 || G.sky.now.rain > 0.12)) continue;
     G.held.put(w.kind, m.multiplyMatrices(body.matrix, bone(B[BONE[w.kind]])).multiply(at[w.kind]), w);
   }
 }
