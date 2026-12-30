@@ -275,7 +275,7 @@ transformed = (poseM * vec4(transformed, 1.)).xyz;`,
 if (vPart.x < .5 && dot(vViewPosition, vViewPosition) < uLens * uLens) discard;
 bool eye = vFace.y > .5;
 if (eye) {
-  float lid = 2. + mix(.62, -.5, vTop.w);
+  float lid = 2. + mix(.62, -.9, vTop.w);
   if (vFace.y > lid) { diffuseColor.rgb = texture2D(map, vFace.zw).rgb * mix(.62, .95, smoothstep(lid, lid + .16, vFace.y)); eye = false; }
 } else {
   diffuseColor.rgb = bcDye(diffuseColor.rgb);

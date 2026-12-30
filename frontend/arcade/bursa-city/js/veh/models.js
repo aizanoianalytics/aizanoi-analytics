@@ -315,6 +315,10 @@ else if (vAtlas.z > .5) {
   if (vKind == ${K.livery}) diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, .01), t.a);
   else { diffuseColor.rgb = t.rgb; if (vKind == ${K.display}) boardGlow = t.rgb * 1.8; }
 }
+if (vKind == ${K.head} && vAtlas.z < 1.5) { // an unlit lamp: round reflectors in a dark housing behind the glass
+  float cup = length(fract(vec2(abs(vCar.x) * 7.5, vCar.y * 8.) + vec2(.2, .1)) - .5);
+  diffuseColor.rgb = mix(vec3(.05), vec3(.62, .64, .66), smoothstep(.47, .38, cup) * (.45 + .55 * smoothstep(.12, .34, cup))) + .5 * smoothstep(.1, .05, cup);
+}
 if (uCabin > 0. && vExtra.x > .25 && vCar.y > uLining.y && abs(vCar.x) < uLining.x && length(vViewPosition) < 1.35) diffuseColor.rgb = vec3(.035, .034, .036);
 float soilN = bcNoise(vCar.zy * 6. + vCar.x) * .5 + bcNoise(vCar.zy * 23.) * .5;
 float soilK = clamp(vLook.z * (smoothstep(1.15, .15, vCar.y) * .9 + .1) * (.4 + .85 * soilN), 0., .85);
@@ -366,7 +370,7 @@ if (vHurt.x + vHurt.y > 0.) {
 const COAT = /* glsl */ `
 #ifndef NO_COAT
 {
-  float coat = vKind == ${K.glass} ? .55 : vExtra.x > .25 ? 1. : 0.;
+  float coat = vKind == ${K.glass} ? .55 : vKind == ${K.head} || vKind == ${K.tail} ? .8 : vExtra.x > .25 ? 1. : 0.;
   coat *= (1. - soilK * .9) * (1. - clamp(vLook.w, 0., 1.)) * smoothstep(90., 60., vFogDepth);
   if (uCabin > 0.) coat *= smoothstep(1.4, 2.6, length(vViewPosition));
   if (coat > .01) {
