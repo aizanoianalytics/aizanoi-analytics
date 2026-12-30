@@ -2,7 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G, clamp, damp, smooth, wrap } from '../core/g.js';
 import { rear } from '../gfx/mirror.js';
-import { restFeet, steerWith } from './hands.js';
+import { restFeet, steady, steerWith } from './hands.js';
 import { B, BONES, Bodies, Clips, Crowd, Pose, giveRow, solve, store, takeRow } from './rig.js';
 
 const FULL = new Set(['roll', 'climb', 'fall_down', 'get_up', 'knockback', 'jump_start', 'land', 'sit_down', 'stand_up', 'bat_heavy']);
@@ -19,6 +19,8 @@ export const SIGHT = 150;
 
 let P, Q, F0;
 let upper = null;
+/** The right arm alone: what carries a bat. */
+let arm = null;
 
 let phase = null;
 
@@ -36,6 +38,7 @@ function prepare() {
   };
   const top = /^(clavicle|upperarm|lowerarm|hand|thumb|index|middle|ring|pinky|neck|head)/i;
   upper = under(top, 1, { spine_01: 0.35, spine_02: 0.75, spine_03: 1 });
+  arm = under(/^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky).*_r$/i, 1, { clavicle_r: 0.4 });
   // Where in each gait the left foot is furthest forward, so that gaits can be mixed in step.
   phase = {};
   const any = Object.values(Bodies)[0];
@@ -221,7 +224,9 @@ export class Body {
     this.overW = damp(this.overW, this.overOn ? 1 : 0, 14, dt);
     if (this.over && this.overW > 0.01) {
       this.overTime += dt * this.overRate;
-      P.blend(Q.sample(Clips[this.over], this.overTime), this.overW, upper);
+      P.blend(Q.sample(Clips[this.over], this.overTime), this.overW, this.over === 'bat_idle' ? arm : upper);
+      // A pistol nobody points at anything is held low.
+      if (this.over === 'pistol_idle') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.7 * this.overW);
     } else if (!this.overOn) this.over = null;
     const a = this.action;
     if (a) {
@@ -341,6 +346,14 @@ export class Body {
       this.treads = damp(this.treads ?? 0, SITS.test(this.loop) && ankle > s.p[B.foot_l * 3 + 1] ? 1 - this.overW : 0, 9, step);
       if (this.treads > 0.02 && ankle > -9) {
         restFeet(P, s, this.kind, ankle, seat.legs / this.scale, seat.wheel ? 0.5 : 0.2, this.treads);
+        s = solve(P, this.kind, far);
+      }
+      // The free hand comes up under the raised pistol.
+      const two = this.held && !far && !this.ragdoll && /^pistol_(aim|idle)$/.test(this.over) ? G.held?.grip(this.held.kind) : null;
+      this.steadied = damp(this.steadied ?? 0, two?.second ? this.overW : 0, 14, step);
+      if (two?.second && this.steadied > 0.02) {
+        const gun = boneMatrix(s, this.kind, B.hand_r, M2).multiply(this.kind.grip[0]).multiply(two.matrix);
+        steady(P, s, this.kind, gun, two.second.at, 1, this.steadied);
         s = solve(P, this.kind, far);
       }
       store(this.row, s, this.kind, !!seat?.eyes);
