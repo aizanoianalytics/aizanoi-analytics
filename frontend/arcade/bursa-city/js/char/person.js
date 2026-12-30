@@ -255,7 +255,7 @@ export class Person {
     this.state = 'enter';
     const ride = this.body.shown ? wayIn(v, seat, over) : null;
     this.busy = { vehicle: v, seat, t: 0, from, in: true, h: this.heading };
-    if (ride) return this.ridden(v, seat, door, ride);
+    if (ride) return this.ridden(v, seat, door, ride, over);
     if (!v.bike && seat < 2) v.door(door, true);
     G.audio?.play?.(v.id === 'citybus' ? 'bus_doors' : 'door_open', { at: this.pos });
     await this.wait(0.35);
@@ -273,9 +273,9 @@ export class Person {
     return true;
   }
   /** By the handle, over the sill and down, the door shut behind. */
-  async ridden(v, seat, door, ride) {
+  async ridden(v, seat, door, ride, over) {
     this.busy.ride = ride;
-    this.busy.rate = this.isPlayer ? 1.75 : 1.4;
+    this.busy.rate = this.isPlayer ? 1.95 : 1.4;
     this.busy.door = door;
     this.body.overlay(null);
     this.enterFrame(v);
@@ -289,6 +289,8 @@ export class Person {
     if (this.gone || this.state !== 'enter' || v.gone) return this.giveUp(v, door);
     if (!v.bike) v.door(door, false);
     this.attach(v, seat);
+    // In on the wrong side: across to the own seat.
+    this.across = over ? 1 : 0;
     return true;
   }
   /** From here on the body is placed in the frame of the vehicle; it goes on from where it is. */
@@ -520,7 +522,9 @@ export class Person {
       // The driver of a closed vehicle far away is not worth a call.
       if (!this.isPlayer && !v.bike && (v.eye ?? 0) > 45) return b.hidden || ((b.hidden = true), b.update(dt, this.pos, this.heading));
       b.hidden = false;
-      const { x, y, z } = this.place;
+      const { y, z } = this.place;
+      this.across = this.across > 0.01 ? damp(this.across, 0, 6, dt) : 0;
+      const x = this.place.x * (1 - 2 * this.across);
       const wheel = v.driver === this ? v.rim() : null;
       // The seat is moved up until the wheel is in reach.
       const up = (this.shift = wheel && !v.bike ? clamp(v.look.model.at.steer.z - z - 0.46, 0, 0.13) : 0);

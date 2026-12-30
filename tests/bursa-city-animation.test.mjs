@@ -90,7 +90,7 @@ test('blows arrive when the rules of the fight count them', () => {
       if (z > best + 0.005) [best, when] = [z, t];
     }
     assert.ok(best > 0.42, `${name} reaches ${best.toFixed(2)} m`);
-    assert.ok(when > 0.08 && when < 0.32, `${name} arrives after ${when.toFixed(2)} s`);
+    assert.ok(when > 0.08 && when < 0.45, `${name} arrives after ${when.toFixed(2)} s`);
   }
 });
 

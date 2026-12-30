@@ -4,74 +4,14 @@
   "loop": true,
   "speed": 0.849
  },
- "walk_back": {
-  "duration": 1.0,
-  "loop": true,
-  "speed": -1.077
- },
  "walk_text": {
   "duration": 1.167,
   "loop": true,
   "speed": 0.732
  },
- "strafe_l": {
-  "duration": 1.0,
-  "loop": true,
-  "speed": 0.114,
-  "side": 0.516
- },
- "strafe_r": {
-  "duration": 1.0,
-  "loop": true,
-  "speed": 0.125,
-  "side": -0.815
- },
- "turn_l180": {
-  "duration": 2.5,
-  "loop": false,
-  "yaw": [
-   0.0,
-   0.176,
-   0.459,
-   0.835,
-   1.28,
-   1.713,
-   2.148,
-   2.619,
-   2.944,
-   3.077,
-   3.142,
-   3.142,
-   3.142
-  ]
- },
- "turn_r180": {
-  "duration": 3.967,
-  "loop": false,
-  "yaw": [
-   0.0,
-   -0.097,
-   -0.261,
-   -0.49,
-   -0.938,
-   -1.475,
-   -1.995,
-   -2.478,
-   -2.961,
-   -3.142,
-   -3.142,
-   -3.142,
-   -3.142
-  ]
- },
  "rifle_idle": {
   "duration": 1.9,
   "loop": true
- },
- "rifle_walk": {
-  "duration": 1.333,
-  "loop": true,
-  "speed": 0.995
  },
  "rifle_run": {
   "duration": 0.833,
@@ -94,15 +34,7 @@
   "duration": 0.867,
   "loop": false
  },
- "punch_r": {
-  "duration": 0.833,
-  "loop": false
- },
  "kick": {
-  "duration": 1.333,
-  "loop": false
- },
- "kick_side": {
   "duration": 1.333,
   "loop": false
  },
@@ -118,10 +50,6 @@
   "duration": 1.0,
   "loop": false
  },
- "weapon_block": {
-  "duration": 1.867,
-  "loop": false
- },
  "bat_swing": {
   "duration": 1.633,
   "loop": false
@@ -134,32 +62,12 @@
   "duration": 1.633,
   "loop": true
  },
- "dizzy": {
-  "duration": 2.367,
-  "loop": false
- },
- "clap": {
-  "duration": 1.5,
-  "loop": true
- },
  "yes": {
   "duration": 2.467,
   "loop": false
  },
- "confused": {
-  "duration": 2.833,
-  "loop": true
- },
  "insult": {
   "duration": 2.767,
-  "loop": false
- },
- "call_help": {
-  "duration": 1.567,
-  "loop": false
- },
- "kneel": {
-  "duration": 2.933,
   "loop": false
  },
  "idle_look": {
@@ -261,44 +169,6 @@
   "duration": 12.567,
   "loop": false
  },
- "turn_l": {
-  "duration": 2.333,
-  "loop": false,
-  "yaw": [
-   0.0,
-   0.0,
-   0.0,
-   0.319,
-   0.859,
-   1.361,
-   1.447,
-   1.519,
-   1.571,
-   1.571,
-   1.571,
-   1.571,
-   1.571
-  ]
- },
- "turn_r": {
-  "duration": 2.167,
-  "loop": false,
-  "yaw": [
-   0.0,
-   -0.271,
-   -0.864,
-   -1.384,
-   -1.571,
-   -1.571,
-   -1.571,
-   -1.571,
-   -1.571,
-   -1.571,
-   -1.571,
-   -1.571,
-   -1.571
-  ]
- },
  "wave_m": {
   "duration": 2.833,
   "loop": false
@@ -309,14 +179,6 @@
  },
  "land_m": {
   "duration": 0.6,
-  "loop": false
- },
- "drive_m": {
-  "duration": 4.0,
-  "loop": true
- },
- "cheer_m": {
-  "duration": 4.2,
   "loop": false
  },
  "jump_m": {

@@ -201,8 +201,10 @@ export class Peds {
         }
         const talks = Math.floor(G.time / 4 + turn) % list.length === i;
         if (talks !== ped.talks) {
+          const heard = ped.talks !== undefined;
           ped.talks = talks;
           ped.body.play(talks ? pick(['talk', 'talk2']) : i % 2 && Math.random() < 0.4 ? 'idle_fold' : 'listen', { loop: true, fade: 0.5 });
+          if (heard && !talks && Math.random() < 0.35) ped.wait(rnd(0.6, 2)).then(() => ped.body.loop === 'listen' && ped.play('yes', { loop: false, full: false }));
           ped.lookAt(list[(i + 1) % list.length]);
         }
       };
@@ -424,7 +426,7 @@ export class Peds {
     if (speed < 3.2 || helpless || (by && by !== G.player && p !== G.player && !p.ambient)) {
       p.pos.x += Math.cos(v.heading) * Math.sign(side || 1) * 0.12;
       p.pos.z -= Math.sin(v.heading) * Math.sign(side || 1) * 0.12;
-      if (p !== G.player && by === G.player) p.bark('bumped_by_car');
+      if (p !== G.player && by === G.player && p.bark('bumped_by_car') && !p.seated) p.play('insult', { loop: false, full: false });
       return;
     }
     const power = (speed - 2.5) * (v.bike ? 2.2 : 4.6);

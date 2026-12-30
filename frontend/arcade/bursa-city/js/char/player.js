@@ -492,7 +492,7 @@ export class Player extends Person {
     if (gun && i.hit('attack')) this.raised = G.time + 1;
     const [ready, pace] = foot && this.free && this.onGround ? READY[weapon] ?? [] : [];
     const slot = c?.reload;
-    if (slot && slot !== this.loading && RELOAD[weapon] && foot) {
+    if (slot && slot !== this.loading && RELOAD[weapon] && foot && !/reload/.test(this.body.action?.name)) {
       const [clip, time] = RELOAD[weapon];
       this.body.play(clip, { rate: this.clips[clip].length / time, fade: 0.12, full: false });
     }
@@ -539,6 +539,7 @@ export class Player extends Person {
     G.emit('death', { char: this.id, by });
   }
   revive(health = 100) {
+    this.unride();
     this.died = false;
     this.health = health;
     this.stamina = 1;
@@ -548,6 +549,7 @@ export class Player extends Person {
     this.body.play('idle', { loop: true });
   }
   teleport(x, z, heading, y) {
+    this.unride();
     this.over = this.dashing = this.goal = this.busy = this.boarding = null;
     this.going = 0;
     super.teleport(x, z, heading, y);

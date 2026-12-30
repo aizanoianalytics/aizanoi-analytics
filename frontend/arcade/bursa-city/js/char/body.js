@@ -7,7 +7,7 @@ import { Feet } from './feet.js';
 import { restFeet, steady, steerWith } from './hands.js';
 import { B, BONES, Bodies, Clips, Crowd, Pose, giveRow, solve, store, takeRow } from './rig.js';
 
-const FULL = new Set(['roll', 'climb', 'fall_down', 'get_up', 'knockback', 'jump_start', 'land', 'sit_down', 'stand_up', 'bat_heavy', 'bat_a', 'kick', 'kick_side', 'kick_door', 'dodge_back', 'dodge_l', 'dodge_r', 'kneel', 'turn_l', 'turn_r', 'turn_l180', 'turn_r180', 'call_help', 'cheer']);
+const FULL = new Set(['roll', 'climb', 'fall_down', 'get_up', 'knockback', 'jump_start', 'land', 'sit_down', 'stand_up', 'bat_heavy', 'bat_a', 'kick', 'dodge_back', 'dodge_l', 'dodge_r']);
 /** one-shots that end in a pose worth keeping */
 const STAY = new Set(['fall_down', 'hands_up', 'sit_down']);
 /** Clips with both hands on a wheel or a bar. */
@@ -15,11 +15,12 @@ const HANDS = /^(drive|ride_bike|pedal)$/;
 const SITS = /^(drive|sit)$/;
 /** From the floor up to the ankle. */
 const ANKLE = 0.11;
+const LOOSE = { ...HIS, stroll: 'walk_relaxed' };
 /** Nobody starts these in step with a neighbour. */
 const RANDOM = /^(sit|drive|tea|tavla|ride_bike|pedal|talk|listen|phone|idle|guard)/;
 const SEATED = /^(sit|drive|tea|tavla|ride_bike|pedal)/;
 /** Loops in which one stands on both feet: these keep their place on the ground. */
-const STANDS = /^(idle|talk|phone|listen|refuse|guard|clap|confused|block|pistol|rifle|bat|consume|lean|insult)/;
+const STANDS = /^(idle|talk|phone|listen|refuse|guard|block|pistol|rifle|bat|consume|lean|insult)/;
 /** One-shots that move the feet off the spot themselves. */
 const LEAPS = /^(roll|climb|fall|get_up|knockback|jump|land|sit|stand|dodge|swim|death)/;
 /**
@@ -151,7 +152,7 @@ export class Body {
   set(model, variant = 0) {
     this.kind = Bodies[model] ?? Bodies.m_adult ?? Object.values(Bodies)[0];
     const { index } = this.kind;
-    this.names = index.sex === 'female' ? HERS : HIS;
+    this.names = index.sex === 'female' ? HERS : Math.random() < 0.35 ? LOOSE : HIS;
     /** Old people walk bent. */
     this.stoop = index.age > 60 ? 0.1 + Math.random() * 0.12 : 0;
     this.paces = null;
@@ -251,6 +252,9 @@ export class Body {
     if (this.held?.kind === 'shotgun' && name === 'pistol_shoot') {
       name = 'rifle_fire';
       to = 0.6;
+    } else if (this.held?.kind === 'shotgun' && name === 'pistol_reload') {
+      name = 'rifle_reload';
+      rate *= Clips.rifle_reload.length / Clips.pistol_reload.length;
     }
     const c = this.clip(name);
     if (!c) return Promise.resolve(false);

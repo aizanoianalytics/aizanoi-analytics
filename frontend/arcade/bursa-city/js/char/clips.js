@@ -71,17 +71,18 @@ function straighten(rot, hip, frames, hinge, hipY) {
   }
 }
 
-/** A piece of a clip, played `rate` times as fast, under a name of its own. */
-function piece(name, from, a, b, rate = 1) {
+/** A piece of a clip, played `rate` times as fast, under a name of its own; it stands still at its end until `long` seconds. */
+function piece(name, from, a, b, rate = 1, long = 0) {
   const c = Clips[from];
   if (!c) return;
-  const frames = Math.max(2, Math.round(((b - a) * 30) / rate) + 1);
+  const last = Math.max(1, Math.round(((b - a) * 30) / rate));
+  const frames = Math.max(last, Math.round(long * 30)) + 1;
   const n = BONES.length * 4;
   const rot = new Float32Array(frames * n);
   const hip = new Float32Array(frames * 3);
   const pose = new Pose();
   for (let f = 0; f < frames; f++) {
-    pose.sample({ ...c, loop: false }, a + ((b - a) * f) / (frames - 1));
+    pose.sample({ ...c, loop: false }, a + ((b - a) * Math.min(f, last)) / last);
     rot.set(pose.r, f * n);
     hip.set(pose.h, f * 3);
   }
@@ -110,11 +111,10 @@ function over(name, legs) {
 
 /** Better clips under the names the rest of the game knows. */
 function improve() {
-  // Blows arrive about 0.15 to 0.2 s after they start, as the rules of the fight expect.
-  piece('cross', 'cross', 0.1, 0.95);
-  piece('hook', 'punch_l', 0.15, 0.72, 1.35);
-  piece('bat_a', 'bat_swing', 0.2, 1.15, 1.6);
-  piece('bat_heavy', 'bat_slam', 0.32, 1.3, 1.9);
+  // Fist and bat arrive at the moment, and the clips are as long, as in those they take the place of: the rules of the fight count on it.
+  piece('hook', 'punch_l', 0.15, 0.87);
+  piece('bat_a', 'bat_swing', 0.15, 1.15, 1.6);
+  piece('bat_heavy', 'bat_slam', 0.1, 1.45, 1.55, 4.333);
   piece('rifle_aim', 'rifle_fire', 0, 0.07);
   piece('block', 'jab', 0, 0.06, 0.05);
   piece('bat_ready', 'bat_swing', 0, 0.05);

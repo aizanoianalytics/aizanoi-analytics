@@ -8,49 +8,15 @@
    "gait": 1
   },
   {
-   "name": "walk_back",
-   "file": "m2m/walk-backwards.glb",
-   "loop": 1,
-   "gait": 1
-  },
-  {
    "name": "walk_text",
    "file": "m2m/texting-walk.glb",
    "loop": 1,
    "gait": 1
   },
   {
-   "name": "strafe_l",
-   "file": "m2m/strafe-right.glb",
-   "loop": 1,
-   "gait": 1
-  },
-  {
-   "name": "strafe_r",
-   "file": "m2m/strafe-left.glb",
-   "loop": 1,
-   "gait": 1
-  },
-  {
-   "name": "turn_l180",
-   "file": "m2m/turn-left-180.glb",
-   "turn": 180
-  },
-  {
-   "name": "turn_r180",
-   "file": "m2m/turn-right-180.glb",
-   "turn": -180
-  },
-  {
    "name": "rifle_idle",
    "file": "m2m/rifle-idle.glb",
    "loop": 1
-  },
-  {
-   "name": "rifle_walk",
-   "file": "m2m/rifle-walk.glb",
-   "loop": 1,
-   "gait": 1
   },
   {
    "name": "rifle_run",
@@ -76,16 +42,8 @@
    "file": "m2m/fighting-left-jab.glb"
   },
   {
-   "name": "punch_r",
-   "file": "m2m/fighting-right-jab.glb"
-  },
-  {
    "name": "kick",
    "file": "m2m/kick-front.glb"
-  },
-  {
-   "name": "kick_side",
-   "file": "m2m/kick-side.glb"
   },
   {
    "name": "dodge_back",
@@ -98,10 +56,6 @@
   {
    "name": "dodge_r",
    "file": "m2m/dodge-right.glb"
-  },
-  {
-   "name": "weapon_block",
-   "file": "m2m/weapon-block.glb"
   },
   {
    "name": "bat_swing",
@@ -117,34 +71,12 @@
    "loop": 1
   },
   {
-   "name": "dizzy",
-   "file": "m2m/dizzy.glb"
-  },
-  {
-   "name": "clap",
-   "file": "m2m/clapping.glb",
-   "loop": 1
-  },
-  {
    "name": "yes",
    "file": "m2m/yes.glb"
   },
   {
-   "name": "confused",
-   "file": "m2m/confused.glb",
-   "loop": 1
-  },
-  {
    "name": "insult",
    "file": "m2m/insult.glb"
-  },
-  {
-   "name": "call_help",
-   "file": "m2m/help-two-arms.glb"
-  },
-  {
-   "name": "kneel",
-   "file": "m2m/kneel.glb"
   },
   {
    "name": "idle_look",
@@ -288,18 +220,6 @@
    "clip": "idle_shift"
   },
   {
-   "name": "turn_l",
-   "file": "its/anim_m.glb",
-   "clip": "turn_left",
-   "turn": 90
-  },
-  {
-   "name": "turn_r",
-   "file": "its/anim_m.glb",
-   "clip": "turn_right",
-   "turn": -90
-  },
-  {
    "name": "wave_m",
    "file": "its/anim_m.glb",
    "clip": "wave"
@@ -314,17 +234,6 @@
    "name": "land_m",
    "file": "its/anim_m.glb",
    "clip": "land"
-  },
-  {
-   "name": "drive_m",
-   "file": "its/anim_m.glb",
-   "clip": "drive",
-   "loop": 1
-  },
-  {
-   "name": "cheer_m",
-   "file": "its/anim_m.glb",
-   "clip": "cheer"
   },
   {
    "name": "jump_m",
