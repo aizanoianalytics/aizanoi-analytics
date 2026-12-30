@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G, lerp, damp } from '../core/g.js';
 import { exposureFor } from './daylight.js';
+import { Bodies } from '../char/rig.js';
 import { Tempo } from './tempo.js';
 import { Look, Models } from '../veh/models.js';
 import { railLook } from '../game/transit/train.js';
@@ -105,6 +106,8 @@ export class Post {
         if (l.depth) m.customDepthMaterial = l.depth;
         extras.add(m);
       }
+    // The clothes of everybody: handed over now, not one by one as they first come round a corner.
+    for (const id in Bodies) r.initTexture(Bodies[id].near.material.map);
     // The detailed houses and the first car on the road come later still.
     const speck = new THREE.PlaneGeometry(1, 1);
     for (const name of ['walls', 'roofs', 'plain', 'railing', 'fence', 'hedge', 'hedgetips']) if (G.mats?.[name]) extras.add(Object.assign(new THREE.Mesh(speck, G.mats[name]), { castShadow: true, receiveShadow: true }));

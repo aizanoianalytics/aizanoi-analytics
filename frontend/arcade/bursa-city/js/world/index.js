@@ -27,6 +27,29 @@ const near = new THREE.Vector3();
 /** Groups whose geometry nobody reads or changes once it is built. */
 const STILL = new Set(['ground', 'buildings', 'estates', 'dressing', 'landmarks', 'streets', 'life', 'stops']);
 
+/** The small steps get the large sheets at half size, a quarter of the memory: phones have little, and draw fewer pixels anyway. */
+async function halve() {
+  const all = new Set();
+  const see = (o) => {
+    for (const m of [o.material].flat()) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) if (m?.[k]) all.add(m[k]);
+  };
+  for (const g of G.scene.children) if (STILL.has(g.name)) g.traverse(see);
+  for (const k of G.field.kinds.values()) k.lods.forEach(see);
+  await Promise.all([...all].map(async (t) => {
+    const { image } = t, bitmap = !!image?.close && !t.flipY;
+    if (!(bitmap || image?.getContext) || t.version === 0 || Math.max(image.width, image.height) < 2048) return;
+    const [w, h] = [image.width >> 1, image.height >> 1];
+    if (bitmap) t.image = await createImageBitmap(image, { resizeWidth: w, resizeHeight: h, resizeQuality: 'medium' });
+    else {
+      t.image = Object.assign(document.createElement('canvas'), { width: w, height: h });
+      t.image.getContext('2d').drawImage(image, 0, 0, w, h);
+    }
+    t.needsUpdate = true;
+    if (bitmap) image.close();
+    else image.width = image.height = 1;
+  }));
+}
+
 export class City {
   async load(progress = () => {}) {
     const world = (this.world = new World());
@@ -61,6 +84,7 @@ export class City {
     world.facades.cells = world.facades.map.image.data; // the same bytes the graphics card reads: millions of windows need no second list
     progress(0.95);
     await breathe();
+    if (/low/.test(G.settings.quality)) await halve();
     for (const m of G.ranged) m.userData.box = box.setFromObject(m).clone();
     // From here on everything stands where it stands: what was only needed to find the places goes.
     world.settle();

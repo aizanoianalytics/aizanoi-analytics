@@ -414,6 +414,9 @@ function photograph(shots) {
   renderer.autoClear = true;
   renderer.setClearColor(old, oldA);
   renderer.shadowMap.autoUpdate = shadow;
+  // The finished picture is a texture of its own by now. What it was smoothed on, over 100 MB, is never drawn on again.
+  const [gl, held] = [renderer.getContext(), renderer.properties.get(target)];
+  for (const b of [held.__webglColorRenderbuffer, held.__webglDepthRenderbuffer, held.__webglDepthbuffer].flat()) if (gl.isRenderbuffer(b)) gl.deleteRenderbuffer(b);
   target.texture.anisotropy = 4;
   const picture = () => {
     const mat = new THREE.MeshStandardMaterial({ map: target.texture, alphaTest: 0.3, roughness: 0.9, side: THREE.DoubleSide });
