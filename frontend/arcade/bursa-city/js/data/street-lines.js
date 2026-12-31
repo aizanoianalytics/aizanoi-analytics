@@ -16,6 +16,8 @@ export const STREET = {
   lost: ['Are you lost? You have been standing there for a while.', 'Waiting for somebody? She is not coming, take my word.', 'You stand there like a statue. Shall I dust you?'],
   helped: ['You are the one who helps people! They talk about you at the baker’s.', 'Look, there goes the good one!', 'My aunt told me about you. She wants to know if you are married.', 'Allah razı olsun. The street needs more like you.'],
   kept: ['Hold on to your bag, Gülay. I know that face.', 'They say you find things that nobody has lost.', 'I keep my hand on my purse, no offence.'],
+  rude: ['You again. Keep walking.', 'I have not forgotten your elbow, you know.', 'Ayıp! Your mother would be ashamed.', 'Careful, everybody, here comes the bulldozer.', 'Look who learned to walk on the pavement.', 'I hope your tea goes cold. Every time.'],
+  kind: ['Ah, there you are! Allah razı olsun.', 'Good to see you again, güzel insan!', 'That was decent of you, back there.', 'My friend! Come by for a tea some time.', 'If all of them were like you... but they are not.'],
   dance: ['I saw you in the halay! Your left foot is not from here.', 'You dance like my father. That is not a compliment.'],
 };
 

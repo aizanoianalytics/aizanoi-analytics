@@ -10,6 +10,8 @@ import { Riders, busRiders } from './riders.js';
 import { alight, lookOut, waitingPlaces } from './waiters.js';
 import { dressUp, rainy } from './worn.js';
 import { LEAP, startle } from '../game/feel.js';
+import { Distant, TURN } from './distant.js';
+import { StreetLife } from './streetlife.js';
 
 const OUT = 135;
 /** So many wait for a train or bus even if the street is full already. */
@@ -33,6 +35,8 @@ export class Peds {
     this.clock = 0;
     this.hitWait = new WeakMap();
     this.chatter = new Chatter();
+    this.street = new StreetLife(this);
+    this.distant = new Distant(this);
     G.nav = new Nav(G.world);
     G.held = new Held();
     const scare = (r) => ({ at, by }) => this.scare(at, r, by);
@@ -86,11 +90,24 @@ export class Peds {
     return Math.round((COUNT[G.settings.quality] ?? 34) * (a + (b - a) * (h % 1)) * clamp(bad, 0.15, 1) * (this.bustle ?? 1) * (G.crowdScale ?? 1));
   }
 
+  /** The most the settings allow, at the busiest hour of the busiest place. */
+  get most() {
+    return (COUNT[G.settings.quality] ?? 34) * (G.crowdScale ?? 1);
+  }
+
   /** Somebody who does not look like the people already standing around here. */
   someone(x, z) {
     let model = pickWeighted(WHO);
-    for (let i = 0; i < 6 && this.crowd.some((p) => p.who === model && dist2(p.pos.x, p.pos.z, x, z) < 625); i++) model = pickWeighted(WHO);
-    return model;
+    // The bodies are few: the same one never stands next to itself, and hardly within the same glance.
+    let [best, far] = [model, 0];
+    for (let i = 0; i < 9; i++) {
+      let d = 2500;
+      for (const p of this.crowd) if (p.who === model) d = Math.min(d, dist2(p.pos.x, p.pos.z, x, z));
+      if (d > far) [best, far] = [model, d];
+      if (d > 900) break;
+      model = pickWeighted(WHO);
+    }
+    return best;
   }
 
   person(x, z, y, extra = {}, model = this.someone(x, z)) {
@@ -126,16 +143,30 @@ export class Peds {
   stroll(ped) {
     const trail = [];
     let stays = 0;
-    ped.life = () => {
+    ped.life = (dt) => {
       if (ped.pause) {
-        if (G.time < ped.pause) return;
+        if (G.time < ped.pause) {
+          if (ped.glass) ped.face(ped.glass.x, ped.glass.z, dt, 4);
+          return;
+        }
         ped.pause = 0;
+        ped.glass = ped.doing = null;
+        if (ped.chat) for (const p of [ped, ...(ped.mates ?? [])]) {
+          p.chat = false;
+          if (p !== ped && !p.gone) p.body.play('idle', { loop: true });
+        }
         ped.body.overlay(null);
         ped.body.held = null;
         ped.body.play('idle', { loop: true });
       }
+      // On the carriageway with nothing to do: to the nearest pavement first of all.
+      if (!ped.offRoad && !G.nav.deck(ped.pos) && G.world.surface(ped.pos.x, ped.pos.z) === 0) {
+        ped.offRoad = true;
+        const p = G.nav.pavement(ped.pos.x, ped.pos.z, 14);
+        if (p) return void ped.walkTo(p.x, p.z, { y: p.y });
+      } else ped.offRoad = false;
       // Nobody stops to look at the phone in the middle of the carriageway.
-      if (Math.random() < 0.12 && G.world.surface(ped.pos.x, ped.pos.z) !== 0) {
+      if (Math.random() < (ped.trip?.place ? 0.04 : 0.1) && ped.trip?.why !== 'jog' && G.sky.now.rain < 0.2 && G.world.surface(ped.pos.x, ped.pos.z) !== 0) {
         ped.pause = G.time + rnd(4, 14);
         const what = pick(['phone', 'idle_fold', 'phone', null]);
         if (what === 'phone') {
@@ -144,6 +175,7 @@ export class Peds {
         } else if (what) ped.play(what, { loop: true });
         return;
       }
+      if (this.street.next(ped)) return;
       // Whoever comes by the same spot again has seen it all: off to somewhere else.
       const { x, y, z } = ped.pos;
       const deck = G.nav.deck(ped.pos);
@@ -175,7 +207,7 @@ export class Peds {
       // Where many are already one goes the other way, if there is one.
       for (let i = 0; i < 3 && p && !deck && this.throng(p, ped); i++) p = G.nav.wander(ped.pos.x, ped.pos.z, ped.heading + rnd(1.6, 4.7), Math.random) ?? p;
       if (!p) return void (ped.pause = G.time + 3);
-      ped.walkTo(p.x, p.z, { y: p.y, speed: ped.texts ? 1.05 : undefined });
+      ped.walkTo(p.x, p.z, { y: p.y, speed: ped.texts ? 1.05 : 1.35 * ped.pace * (ped.step ?? 1) });
       if (ped.texts) {
         // With the eyes on the phone.
         ped.body.gait = 'walk_text';
@@ -202,6 +234,7 @@ export class Peds {
     list.forEach((ped, i) => {
       ped.life = () => {
         if (G.time > until || list.some((o) => o.gone || o.fear)) {
+          ped.talks = undefined;
           ped.body.play('idle', { loop: true });
           return this.stroll(ped);
         }
@@ -294,12 +327,15 @@ export class Peds {
     // On foot the crowd keeps close, from a car one sees further.
     const slow = !car || car.speed < 6;
     const lo = first ? 6 : slow ? 16 : 42;
+    this.near = slow;
+    const far = slow && this.distant.target > 0;
     for (const p of [...this.crowd]) {
       const d = Math.hypot(p.pos.x - eye.x, p.pos.z - eye.z);
+      if (p.lead && !p.lead.gone && d < OUT && p.health > 0) continue;
       if (d > OUT || (slow && d > 88 && !p.body.shown) || (p.health <= 0 && d > 60) || (p.idler && p.ambient && d > lo && !this.sees(p.pos)) || (this.crowd.length > this.target + EXTRA && d > 60 && !p.body.shown)) {
         if (p.seated) p.seated.taken = null;
         p.remove();
-      }
+      } else if (far && d > TURN + 14 && !p.seated && !p.lead && p.speed > 0.5 && p.order?.kind === 'walk' && !p.scene && !p.boards && p.state === 'foot' && this.distant.take(p)) p.remove();
     }
     let need = this.target - this.crowd.length;
     if (need <= -EXTRA || G.noCrowd) return;
@@ -311,11 +347,19 @@ export class Peds {
       open.sort((a, b) => dist2(a.x, a.z, eye.x, eye.z) - dist2(b.x, b.z, eye.x, eye.z));
       for (const s of open.slice(0, first ? 16 : 2)) if (need-- > (s.when ? -EXTRA : 0) && (first || !this.sees(s))) this.sitter(s, s.clip());
     }
-    const spots = need > 0 ? G.nav.spawns(eye.x, eye.z, lo, slow ? 78 : 112, need, Math.random) : [];
+    const spots = need > 0 ? G.nav.spawns(eye.x, eye.z, lo, far ? TURN - 4 : slow ? 78 : 112, need, Math.random) : [];
     for (const p of spots) {
-      if ((!first && this.sees(p)) || this.throng(p) || G.nav.pocket(p.x, p.z)) continue;
-      if (Math.random() < 0.13) this.group(p);
-      else this.stroll(this.person(p.x, p.z, p.y));
+      if (!first && Math.random() < 0.35 && G.sky.hour > 6 && G.sky.hour < 23.5 && this.street.emerge(eye.x, eye.z, 14, 70)) continue;
+      if ((!first && this.sees(p)) || this.throng(p) || G.nav.pocket(p.x, p.z)) {
+        if (!first && G.sky.hour > 6 && G.sky.hour < 23.5) this.street.emerge(eye.x, eye.z, 14, 80);
+        continue;
+      }
+      if (Math.random() < 0.13 && G.world.surface(p.x, p.z) !== 0) this.group(p);
+      else {
+        const ped = this.person(p.x, p.z, p.y);
+        this.street.begin(ped);
+        this.stroll(ped);
+      }
     }
   }
   /** Is the point in view, so that nobody may appear there? */
@@ -472,7 +516,14 @@ export class Peds {
       if (speed > 0) p.move(l.x * speed, l.z * speed, dt);
       if (l.left < -0.35) {
         p.leap = null;
-        p.flee(l.from, rnd(3, 6));
+        // Some run; some have a word to say after him first.
+        if (hash(p.uid * 23) < 0.4 && !p.kid) {
+          p.pause = G.time + 2.6;
+          p.glass = l.from;
+          p.lookAt(G.player);
+          void p.play('insult', { loop: false, full: false });
+          G.emit('bumped', { ped: p });
+        } else p.flee(l.from, rnd(3, 6));
       }
     }
   }
@@ -569,6 +620,7 @@ export class Peds {
       this.clock = 0.5;
       this.fill(first);
       rainy(this.crowd, G.sky.now.rain);
+      this.street.tick();
       alight(this);
       // Neighbours for keeping apart.
       const c = G.camera.position;
@@ -577,8 +629,10 @@ export class Peds {
           p.near = null;
           continue;
         }
-        p.near = this.list.filter((o) => o !== p && dist2(o.pos.x, o.pos.z, p.pos.x, p.pos.z) < 16);
-        if (G.player && !G.player.vehicle && dist2(G.player.pos.x, G.player.pos.z, p.pos.x, p.pos.z) < 16) p.near.push(G.player);
+        const near = (p.near ??= []);
+        near.length = 0;
+        for (const o of this.list) if (o !== p && !o.vehicle && dist2(o.pos.x, o.pos.z, p.pos.x, p.pos.z) < 20 && Math.abs(o.pos.y - p.pos.y) < 2) near.push(o);
+        if (G.player && !G.player.vehicle && dist2(G.player.pos.x, G.player.pos.z, p.pos.x, p.pos.z) < 20) near.push(G.player);
       }
     }
     this.cars(dt);
@@ -588,6 +642,7 @@ export class Peds {
     G.held.begin();
     G.player?.draw(dt);
     for (const p of [...this.list]) if (!p.gone) p.update(dt);
+    if (!G.noCrowd) this.distant.update(dt);
     busRiders();
     Riders.draw();
     G.held.end();
@@ -612,6 +667,7 @@ export class Peds {
       if (p.seated) p.seated.taken = null;
       p.remove();
     }
+    this.distant.clear();
     this.fresh = true;
     this.clock = 0;
   }
