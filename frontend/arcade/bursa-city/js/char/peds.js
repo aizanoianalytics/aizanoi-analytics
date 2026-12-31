@@ -1,6 +1,6 @@
 /** Everybody in the streets: spawning, the crowd around the camera, reactions, and being hit by cars. */
 import { G, clamp, dampAngle, dist2, hash, pick, pickWeighted, rnd } from '../core/g.js';
-import { Crowd, loadPeople } from './rig.js';
+import { Crowd, fetchPeople, loadPeople } from './rig.js';
 import { Nav } from './nav.js';
 import { Chatter } from './chatter.js';
 import { Held } from './held.js';
@@ -47,6 +47,9 @@ export class Peds {
       G.on('crash', ({ at, power }) => power > 0.2 && this.gather(at)),
       G.on('horn', ({ vehicle }) => vehicle?.driver === G.player && this.honked(vehicle)),
     ];
+  }
+  static fetch() {
+    return fetchPeople();
   }
   static load(progress) {
     return loadPeople(progress);

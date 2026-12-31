@@ -98,6 +98,8 @@ async function boot() {
   G.scene.add(G.camera);
   G.sky = new Sky();
   G.city = new City();
+  // Cars and people travel while the city is being built.
+  for (const all of [Models, Peds]) all.fetch().catch(() => {});
   await step(0, 'Building Ataevler');
   await G.city.load((p) => step(p * 0.7));
   const { world } = G;

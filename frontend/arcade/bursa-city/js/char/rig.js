@@ -205,12 +205,23 @@ function coloursOf(g, pictures) {
   });
 }
 
-async function loadModel(id, index) {
-  const get = async (f) => {
-    const r = await fetch(new URL(f, dir));
+/** Files on their way: asked for while the city is being built, read when it is their turn. */
+const ahead = new Map();
+function get(f) {
+  if (!ahead.has(f)) ahead.set(f, fetch(new URL(f, dir)).then((r) => {
     if (!r.ok) throw new Error(`${f}: ${r.status}`);
     return r;
-  };
+  }));
+  return ahead.get(f);
+}
+const CLIPS = ['anims', 'anims_extra'];
+export async function fetchPeople() {
+  const index = await (await get('index.json')).clone().json();
+  for (const f of CLIPS.flatMap((c) => [`${c}.glb`, `${c}.json`])) get(f).catch(() => {});
+  for (const [id, { variants }] of Object.entries(index)) for (const f of [`${id}.glb`, ...variants.map((_, i) => `${id}_v${i + 1}.webp`)]) get(f).catch(() => {});
+}
+
+async function loadModel(id, index) {
   const j = open(await unglb(await (await get(`${id}.glb`)).arrayBuffer()));
   const skin = j.skins[0].joints.map((i) => B[j.nodes[i].name]);
   const at = [];
@@ -438,10 +449,9 @@ const WHITE = [1, 1, 1];
 export const giveRow = (r) => r >= 0 && free.push(r);
 
 export async function loadPeople(progress = () => {}) {
-  const get = (f) => fetch(new URL(f, dir));
   const [index, ...files] = await Promise.all([
     get('index.json').then((r) => r.json()),
-    ...['anims', 'anims_extra'].map(async (f) => {
+    ...CLIPS.map(async (f) => {
       const [buf, about] = await Promise.all([get(`${f}.glb`).then((r) => r.arrayBuffer()).then(unglb), get(`${f}.json`).then((r) => r.json())]);
       return { buf, about };
     }),
@@ -453,4 +463,5 @@ export async function loadPeople(progress = () => {}) {
   const ids = Object.keys(index);
   let done = 0;
   await Promise.all(ids.map((id) => loadModel(id, index[id]).then(() => progress(++done / ids.length))));
+  ahead.clear();
 }

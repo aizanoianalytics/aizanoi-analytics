@@ -446,18 +446,30 @@ export const Models = {
     }
     return m.floorY;
   },
+  /** Sends for the files. Called while the city is still being built, so that nobody waits for them afterwards. */
+  fetch() {
+    return (this.files ??= fetch(new URL('index.json', dir))
+      .then((r) => r.json())
+      .then((index) => Object.entries(index).map(([id, about]) => {
+        const file = fetch(new URL(`${id}.glb`, dir)).then(async (r) => {
+          if (!r.ok) throw new Error(`${id}: ${r.status}`);
+          return unglb(await r.arrayBuffer());
+        });
+        file.catch(() => {}); // whoever awaits it below hears of it
+        return [id, about, file];
+      })));
+  },
   async load(progress = () => {}) {
-    const index = await fetch(new URL('index.json', dir)).then((r) => r.json());
-    const ids = Object.keys(index);
+    const files = await this.fetch();
+    const ids = files.map(([id]) => id);
     let done = 0;
     await Promise.all(
-      ids.map(async (id) => {
-        const r = await fetch(new URL(`${id}.glb`, dir));
-        if (!r.ok) throw new Error(`${id}: ${r.status}`);
-        this.list[id] = build(id, index[id], readGlb(await unglb(await r.arrayBuffer())));
+      files.map(async ([id, about, file]) => {
+        this.list[id] = build(id, about, readGlb(await file));
         progress(++done / ids.length);
       }),
     );
+    this.files = null;
     const make = () => {
       const pair = [carMaterial(false), carMaterial(true)];
       for (const m of pair) {
