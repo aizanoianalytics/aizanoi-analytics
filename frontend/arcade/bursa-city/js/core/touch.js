@@ -11,7 +11,7 @@ const FOOT = [
 ];
 const CAR = [
   ['gas', 'Gas', 'a'], ['brake', 'Brake', 'b'], ['handbrake', 'Drift', 'c'], ['enter', 'Exit', 'd'], ['interact', 'Use', 'e'], ['horn', 'Horn', 'f'],
-  ['lights', 'Lights', 'g'], ['radio', 'Radio', 'h'],
+  ['lights', 'Lights', 'g'], ['radio', 'Radio', 'h'], ['next', 'Fire', 'i'],
 ];
 const TOP = [['pause', 'Menu'], ['phone', 'Phone'], ['nearby', 'Go'], ['camera', 'Camera']];
 const NAMES = new Map([...FOOT, ...TOP].map(([a, text]) => [a, text]));
@@ -25,6 +25,7 @@ export const touchName = (action) => {
   if (action === 'switch') return 'Swap';
   return NAMES.get(action) ?? action[0].toUpperCase() + action.slice(1);
 };
+const SLIDE = /^(gas|brake|handbrake|next)$/;
 const REACH = 54; // pixels from the middle of the stick to its rim
 const RUN = 1.55; // thumbs pushed this many times as far run
 
@@ -39,6 +40,7 @@ const USE = {
     const v = G.vehicles?.reach(p.pos.x, p.pos.z, p.pos.y, 2.6);
     return !!v && !v.wrecked;
   },
+  next: () => G.combat?.weapons?.pistol?.ammo > 0,
   interact: () => !!G.ui?.asks?.('interact') || !!G.missions?.active,
 };
 const label = {
@@ -169,16 +171,16 @@ export class Touch {
     for (const t of ['pointerup', 'pointercancel']) node.addEventListener(t, (e) => last.delete(e.pointerId));
   }
 
-  /** One thumb for all pedals: it slides from the gas to the brake, and to the drift with the gas still down. */
+  /** One thumb for all pedals: it slides from the gas to the brake, and to the drift or the trigger with the gas still down. */
   slide(node) {
     let on = null;
     node.addEventListener('pointerdown', () => (on = node));
     node.addEventListener('pointermove', (e) => {
       if (!on) return;
       const to = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.touch-btn');
-      if (!to || to === on || !/^(gas|brake|handbrake)$/.test(to.dataset.action)) return;
-      const keep = on.dataset.action === 'gas' && to.dataset.action === 'handbrake';
-      if (!keep) for (const [, b] of this.spots) if (b.classList.contains('on')) b.release();
+      if (!to || to === on || !SLIDE.test(to.dataset.action)) return;
+      // The gas stays down on the way to the drift and to the trigger.
+      for (const [a, b] of this.spots) if (b !== to && b.classList.contains('on') && SLIDE.test(a) && (a !== 'gas' || to.dataset.action === 'brake')) b.release();
       on = to;
       to.classList.add('on');
       to.press();
@@ -186,7 +188,7 @@ export class Touch {
     const end = () => {
       if (!on) return;
       on = null;
-      for (const [a, b] of this.spots) if (/^(gas|brake|handbrake)$/.test(a) && b.classList.contains('on')) b.release();
+      for (const [a, b] of this.spots) if (SLIDE.test(a) && b.classList.contains('on')) b.release();
     };
     for (const t of ['pointerup', 'pointercancel']) node.addEventListener(t, end);
   }
@@ -226,7 +228,7 @@ export class Touch {
       else this.held.delete(action);
     });
     b.dataset.action = action;
-    if (pedal || action === 'handbrake') this.slide(b);
+    if (pedal || action === 'handbrake' || cls === 'touch-i') this.slide(b);
     // Firing and aiming thumbs steer the view as well.
     if (action === 'attack' || action === 'aim') this.look(b);
     if (action === 'gas') b.addEventListener('touchend', () => {
@@ -262,10 +264,9 @@ export class Touch {
     this.wait = 6;
     const drives = car && G.player.vehicle.driver === G.player;
     const show = (node, yes) => { if (node.hidden === !!yes) node.hidden = !yes; };
-    // At the wheel the same button fires the pistol at whoever is nearest to the middle.
-    show(this.arms, car ? G.combat?.weapons?.pistol?.ammo > 0 : Object.keys(G.combat?.weapons ?? {}).length > 1);
-    const arms = car ? 'Fire' : 'Arms';
-    if (this.arms.dataset.text !== arms) this.arms.textContent = this.arms.dataset.text = arms;
+    show(this.arms, !car && Object.keys(G.combat?.weapons ?? {}).length > 1);
+    // At the wheel the trigger takes the place of the radio, in reach of the thumb on the gas.
+    this.keys.classList.toggle('is-armed', !!(car && USE.next()));
     show(this.rear, car);
     show(this.swap, !car && (G.state?.unlocked?.length ?? 0) > 1 && !G.missions?.active && !G.activities?.active);
     for (const [a, b] of this.spots) {

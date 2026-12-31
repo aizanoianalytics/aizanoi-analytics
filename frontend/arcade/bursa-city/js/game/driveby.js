@@ -64,7 +64,6 @@ export class DriveBy {
     // The view stays where it is pointed as long as the gun is out.
     G.cam.free = Math.max(G.cam.free, 0.6);
     slot.loaded ??= filled(8, slot.ammo);
-    const auto = i.device !== 'keys';
     const { o, d } = c.aim(p, true, this.origin(v, { x: Math.sin(G.cam.yaw), z: Math.cos(G.cam.yaw) }));
     const turn = wrap(Math.atan2(d.x, d.z) - v.heading);
     p.body.aimYaw = damp(p.body.aimYaw ?? 0, clamp(turn, -REACH, REACH), 16, dt);
@@ -92,7 +91,9 @@ export class DriveBy {
       return;
     }
     this.dry = 0;
-    const fire = auto ? h.fire && !!(c.over || i.device === 'pad') : h.fire;
+    // On glass he waits a moment for somebody to come into the sights, then he just shoots.
+    this.wait = i.device === 'touch' && h.fire && !c.over ? (this.wait ?? 0) + dt : 0;
+    const fire = h.fire && (i.device !== 'touch' || !!c.over || this.wait > 0.5);
     if (!fire || this.cool > 0 || Math.abs(turn) > REACH + 0.5) return;
     this.cool = DELAY;
     if (c.fire(p, 'pistol', { o, d })) {

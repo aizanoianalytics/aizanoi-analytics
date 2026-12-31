@@ -36,7 +36,7 @@ const TIPS = [
   { id: 'fight', early: true, when: () => feet() && fought(), ok: () => !fought(), long: 16,
     text: () => `Hold ${by('block')} to block, ${by('block')} + ${key('jump')} steps aside. Raise your guard just as the blow comes: he staggers, and your next one is a hook.` },
   { id: 'gun', early: true, when: () => feet() && G.combat.gun, ok: () => G.input.hit('attack') && G.input.down('aim'), long: 12,
-    text: () => `Hold ${key('aim')} to aim: the view turns to whoever comes at you. ${key('attack')} fires, ${key('reload')} changes the magazine${G.input.device === 'keys' ? ', the wheel changes the weapon' : ''}.` },
+    text: () => `Hold ${key('aim')} to aim: the view turns to whoever comes at you. ${G.input.device === 'touch' ? 'Fire' : key('attack')} fires, ${key('reload')} changes the magazine${G.input.device === 'keys' ? ', the wheel changes the weapon' : ''}.` },
   { id: 'drive', early: true, when: () => G.player.vehicle && G.player.state !== 'foot', mark: () => ({ ...G.player.pos }), ok: (p) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) > 60,
     text: () => (G.input.device === 'keys' ? `${key('forward')} drives, ${key('back')} brakes and reverses, ${key('handbrake')} throws the tail round corners.` : G.input.device === 'pad' ? `${key('attack')} drives, ${key('aim')} brakes and reverses, ${key('handbrake')} throws the tail round a corner.` : 'Pedals on the right, steering on the left. Settings, Touch has arrows and tilting as well.') },
   { id: 'behind', when: () => G.player.vehicle && G.state.flags.tip_drive, ok: () => !G.player.vehicle || G.input.hit('crouch'), long: 8,
