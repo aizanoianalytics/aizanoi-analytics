@@ -195,7 +195,7 @@ const PIECES = new Set([
   ', the wheel changes the weapon', 'Hold \u0001 to aim: the view turns to whoever comes at you. \u0001 fires, \u0001 changes the magazine\u0001.', '· first train at \u0001',
   'BursaRay is closed\u0001', 'is here', 'in \u0001 s', ', up the stairs', ', down the stairs', ', the last stop on the map', '\u0001 in \u0001 s\u0001',
   '\u0001\u0001#define MOUTH \u0001\n#define WALL \u0001', 'İstasyon: \u0001', '· pay \u0001 at the door', '· again to stop', 'forward left back right',
-  'forward back left right', 'aim attack', 'block jump', '700 \u0001px Georgia, serif',
+  'forward back left right', 'forward back', 'aim attack', 'block jump', '700 \u0001px Georgia, serif',
   'forward back left right sprint jump interact enter attack aim block crouch handbrake kick horn lights radio nearby map phone photo keys camera switch pause up down ok cancel',
   '\u0001 mission\u0001 done', 'noopener noreferrer', '\u0001 unread \u0001', '· open lane', '· Protective case', 'translate(\u0001px, \u0001px)', 'touch-btn \u0001',
 ]);
