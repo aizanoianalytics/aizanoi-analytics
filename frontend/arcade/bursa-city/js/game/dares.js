@@ -54,13 +54,36 @@ export class Dares {
   get list() {
     return (this.spots ??= DARES.map((d) => {
       const s = d.stand && [...(G.air?.stands ?? []), ...(G.air?.pads ?? [])].find((q) => q.id === d.stand);
-      if (s) return { ...d, x: s.x + (d.kind === 'pop' ? 11 : 6.5), z: s.z, heading: 0 };
+      if (s) return d.kind === 'pop' ? { ...d, ...this.lawn(s) } : { ...d, x: s.x + 6.5, z: s.z, heading: 0 };
       const n = G.world.nearestRoad(d.x, d.z, (q) => !q.shut && !q.link && !q.tunnel && !q.round && q.width > 6 && q.length > 50 && /secondary|tertiary|residential|unclassified/.test(q.cls)) ?? G.world.nearestRoad(d.x, d.z);
       if (!n) return { ...d, heading: 0 };
       const at = clamp(n.s, 18, Math.max(18, n.road.length - 18));
       const [x, z, tx, tz] = lanePoint(n.road, 1, at, n.road.width / 2 - 1.3);
       return { ...d, x, z, heading: Math.atan2(tx, tz) };
     }));
+  }
+  /** Near a spot, the open ground with the widest view: where to stand and which way to look. */
+  lawn(s) {
+    const w = G.world;
+    let best = { x: s.x + 9, z: s.z, heading: 0 }, least = Infinity;
+    for (let a = 0; a < 6.2; a += 0.52) for (const d of [9, 15, 22, 30]) {
+      const x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d;
+      const n = w.nearestRoad(x, z);
+      if ((n && n.d < n.road.width / 2 + 4) || G.nav.blocked(x, z, w.height(x, z), 1.2)) continue;
+      const posts = [];
+      w.solid.near(x, z, 26, null, (p) => posts.push(p));
+      for (let h = 0; h < 6.2; h += 0.39) {
+        let n = d * 0.03;
+        for (const p of posts) {
+          const [px, pz] = [p.x - x, p.z - z];
+          const r = Math.hypot(px, pz);
+          if (r < 26 && (px * Math.sin(h) + pz * Math.cos(h)) / (r || 1) > 0.55) n += p.ref === 'tree' ? 1.5 : 0.4;
+        }
+        for (const e of [-0.7, 0, 0.7]) if (w.solid.ray(x, w.height(x, z) + 1.4, z, Math.sin(h + e), Math.cos(h + e), 24) < 22) n += 3;
+        if (n < least) [best, least] = [{ x, z, heading: h }, n];
+      }
+    }
+    return best;
   }
   get hint() {
     return !!this.prompting;
@@ -100,7 +123,9 @@ export class Dares {
       r.lent = { of: c.weapons, had: had ? { ...had } : null, weapon: c.weapon };
       c.give('pistol', 60);
       c.select('pistol');
-      r.stall = new Balloons({ x: p.pos.x, y: p.pos.y, z: p.pos.z }, G.cam.yaw, dare.marks[2] + 2, () => this.on === r && this.point(1));
+      G.cam.yaw = p.heading = dare.heading;
+      G.cam.pitch = 0;
+      r.stall = new Balloons({ x: p.pos.x, y: p.pos.y, z: p.pos.z }, dare.heading, dare.marks[2] + 2, () => this.on === r && this.point(1));
     }
     this.on = r;
     this.bare();

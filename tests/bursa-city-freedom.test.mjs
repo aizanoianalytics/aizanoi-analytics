@@ -180,3 +180,11 @@ test('a round of rings in the air clears the houses, can be climbed and comes ho
   const [bronze, silver, gold] = skyMarks({ marks: [1.65, 1.3, 1.08] }, metres);
   assert.ok(bronze > silver && silver > gold && gold > metres / 14.5, 'gold can be flown');
 });
+
+test('callers help a search only at high stars, sooner with each, and not for ever', () => {
+  assert.ok(law.TIP.slice(0, 3).every((s) => s === Infinity));
+  assert.ok(law.TIP[3] > law.TIP[4] && law.TIP[4] > law.TIP[5]);
+  for (const level of [3, 4, 5]) assert.ok(law.TIP[level] < law.dropAfter(level), 'before the star is gone');
+  assert.ok(law.TIPS <= 3);
+  assert.ok(law.reinforce(4) > law.reinforce(1));
+});

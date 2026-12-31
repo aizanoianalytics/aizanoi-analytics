@@ -3,7 +3,7 @@ import { along, SURF } from '../world/data.js';
 import { signalState } from '../world/dressing.js';
 import { LIMIT } from '../veh/lanes.js';
 import { inCity } from '../world/bounds.js';
-import { CALL, CALLOUT, CRIMES, FORGET, LIGHT_BUMP, PATIENCE, SPAWN, STARS, TRAFFIC, arrestSeconds, arrestTick, breath, carsFor, chaseSpeed, confiscated, dropAfter, fineFor, compass, hidingPace, hue, looksAt, officerPace, report, sightRange } from './law.js';
+import { CALL, CALLOUT, CRIMES, FORGET, LIGHT_BUMP, PATIENCE, SPAWN, STARS, TIP, TIPS, TRAFFIC, arrestSeconds, arrestTick, breath, carsFor, chaseSpeed, confiscated, dropAfter, fineFor, compass, hidingPace, hue, looksAt, officerPace, reinforce, report, sightRange } from './law.js';
 import { HeliLook } from '../veh/heli.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -199,6 +199,22 @@ export class Police {
     const sighted = this.searching && this.level ? list.some((q) => looksAt(q.heading ?? 0, at.x - q.pos.x, at.z - q.pos.z, !q.police)) : list.length;
     if (sighted) return true;
     return !!(this.air?.at && distance(this.air.aim, at) < 14 && sight({ x: this.air.at.x, y: at.y, z: this.air.at.z }, at, 46, 1, 95));
+  }
+
+  /** At high stars a car everybody has heard about is not lost for long: somebody at the kerb telephones. Another car, or walking away, ends that. */
+  tip(p, at) {
+    const v = p.vehicle;
+    if (!v || v.aircraft || this.bonus || this.hidden < TIP[this.level] || (this.tips ?? 0) >= TIPS || Math.abs(v.speed) < 5 || G.frame % 20) return;
+    const near = this.witnesses(at, .8, 45, true);
+    if (!near.length) return;
+    this.tips = (this.tips ?? 0) + 1;
+    const { hidden } = this;
+    this.lastSeen = { x: at.x, z: at.z };
+    this.hidden = hidden * .35;
+    this.dispatch = Math.min(this.dispatch, this.clock + 1);
+    this.wordAt = this.clock + 9;
+    G.ui?.subtitle?.('Dispatch', `A caller has just seen him ${G.world.street(at.x, at.z) ? `on ${G.world.street(at.x, at.z)}` : `in ${G.world.district(at.x, at.z)}`}. All cars there.`, 3.5);
+    for (const u of this.cars) u.next = 0;
   }
 
   /** The button under a counter: they know where, and that it is serious. */
@@ -634,6 +650,27 @@ export class Police {
     look.turn(this.clock * 27, 1);
   }
 
+  /** A chase must not end in a knot at the first corner: they back out, slip past each other, and one that cannot is replaced out of sight. */
+  unknot(u, p, dt) {
+    const { car } = u;
+    if (u.foot || !car.pilot || car.pilot.reverse || !['pursue', 'search', 'ram'].includes(u.phase) || Math.abs(car.speed) > .8) {
+      if (Math.abs(car.speed) > 4) u.knots = 0;
+      u.still = 0;
+      return false;
+    }
+    u.still = (u.still ?? 0) + dt;
+    if (u.still < 1.5) return false;
+    car.slip = G.time + 4;
+    if (u.still < 2.4) return false;
+    u.still = .6;
+    u.knots = (u.knots ?? 0) + 1;
+    car.pilot.backUp?.(true);
+    if (u.knots < 4 || distance(car.pos, point(p)) < 32 || G.peds?.sees?.(car.pos)) return false;
+    this.dispatch = Math.min(this.dispatch, this.clock + .4);
+    this.tries++;
+    return true;
+  }
+
   stepUnit(u, p, at, seen) {
     const { car } = u;
     const here = point(p), ride = p.vehicle;
@@ -718,6 +755,14 @@ export class Police {
       }
       return;
     }
+    // Nobody on a search stands about: from a street that is finished or shut on to another one.
+    if (u.phase === 'search' && Math.abs(car.speed) < 1.2) {
+      if ((u.idle = (u.idle ?? this.clock)) < this.clock - 1.8) {
+        u.idle = null;
+        u.next = 0;
+        u.turn = (u.turn ?? 0) + 2.3;
+      }
+    } else u.idle = null;
     let phase = seen ? 'pursue' : 'search';
     if (seen && !ride && (d < 8 && Math.abs(car.speed) < 3 || nearest && ownSight)) phase = 'hold';
     if (seen && ride && slow && d < 13 && this.level >= 2 && u.index > 0) phase = 'box';
@@ -725,15 +770,18 @@ export class Police {
     if (phase === u.phase && this.clock < u.next) return;
     const changed = phase !== u.phase;
     u.phase = phase;
+    if (phase !== 'search') u.turn = 0;
     u.next = this.clock + (phase === 'search' ? 5.7 : phase === 'box' ? 1.15 : 2.8);
     if (phase === 'hold') car.stop();
     else if (phase === 'search') {
       const pace = Math.min(15, chaseSpeed(this.level));
       if (changed) car.drive({ to: at, style: 'fast', speed: pace });
       else {
-        const a = this.clock * .39 + u.index * 2.4;
+        const a = this.clock * .39 + u.index * 2.4 + (u.turn ?? 0);
         const r = this.radius * .76;
-        const n = G.world.nearestRoad(at.x + Math.sin(a) * r, at.z + Math.cos(a) * r);
+        const open = (q) => !q.shut && !q.tunnel && q.length > 25;
+        let n = null;
+        for (let k = 0; k < 5 && !(n && distance(n, car.pos) > 25); k++) n = G.world.nearestRoad(at.x + Math.sin(a + k) * r, at.z + Math.cos(a + k) * r, open) ?? n;
         car.drive({ to: n ?? at, style: 'fast', speed: Math.min(13, pace) });
       }
     } else if (phase === 'box') {
@@ -857,8 +905,11 @@ export class Police {
     if (this.level === 5 || this.level > 2 && p.vehicle?.aircraft) this.airSupport(this.searching ? this.lastSeen : at, dt);
     const seen = this.seen(at);
     this.radio(p, seen ? at : this.lastSeen, seen);
-    if (seen) this.mark(at);
-    else {
+    if (seen) {
+      this.mark(at);
+      this.tips = 0;
+    } else {
+      this.tip(p, at);
       this.searching = true;
       this.hidden += dt * (p.resting ? 1.6 : hidingPace(distance(at, this.lastSeen)));
       this.radius = Math.min(125, 24 + this.hidden * 3.1);
@@ -885,13 +936,14 @@ export class Police {
         this.dispatch = Math.min(this.dispatch, this.clock + .5);
       }
     }
-    if (this.cars.length < carsFor(this.level) && this.clock >= this.dispatch && (!this.evading || this.hidden < 7 || distance(at, this.lastSeen) < 24)) {
+    if (this.cars.length < carsFor(this.level) && this.clock >= this.dispatch && (!this.evading || this.hidden < reinforce(this.level) || distance(at, this.lastSeen) < 24)) {
       this.dispatch = this.clock + (this.cars.length ? CALLOUT[1] : 2);
       this.unit(this.lastSeen);
     }
     if (seen && this.level >= 3 && !p.vehicle?.aircraft) this.blockade(at, p);
     this.tickStrip(p.vehicle);
     if (this.blocks.length && this.blocks.every((v) => distance(v.pos, this.lastSeen) > 200 || !live(v))) this.dropBlocks();
+    for (let i = this.cars.length - 1; i >= 0; i--) if (this.unknot(this.cars[i], p, dt)) this.dropUnit(this.cars.splice(i, 1)[0]);
     for (const u of this.cars) this.stepUnit(u, p, this.lastSeen, seen);
     const near = this.officers.some((q) => live(q) && !q.vehicle && sight(q.pos, at, 1.5, .9, p.vehicle ? 5 : 3.2));
     const carNear = this.cars.some(({ car }) => sight(car.pos, at, 1, .9, 9.5));

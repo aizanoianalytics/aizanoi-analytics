@@ -227,7 +227,8 @@ export class Fares {
       this.release(q, r.v);
     }
     // Time to walk back to the car.
-    this.left = G.time + 10;
+    r.away = true;
+    this.left = G.time + 60;
     r.again = G.time + 3;
     r.phase = 'seek';
   }
@@ -287,10 +288,11 @@ export class Fares {
     if (v.gone || v.wrecked || v.burning) return this.stop('That car has done its last trip.');
     if (r.phase === 'dodge') return this.dodge();
     if (p.vehicle !== v) {
-      if (G.time - (this.left ?? 0) > 12 || flat(p.pos, v.pos) > 30) this.stop('End of the shift.');
+      if (G.time - (this.left ?? 0) > 12 || flat(p.pos, v.pos) > (r.away ? 220 : 30)) this.stop('End of the shift.');
       else if (G.frame % 20 === 0) G.ui.objective('Back to the wheel, or the shift is over');
       return;
     }
+    r.away = false;
     if (G.input.hit('interact') && !G.encounters.hint && !G.race.hint && !G.ui.asking && r.phase !== 'board') {
       G.input.eat('interact');
       if (r.phase === 'ride' && !r.sure) {

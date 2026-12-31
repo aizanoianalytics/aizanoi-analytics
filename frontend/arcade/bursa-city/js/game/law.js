@@ -48,6 +48,11 @@ export const dropAfter = (level) => 6 + 3 * level;
 export const hidingPace = (far) => (far > 24 ? 1 : 0.35);
 /** Cars that come at once: a single one up to two stars. */
 export const carsFor = (level) => [0, 1, 1, 2, 3, 4][level] ?? 4;
+/** From three stars on passers-by ring up about a car they know from the radio: after so many seconds unseen, and at most so often in one search. */
+export const TIP = [Infinity, Infinity, Infinity, 13, 10, 8];
+export const TIPS = 3;
+/** Seconds unseen during which more cars are still sent out. */
+export const reinforce = (level) => (level < 3 ? 7 : 22);
 /** Seconds until the first car sets out, and between two of them. */
 export const CALLOUT = [9, 5];
 /** Seconds a passer-by needs on the telephone: time to leave, or to be talked to. */

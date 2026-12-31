@@ -22,7 +22,9 @@ const junctions = new WeakMap();
 const across = (a, b) => Math.cos(a.heading - b.heading) < 0.6;
 /** Two traffic cars of which one is getting out of a knot do not touch. */
 export const passes = (a, b) =>
-  !!a.ambient && !!b.ambient && (a.pilot?.ghost > G.time || b.pilot?.ghost > G.time) && across(a, b);
+  !!a.ambient && !!b.ambient && (a.pilot?.ghost > G.time || b.pilot?.ghost > G.time) && across(a, b) ||
+  // Colleagues in a knot, or before their own road block, let each other through (game/police.js).
+  !!a.police && !!b.police && (a.slip > G.time || b.slip > G.time);
 
 export class Pilot {
   constructor(car, order) {
