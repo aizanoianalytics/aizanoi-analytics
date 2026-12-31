@@ -4,6 +4,7 @@
  */
 import * as THREE from '../vendor/three.module.min.js';
 import { G, TAU, clamp, damp, lerp, wrap, rnd } from '../core/g.js';
+import { hidden } from '../gfx/seen.js';
 import { SURF } from '../world/data.js';
 import { Look } from './models.js';
 import { Pilot } from './pilot.js';
@@ -901,7 +902,7 @@ export class Vehicle {
     const { look, sp } = this;
     const eye = G.camera.position;
     const d = Math.hypot(eye.x - this.pos.x, eye.y - this.pos.y, eye.z - this.pos.z);
-    const show = d < 420;
+    const show = d < 420 && !(d > 45 && hidden(this.pos.x, this.pos.z, this.length / 2 + 0.4, this.pos.y + this.height + 0.5));
     look.group.visible = show;
     this.eye = d;
     if (!show) return;

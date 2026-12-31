@@ -12,6 +12,8 @@ const TURN = BINS / (Math.PI * 2);
 export const RINGS = [18, 28, 40, 55, 75, 100, 135, 180, 240, 330];
 const CELL = 80;
 const LOW = -1e9;
+const SIN = Float64Array.from({ length: BINS }, (_, k) => Math.sin(k / TURN));
+const COS = Float64Array.from({ length: BINS }, (_, k) => Math.cos(k / TURN));
 
 export class Horizon {
   /** `houses`: [{pts: [x, z, …], n, base, top}], solid from the ground to `top`. */
@@ -58,30 +60,34 @@ export class Horizon {
   }
 
   stand(b, far) {
+    // Asked for a hundred houses at a time while the game runs: nothing here makes anything new.
     const { x, y, z, slack, dist, line } = this;
-    const [mx, mz] = [b.x - x, b.z - z];
-    const m = Math.hypot(mx, mz);
-    if (m - b.r > far) return;
+    const mx = b.x - x, mz = b.z - z;
+    if (Math.sqrt(mx * mx + mz * mz) - b.r > far) return;
     const { pts, n } = b;
     // Far houses that do not reach the height of the eye hide nothing that matters.
     const h = b.top - y;
     if (h < -1.2) return;
     const c = Math.atan2(mx, mz);
-    let lo = 1e9, hi = -1e9, near = 1e9;
-    let [px, pz] = [pts[n * 2 - 2] - x, pts[n * 2 - 1] - z];
-    let pa = angle(px, pz, c), turned = 0;
+    let lo = 1e9, hi = -1e9, near = 1e18, turned = 0;
+    let px = pts[n * 2 - 2] - x, pz = pts[n * 2 - 1] - z;
+    let pa = angle(px, pz, c);
     for (let i = 0; i < n; i++) {
-      const [qx, qz] = [pts[i * 2] - x, pts[i * 2 + 1] - z];
+      const qx = pts[i * 2] - x, qz = pts[i * 2 + 1] - z;
       const qa = angle(qx, qz, c);
       let step = qa - pa;
       if (step > Math.PI) step -= Math.PI * 2;
       else if (step < -Math.PI) step += Math.PI * 2;
       turned += step;
-      lo = Math.min(lo, qa);
-      hi = Math.max(hi, qa);
-      near = Math.min(near, reach(px, pz, qx, qz));
-      [px, pz, pa] = [qx, qz, qa];
+      if (qa < lo) lo = qa;
+      if (qa > hi) hi = qa;
+      const d = reach(px, pz, qx, qz);
+      if (d < near) near = d;
+      px = qx;
+      pz = qz;
+      pa = qa;
     }
+    near = Math.sqrt(near);
     // Inside it, or so near that it reaches round behind: no telling.
     if (Math.abs(turned) > 3 || near < slack + 0.4 || hi - lo > 3.1) return;
     const less = slack ? Math.asin(Math.min(1, slack / near)) : 0;
@@ -90,36 +96,38 @@ export class Horizon {
     if (to <= from) return;
     const w = Math.min(to - from, BINS);
     dist.fill(1e9, 0, w + 1);
-    [px, pz] = [pts[n * 2 - 2] - x, pts[n * 2 - 1] - z];
+    px = pts[n * 2 - 2] - x;
+    pz = pts[n * 2 - 1] - z;
     pa = angle(px, pz, c);
     for (let i = 0; i < n; i++) {
-      const [qx, qz] = [pts[i * 2] - x, pts[i * 2 + 1] - z];
+      const qx = pts[i * 2] - x, qz = pts[i * 2 + 1] - z;
       const qa = angle(qx, qz, c);
-      const [ex, ez] = [qx - px, qz - pz];
+      const ex = qx - px, ez = qz - pz;
       const up = px * ez - pz * ex;
       const k1 = Math.min(w, Math.floor(Math.max(pa, qa) * TURN + base) - from);
       for (let k = Math.max(0, Math.ceil(Math.min(pa, qa) * TURN + base) - from); k <= k1; k++) {
-        const a = (k + from) / TURN;
-        const d = up / (Math.sin(a) * ez - Math.cos(a) * ex);
+        const o = (k + from + BINS * 2) % BINS;
+        const d = up / (SIN[o] * ez - COS[o] * ex);
         if (d > 0 && d < dist[k]) dist[k] = d;
       }
-      [px, pz, pa] = [qx, qz, qa];
+      px = qx;
+      pz = qz;
+      pa = qa;
     }
     for (let k = 0; k < w; k++) {
       const d = Math.max(dist[k], dist[k + 1]);
-      if (d > far) continue;
+      if (d + slack > far) continue;
       const s = h > 0 ? h / (d + slack) : h / Math.max(d - slack, 0.5);
       let r = 0;
       while (RINGS[r] < d + slack) r++;
-      if (r >= RINGS.length) continue;
-      const o = r * BINS + ((((k + from) % BINS) + BINS) % BINS);
+      const o = r * BINS + ((k + from + BINS * 2) % BINS);
       if (s > line[o]) line[o] = s;
     }
   }
 
   /** Whether something round `x`, `z`, `r` metres about and no higher than `top` lies wholly behind houses. */
   hides(x, z, r, top) {
-    const [dx, dz] = [x - this.x, z - this.z];
+    const dx = x - this.x, dz = z - this.z;
     const d = Math.sqrt(dx * dx + dz * dz), near = d - r;
     if (near < RINGS[0]) return false;
     let ring = RINGS.length - 1;
@@ -143,9 +151,10 @@ function angle(x, z, c) {
   else if (a < -Math.PI) a += Math.PI * 2;
   return a;
 }
-/** Distance of the origin from the stretch p–q. */
+/** Distance of the origin from the stretch p–q, squared. */
 function reach(px, pz, qx, qz) {
-  const [ex, ez] = [qx - px, qz - pz];
+  const ex = qx - px, ez = qz - pz;
   const t = Math.max(0, Math.min(1, -(px * ex + pz * ez) / (ex * ex + ez * ez || 1)));
-  return Math.hypot(px + ex * t, pz + ez * t);
+  const x = px + ex * t, z = pz + ez * t;
+  return x * x + z * z;
 }

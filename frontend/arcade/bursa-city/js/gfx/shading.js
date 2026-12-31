@@ -229,10 +229,16 @@ export function patch(material, { key, uniforms = {}, vertex = '', fragment = ''
     shader.vertexShader = apply(shader.vertexShader, vs, vertex);
     shader.fragmentShader = apply(shader.fragmentShader, fs, fragment);
   };
-  material.customProgramCacheKey = () => key;
+  // Two patches of the same text are one program, whatever they are called: each costs the driver a good part of a second.
+  const text = [vertex, fragment, ...Object.entries(vs).flat(), ...Object.entries(fs).flat()].join('\u0001');
+  if (!known.has(text)) known.set(text, key);
+  const name = known.get(text);
+  material.customProgramCacheKey = () => name;
   material.userData.uniforms = uniforms;
   return material;
 }
+/** Text of a patch and the first name it had. */
+const known = new Map();
 function apply(src, parts, head) {
   for (const name in parts) {
     const cut = name[0] === '-';

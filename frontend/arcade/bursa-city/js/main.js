@@ -1,4 +1,5 @@
 /** Starts the game and runs the frame loop. */
+import './core/quick.js';
 import * as THREE from './vendor/three.module.min.js';
 import { G, clamp, damp } from './core/g.js';
 import { Input } from './core/input.js';

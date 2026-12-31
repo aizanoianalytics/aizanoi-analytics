@@ -47,10 +47,10 @@ export class Stream {
     this.way = this.x = this.z = this.k = 0;
   }
 
-  /** `build` returns the meshes of the tile, the same each time it is asked; `shown(on)` hears about every switch.
+  /** `build` returns the meshes of the tile, the same each time it is asked, at once or as a generator; `shown(on)` hears about every switch.
    *  `keep`: the meshes are there anyway, only to be shown and hidden. `ready`: whether what it is built from has arrived. */
   add(x0, z0, x1, z1, range, build, shown = null, { keep = false, ready = null } = {}) {
-    this.items.push({ x0, z0, x1, z1, range, build, shown, keep, ready, meshes: null, on: false, d: 0, due: 0 });
+    this.items.push({ x0, z0, x1, z1, range, build, shown, keep, ready, meshes: null, job: null, on: false, d: 0, due: 0 });
   }
 
   look(x, z) {
@@ -96,8 +96,17 @@ export class Stream {
     while (this.queue.length) {
       const t = this.queue[this.queue.length - 1];
       if (performance.now() - start > (t.d < 160 ? ms * 5 : ms)) break;
+      // A large tile is built in several goes: `build` may be a generator that stops here and there.
+      t.job ??= t.build();
+      if (t.job.next) {
+        let step = t.job.next();
+        while (!step.done && performance.now() - start < ms) step = t.job.next();
+        if (!step.done) break;
+        t.job = step.value;
+      }
       this.queue.pop();
-      t.meshes = t.build();
+      t.meshes = t.job;
+      t.job = null;
       for (const m of t.meshes) {
         m.visible = false;
         releaseGeometry(m.geometry);
