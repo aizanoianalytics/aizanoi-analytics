@@ -3,6 +3,7 @@
  * wherever the streets lead, by the rules. The first touch of the wheel or a pedal is the driver's again.
  */
 import { G } from '../core/g.js';
+import { StopPilot, stopCentre, stopLegs } from '../game/transit/roads.js';
 import { TEMPER } from './flow.js';
 
 /** Seconds without a hand on anything before it begins, and the least speed (m/s): a car that stands is left standing. */
@@ -41,9 +42,12 @@ export class AutoDrive {
     const way = G.state.waypoint;
     this.way = way ? { x: way.x, z: way.z } : null;
     this.there = false;
-    v.drive(way ? { to: this.way, style: 'calm' } : { roam: true, start: start ?? G.world.nearestRoad(v.pos.x, v.pos.z), fromCurb: true });
-    // No street leads there: then just about the city.
-    if (way && v.pilot.free) v.drive({ roam: true, start: start ?? G.world.nearestRoad(v.pos.x, v.pos.z), fromCurb: true });
+    // As a taxi driver goes there: round the block rather than turning round in the street.
+    const stop = way && G.transit.road.placeStop(this.way, v);
+    if (stop && stopLegs(G.world, v.pos, stop, v.heading)) {
+      v.arrived = v.asleep = false;
+      v.pilot = new StopPilot(v, { to: stopCentre(stop), stop, lane: 0, style: 'calm' });
+    } else v.drive({ roam: true, start: start ?? G.world.nearestRoad(v.pos.x, v.pos.z), fromCurb: true });
     const { pilot } = v;
     pilot.mind = TEMPER.calm;
     pilot.near = pilot.foot = pilot.pace = 1;

@@ -26,8 +26,8 @@ export function clearView(x, y, z, tx, ty, tz) {
   return clear;
 }
 /** Somebody or something tall in the first metres before the lens. */
-function crowded(x, y, z) {
-  for (const v of G.vehicles.list) if (Math.abs(v.pos.y - y) < 3 && (v.pos.x - x) ** 2 + (v.pos.z - z) ** 2 < (v.length / 2 + 0.8) ** 2) return true;
+function crowded(x, y, z, own = null) {
+  for (const v of G.vehicles.list) if (v !== own && Math.abs(v.pos.y - y) < 3 && (v.pos.x - x) ** 2 + (v.pos.z - z) ** 2 < (v.length / 2 + 0.8) ** 2) return true;
   let yes = false;
   G.vehicles.around(x, z, 4, (o) => { if ((o.x - x) ** 2 + (o.z - z) ** 2 < (o.hl + 0.6) ** 2) yes = true; });
   return yes;
@@ -89,7 +89,7 @@ export class FilmCam {
   place(kind, o, t) {
     const long = o.length / 2, half = o.width / 2;
     if (kind === 'low') return [half * 0.5, 0.75 + o.height * 0.12, -long - 3.1 - o.height * 0.5];
-    if (kind === 'wheel') return [half + 1.05, 0.6 + (o.rail ? 0.9 : 0), Math.min(long - 0.3, 2.6)];
+    if (kind === 'wheel') return [half + 0.95, 0.62 + (o.rail ? 0.9 : 0), o.rail ? 1 : -long * 0.35];
     if (kind === 'side') return [half + 6.5, 1.7, long * 0.4];
     // Down from the roofs, slowly.
     return [2.5, 9.5 - 4.5 * Math.min(1, t / 6), -long - 9.5 + 1.5 * Math.min(1, t / 6)];
@@ -99,6 +99,7 @@ export class FilmCam {
     const s = Math.sin(this.turn), c = Math.cos(this.turn);
     const x = o.pos.x + c * l + s * f, z = o.pos.z - s * l + c * f;
     const y = o.pos.y + u;
+    if (o.car && y < o.pos.y + 3 && crowded(x, y, z, o.car)) return false;
     const mid = o.pos.y + o.height * 0.7;
     const d = Math.hypot(x - o.pos.x, z - o.pos.z) || 1;
     if (G.world.solid.ray(o.pos.x, mid, o.pos.z, (x - o.pos.x) / d, (z - o.pos.z) / d, d + 0.5, (y - mid) / d) < d + 0.4) return false;
@@ -166,7 +167,7 @@ export class FilmCam {
       eye.set(o.pos.x + k * l + s * f, o.pos.y + u, o.pos.z - s * l + k * f);
       this.y = this.fresh ? eye.y : damp(this.y, eye.y, 9, dt);
       eye.y = Math.max(this.y, G.world.height(eye.x, eye.z, o.pos.y + 1.5) + 0.25);
-      const look = kind === 'wheel' ? [-0.2, o.height * 0.42, o.length / 2 + 7] : kind === 'side' ? [0, o.height * 0.5, 1] : [0, o.height * 0.6, kind === 'high' ? 6 : 4];
+      const look = kind === 'wheel' ? [0.1, o.height * 0.4, o.length / 2 + 4] : kind === 'side' ? [0, o.height * 0.5, 1] : [0, o.height * 0.6, kind === 'high' ? 6 : 4];
       at.set(o.pos.x + k * look[0] + s * look[2], o.pos.y + look[1], o.pos.z - s * look[0] + k * look[2]);
       const fov = kind === 'wheel' ? 62 : kind === 'side' ? 44 : kind === 'high' ? 46 : 52;
       this.fov = this.fresh ? fov : damp(this.fov, fov, 5, dt);
