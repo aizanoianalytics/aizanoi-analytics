@@ -8,7 +8,7 @@ const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CANVAS']);
 
 /**
  * `words`: { English: other }. `{}` stands for a part of its own, which is looked up again; `{=}` for one that is left as
- * it is. In the translation {1}, {2} … (or {} when there is only one) say where the parts go.
+ * it is, `{#}` for a number. In the translation {1}, {2} … (or {} when there is only one) say where the parts go.
  */
 export function dictionary(words) {
   const exact = new Map(), shapes = [];
@@ -18,16 +18,20 @@ export function dictionary(words) {
       continue;
     }
     const raw = [];
-    // A part never reaches over the next dot, unless the sentence has dots of its own.
-    const hole = from.includes('·') ? '(.+?)' : '([^·]+?)';
-    const re = from.split(/(\{=?\})/).map((s) => {
+    // A part never reaches into the next sentence, nor over a dot unless the pattern has dots of its own.
+    const hole = from.includes('·') ? '(.+?)' : '((?:(?![a-zığşçöü][.!?] )[^·])+?)';
+    const re = from.split(/(\{[=#]?\})/).map((s) => {
+      if (s === '{#}') {
+        raw.push(true);
+        return '([\\d.,]+)';
+      }
       if (s === '{}' || s === '{=}') {
         raw.push(s === '{=}');
         return hole;
       }
       return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }).join('');
-    shapes.push({ head: from.slice(0, from.indexOf('{')), size: from.replace(/\{=?\}/g, '').length, re: new RegExp(`^${re}$`, 's'), raw, to });
+    shapes.push({ head: from.slice(0, from.indexOf('{')), size: from.replace(/\{[=#]?\}/g, '').length, re: new RegExp(`^${re}$`, 's'), raw, to });
   }
   // The most particular sentence first.
   shapes.sort((a, b) => b.size - a.size);
@@ -40,7 +44,7 @@ export function dictionary(words) {
     const money = /^([+−-]?)([\d,]+)(\.\d+)? TL$/.exec(text);
     if (money) return `${money[1]}${money[2].replaceAll(',', '.')}${(money[3] ?? '').replace('.', ',')} TL`;
     if (/^[\d.]+ k?m$/.test(text)) return text.replace('.', ',');
-    if (!/[A-Za-z]{2}/.test(text)) return text;
+    if (!/[A-Za-z]/.test(text)) return text;
     if (deep < 4) for (const s of shapes) {
       if (!text.startsWith(s.head)) continue;
       const m = s.re.exec(text);
@@ -49,6 +53,7 @@ export function dictionary(words) {
       let n = 0;
       return s.to.replace(/\{(\d?)\}/g, (_, k) => parts[k ? k - 1 : n++] ?? '');
     }
+    if (!/[A-Za-z]{2}/.test(text)) return text;
     // Rows of small things: "Slot 1 · Fair · 12:40". A sentence is never put together from halves.
     if (deep < 4) for (const mark of [' · ', ': ', ', ']) {
       if (!text.includes(mark)) continue;
@@ -95,6 +100,8 @@ function swap(node) {
   const value = node.nodeValue;
   if (old && value === old.to) return;
   if (SKIP.has(node.parentNode?.tagName) || node.parentNode?.closest?.('[data-raw]')) return;
+  // In capitals a Turkish i keeps its dot; the name of the game does not want one.
+  if (value === 'Bursa City') node.parentNode.lang = 'en';
   const to = book.say(value);
   if (to === value) return;
   source.set(node, { from: value, to });

@@ -129,7 +129,7 @@ test('the Turkish dictionary is whole: every part has its place, nothing is empt
   assert.ok(all.length > 1900);
   for (const [from, to] of all) {
     assert.ok(typeof to === 'string' && to.trim(), from);
-    const holes = (from.match(/\{=?\}/g) ?? []).length;
+    const holes = (from.match(/\{[=#]?\}/g) ?? []).length;
     const used = [...to.matchAll(/\{(\d?)\}/g)].map((m) => m[1]);
     assert.ok(used.every((n) => n === '' || (n >= 1 && n <= holes)), from);
     if (holes > 1 && used.length) assert.ok(used.every(Boolean) || used.length === holes, from);

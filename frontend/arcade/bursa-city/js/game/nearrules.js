@@ -43,4 +43,4 @@ export const known = (flags, id) => !!flags?.seenPlaces?.[id] || !!flags?.visite
 /** Metres by street are about a third more than by air. */
 export const byStreet = (d) => d * 1.35;
 /** Hours of the day a ride of that length takes. */
-export const rideHours = (metres) => metres / 680;
+export const rideHours = (metres) => Math.min(1, metres / 2500);

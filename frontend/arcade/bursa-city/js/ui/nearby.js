@@ -35,7 +35,7 @@ export function around() {
 
 const barred = () => {
   const p = G.player;
-  return G.mode !== 'play' || G.police?.level || G.police?.booking || G.missions?.active || G.activities?.active || G.fares?.on || G.race?.race || G.dares?.on || G.transit?.ride || p.boarding || !p.free || p.health <= 0;
+  return G.mode !== 'play' || G.police?.level || G.police?.booking || G.missions?.active || G.activities?.active || G.fares?.on || G.race?.race || G.dares?.on || G.transit?.ride || p.boarding || !p.enabled || p.resting || G.phone?.shown || p.health <= 0;
 };
 /** What a taxi straight there costs, or null when none goes: the place has to be known, and not round the corner. */
 export function taxiTo(at) {
