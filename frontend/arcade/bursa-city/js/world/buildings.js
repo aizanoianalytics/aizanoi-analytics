@@ -296,7 +296,7 @@ if (!shed && inside && vPB.a > .05 && vPB.a < .4 && second > .5 && fa.a > .5) { 
   }
 }
 if (!shed && inside && rows > 3.5 && vPB.a < .05 && second < .5 && fa.a > .5) { // what came with the insulation: strips through the windows, belts, steps under the eaves
-  float motif = fract(vPA.a * 61.7), on_ = 0., fx = fract(vF.x), px_ = fwidth(vF.x) + 1e-4;
+  float motif = fract(dot(vPA.rgb, vec3(31.7, 57.3, 91.1)) + dot(vPB.rgb, vec3(17.9, 43.1, 7.7))), on_ = 0., fx = fract(vF.x), px_ = fwidth(vF.x) + 1e-4;
   if (motif < .16) on_ = mod_ > 0 && mod_ < 6 && vF.y > 1. ? smoothstep(.36 + px_, .36, abs(fx - .5)) : 0.;
   else if (motif < .27) on_ = step(1., bay.y) * step(fract(vF.y), .24) * step(.5, fract(bay.y * .5));
   else if (motif < .38) on_ = step(floor(vF.x * bayW / 1.4) + floor((rows - vF.y) * 2.), 5.);

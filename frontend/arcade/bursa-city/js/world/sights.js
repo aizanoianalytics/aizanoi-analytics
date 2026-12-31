@@ -549,7 +549,7 @@ export function sideWalls(world) {
   const { walls, cells } = world.facades;
   const out = [];
   for (const w of walls) {
-    if (w.b.own || w.runs || w.blind || w.shop || w.L < 6 || w.L > 15 || w.y1 - w.y0 < 7.5 || !['coop', 'apart', 'newapart'].includes(w.b.style)) continue;
+    if (w.b.own || w.runs || w.blind || w.named || w.shop || w.L < 6 || w.L > 15 || w.y1 - w.y0 < 7.5 || !['coop', 'apart', 'newapart'].includes(w.b.style)) continue;
     const [x, z] = [(w.ax + w.bx) / 2, (w.az + w.bz) / 2];
     if (!inCity(x, z, 40)) continue;
     let [quiet, panes] = [true, 0];
