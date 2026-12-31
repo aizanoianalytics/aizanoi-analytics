@@ -3,7 +3,7 @@
  * ahead, goes round what blocks the street, and backs out when stuck.
  */
 import { G, clamp, damp, rnd } from '../core/g.js';
-import { signalState } from '../world/dressing.js';
+import { signalLeft, signalState } from '../world/dressing.js';
 import { LIMIT, RANK, curbOffset, lanePoint, lanes, onward, roadsAt, setback } from './lanes.js';
 import { inCity } from '../world/bounds.js';
 import { TEMPER, canStop, passRoom, roomBehind, stopWithin, temperOf, wantsLane, waysCross, yields } from './flow.js';
@@ -524,8 +524,9 @@ export class Pilot {
           // Two lights so close that no car fits between them count as one: no waiting in the middle.
           const past = this.approach !== st && this.approach.kind === 'signal';
           if (past && st.s - (this.approach.exit ?? this.approach.s) < car.length + 4) halt = false;
-          const next = this.approach === st && !halt && d > 0 && this.stops[this.stops.indexOf(st) + 1];
-          if (next?.kind === 'signal' && next.s - (st.exit ?? st.s) < car.length + 4 && !(G.time - st.since > 40) && /red|ready/.test(signalState(next.road.id, next.node))) {
+          const next = this.approach === st && !halt && d > 0 && this.twin(st);
+          if (next?.kind === 'signal' && !(G.time - st.since > 40) &&
+            signalLeft(next.road.id, next.node) < (next.s - this.s) / Math.max(5, car.speed) + (car.speed < 2 ? 1.5 : 0)) {
             halt = true;
             if (d < 9) st.since ??= G.time;
           }
@@ -538,7 +539,12 @@ export class Pilot {
           }
         }
         if (!halt && d < 9 && style.law && !car.siren && this.fullBehind(st, d)) halt = true;
-        if (d < 14 && !halt) halt = !this.clearJunction(st, d);
+        if (d < 14 && !halt) {
+          // Into two junctions with no room between them only when both are free.
+          const next = d > 0 && !st.entered && this.twin(st);
+          halt = !this.clearJunction(st, d) || (next && !this.clearJunction(next, d));
+          if (halt && next) this.letGo(st);
+        }
         // Asleep at the light for a moment.
         if (!halt && d < 6 && this.late > G.time && car.speed < 0.6) halt = true;
         // Towards a corner without a light one lifts the foot in good time.
@@ -617,6 +623,17 @@ export class Pilot {
     return rear > -((st.exit ?? st.s) - st.s) && !roomBehind(rear, this.car.length);
   }
 
+  /** The next junction, if this car can not wait between it and `st`. */
+  twin(st) {
+    const next = this.stops[this.stops.indexOf(st) + 1];
+    return next && next.s - (st.exit ?? st.s) < this.car.length + 4 ? next : null;
+  }
+  letGo(st) {
+    const locks = junctions.get(G.world)?.get(st.node);
+    const i = locks ? locks.findIndex((lock) => lock.p === this && lock.st === st) : -1;
+    if (i >= 0) locks.splice(i, 1);
+  }
+
   /** Somebody with priority about to reach the junction, whose way crosses this one. */
   clearJunction(st, d) {
     if (this.ghost > G.time) return true;
@@ -642,15 +659,18 @@ export class Pilot {
       return true;
     }
     const meets = (q) => q.road !== st.road && (!q.way || !st.way || waysCross(st.way, q.way));
-    if (locks?.some((lock) => lock.p !== this && meets(lock.st))) return false;
     st.waited ??= G.time;
+    // Each in the other's way: after a while the one who came first moves, then anybody.
+    const long = G.time - st.waited - 7;
+    if (locks?.some((lock) => lock.p !== this && meets(lock.st) &&
+      !(lock.p.car.speed < 0.3 && lock.p.why !== 'zebra' && long > (this.car.uid < lock.p.car.uid ? 0 : 6)))) return false;
     for (const o of G.vehicles.list) {
       const p = o.pilot, q = p?.approach;
       if (o === this.car || q?.node !== st.node || q.road === st.road || o.wrecked) continue;
       const gap = q.s - p.s - o.length / 2 - 0.6;
       if (gap > 6 + Math.max(o.speed, 0) * 1.6 || gap < -o.length - 3 || p.why === 'signal' || p.hold || p.gives) continue;
       if (!meets(q)) continue;
-      if (q.entered || o.siren || (!this.car.siren && G.time - st.waited < 3.2 &&
+      if ((q.entered && !(o.speed < 0.3 && long > (this.car.uid < o.uid ? 0 : 6))) || o.siren || (!this.car.siren && G.time - st.waited < 3.2 &&
         (q.rank > st.rank || (q.rank === st.rank && o.uid < this.car.uid && gap < d + 4)))) return false;
     }
     if (d < Math.max(6, Math.max(0, this.car.speed) * 0.85) && (!this.hold || this.hold.speed > 2)) {

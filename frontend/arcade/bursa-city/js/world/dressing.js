@@ -281,12 +281,17 @@ function crossings(world) {
     }
   }
 }
+/** Seconds since this light last turned green, null without lights. */
+function signalClock(roadId, node) {
+  const s = G.world.signalAt.get(`${roadId}:${node}`);
+  return s ? (U.uSky.value.w + ((s.signal.offset + s.group * 0.5) % 1) * CYCLE) % CYCLE : null;
+}
+/** How long one may still drive over it: green and amber. 0 at red. */
+export const signalLeft = (roadId, node) => Math.max(0, 20 - (signalClock(roadId, node) ?? 0));
 /** 'green', 'amber' or 'red' for a road arriving at a node, null without lights. */
 export function signalState(roadId, node) {
-  const s = G.world.signalAt.get(`${roadId}:${node}`);
-  if (!s) return null;
-  const t = (U.uSky.value.w + ((s.signal.offset + s.group * 0.5) % 1) * CYCLE) % CYCLE;
-  return t < 17 ? 'green' : t < 20 ? 'amber' : t < 42.5 ? 'red' : 'ready';
+  const t = signalClock(roadId, node);
+  return t === null ? null : t < 17 ? 'green' : t < 20 ? 'amber' : t < 42.5 ? 'red' : 'ready';
 }
 
 function stops(world, r) {
