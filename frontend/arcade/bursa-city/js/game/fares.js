@@ -33,6 +33,7 @@ export class Fares {
       const r = this.on;
       if (!r || e.vehicle !== r.v || r.phase !== 'ride' || e.landing || !((e.dv ?? 0) > 2)) return;
       r.smooth = Math.max(0, r.smooth - 0.22);
+      r.tea?.knock(e.dv);
       if (G.time > (r.word ?? 0)) this.say(KNOCK);
     });
   }
@@ -206,7 +207,8 @@ export class Fares {
     if (r.tea.update(dt, v) && Math.floor(was * 4 - 1e-6) > Math.floor(r.tea.level * 4 - 1e-6) && G.time > (r.word ?? 0)) this.say(SPILL);
     const { call } = r;
     if (!call) {
-      if (!r.calls.length || r.party.length < 2 || r.time - r.left < r.calls[0] || flat(v.pos, r.goal) < 90) return;
+      // While it rolls: whoever calls at a red light would be out before he has said it.
+      if (!r.calls.length || r.party.length < 2 || v.speed < 5 || r.time - r.left < r.calls[0] || flat(v.pos, r.goal) < 90) return;
       r.calls.shift();
       const q = r.party.findLast((o) => o !== r.missed);
       if (q === r.party[0]) return;

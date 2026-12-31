@@ -33,6 +33,13 @@ export class TeaGlass {
     }
     return lost;
   }
+  /** A crash: a good part of it goes over at once. */
+  knock(dv) {
+    const { state: s } = this;
+    s.level = Math.max(0, s.level - Math.min(0.35, dv * 0.05));
+    s.lost = 1;
+    s.vx += 4;
+  }
   draw() {
     const { c, state: s } = this;
     c.setTransform(2, 0, 0, 2, 0, 0);
