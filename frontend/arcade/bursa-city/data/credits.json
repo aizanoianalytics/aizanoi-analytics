@@ -138,6 +138,12 @@
         "by": "Kelvinn212",
         "licence": "MIT",
         "url": "https://github.com/Kelvinn212/astra-highway"
+      },
+      {
+        "name": "gta7 (who plays which part in a chase)",
+        "by": "GTA 7: Grand Turbo Anarchy contributors",
+        "licence": "MIT",
+        "url": "https://github.com/Tengs-Fan/gta7"
       }
     ]
   },

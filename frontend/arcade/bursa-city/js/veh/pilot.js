@@ -476,6 +476,8 @@ export class Pilot {
     if (stopAt) v = Math.min(v, Math.sqrt(4.1 * Math.max(0, d - stopAt - 0.6)));
     if (Math.abs(this.angle) > 0.35) v = Math.min(v, 7);
     if (this.max) v = Math.min(v, this.max);
+    // A police car that plays its part in a chase (game/tactics.js) is told how fast.
+    if (target?.station) v = Math.abs(this.angle) > 0.35 ? Math.min(this.max, Math.max(7, their * 0.7)) : this.max;
     this.v = v;
     this.pedal(v, dt);
     if (stopAt && car.speed > v) {
@@ -823,7 +825,7 @@ export class Pilot {
         if (hold === who) break;
       }
     };
-    const chase = this.target?.vehicle ?? this.target;
+    const chase = this.target?.ride ?? this.target?.vehicle ?? this.target;
     const sin = Math.sin(car.heading), cos = Math.cos(car.heading);
     // The last way out of a knot of traffic cars: one of them passes the others that stand across or against it.
     const knot = this.hold;

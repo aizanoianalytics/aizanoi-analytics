@@ -67,7 +67,8 @@ export const steerLimit = (t, v) => t.lock / (1 + (Math.abs(v) / t.calm) ** 1.35
 
 /**
  * One step on the ground. `s` is what the car does: u forwards, lat to the left, w turning to the left, steer; it also
- * keeps loose (0 … 1, how far the tail has let go), rest, hard and pinned (seconds since a wall was touched).
+ * keeps loose (0 … 1, how far the tail has let go), rest, hard and pinned (seconds since a wall was touched), and shove,
+ * the turn somebody at the rear wheel has given it (rad/s, to the left): it dies away, and at once for who steers against it.
  * `c` the pedals and wheel (steer −1 left … 1 right). `road`: mu of the ground (1.2 is dry asphalt under ordinary
  * tyres), slope in radians, drag extra m/s² per m/s, live false with the engine off, power and brakes as factors.
  */
@@ -114,6 +115,11 @@ export function drive(s, c, t, road, dt) {
   const swing = t.lean * gas * (V > 9 && Math.abs(ask) * V > grip * 1.05 ? clamp((V - 9) / 6, 0, 1) : 0);
   const back = (gas ? (t.lean ? 2 : 3.2) : 4.2) * (wheel && want * slip > 0 ? 1.5 : 1);
   s.loose = c.hand && s.u > 3 ? Math.min(1, s.loose + 9 * dt) : s.loose < swing ? Math.min(swing, s.loose + 0.9 * dt) : Math.max(swing, s.loose - back * dt);
+  if (s.shove) {
+    s.loose = Math.max(s.loose, Math.min(0.8, Math.abs(s.shove)));
+    s.shove *= Math.exp(-(wheel && want * s.shove < 0 ? 6 : 2.3) * dt);
+    if (Math.abs(s.shove) < 0.05 || V < 5) s.shove = 0;
+  }
   // Letting go of the handbrake catches the car for whoever drives; the tail-happy ones are caught later.
   const hold = lerp(1 + (t.lean ? -0.1 : 0.3) * Math.min(1, Math.abs(s.lat) / 7), tail.side, s.loose);
   const caught = clamp(s.lat, -grip * hold * dt, grip * hold * dt);
@@ -126,7 +132,7 @@ export function drive(s, c, t, road, dt) {
   // Nose against a wall with the foot down: it works its way round instead of standing there for good.
   s.pinned += dt;
   if (s.pinned < 0.2 && wheel && V < 2.5 && (gas || s.backing)) turn = -wheel * (s.backing ? -1 : 1) * 0.9;
-  s.w = damp(s.w, turn, c.hand ? tail.round : t.settle, dt);
+  s.w = damp(s.w, turn + (s.shove || 0), c.hand ? tail.round : t.settle, dt);
 
   s.hard = c.brake > 0.92 && !s.backing && V > 9 ? s.hard + dt : 0;
   const limit = V > 9 ? clamp((Math.abs(ask) * V) / grip - 1.25, 0, 1) * 0.3 : 0;

@@ -28,4 +28,7 @@ export const GEZI = {
   'Ooo, somebody has not eaten yet.': 'Ooo, biri daha yemek yememiş.', 'Careful, your eyebrow falls off.': 'Dikkat et, kaşın düşecek.', 'Again, please, I was not filming.': 'Bir daha yap, çekmiyordum.',
   'Easy, champion. I have a pen and a whole block of fines.': 'Sakin ol şampiyon. Kalemim de var, ceza makbuzum da.', 'Those hands go into your pockets now.': 'O eller cebe girsin bakalım.', 'Finished? Good. Move along.': 'Bitti mi? Güzel. Yürü şimdi.',
   'Kolay gelsin. All quiet so far.': 'Sağ ol. Şimdilik sakin.', 'Good day, citizen. Keep it that way.': 'İyi günler vatandaş. Böyle devam.',
+  // ---- the chase --------------------------------------------------------------------------------------------------------
+  'Get back, all of you! That car is going to blow!': 'Herkes geri çekilsin! O araba patlayacak!',
+  'Him? He ran to the metro! The OTHER way!': 'O mu? Metroya koştu! ÖBÜR tarafa!', 'Officer, over there! Over the wall! I saw everything!': 'Memur bey, şu tarafa! Duvardan atladı! Hepsini gördüm!', 'Never seen him. But he went THAT way.': 'Hiç görmedim. Ama ŞU tarafa gitti.',
 };
