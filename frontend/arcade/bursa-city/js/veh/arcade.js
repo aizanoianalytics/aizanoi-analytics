@@ -62,6 +62,39 @@ export function temper({ power, mass, top, L, kind = 'saloon' }) {
   return { ...own, tail: TAIL[own.tail], kind, pull, top, L, fade: top / (1 - rest) ** (1 / 1.6) };
 }
 
+/** Gas and brake at once below this speed (m/s) spin the wheels on the spot; let go of the brake after `warm` seconds, and it leaps off for `leap`. */
+export const BURN = { speed: 5, turn: 2.5, creep: 1.1, warm: 0.7, leap: 0.55 };
+/**
+ * The burnout: the front holds, the driven wheels spin, and with the wheel turned the tail goes round the nose. True while
+ * it goes on. `s.burn` 0 … 1, `s.hot` seconds. That both pedals together do this is an idea of heatwave; own code.
+ */
+export function burning(s, c, t, { mu = 1.2, live = true } = {}, dt) {
+  const on = live && c.throttle > 0.5 && c.brake > 0.3 && !c.hand && Math.abs(s.u) < BURN.speed && s.u > -1 && t.tail !== TAIL.heavy;
+  if (!on) {
+    if (s.burn > 0.5 && s.hot > BURN.warm && c.throttle > 0.5) s.leap = BURN.leap;
+    s.burn = s.hot = 0;
+    return false;
+  }
+  s.burn = damp(s.burn ?? 0, 1, 7, dt);
+  s.hot = (s.hot ?? 0) + dt;
+  const wheel = clamp(c.steer, -1, 1);
+  const wet = clamp(mu / 1.2, 0.4, 1);
+  s.steer = damp(s.steer, -wheel * t.lock, t.turnIn, dt);
+  s.u = damp(s.u, BURN.creep * Math.abs(wheel) * (2 - wet), 4, dt);
+  s.w = damp(s.w, -wheel * BURN.turn * s.burn, 4, dt);
+  // Round the front axle, not round the middle.
+  s.lat = damp(s.lat, -s.w * t.L * 0.5, 8, dt);
+  s.backing = false;
+  s.rest = 0.36;
+  s.loose = s.hard = 0;
+  s.pinned = (s.pinned ?? 9) + dt;
+  s.slide = 0.35 + 0.5 * s.burn;
+  return true;
+}
+
+/** Air left for the one who drives close behind another at speed: 0 … 1, by the gap (m) between them, how far to the side he is, and his speed (m/s). */
+export const wake = (gap, side, speed) => (speed < 12 || gap < 0.5 ? 0 : clamp((17 - gap) / 11, 0, 1) * clamp((1.9 - Math.abs(side)) / 0.9, 0, 1) * clamp((speed - 12) / 6, 0, 1));
+
 /** Farthest the front wheels go at this speed (m/s). */
 export const steerLimit = (t, v) => t.lock / (1 + (Math.abs(v) / t.calm) ** 1.35);
 
@@ -73,8 +106,12 @@ export const steerLimit = (t, v) => t.lock / (1 + (Math.abs(v) / t.calm) ** 1.35
  * tyres), slope in radians, drag extra m/s² per m/s, live false with the engine off, power and brakes as factors.
  */
 export function drive(s, c, t, road, dt) {
+  if (burning(s, c, t, road, dt)) return 0;
   const V = Math.abs(s.u);
-  const { mu = 1.2, slope = 0, drag = 0, live = true, power = 1, brakes = 1 } = road;
+  const { mu = 1.2, slope = 0, drag = 0, live = true, brakes = 1 } = road;
+  // Off the hot tyres with the foot still down: a short leap.
+  s.leap = c.throttle > 0.5 ? Math.max(0, (s.leap ?? 0) - dt) : 0;
+  const power = (road.power ?? 1) * (s.leap ? 1.3 : 1);
   const { tail } = t;
   const wheel = clamp(c.steer, -1, 1);
   s.loose ??= 0;

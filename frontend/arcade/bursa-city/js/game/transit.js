@@ -6,7 +6,7 @@ import { showDepartures } from '../world/landmarks/boards.js';
 import { buildPlaces } from './places.js';
 import { busFare, minibusFare, railFare, railRefund, taxiFare, tl } from './transit/fares.js';
 import { EARLY, OPEN, REACH, Press, WalkIn, WalkOut, ahead, doorText, field, gateText, hhmm, nextTrain, owed, platformText, rideText, side, step, walkNet, wayText, why } from './transit/flow.js';
-import { BLOCK, DWELL, GAP, carPose, clock, doorAmount, entryAge, following, platformPoint, runAt } from './transit/railway.js';
+import { BLOCK, CAR, DWELL, GAP, carPose, clock, doorAmount, entryAge, following, platformPoint, runAt } from './transit/railway.js';
 import { NEAR, RailFleet } from './transit/fleet.js';
 import { halfPose } from './transit/train.js';
 import { RoadFleet, taxiRoute } from './transit/road-fleet.js';
@@ -318,6 +318,8 @@ export class Transit {
     r.safe ??= origin(p);
     this.remember(r);
     this.ride = r;
+    // The picture comes along instead of jumping.
+    r.look = G.camera && { t: 0, at: G.camera.position.clone(), to: G.camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(8).add(G.camera.position) };
     this.calling = null;
     this.lead();
     this.out = null;
@@ -349,7 +351,10 @@ export class Transit {
       r.player.invisible = false;
       r.player.control?.(unlock);
       if (unlock) r.player.play?.('idle', { loop: true });
+      // The picture follows him out instead of jumping.
+      if (point && r.film !== true && !r.inside && unlock) G.cam?.glide?.();
     }
+    G.cam?.film?.stop();
     this.cool = 0.55;
   }
 
@@ -447,9 +452,8 @@ export class Transit {
     const dx = car.x - board.point.x, dz = car.z - board.point.z, sn = Math.sin(car.heading), cs = Math.cos(car.heading);
     const across = dx * cs - dz * sn;
     r.enter = { t: 0, from, to: { x: board.point.x + cs * across * 0.8, y: board.point.y, z: board.point.z - sn * across * 0.8 } };
-    r.look = G.camera && { t: 0, at: G.camera.position.clone(), to: G.camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(8).add(G.camera.position) };
     p.play?.('walk', { loop: true });
-    if (!this.told) this.showNotice(`${G.input?.label?.('camera') ?? 'V'} switches view.`, 'BursaRay');
+    if (!this.told) this.showNotice(`${G.input?.label?.('camera') ?? 'V'} switches view: behind, from the seat, as in a film.`, 'BursaRay');
     this.told = true;
     G.audio?.play?.('metro_chime', { at: car, volume: 0.4 });
   }
@@ -469,6 +473,7 @@ export class Transit {
     const way = this.wayTo(stop, r.calls ? 'out' : 'in', point);
     if (way && r.player === G.player) r.player.heading = Math.atan2(way.x - point.x, way.z - point.z);
     G.cam?.snap?.();
+    if (!r.film && !r.inside) G.cam?.glide?.();
   }
 
   returnRail(r, now) {
@@ -533,7 +538,7 @@ export class Transit {
     if (state?.s >= line.track.length - 7 + r.index * GAP) return this.returnRail(r, now);
     if (!this.holdRail(r, now)) return this.returnRail(r, now);
     this.enterRail(r, dt);
-    if (hit('camera') && !this.busy) { r.inside = !r.inside; this.remember(r); }
+    if (hit('camera') && !this.busy) { this.turnView(r); this.remember(r); }
     const next = ahead(line.stops, DWELL, age), stop = next.here ? next.stop.station : null;
     if (stop && r.stop !== stop) {
       r.stop = stop;
@@ -631,7 +636,7 @@ export class Transit {
     const seat = kind === 'citybus' ? [-0.536, 0.43, -0.94] : kind === 'minibus' ? [-0.56, 0.48, -0.96] : [-0.48, 0.37, -0.75];
     r.place = [seat[0], seat[2]];
     this.attach(r, car.point(...seat), car.heading);
-    if (hit('camera') && !this.busy) r.inside = !r.inside;
+    if (hit('camera') && !this.busy) this.turnView(r);
     if (kind === 'taxi') {
       const d = dist(r.last, car.pos);
       if (d < 10) r.metres += d;
@@ -1028,6 +1033,31 @@ export class Transit {
     this.foot(p, dt);
   }
 
+  /** From behind, from the seat, as in a film. */
+  turnView(r) {
+    [r.inside, r.film] = r.film ? [false, false] : r.inside ? [false, true] : [true, false];
+    G.cam.film.stop();
+    r.look = null;
+  }
+  /** The film camera on the way of a train, a bus or a taxi; false where there is no room for it, in a tunnel say. */
+  filmed(r, dt, pose, car) {
+    const o = (r.shown ??= { key: r, pos: new THREE.Vector3() });
+    if (car) Object.assign(o, { car, heading: car.heading, vx: car.vx, vz: car.vz, height: car.height, length: car.length, width: car.width });
+    else {
+      const { track } = r.trip.line, s = (runAt(r.trip.line, clock(G.sky) - r.trip.start)?.s ?? 0) - r.index * GAP;
+      const v = dt > 0 && o.s !== undefined ? clamp((s - o.s) / dt, 0, 30) : 0;
+      o.v = o.v === undefined ? v : o.v + (v - o.v) * Math.min(1, dt * 6);
+      Object.assign(o, {
+        s, rail: true, heading: pose.heading, vx: Math.sin(pose.heading) * o.v, vz: Math.cos(pose.heading) * o.v, height: 3.4, length: CAR, width: 2.65,
+        ahead: (d) => { const q = halfPose(this.world, track, s + d); return { x: q.x, z: q.z, tx: Math.sin(q.heading), tz: Math.cos(q.heading) }; },
+      });
+    }
+    o.pos.set(pose.x, pose.y, pose.z);
+    // In the cutting under the streets there is only the usual place.
+    if (!car && this.world.terrain(pose.x, pose.z) > pose.y + 4) return (G.cam.film.on = false);
+    return G.cam.film.update(dt, o);
+  }
+
   camera(dt = 0) {
     const r = this.ride, c = G.camera;
     if (!r || G.lookMode || G.missions?.active || !c) return;
@@ -1035,6 +1065,7 @@ export class Transit {
     const car = r.rec?.car;
     const pose = r.pose ?? (car && { ...car.pos, heading: car.heading });
     if (!pose) return;
+    if (r.film && this.filmed(r, dt, pose, car)) return;
     let from, to;
     if (r.kind === 'rail') {
       from = r.inside ? offset(pose, 0.56, 2.2, 4.8) : offset(pose, -5.5, 4.15, -7.2);
@@ -1053,7 +1084,7 @@ export class Transit {
       from = { x: to.x + dx * t, y: to.y + v * t, z: to.z + dz * t };
     }
     const e = r.look;
-    if (e && (e.t += dt / 1.1) < 1) {
+    if (e && Math.hypot(e.at.x - from.x, e.at.z - from.z) < 16 && (e.t += dt / 1.1) < 1) {
       const k = e.t * e.t * (3 - 2 * e.t);
       for (const q of ['x', 'y', 'z']) { from[q] = e.at[q] + (from[q] - e.at[q]) * k; to[q] = e.to[q] + (to[q] - e.to[q]) * k; }
     }

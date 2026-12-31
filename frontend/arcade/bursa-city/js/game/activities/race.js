@@ -94,7 +94,7 @@ export default {
       }
     });
     await a.trip(start, grid.map((at, i) => ({ at, r: 9, text: `${name} · checkpoint ${i + 1}/${grid.length}` })),
-      { vehicle: v, speed: PAR_SPEED, chime: true });
+      { vehicle: v, speed: PAR_SPEED, chime: true, ghost: name });
     race();
     watch();
     const place = rivals.filter((r) => r.done !== null).length + 1;

@@ -4,7 +4,7 @@ import { LEGENDS, known } from '../game/encounters/legends.js';
 import { MEDALS } from '../game/funrules.js';
 import { el, installStyle } from './hud.js';
 
-const FOUND = new Set(['corners', 'jumps', 'dares', 'stations', 'teas', 'beads', 'flights', 'duty', 'firms']);
+const FOUND = new Set(['corners', 'jumps', 'dares', 'stations', 'teas', 'beads', 'flights', 'duty', 'firms', 'radars']);
 
 export function showBook(parent, { button, resume }) {
   installStyle('fun');
@@ -35,7 +35,9 @@ export function showBook(parent, { button, resume }) {
     const marks = el('span', 'bc-book-marks', '★★★'.slice(0, g.level) + '☆☆☆'.slice(g.level));
     const foot = el('p', 'bc-book-foot');
     foot.append(marks, el('span', '', g.next === null ? 'Complete' : `next ${money(g.pays)}`));
-    card.append(top, bar, el('p', 'bc-book-how', g.how.replace('the interact key', G.input.label('interact'))), foot);
+    card.append(top, bar, el('p', 'bc-book-how', g.how.replace('the interact key', G.input.label('interact'))));
+    if (g.id === 'radars' && G.radars.best) card.append(el('p', 'bc-book-how', `Best: ${G.radars.best} km/h`));
+    card.append(foot);
     const to = g.next !== null && FOUND.has(g.id) ? G.book.nearest(g.id) : null;
     if (to) button(foot, 'Show me one', () => {
       G.map.route(to.x, to.z, to.name);

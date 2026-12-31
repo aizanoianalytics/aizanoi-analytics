@@ -365,7 +365,7 @@ export class Vehicle {
       drag: (soft ? (rough ? 0.035 : 0.12) : 0) + 0.05 * flat,
       live: this.engine.on && (this.fuelLitres > 0 || this.spec.engine === 'none'),
       // The pull lets up for a moment while the gear changes.
-      power: (spec.class === 'bicycle' ? this.legs_() : 1) * (1 + 0.1 * (up.engine || 0)) * (this.health < 35 ? 0.55 + this.health / 80 : 1) * (this.shift > 0.1 && this.speed > 4 ? 0.7 : 1),
+      power: (spec.class === 'bicycle' ? this.legs_() : 1) * (1 + 0.1 * (up.engine || 0)) * (this.health < 35 ? 0.55 + this.health / 80 : 1) * (this.shift > 0.1 && this.speed > 4 ? 0.7 : 1) * (1 + 0.22 * (this.draft ?? 0)),
       brakes: 1 + 0.06 * (up.brakes || 0),
     }, dt);
     this.steer = s.steer;
@@ -902,9 +902,21 @@ export class Vehicle {
       return;
     }
     const gas = this.backing ? this.control.brake : this.control.throttle;
+    // Off the gas at high revs: what is left in the hot pipe goes off by itself.
+    if (this.mine) {
+      if (gas > 0.7) this.hotPipe = 0.5;
+      else if (this.hotPipe > 0) {
+        this.hotPipe -= dt;
+        if (gas < 0.1 && e.rpm > 0.62) {
+          this.pops = 1 + Math.floor(Math.random() * 2.6);
+          this.hotPipe = 0;
+        }
+      }
+    }
     e.load = damp(e.load, gas, 10, dt);
+    if (this.pops > 0) G.fx?.backfire?.(this, dt);
     this.shift = Math.max(0, (this.shift ?? 0) - dt);
-    if (this.backing || this.speed < -0.5) e.gear = -1;
+    if (this.backing || (this.speed < -0.5 && !(this.arc?.burn > 0.1))) e.gear = -1;
     else {
       if (e.gear < 1) e.gear = 1;
       const n = e.gear;
@@ -921,7 +933,7 @@ export class Vehicle {
     const reach = (e.gear < 1 ? 0.2 : GEARS[e.gear - 1]) * top;
     let rpm = 0.13 + 0.87 * clamp(v / reach, 0, 1.05);
     if (v < 3 && gas) rpm = Math.max(rpm, 0.2 + 0.35 * gas * (this.slip > 0.2 ? 1.6 : 1));
-    if (!this.onGround && gas) rpm = 0.95;
+    if ((!this.onGround && gas) || (this.arc?.burn > 0.1 && this.mine)) rpm = 0.95;
     // Wheels that slide under power let the engine run up.
     if (this.slip > 0.35 && gas && e.gear > 0) rpm += 0.14 * gas;
     if (this.shift && this.speed > 0) rpm *= 0.8;
@@ -1051,8 +1063,9 @@ export class Vehicle {
     const race = this.slip > 0.25 && this.control.throttle && Math.abs(this.speed) < 7 ? dt * 25 : 0;
     const sp1 = Math.sin(this.groundPitch), sr1 = Math.sin(this.groundRoll);
     const settle = dt ? 1 - Math.exp(-25 * dt) : 1;
+    const burn = this.arc?.burn > 0.1 && this.mine;
     for (const q of this.wheels) {
-      if (!(locked && !q.front)) q.spin = (q.spin + spin + race) % TAU;
+      if (!(locked && !q.front) && !(burn && q.front === this.rear)) q.spin = (q.spin + spin + race) % TAU;
       let up = 0;
       if (this.hs && this.onGround) {
         const plane = y + sp1 * q.at.z + sr1 * q.at.x;

@@ -24,6 +24,7 @@ export const GOALS = [
   { id: 'flights', name: 'Soft landings', how: 'By helicopter, paramotor or parachute, from high up and in one piece.', marks: [1, 5, 15], pays: [500, 1250, 3000] },
   { id: 'duty', name: 'Calls answered', how: 'Take a police car, an ambulance or a courier scooter and press the interact key at the wheel.', marks: [3, 15, 40], pays: [500, 1500, 4000] },
   { id: 'firms', name: 'Shares in the city', how: 'A gold ring stands before every business that is for sale.', marks: [1, 3, 7], pays: [500, 2000, 6000] },
+  { id: 'radars', name: 'Speed cameras', how: 'Grey boxes beside the big roads flash whoever is too fast. It costs nothing, and the figure stays.', marks: [2, 5, 10], pays: [300, 800, 2500] },
   { id: 'tills', name: 'Tills emptied', how: 'Point a gun over the counter. The police hear of it.', marks: [1, 3, 8], pays: [250, 1000, 3000] },
 ];
 /** For every last mark in the book. */
@@ -88,12 +89,20 @@ export const CABS = { taxi: { heads: [1, 1], flag: 60, km: 180 }, minibus: { hea
 /** Seconds for a way of `metres`: a brisk drive with lights and corners, a little less for each fare in a row. */
 export const fareTime = (metres, streak = 0) => Math.round((metres / 10.5 + 16) * Math.max(0.78, 1 - streak * 0.02));
 /** What the passenger pays at the end. `left`: seconds to spare, `smooth`: 1 for a ride without a knock, 0 for a wild one. */
-export function farePay(kind, { metres, heads = 1, left = 0, time = 1, smooth = 1, streak = 0 }) {
+export function farePay(kind, { metres, heads = 1, left = 0, time = 1, smooth = 1, streak = 0, rate = 1 }) {
   const cab = CABS[kind];
-  const fare = Math.round(((cab.flag + (cab.km * metres) / 1000) * heads) / 5) * 5;
+  const fare = Math.round(((cab.flag + (cab.km * metres) / 1000) * heads * rate) / 5) * 5;
   const tip = left <= 0 ? 0 : Math.round((fare * (0.25 + 0.6 * clamp(left / time, 0, 1)) * (0.35 + 0.65 * clamp(smooth, 0, 1)) * (1 + 0.12 * Math.min(10, streak))) / 5) * 5;
   return { fare, tip };
 }
+/** By night and in the rain nobody wants to walk: what the fare is multiplied by, fixed when they get in. */
+export const rateOf = (hour, wet) => Math.round((hour >= 22 || hour < 6 ? 1.3 : 1) * (wet > 0.3 ? 1.2 : 1) * 100) / 100;
+/** Seconds within which somebody who calls for his stop wants to stand on the pavement, and the seconds the clock gives back for it. */
+export const CALL = { within: 13, back: 7 };
+/** When those who get off early call, as shares of the time for the whole way; the last one rides to the end. */
+export const callTimes = (heads, random = Math.random) => Array.from({ length: Math.max(0, heads - 1) }, (_, i) => (0.24 + 0.3 * i + 0.14 * random()));
+/** One who got off where he wanted to: his share, and a little more for each stop in a row that was no wait. */
+export const stopPay = (share, combo) => Math.round((share * (1 + 0.15 * Math.min(6, combo))) / 5) * 5;
 /** Every fifth fare in a row pays something on top. */
 export const rowBonus = (streak) => (streak > 0 && streak % 5 === 0 ? 100 * streak : 0);
 

@@ -447,7 +447,7 @@ export function createUI(root = document.body) {
     show(breath.node, !car && (player?.stamina ?? 1) < 0.96);
     breath.set(player?.stamina ?? 1);
     breath.node.classList.toggle('is-out', !!player?.tired);
-    const way = car && car.driver === player ? G.map?.guide?.() : null;
+    const way = car && car.driver === player && !G.auto?.on ? G.map?.guide?.() : null;
     show(turn, !!way);
     if (way) {
       // "In 80 m to the right"; far from the next corner only what is left of the way.

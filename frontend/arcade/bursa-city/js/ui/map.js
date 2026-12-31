@@ -491,6 +491,8 @@ export function createMap(world) {
   }
 
   function cameraHeading() {
+    // The film camera looks from everywhere: the little map goes on by the car.
+    if (G.cam?.filming) return G.player.vehicle?.heading ?? G.transit?.ride?.pose?.heading ?? G.player.heading ?? 0;
     if (G.camera?.getWorldDirection) {
       G.camera.getWorldDirection(direction);
       if (Math.hypot(direction.x, direction.z) > 0.001) return Math.atan2(direction.x, direction.z);

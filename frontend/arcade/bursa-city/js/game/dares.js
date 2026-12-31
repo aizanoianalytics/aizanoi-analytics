@@ -103,7 +103,9 @@ export class Dares {
       const w = G.world;
       const top = (x, z) => Math.max(w.height(x, z, 900), w.terrain(x, z) + 8);
       let way = null;
-      for (let k = 0; k < 12 && !way; k++) way = skyCourse(p.pos, G.cam.yaw + k * 0.52, top, (x, z) => inCity(x, z, 40));
+      // Always the same round, so that one can fly against oneself.
+      const from = { x: dare.x, y: G.world.height(dare.x, dare.z), z: dare.z };
+      for (let k = 0; k < 12 && !way; k++) way = skyCourse(from, k * 0.52, top, (x, z) => inCity(x, z, 40));
       if (!way) return void G.ui.help('Too much wind today. Try another ring.', 3);
       Object.assign(r, { rings: way.rings, metres: way.metres, marks: skyMarks(dare, way.metres), at: 0, count: 0 });
       r.left = r.marks[0];
@@ -126,6 +128,10 @@ export class Dares {
       G.cam.yaw = p.heading = dare.heading;
       G.cam.pitch = 0;
       r.stall = new Balloons({ x: p.pos.x, y: p.pos.y, z: p.pos.z }, dare.heading, dare.marks[2] + 2, () => this.on === r && this.point(1));
+    }
+    if (r.rings) {
+      const end = r.rings.at(-1);
+      r.ghost = G.ghostRun?.(`${dare.id}:${Math.round(end.x / 5)}:${Math.round(end.z / 5)}`, dare.kind === 'sky' ? 'sky' : 'run', r.rings.length);
     }
     this.on = r;
     this.bare();
@@ -154,16 +160,18 @@ export class Dares {
   /** Rings about 45 m apart along the way somebody on foot would take to a place some streets away. */
   course(dare) {
     let best = null;
+    // From the sign, not from where he stands: the same way every time, so that one can run against oneself.
+    const from = { x: dare.x, y: G.world.height(dare.x, dare.z, G.player.pos.y + 1), z: dare.z };
     for (let k = 0; k < 10; k++) {
       const a = dare.heading + 0.7 + k * 0.63;
       for (const d of [230, 170, 120]) {
         const to = G.nav.pavement(dare.x + Math.sin(a) * d, dare.z + Math.cos(a) * d, 25);
         if (!to) continue;
-        const way = G.nav.path(G.player.pos, to);
+        const way = G.nav.path(from, to);
         if (!way?.length || flat(way.at(-1), to) > 6) continue;
         let metres = 0;
         let run = 0;
-        let last = G.player.pos;
+        let last = from;
         const rings = [];
         for (const q of way) {
           const s = flat(q, last);
@@ -180,7 +188,7 @@ export class Dares {
         else rings[rings.length - 1] = { x: to.x, y: to.y, z: to.z };
         rings.metres = metres;
         // Rather one with corners than a straight pavement, and never a tour of the quarter.
-        const bends = metres / Math.max(1, flat(G.player.pos, to));
+        const bends = metres / Math.max(1, flat(from, to));
         if (metres > 130 && metres < 460 && rings.length > 2 && (!best || Math.min(1.6, bends) > best.bends)) best = { rings, bends: Math.min(1.6, bends) };
       }
       if (best && k > 4) break;
@@ -226,6 +234,7 @@ export class Dares {
     const old = dares[dare.id];
     const pay = darePay(got, old?.[1] ?? 0);
     const record = got > 0 && (!old || (dash ? value < old[0] : value > old[0]));
+    if (r.done) r.ghost?.finish();
     if (got > 0) dares[dare.id] = [record ? value : old[0], Math.max(got, old?.[1] ?? 0)];
     if (pay) G.econ.add(pay, 'Street challenge');
     const unit = TEXT[dare.kind].unit;
@@ -243,6 +252,7 @@ export class Dares {
     r.bar?.remove();
     r.pin?.remove();
     r.stall?.stop();
+    r.ghost?.stop();
     if (r.lent && r.lent.of === G.combat.weapons) {
       const c = G.combat;
       if (r.lent.had) Object.assign(c.weapons.pistol, r.lent.had);
@@ -329,9 +339,11 @@ export class Dares {
     r.left -= dt;
     if (r.rings) {
       const q = r.rings[r.at];
+      r.ghost?.tick(dt, p);
       const through = kind === 'sky' ? Math.hypot(q.x - p.pos.x, q.y - p.pos.y - 1, q.z - p.pos.z) < HOOP + 0.6 : flat(q, p.pos) < 2.3 && Math.abs((q.y ?? p.pos.y) - p.pos.y) < 3;
       if (through) {
         r.at++;
+        r.ghost?.gate();
         G.audio?.ui?.('ok');
         if (r.at >= r.rings.length) {
           r.done = true;

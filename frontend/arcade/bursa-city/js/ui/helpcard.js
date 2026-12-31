@@ -9,7 +9,7 @@ const CARD = [
   ]],
   ['At the wheel', [
     ['gas, brake, steer', 'forward back left right'], ['handbrake: slide round corners', 'handbrake'], ['look behind', 'crouch'], ['horn, also a dare at the lights', 'horn'],
-    ['next radio station', 'radio'], ['radio up and down', 'Mouse wheel'], ['lights, siren', 'lights'], ['camera, driver’s seat', 'camera'],
+    ['next radio station', 'radio'], ['radio up and down', 'Mouse wheel'], ['lights, siren', 'lights'], ['camera: seat, film', 'camera'], ['burnout: both pedals', 'forward back'],
     ['pistol out of the window', 'aim attack'], ['jump out while it rolls', 'enter'], ['wheelie on two wheels', 'sprint'], ['work with a taxi or minibus', 'interact'],
   ]],
   ['Trouble', [

@@ -121,9 +121,9 @@ const lift = {
     const who = pick([
       ['f_old', 'Emine Teyze', ['My feet, oğlum, my feet! Is that your way too?', 'I raised four children and not one of them has a car today.'], ['In my day this was all orchards. Peaches, up to the horizon.', 'You drive well. My son drives like the police are behind him.', 'Do you eat enough? You look thin.']],
       ['m_suit', 'Alper Bey', ['The meeting is in ten minutes! I pay, I pay!', 'My taxi went to the wrong Beşevler!'], ['Yes. Yes! I am in the car. No, a private car.', 'If I am late they elect Tuncay. Nobody wants Tuncay.', 'Left would have been... no, no, you know better.']],
-      ['m_young2', 'Umut', ['Abi, the last minibus just left without me!', 'Are you going down? I have an exam!'], ['Question one: what is the capital of... no, do not help me.', 'Nice radio. Have you got any rap?', 'I studied everything but the subject.']],
+      ['m_young2', 'Umut', ['Abi, the last minibus just left without me!', 'Are you going down? I have an exam!'], ['Question one: what is the capital of... no, do not help me.', 'Nice radio. Have you got any rap?', 'I studied everything but the subject.'], ['Abi, do that AGAIN!', 'Who taught you that? Teach me!']],
       ['f_young', 'Selin', ['Hi! My scooter died. Can you take me along?', 'I would walk, but look at these shoes.'], ['My flatmate has locked herself in. She has my keys, I have hers.', 'That shop has the best waffles. Do not tell anybody.', 'You did not run a red light just now, did you?']],
-      ['m_fan', 'Timsah Orkun', ['To the ground! It starts soon! YEŞİL!', 'Take me along, the lads are waiting!'], ['Yeşil! ...Now you say: Beyaz!', 'I was there in 2010. I cried on a policeman.', 'My grandfather had the same seat for forty years.']],
+      ['m_fan', 'Timsah Orkun', ['To the ground! It starts soon! YEŞİL!', 'Take me along, the lads are waiting!'], ['Yeşil! ...Now you say: Beyaz!', 'I was there in 2010. I cried on a policeman.', 'My grandfather had the same seat for forty years.'], ['OLEEE! Once more!', 'Faster! The referee will not wait!']],
     ]);
     const ped = s.ped(who[0], { ...at.walk }, { name: who[1] });
     let wave = 0;
@@ -176,6 +176,9 @@ const lift = {
     const health = v.health;
     let talk = G.time + 5;
     let shock = 0;
+    // The young ones enjoy what makes the others pray: close passes, slides, a jump.
+    let fun = 0;
+    let seen = 0;
     const end = await s.until(() => {
       if (G.player.vehicle !== v || ped.vehicle !== v || v.wrecked) return 'left';
       if (G.time > talk && !G.ui.speaking && who[3].length) {
@@ -186,6 +189,12 @@ const lift = {
         shock++;
         s.say(ped, ['Allah’ım!', 'Watch the road!', 'I will walk! No, no, drive. Slowly.'], 2.5);
       }
+      const wild = who[4] ? G.stunts?.streak?.points ?? 0 : 0;
+      if (wild > seen + 24) {
+        fun++;
+        if (fun < 4 && !G.ui.speaking) s.say(ped, who[4], 2.5);
+      }
+      if (wild < seen || wild > seen + 24) seen = wild;
       if (G.time - began > par * 4) return 'late';
       return flat(v.pos, stop) < 12 && slow() ? 'there' : s.pending;
     });
@@ -200,8 +209,8 @@ const lift = {
       return;
     }
     const quick = G.time - began < par;
-    s.say(ped, shock > 1 ? ['I will tell my grandchildren about this drive. Thank you... I think.'] : quick ? ['Already? You are better than any taxi!', 'Like flying! Here, take it, take it.'] : ['There we are. God give you a green light for ever.', 'Thank you! Take this for the petrol.'], 4);
-    s.pay(Math.round((70 + metres * 0.12 + (quick ? 60 : 0) - Math.min(60, shock * 20)) / 10) * 10, `Lift for ${who[1]}`);
+    s.say(ped, shock > 1 && !fun ? ['I will tell my grandchildren about this drive. Thank you... I think.'] : quick ? ['Already? You are better than any taxi!', 'Like flying! Here, take it, take it.'] : ['There we are. God give you a green light for ever.', 'Thank you! Take this for the petrol.'], 4);
+    s.pay(Math.round((70 + metres * 0.12 + (quick ? 60 : 0) + Math.min(100, fun * 25) - Math.min(60, shock * 20)) / 10) * 10, `Lift for ${who[1]}`);
     s.kind_();
     await ped.leave();
     ped.play('wave', { loop: false });

@@ -1,6 +1,8 @@
 /** Take any taxi or minibus, press a key, and the work begins: somebody waves, wants to go somewhere, and pays by the clock. Rules in funrules.js. */
 import { G, clamp, money, pick, rnd } from '../core/g.js';
-import { CABS, farePay, fareTime, rowBonus } from './funrules.js';
+import { TeaGlass } from '../ui/teaglass.js';
+import { CABS, CALL, callTimes, farePay, fareTime, rateOf, rowBonus, stopPay } from './funrules.js';
+import { FULL, teaBonus, teaShare } from './tearules.js';
 import { kerb } from './encounters/places.js';
 
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -13,6 +15,11 @@ const LATE = ['By now I could have walked it.', 'The wedding is over, by the way
 const KNOCK = ['Hey! That was a car!', 'Allah Allah! I have a family!', 'The brake is the one in the middle!', 'My eggs! I had EGGS!'];
 const BOLT = ['Look, a stork!', 'I left my wallet in my other life!', 'My cousin pays! He is right behind you!'];
 const CAUGHT = ['All right! All right! Take it, with interest!', 'You run fast for somebody who sits all day.', 'I was only stretching my legs!'];
+const STOP = ['İnecek var!', 'İnecek var, kaptan!', 'Müsait bir yerde, kaptan!', 'Somebody is getting off here!', 'By the green door, please. No, that one is blue. Anyway: here!', 'Here is fine, kaptan. My knees do the rest.'];
+const WHERE = ['Kaptan! I said HERE!', 'İnecek var dedik! My stop is getting smaller behind us!', 'Hello? Somebody is getting off! Me!'];
+const THERE = ['Eline sağlık, kaptan.', 'Hayırlı işler, kaptan!', 'Right at my door. God bless your clutch.', 'Kolay gelsin!'];
+const WALK = ['Now I can walk back two stops. Bravo.', 'I wanted the bakery, not the next province!'];
+const SPILL = ['Your tea, kaptan! Your TEA!', 'There goes the tea. All over the lottery ticket.', 'My grandmother drives softer. With the bus.', 'Mind the glass! That is a good one!'];
 const NEAR = ['Ooh! Do that again!', 'You could have posted a letter through that gap.'];
 
 export class Fares {
@@ -26,6 +33,7 @@ export class Fares {
       const r = this.on;
       if (!r || e.vehicle !== r.v || r.phase !== 'ride' || e.landing || !((e.dv ?? 0) > 2)) return;
       r.smooth = Math.max(0, r.smooth - 0.22);
+      r.tea?.knock(e.dv);
       if (G.time > (r.word ?? 0)) this.say(KNOCK);
     });
   }
@@ -68,6 +76,8 @@ export class Fares {
     r.arrow?.remove();
     r.bar?.remove();
     r.mark = r.arrow = r.bar = null;
+    r.tea?.remove();
+    r.tea = null;
     const now = G.state?.waypoint;
     if (now && r.pin && now.x === r.pin.x && now.z === r.pin.z) G.map.clearRoute();
   }
@@ -174,12 +184,84 @@ export class Fares {
     r.to = to;
     r.smooth = 1;
     r.time = r.left = fareTime(to.metres, this.row);
+    r.rate = rateOf(G.sky.hour, Math.max(G.sky.wet ?? 0, G.sky.isRaining ? 1 : 0));
+    r.call = r.missed = null;
+    r.calls = r.kind === 'minibus' ? callTimes(r.party.length).map((k) => k * r.time) : [];
     this.target(to, 7);
+    r.tea = new TeaGlass();
     r.bar = G.ui.bar('Time for a tip');
     r.bar.set(1);
     G.ui.objective(`Take ${r.party[0].name} to ${to.name}`);
     this.say(ASK, { to: to.name });
     r.since = since;
+    if (!G.state.flags.tip_tea) {
+      G.state.flags.tip_tea = true;
+      G.ui.help('The glass of tea on the dashboard is yours. Whoever drives without spilling a drop is paid more.', 7);
+    }
+  }
+  /** On the way: the tea, and those who want to get off before the end. */
+  ride(dt) {
+    const r = this.on;
+    const { v } = r;
+    const was = r.tea.level;
+    if (r.tea.update(dt, v) && Math.floor(was * 4 - 1e-6) > Math.floor(r.tea.level * 4 - 1e-6) && G.time > (r.word ?? 0)) this.say(SPILL);
+    const { call } = r;
+    if (!call) {
+      // While it rolls: whoever calls at a red light would be out before he has said it.
+      if (!r.calls.length || r.party.length < 2 || v.speed < 5 || r.time - r.left < r.calls[0] || flat(v.pos, r.goal) < 90) return;
+      r.calls.shift();
+      const q = r.party.findLast((o) => o !== r.missed);
+      if (q === r.party[0]) return;
+      r.call = { q, until: G.time + CALL.within, from: { x: v.pos.x, z: v.pos.z } };
+      r.word = G.time + 5;
+      G.ui.subtitle(q.name, pick(STOP), 3.5);
+      G.audio?.ui?.('ok');
+      G.ui.objective(`${q.name} wants to get off. Stop at the kerb.`);
+      return;
+    }
+    const left = call.until - G.time;
+    if (Math.abs(v.speed) < 0.9 && this.kerbed(v)) return this.letOut(true);
+    if (left < CALL.within * 0.45 && !call.again) {
+      call.again = true;
+      r.word = G.time + 4;
+      G.ui.subtitle(call.q.name, pick(WHERE), 3);
+    }
+    if (left < -9) this.letOut(false);
+  }
+  /** At the edge of the street, or in one so narrow that it makes no difference. */
+  kerbed(v) {
+    const n = G.world.nearestRoad(v.pos.x, v.pos.z);
+    if (!n || n.d > n.road.width / 2) return true;
+    const right = (v.pos.x - n.x) * -Math.cos(v.heading) + (v.pos.z - n.z) * Math.sin(v.heading);
+    return right > n.road.width / 2 - v.width - 2.4;
+  }
+  /** `soon`: where he asked for it. Otherwise he goes without paying as soon as the car stands. */
+  letOut(soon) {
+    const r = this.on;
+    const { q } = r.call;
+    r.call = null;
+    G.ui.objective(`Take ${r.party[0].name} to ${r.to.name}`);
+    if (!soon) {
+      r.combo = 0;
+      r.missed = q;
+      r.smooth = Math.max(0, r.smooth - 0.25);
+      G.ui.subtitle(q.name, pick(WALK), 3.5);
+      r.word = G.time + 5;
+      return;
+    }
+    r.combo = (r.combo ?? 0) + 1;
+    r.party = r.party.filter((o) => o !== q);
+    r.left = Math.min(r.time, r.left + CALL.back);
+    const cab = CABS[r.kind];
+    const sum = stopPay((cab.flag + (cab.km * r.to.metres) / 1000) * r.rate, r.combo - 1);
+    r.earned += sum;
+    r.count++;
+    G.econ.add(sum, r.combo > 1 ? `Dolmuş fare ×${r.combo}` : 'Dolmuş fare');
+    G.audio?.ui?.('cash');
+    G.audio?.play?.('bus_doors', { at: r.v.pos, volume: 0.5 });
+    G.ui.subtitle(q.name, pick(THERE), 3);
+    r.word = G.time + 4;
+    this.release(q, r.v);
   }
   /** Now and then somebody tries to go without paying; whoever catches up with him gets twice the fare. */
   bolt(sum) {
@@ -235,7 +317,9 @@ export class Fares {
   async drop() {
     const r = this.on;
     r.phase = 'drop';
-    const { fare, tip } = farePay(r.kind, { metres: r.to.metres, heads: r.party.length, left: r.left, time: r.time, smooth: r.smooth, streak: this.row });
+    const { fare, tip } = farePay(r.kind, { metres: r.to.metres, heads: Math.max(1, r.party.filter((q) => q !== r.missed).length), left: r.left, time: r.time, smooth: r.smooth * teaShare(r.tea?.level ?? 1), streak: this.row, rate: r.rate });
+    const level = r.tea?.level ?? 0;
+    const tea = r.left > 0 ? teaBonus(level, fare) : 0;
     if (r.kind === 'taxi' && r.party.length === 1 && r.count >= 2 && !/_old|scarf/.test(r.party[0].model) && G.time > (this.calm ?? 0) && Math.random() < 0.2) {
       this.calm = G.time + 400;
       return this.bolt(fare);
@@ -244,12 +328,12 @@ export class Fares {
     this.clean(r);
     this.row = r.left > 0 ? this.row + 1 : 0;
     const bonus = rowBonus(this.row);
-    const sum = fare + tip + bonus;
+    const sum = fare + tip + bonus + tea;
     r.earned += sum;
     r.count++;
     G.econ.add(sum, r.kind === 'taxi' ? 'Taxi fare' : 'Dolmuş fares');
     G.audio?.ui?.('cash');
-    G.ui.banner(money(sum), [`fare ${fare}`, tip ? `tip ${tip}` : 'no tip', bonus ? `${this.row} in a row +${bonus}` : this.row > 1 ? `${this.row} in a row` : ''].filter(Boolean).join(' · '));
+    G.ui.banner(money(sum), [`fare ${fare}`, tip ? `tip ${tip}` : 'no tip', tea ? `not a drop spilt +${tea}` : level < FULL && level < 0.35 ? 'tea everywhere' : '', r.rate > 1 ? (r.rate > 1.5 ? 'night and rain' : r.rate > 1.25 ? 'night rate' : 'rain rate') : '', bonus ? `${this.row} in a row +${bonus}` : this.row > 1 ? `${this.row} in a row` : ''].filter(Boolean).join(' · '));
     G.book?.add('fares');
     G.ui.objective('');
     for (const q of r.party) this.release(q, r.v);
@@ -346,6 +430,8 @@ export class Fares {
       }
       r.bar.set(clamp(r.left / r.time, 0, 1), `${Math.ceil(r.left)} s`);
       if (r.party.some((q) => q.vehicle !== v)) return this.stop('Your passenger is gone.');
+      this.ride(dt);
+      if (this.on !== r || r.phase !== 'ride') return;
       const near = G.stunts?.streak?.kinds?.near ?? 0;
       if (near > (r.near ?? 0) && G.time > (r.word ?? 0) && Math.random() < 0.4) this.say(NEAR);
       r.near = near;

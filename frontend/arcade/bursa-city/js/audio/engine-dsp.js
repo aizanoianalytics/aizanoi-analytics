@@ -79,7 +79,7 @@ export class EngineVoice {
     this.gas = new Tone(); this.lung = new Tone(); this.throat = new Tone();
     this.block = [new Tone().set(e.red < 3000 ? 860 : 1180, 2.6, sr), new Tone().set(e.red < 3000 ? 1500 : 2050, 2.8, sr), new Tone().set(e.red < 3000 ? 2250 : 3150, 2.6, sr)];
     this.boom = new Tone().set(e.boom, 1.1, sr); this.cogs = new Tone().set(1250, 0.8, sr); this.thud = new Tone().set(92, 1.2, sr);
-    this.rpm = e.idle; this.load = 0; this.cab = 0; this.drift = 0; this.boost = 0; this.whinePh = 0; this.turboPh = 0; this.lifted = 9; this.pulled = 0; this.gear = 0; this.clunk = 0; this.crankPh = 0;
+    this.rpm = e.idle; this.load = 0; this.cab = 0; this.drift = 0; this.boost = 0; this.whinePh = 0; this.turboPh = 0; this.lifted = 9; this.pulled = 0; this.gear = 0; this.clunk = 0; this.crankPh = 0; this.cracks = 0; this.crackIn = 0;
     // Seconds of starter motor still to come, then the revs jump up and settle.
     this.crank = start; this.flare = 0; this.ill = 0;
     this.out = 0;
@@ -124,7 +124,12 @@ export class EngineVoice {
     this.load += (load - this.load) * (1 - Math.exp(-block * 26));
     this.cab += (cab - this.cab) * (1 - Math.exp(-block * 8));
     if (load > 0.35) { this.pulled = Math.min(1, this.pulled + block * 2); this.lifted = 9; }
-    else if (load < 0.1 && this.pulled > 0.3 && cut < 0.3) { this.lifted = 0; this.pulled = 0; }
+    else if (load < 0.1 && this.pulled > 0.3 && cut < 0.3) {
+      this.lifted = 0; this.pulled = 0;
+      // The sporty ones crack once or twice as the throttle shuts at high revs.
+      if (this.full && this.e.burble > 0.35 && this.rpm > this.e.idle + (this.e.red - this.e.idle) * 0.55) { this.cracks = this.rnd() < 0.5 ? 1 : 2; this.crackIn = 0.05 + 0.04 * this.rnd(); }
+    }
+    if (this.cracks > 0 && (this.crackIn -= block) <= 0) { this.cracks--; this.crackIn = 0.07 + 0.09 * this.rnd(); this.pop += 1.5 + 0.7 * this.rnd(); }
     if (this.lifted < 9) this.lifted = Math.min(8.9, this.lifted + block);
     if (cut > 0.75 && this.gear < 0.4) this.clunk += 0.9;
     this.gear = cut;

@@ -140,7 +140,7 @@ export class Input {
   }
   /** A script that let the pointer go may take it back without a click. */
   regain() {
-    if (!this.mine || this.locked || this.device !== 'keys' || G.frame % 20 || this.tries > 12) return;
+    if (!this.mine || this.locked || this.device !== 'keys' || (this.calls = (this.calls ?? 0) + 1) % 20 || this.tries > 12) return;
     this.tries++;
     if (G.player?.free && !G.ui?.choosing && !G.shops?.active && !G.activities?.picker && !G.map?.isOpen && !G.incident && document.hasFocus()) this.lock();
   }
