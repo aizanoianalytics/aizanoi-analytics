@@ -116,12 +116,13 @@ export class Animal {
     this.mesh.setMatrixAt(0, M4.compose(this.pos, Q.setFromEuler(E.set(0, this.heading, 0)), this.size));
     this.mesh.instanceMatrix.needsUpdate = true;
   }
-  /** On the back seat of a car, the head out of the right-hand window; `lean`: into the bend. */
+  /** In the middle of the back seat, ears between the two in front; `lean`: into the bend. */
   ride(v, lean, dt) {
     this.clock += dt;
     this.speed = 0;
-    v.point(-(v.width / 2 - 0.27), v.height * 0.36, -v.length * 0.07, this.pos);
-    this.heading = v.heading - 1.15 + lean;
+    this.size.setScalar(0.85);
+    v.point(lean * 0.4, v.height * 0.33, -v.length * 0.12, this.pos);
+    this.heading = v.heading + lean;
     if (G.frame % 3 === 0) this.draw();
     else this.stand();
   }

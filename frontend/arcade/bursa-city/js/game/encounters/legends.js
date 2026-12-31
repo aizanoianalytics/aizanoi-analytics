@@ -324,7 +324,7 @@ const phone = {
 };
 
 /** Nothing between somebody and the sky over the mountain: a house of five floors hides it from sixty metres. */
-const sky = ({ x, y = 0, z }) => [[7, 24], [14, 55], [26, 110]].every(([up, far]) => G.world.solid.ray(x, y + up, z, Math.SQRT1_2, Math.SQRT1_2, far) > far - 1);
+const sky = ({ x, y = 0, z }) => [[9, 22], [19, 50], [36, 100]].every(([up, far]) => G.world.solid.ray(x, y + up, z, Math.SQRT1_2, Math.SQRT1_2, far) > far - 1);
 const lights = {
   ...rare('lights', 3), hours: [22, 4], lasts: 120,
   // Uludağ stands in the south-east; only somebody with an open sky there sees anything.
@@ -349,8 +349,8 @@ const lights = {
     const map = new THREE.CanvasTexture(c);
     const dots = [[-1, 0, '#a8ffd0'], [0, 0.35, '#ffffff'], [1, 0, '#a8ffd0']].map(([a, b, color]) => {
       const m = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
-      m.position.set(a * 17, b * 17, -a * 17);
-      m.scale.setScalar(13);
+      m.position.set(a * 21, b * 21, -a * 21);
+      m.scale.setScalar(19);
       group.add(m);
       return m;
     });
@@ -372,7 +372,7 @@ const lights = {
       }
       // As far off as the mountain, however he walks.
       const eye = G.camera.position;
-      at.set(eye.x + 620 + side, eye.y + 185 + up, eye.z + 620 - side);
+      at.set(eye.x + 620 + side, eye.y + 330 + up, eye.z + 620 - side);
       group.position.copy(at);
       dots.forEach((m, i) => (m.material.opacity = clamp(1 - away * 0.9, 0, 1) * (0.55 + 0.45 * Math.sin(t * 3 + i * 2.1))));
     });
@@ -412,10 +412,12 @@ const crocodile = {
       group.add(b);
       return b;
     };
-    box(hide, 0.3, 0.1, 0.62, 0, 0.02, 0.62);
-    box(hide, 0.4, 0.14, 0.4, 0, 0.04, 0.2);
-    for (let i = 0; i < 7; i++) box(hide, 0.34 - i * 0.03, 0.09, 0.16, 0, 0.03 + (i % 2) * 0.02, -0.15 - i * 0.24);
-    const lids = [-1, 1].map((k) => box(eye, 0.07, 0.07, 0.08, k * 0.12, 0.14, 0.3));
+    box(hide, 0.26, 0.12, 0.62, 0, 0.05, 0.62);
+    box(hide, 0.12, 0.07, 0.1, 0, 0.13, 0.86);
+    box(hide, 0.42, 0.2, 0.42, 0, 0.07, 0.2);
+    // The ridge of the back, and a tail that swings.
+    const back = Array.from({ length: 9 }, (_, i) => box(hide, 0.42 - i * 0.035, 0.16 - i * 0.008, 0.17, 0, 0.05 + (i % 2) * 0.035, -0.1 - i * 0.21));
+    const lids = [-1, 1].map((k) => box(eye, 0.07, 0.07, 0.08, k * 0.13, 0.21, 0.3));
     group.scale.setScalar(1.9);
     const top = Math.max(at.y, G.world.height(at.x, at.z)) + 0.05;
     const o = thing(group, { x: at.x, y: top, z: at.z }, at.heading);
@@ -428,12 +430,13 @@ const crocodile = {
         o.pos.z += Math.cos(at.heading) * 0.2 * dt;
       } else down += dt;
       o.pos.y = top + Math.sin(t * 1.4) * 0.02 - down * 0.4;
+      back.forEach((b, i) => (b.position.x = Math.sin(t * 1.8 - i * 0.6) * 0.016 * i));
       for (const l of lids) l.scale.y = t % 4.2 < 0.14 ? 0.1 : 1;
     });
     let seen = 0;
     await s.until((dt) => {
-      seen = s.far(o) < 17 && looking(o.pos, 0.6) ? seen + dt : seen;
-      return seen > 2 ? true : s.pending;
+      seen = s.far(o) < 9 && looking(o.pos, 0.6) ? seen + dt : seen;
+      return seen > 1.6 ? true : s.pending;
     });
     down = 0.01;
     await s.wait(1.4);

@@ -183,7 +183,7 @@ export class Companion {
     this.trail.length = 0;
     if (flat(v.pos, G.camera.position) < 25) G.audio?.play?.('door_close', { at: v.pos, volume: 0.5 });
   }
-  /** On the back seat, nose out of the window. */
+  /** On the back seat. */
   riding(p, dt) {
     const { a, car: v } = this;
     if (p.vehicle === v && !v.gone) {
@@ -194,6 +194,7 @@ export class Companion {
     }
     this.car = null;
     a.mesh.visible = true;
+    a.size.setScalar(1);
     if (p.vehicle || v.gone) return void this.arrive(p);
     const q = v.point(-(v.width / 2 + 0.6), 0, -0.7);
     const side = G.world.solid.push({ x: q.x, z: q.z }, 0.3, v.pos.y + 0.3) ? v.point(v.width / 2 + 0.6, 0, -0.9) : q;
@@ -226,16 +227,18 @@ export class Companion {
       }
       a.mesh.visible = true;
       if (G.time > (this.still ?? 0)) {
-        const heel = v ? 3.4 : 2;
+        // Whoever stands still has him sitting at his feet.
+        this.quiet = speed < 0.3 ? (this.quiet ?? 0) + dt : 0;
+        const heel = v ? 3.4 : this.quiet > 1.2 ? 1.15 : 2;
         if (d < heel) a.goal = null;
-        else if (d > heel + 0.7 || a.goal) {
+        else if (d > heel + 0.6 || a.goal) {
           // The way he has just gone, from the point nearest to the dog: straight at him one ends up at a wall.
           let k = 0;
           for (let i = 1; i < trail.length; i++) if (flat(trail[i], a.pos) < flat(trail[k], a.pos)) k = i;
           trail.splice(0, k);
           const next = d < 5 ? at : trail[Math.min(2, trail.length - 1)] ?? at;
           a.sort.run = paceOf(d, speed, G.time < (this.called ?? 0));
-          a.go(next.x, next.z, true, 0.6);
+          a.go(next.x, next.z, true, d < 3 ? 0.3 : 0.6);
         }
       }
       if (G.frame % 30 === 7) this.idea(p, v, speed);
