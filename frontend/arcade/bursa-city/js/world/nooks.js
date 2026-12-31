@@ -18,6 +18,7 @@ export function planNooks(life) {
   const { world } = life;
   world.nooks = [];
   for (const n of NOOKS) {
+    if (!BUILD[n.kind]) continue; // comes with world/sights.js
     const p = BUILD[n.kind](life, n);
     if (p) world.nooks.push({ ...n, r: 3.5, ...p });
     else if (G.debug) console.warn(`no room for the nook ${n.id}`);
@@ -25,10 +26,10 @@ export function planNooks(life) {
 }
 
 /** A frame along a wall: t metres along it, o metres out. */
-const frame = (x, z, nx, nz) => ({ x, z, nx, nz, heading: Math.atan2(nx, nz), at: (t, o) => [x + nz * t + nx * o, z - nx * t + nz * o] });
+export const frame = (x, z, nx, nz) => ({ x, z, nx, nz, heading: Math.atan2(nx, nz), at: (t, o) => [x + nz * t + nx * o, z - nx * t + nz * o] });
 
 /** Something to stand on, t0..t1 by o0..o1 in a frame, its height h(t, o). Hidden from whoever asks for the ground. */
-function deck(world, f, t0, t1, o0, o1, h) {
+export function deck(world, f, t0, t1, o0, o1, h) {
   const c = [f.at(t0, o0), f.at(t1, o0), f.at(t0, o1), f.at(t1, o1)];
   const [xs, zs] = [c.map((p) => p[0]), c.map((p) => p[1])];
   world.floors.push({

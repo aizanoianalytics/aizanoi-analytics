@@ -69,6 +69,29 @@ if (li == 5 || li == 6 || li == 9 || li == 0) {
 // From afar only the mean colour and large blotches remain, or the pattern would show as a grid.
 vec3 mean = textureLod(gA, vec3(.5, .5, lay), 9.).rgb;
 if (li < 2) { ga.rgb *= vec3(2.05, 2.07, 2.1); mean *= vec3(2.05, 2.07, 2.1); } // the pictures show fresh tar; these streets are some years old
+if (li == 2) { // every quarter was paved in another year: interlocking bricks, red and grey cobbles, square slabs, hexagons
+  vec2 kerb_ = vWPos.xz + (vec2(bcNoise(vWPos.xz * .011), bcNoise(vWPos.zx * .011 + 40.)) - .5) * 190.;
+  float quarter = bcHash(floor(kerb_ / 390.) + 11.);
+  bool grand = abs(vWPos.x - (vWPos.z > -450. ? 1590. - .15 * min(vWPos.z, 600.) : 1455. - .44 * vWPos.z)) < 52. && vWPos.z < 960.; // the pavements of Fatih Sultan Mehmet Bulvarı are laid in red and grey stone
+  int kind_ = grand ? 1 : quarter < .4 ? 0 : quarter < .58 ? 1 : quarter < .84 ? 2 : 3;
+  if (kind_ > 0) {
+    vec2 sz = kind_ == 1 ? vec2(.2, .1) : vec2(.4), q = vWPos.xz / sz, id, e; float pick_;
+    if (kind_ == 3) { // hexagons
+      vec2 h = vWPos.xz / .26, s_ = vec2(1., 1.7320508), a_ = mod(h, s_) - s_ * .5, b_ = mod(h - s_ * .5, s_) - s_ * .5, g_ = dot(a_, a_) < dot(b_, b_) ? a_ : b_;
+      id = floor((h - g_) * 4. + .5); vec2 o_ = abs(g_); e = vec2(.5 - max(o_.x, dot(o_, vec2(.5, .8660254)))) * .26; sz = vec2(.26);
+    } else {
+      q.x += .5 * mod(floor(q.y), 2.); id = floor(q); vec2 f_ = fract(q); e = min(f_, 1. - f_) * sz;
+    }
+    pick_ = bcHash(id); float joint = smoothstep(.0015, .007, min(e.x, e.y)), wide = fwidth(vWPos.x) + fwidth(vWPos.z), sharp = smoothstep(.1, .015, wide);
+    float grain = dot(ga.rgb, vec3(.333)) / max(dot(textureLod(gA, vec3(guv, lay), 6.).rgb, vec3(.333)), .02);
+    float band = step(.72, fract(vWPos.x * .19 + vWPos.z * .19)); // a course of the other colour every few metres
+    vec3 stone = kind_ == 1 ? mix(vec3(.3, .29, .275), vec3(.27, .135, .105), step(.62, mix(pick_, band, .45)))
+      : kind_ == 2 ? mix(vec3(.36, .345, .32), vec3(.27, .26, .245), step(.8, pick_)) : mix(vec3(.31, .3, .28), vec3(.24, .22, .2), step(.7, pick_));
+    stone *= mix(1., .82 + .36 * bcHash(id + 5.), sharp);
+    ga.rgb = stone * mix(1., clamp(grain, .7, 1.3), .5) * mix(1., mix(.42, 1., joint), sharp);
+    mean = stone; gb.rg = mix(gb.rg, vec2(.5), .75);
+  }
+}
 if (li == 4) { ga.rgb *= vec3(1.75, 1.68, 1.55); mean *= vec3(1.75, 1.68, 1.55); } // pale limestone between the rails
 ga.rgb = mix(ga.rgb, mean * mix(.86, 1.14, bcNoise(vWPos.xz * .5)), far * (li == 2 || li == 3 ? .5 : .92));
 if (li < 2) {
@@ -90,6 +113,7 @@ if (li == 5 || li == 6 || li == 9) {
   float l = dot(ga.rgb, vec3(.3, .6, .1));
   ga.rgb = mix(vec3(l) * vec3(1.02, 1.06, .78), ga.rgb, li == 5 ? .7 : .55) * 1.45;
   if (li != 5) ga.rgb *= mix(vec3(1.), mix(vec3(.82, 1., .7), vec3(1.12, 1.08, .78), big), .8);
+  if (li != 5 && rural == 0) ga.rgb *= li == 9 ? vec3(.88, .99, .78) : vec3(.9, .94, .84);
 }
 if (rural == 13) ga.rgb = mix(vec3(dot(ga.rgb, vec3(.33))), ga.rgb, .5) * vec3(1.5, 1.32, 1.08); // a farm track
 else if (rural > 0) { // the plots of tools/build_world.py: 36 x 120 m, one direction for each square of 480 m
@@ -516,8 +540,10 @@ function horizon(world) {
     vertexShader: /* glsl */ `
 attribute vec4 dat; varying vec4 vD; varying vec3 vP;
 void main(){
-  vD = dat; vP = position - cameraPosition;
-  gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.);
+  // A lens makes a mountain small that fills the south for whoever stands there: Uludağ gets half of it back.
+  vec3 p = position; p.y += max(p.y - 260., 0.) * .55;
+  vD = dat; vP = p - cameraPosition;
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
   gl_Position.z = 0.; // past the far plane, yet never clipped
 }`,
     fragmentShader: /* glsl */ `
@@ -536,11 +562,17 @@ void main(){
   c = mix(c, vec3(.42,.36,.31) * (.6 + .6 * h1(floor(real * .03))), town * .6);
   float s = max(smoothstep(snowLine - 130., snowLine + 130., vD.x + (k - .5) * 420.), uSky.z * .9);
   c = mix(c, vec3(.82,.87,.94), s);
+  // Gullies too fine for the survey, so that slopes read as slopes.
+  float gully = nz(vec2(atan(real.x, real.y) * 260., vD.x * .004)) * .6 + nz(real * .0021) * .4;
+  c *= mix(1., .55 + .9 * gully, smoothstep(300., 900., vD.x));
   vec3 col = c * (sun * max(dot(n, uSunDir.xyz), 0.) * mix(.34, .52, uMood.z) + amb);
   col += vec3(1., .62, .25) * step(.965, h1(floor(real * .012))) * step(vD.x, 330.) * uSky.x * .5;
   float f = 1. - exp(-uFogA.w * .27 * vD.y * exp(-max(vD.x - 90., 0.) * .0009));
   float g = pow(max(dot(normalize(vP), uSunDir.xyz), 0.), 6.) * uSunDir.w;
-  gl_FragColor = vec4(mix(col, mix(uFogA.rgb, uFogB.rgb, g), clamp(f, 0., .94)), 1.);
+  // Clear air is blue long before it is white: the high ridge stands out against the sky behind it.
+  float high = smoothstep(350., 1500., vD.x) * (1. - smoothstep(.0007, .0022, uFogA.w));
+  vec3 air = mix(uFogA.rgb, uFogB.rgb, g); air = mix(air, air * vec3(.5, .62, .82), high * .85 * (1. - .6 * g));
+  gl_FragColor = vec4(mix(col, air, clamp(f, 0., mix(.94, .72, high))), 1.);
 }`,
   });
   const mesh = new THREE.Mesh(g, mat);

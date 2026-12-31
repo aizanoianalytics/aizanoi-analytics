@@ -8,7 +8,7 @@ const count = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 // ---- the City Book --------------------------------------------------------------------------------------------------
 /** id, name, what to do for it, the three marks and what each pays. */
 export const GOALS = [
-  { id: 'corners', name: 'Corners of the city', how: 'Rooftops, courtyards and odd places. Only on foot.', marks: [3, 6, 12], pays: [750, 1500, 5000] },
+  { id: 'corners', name: 'Corners of the city', how: 'Rooftops, courtyards and odd places. Only on foot.', marks: [3, 10, 24], pays: [750, 1500, 5000] },
   { id: 'jumps', name: 'Stunt jumps', how: 'Take the ramps at speed and land on the wheels.', marks: [3, 7, 14], pays: [750, 2000, 5000] },
   { id: 'dares', name: 'Street challenges', how: 'Drive or walk into a purple ring. Any medal counts.', marks: [2, 5, 10], pays: [750, 1500, 4000] },
   { id: 'fares', name: 'Fares carried', how: 'Take any taxi or minibus and press the interact key at the wheel.', marks: [3, 12, 30], pays: [500, 1500, 4000] },

@@ -574,6 +574,56 @@ export function signSheet(THREE) {
     x.beginPath(), x.moveTo(60, 226), x.quadraticCurveTo(6, 236, 26, 184), x.stroke();
     write('MAHALLE BİZİM', 470, 252, 24, '#fff3d6', 300);
   });
+  // The sheet of the shadow theatre: Karagöz on the left, Hacivat on the right, each cut from coloured leather.
+  cell('perde', 1240, 1128, 400, 224, (w, h) => {
+    const g = x.createRadialGradient(w / 2, h * 0.62, 10, w / 2, h * 0.6, w * 0.62);
+    g.addColorStop(0, '#fff3c9');
+    g.addColorStop(0.6, '#f3cf86');
+    g.addColorStop(1, '#a8642c');
+    paper(g, w, h);
+    const shape = (c, pts) => ((x.fillStyle = c), x.beginPath(), pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))), x.closePath(), x.fill(), (x.strokeStyle = '#1c120c'), (x.lineWidth = 2.5), x.stroke());
+    const dot = (c, a, b, r) => ((x.fillStyle = c), x.beginPath(), x.arc(a, b, r, 0, 7), x.fill(), x.stroke());
+    // the ground and a cypress on either side
+    shape('#7a4a1e', [[0, h], [0, h - 16], [w, h - 16], [w, h]]);
+    for (const q of [26, w - 26]) shape('#2f6a3f', [[q - 15, h - 16], [q, 34], [q + 15, h - 16]]);
+    const man = (px, s, coat, trousers, hat, beard) => {
+      const p = (a, b) => [px + a * s, b];
+      shape(trousers, [p(-24, 150), p(20, 150), p(26, 196), p(6, 196), p(0, 168), p(-14, 196), p(-34, 196)]);
+      shape('#7d1f1a', [p(-36, 196), p(-12, 196), p(-10, 207), p(-40, 207)]);
+      shape('#7d1f1a', [p(6, 196), p(28, 196), p(36, 207), p(6, 207)]);
+      shape(coat, [p(-26, 88), p(22, 86), p(28, 152), p(-32, 152)]);
+      for (let i = 0; i < 4; i++) dot('#f3cf5a', px, 98 + i * 14, 3);
+      shape(coat, [p(14, 92), p(60, 104), p(74, 88), p(80, 94), p(62, 120), p(16, 112)]);
+      dot('#d99a63', px + 82 * s, 88, 7);
+      dot('#d99a63', px + 4 * s, 66, 23);
+      shape('#d99a63', [p(22, 60), p(36, 72), p(20, 76)]);
+      shape(beard, [p(-12, 74), p(24, 80), p(14, 100), p(-8, 96)]);
+      dot('#1c120c', px + 15 * s, 60, 3);
+      shape(hat, [p(-24, 52), p(-16, 24), p(22, 26), p(28, 52)]);
+      shape('#e9dcc0', [p(-26, 54), p(-26, 45), p(30, 45), p(30, 54)]);
+    };
+    man(132, 1, '#a82a22', '#2f5f9a', '#c9862c', '#1c120c');
+    man(272, -1, '#3f8a4a', '#8a5a2c', '#2f7a5a', '#5a3a20');
+  });
+  cell('karagoz', 1648, 1128, 392, 48, (w, h) => (paper('#7d2430', w, h), write('KARAGÖZ İLE HACİVAT', w / 2, h / 2 + 1, 27, '#f3d27a', w - 20)));
+  cell('vagon', 1648, 1180, 392, 44, (w, h) => (paper('#9c2520', w, h), write('VAGON KIRAATHANESİ', w / 2, h / 2 + 1, 27, '#f0e4c4', w - 24)));
+  cell('hat', 1648, 1228, 240, 44, (w, h) => (paper('#17191a', w, h), write('12  SON DURAK', w / 2, h / 2 + 1, 26, '#ffb545', w - 20)));
+  cell('ipek', 1648, 1276, 280, 68, (w, h) => (paper('#4a3b22', w, h), write('BURSA İPEĞİ', w / 2, 24, 30, '#e9cf92', w - 20), write('bir koza, bin metre iplik', w / 2, 52, 17, '#e9cf92', w - 20, 'bold')));
+  cell('capa', 1240, 1356, 280, 44, (w, h) => (paper('#24272a', w, h), write('NİLÜFER · NİKOLAYEV', w / 2, 23, 21, '#e9e2cc', w - 16)));
+  // What one sees from the terrace, with the heights.
+  cell('pano', 1648, 1348, 396, 52, (w, h) => {
+    paper('#dfe7ea', w, h);
+    x.fillStyle = '#5b7a8c';
+    x.beginPath();
+    x.moveTo(0, h);
+    for (const [a, b] of [[0, 40], [50, 34], [92, 25], [128, 28], [170, 14], [196, 17], [226, 10], [262, 20], [300, 24], [344, 33], [396, 38], [396, h]]) x.lineTo(a, b);
+    x.fill();
+    x.fillStyle = '#fff';
+    for (const [a, b] of [[170, 14], [226, 10]]) x.beginPath(), x.moveTo(a, b), x.lineTo(a - 12, b + 7), x.lineTo(a, b + 5), x.lineTo(a + 13, b + 8), x.fill();
+    write('ULUDAĞ 2543 m', 226, 40, 13, '#fff', 130, 'bold');
+    write('Kadıyayla', 92, 45, 9, '#fff', 70, 'bold');
+    write('Sarıalan', 322, 45, 9, '#fff', 70, 'bold');
+  });
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
