@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { nerve } from '../frontend/arcade/bursa-city/js/char/temper.js';
 import { DOGS, dogName, paceOf, wants } from '../frontend/arcade/bursa-city/js/game/companionrules.js';
 import { counts, has, pack, pieceAt, pieces, share, spot, survey, unpack } from '../frontend/arcade/bursa-city/js/game/streetrules.js';
 
@@ -33,4 +34,19 @@ test('what one has seen is kept in few letters, and another map begins anew', ()
   assert.ok([0, 7, 8, 7999].every((k) => has(back, k)) && !has(back, 1));
   assert.ok(unpack(text, 7999).every((b) => !b) && unpack('8000:%%', 8000).every((b) => !b));
   assert.deepEqual([share(0, 9), share(1, 900), share(899, 900), share(900, 900)], [0, 1, 99, 100]);
+});
+
+test('when it bangs most run, some go down, and only those far off reach for the telephone', () => {
+  const tally = (metres) => {
+    const out = {};
+    for (let uid = 0; uid < 900; uid++) {
+      const act = nerve(uid, ['m_adult', 'f_young', 'm_old', 'm_hoodie'][uid % 4], { metres });
+      out[act] = (out[act] ?? 0) + 1;
+    }
+    return out;
+  };
+  assert.ok(tally(10).cower > 100 && tally(10).run > tally(10).cower && !tally(10).film);
+  assert.ok(tally(3).cower > 200);
+  assert.ok(tally(42).film > 50 && tally(42).run > 500);
+  assert.equal(nerve(77, 'm_adult', { metres: 10 }), nerve(77, 'm_adult', { metres: 10 }), 'the same every time');
 });

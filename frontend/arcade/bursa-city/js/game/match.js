@@ -151,7 +151,11 @@ transformed.x += sin(uBeat * 1.7 + instanceMatrix[3].x * .06) * .05 * position.y
       }
       this.mesh.setMatrixAt(this.first + i, M.makeRotationY(p.h).setPosition(p.x, 0.12 + (far > 0.6 ? Math.abs(Math.sin(t * 9 + i)) * 0.09 : 0), p.z));
     });
-    this.mesh.instanceMatrix.needsUpdate = true;
+    // Only the players move: the thousands in the stands need not travel to the graphics card again.
+    const all = this.mesh.instanceMatrix;
+    all.clearUpdateRanges();
+    all.addUpdateRange(this.first * 16, 23 * 16);
+    all.needsUpdate = true;
   }
 
   // ---- the gate -----------------------------------------------------------------------------------------------------
