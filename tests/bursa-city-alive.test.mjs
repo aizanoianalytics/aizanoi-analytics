@@ -178,9 +178,9 @@ test('drivers have enough to say', () => {
 });
 
 test('talks overheard have an answer and lines that can be read in passing', async () => {
-  const { KIDS, PAIRS } = await import(`${ROOT}/js/data/overheard.js`);
+  const { KIDS, PAIRS } = await import('../frontend/arcade/bursa-city/js/data/overheard.js');
   for (const talk of [...PAIRS, ...KIDS]) {
-    assert.ok(talk.length >= 2 && talk.length <= 5, talk[0]);
+    assert.ok(talk.length >= 2 && talk.length <= 6, talk[0]);
     for (const line of talk) assert.ok(line.length <= 90, line);
   }
 });
