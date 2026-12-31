@@ -286,7 +286,8 @@ export class Police {
     this.calls.push({ kind, caller, left: CALL, health: caller.health, at: { x: at.x, z: at.z } });
     caller.lookAt?.(p);
     caller.play?.('phone', { loop: true });
-    caller.say?.(pick(CALLERS));
+    this.words = ((this.words ?? CALLERS.length * Math.random() | 0) + 1) % CALLERS.length;
+    caller.say?.(CALLERS[this.words]);
     // The words above the street say it as well: the box only now and then.
     if (this.clock > (this.boxed ?? 0)) {
       this.boxed = this.clock + 90;

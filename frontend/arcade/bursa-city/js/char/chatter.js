@@ -99,7 +99,10 @@ export class Chatter {
     }
     const kind = weighted(topics(ped, G));
     if (!kind) return;
-    ped.say(fresh(BARKS[kind]));
+    const line = fresh(BARKS[kind]);
+    // One of the remarks in the metro is about the downpour outside.
+    if (/^Downpour/.test(line) && !/rain|storm/.test(G.sky?.weather)) return;
+    ped.say(line);
     ped.nextWord = G.time + 8;
     // Somebody close by sometimes has an answer.
     const other = near.find((p) => p !== ped && dist2(p.pos.x, p.pos.z, ped.pos.x, ped.pos.z) < 9);
