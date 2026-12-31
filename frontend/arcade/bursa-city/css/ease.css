@@ -65,6 +65,8 @@ body:has(.touch:not([hidden])) .bc-hud-mini { align-self: start; pointer-events:
 body:has(.touch:not([hidden])) .bc-hud-feed { width: min(100%, 330px); }
 body:has(.touch:not([hidden])) .bc-hud-captions { justify-self: center; max-width: min(46%, 420px); padding: 0; }
 body:has(.touch:not([hidden])) .bc-hud-help { -webkit-line-clamp: 4; }
+@media (orientation: landscape) and (max-width: 940px) { body:has(.touch:not([hidden])) .bc-hud-help { margin-top: 44px; } }
+@media (max-height: 520px) { .bc-menu-layer .bc-menu-wheel-item { width: auto; min-width: 44px; white-space: nowrap; font-size: 12px; } .bc-menu-radial .bc-menu-panel { padding-inline: 24px; } }
 body:has(.touch:not([hidden])) .bc-hud-banner { grid-area: 2 / 2; }
 body:has(.touch:not([hidden])) .bc-hud-dash { margin-top: 48px; }
 body:has(.touch:not([hidden])) .bc-hud-drive { align-items: flex-start; align-self: start; }
