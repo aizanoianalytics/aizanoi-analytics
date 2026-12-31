@@ -720,6 +720,12 @@ export class Transit {
       if (post && (up ? dist(post, pos) < 16 : dist(post, pos) < 75 && lat(post) === lat(pos))) return { x: post.x, y: post.y1 - 1.9, z: post.z };
       if (up) kind = 'hall';
     }
+    // Down the last steps of a flight: straight off its end, then the platform has its own rings.
+    if (kind === 'in' && this.flight && pos.y < deck + 3) {
+      const sn = Math.sin(st.heading), cs = Math.cos(st.heading);
+      const off = Math.sign((pos.x - st.x) * sn + (pos.z - st.z) * cs) * (WELL + STAIR + 2.2);
+      return { x: st.x + sn * off, y: deck, z: st.z + cs * off };
+    }
     const ways = net[kind] ??= field(net, nodes.flatMap((n, i) => {
       const mid = Math.hypot(n.x - st.x, n.z - st.z) < 6;
       const goal = kind === 'out' ? st.stairs.some((q) => dist(n, q) < 1) : mid && (Math.abs(n.y - deck) < 1.5) === (kind !== 'hall');
