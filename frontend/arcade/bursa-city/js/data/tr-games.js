@@ -26,6 +26,9 @@ export const OYUNLAR = {
   'Move: WASD / arrows or drag  ·  hold Kick to shoot (tap to pass)  ·  Kick without the ball to tackle  ·  Run to sprint  ·  Esc pauses': 'Hareket: WASD / oklar ya da sürükle · Vur basılı: şut (dokun: pas) · Topsuz Vur: müdahale · Koş: depar · Esc: duraklat',
 
   // ---- Civciv Arena: what has a part of its own; the whole sentences are in tr-play.js ------------------------------------
+  'Back to list': 'Listeye dön', 'Back to lounge': 'Salona dön', 'back to full': 'can tam', 'Ataevler Gaming Lounge · Next to the Teahouse': 'Ataevler Oyun Salonu · Çay ocağının yanı', 'Order çay next door': 'Yandan çay söyle', 'Double points —': 'Çift sayı:', 'Back to the pitch': 'Sahaya dön',
+  '{}/hr': 'saati {}', SESSION: 'SÜRE', LIVE: 'CANLI', ARCHIVE: 'ARŞİV', 'RIG #07 · 240Hz · 1 Gbps · {}': '07 NUMARA · 240 Hz · 1 Gbps · {}', 'Çay {} · Simit {}': 'Çay {1} · Simit {2}', 'Civciv Arena navigation': 'Civciv Arena menüsü',
+  '{#} JAN {#}': '{1} OCAK {2}', '{#} FEB {#}': '{1} ŞUBAT {2}', '{#} MAR {#}': '{1} MART {2}', '{#} APR {#}': '{1} NİSAN {2}', '{#} MAY {#}': '{1} MAYIS {2}', '{#} JUN {#}': '{1} HAZİRAN {2}', '{#} JUL {#}': '{1} TEMMUZ {2}', '{#} AUG {#}': '{1} AĞUSTOS {2}', '{#} SEP {#}': '{1} EYLÜL {2}', '{#} OCT {#}': '{1} EKİM {2}', '{#} NOV {#}': '{1} KASIM {2}', '{#} DEC {#}': '{1} ARALIK {2}',
   'Guilty. {} an hour and the teahouse hatch is still open.': 'Suçluyum. Saati {}, çay ocağının penceresi de hâlâ açık.',
   'Tell him the pitch price before he says yes. {} total now — {} each if ten show up.': 'Evet demeden saha parasını söyle. Toplam {}, on kişi gelirse adam başı {}.',
   'Seven o\'clock, pitch behind the park. {} for the hour, contactless tap at the gate.': 'Saat yedi, parkın arkasındaki saha. Saati {}, kapıda kartı okut.',

@@ -22,7 +22,7 @@ test('the reader finds the texts in a source: strings, templates in templates, n
 
 test('nothing the player reads is left without Turkish', async () => {
   const left = (await untold()).map(({ file, line, group, text }) => `${file ? `${file}:${line}` : group}  ${text.replaceAll(HOLE, '{}')}`);
-  assert.equal(left.length, 0, `No Turkish for ${left.length} texts. Interface: js/data/tr*.js; sentences: js/data/tr-story.js, -talk, -air, -press (node scripts/bursa-city/turkish.mjs prints the marks).\n${left.slice(0, 40).join('\n')}`);
+  assert.equal(left.length, 0, `No Turkish for ${left.length} texts. Interface: js/data/tr*.js; sentences: js/data/tr-story.js, -talk, -air, -press, -play (node scripts/bursa-city/turkish.mjs prints the marks).\n${left.slice(0, 40).join('\n')}`);
 });
 
 test('no two sentences share a mark, and every translation has the parts of its sentence', async () => {

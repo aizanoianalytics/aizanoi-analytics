@@ -4,10 +4,10 @@
  * may read, and prints what comes back English, ready to be filled in:
  *
  *   node scripts/bursa-city/turkish.mjs          what is missing
- *   node scripts/bursa-city/turkish.mjs talk     both languages side by side (story, talk, air, press)
+ *   node scripts/bursa-city/turkish.mjs talk     both languages side by side (story, talk, air, press, play)
  *
- * Interface texts go into js/data/tr*.js under their English words, whole sentences into js/data/tr-story.js, -talk, -air and
- * -press under mark(English). tests/bursa-city-turkish.test.mjs keeps it whole.
+ * Interface texts go into js/data/tr*.js under their English words, whole sentences into js/data/tr-story.js, -talk, -air,
+ * -press and -play under mark(English). tests/bursa-city-turkish.test.mjs keeps it whole.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -105,7 +105,8 @@ export function literals(src) {
 
 const files = (dir) => readdirSync(new URL(dir, JS), { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${dir}${f.name}/`) : f.name.endsWith('.js') ? [dir + f.name] : []));
 /** What is written to the player by one of these is read, however short it is. */
-const SILENT = /^(error|warn|Error|TypeError|RangeError|assert|matches|querySelector(All)?|closest|layer|setProperty|getContext|signCell|triggerHonk)$/;
+/** Not read by anybody, or painted into the pixels of the old arcade screens, which stay English. */
+const SILENT = /^(error|warn|Error|TypeError|RangeError|assert|matches|querySelector(All)?|closest|layer|setProperty|getContext|signCell|triggerHonk|fillText|strokeText)$/;
 const SPOKEN = /^(help|objective|notify|banner|subtitle|choice|talk|say|prompt|fail|protect|timer)$/;
 const FIELD = /^(prompt|label|title|sub|hint|help|goal|brief|note|desc|blurb|action|ask|offer|reward)$/;
 /** Shader and style code, paths of SVG, selectors, class names. */

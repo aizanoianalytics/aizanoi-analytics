@@ -151,7 +151,7 @@ export const DOLASMA = {
   'Lights in the Lime Trees': 'Ihlamurlarda Işıklar', 'Switched on at dusk by a man who says he does not know who switches them on.': 'Akşam olunca bir adam yakıyor. Sorsan, kim yakıyor bilmem diyor.',
 
   // ---- rows of small things --------------------------------------------------------------------------------------------
-  'Eastbound M2 → M1': 'Doğuya M2 → M1', '{=} to {=}': '{1} → {2}', 'Return loop': 'Dönüş turu', 'Start at {=}, finish at {=}': 'Başlangıç {1}, bitiş {2}', '{#} parcels': '{} koli',
+  'Eastbound M2 → M1': 'Doğuya M2 → M1', 'Küçük Sanayi to Bağlarbaşı': 'Küçük Sanayi → Bağlarbaşı', 'Nilüfer to Stadyum': 'Nilüfer → Stadyum', 'Üçevler to Yaylacık': 'Üçevler → Yaylacık', 'Return loop': 'Dönüş turu', 'Start at {=}, finish at {=}': 'Başlangıç {1}, bitiş {2}', '{#} parcels': '{} koli',
   '{} captured ({#}/{#}).': '{1} çekildi ({2}/{3}).', '{} refund': '{} · iade', 'listening to the radio': 'telsiz dinleniyor', '{#} m up': '{} m havada', '{=} played': '{} oynandı', 'again to stop': 'bir daha: kapat',
 
   '{#} touches': '{} vuruş', 'Timsah Record': 'Timsah Rekoru', West: 'Batı', East: 'Doğu', 'South-west': 'Güneybatı', '{#} spots': '{} yer', 'Full East Panorama': 'Bütün Doğu', 'Civic & Stadium': 'Meydan ve Stat', 'Select parcel route': 'Koli yolunu seç', 'Photo walk': 'Fotoğraf turu', 'Taxi meter {} · {=}\'s stop': 'Taksimetre {1} · {2} iniyor',
