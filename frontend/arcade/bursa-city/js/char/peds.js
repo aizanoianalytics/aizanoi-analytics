@@ -69,6 +69,10 @@ export class Peds {
     this.row.stale = this.row.other = true;
     return ped;
   }
+  /** The same with those of the missions and the police. */
+  everybody() {
+    return this.row.sort(this.list);
+  }
   /** The passers-by from west to east, for whoever looks for those near a point: see core/row.js. */
   ranked() {
     return this.crowdRow.sort(this.crowd);
@@ -354,7 +358,7 @@ export class Peds {
     need = first ? need : Math.min(need, 3);
     const wet = (G.sky.wet ?? 0) > 0.3;
     if (G.sky.hour > 6 && G.sky.hour < 23.5) {
-      const open = this.seats().filter((s) => !s.taken && (!wet || s.roofed) && (s.when ? s.when() : G.sky.hour > 7) && (!s.hours || (G.sky.hour > s.hours[0] && G.sky.hour < s.hours[1])) && Math.abs(s.x - eye.x) < 95 && Math.abs(s.z - eye.z) < 95 && Math.hypot(s.x - eye.x, s.z - eye.z) > lo && (need > 0 ? (first && s.when) || Math.random() < s.share * 0.3 : s.when));
+      const open = this.seats().filter((s) => !s.taken && Math.abs(s.x - eye.x) < 95 && Math.abs(s.z - eye.z) < 95 && (!wet || s.roofed) && (s.when ? s.when() : G.sky.hour > 7) && (!s.hours || (G.sky.hour > s.hours[0] && G.sky.hour < s.hours[1])) && Math.hypot(s.x - eye.x, s.z - eye.z) > lo && (need > 0 ? (first && s.when) || Math.random() < s.share * 0.3 : s.when));
       // The nearest first, so that the tables one walks past have their seller.
       open.sort((a, b) => dist2(a.x, a.z, eye.x, eye.z) - dist2(b.x, b.z, eye.x, eye.z));
       for (const s of open.slice(0, first ? 16 : 2)) if (need-- > (s.when ? -EXTRA : 0) && (first || !this.sees(s))) this.sitter(s, s.clip());

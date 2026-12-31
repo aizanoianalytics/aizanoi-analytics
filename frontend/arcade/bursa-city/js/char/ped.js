@@ -22,8 +22,6 @@ export class Ped extends Person {
     this.fear = 0;
     this.nextWord = 0;
     this.want = 0;
-    /** Seconds that have not been thought about yet, see `strolls`. */
-    this.owed = 0;
   }
 
   // ---- orders -----------------------------------------------------------------------------------------------------
@@ -502,31 +500,41 @@ export class Ped extends Person {
   }
 
   /**
-   * May this one simply go on for a frame? Whoever is far off or not in the picture thinks, steers and feels the walls in
-   * every second or third frame, for the time since; the way he goes he goes in all of them. Never more than a twentieth
-   * of a second at once: on a slow machine that is every frame again.
+   * How many frames one step of thinking serves. Whoever is far off thinks, steers and feels the walls in every second or
+   * third frame, for the time since; the way he goes he goes in all of them. Whom nobody sees stands still in between.
    */
-  strolls(dt) {
+  calm() {
     const { body } = this;
     const d = body.distance;
-    if (!this.ambient || !(d > 12) || this.state !== 'foot' || !this.onGround || this.vehicle || this.busy || this.leap || this.fear || this.health <= 0 ||
-      this.over || G.time < (this.held ?? 0) || (this.order && !CALM[this.order.kind])) return false;
-    const after = !body.shown || d > 40 ? 3 : d > 18 ? 2 : 1;
-    return (G.frame + this.uid) % after !== 0 && this.owed + dt * 2 < 0.0505;
+    if (!(d > 12) || !this.ambient || this.state !== 'foot' || !this.onGround || this.vehicle || this.busy || this.leap || this.fear || this.health <= 0 ||
+      this.over || G.time < (this.held ?? 0) || (this.order && !CALM[this.order.kind])) return 1;
+    return !body.shown ? 6 : d > 40 ? 3 : d > 18 ? 2 : 1;
   }
 
   update(frame) {
-    if (this.strolls(frame)) {
-      this.owed += frame;
-      if (this.speed && !this.seated) {
-        const v = this.speed * frame;
-        this.pos.x += Math.sin(this.heading) * v;
-        this.pos.z += Math.cos(this.heading) * v;
+    const after = this.calm();
+    if (after > 1 && (G.frame + this.uid) % after) {
+      // Never more than a twentieth of a second at once, a tenth out of sight: on a slow machine that is every frame again.
+      if (after === 6) {
+        if (this.owed + frame * 2 < 0.101 && !this.body.appears(this.pos)) {
+          this.owed += frame;
+          this.behind += frame;
+          return;
+        }
+      } else if (this.owed + frame * 2 < 0.0505) {
+        this.owed += frame;
+        if (this.speed && !this.seated) {
+          const v = this.speed * frame;
+          this.pos.x += Math.sin(this.heading) * v;
+          this.pos.z += Math.cos(this.heading) * v;
+        }
+        return this.draw(frame);
       }
-      return this.draw(frame);
     }
     const dt = frame + this.owed;
-    this.owed = 0;
+    // The part of it he has not walked yet, either.
+    frame += this.behind;
+    this.owed = this.behind = 0;
     this.tick(dt);
     if (this.gone) return;
     if (this.vehicle) {
@@ -543,7 +551,7 @@ export class Ped extends Person {
       const far = flat(this.pos, G.camera.position) > 70;
       // Far away nobody minds the walls: whoever strayed behind one is put back in the street before it shows.
       if (this.ambient && !this.seated && this.pos.y < 300 && (G.frame + this.uid) % (far ? 40 : 90) === 0) {
-        const out = G.world.solid.outside(this.pos.x, this.pos.z, this.pos.y + 0.3);
+        const out = G.world.built(this.pos.x, this.pos.z) && G.world.solid.outside(this.pos.x, this.pos.z, this.pos.y + 0.3);
         if (out) {
           this.pos.set(out.x, G.world.height(out.x, out.z, this.pos.y + 0.6), out.z);
           if (this.order) this.order.way = null;

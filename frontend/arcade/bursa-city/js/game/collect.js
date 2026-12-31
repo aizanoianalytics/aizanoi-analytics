@@ -80,6 +80,7 @@ export class Collect {
     this.pending = null;
     this.target = null;
     this.state = G.state;
+    this.close = null;
   }
 
   get list() { return COLLECTIBLES; }
@@ -124,9 +125,13 @@ export class Collect {
     const p = G.player.pos;
     let closest = null;
     let best = 4.5;
-    for (const item of COLLECTIBLES) {
+    // Hundreds of them all over the town: which are near is asked a few times a second.
+    const look = !this.close || !(G.frame % 10);
+    if (look) this.close = [];
+    for (const item of look ? COLLECTIBLES : this.close) {
       if (this.state.collected[item.id]) continue;
       const d = near(p, item);
+      if (look && d < 100) this.close.push(item);
       if (d < 75 && !this.marks.has(item.id) && G.marker) {
         const [, color, r] = types[item.kind];
         this.marks.set(item.id, G.marker({ x: item.x, z: item.z, r, color, kind: item.kind }));

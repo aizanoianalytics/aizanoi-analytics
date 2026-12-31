@@ -261,6 +261,11 @@ export class Input {
     return activePad()?.pad ?? null;
   }
   readPad() {
+    // Asking the browser costs more than all the rest here: without a pad three times a second will do.
+    if (!this.pad && (this.ask = ((this.ask ?? 0) + 1) % 20) !== 1) {
+      if (this.padDown.size) this.padDown.clear();
+      return;
+    }
     const found = activePad();
     if (!found) {
       this.pad = null;

@@ -697,9 +697,12 @@ export class Transit {
   stationNear(pos, r = 70) {
     let best = null, near = r;
     for (const st of this.world.stations) {
+      // No stair and no gate is farther than that from its station.
+      if (dist(pos, st) > r + 260) continue;
       const { gate } = this.rail.gates.get(st.id);
-      for (const q of [st, ...st.stairs, ...gate.slice(0, 1)]) {
-        const d = dist(pos, q);
+      for (let i = -2; i < st.stairs.length; i++) {
+        const q = i === -2 ? st : i === -1 ? gate[0] : st.stairs[i];
+        const d = q ? dist(pos, q) : Infinity;
         if (d < near) { near = d; best = st; }
       }
     }
@@ -926,8 +929,9 @@ export class Transit {
     // Only for somebody who stands at the kerb and waits, not for everybody who walks along a street or up to a car.
     this.idle = (p.speed ?? 0) > 0.4 ? 0 : (this.idle ?? 0) + dt;
     if (!text && this.idle > 0.9 && !G.ui?.asking && !G.vehicles?.reach?.(pos.x, pos.z, pos.y, 2.6) && !G.shops?.hintId && !G.activities?.active && (!this.calling || this.calling.phase !== 'pickup' && this.calling.phase !== 'wait')) {
-      const n = this.world.nearestRoad(pos.x, pos.z, mainRoad);
-      const sf = this.world.surface(pos.x, pos.z);
+      const kerb = (this.kerb ??= { x: NaN, z: NaN });
+      if (!(dist(kerb, pos) < 0.05)) this.kerb = { x: pos.x, z: pos.z, n: this.world.nearestRoad(pos.x, pos.z, mainRoad), sf: this.world.surface(pos.x, pos.z) };
+      const { n, sf } = this.kerb;
       if (n && n.d > n.road.width / 2 - 0.4 && n.d < n.road.width / 2 + 6.5 && sf !== 0 && sf !== 4 && sf !== 10) {
         text = 'Wave for a minibus or taxi';
         act = () => this.modal(async (token) => {

@@ -113,7 +113,7 @@ if (swing.x != 0.) {
   add(at, to, look, x, z, speed) {
     const nav = G.nav;
     if (this.list.length >= CAP) return null;
-    const q = { at, to, look, x, z, y: nav.NY[at], h: 0, side: rnd(-0.5, 0.5), v: speed ?? rnd(1.1, 1.5) * (/old/.test(look.model) ? 0.75 : 1), phase: rnd(0, 6), i: 0, hold: 0 };
+    const q = { at, to, look, x, z, y: nav.NY[at], h: 0, side: rnd(-0.5, 0.5), v: speed ?? rnd(1.1, 1.5) * (/old/.test(look.model) ? 0.75 : 1), phase: rnd(0, 6), i: 0, hold: 0, owed: 0 };
     this.list.push(q);
     this.paint = true;
     return q;
@@ -228,8 +228,17 @@ if (swing.x != 0.) {
     const { NX, NZ, NY } = G.nav;
     const m = mesh.instanceMatrix.array;
     const g = this.gait.array;
+    const frame = dt;
+    // So far off every second picture does for a step, as long as the pictures come quickly.
+    const all = this.paint || frame > 0.024;
     for (let i = 0; i < list.length; i++) {
       const q = list[i];
+      if (!all && ((i + G.frame) & 1)) {
+        q.owed += frame;
+        continue;
+      }
+      dt = frame + q.owed;
+      q.owed = 0;
       const gx = NX[q.to] - Math.cos(q.h) * q.side;
       const gz = NZ[q.to] + Math.sin(q.h) * q.side;
       const dx = gx - q.x;

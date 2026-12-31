@@ -625,7 +625,7 @@ export class Traffic {
     if (a.ped && !a.ped.vehicle) G.peds.join(a.ped);
     if (a.blink) v.blink = 0;
     if (a.flash) v.lights = a.flashWasOn;
-    delete v.ambient;
+    v.ambient = undefined;
   }
 }
 

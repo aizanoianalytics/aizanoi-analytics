@@ -586,6 +586,10 @@ export class Look {
     this.parts.fresh = true;
     return this.parts.boneMatrices;
   }
+  /** The same to read only. */
+  get seen() {
+    return this.parts.boneMatrices;
+  }
   /** Picks the model for a distance; true while the full one is drawn. */
   level(d) {
     const near = d < (this.mid ? NEAR + 6 : 75), mid = !near && !!this.mid && d < MID;

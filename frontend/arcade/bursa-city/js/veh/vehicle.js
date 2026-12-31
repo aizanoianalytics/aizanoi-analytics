@@ -39,6 +39,12 @@ const rimBody = new THREE.Matrix4();
 let nextId = 1;
 
 export class Vehicle {
+  // As in char/person.js: one shape for all, whatever comes later.
+  police = undefined; taxi = undefined; parked = undefined; keep = undefined; authorized = undefined; spinning = undefined; upright = undefined; lawEmpty = undefined;
+  pilot = undefined; ambient = undefined; mission = undefined; burning = undefined; crew = undefined; crewed = undefined; up = undefined; first = undefined; hs = undefined;
+  eye = 0; sighted = true; lit = false; lean = 0; accel = 0; side = 0; airTime = 0; trick = 0; righting = 0; shift = undefined; circ = undefined; gathered = undefined; clear = undefined;
+  backing = false; crashWait = undefined; barNow = undefined; px = NaN; pz = NaN; ph = NaN;
+
   constructor(spec, { x, z, y, heading = 0, color, plate, locked = false, livery = 0, board = 14, taxi = false, police = false } = {}) {
     this.uid = nextId++;
     this.id = spec.id;
@@ -233,7 +239,7 @@ export class Vehicle {
     this.owed = 0;
     if (moved) {
       // Somebody moved the car from outside.
-      if (this.px !== undefined) this.settle();
+      if (this.px === this.px) this.settle();
       this.asleep = false;
     }
     if (this.pilot && !this.wrecked) this.pilot.update(dt);

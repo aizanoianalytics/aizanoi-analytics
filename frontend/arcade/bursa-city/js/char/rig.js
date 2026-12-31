@@ -15,7 +15,7 @@ import { smooth } from './smooth.js';
 import { faceData } from './face.js';
 import { mainColour } from './wardrobe.js';
 
-export { ALL, B, BONES, Clips, FINGERS, LIMBS, PARENT, Pose, solve } from './clips.js';
+export { ALL, B, BONES, Clips, FINGERS, LIMBS, PARENT, Pose, coarse, solve } from './clips.js';
 
 const dir = new URL('../../data/models/people/', import.meta.url);
 export const ROWS = 156;

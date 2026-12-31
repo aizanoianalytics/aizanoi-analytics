@@ -66,6 +66,8 @@ function painted() {
 
 export class City {
   way = 0;
+  /** `way` at which one of the ranged things has to be asked again. */
+  due = 0;
   eye = new THREE.Vector3();
   async load(progress = () => {}) {
     const world = (this.world = new World());
@@ -141,14 +143,23 @@ export class City {
       this.eye.copy(eye);
       if (k !== this.k) this.way += 1e5;
       this.k = k;
+      if (this.way < this.due) return this.rest(dt);
+      this.due = Infinity;
       for (const m of G.ranged) {
         const u = m.userData;
-        if (this.way < u.due) continue;
+        if (this.way < u.due) {
+          if (u.due < this.due) this.due = u.due;
+          continue;
+        }
         const spare = u.box.clampPoint(eye, near).distanceTo(eye) - u.range * k;
         m.visible = spare < 0;
         u.due = this.way + Math.abs(spare);
+        if (u.due < this.due) this.due = u.due;
       }
     }
+    this.rest(dt);
+  }
+  rest(dt) {
     updateLandmarks(dt);
     updateGreenery(dt);
     G.field.update();

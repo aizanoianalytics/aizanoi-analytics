@@ -380,8 +380,11 @@ export class Vehicles {
     const ca = this.circles(a);
     const ra = a.width / 2;
     let hit = null;
+    const long = a.length / 2 + 0.6;
     this.around(a.pos.x, a.pos.z, a.length / 2 + 3.2, (o) => {
       if (hit || Math.abs(o.y - a.pos.y) > 1.8) return;
+      const away = long + o.hl + o.hw;
+      if ((o.x - a.pos.x) ** 2 + (o.z - a.pos.z) ** 2 > away * away) return;
       const s = Math.sin(o.h);
       const c = Math.cos(o.h);
       for (const [x, z] of ca) {
