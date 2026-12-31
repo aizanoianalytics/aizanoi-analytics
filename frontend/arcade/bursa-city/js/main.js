@@ -58,6 +58,7 @@ import { installDuty } from './game/duty.js';
 import { installComfort } from './ui/comfort.js';
 import { installArms } from './ui/arms.js';
 import { installNearby } from './ui/nearby.js';
+import { installGestures } from './game/gestures.js';
 
 const canvas = document.getElementById('view');
 const bar = document.getElementById('boot-bar');
@@ -212,6 +213,7 @@ function people(world) {
   installComfort();
   installNearby();
   installArms();
+  installGestures();
   rules();
 }
 
@@ -456,7 +458,7 @@ function keys() {
 
 /** "F  Get in" beside a car, unless the bus or a mission has something to say. */
 function hints() {
-  if (G.frame % 8 || G.transit.hint || G.encounters.hint || G.race.hint || G.fares.hint || G.dares.hint || G.leisure.hint || G.air.hint || G.duty.hint || G.business.hint) return;
+  if (G.frame % 8 || G.gestures.on || G.transit.hint || G.encounters.hint || G.race.hint || G.fares.hint || G.dares.hint || G.leisure.hint || G.air.hint || G.duty.hint || G.business.hint) return;
   const p = G.player;
   let text = '';
   if (p.free && p.state === 'foot' && !p.vehicle && !p.boarding && !G.heist.run) {
@@ -478,6 +480,7 @@ function simulate(dt) {
     G.tips.update();
     G.nearby.update();
     G.arms.update(dt);
+    G.gestures.update(dt);
     if (G.paused) return;
     G.comfort.update();
     G.carlife.update(dt);

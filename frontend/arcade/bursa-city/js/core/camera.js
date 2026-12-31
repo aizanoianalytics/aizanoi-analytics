@@ -317,7 +317,7 @@ export class Camera {
     const wheel = Object.keys(G.combat?.weapons ?? {}).length > 1 ? 0 : G.input.turn;
     if (G.input.hit('camera') && p.free && !G.missions?.active && !G.activities?.run && G.collect?.target?.kind !== 'cat') this.want = NEAR.find((d) => d > this.want + 0.1) ?? NEAR[0];
     if (wheel && G.mode === 'play') this.want = clamp(this.want + wheel * 0.4, 1.8, 6);
-    this.boom(aim ? 1.35 : down ? 4.4 : this.want + (p.speed > 4.5 ? 0.5 : 0) + (p.state === 'fly' ? 2 : 0), this.side, dt, 0.35, !aim);
+    this.boom(aim ? 1.35 : down ? 4.4 : Math.max(this.want, G.gestures?.wide ?? 0) + (p.speed > 4.5 ? 0.5 : 0) + (p.state === 'fly' ? 2 : 0), this.side, dt, 0.35, !aim);
     this.fov = damp(this.fov, aim ? G.settings.fov - 17 : G.settings.fov + (p.speed > 4.5 ? 4 : 0), 8, dt);
     this.lens(this.fov);
     // Close to a wall the player would fill the picture.

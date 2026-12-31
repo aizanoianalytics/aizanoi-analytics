@@ -23,3 +23,29 @@ export const STREET = {
 
 /** The same line to a woman: nobody calls her brother. */
 export const address = (line, woman) => (woman ? line.replace(/\b([Aa])bi\b/g, '$1bla').replace(/Oğlum/g, 'Kızım').replace(/oğlum/g, 'kızım') : line);
+
+/** Answers to what the player says with his hands (char/temper.js, game/gestures.js). */
+export const GESTURE = {
+  hello: ['Selam! Hoş geldin!', 'Aleyküm selam, buyur!', 'Merhaba! Do we know each other? We do now.', 'Selam selam! Come by for a tea!', 'Oh, somebody who still greets! Maşallah.'],
+  joke: ['Do not wave like that, the minibus will stop.', 'Selam! I owe you nothing, do I?', 'You wave like the president. Any promises?', 'Selam! Sorry, I took you for my dentist. He never waves back.'],
+  gruff: ['Hm. Selam.', 'Yes, yes. Selam. I am in a hurry.', 'What do you sell?'],
+  cold: ['Keep your hello.', 'First you shove, then you greet. No.', 'I do not greet everybody. You I do not greet twice.'],
+  what: ['What are you looking at?', 'Hayırdır? Is there something?', 'Do I know you? Then keep walking.'],
+  thanks: ['Eyvallah!', 'Estağfurullah, for nothing!', 'Canın sağ olsun!', 'You are a gentle soul, eyvallah.'],
+  peace: ['All right, all right. Let it be forgotten.', 'Well. Whoever says sorry is bigger. Eyvallah.', 'Hand on the heart, that counts. Tamam, helal olsun.'],
+  why: ['What are we clapping for?', 'Bravo! ...For whom?', 'Did somebody get married?', 'Alkış! I do not know why, but alkış!'],
+  halay: ['Haydaaa! Make room, I am coming!', 'I will be late for work. Hop! One round.', 'My knee! Never mind the knee, hop!', 'Who leads? Then I lead!', 'Hop, hop! At last something happens in this street!'],
+  nohalay: ['In the middle of the street? In THIS economy?', 'I only dance at weddings. And only if I am paid.', 'My back has been retired since 1996.'],
+  halayend: ['Ellerine sağlık! That was better than a wedding!', 'Oof, my heart. Same time tomorrow?', 'Now a tea. Who pays? You started it.', 'I have not laughed like that since the football.'],
+  where: ['Where? What is it?', 'Is it a bird?', 'I see nothing. Is it gone?', 'Oh! ...No, that is a chimney.'],
+  wherejoke: ['There is my wallet! Where did you find it?', 'My grandfather pointed like that. We dug for a week.', 'If that is the bus, I believe in miracles.'],
+  nowhistle: ['Am I a sheepdog?', 'People sleep here in the afternoon!', 'Whistle at the stadium, not at my ear.'],
+  cold_stone: ['Do not sit on the stone, you catch cold in the kidneys!', 'Get up, evladım, the ground is cold!', 'Is something wrong? Shall I bring you water?'],
+  squatjoke: ['All that is missing is the sunflower seeds.', 'My uncle sat like that in 1981. We are still waiting.', 'Good place. You see everything from there, mostly shoes.'],
+  fight: ['Come here, then! Come!', 'You wanted it, you get it!', 'Hold my jacket. No, hold MY jacket!'],
+  back: ['What is it to YOU?', 'Go shout at your mirror!', 'Look at that. All arms and no manners.'],
+  ayip: ['Ayıp, çok ayıp!', 'And you have a mother at home!', 'Shame on you. In front of the baker’s!'],
+  cool: ['Ooo, somebody has not eaten yet.', 'Careful, your eyebrow falls off.', 'Again, please, I was not filming.'],
+  officer: ['Easy, champion. I have a pen and a whole block of fines.', 'Those hands go into your pockets now.', 'Finished? Good. Move along.'],
+  salute: ['Kolay gelsin. All quiet so far.', 'Good day, citizen. Keep it that way.'],
+};
