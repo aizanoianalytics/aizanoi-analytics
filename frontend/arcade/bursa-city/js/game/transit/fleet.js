@@ -47,6 +47,7 @@ export class RailFleet {
     this.gates = new Map(world.stations.map((s) => [s.id, gatePosts(world, s)]));
     this.live = new Map();
     this.cache = [];
+    this.running = [];
     this.contacts = new WeakMap();
   }
 
@@ -57,6 +58,8 @@ export class RailFleet {
   }
 
   drop(r) {
+    r.roll?.stop?.(0.6);
+    r.roll = null;
     r.views.forEach((v) => v?.dispose());
     r.views = [];
   }
@@ -72,14 +75,22 @@ export class RailFleet {
     // A run lasts hours of game time. In the dead of night the trains nobody watches are in the depot.
     const minute = ((now % 1440) + 1440) % 1440;
     const shut = minute >= 100 && minute < 320;
-    for (const trip of this.cache) {
+    // Which runs are on their way changes from one minute to the next only.
+    if (this.minute !== Math.floor(now) || this.running.from !== this.cache.length) {
+      this.minute = Math.floor(now);
+      this.running = this.cache.filter((t) => now - t.start > -1.5 && now - t.start < t.line.duration + 1.5);
+      this.running.from = this.cache.length;
+    }
+    for (const trip of this.running) {
       const age = now - trip.start;
       if (age < 0 || age >= trip.line.duration) continue;
+      const { track, index } = trip.line;
+      const mine = ride?.start === trip.start && ride.line === trip.line;
+      // A train that is far off is not asked where it is for a moment.
+      if (!mine && G.time < trip.later && G.time > trip.later - 0.6 && dist(focus, trip.seen) < 30) continue;
       const state = runAt(trip.line, age);
       if (!state) continue;
-      const { track, index } = trip.line;
-      const key = `${index}:${trip.start}`;
-      const mine = ride?.start === trip.start && ride.line === trip.line;
+      const key = (trip.key ??= `${index}:${trip.start}`);
       const p = carPose(this.world, track, state.s - (trip.count - 1) * GAP / 2);
       const d = dist(p, focus);
       let train = this.live.get(key);
@@ -88,7 +99,14 @@ export class RailFleet {
         train = { ...trip, views: [], cars: [] };
         this.live.set(key, train);
       }
-      if (!train || !mine && d > 330 && unseen(p, 32)) continue;
+      if (!train) {
+        if (d > NEAR + 60) {
+          trip.later = G.time + 0.5;
+          trip.seen = { x: focus.x, y: 0, z: focus.z };
+        }
+        continue;
+      }
+      if (!mine && d > 330 && unseen(p, 32)) continue;
       active.add(key);
       const previous = train.state;
       train.state = state;
@@ -126,14 +144,15 @@ export class RailFleet {
       train.horn = G.time + 2.4;
       G.audio.play('horn_bus', { at: train.cars[0], volume: 0.9 });
     }
+    // One loop for as long as the wheels turn: duller and slower as the train comes to rest.
     const speed = state.v / PEAK;
-    const volume = (mine ? 0.3 : 0.58) * Math.min(1, 0.25 + speed);
-    if (train.roll?.active) train.roll.set({ at: p, volume: state.v > 0.4 ? volume : 0 });
-    // The recording is 4.6 s long; the next one comes in while the last fades.
-    if (state.v < 2 || d > 160 || G.time < (train.rolls ?? 0)) return;
-    const rate = 0.75 + 0.35 * speed;
-    train.rolls = G.time + 3.5 / rate;
-    train.roll = G.audio.play('metro_pass', { at: p, volume, rate, priority: 1.5 });
+    if (state.v < 0.4 || d > 170) {
+      train.roll?.stop(0.5);
+      train.roll = null;
+      return;
+    }
+    if (!train.roll?.active) train.roll = G.audio.play('metro_roll', { at: p, loop: true, offset: true, volume: 0, priority: 1.5, attack: 0.3 });
+    train.roll.set({ at: p, volume: (mine ? 1.1 : 1) * Math.min(1, 0.15 + 1.1 * speed), rate: 0.72 + 0.42 * speed, cut: 700 + 5200 * speed });
   }
 
   contactsAt(train, car, ridden, dt) {

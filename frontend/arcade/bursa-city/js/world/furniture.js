@@ -47,6 +47,7 @@ export function hedgeKind(long, high, deep, far) {
 export async function buildFurniture() {
   const plain = propMaterial({ fs: {} });
   const railing = propMaterial({ key: 'cut', map: bars(), cut: 0.3, side: THREE.DoubleSide });
+  const rails = propMaterial({ key: 'cut', map: bars(true), cut: 0.3, side: THREE.DoubleSide });
   const fence = propMaterial({ key: 'cut', map: await card('chainlink', { repeat: true }), cut: 0.3, side: THREE.DoubleSide });
   const flowers = propMaterial({ key: 'cut', map: await card('flowers'), cut: 0.35, side: THREE.DoubleSide });
   const ivy = propMaterial({ key: 'cut', map: await card('ivy'), cut: 0.35, side: THREE.DoubleSide });
@@ -64,7 +65,7 @@ export async function buildFurniture() {
     vs: { begin_vertex: `vPhase = 0.;\n#ifdef USE_INSTANCING_COLOR\nvPhase = instanceColor.r;\n#endif` },
     fs: { emissivemap_fragment: `${lights} totalEmissiveRadiance += diffuseColor.rgb * vExtra.w * uLamp.x * 7.;` },
   });
-  G.mats = { ...G.mats, plain, railing, fence, flowers, ivy, wood, hedge, hedgetips, goods };
+  G.mats = { ...G.mats, plain, railing, rails, fence, flowers, ivy, wood, hedge, hedgetips, goods };
 
   const F = G.field;
   /** One kind from [material, builder] pairs; the same shapes at every distance up to `far`. */
@@ -82,12 +83,13 @@ export async function buildFurniture() {
 }
 
 /** Plain welded railing: a metre of upright bars. */
-function bars() {
+function bars(rails = false) {
   const c = document.createElement('canvas');
-  [c.width, c.height] = [256, 64];
+  [c.width, c.height] = [256, rails ? 128 : 64];
   const x = c.getContext('2d');
   x.fillStyle = '#fff';
-  for (let i = 0; i < 9; i++) x.fillRect(((i + 0.5) * 256) / 9 - 3, 0, 7, 64);
+  for (let i = 0; i < 9; i++) x.fillRect(((i + 0.5) * 256) / 9 - 3, 0, 7, c.height);
+  if (rails) for (const y of [4, 112]) x.fillRect(0, y, 256, 7);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;

@@ -11,7 +11,7 @@ const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export class Over extends Error {}
 
 /** Nobody can do a child any harm: blows go past, cars push it aside, and it runs off. */
-function shield(ped) {
+export function shield(ped) {
   ped.kid = true;
   Object.defineProperty(ped, 'health', { get: () => 100, set() {} });
   ped.hurt = ped.ragdoll = ped.dead = () => {};

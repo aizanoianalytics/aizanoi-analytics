@@ -114,3 +114,16 @@ test('a phone that shows thirty pictures a second to save its battery keeps its 
   assert.equal(t.auto, 1);
   assert.ok(log.length < 8);
 });
+
+test('a machine just short of sixty pictures gives up some pixels for them, but only if that helps', () => {
+  const near = play((a) => Math.max(16.7, 7 + 15 * a * a), 60);
+  assert.equal(near.quality, 'high');
+  assert.ok(near.t.auto >= 0.72 && near.t.auto < 0.95, `${near.t.auto}`);
+  assert.ok(near.t.ms < 18.5);
+  // Held up by the processor, or a screen of fifty hertz.
+  for (const ms of [20, 23]) {
+    const { t, log } = play(() => ms, 300);
+    assert.equal(t.auto, 1);
+    assert.ok(log.length <= 2, `${log.length} changes`);
+  }
+});

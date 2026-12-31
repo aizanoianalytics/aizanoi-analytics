@@ -1,6 +1,9 @@
 /** The glowing rings on the ground that say: here. */
 import * as THREE from '../vendor/three.module.min.js';
 import { G } from '../core/g.js';
+import { safe } from '../core/comfort.js';
+
+const tone = (color) => (G.settings?.markers === 'safe' ? safe(color) : color);
 
 const wall = new THREE.CylinderGeometry(1, 1, 1, 40, 1, true).translate(0, 0.5, 0);
 const ring = new THREE.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2);
@@ -8,10 +11,12 @@ const live = new Set();
 
 function material(color, fade) {
   return new THREE.ShaderMaterial({
-    uniforms: { color: { value: new THREE.Color(color) }, pulse: { value: 1 } },
-    vertexShader: 'varying float h; void main() { h = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform vec3 color; uniform float pulse; varying float h;
-      void main() { gl_FragColor = vec4(color * 1.6, ${fade ? 'pow(max(0.0, 1.0 - h), 1.6) * 0.65' : '0.95'} * pulse); }`,
+    uniforms: { color: { value: new THREE.Color(tone(color)) }, pulse: { value: 1 } },
+    // Where the wall is seen from the edge it would end in a hard upright line; right before the lens it is a veil.
+    vertexShader: `varying float h; varying vec3 n; varying vec3 eye;
+      void main() { h = position.y; n = normalize(mat3(modelViewMatrix) * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); eye = -p.xyz; gl_Position = projectionMatrix * p; }`,
+    fragmentShader: `uniform vec3 color; uniform float pulse; varying float h; varying vec3 n; varying vec3 eye;
+      void main() { gl_FragColor = vec4(color * 1.6, ${fade ? 'pow(max(0.0, 1.0 - h), 1.6) * 0.65 * min(1.0, 1.35 * pow(dot(normalize(n), normalize(eye)), 2.0)) * smoothstep(0.4, 3.0, length(eye))' : '0.95'} * pulse); }`,
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
   });
 }
@@ -29,7 +34,7 @@ export function marker({ x, z, y, r = 1.5, color = '#e9b44c' }) {
       if (o.x !== undefined) ({ x, z } = o);
       y = o.y ?? (o.x !== undefined ? undefined : y);
       r = o.r ?? r;
-      if (o.color) for (const k of mats) k.uniforms.color.value.set(o.color);
+      if (o.color) for (const k of mats) k.uniforms.color.value.set(tone(o.color));
       group.position.set(x, y ?? G.world.height(x, z, 1e9), z);
       group.scale.set(r, 1, r);
       group.children[0].scale.y = 1.3;
@@ -52,7 +57,7 @@ const pointers = new Set();
 /** An arrow over the roof of a car or the head of a person: this one, not its neighbour. */
 export function pointer(e, color = '#e9b44c', size = 1) {
   const mat = new THREE.ShaderMaterial({
-    uniforms: { color: { value: new THREE.Color(color) } },
+    uniforms: { color: { value: new THREE.Color(tone(color)) } },
     vertexShader: 'varying vec3 n; void main() { n = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform vec3 color; varying vec3 n; void main() { gl_FragColor = vec4(color * (n.y > .5 ? 1.5 : .75 + .45 * n.x), .92); }',
     transparent: true, depthWrite: false, depthTest: false,

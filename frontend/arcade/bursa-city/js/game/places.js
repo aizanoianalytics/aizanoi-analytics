@@ -294,8 +294,9 @@ export function buildPlaces(world) {
   return out;
 }
 
-export function district(world, x, z) {
-  for (const [name, qx, qz, r] of QUARTERS) if (Math.hypot(x - qx, z - qz) < r) return name;
+/** `plain`: the mahalle itself, not the name everybody uses for a corner of it. */
+export function district(world, x, z, plain = false) {
+  if (!plain) for (const [name, qx, qz, r] of QUARTERS) if (Math.hypot(x - qx, z - qz) < r) return name;
   let best = '';
   let bd = Infinity;
   for (const [name, [dx, dz], pts] of DISTRICTS) {

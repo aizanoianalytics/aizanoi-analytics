@@ -342,7 +342,7 @@
     "lufs": -20.15
   },
   {
-    "name": "door_open",
+    "name": "house_door_open",
     "file": "door_open_1.m4a",
     "source": "https://kenney.nl/assets/rpg-audio",
     "original": "sfx/kenney/rpg-audio/Audio/doorOpen_1.ogg",
@@ -351,7 +351,7 @@
     "lufs": -19.9
   },
   {
-    "name": "door_open",
+    "name": "house_door_open",
     "file": "door_open_2.m4a",
     "source": "https://kenney.nl/assets/rpg-audio",
     "original": "sfx/kenney/rpg-audio/Audio/doorOpen_2.ogg",
@@ -360,7 +360,7 @@
     "lufs": -20.26
   },
   {
-    "name": "door_close",
+    "name": "house_door_close",
     "file": "door_close_1.m4a",
     "source": "https://kenney.nl/assets/rpg-audio",
     "original": "sfx/kenney/rpg-audio/Audio/doorClose_1.ogg",
@@ -369,7 +369,7 @@
     "lufs": -20.13
   },
   {
-    "name": "door_close",
+    "name": "house_door_close",
     "file": "door_close_2.m4a",
     "source": "https://kenney.nl/assets/rpg-audio",
     "original": "sfx/kenney/rpg-audio/Audio/doorClose_4.ogg",
@@ -430,15 +430,6 @@
     "license": "CC0",
     "loop": false,
     "lufs": -20.15
-  },
-  {
-    "name": "ui_win",
-    "file": "ui_win.m4a",
-    "source": "https://kenney.nl/assets/interface-sounds",
-    "original": "sfx/kenney/interface-sounds/Audio/glass_004.ogg",
-    "license": "CC0",
-    "loop": false,
-    "lufs": -20.09
   },
   {
     "name": "message",
@@ -790,5 +781,275 @@
     "license": "CC0",
     "loop": false,
     "lufs": -24.15
+  },
+  {
+    "name": "door_open",
+    "file": "car_door_open_1.m4a",
+    "source": "Car Door by jackthemurray: https://freesound.org/s/433585/",
+    "original": "smarty-kiki/game site/games/bilibili-theft-auto/audio/sfx/car_door_open_1.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -21.3
+  },
+  {
+    "name": "door_open",
+    "file": "car_door_open_2.m4a",
+    "source": "Car_Door-open-close.aif by nmscher: https://freesound.org/s/86232/",
+    "original": "smarty-kiki/game site/games/bilibili-theft-auto/audio/sfx/car_door_open_2.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "door_close",
+    "file": "car_door_close_1.m4a",
+    "source": "Car Door by jackthemurray: https://freesound.org/s/433585/",
+    "original": "smarty-kiki/game site/games/bilibili-theft-auto/audio/sfx/car_door_close_1.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -22.1
+  },
+  {
+    "name": "door_close",
+    "file": "car_door_close_2.m4a",
+    "source": "Car Door open and close 2.wav by NachtmahrTV: https://freesound.org/s/556691/",
+    "original": "smarty-kiki/game site/games/bilibili-theft-auto/audio/sfx/car_door_close_2.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "crash_small",
+    "file": "crash_small_2.m4a",
+    "source": "Clank Car Crash Collision by qubodup: https://freesound.org/s/151624/",
+    "original": "EBonura/palermo-drive assets/audio/crash-light.m4a",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "crash_small",
+    "file": "crash_small_3.m4a",
+    "source": "S022_Plastic_Impact_Mono.wav by Pól: https://freesound.org/s/385940/",
+    "original": "jonasjancarik/streets-of-prague public/audio/crash-plastic.m4a",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "crash_medium",
+    "file": "crash_medium_2.m4a",
+    "source": "Car Crash by squareal: https://freesound.org/s/237375/",
+    "original": "jonasjancarik/streets-of-prague public/audio/crash-mid.m4a",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "crash_medium",
+    "file": "crash_medium_3.m4a",
+    "source": "metal_collision.wav by RichieMcMullen: https://freesound.org/s/386798/",
+    "original": "jonasjancarik/streets-of-prague public/audio/crash-metal.m4a",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -24.2
+  },
+  {
+    "name": "crash_big",
+    "file": "crash_big_2.m4a",
+    "source": "Car Crash_EXT.wav by PauliusI: https://freesound.org/s/346299/",
+    "original": "jonasjancarik/streets-of-prague public/audio/crash-car-1.m4a",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "crash_big",
+    "file": "crash_big_3.m4a",
+    "source": "Car Crash (with Glass) by magnuswaker: https://freesound.org/s/592388/",
+    "original": "EBonura/palermo-drive assets/audio/crash-heavy1.m4a",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "scrape",
+    "file": "scrape.m4a",
+    "source": "S023_Metal_Rail_Scrape_Mono.wav by Pól: https://freesound.org/s/385939/",
+    "original": "smarty-kiki/game site/games/bilibili-theft-auto/audio/sfx/crash_rail.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "glass",
+    "file": "glass_2.m4a",
+    "source": "bottle break.wav by DeezSoundzTho: https://freesound.org/s/407431/",
+    "original": "EBonura/palermo-drive assets/audio/glass1.m4a",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "glass",
+    "file": "glass_3.m4a",
+    "source": "Hard Glass Break 2 by ElevatorFan2020: https://freesound.org/s/861043/",
+    "original": "EBonura/palermo-drive assets/audio/glass2.m4a",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "body_hit",
+    "file": "body_hit.m4a",
+    "source": "Body fall_01.wav by deleted_user_2104797: https://freesound.org/s/346695/",
+    "original": "smarty-kiki/game site/games/bilibili-theft-auto/audio/sfx/bodyfall_2.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -21.8
+  },
+  {
+    "name": "dogs",
+    "file": "dogs_1.m4a",
+    "source": "Animal Dog Bark 01.wav by abhisheky948: https://freesound.org/s/625498/",
+    "original": "reneodlt/civitas packages/client/src/audio/files/dog.opus",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "dogs",
+    "file": "dogs_2.m4a",
+    "source": "Animal Dog Bark 08.wav by abhisheky948: https://freesound.org/s/625497/",
+    "original": "reneodlt/civitas packages/client/src/audio/files/dog-2.opus",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "dogs",
+    "file": "dogs_3.m4a",
+    "source": "Dogs bark and howl by Weak_Hero: https://freesound.org/s/612856/",
+    "original": "reneodlt/civitas packages/client/src/audio/files/dog-3.opus",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "cats",
+    "file": "cats_1.m4a",
+    "source": "Cat Meow1.wav by steffcaffrey: https://freesound.org/s/262312/",
+    "original": "paibot-hq/paibot-app public/cat-walk/assets/audio/meow1.mp3",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "cats",
+    "file": "cats_2.m4a",
+    "source": "cat meow II by tuberatanka: https://freesound.org/s/110010/",
+    "original": "paibot-hq/paibot-app public/cat-walk/assets/audio/meow2.mp3",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "cats",
+    "file": "cats_3.m4a",
+    "source": "catmeow1 by Yoyodaman234: https://freesound.org/s/156643/",
+    "original": "paibot-hq/paibot-app public/cat-walk/assets/audio/meow3.mp3",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "crows",
+    "file": "crows_1.m4a",
+    "source": "crow.wav by nigelcoop: https://freesound.org/s/75162/",
+    "original": "cookingprojs/braincandy public/audio/spots/crow.mp3",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "crows",
+    "file": "crows_2.m4a",
+    "source": "Crows and other birds by Breviceps: https://freesound.org/s/515290/",
+    "original": "reneodlt/civitas packages/client/src/audio/files/crows.opus",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "seagulls",
+    "file": "seagulls.m4a",
+    "source": "Gull.wav by nigelcoop: https://freesound.org/s/73497/",
+    "original": "reneodlt/civitas packages/client/src/audio/files/seagulls-3.opus",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "gear_shift",
+    "file": "gear_shift_1.m4a",
+    "source": "gear select.wav by greatsoundstube: https://freesound.org/s/629324/",
+    "original": "smarty-kiki/game site/games/bilibili-theft-auto/audio/sfx/gear_shift_1.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "gear_shift",
+    "file": "gear_shift_2.m4a",
+    "source": "gear select.wav by greatsoundstube: https://freesound.org/s/629324/",
+    "original": "smarty-kiki/game site/games/bilibili-theft-auto/audio/sfx/gear_shift_2.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "hammer",
+    "file": "hammer.m4a",
+    "source": "hammering 2.wav by cognito perceptu: https://freesound.org/s/17012/",
+    "original": "reneodlt/civitas packages/client/src/audio/files/hammer-2.opus",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "car_horn",
+    "file": "car_horn_2.m4a",
+    "source": "car horn.wav by keweldog: https://freesound.org/s/182474/",
+    "original": "smarty-kiki/game site/games/bilibili-theft-auto/audio/sfx/horn_car_1.ogg",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "car_horn",
+    "file": "car_horn_3.m4a",
+    "source": "Car Horn Honk.wav by DeVern: https://freesound.org/s/349922/",
+    "original": "reneodlt/civitas packages/client/src/audio/files/horn-2.opus",
+    "license": "CC0",
+    "loop": false,
+    "lufs": -20.0
+  },
+  {
+    "name": "helicopter",
+    "file": "helicopter.m4a",
+    "source": "Helicopter Loop.flac by qubodup: https://freesound.org/s/187678/",
+    "original": "smarty-kiki/game site/games/bilibili-theft-auto/audio/sfx/heli_loop.ogg",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20
+  },
+  {
+    "name": "metro_roll",
+    "file": "metro_roll.m4a",
+    "source": "15_Tram passing by.wav by 16HPanskaWillheimova_Sara: https://freesound.org/s/497560/",
+    "original": "jonasjancarik/streets-of-prague public/audio/roll.wav",
+    "license": "CC0",
+    "loop": true,
+    "lufs": -20
   }
 ]

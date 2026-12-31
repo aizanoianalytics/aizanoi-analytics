@@ -55,23 +55,23 @@ export default {
 
       await m.say('defne', 'Limestone corner matches the 1978 book. The middle peg sits two metres off.');
       await m.say('defne', 'Fresh plaster dust on the third stake — someone knocked it in this morning.');
-      await m.say('defne', 'A white Duster with a tripod in the boot just pulled east onto the Çalı road.');
+      await m.say('defne', 'A white Dustor with a tripod in the boot just pulled east onto the Çalı road.');
       await m.say('defne', 'If I shout here he will claim a wrong turn. Better catch up down the road.');
 
-      m.objective(`Return to the office car and press ${m.key('enter')} to follow the white Duster.`);
+      m.objective(`Return to the office car and press ${m.key('enter')} to follow the white Dustor.`);
       await m.enter(car);
       const lookout = m.road({ x: -3555, z: 5383 }, 'cali_industry');
       await m.goto(lookout, {
         r: 18,
         vehicle: car,
-        text: 'Catch sight of the surveyor’s white Duster heading toward Çalı.',
+        text: 'Catch sight of the surveyor’s white Dustor heading toward Çalı.',
       });
       const ahead = m.road({
         x: lookout.x + Math.sin(lookout.heading) * 38,
         z: lookout.z + Math.cos(lookout.heading) * 38,
       }, 'cali_industry');
       const surveyorCar = m.car('duster', ahead, { color: '#e6e4dc', locked: true });
-      m.objective('Tail the surveyor’s white Duster without letting him spot you.');
+      m.objective('Tail the surveyor’s white Dustor without letting him spot you.');
       await m.tail(surveyorCar, ['cali_industry'], {
         min: 22,
         max: 115,
@@ -162,7 +162,7 @@ export default {
       ]);
       G.phone?.message?.(
         'Hacer Teyze',
-        'Cadastre clerk stamped the 1978 map today. The white Duster never came back.',
+        'Cadastre clerk stamped the 1978 map today. The white Dustor never came back.',
       );
     } else {
       await m.talk([

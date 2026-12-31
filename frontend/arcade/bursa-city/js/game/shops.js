@@ -71,6 +71,7 @@ const properties = [
 ];
 /** The weapon counter, in lira. A new game starts with 5,000. */
 export const GOODS = { bat: 450, pistol: 2600, rounds: 240 };
+const BANGERS = 180;
 const WASH = 120;
 const fuelNames = { petrol: '95-octane petrol', diesel: 'Diesel', lpg: 'LPG' };
 const dieselModels = new Set(['transa', 'minibus', 'citybus', 'kamyon', 'ambulans', 'tractor', 'dobla', 'lineo', 'fluans', 'duster', 'estate', 'merzes', 'w123']);
@@ -157,6 +158,7 @@ export class Shops {
   isOpen(shop) {
     if (typeof shop === 'string') shop = this.counter(shop);
     if (!shop) return false;
+    if (G.heist?.shut(shop.id) && !G.heist.run) return false;
     if (!shop.hours) return true;
     return (!shop.days || shop.days.includes(day().getUTCDay())) &&
       clock() >= shop.hours[0] && clock() < shop.hours[1];
@@ -219,7 +221,7 @@ export class Shops {
       return;
     }
     // Somebody in the street has something to say first.
-    if (this.busy() || G.encounters?.hint || G.dares?.on) return;
+    if (this.busy() || G.encounters?.hint || G.dares?.on || G.business?.hint || G.heist?.run) return;
     if (G.leisure?.close) {
       if (this.hintId) G.ui?.help?.('', 0);
       return void (this.hintId = null);
@@ -247,6 +249,7 @@ export class Shops {
     installStyle();
     this.previousFocus = document.activeElement;
     this.active = { ...shop, char: chars(), state: G.state, amount: 500 };
+    if (!G.player?.vehicle && shop.kind !== 'tea') G.audio?.play?.('house_door_open', { volume: 0.5 });
     this.layer = G.ui.layer('bc-shops-layer');
     this.panel = el('section', 'bc-shops');
     this.panel.setAttribute('role', 'dialog');
@@ -314,6 +317,7 @@ export class Shops {
   }
 
   purchase(price, reason, apply, reply = `${reason} purchased.`) {
+    if (this.active && G.business?.free(this.active.kind, reason)) price = 0;
     if (!G.econ?.spend?.(price, reason)) return this.warn(`You need ${money(price)} in cash.`);
     apply?.();
     G.audio?.ui?.('cash');
@@ -375,6 +379,7 @@ export class Shops {
   note(text, cls = 'bc-shops-note') { this.body.append(el('p', cls, text)); }
 
   row(title, detail, price, action, disabled = false) {
+    if (typeof price === 'number' && G.business?.free(this.active.kind, title)) price = 'Yours';
     const button = el('button', 'bc-shops-row');
     button.type = 'button';
     const copy = el('span', 'bc-shops-copy');
@@ -561,6 +566,8 @@ export class Shops {
       buy(GOODS.pistol, 'Compact pistol', 'pistol', 24, 'Pistol bought. Hold aim to raise it, attack to fire.'), !!armed.pistol);
     this.row('Pistol rounds · 24', armed.pistol ? `You have ${armed.pistol.ammo ?? 0}.` : 'Pistol required.', GOODS.rounds,
       () => wanted() && this.purchase(GOODS.rounds, 'Pistol rounds', () => G.combat.give('pistol', 24)), !armed.pistol);
+    this.row('Bangers · 6', armed.torpil?.ammo ? `You have ${armed.torpil.ammo}.` : 'Light, throw, look innocent. Loud rather than deadly.', BANGERS,
+      buy(BANGERS, 'Bangers', 'torpil', 6, 'Bangers bought. Hold attack, look where it should land, let go.'));
     const pending = flags.sportingPermitAt;
     const licensed = Number.isFinite(pending) && +day() >= pending;
     const canSell = licensed && !G.police?.level && !!G.combat?.give;

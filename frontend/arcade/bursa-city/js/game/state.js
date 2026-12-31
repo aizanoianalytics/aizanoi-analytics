@@ -1,21 +1,25 @@
 import { G } from '../core/g.js';
 import { CITY } from '../world/bounds.js';
+import { comfortFrom } from '../core/comfort.js';
 
 const version = 2;
 const settingsVersion = 1;
 const prefix = 'bursa-city:';
 const settingsKey = `${prefix}settings`;
 const slotKey = (slot) => `${prefix}save:${slot}`;
-const slotIds = [0, 1, 2, 3];
+/** 0 is the autosave, 9 the autosave as it was before the last new game. */
+const slotIds = [0, 1, 2, 3, 4, 5, 6, 9];
 const home = { kerem: 'kerem_home', defne: 'defne_office' };
 const weather = ['clear', 'fair', 'overcast', 'drizzle', 'rain', 'storm', 'fog', 'snow', 'lodos'];
 const quality = ['lowest', 'low', 'medium', 'high', 'ultra'];
 const defaults = {
   quality: 'high', shadows: true, scale: 1, fov: 65, sens: 1, invertY: false,
-  master: 1, music: 0.7, sfx: 0.9, radio: 0.7, voices: 1,
+  master: 1, music: 0.7, sfx: 0.9, engine: 0.9, ambience: 0.9, voices: 0.9, radio: 0.7, speaker: 'auto',
   subtitles: true, blood: false, roadline: true, aimhelp: false, touch: 'auto',
+  ...comfortFrom(null),
 };
-const volumes = ['master', 'music', 'sfx', 'radio', 'voices'];
+export const DEFAULTS = Object.freeze({ ...defaults });
+const volumes = ['master', 'music', 'sfx', 'engine', 'ambience', 'voices', 'radio'];
 const number = (value, low = 0, high = Number.MAX_SAFE_INTEGER) =>
   Number.isFinite(value) && value >= low && value <= high;
 const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -39,7 +43,7 @@ function json(value, depth = 0) {
 // Phones and tablets start modestly. Until somebody chooses a quality, the picture finds its own (gfx/post.js).
 function settingsFrom(value) {
   const saved = value?.version === settingsVersion ? value : {};
-  const settings = { ...defaults };
+  const settings = { ...defaults, ...comfortFrom(saved) };
   if (globalThis.matchMedia?.('(pointer: coarse)').matches) settings.quality = 'low';
   Object.defineProperty(settings, 'picked', { writable: true, value: quality.includes(saved.quality) });
   for (const name of ['shadows', 'invertY', 'subtitles', 'blood', 'roadline']) {
@@ -51,6 +55,7 @@ function settingsFrom(value) {
   if (number(saved.scale, 0.25, 3)) settings.scale = saved.scale;
   if (number(saved.fov, 30, 120)) settings.fov = saved.fov;
   if (number(saved.sens, 0.05, 10)) settings.sens = saved.sens;
+  if (['auto', 'phone', 'full'].includes(saved.speaker)) settings.speaker = saved.speaker;
   if (['auto', 'on', 'off', true, false].includes(saved.touch)) settings.touch = saved.touch;
   const volume = {};
   for (const name of volumes) {
@@ -211,6 +216,10 @@ export function installState() {
   /** `roam`: both people and some money at once, a fine morning, and nobody waiting at the door. The story stays where it is. */
   G.newGame = ({ roam = false } = {}) => {
     const start = fresh();
+    try {
+      const old = globalThis.localStorage.getItem(slotKey(0));
+      if (old) globalThis.localStorage.setItem(slotKey(9), old);
+    } catch { /* No room for a second one: the new game matters more. */ }
     if (roam) {
       Object.assign(start, { hour: 9.5, weather: 'clear', unlocked: ['kerem', 'defne'], flags: { roam: true } });
       start.chars.kerem.money = 15000;
@@ -264,6 +273,18 @@ export function installState() {
     apply(state);
     G.emit('load', { slot, state });
     return true;
+  };
+  G.readSlot = readSlot;
+  /** A game from a file. False when it is not one, or there is no room. */
+  G.putSlot = (slot, state) => {
+    if (!slotIds.includes(slot) || !valid(state)) return false;
+    try {
+      globalThis.localStorage.setItem(slotKey(slot), JSON.stringify(state));
+      return true;
+    } catch (error) {
+      storageError(error, 'the game');
+      return false;
+    }
   };
   G.slots = () => slotIds.map((slot) => {
     const state = readSlot(slot);

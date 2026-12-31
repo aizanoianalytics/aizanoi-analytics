@@ -24,6 +24,7 @@ const PAINT = {
     ['#efebe2', '#c2b49c'], ['#dfc9b8', '#b69383'], ['#d9d3c6', '#7f7f80'], ['#ead9b4', '#c39a5f'],
     // rendered anew over foam boards, in two strong tones
     ['#f1efe9', '#767b7e'], ['#efe2c6', '#bb8468'], ['#e8e6e1', '#8a5b48'], ['#f3ead8', '#cc9a70'],
+    ['#e7c9a0', '#a55a3e'], ['#c9d3b4', '#7d8f68'], ['#eee9dd', '#4d7a8a'],
   ],
   apart: [
     ['#e9e0cd', '#b58a78'], ['#eeeae1', '#97938c'], ['#e2d3bb', '#efe9dc'], ['#dedbd4', '#929393'], ['#d3cfa2', '#eceadb'], ['#bd9c8e', '#ddd3c4'],
@@ -31,6 +32,7 @@ const PAINT = {
     ['#cfd2d3', '#77797c'], ['#dcbf95', '#efe6d6'], ['#e5e1d8', '#a98078'], ['#efece5', '#8e8f90'],
     ['#f1efe9', '#70757a'], ['#e8e6e1', '#8a5b48'], ['#d8cfc0', '#6c7276'], ['#f3ead8', '#bd8468'], ['#c9ced0', '#5b6974'], ['#efe9dc', '#8a6a3f'],
     ['#e6d3b0', '#a8705c'], ['#eef0ee', '#4a7480'],
+    ['#e8b98f', '#f4ede0'], ['#dcc684', '#f3eddc'], ['#bccba6', '#f1eee2'], ['#ebe8e0', '#b0503a'], ['#eae6da', '#3f6e8a'], ['#e3a98f', '#f2e9dc'],
   ],
   newapart: [['#f2f1ee', '#646a6f'], ['#ece6da', '#85614b'], ['#dfe1e2', '#5d6a75'], ['#e9e5dc', '#8a8b8a'], ['#dcd6ca', '#7f7f7e'], ['#efece6', '#b3937a'], ['#d9d9d6', '#93969a'], ['#e6ddcc', '#a88f7a'], ['#cfcac1', '#85868a']],
   house: [['#f3ecdc', '#c98f6a'], ['#e9dcc3', '#f5efe2'], ['#f0e2b4', '#d49a55'], ['#dfe4dc', '#8fa58b'], ['#f2d6c4', '#faf0e6'], ['#e7e2d8', '#a58b70'], ['#cfdde2', '#f4f2ec']],
@@ -90,6 +92,7 @@ export class Facades {
     for (const b of world.buildings) this.building(b);
     this.balconies.push(...this.late);
     this.sunk();
+    world.porches = this.porches();
     this.steps = planStoops(world);
     this.raised();
     for (const [type, x, z] of KEPT) this.keep(type, x, z);
@@ -104,6 +107,24 @@ export class Facades {
         if (this.cells[at] === F.shopDoor || this.cells[at] === F.shopWindow) this.cells[at + 1] |= roomBits('dentist', k % 3, 3);
       }
     }
+  }
+
+  /** Glass doors in the long walls of market halls and stores that keep no shops of their own: they want steps where the hall stands on a foot of stone. */
+  porches() {
+    const out = [];
+    for (const w of this.walls) {
+      if (w.v0 >= 1 || w.b.style !== 'commercial' || w.b.shops || w.b.own) continue;
+      let last = -9;
+      for (let k = 0; k < w.bays; k++) {
+        if (this.cells[(w.start + k) * 2] !== F.shopDoor || k - last < 6) continue;
+        const t = (k + 0.5) / w.bays;
+        const [x, z] = [w.ax + (w.bx - w.ax) * t, w.az + (w.bz - w.az) * t];
+        if (this.doors.some((d) => Math.hypot(d.x - x, d.z - z) < 3)) continue;
+        last = k;
+        out.push({ x, y: w.b.floor, z, heading: Math.atan2(w.nx, w.nz), b: w.b });
+      }
+    }
+    return out;
   }
 
   /** On the uphill side of a house the street may lie well above its floor: the way in is up there, and no shop below. */

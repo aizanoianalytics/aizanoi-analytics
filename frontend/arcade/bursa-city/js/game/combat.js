@@ -1,9 +1,12 @@
 import { G, clamp, rnd, wrap } from '../core/g.js';
+import { AIM, harmOf } from '../core/comfort.js';
 import { PEOPLE, PLAYER, taken } from './tough.js';
 import {
   BLOWS, COMMIT, CONTACT, COUNTER, GAP, GUARD, HARM, MISS, PARRY, PAUSE, RING, SOAK, STAGGER, STAGGER_ARMED, STEADY, UNHURT, VIEW, WARY, WINDUP,
   breaks, lands, parried, turns, wary,
 } from './brawl.js';
+import { DriveBy } from './driveby.js';
+import { Bangers } from './bangers.js';
 import { BLOOM, CALM, DRY, HELP, Hitstop, Press, Recoil, STOP, canReload, filled, pick, spreadOf } from './feel.js';
 
 const V = (x = 0, y = 0, z = 0) => new G.THREE.Vector3(x, y, z);
@@ -14,6 +17,7 @@ const gear = {
   bottle: { power: 18, range: 1.7, delay: .53, clip: 'bat_a', wait: .2, show: { from: .1 } },
   pistol: { power: 34, range: 85, delay: .32, size: 8, reload: 1.35, spread: .012, pellets: 1, kick: .02 },
   shotgun: { power: 15, range: 48, delay: .86, size: 2, reload: 1.8, spread: .06, pellets: 6, kick: .065 },
+  torpil: { range: 0, delay: .5, thrown: true },
 };
 /** What a bullet of somebody else takes from the player, and how wide it may go. */
 const THEIRS = { power: 0.32, spread: 0.035 };
@@ -107,6 +111,8 @@ export class Combat {
     this.combo = 0;
     this.cool = this.chain = this.dodge = this.bloom = 0;
     this.press = new Press();
+    this.driveby = new DriveBy(this);
+    this.bangers = new Bangers(this);
     this.stop = new Hitstop();
     this.recoil = new Recoil();
     /** Whom the crosshair is on, and what it says after a hit. */
@@ -140,6 +146,7 @@ export class Combat {
     const spec = gear[id];
     if (!spec || !Object.hasOwn(gear, id)) return false;
     const slot = this.weapons[id] ??= { ammo: 0 };
+    if (spec.thrown) slot.ammo = (slot.ammo ?? 0) + Math.max(0, Math.floor(ammo) || 0);
     if (spec.size) {
       slot.ammo = (slot.ammo ?? 0) + Math.max(0, Math.floor(ammo) || 0);
       slot.loaded ||= Math.min(spec.size, slot.ammo);
@@ -195,10 +202,15 @@ export class Combat {
   /** Half the angle of the cone the next shot may go to. */
   spread() {
     const p = G.player;
+    // From a seat: steadier than on the run, worse than on both feet.
+    if (p.vehicle) return spreadOf(gear.pistol.spread, { aim: true, speed: Math.min(3, Math.abs(p.vehicle.speed) / 9), bloom: this.bloom });
     return spreadOf(gear[this.weapon].spread ?? 0, { aim: !!G.cam?.aiming, speed: p.speed, bloom: this.bloom, crouch: p.crouching });
   }
   get gun() {
     return !!gear[this.weapon].size;
+  }
+  get thrown() {
+    return !!gear[this.weapon].thrown;
   }
 
   fight(a, b, { weapon = 'fists' } = {}) {
@@ -211,17 +223,17 @@ export class Combat {
     return [G.player, ...(G.peds?.list ?? [])];
   }
 
-  aim(by, assist) {
+  aim(by, assist, from) {
     const camera = G.cam?.camera ?? G.camera;
     const forward = V(Math.sin(by.heading ?? 0), 0, Math.cos(by.heading ?? 0));
-    const o = eye(by, 1.43);
+    const o = from ?? eye(by, 1.43);
     if (!camera?.getWorldDirection) return { o, d: forward };
     const d = camera.getWorldDirection(V()).normalize();
     const c = camera.getWorldPosition?.(V()) ?? camera.position;
     if (!c) return { o, d };
     const hit = this.trace(c, d, 85, by);
     if (assist) {
-      let best = .974, target;
+      let best = assist.near, target;
       for (const p of this.actors()) {
         if (p === by || !active(p) || p.vehicle || meters(p.pos, by.pos) > 30) continue;
         const t = eye(p, 1.16), v = t.clone().sub(c);
@@ -232,7 +244,7 @@ export class Combat {
         best = dot;
         target = t;
       }
-      if (target) return { o, d: d.lerp(target.sub(o).normalize(), .76).normalize() };
+      if (target) return { o, d: d.lerp(target.sub(o).normalize(), assist.pull).normalize() };
     }
     if (hit.t > 1) d.copy(c.clone().addScaledVector(d, hit.t).sub(o).normalize());
     return { o, d };
@@ -250,6 +262,11 @@ export class Combat {
       if (car === by.vehicle || car.gone || !car.local || meters(car.pos, o) > hit.t + car.length) continue;
       const q = carHit(o, d, car);
       if (q.t < hit.t) hit = { ...q, car };
+    }
+    if (by === G.player) for (const target of this.targets ?? []) {
+      const x = target.pos.x - o.x, y = target.pos.y - o.y, z = target.pos.z - o.z;
+      const t = x * d.x + y * d.y + z * d.z;
+      if (t > 0 && t < hit.t && (x - d.x * t) ** 2 + (y - d.y * t) ** 2 + (z - d.z * t) ** 2 < target.r ** 2) hit = { t, part: 'air', target };
     }
     return hit;
   }
@@ -276,7 +293,7 @@ export class Combat {
       this.stagger(ped, melee, part === 'head' ? 2 : 1, by);
     }
     if (ped === G.player && melee) this.safe = G.time + UNHURT;
-    const worn = taken(amount, ped === G.player ? PLAYER : PEOPLE);
+    const worn = taken(ped === G.player ? amount * harmOf(G.settings) : amount, ped === G.player ? PLAYER : PEOPLE);
     const absorbed = Math.min(ped.armor ?? 0, worn * .65);
     if (absorbed) ped.armor -= absorbed;
     ped.health = Math.max(0, (ped.health ?? 100) - worn + absorbed);
@@ -419,6 +436,7 @@ export class Combat {
       if (tyre && (q.car !== tyre || q.part !== 'tyre')) continue;
       const power = spec.power * (id === 'shotgun' ? clamp(1.1 - q.t / 35, .23, 1) : 1);
       if (q.car) this.hitCar(q, power, by, ray);
+      q.target?.hit();
       if (q.ped) {
         const last = hits.get(q.ped);
         const amount = power * (q.part === 'head' && id === 'pistol' ? 1.55 : q.part === 'legs' ? .65 : 1);
@@ -700,6 +718,7 @@ export class Combat {
   update(dt) {
     this.sync();
     this.brawl(dt);
+    this.bangers.update(dt);
     const p = G.player, input = G.input;
     this.cool = Math.max(0, this.cool - dt);
     this.chain -= dt;
@@ -708,12 +727,24 @@ export class Combat {
     this.recoil.update(dt);
     if (!active(p) || !input || p.vehicle || fallen(p) || G.police?.booking || p.free === false || ['cutscene', 'minigame', 'menu'].includes(G.mode)) {
       if (p) this.guards.delete(p);
-      this.strike = this.reload = this.over = this.helping = null;
+      this.strike = this.helping = null;
       this.aimed = false;
       this.press.take();
+      this.bangers.show(false);
+      this.bangers.lower(G.player);
+      this.bangers.hold = null;
+      if (active(p) && p.vehicle && input && !G.police?.booking && !['cutscene', 'minigame', 'menu'].includes(G.mode)) return this.driveby.update(dt);
+      this.driveby.stop();
+      this.reload = this.over = null;
       return;
     }
+    this.driveby.stop();
     const id = this.weapon, spec = gear[id], slot = this.weapons[id];
+    if (spec.thrown) {
+      this.strike = this.reload = this.over = null;
+      this.guards.set(p, false);
+      return this.bangers.hand(dt, p, slot);
+    }
     const aim = input.down('aim'), block = input.down('block');
     const blocking = block && !spec.size;
     const attack = input.hit('attack');
@@ -777,7 +808,7 @@ export class Combat {
         this.cool = .3;
         return;
       }
-      if (this.fire(p, id, this.aim(p, aim && (G.settings.aimhelp || ['pad', 'touch'].includes(input.device))))) {
+      if (this.fire(p, id, this.aim(p, aim && (input.device === 'keys' ? G.settings.aimhelp && AIM.normal : AIM[G.settings.aimpad])))) {
         slot.loaded--;
         slot.ammo--;
       }

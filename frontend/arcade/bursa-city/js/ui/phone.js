@@ -1,5 +1,6 @@
 import { G, money } from '../core/g.js';
 import { CITY } from '../world/bounds.js';
+import { t } from './words.js';
 
 /** Metres to a pixel of the phone's map. */
 const METRE = 8;
@@ -517,7 +518,8 @@ export class Phone {
     }
     if (!this.shown && this.calls.length) this.incoming();
 
-    const context = `${this.kerem}:${dateKey()}`;
+    // Whose day it is changes at midnight or with the person: looked up twice a second while the phone is away.
+    const context = this.shown || !this.context || G.frame % 30 === 0 ? `${this.kerem}:${dateKey()}` : this.context;
     if (this.context !== context) {
       const hadContext = !!this.context;
       this.context = context;
@@ -2094,7 +2096,7 @@ export class Phone {
     const first = (n) => (n.text === 'You' ? 0 : n.text === 'Pin' ? 1 : 2);
     const taken = [];
     for (const n of names.sort((a, b) => first(a) - first(b))) {
-      let text = n.text;
+      let text = t(n.text);
       while (ctx.measureText(text).width > 120) text = `${text.replace(/…$/, '').slice(0, -1).trimEnd()}…`;
       const w = ctx.measureText(text).width;
       const x = Math.max(4, n.x + 7 + w > width - 4 ? n.x - 7 - w : n.x + 7);

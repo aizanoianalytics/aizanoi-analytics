@@ -407,13 +407,37 @@ function yellow(world, group) {
     }
   }
   for (const c of world.zebras) if (!c.road.bridge && !c.road.tunnel) for (const side of [1, -1]) parts.at(c.x, c.z).push(['pad', c, side]);
-  const mat = patch(new THREE.MeshStandardMaterial({ color: 0xcc9c2c, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), {
+  // Trees in a pavement stand in an iron grate; along the boulevard runs a blue way for bicycles.
+  for (const t of world.trees) if (PAVED.has(world.surface(t[0], t[1])) && inCity(t[0], t[1], 4)) parts.at(t[0], t[1]).push(['pit', t[0], t[1], t[3]]);
+  const mat = patch(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), {
     key: 'tactile',
-    fragment: 'float bcTile(vec2 p){ vec2 q = abs(fract(p) - .5); return max(q.x, q.y); }',
+    vertex: 'varying vec2 vWhat;',
+    vs: { begin_vertex: 'vWhat = uv;' },
+    fragment: `varying vec2 vWhat; float bcTile(vec2 p){ vec2 q = abs(fract(p) - .5); return max(q.x, q.y); }
+float bcSeg(vec2 p, vec2 a, vec2 b){ p -= a; b -= a; return length(p - b * clamp(dot(p, b) / dot(b, b), 0., 1.)); }
+/** A bicycle, a metre and a half long. */
+float bcBike(vec2 p){
+  float d = min(abs(length(p - vec2(-.42, 0.)) - .27), abs(length(p - vec2(.42, 0.)) - .27)); vec2 s = vec2(-.12, .42), c = vec2(-.05, 0.), h = vec2(.27, .45);
+  return min(d, min(min(min(bcSeg(p, vec2(-.42, 0.), s), bcSeg(p, vec2(-.42, 0.), c)), min(bcSeg(p, s, c), bcSeg(p, s, h))), min(bcSeg(p, c, h), min(bcSeg(p, h, vec2(.42, 0.)), bcSeg(p, vec2(-.2, .47), vec2(-.02, .47))))));
+}`,
     fs: {
-      map_fragment: `float fine = smoothstep(26., 8., vFogDepth);
+      map_fragment: `if (vWhat.x < -5.) { // earth under a grate; -10 is its middle
+  vec2 g = vec2(vWhat.x + 10., vWhat.y); float r = length(g), m = max(abs(g.x), abs(g.y)), px = fwidth(g.x) + fwidth(g.y);
+  float ray = abs(fract(atan(g.y, g.x) * 20. / 6.2832) - .5) * r * .5, ring = min(min(abs(r - .22), abs(r - .36)), abs(m - .47));
+  float iron = max(1. - smoothstep(.018, .018 + px, ring), (1. - smoothstep(.02, .02 + px, abs(ray - r * .125))) * step(.22, r));
+  iron = mix(.55, iron, smoothstep(.06, .015, px)) * step(.2, r);
+  diffuseColor.rgb = mix(vec3(.075, .055, .038) * (.7 + .6 * bcNoise(vWPos.xz * 14.)), vec3(.1, .085, .075), iron);
+} else if (vWhat.x < -.5) { // -3 .. -1.4 across, metres along
+  vec2 b = vec2(vWhat.x + 2.2, vWhat.y); float px = fwidth(b.x) + fwidth(b.y);
+  float mark = bcBike(vec2(mod(b.y, 24.) - 12., b.x + .12));
+  float white = max(1. - smoothstep(.035, .035 + px, mark), step(abs(abs(b.x) - .7), .045));
+  float worn = smoothstep(.2, .55, bcNoise(vWPos.xz * 1.1) * .65 + bcNoise(vWPos.xz * 11.) * .35);
+  diffuseColor.rgb = mix(vec3(.17, .165, .16), mix(vec3(.04, .105, .215), vec3(.62), white), .55 + .45 * worn) * mix(.85, 1.1, bcNoise(vWPos.xz * .8));
+} else {
+diffuseColor.rgb = vec3(.604, .332, .025);
+float fine = smoothstep(26., 8., vFogDepth);
 float stud = smoothstep(.36, .26, length(fract(vWPos.xz / .07) - .5)), joint = smoothstep(.47, .49, bcTile(vWPos.xz / .4));
-diffuseColor.rgb *= mix(1., mix(.72, 1.12, stud) * mix(1., .6, joint), fine) * mix(.7, 1.06, bcNoise(vWPos.xz * 1.7)) * mix(.86, 1.04, bcNoise(vWPos.xz * 9.));`,
+diffuseColor.rgb *= mix(1., mix(.72, 1.12, stud) * mix(1., .6, joint), fine) * mix(.7, 1.06, bcNoise(vWPos.xz * 1.7)) * mix(.86, 1.04, bcNoise(vWPos.xz * 9.)); }`,
     },
   });
   parts.stream(190, (list) => {
@@ -426,6 +450,16 @@ diffuseColor.rgb *= mix(1., mix(.72, 1.12, stud) * mix(1., .6, joint), fine) * m
       m.quad(...(side > 0 ? c.reverse() : c));
     };
     for (const item of list) {
+      if (item[0] === 'pit') {
+        const [, x, z, size] = item;
+        const near = world.nearestRoad(x, z), a = near ? Math.atan2(near.tx, near.tz) : 0;
+        const [c, s, h] = [Math.cos(a), Math.sin(a), 0.5 + 0.08 * Math.min(1, size)];
+        const p = (u, v) => up([x + u * h * c + v * h * s, z - u * h * s + v * h * c], 0.016);
+        const o = m.count;
+        m.quad(p(-1, 1), p(1, 1), p(1, -1), p(-1, -1));
+        [[-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]].forEach(([u, v], i) => ((m.t[(o + i) * 2] = u - 10), (m.t[(o + i) * 2 + 1] = v)));
+        continue;
+      }
       if (item[0] === 'pad') {
         const [, c, side] = item;
         for (let s = -1.5; s < 1.5; s += 1) {
@@ -438,9 +472,29 @@ diffuseColor.rgb *= mix(1., mix(.72, 1.12, stud) * mix(1., .6, joint), fine) * m
       const [r, side, from, to] = item;
       const mid = r.width / 2 + 1.05;
       const good = (p) => PAVED.has(world.surface(...at(p, mid * side))) && PAVED.has(world.surface(...at(p, (mid + 0.9) * side))) && roomy(world, ...at(p, mid * side), 0.18);
-      for (let s = from; s < to - 0.5; s += 3) {
-        const [p, q] = [along(r, s), along(r, Math.min(to, s + 3))];
-        if (good(p) && good(q)) strip(p, q, side, mid - 0.18, mid + 0.18);
+      // Laid a metre at a time and left out where a tree or a lamp stands, then drawn in stretches of three.
+      const ways = [[good, mid - 0.18, mid + 0.18]];
+      if (r.name === 'Fatih Sultan Mehmet Bulvarı') {
+        const lane = mid + 1.35;
+        ways.push([(p) => [-0.8, 0, 0.8].every((o) => PAVED.has(world.surface(...at(p, (lane + o) * side)))) && roomy(world, ...at(p, lane * side), 0.72), lane - 0.8, lane + 0.8]);
+      }
+      for (const [ok, a, b] of ways) {
+        const n = Math.max(1, Math.round(to - from));
+        const place = (i) => along(r, from + ((to - from) * i) / n);
+        for (let i = 0; i < n; i++) {
+          if (!ok(place(i))) continue;
+          let j = i;
+          while (j < n && j < i + 3 && ok(place(j + 1))) j++;
+          if (j === i) continue;
+          const o = m.count;
+          strip(place(i), place(j), side, a, b);
+          if (ok !== good) { // told to the shader: how far across, how far along
+            const [s0, s1] = [i, j].map((k) => from + ((to - from) * k) / n);
+            const c = [[-3, s0], [-3, s1], [-1.4, s1], [-1.4, s0]];
+            (side > 0 ? c.reverse() : c).forEach((v, k) => ([m.t[(o + k) * 2], m.t[(o + k) * 2 + 1]] = v));
+          }
+          i = j - 1;
+        }
       }
     }
     return m.empty ? [] : [still(group, m.build(), mat)];

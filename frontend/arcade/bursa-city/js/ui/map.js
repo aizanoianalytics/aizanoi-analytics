@@ -1,10 +1,18 @@
 import { DISTRICTS } from '../data/districts.js';
 import { inCity } from '../world/bounds.js';
+import { LOOK, sightRange } from '../game/law.js';
 import { G, clamp } from '../core/g.js';
 import { el, installStyle } from './hud.js';
 import { publicPlace } from '../world/names.js';
 import { ahead, arrived, left, metres, nextTurn, snap } from '../game/guide.js';
 import { foundNooks } from '../data/nooks.js';
+import { groupOf, status as hoursOf } from '../game/nearrules.js';
+import { safe } from '../core/comfort.js';
+import { ride, taxiTo } from './nearby.js';
+import { t } from './words.js';
+
+const tone = (color) => (G.settings?.markers === 'safe' ? safe(color) : color);
+const FILTERS = 'bursa-city:map';
 
 const paper = '#eee3ca';
 const margin = '#d8c8a7';
@@ -12,9 +20,9 @@ const ink = '#293d36';
 const blue = '#195a94';
 const tau = Math.PI * 2;
 const labels = {
-  missions: ['Missions', '#b32a1c', 'M'], shops: ['Shops', '#8d431e', 'S'],
+  missions: ['Missions', '#b32a1c', 'M'], food: ['Food and tea', '#a3541b', 'F'], cars: ['Garage and petrol', '#3f5673', 'G'], shops: ['Shops', '#8d431e', 'S'],
   jobs: ['Jobs', '#5f4281', 'J'], homes: ['Homes', '#2f6649', 'H'],
-  transport: ['Transport', '#20615e', 'T'], weapons: ['Weapons', '#8c1f2b', 'W'], nooks: ['Found on foot', '#7a5a12', '★'], dares: ['Challenges', '#7a4fb0', 'C'],
+  transport: ['Transport', '#20615e', 'T'], weapons: ['Weapons', '#8c1f2b', 'W'], help: ['Hospital, police', '#b0223a', '+'], nooks: ['Found on foot', '#7a5a12', '★'], dares: ['Challenges', '#7a4fb0', 'C'],
 };
 // Marker colours that vanish as lettering on the light paper are darkened for the label
 const readable = (hex, most = 0.45) => {
@@ -35,6 +43,7 @@ const placeKinds = {
   ihsaniye_kebab: 'shops', karaman_bakery: 'shops', hurriyet_tea: 'shops', odunluk_clothes: 'shops', fsm_clothes: 'shops',
   karaman_garage: 'jobs', konak_garage: 'jobs', fuel_karaman: 'shops', fuel_sogukkuyu: 'shops',
   fuel_cali_road: 'shops', fuel_ucevler: 'shops', fuel_izmir_west: 'shops', fuel_sanayi: 'shops',
+  hospital: 'help', doruk_hospital: 'help', police: 'help',
   cali_grocer: 'shops', cali_bakery: 'shops', cali_tea: 'shops', cali_barber: 'shops', yaylacik_tea: 'shops',
   ucevler_bakery: 'shops', cali_garage: 'jobs', cali_industry: 'jobs',
 };
@@ -223,6 +232,30 @@ function categoryOf(tag) {
   return null;
 }
 
+/** Marks of the little map, each painted once at twice its size and then only laid down: thirty times a second there are up to a hundred. */
+const FINE = 2;
+const stamps = new Map();
+function stamp(ctx, id, x, y, reach, angle, paint) {
+  let s = stamps.get(id);
+  if (!s) {
+    s = document.createElement('canvas');
+    s.width = s.height = Math.ceil(reach * 2 * FINE);
+    const c = s.getContext('2d');
+    c.scale(FINE, FINE);
+    paint(c, s.width / 2 / FINE);
+    stamps.set(id, s);
+  }
+  const w = s.width / FINE;
+  if (!angle) return void ctx.drawImage(s, x - w / 2, y - w / 2, w, w);
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.drawImage(s, -w / 2, -w / 2, w, w);
+  ctx.rotate(-angle);
+  ctx.translate(-x, -y);
+}
+const dot = (ctx, x, y, color, char, size) => stamp(ctx, `${color}|${char ?? ''}|${size}`, x, y, size + 6, 0, (c, m) => glyph(c, m, m, color, char, size));
+const dart = (ctx, x, y, angle, size, color) => stamp(ctx, `${color}|>|${size}`, x, y, size + 3, angle, (c, m) => arrow(c, m, m, 0, size, color));
+
 function glyph(ctx, x, y, color, char, size) {
   ctx.beginPath();
   ctx.arc(x, y, size, 0, tau);
@@ -329,6 +362,14 @@ export function createMap(world) {
   }
   const blips = new Set();
   const filters = new Set(Object.keys(labels));
+  try {
+    for (const key of JSON.parse(localStorage.getItem(FILTERS)) ?? []) filters.delete(key);
+  } catch { /* Everything is shown. */ }
+  const keep = () => {
+    try {
+      localStorage.setItem(FILTERS, JSON.stringify(Object.keys(labels).filter((key) => !filters.has(key))));
+    } catch { /* For this visit only, then. */ }
+  };
   const direction = new G.THREE.Vector3();
   let overlay = null;
   let localTarget = null, target = null, lastOrigin = null;
@@ -365,7 +406,7 @@ export function createMap(world) {
     if (now < nextCheck) return;
     nextCheck = now + 100;
     // There: the pin the player set himself has done its work. Missions and shifts take theirs away themselves.
-    if (!G.missions?.active && !G.activities?.run && !G.fares?.on && !G.race?.race && G.mode === 'play' &&
+    if (!G.missions?.active && !G.activities?.run && !G.fares?.on && !G.duty?.on && !G.race?.race && G.mode === 'play' &&
         (arrived(Math.hypot(p.x - target.x, p.z - target.z), !!G.player?.vehicle) || G.player?.vehicle && progress?.d2 < 100 && left(routeLine, progress) < 6)) {
       const { name } = target;
       clearRoute();
@@ -411,7 +452,7 @@ export function createMap(world) {
     return hint;
   }
 
-  function mapGeometry(ctx, scale, angle, x, z, w, h) {
+  function mapGeometry(ctx, scale, angle, x, z, w, h, over) {
     ctx.save();
     ctx.translate(w / 2, h / 2);
     ctx.rotate(angle);
@@ -419,6 +460,7 @@ export function createMap(world) {
     ctx.translate(-x, -z);
     if (scale > 0.42) layGeometry(ctx, x, z, Math.hypot(w, h) / 2 / scale);
     else if (base) ctx.drawImage(base, x0, z0, x1 - x0, z1 - z0);
+    over?.(ctx, scale);
     ctx.strokeStyle = '#847c62';
     ctx.lineWidth = 1 / scale;
     ctx.strokeRect(x0, z0, x1 - x0, z1 - z0);
@@ -449,6 +491,8 @@ export function createMap(world) {
   }
 
   function cameraHeading() {
+    // The film camera looks from everywhere: the little map goes on by the car.
+    if (G.cam?.filming) return G.player.vehicle?.heading ?? G.transit?.ride?.pose?.heading ?? G.player.heading ?? 0;
     if (G.camera?.getWorldDirection) {
       G.camera.getWorldDirection(direction);
       if (Math.hypot(direction.x, direction.z) > 0.001) return Math.atan2(direction.x, direction.z);
@@ -468,13 +512,15 @@ export function createMap(world) {
       return { x: cx + dx * c - dz * s, y: cy + dx * s + dz * c };
     };
     const rim = r - 10;
+    const most = (rim + 1) / scale;
     function miniMark(p, color, char, pinned) {
+      if (!pinned && (Math.abs(p.x - pos.x) > most || Math.abs(p.z - pos.z) > most)) return;
       const q = project(p);
       const dx = q.x - cx, dy = q.y - cy, length = Math.hypot(dx, dy);
       if (length > rim) {
-        if (pinned) arrow(ctx, cx + dx * rim / length, cy + dy * rim / length, Math.atan2(dx, -dy), 6, color);
+        if (pinned) dart(ctx, cx + dx * rim / length, cy + dy * rim / length, Math.atan2(dx, -dy), 6, color);
       } else if (p === target) waypointPin(ctx, q.x, q.y);
-      else glyph(ctx, q.x, q.y, color, char, char ? 6.3 : 4);
+      else dot(ctx, q.x, q.y, color, char, char ? 6.3 : 4);
     }
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, tau); ctx.clip();
@@ -488,12 +534,13 @@ export function createMap(world) {
     for (const marker of blips) {
       if (!filters.has(marker.category) && labels[marker.category]) continue;
       const p = markerPoint(marker);
-      if (p) miniMark(p, marker.color ?? labels[marker.category]?.[1] ?? ink, labels[marker.category]?.[2], true);
+      if (p) miniMark(p, tone(marker.color ?? labels[marker.category]?.[1] ?? ink), labels[marker.category]?.[2], true);
     }
     searchRing(ctx, project, scale);
+    sightCones(ctx, project, scale, angle);
     if (target) miniMark(target, blue, null, true);
-    if (G.player) arrow(ctx, cx, cy, heading - (G.player.heading ?? heading), 9, ink);
-    glyph(ctx, cx + rim * s, cy - rim * c, ink, 'N', 7);
+    if (G.player) dart(ctx, cx, cy, heading - (G.player.heading ?? heading), 9, ink);
+    dot(ctx, cx + rim * s, cy - rim * c, ink, 'N', 7);
     ctx.restore();
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, r - 0.5, 0, tau); ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
@@ -518,6 +565,29 @@ export function createMap(world) {
     ctx.setLineDash([]);
   }
 
+  /** Which way the police look while they search: whoever stays out of these is not found. */
+  function sightCones(ctx, project, scale, angle) {
+    const police = G.police;
+    if (!police?.level || !police.searching) return;
+    const units = [...police.cars.map((u) => (u.foot && u.ped ? u.ped : u.car)), ...police.blocks];
+    for (const u of units) {
+      if (!u || u.gone) continue;
+      const q = project(u.pos);
+      const half = u.police ? LOOK.car : LOOK.foot;
+      const way = Math.PI / 2 - (u.heading ?? 0) + angle;
+      const r = sightRange(police.level, { riding: !!G.player?.vehicle, low: G.player?.crouching }) * scale;
+      const g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+      g.addColorStop(0, 'rgba(44,100,177,.6)');
+      g.addColorStop(1, 'rgba(44,100,177,.08)');
+      ctx.beginPath();
+      ctx.moveTo(q.x, q.y);
+      ctx.arc(q.x, q.y, r, way - half, way + half);
+      ctx.closePath();
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
+  }
+
   function markerPoint(marker) {
     return point(typeof marker.follow === 'function' ? marker.follow() : marker.follow) ?? point(marker);
   }
@@ -527,7 +597,8 @@ export function createMap(world) {
     const places = G.places ?? {};
     for (const [id, p] of Object.entries(places)) {
       if (!point(p) || !p.name || id.startsWith('station_') || id === 'north_gate') continue;
-      result.push({ x: p.x, z: p.z, label: p.name, category: placeKinds[id] });
+      const shop = G.shops?.list?.[id];
+      result.push({ id, x: p.x, z: p.z, heading: p.heading, label: p.name, category: groupOf(shop?.kind) ?? placeKinds[id], shop });
     }
     const add = (list, category) => {
       for (const entry of list ?? []) {
@@ -560,7 +631,7 @@ export function createMap(world) {
     const project = (p) => ({ x: (p.x - x) * scale + w / 2, y: (p.z - z) * scale + h / 2 });
     ctx.fillStyle = margin;
     ctx.fillRect(0, 0, w, h);
-    mapGeometry(ctx, scale, 0, x, z, w, h);
+    mapGeometry(ctx, scale, 0, x, z, w, h, (c, k) => G.streetsbook?.paint(c, k));
     const player = point(G.player?.pos);
     drawRoute(ctx, project, player);
     searchRing(ctx, project, scale);
@@ -573,7 +644,8 @@ export function createMap(world) {
     function text(name, q, { angle = 0, tone = ink, font = '600 11px system-ui, sans-serif' } = {}) {
       if (!name || seen.has(name) || !visible(q, 4)) return false;
       ctx.font = font;
-      const len = Math.min(ctx.measureText(name).width, w * 0.52);
+      const said = t(name);
+      const len = Math.min(ctx.measureText(said).width, w * 0.52);
       const px = Math.abs(Math.cos(angle)) * len / 2 + Math.abs(Math.sin(angle)) * 6 + 3;
       const py = Math.abs(Math.sin(angle)) * len / 2 + Math.abs(Math.cos(angle)) * 6 + 2;
       const box = { a: q.x - px, b: q.y - py, c: q.x + px, d: q.y + py };
@@ -582,8 +654,8 @@ export function createMap(world) {
       busy.push(box); seen.add(name);
       ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(angle);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-      ctx.lineWidth = 3; ctx.strokeStyle = '#fbf0d9'; ctx.strokeText(name, 0, 0, len);
-      ctx.fillStyle = tone; ctx.fillText(name, 0, 0, len); ctx.restore();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#fbf0d9'; ctx.strokeText(said, 0, 0, len);
+      ctx.fillStyle = tone; ctx.fillText(said, 0, 0, len); ctx.restore();
       return true;
     }
     function mark(p, important = false) {
@@ -593,7 +665,7 @@ export function createMap(world) {
       const style = labels[p.category];
       // The gold of a story mission drowns in the paper: there it is the red of its key
       const pale = p.category === 'missions' && readable(p.color ?? ink) !== (p.color ?? ink);
-      const own = (pale ? null : p.color) ?? style?.[1] ?? ink, color = readable(own, 0.62);
+      const own = tone((pale ? null : p.color) ?? style?.[1] ?? ink), color = readable(own, 0.62);
       if (p.angle !== undefined) arrow(ctx, q.x, q.y, p.angle, 7, color);
       else glyph(ctx, q.x, q.y, color, style?.[2], p.category === 'missions' ? 9 : style ? 7 : 3);
       reserved.push(q);
@@ -610,13 +682,15 @@ export function createMap(world) {
       const style = { tone: '#8a5a3c', font: `700 ${zoom < 1.4 ? 11 : 13}px Georgia, serif` };
       for (const [name, [dx, dz]] of DISTRICTS) {
         const q = project({ x: dx, z: dz });
-        for (const lift of [0, 10, -10]) if (text(name, { x: q.x, y: q.y + lift }, style)) break;
+        // How much of its streets one has seen.
+        const been = G.streetsbook?.percent(name);
+        for (const lift of [0, 10, -10]) if (text(been ? `${name} · ${been}%` : name, { x: q.x, y: q.y + lift }, style)) break;
       }
     };
     if (zoom < 1.4) districts();
     if (target) {
       const q = project(target);
-      if (visible(q, 8)) { waypointPin(ctx, q.x, q.y); reserved.push(q); spots.push({ ...q, pin: true }); text(target.name ?? 'Waypoint', { x: q.x, y: q.y - 16 }, { tone: blue }); }
+      if (visible(q, 8)) { waypointPin(ctx, q.x, q.y); reserved.push(q); spots.push({ ...q, pin: true }); text(target.name ?? 'Your pin', { x: q.x, y: q.y - 16 }, { tone: blue }); }
     }
     if (player) {
       const q = project(player);
@@ -694,6 +768,7 @@ export function createMap(world) {
     G.audio?.ui?.('click');
     if (spot?.pin) return clearRoute();
     const scale = fullScale(view);
+    view.chosen = spot?.at ?? null;
     if (spot) route(spot.at.x, spot.at.z, spot.name);
     else route(view.x + (x - view.w / 2) / scale, view.z + (y - view.h / 2) / scale);
   }
@@ -704,8 +779,7 @@ export function createMap(world) {
   }
 
   function gamepad() {
-    for (const pad of navigator.getGamepads?.() ?? []) if (pad?.connected && pad.mapping === 'standard') return pad;
-    return null;
+    return G.input?.standard?.() ?? null;
   }
 
   function axes(names, native) {
@@ -739,14 +813,15 @@ export function createMap(world) {
     }
     const mx = axes(axisX, pad?.axes[0]), mz = axes(axisZ, pad?.axes[1]);
     if (focused !== canvas) {
-      const at = view.buttons.indexOf(focused);
+      const list = view.buttons.filter((b) => !b.hidden);
+      const at = list.indexOf(focused);
       const stick = Math.abs(mx) > Math.abs(mz) ? mx : mz;
       const dir = Math.abs(stick) > 0.55 ? Math.sign(stick) : 0;
       const stickStep = dir && (dir !== view.stickDir || now >= view.stickRepeat) ? dir : 0;
       if (stickStep) view.stickRepeat = now + (dir === view.stickDir ? 140 : 320);
       view.stickDir = dir;
       const step = (edge.has('right') || edge.has('down') ? 1 : 0) - (edge.has('left') || edge.has('up') ? 1 : 0) || stickStep;
-      if (step && at >= 0) view.buttons[(at + step + view.buttons.length) % view.buttons.length].focus();
+      if (step && at >= 0) list[(at + step + list.length) % list.length].focus();
       else if (edge.has('ok') && at >= 0) focused.click();
       return;
     }
@@ -778,7 +853,7 @@ export function createMap(world) {
     canvas.tabIndex = 0;
     canvas.style.touchAction = 'none';
     canvas.setAttribute('aria-label', 'Bursa city plan. Arrow keys pan. Plus or minus zooms. Enter sets a waypoint at the crosshair. Delete clears it.');
-    const note = el('div', 'bc-map-note', 'Drag or stick to pan · Scroll, pinch, +/− or right stick to zoom · Tap, Enter or Confirm to pin · Pad X switches map/tools.');
+    const note = el('div', 'bc-map-note', { pad: `Left stick moves the sheet, right stick zooms · ${G.input.label('ok')} sets a pin, once more takes it off · ${G.input.label('interact')} goes to the buttons.`, touch: 'Draw with one finger, zoom with two. Tap a place for the way there, tap it again to take the pin off.' }[G.input?.device] ?? 'Drag to move, wheel to zoom. Click a place for the way there, click it again to take the pin off.');
     const status = el('output', 'bc-map-status');
     status.setAttribute('aria-live', 'polite');
     note.append(' ', status);
@@ -804,6 +879,16 @@ export function createMap(world) {
     button(tools, 'Find player', () => { view.zoom = Math.max(2, view.zoom); centerPlayer(view); });
     button(tools, 'Set waypoint', () => pin(view));
     button(tools, 'Clear waypoint', clearRoute);
+    // For places one has been to before.
+    const cab = button(tools, '', () => {
+      const to = view.chosen;
+      if (!to) return;
+      if (parent) G.menu.close();
+      else close();
+      G.pause(false);
+      void ride({ ...to, name: to.label });
+    });
+    cab.hidden = true;
     if (!parent) button(tools, 'Close map', close);
     else {
       panel.addEventListener('focusin', ({ relatedTarget }) => {
@@ -814,11 +899,22 @@ export function createMap(world) {
         (tab ?? view.focus)?.focus({ preventScroll: true });
       });
     }
-    for (const [key, [label, , char]] of Object.entries(labels)) {
-      const b = button(legend, `${char} · ${label}`, () => {
+    const every = button(legend, 'All', () => {
+      const on = filters.size < Object.keys(labels).length;
+      for (const key of Object.keys(labels)) on ? filters.add(key) : filters.delete(key);
+      for (const b of legend.querySelectorAll('[data-category]')) b.setAttribute('aria-pressed', String(on));
+      keep();
+    });
+    every.className = 'bc-map-all';
+    for (const [key, [label, color, char]] of Object.entries(labels)) {
+      const b = button(legend, '', () => {
         if (filters.has(key)) filters.delete(key); else filters.add(key);
         b.setAttribute('aria-pressed', String(filters.has(key)));
+        keep();
       });
+      const badge = el('i', 'bc-map-badge', char);
+      badge.style.backgroundColor = tone(color);
+      b.append(badge, el('span', '', label));
       b.dataset.category = key;
       b.setAttribute('aria-pressed', String(filters.has(key)));
     }
@@ -828,7 +924,7 @@ export function createMap(world) {
       const key = event.key;
       if (key === 'Escape' && !parent) { event.preventDefault(); event.stopPropagation(); close(); return; }
       if (key === 'Tab' && !parent) {
-        const nodes = [...view.buttons, canvas];
+        const nodes = [...view.buttons.filter((b) => !b.hidden), canvas];
         const index = nodes.indexOf(document.activeElement);
         if ((event.shiftKey && index === 0) || (!event.shiftKey && index === nodes.length - 1)) {
           event.preventDefault(); nodes[event.shiftKey ? nodes.length - 1 : 0].focus();
@@ -875,8 +971,16 @@ export function createMap(world) {
           lastPaint = now;
         }
       }
-      const info = target ? `${target.name ?? 'Waypoint'} · ${progress ? `${metres(left(routeLine, progress))} by road` : 'no road route'}. Tap it again to take it off.` : 'No waypoint.';
-      if (status.textContent !== info) status.textContent = info;
+      const info = target ? `${target.name ?? 'Your pin'} · ${progress ? `${metres(left(routeLine, progress))} by road` : 'no road route'}${view.chosen?.shop ? ` · ${hoursOf(view.chosen.shop, G.shops.isOpen(view.chosen.shop))}` : ''}` : 'No waypoint.';
+      if (view.said !== info) status.textContent = view.said = info;
+      if (now - (view.asked ?? 0) > 400) {
+        view.asked = now;
+        const to = target && view.chosen;
+        const cost = to ? taxiTo(to) : null;
+        cab.hidden = !cost;
+        const say = cost ? `Taxi there · ${Math.round(cost.fare).toLocaleString('en-US')} TL` : '';
+        if (cab.said !== say) cab.textContent = cab.said = say;
+      }
       view.raf = requestAnimationFrame(tick);
     }
     view.raf = requestAnimationFrame(tick);

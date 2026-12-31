@@ -7,7 +7,7 @@ Aizanoi Analytics is developed as a continuous open-source project. This file re
 - **Football Centre** (`/analytics/football/`): league tables, club and match pages, own Elo ratings and trends for 38 leagues, season simulator, time machine and prediction arena; the data refreshes on Monday and Thursday mornings through tests, a pull request and an exact-commit deployment;
 - **Kasaba Arena** became one shared town that every visitor watches: the first and only server-side exception, a loopback API below `/arcade/kasaba-arena/api/`;
 - **Mağaza Stüdyosu**, a browser-local retail studio, joined the Arcade;
-- **Bursa City** (`/arcade/bursa-city/`), an open-world story set in today’s Nilüfer on real map data, joined the Arcade; since 30 December it is developed here, with fairer police and fights, new driving, a metro one can board without a manual, people who move like people, streets that read as Nilüfer, a free-roaming start and about half the memory;
+- **Bursa City** (`/arcade/bursa-city/`), an open-world story set in today’s Nilüfer on real map data, joined the Arcade; since 30 December it is developed here, with fairer police and fights, new driving, a metro one can board without a manual, people who move like people, streets that read as Nilüfer, a free-roaming start, helicopters, businesses to buy, livelier traffic, a radio of its own, Turkish throughout, and half the download;
 - university cooperation analytics in Recruitment Analytics, working on the visitor's own workbook without uploading it;
 - Aizanoi Wars retired; Aizanoi Factory stays;
 - operations: only tracked files are published, `/release.txt` names the live commit, data jobs report their failures, and the weekly browser suite no longer fails silently.

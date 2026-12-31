@@ -15,19 +15,24 @@
   --bc-margin: clamp(10px, 2.1vw, 36px);
   --bc-gap: clamp(5px, 1vh, 12px);
   --bc-gutter: 0px;
-  --bc-mini: clamp(104px, 12vw, 186px);
+  --bc-mini: calc(clamp(104px, 12vw, 186px) * var(--bc-hud-size, 1));
   isolation: isolate;
   z-index: 10;
   color: var(--bc-paper);
-  font: 600 clamp(12px, 1vw, 16px)/1.35 var(--bc-text);
+  font: 600 calc(clamp(12px, 1vw, 16px) * var(--bc-hud-size, 1))/1.35 var(--bc-text);
   pointer-events: none;
+  -webkit-user-select: none;
   user-select: none;
 }
 .bc-hud *, .bc-hud *::before, .bc-hud *::after { box-sizing: border-box; }
 .bc-hud [hidden] { display: none !important; }
 .bc-hud-grid {
   position: absolute;
-  inset: calc(var(--bc-margin) + var(--bc-gutter)) var(--bc-margin);
+  /* clear of notches, rounded corners and the bar at the foot of the screen */
+  top: calc(max(var(--bc-margin), env(safe-area-inset-top, 0px)) + var(--bc-gutter));
+  bottom: calc(max(var(--bc-margin), env(safe-area-inset-bottom, 0px)) + var(--bc-gutter));
+  left: max(var(--bc-margin), env(safe-area-inset-left, 0px));
+  right: max(var(--bc-margin), env(safe-area-inset-right, 0px));
   display: grid;
   grid-template: 'feed banner dash' auto '. choice .' minmax(0, 1fr) 'mini captions drive' auto /
     minmax(var(--bc-mini), 1fr) minmax(0, 2.3fr) minmax(var(--bc-mini), 1fr);
@@ -59,7 +64,7 @@
   font-weight: 900;
   letter-spacing: .035em;
 }
-.bc-hud-money { color: var(--bc-green); font-size: clamp(17px, 2vw, 33px); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bc-hud-money { color: var(--bc-green); font-size: calc(clamp(17px, 2vw, 33px) * var(--bc-hud-size, 1)); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bc-hud-stars, .bc-hud-weapon, .bc-hud-time, .bc-hud-radio, .bc-hud-notice { display: flex; align-items: center; gap: .4em; }
 .bc-hud-time, .bc-hud-radio, .bc-hud-place span { color: var(--bc-soft); font-size: .91em; }
 .bc-hud-stars .bc-hud-icon { color: #899dae; }

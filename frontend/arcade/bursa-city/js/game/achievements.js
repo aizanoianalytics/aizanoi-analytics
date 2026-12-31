@@ -99,7 +99,7 @@ export class Achievements {
 
   unlock(id) {
     const entry = entries.get(id);
-    if (!entry || !G.state || this.has(id)) return false;
+    if (!entry || !G.state || this.has(id) || G.state.flags?.cheated) return false;
     (G.state.achievements ??= {})[id] = true;
     G.emit('achievement', { id });
     G.ui?.notify?.(entry.title, { title: 'Achievement unlocked', icon: 'achievement', seconds: 4 });

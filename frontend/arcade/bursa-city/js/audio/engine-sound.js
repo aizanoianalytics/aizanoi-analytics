@@ -1,4 +1,8 @@
 import { G, clamp, seeded, TAU } from '../core/g.js';
+import { ENGINES } from './engine-dsp.js';
+
+const DSP = new URL('./engine-dsp.js', import.meta.url);
+const IDLE = 0.13; // where vehicle.js leaves the needle of an idling engine
 
 // [idleRpm, redlineRpm, firingOrder, grit, wobble, baseCut, exhaustBodyHz, clatterGain, noiseGain, strokes]
 const models = {
@@ -47,6 +51,8 @@ const road = (s) => (['asphalt', 'paved', 'asphalt', 'paved', 'gravel', 'grass',
 export class Engines {
   constructor(audio) {
     this.a = audio;
+    // Engines that stood still when last heard of: the starter turns before they run.
+    this.cold = new WeakSet();
     this.live = new Map();
     this.near = 0;
     this.waves = new Map();
@@ -111,6 +117,47 @@ export class Engines {
     const w = this.a.ctx.createPeriodicWave(real, imag);
     this.pulseWaves.set('p', w);
     return w;
+  }
+
+  /** The engine in the audio worklet (engine-dsp.js); until that is loaded, and where there is none, `make` builds one of nodes. */
+  load() {
+    return this.loading ??= this.a.ctx.audioWorklet ? this.a.ctx.audioWorklet.addModule(DSP).then(() => { this.worklet = true; }, () => {}) : Promise.resolve();
+  }
+
+  work(v, kind, full) {
+    const a = this.a, ctx = a.ctx;
+    const start = full && this.cold.has(v) ? 0.55 + 0.45 * clamp(1 - (v.health ?? 100) / 100, 0, 1) + (kind === 'heavy' || kind === 'tractor' ? 0.3 : 0) : 0;
+    this.cold.delete(v);
+    return a.voice({ at: full ? null : v.pos, priority: full ? 9 : 3, volume: 0, attack: 0.1, group: 'engine', near: full }, (out, at) => {
+      const node = new AudioWorkletNode(ctx, 'engine', { outputChannelCount: [2], processorOptions: { kind, full, start, seed: (this.count = (this.count ?? 0) + 1) } });
+      // The worklet lives as long as this silent source feeds it.
+      const life = ctx.createConstantSource();
+      life.offset.value = 0;
+      life.connect(node).connect(out);
+      life.start(at);
+      const p = node.parameters;
+      return { nodes: [life, node], sources: [life], detail: { knobs: { rpm: p.get('rpm'), load: p.get('load'), cab: p.get('cab'), cut: p.get('cut'), whine: p.get('whine'), cogs: p.get('cogs'), ill: p.get('ill') } } };
+    });
+  }
+
+  /** Revs, load and place of an engine in the worklet. */
+  turn(rec, v, kind, full, rpm, load, doppler, cabin, t) {
+    const { idle, red } = ENGINES[kind], k = rec.engine.detail.knobs, speed = Math.abs(v.speed ?? 0);
+    const revs = (idle + (red - idle) * clamp((rpm - IDLE) / (1 - IDLE), 0, 1)) * doppler;
+    target(k.rpm, revs, t, 0.02);
+    target(k.load, load, t, 0.03);
+    target(k.cut, clamp(rec.shift * 1.15, 0, 1), t, 0.012);
+    target(k.cab, cabin ? 1 : 0, t, 0.06);
+    // Straight teeth sing: loud in reverse, softly in a bus or a lorry.
+    const sing = v.engine.gear === -1 ? 0.045 : kind === 'heavy' ? 0.014 : kind === 'diesel' ? 0.004 : 0;
+    if (full) {
+      target(k.whine, clamp(speed * (v.engine.gear === -1 ? 118 : 46), 0, 3600), t, 0.04);
+      target(k.cogs, sing * clamp(speed / 4, 0, 1) * (0.4 + 0.6 * load), t, 0.06);
+    }
+    target(k.ill, clamp((45 - (v.health ?? 100)) / 45, 0, 1), t, 0.2);
+    // A hot exhaust carries further than its idle; the ear is given a little help at the bottom.
+    const quiet = 1.5 - 0.5 * clamp((rpm - IDLE) * 1.6 + load * 0.6, 0, 1);
+    rec.engine.set({ at: full ? null : v.pos, volume: (full ? (cabin ? 0.6 : 0.5) : 0.62) * quiet });
   }
 
   make(v, kind, full) {
@@ -351,6 +398,8 @@ export class Engines {
 
   /** Rubber on the road: a heavy car groans, a light one squeals, on a wet or loose surface it is only a rub. */
   skid(rec, v, spd, full, surface) {
+    // On the spot the tyres turn, though the car does not.
+    if (full && v.arc?.burn) spd = Math.max(spd, v.arc.burn * 7);
     const slip = v.onGround === false ? 0 : v.slip ?? 0;
     const least = full ? 0.19 : 0.38;
     if (slip > least && spd > 2) {
@@ -377,12 +426,13 @@ export class Engines {
     this.clock += dt;
     const cars = (G.vehicles?.list ?? []).flatMap((v) => {
       const d = distance(p?.pos, v.pos);
+      if (v.engine && !v.engine.on) this.cold.add(v);
       return v !== own && v.health !== 0 && d < 105 ? [{ v, d }] : [];
     });
     this.near = cars.filter(({ d }) => d < 48).length;
     const list = cars.filter(({ v }) => v.engine?.on || (v.siren && v.pos))
       .sort((a, b) => a.d - b.d + (this.live.has(b.v) ? 3 : 0) - (this.live.has(a.v) ? 3 : 0)).slice(0, 6);
-    if (own?.pos) list.unshift({ v: own, d: 0 });
+    if (own?.pos && !own.aircraft) list.unshift({ v: own, d: 0 });
     const keep = new Set(list.map(({ v }) => v));
     const stop = (r) => {
       r.engine?.stop(0.15);
@@ -394,6 +444,7 @@ export class Engines {
     for (const [v, r] of this.live) {
       if (!keep.has(v) || r.full !== (v === own)) { stop(r); this.live.delete(v); }
     }
+    let passing = 0;
     for (const { v, d } of list) {
       const full = v === own;
       const kind = engineClass(v);
@@ -401,10 +452,15 @@ export class Engines {
       this.live.set(v, rec);
       const e = v.engine;
       const speed = Math.abs(v.speed ?? 0);
+      // Coming nearer raises the tone, going away lowers it; smoothed, because positions come in steps.
+      const delta = clamp((d - rec.distance) / Math.max(0.018, dt), -61, 61);
+      rec.drift = (rec.drift ?? 0) + ((full ? 0 : delta) - (rec.drift ?? 0)) * (1 - Math.exp(-dt * 9));
+      const doppler = 343 / (343 + rec.drift);
       if (e?.on && kind !== 'none') {
-        if (rec.kind !== kind || !rec.engine?.active) {
+        const work = this.worklet && ENGINES[kind];
+        if (rec.kind !== kind || !rec.engine?.active || (work && !rec.engine.detail?.knobs)) {
           rec.engine?.stop(0.12);
-          rec.engine = this.make(v, kind, full);
+          rec.engine = work ? this.work(v, kind, full) : this.make(v, kind, full);
           rec.kind = kind;
           rec.gear = e.gear;
           rec.load = clamp(e.load ?? 0, 0, 1);
@@ -415,18 +471,24 @@ export class Engines {
         const cyl = order.length;
         const rpm = clamp(e.rpm ?? 0, 0, 1);
         const load = clamp(e.load ?? 0, 0, 1);
-        if (e.gear !== rec.gear) rec.shift = 1;
+        const cabin = full && this.a.inCabin();
+        if (e.gear !== rec.gear) {
+          rec.shift = 1;
+          // The lever in its gate, for whoever sits next to it.
+          if (full && !v.bike && kind !== 'heavy' && rec.gear !== undefined && this.clock > (rec.lever ?? 0)) {
+            this.a.play('gear_shift', { volume: cabin ? 1 : 0.42, near: true });
+            rec.lever = this.clock + 0.35;
+          }
+        }
         rec.gear = e.gear;
         rec.shift *= Math.exp(-dt * 10);
-        const delta = clamp((d - rec.distance) / Math.max(0.018, dt), -61, 61);
-        const doppler = full ? 1 : 343 / (343 + delta);
         const cycles = (idle + (red - idle) * rpm) / (strokes === 2 ? 60 : 120);
         // Firing frequency (Hz) = cycles * cylinders (e.g. 4-cyl 4-stroke idle 780 rpm -> 26 Hz).
         const firingHz = cycles * cyl;
         const flutter = 1 + wobble * 0.08 * (1 - rpm) ** 2 * Math.sin(this.clock * 19);
         const hz = cycles * flutter * (1 - 0.1 * rec.shift) * doppler;
-        const cabin = full && this.a.inCabin();
-        if (n?.sampleTractor) {
+        if (n?.knobs) this.turn(rec, v, kind, full, rpm, load, doppler, cabin, t);
+        else if (n?.sampleTractor) {
           const pull = clamp(rpm * 0.65 + load * 0.55 - 0.10, 0, 1);
           const ph = pull * Math.PI * 0.5;
           target(n.idleGain.gain, Math.cos(ph), t, 0.09);
@@ -500,12 +562,25 @@ export class Engines {
         rec.engine?.stop(0.14);
         rec.engine = null;
       }
-      if (full) this.rolling(rec, v, speed, full);
-      else if (d < 60) this.skid(rec, v, speed, false, 'asphalt');
+      // What one hears of a car that passes is mostly its tyres.
+      if (full || (d < (rec.roll ? 46 : 38) && speed > 3 && (rec.roll || ++passing <= 3))) this.rolling(rec, v, speed, full);
+      else {
+        rec.roll?.stop(0.4);
+        rec.spray?.stop(0.4);
+        rec.roll = rec.spray = rec.surface = null;
+        if (d < 60) this.skid(rec, v, speed, false, 'asphalt');
+      }
       if (v.siren) {
         const cabin = full && this.a.inCabin();
-        if (!rec.siren?.active) rec.siren = this.a.play('siren', { at: full ? null : v.pos, vehicle: v, loop: true });
-        rec.siren.set({ at: full ? null : v.pos, volume: cabin ? 0.52 : 1, cut: cabin ? 1200 : 22000 });
+        // On somebody's heels the wail turns into a yelp, as the driver leans on the switch.
+        const tune = v.id !== 'ambulans' && d < 32 && this.clock % 13 > 8.5 ? 'siren_yelp' : 'siren';
+        if (!rec.siren?.active || (rec.tune !== tune && this.clock - (rec.tuned ?? -9) > 2.5)) {
+          rec.siren?.stop(0.06);
+          rec.siren = this.a.play(tune, { at: full ? null : v.pos, vehicle: v, loop: true, offset: ((v.pos.x * 7 + v.pos.z) % 10) / 10, attack: 0.05 });
+          rec.tune = tune;
+          rec.tuned = this.clock;
+        }
+        rec.siren.set({ at: full ? null : v.pos, volume: cabin ? 0.52 : 1, cut: cabin ? 1200 : 22000, rate: doppler });
       } else {
         rec.siren?.stop(0.55);
         rec.siren = null;

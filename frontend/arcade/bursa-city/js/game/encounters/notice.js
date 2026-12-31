@@ -72,8 +72,12 @@ export class Notice {
   }
 
   /** What a passer-by has on his mind about the one who comes towards him. */
-  topic() {
+  topic(q) {
     const { player: p, sky, state } = G;
+    // What he did to this very person a moment ago comes first.
+    const mind = q ? G.peds.street.opinion(q) : 0;
+    if (mind < -0.6) return 'rude';
+    if (mind > 0.8) return 'kind';
     const f = state.flags.street;
     if (p.health < 35) return 'hurt';
     const m = f?.met ?? {};
@@ -112,11 +116,16 @@ export class Notice {
       const d = Math.hypot(dx, dz);
       if (d > 5 || d < 1 || Math.abs(q.pos.y - me.y) > 1.5 || (Math.sin(q.heading) * dx + Math.cos(q.heading) * dz) / d < 0.35) continue;
       q.greeted = true;
-      if (hash(q.uid * 31) > 0.55) continue;
+      const mind = G.peds.street.opinion(q);
+      if (Math.abs(mind) < 0.6 && hash(q.uid * 31) > 0.55) continue;
       q.lookAt(p);
       q.nextWord = G.time + 9;
-      q.say(address(fresh(this.topic()), p.id === 'defne'));
-      if (!q.seated && q.body.over !== 'phone') void q.play(Math.random() < 0.4 ? 'wave' : 'yes', { loop: false, full: false });
+      q.say(address(fresh(this.topic(q)), p.id === 'defne'));
+      if (mind < -0.6) {
+        // Turns away as he says it.
+        q.watchUntil = G.time + 0.9;
+        if (!q.seated) void q.play('refuse', { loop: false, full: false });
+      } else if (!q.seated && q.body.over !== 'phone') void q.play(Math.random() < 0.4 ? 'wave' : 'yes', { loop: false, full: false });
       this.next = rnd(16, 30);
       return;
     }

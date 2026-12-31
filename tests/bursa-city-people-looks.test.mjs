@@ -3,15 +3,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Blink, eyesOf, faceData, jaw, mouth, slitBelow } from '../frontend/arcade/bursa-city/js/char/face.js';
 import { TOPS, closet, dress, dye, extras, girth, mainColour, plain, skinny } from '../frontend/arcade/bursa-city/js/char/wardrobe.js';
+import { unglb } from '../frontend/arcade/bursa-city/js/gfx/unglb.js';
 import { darkAdapted, exposureFor } from '../frontend/arcade/bursa-city/js/gfx/daylight.js';
 
 const dir = new URL('../frontend/arcade/bursa-city/data/models/people/', import.meta.url);
 const index = JSON.parse(readFileSync(new URL('index.json', dir)));
 
 /** The detailed mesh of a body as plain arrays. */
-function near(id) {
+async function near(id) {
   const file = readFileSync(new URL(`${id}.glb`, dir));
-  const buf = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
+  const buf = await unglb(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
   const dv = new DataView(buf);
   const n = dv.getUint32(12, true);
   const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n)));
@@ -31,9 +32,9 @@ function near(id) {
   return { pos: read(p.attributes.POSITION), nor: read(p.attributes.NORMAL), uv: read(p.attributes.TEXCOORD_0), idx: read(p.indices) };
 }
 
-test('every body has two eyes, a mouth below them and a jaw that leaves the rest alone', () => {
+test('every body has two eyes, a mouth below them and a jaw that leaves the rest alone', async () => {
   for (const id of Object.keys(index)) {
-    const g = near(id);
+    const g = await near(id);
     const { height, sex } = index[id];
     const f = faceData(g, height, sex === 'female');
     assert.ok(f.eyes, `${id}: no eyes`);
