@@ -7,7 +7,6 @@ const DOG = { kind: 'scenery_dog_street', walk: 1.4, run: 5.2, colors: [[0.74, 0
 const M4 = new THREE.Matrix4();
 const Q = new THREE.Quaternion();
 const E = new THREE.Euler();
-const one = new THREE.Vector3(1, 1, 1);
 
 export class Animal {
   constructor(sort, x, z, heading = rnd(-3, 3)) {
@@ -17,6 +16,7 @@ export class Animal {
     this.heading = heading;
     this.speed = this.phase = this.clock = 0;
     this.goal = null;
+    this.size = new THREE.Vector3(1, 1, 1);
     const lod = G.field.kinds.get(this.sort.kind).lods[0];
     const g = (this.geometry = new THREE.BufferGeometry());
     for (const [n, a] of Object.entries(lod.geometry.attributes)) if (n !== 'position') g.setAttribute(n, a);
@@ -110,8 +110,20 @@ export class Animal {
       out[i + 2] = z;
     }
     a.needsUpdate = true;
-    this.mesh.setMatrixAt(0, M4.compose(this.pos, Q.setFromEuler(E.set(0, this.heading, 0)), one));
+    this.stand();
+  }
+  stand() {
+    this.mesh.setMatrixAt(0, M4.compose(this.pos, Q.setFromEuler(E.set(0, this.heading, 0)), this.size));
     this.mesh.instanceMatrix.needsUpdate = true;
+  }
+  /** On the back seat of a car, the head out of the right-hand window; `lean`: into the bend. */
+  ride(v, lean, dt) {
+    this.clock += dt;
+    this.speed = 0;
+    v.point(-(v.width / 2 - 0.27), v.height * 0.36, -v.length * 0.07, this.pos);
+    this.heading = v.heading - 1.15 + lean;
+    if (G.frame % 3 === 0) this.draw();
+    else this.stand();
   }
   remove() {
     this.mesh.removeFromParent();

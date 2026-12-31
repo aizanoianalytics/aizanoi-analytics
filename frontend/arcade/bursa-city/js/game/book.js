@@ -54,7 +54,7 @@ export class Book {
     return {
       ...count, corners: foundNooks(G.world?.nooks, G.state.collected).length, jumps: G.stunts?.found ?? 0,
       stations: G.state.flags.visitedHubs?.length ?? 0, dares: Object.values(dares).filter((d) => d[1] > 0).length,
-      beads: G.beads?.found ?? 0, firms: G.business?.owned.length ?? 0,
+      beads: G.beads?.found ?? 0, streets: G.streetsbook?.whole ?? 0, firms: G.business?.owned.length ?? 0,
     };
   }
   list() {

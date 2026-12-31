@@ -428,7 +428,7 @@ export function createMap(world) {
     return hint;
   }
 
-  function mapGeometry(ctx, scale, angle, x, z, w, h) {
+  function mapGeometry(ctx, scale, angle, x, z, w, h, over) {
     ctx.save();
     ctx.translate(w / 2, h / 2);
     ctx.rotate(angle);
@@ -436,6 +436,7 @@ export function createMap(world) {
     ctx.translate(-x, -z);
     if (scale > 0.42) layGeometry(ctx, x, z, Math.hypot(w, h) / 2 / scale);
     else if (base) ctx.drawImage(base, x0, z0, x1 - x0, z1 - z0);
+    over?.(ctx, scale);
     ctx.strokeStyle = '#847c62';
     ctx.lineWidth = 1 / scale;
     ctx.strokeRect(x0, z0, x1 - x0, z1 - z0);
@@ -602,7 +603,7 @@ export function createMap(world) {
     const project = (p) => ({ x: (p.x - x) * scale + w / 2, y: (p.z - z) * scale + h / 2 });
     ctx.fillStyle = margin;
     ctx.fillRect(0, 0, w, h);
-    mapGeometry(ctx, scale, 0, x, z, w, h);
+    mapGeometry(ctx, scale, 0, x, z, w, h, (c, k) => G.streetsbook?.paint(c, k));
     const player = point(G.player?.pos);
     drawRoute(ctx, project, player);
     searchRing(ctx, project, scale);
@@ -653,7 +654,9 @@ export function createMap(world) {
       const style = { tone: '#8a5a3c', font: `700 ${zoom < 1.4 ? 11 : 13}px Georgia, serif` };
       for (const [name, [dx, dz]] of DISTRICTS) {
         const q = project({ x: dx, z: dz });
-        for (const lift of [0, 10, -10]) if (text(name, { x: q.x, y: q.y + lift }, style)) break;
+        // How much of its streets one has seen.
+        const been = G.streetsbook?.percent(name);
+        for (const lift of [0, 10, -10]) if (text(been ? `${name} · ${been}%` : name, { x: q.x, y: q.y + lift }, style)) break;
       }
     };
     if (zoom < 1.4) districts();

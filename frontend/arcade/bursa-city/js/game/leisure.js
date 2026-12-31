@@ -262,16 +262,19 @@ export class Leisure {
       const near = calm && !this.pet && this.seat(p.pos);
       const busy = !calm || (G.ui.asking && !(near && flat(near, p.pos) < 1.1)) || G.encounters.hint || G.dares.hint || G.combat.fights.size > 0;
       this.pet = busy ? null : this.beast(p.pos);
-      this.place = busy || this.pet ? null : near || null;
+      this.mate = busy ? null : G.mate.offer(p);
+      if (this.mate) this.pet = null;
+      this.place = busy || this.pet || this.mate ? null : near || null;
       if (this.place && G.transit.hint) this.place = null;
     }
-    this.show(this.pet ? `Stroke the ${this.pet.sort}` : this.place ? (this.place.table ? 'Sit down for a tea' : 'Sit down') : '');
+    this.show(this.mate ? this.mate.text : this.pet ? `Stroke the ${this.pet.sort}` : this.place ? (this.place.table ? 'Sit down for a tea' : 'Sit down') : '');
     if (!this.said || !G.input.hit('interact')) return;
     G.input.eat('interact');
-    const { pet, place } = this;
-    this.pet = this.place = null;
+    const { pet, place, mate } = this;
+    this.pet = this.place = this.mate = null;
     this.show('');
-    if (pet) void this.stroke(pet);
+    if (mate) void mate.act();
+    else if (pet) void this.stroke(pet);
     else this.sit(place);
   }
 }
