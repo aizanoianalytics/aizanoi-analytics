@@ -7,7 +7,7 @@ import { drag } from './jack.js';
 
 const OUTFITS = { default: 0, sport: 1, smart: 2 };
 const NAMES = { kerem: 'Kerem', defne: 'Defne' };
-const ARMS = ['fists', 'bat', 'wrench', 'bottle', 'pistol', 'shotgun'];
+const ARMS = ['fists', 'bat', 'wrench', 'bottle', 'pistol', 'shotgun', 'torpil'];
 /** How a weapon is carried by who stands or walks; whoever runs lets the arms swing. */
 const READY = { pistol: ['pistol_idle', 2.2], shotgun: ['rifle_idle', 99], bat: ['bat_idle', 4.6], wrench: ['bat_idle', 2.2] };
 const GUNS = { pistol: 'pistol_aim', shotgun: 'rifle_aim' };
@@ -93,7 +93,9 @@ export class Player extends Person {
     const vehicle = this.vehicle;
     if (!vehicle) return Promise.resolve(false);
     const left = this.climbOut();
-    Object.assign(vehicle.control, { throttle: 0, brake: 0, steer: 0, hand: true });
+    // Out of it at speed the car goes on without him.
+    if (Math.hypot(vehicle.vx, vehicle.vz) > 6) vehicle.coast = G.time + 8;
+    Object.assign(vehicle.control, { throttle: 0, brake: 0, steer: 0, hand: !(vehicle.coast > G.time) });
     G.emit('exitVehicle', { vehicle, by: this });
     return left;
   }
@@ -234,6 +236,7 @@ export class Player extends Person {
   drive(dt) {
     const v = this.vehicle;
     const i = G.input;
+    if (v.aircraft) return; // game/air.js has the stick
     if (v.driver !== this) {
       if (this.free && i.hit('enter')) this.exit();
       return;
@@ -337,7 +340,12 @@ export class Player extends Person {
       if (this.speed < 0.05) this.speed = 0;
     }
     if (this.real > 0.05) this.brush(dt);
-    if (free && this.onGround && i.hit('jump') && !aim && !i.down('block') && !G.combat?.threat) this.jump();
+    // Pressed a moment too early or just over the edge, it still counts.
+    if (i.hit('jump')) this.leap = G.time + 0.16;
+    if (free && this.leap > G.time && (this.onGround || (this.air < 0.12 && this.vel.y < 0.5)) && !aim && !i.down('block') && !G.combat?.threat) {
+      this.leap = 0;
+      this.jump();
+    }
     if (this.onGround) {
       if (this.air > 0.25 && this.body.loop === 'fall') this.body.play('idle', { loop: true, fade: 0.12 });
       this.air = 0;
@@ -385,7 +393,7 @@ export class Player extends Person {
     if (over) return void this.vault(over);
     if (this.stamina < 0.08) return;
     this.stamina -= 0.06;
-    this.vel.y = 4.6;
+    this.vel.y = G.cheats?.on.hop ? 13 : 4.6;
     this.onGround = false;
     this.pos.y += 0.02;
     this.body.play('jump', { from: 0.3, rate: 0.6, fade: 0.08, full: true });
@@ -458,13 +466,21 @@ export class Player extends Person {
 
   landed(fall) {
     G.audio?.play?.('land', { at: this.pos, volume: clamp(fall / 9, 0.2, 1) });
+    // On the run a hard landing is rolled off, and the run goes on.
+    if (fall > 6 && fall < 12.5 && this.going > 4 && G.input.down('sprint') && this.enabled && !this.vehicle) {
+      this.body.loop = null;
+      void this.play('roll', { full: true, rate: 1.45, fade: 0.05 });
+      G.cam.shake(clamp((fall - 4) * 0.03, 0, 0.25), 0.2);
+      if (fall > 10) this.hurt((fall - 9.5) * 6, null);
+      return;
+    }
     if (fall > 5) {
       this.body.play('land', { from: 0.1, rate: 1.1, fade: 0.06, full: true });
       this.body.loop = null; // the fall is over
       G.cam.shake(clamp((fall - 4) * 0.05, 0, 0.5), 0.25);
     }
-    if (fall > 8) this.hurt((fall - 7.5) * 9, null);
-    if (fall > 10.5 && this.health > 0) this.ragdoll({ x: Math.sin(this.heading) * 2, y: 0, z: Math.cos(this.heading) * 2 });
+    if (fall > 8 && !G.cheats?.on.hop) this.hurt((fall - 7.5) * 9, null);
+    if (fall > 10.5 && this.health > 0 && !G.cheats?.on.hop) this.ragdoll({ x: Math.sin(this.heading) * 2, y: 0, z: Math.cos(this.heading) * 2 });
   }
 
   /** What the hands hold: the phone, a `load` carried for somebody, the chosen weapon, the raised gun. */
@@ -517,7 +533,7 @@ export class Player extends Person {
 
   // ---- health -------------------------------------------------------------------------------------------------------
   hurt(amount, by) {
-    if (this.health <= 0 || G.police?.booking || !(amount > 0)) return;
+    if (this.health <= 0 || G.police?.booking || !(amount > 0) || G.cheats?.on.safe) return;
     amount = worn(amount, PLAYER);
     const taken = Math.min(this.armor, amount * 0.7);
     this.armor -= taken;

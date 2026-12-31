@@ -49,6 +49,12 @@ import { installLeisure } from './game/leisure.js';
 import { installStrays } from './game/strays.js';
 import { installPhotoMode } from './ui/photomode.js';
 import { installHelpCard } from './ui/helpcard.js';
+import { installAir } from './game/air.js';
+import { installCheats } from './game/cheats.js';
+import { installBeads } from './game/beads.js';
+import { installBusiness } from './game/business.js';
+import { installHeist } from './game/heist.js';
+import { installDuty } from './game/duty.js';
 
 const canvas = document.getElementById('view');
 const bar = document.getElementById('boot-bar');
@@ -184,6 +190,12 @@ function people(world) {
   installStrays();
   installPhotoMode();
   installHelpCard();
+  installAir();
+  installCheats();
+  installBeads();
+  installBusiness();
+  installHeist();
+  installDuty();
   rules();
 }
 
@@ -323,7 +335,7 @@ function recall(ride) {
 
 /** Nothing under way that a saved game could not hold. */
 const quiet = () => G.mode === 'play' && G.player.health > 0 && !switching && !G.player.boarding &&
-  !G.missions.active && !G.activities.active && !G.police.level && !G.transit.ride && !G.cam.still;
+  !G.missions.active && !G.activities.active && !G.police.level && !G.transit.ride && !G.cam.still && !G.air.flying;
 
 /** Out cold: the hospital, a bill, and half the night gone. */
 async function hospital() {
@@ -428,7 +440,7 @@ function keys() {
 
 /** "F  Get in" beside a car, unless the bus or a mission has something to say. */
 function hints() {
-  if (G.frame % 8 || G.transit.hint || G.encounters.hint || G.race.hint || G.fares.hint || G.dares.hint || G.leisure.hint) return;
+  if (G.frame % 8 || G.transit.hint || G.encounters.hint || G.race.hint || G.fares.hint || G.dares.hint || G.leisure.hint || G.air.hint || G.duty.hint || G.business.hint) return;
   const p = G.player;
   let text = '';
   if (p.free && p.state === 'foot' && !p.vehicle && !p.boarding) {
@@ -452,11 +464,15 @@ function simulate(dt) {
     G.missions.update(dt);
     G.encounters.update(dt);
     G.activities.update(dt);
+    G.heist.update(dt);
+    G.business.update();
     G.shops.update(dt);
     G.collect.update(dt);
     discover();
     G.achievements.update?.(dt);
+    G.air.update(dt);
     G.player.update(dt);
+    G.cheats.update();
     updateLimits();
     G.combat.update(dt);
     G.police.update(dt);
@@ -468,6 +484,8 @@ function simulate(dt) {
     G.race.update(dt);
     G.fares.update(dt);
     G.dares.update(dt);
+    G.duty.update(dt);
+    G.beads.update();
     G.leisure.update(dt);
     G.book.update();
   }
@@ -502,7 +520,7 @@ function frame(now) {
   const ms = now - last;
   last = now;
   let dt = clamp(ms / 1000, 0.001, 0.05); // never 0: speeds are measured by dividing by it
-  if (!G.paused && G.mode === 'play' && G.combat) dt *= G.combat.slow(dt) * G.stunts.slow(dt);
+  if (!G.paused && G.mode === 'play' && G.combat) dt *= G.combat.slow(dt) * G.stunts.slow(dt) * G.cheats.slow();
   G.dt = dt;
   G.input.update(dt);
   if (!G.paused) {

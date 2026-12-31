@@ -176,7 +176,7 @@ else {
   /** After the camera of this frame. */
   update(dt) {
     const v = G.player?.vehicle;
-    const inside = !!v && G.cam.view === 2 && !G.cam.still && !G.lookMode && G.mode !== 'title';
+    const inside = !!v && !v.aircraft && G.cam.view === 2 && !G.cam.still && !G.lookMode && G.mode !== 'title';
     LENS.value = inside ? (v.bike ? 0.5 : 0.27) : 0;
     G.cam.within = inside;
     const on = inside && !v.bike;

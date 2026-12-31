@@ -86,9 +86,9 @@ test('challenges lie in the city, well apart, and their medals can be told from 
     assert.ok(inCity(d.x, d.z, 40), d.id);
     for (const o of DARES) assert.ok(o === d || Math.hypot(o.x - d.x, o.z - d.z) > 200, `${d.id} ${o.id}`);
     const [a, b, c] = d.marks;
-    assert.ok(d.kind === 'dash' ? a > b && b > c : a < b && b < c, d.id);
+    assert.ok(d.kind === 'dash' || d.kind === 'sky' ? a > b && b > c : a < b && b < c, d.id);
   }
-  for (const kind of ['skittles', 'drift', 'near', 'dash']) assert.ok(DARES.filter((d) => d.kind === kind).length >= 2, kind);
+  for (const kind of ['skittles', 'drift', 'near', 'dash', 'sky', 'pop']) assert.ok(DARES.filter((d) => d.kind === kind).length >= 2, kind);
 });
 
 test('medals: more is better, for a dash less is, and only a better one pays', () => {

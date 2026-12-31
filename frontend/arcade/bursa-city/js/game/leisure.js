@@ -257,7 +257,7 @@ export class Leisure {
     const p = G.player;
     const free = G.mode === 'play' && p.free && p.state === 'foot' && !p.vehicle && !p.boarding && !p.busy && !p.over && p.onGround;
     if (free && G.input.hit('kick') && G.time > this.kickAt && !p.load) this.kick();
-    const calm = free && p.speed < 2 && !p.load && !G.missions.active && !G.activities.active && !G.police.level && !G.shops.active && !G.transit.ride && !G.dares.on;
+    const calm = free && p.speed < 2 && !p.load && !G.missions.active && !G.activities.active && (!G.police.level || G.police.searching) && !G.shops.active && !G.transit.ride && !G.dares.on;
     if (G.frame % 8 === 0 || !calm) {
       const near = calm && !this.pet && this.seat(p.pos);
       const busy = !calm || (G.ui.asking && !(near && flat(near, p.pos) < 1.1)) || G.encounters.hint || G.dares.hint || G.combat.fights.size > 0;

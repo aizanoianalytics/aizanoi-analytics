@@ -206,8 +206,9 @@ export class Vehicle {
     if (this.wrecked || (!mine && !this.pilot)) {
       c.throttle = 0;
       c.steer = 0;
-      c.brake = this.wrecked ? 0.5 : 0.35;
-      c.hand = true;
+      const rolls = this.coast > G.time && !this.wrecked;
+      c.brake = this.wrecked ? 0.5 : rolls ? 0 : 0.35;
+      c.hand = !rolls;
     }
     if (c.throttle || Math.abs(this.speed) > 0.05 || this.driver || this.pilot) this.asleep = false;
     if (!this.asleep) {

@@ -31,7 +31,7 @@ const TIPS = [
   { id: 'work', when: () => !G.state.flags.roam && feet() && G.state.flags.tip_walk && !done('k01') && !G.missions.active && near(G.places.kerem_home, 90), ok: () => G.missions.active || done('k01'), long: 40,
     text: () => 'Talk to Nermin in the light by the door.' },
   { id: 'star', early: true, when: () => G.police.level > 0, ok: () => !G.police.level, long: 18,
-    text: () => 'Get out of sight and out of the blue ring on the map: the stars drain one by one. Another car helps.' },
+    text: () => 'Leave the blue ring, keep out of the cones. Another car or a tea table helps.' },
   { id: 'fight', early: true, when: () => feet() && fought(), ok: () => !fought(), long: 16,
     text: () => `Hold ${by('block')} to block, ${by('block')} + ${key('jump')} steps aside. Raise your guard just as the blow comes: he staggers, and your next one is a hook.` },
   { id: 'gun', early: true, when: () => feet() && G.combat.gun, ok: () => G.input.hit('attack') && G.input.down('aim'), long: 12,
@@ -94,7 +94,7 @@ export function installTips() {
         return;
       }
       const other = G.ui.helping;
-      if (G.cam.still || G.phone.shown || G.shops.active || G.police.booking || G.player.health <= 0 || G.activities?.active || (other && other !== mine)) return;
+      if (G.cam.still || G.air?.flying || G.phone.shown || G.shops.active || G.police.booking || G.player.health <= 0 || G.activities?.active || (other && other !== mine)) return;
       const story = !!G.missions?.active;
       if (tip && ((story && !tip.early) || (!tip.when() && !tip.ok(start)))) tip = null; // its moment has passed: some other time
       if (!tip) {

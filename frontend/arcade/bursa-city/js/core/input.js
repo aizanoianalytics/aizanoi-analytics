@@ -9,7 +9,7 @@ const KEYS = {
   kick: ['KeyG'], photo: ['KeyO'], keys: ['F1'],
   phone: ['KeyP'], map: ['KeyM'], camera: ['KeyV'], switch: ['Tab'], pause: ['Escape'], walk: ['KeyX'],
   up: ['ArrowUp'], down: ['ArrowDown'], ok: ['Enter'], cancel: ['Escape', 'Backspace'], next: ['KeyZ'],
-  weapon1: ['Digit1'], weapon2: ['Digit2'], weapon3: ['Digit3'], weapon4: ['Digit4'], weapon5: ['Digit5'], weapon6: ['Digit6'],
+  weapon1: ['Digit1'], weapon2: ['Digit2'], weapon3: ['Digit3'], weapon4: ['Digit4'], weapon5: ['Digit5'], weapon6: ['Digit6'], weapon7: ['Digit7'],
 };
 // The arrow keys drive and walk as well, without being part of the bindings.
 const ALSO = { ArrowUp: ['forward'], ArrowDown: ['back'], ArrowLeft: ['left'], ArrowRight: ['right'] };

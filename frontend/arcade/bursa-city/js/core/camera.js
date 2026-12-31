@@ -120,13 +120,13 @@ export class Camera {
       const lx = looking ? i.look.x : 0;
       const ly = looking ? i.look.y : 0;
       // The view goes slower over somebody who means harm.
-      const slow = aim ? (G.combat?.over && G.combat.isFoe(G.combat.over) ? 0.38 : 0.6) : 1;
+      const slow = G.combat?.driveby?.on ? 0.6 : aim ? (G.combat?.over && G.combat.isFoe(G.combat.over) ? 0.38 : 0.6) : 1;
       this.yaw = wrap(this.yaw - lx * slow);
       this.pitch = clamp(this.pitch - ly * slow, -1.25, 0.95);
       this.free = lx || ly ? (p.vehicle ? 0.35 : 1.4) : Math.max(0, this.free - dt);
-      if (looking && i.hit('camera') && p.vehicle) this.view = (this.view + 1) % 3;
-      if (p.vehicle && this.view === 2) this.inside(dt, p.vehicle);
-      else if (p.vehicle) this.behind(dt, p.vehicle);
+      if (looking && i.hit('camera') && p.vehicle) this.view = (this.view + 1) % (p.vehicle.aircraft ? 2 : 3);
+      if (p.vehicle && this.view === 2 && !p.vehicle.aircraft) this.inside(dt, p.vehicle);
+      else if (p.vehicle ?? G.air?.rig) this.behind(dt, p.vehicle ?? G.air.rig);
       else {
         // The kick of a gun shows in the picture and never stays in the aim.
         const { yaw, pitch } = this;
@@ -303,7 +303,7 @@ export class Camera {
     const k = this.fresh ? 1 : 1 - Math.exp(-18 * dt);
     this.at.x = lerp(this.at.x, p.pos.x, k);
     this.at.z = lerp(this.at.z, p.pos.z, k);
-    this.at.y = this.fresh ? p.pos.y : damp(this.at.y, p.pos.y, 10, dt);
+    this.at.y = this.fresh ? p.pos.y : damp(this.at.y, p.pos.y, p.state === 'fly' ? 60 : 10, dt);
     pivot.set(this.at.x, this.at.y + this.high, this.at.z);
     if (down) this.pitch = damp(this.pitch, -0.5, 1.5, dt);
     // On the pad the camera swings behind who runs.
@@ -316,7 +316,7 @@ export class Camera {
     const wheel = Object.keys(G.combat?.weapons ?? {}).length > 1 ? 0 : G.input.turn;
     if (G.input.hit('camera') && p.free && !G.missions?.active && !G.activities?.run && G.collect?.target?.kind !== 'cat') this.want = NEAR.find((d) => d > this.want + 0.1) ?? NEAR[0];
     if (wheel && G.mode === 'play') this.want = clamp(this.want + wheel * 0.4, 1.8, 6);
-    this.boom(aim ? 1.35 : down ? 4.4 : this.want + (p.speed > 4.5 ? 0.5 : 0), this.side, dt, 0.35, !aim);
+    this.boom(aim ? 1.35 : down ? 4.4 : this.want + (p.speed > 4.5 ? 0.5 : 0) + (p.state === 'fly' ? 2 : 0), this.side, dt, 0.35, !aim);
     this.fov = damp(this.fov, aim ? G.settings.fov - 17 : G.settings.fov + (p.speed > 4.5 ? 4 : 0), 8, dt);
     this.lens(this.fov);
     // Close to a wall the player would fill the picture.
@@ -360,7 +360,7 @@ export class Camera {
     // Straight on the car: trailing behind it only reads as slow steering.
     this.at.x = v.pos.x;
     this.at.z = v.pos.z;
-    this.at.y = this.fresh ? v.pos.y : damp(this.at.y, v.pos.y, 9, dt);
+    this.at.y = this.fresh ? v.pos.y : damp(this.at.y, v.pos.y, v.height && !v.look ? 30 : v.aircraft ? 16 : 9, dt);
     const behind = this.yaw;
     const over = G.mode === 'play' && G.player?.free && G.input.down('crouch');
     if (over) this.yaw = wrap(v.heading + (back ? 0 : Math.PI));
@@ -371,7 +371,8 @@ export class Camera {
     this.over = over;
     this.yaw = behind;
     // Wider with speed, and in good time: that is what makes 60 feel like 60 in a street.
-    this.fov = damp(this.fov, G.settings.fov + (still ? 15 * clamp((speed - 6) / 30, 0, 1) ** 0.8 : 0), 3, dt);
+    const gun = G.combat?.driveby?.on;
+    this.fov = damp(this.fov, G.settings.fov + (gun ? -12 : still ? 15 * clamp((speed - 6) / 30, 0, 1) ** 0.8 : 0), gun ? 8 : 3, dt);
     this.lens(this.fov);
     if (speed > 34 && still && this.quake.left <= 0) this.shake((speed - 34) * 0.004, 0.2);
   }

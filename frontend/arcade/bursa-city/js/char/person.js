@@ -375,8 +375,10 @@ export class Person {
       G.audio?.play?.(v.id === 'citybus' ? 'bus_doors' : 'door_open', { at: this.pos });
     }
     if (fast > 6) {
-      this.ragdoll({ x: vx * 0.85, y: 1, z: vz * 0.85 });
-      this.hurt((fast - 5) * 2.2, null);
+      // Whoever jumps on purpose rolls off some of it, and away from the car.
+      const s = this.isPlayer ? 0.62 : 0.85, side = this.isPlayer ? 2.6 * (Math.sign(v.local(to.x, to.z)[0]) || 1) : 0;
+      this.ragdoll({ x: vx * s + Math.cos(v.heading) * side, y: this.isPlayer ? 1.8 : 1, z: vz * s - Math.sin(v.heading) * side });
+      this.hurt(this.isPlayer ? Math.min(26, (fast - 6) * 1.5) : (fast - 5) * 2.2, null);
     }
     this.wait(0.5).then(() => {
       if (!v.gone && !v.bike) v.door(door, false);
@@ -526,12 +528,14 @@ export class Person {
       b.hidden = false;
       const { y, z } = this.place;
       this.across = this.across > 0.01 ? damp(this.across, 0, 6, dt) : 0;
-      const x = this.place.x * (1 - 2 * this.across);
+      // Half out of his own window to shoot.
+      const lean = this.isPlayer ? (G.combat?.driveby?.w ?? 0) : 0;
+      const x = this.place.x * (1 - 2 * this.across) + Math.sign(this.place.x) * lean * Math.max(0, v.width / 2 - 0.12 - Math.abs(this.place.x));
       const wheel = v.driver === this ? v.rim() : null;
       // The seat is moved up until the wheel is in reach.
       const up = (this.shift = wheel && !v.bike ? clamp(v.look.model.at.steer.z - z - 0.46, 0, 0.13) : 0);
       b.tilt = !wheel ? 0 : !v.bike ? 0.2 : v.spec.class === 'bicycle' ? 0.2 : 0;
-      return b.update(dt, this.pos, this.heading, { matrix: v.look.group.matrix, x, y, z: z + up, wheel, floor: this.floor, legs: this.legs - up, eyes: this.isPlayer && G.cam?.within });
+      return b.update(dt, this.pos, this.heading, { matrix: v.look.group.matrix, x, y: y + lean * 0.05, z: z + up, wheel, floor: this.floor, legs: this.legs - up, eyes: this.isPlayer && G.cam?.within });
     }
     if (this.busy?.ride) {
       if (this.busy.vehicle.gone || !this.busy.vehicle.look) return this.busy.in ? undefined : this.outside();

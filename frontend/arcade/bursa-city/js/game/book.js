@@ -17,6 +17,12 @@ export class Book {
     G.on('streetRaceEnd', (e) => e?.won && this.add('races'));
     G.on('enterVehicle', (e) => e.by === G.player && this.step('car'));
     G.on('stunt', () => this.step('jump'));
+    G.on('flight', () => this.step('fly'));
+    G.on('landing', (e) => {
+      this.add('flights');
+      if (e.metres) G.stunts?.record('glide', e.metres);
+    });
+    G.on('heist', plus('tills'));
     for (const type of ['load', 'newGame']) G.on(type, () => {
       this.pin?.remove();
       this.pin = this.shown = null;
@@ -48,6 +54,7 @@ export class Book {
     return {
       ...count, corners: foundNooks(G.world?.nooks, G.state.collected).length, jumps: G.stunts?.found ?? 0,
       stations: G.state.flags.visitedHubs?.length ?? 0, dares: Object.values(dares).filter((d) => d[1] > 0).length,
+      beads: G.beads?.found ?? 0, firms: G.business?.owned.length ?? 0,
     };
   }
   list() {
@@ -65,6 +72,10 @@ export class Book {
       dares: () => (G.dares?.list ?? DARES).filter((d) => !(dares[d.id]?.[1] > 0)).map((d) => ({ x: d.x, z: d.z, name: d.name })),
       stations: () => HUBS.filter((h) => !G.state.flags.visitedHubs?.includes(h)).map((h) => G.places[h]).filter(Boolean),
       teas: () => G.world.tables ?? [],
+      beads: () => G.beads.list.filter((b) => !got[b.id]).map((b) => ({ x: b.x, z: b.z, name: b.roof ? 'A blue bead, high up' : 'A blue bead' })),
+      flights: () => G.air.stands,
+      duty: () => G.duty.stands.filter((q) => q.spot && q.id !== 'taxi').map((q) => ({ ...q.spot, name: q.label })),
+      firms: () => G.business.spots.filter((q) => !G.business.owns(q.f.id)).map((q) => ({ x: q.x, z: q.z, name: q.f.name })),
     }[id]?.() ?? [];
     return list.reduce((best, q) => (!best || flat(q, p) < flat(best, p) ? q : best), null);
   }
@@ -97,7 +108,7 @@ export class Book {
     if (!step) return;
     if (this.shown !== step.id) {
       this.shown = step.id;
-      const at = step.id === 'jump' ? this.nearest('jumps') : G.places[step.at];
+      const at = step.id === 'jump' ? this.nearest('jumps') : step.id === 'fly' ? this.nearest('flights') : G.places[step.at];
       this.pin?.remove();
       this.pin = at ? G.map.blip({ x: at.x, z: at.z, color: '#efae63', label: step.name, category: 'jobs' }) : null;
     }

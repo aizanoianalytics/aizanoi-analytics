@@ -315,7 +315,7 @@ export class CarLife {
       if (v?.driver === p && Math.abs(v.speed) > 5) v.dirt = Math.min(0.95, v.dirt + (v.surface === 6 || v.surface === 9 || v.surface >= 11 ? 0.012 : (G.sky?.wet ?? 0) > 0.3 ? 0.004 : 0.0007));
     }
     const v = p.vehicle;
-    if (v && p.free && G.input.turn && v.id !== 'bicycle' && v.driver === p && G.time > this.wheelAt) {
+    if (v && p.free && G.input.turn && v.id !== 'bicycle' && !v.aircraft && v.driver === p && G.time > this.wheelAt) {
       this.wheelAt = G.time + 0.14;
       G.audio?.radio?.cycle?.(G.input.turn > 0 ? 1 : -1, v);
     }

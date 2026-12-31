@@ -419,6 +419,8 @@ export class Body {
       // A pistol nobody points at anything is held low.
       // The arms of somebody who shoves, without his bent back: level again.
       if (this.over === 'push') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.85 * this.overW);
+      // Hands on the toggles, high beside the head.
+      if (this.reach) for (const [b, k] of [[B.upperarm_l, 1], [B.upperarm_r, -1]]) P.turn(b, 0, 0, 1, k * 0.55 * this.overW);
       if (this.over === 'pistol_idle') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.7 * this.overW);
     } else if (!this.overOn) this.over = null;
     const a = this.action;
@@ -503,6 +505,13 @@ export class Body {
     if (this.overW > 0.01 && this.aimPitch) {
       P.turn(B.spine_02, 1, 0, 0, -this.aimPitch * 0.5 * this.overW);
       P.turn(B.spine_03, 1, 0, 0, -this.aimPitch * 0.5 * this.overW);
+    }
+    if (this.aimYaw && this.overW > 0.01) {
+      // Out of the seat: the back turns as far as it goes, the shoulders do the rest.
+      const k = this.aimYaw * this.overW;
+      P.turn(B.spine_01, 0, 1, 0, k * 0.28);
+      P.turn(B.spine_02, 0, 1, 0, k * 0.34);
+      P.turn(B.spine_03, 0, 1, 0, k * 0.38);
     }
     if (this.lean) P.turn(B.pelvis, 0, 0, 1, this.lean);
     if (this.tilt) P.turn(B.spine_01, 1, 0, 0, this.tilt);

@@ -10,7 +10,7 @@ const count = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 export const GOALS = [
   { id: 'corners', name: 'Corners of the city', how: 'Rooftops, courtyards and odd places. Only on foot.', marks: [3, 10, 24], pays: [750, 1500, 5000] },
   { id: 'jumps', name: 'Stunt jumps', how: 'Take the ramps at speed and land on the wheels.', marks: [3, 7, 14], pays: [750, 2000, 5000] },
-  { id: 'dares', name: 'Street challenges', how: 'Drive or walk into a purple ring. Any medal counts.', marks: [2, 5, 10], pays: [750, 1500, 4000] },
+  { id: 'dares', name: 'Street challenges', how: 'Drive or walk into a purple ring. Any medal counts. Five begin beside a paramotor or a helicopter.', marks: [2, 6, 15], pays: [750, 1500, 4000] },
   { id: 'fares', name: 'Fares carried', how: 'Take any taxi or minibus and press the interact key at the wheel.', marks: [3, 12, 30], pays: [500, 1500, 4000] },
   { id: 'people', name: 'Street encounters', how: 'Help, play or haggle when something happens on the pavement.', marks: [3, 8, 16], pays: [500, 1250, 3000] },
   { id: 'races', name: 'Races won at the lights', how: 'Sound the horn when the driver beside you revs his engine.', marks: [1, 3, 8], pays: [500, 1250, 3000] },
@@ -19,6 +19,11 @@ export const GOALS = [
   { id: 'goals', name: 'Street football goals', how: 'The children always need one more player.', marks: [1, 5, 15], pays: [250, 750, 2000] },
   { id: 'animals', name: 'Cats and dogs stroked', how: 'Walk up slowly.', marks: [2, 8, 20], pays: [250, 750, 2000] },
   { id: 'teas', name: 'Glasses of tea', how: 'Sit down at any tea table.', marks: [1, 5, 12], pays: [150, 500, 1500] },
+  { id: 'beads', name: 'Blue beads', how: 'They hang on roofs and in quiet corners. A paramotor finds the high ones.', marks: [10, 30, 60], pays: [500, 1500, 4000] },
+  { id: 'flights', name: 'Soft landings', how: 'By helicopter, paramotor or parachute, from high up and in one piece.', marks: [1, 5, 15], pays: [500, 1250, 3000] },
+  { id: 'duty', name: 'Calls answered', how: 'Take a police car, an ambulance or a courier scooter and press the interact key at the wheel.', marks: [3, 15, 40], pays: [500, 1500, 4000] },
+  { id: 'firms', name: 'Shares in the city', how: 'A gold ring stands before every business that is for sale.', marks: [1, 3, 7], pays: [500, 2000, 6000] },
+  { id: 'tills', name: 'Tills emptied', how: 'Point a gun over the counter. The police hear of it.', marks: [1, 3, 8], pays: [250, 1000, 3000] },
 ];
 /** For every last mark in the book. */
 export const WHOLE = 25000;
@@ -64,6 +69,7 @@ export function openBook(saved) {
 export const FIRST = [
   { id: 'car', name: 'Take a car', how: 'Stand beside any car and press the enter key.' },
   { id: 'jump', name: 'Fly off a ramp', how: 'A ramp is marked on your map. Take it at full speed.' },
+  { id: 'fly', name: 'Take off', how: 'A paramotor stands ready in the park. Run, and it lifts you.' },
   { id: 'bat', name: 'Buy a baseball bat', how: 'Pine Ridge Outdoor sells them, open until 23:00.', at: 'weapons' },
   { id: 'metro', name: 'Ride the BursaRay', how: 'Walk in at a station, pay at the gate, step aboard.', at: 'station_ata' },
   { id: 'garage', name: 'See Zafer at the garage', how: 'Paint, repairs, tuning. New paint shakes off the police.', at: 'garage' },
@@ -103,11 +109,42 @@ export const DARES = [
   { id: 'nilufer_slide', kind: 'drift', name: 'Nilüfer Sideways', x: 2380, z: 420, seconds: 60, marks: [40, 90, 160] },
   { id: 'karaman_dash', kind: 'dash', name: 'Forgot the Oven', x: 3200, z: 420, seconds: 90, marks: [1.45, 1.15, 0.95] },
   { id: 'stadium_skittles', kind: 'skittles', name: 'Stadium Skittles', x: 4080, z: 1010, seconds: 75, marks: [4, 8, 14] },
+  { id: 'sky_park', kind: 'sky', name: 'Over the Rooftops', stand: 'park', x: -109, z: 180, seconds: 180, marks: [1.65, 1.3, 1.08] },
+  { id: 'sky_konak', kind: 'sky', name: 'Laundry Line', stand: 'konak', x: 2450, z: 1700, seconds: 180, marks: [1.65, 1.3, 1.08] },
+  { id: 'sky_mihrapli', kind: 'sky', name: 'Stork’s Way Home', stand: 'mihrapli', x: 3630, z: 1330, seconds: 180, marks: [1.65, 1.3, 1.08] },
+  { id: 'pop_hill', kind: 'pop', name: 'Balloon Stall', stand: 'hill', x: 621, z: 162, seconds: 40, marks: [6, 11, 16] },
+  { id: 'pop_cali', kind: 'pop', name: 'Village Balloons', stand: 'cali', x: -3388, z: 5812, seconds: 40, marks: [6, 11, 16] },
 ];
 export const MEDALS = ['no medal', 'bronze', 'silver', 'gold'];
 export const DARE_PAY = [0, 300, 700, 1500];
 /** For a dash: seconds that bronze, silver and gold allow on a way of so many metres, at 6.6 m/s (the way as the map draws it; corners can be cut). */
 export const dashMarks = (dare, metres) => dare.marks.map((k) => Math.round((metres / 6.6) * k));
+/** The same for a way through the air, at 11.5 m/s and with the strapping on. */
+export const skyMarks = (dare, metres) => dare.marks.map((k) => Math.round((metres / 11.5) * k + 4));
+/**
+ * Rings in the air: a round of `n` that ends near where it began, over whatever stands in between.
+ * top(x, z): what is highest there; free(x, z): still within the city. Null when there is no such round.
+ */
+export function skyCourse(from, heading, top, free, n = 9, leg = 82) {
+  const rings = [];
+  const turn = (Math.PI * 2) / (n + 1);
+  const at = { x: from.x, z: from.z, h: heading, y: from.y + 4 };
+  let metres = 0;
+  for (let i = 0; i < n; i++) {
+    const x = at.x + Math.sin(at.h) * leg, z = at.z + Math.cos(at.h) * leg;
+    if (!free(x, z)) return null;
+    // As high as the houses on the way ask for, with some up and down of its own.
+    let least = 0;
+    for (let k = 0.25; k <= 1.2; k += 0.12) least = Math.max(least, top(at.x + (x - at.x) * k, at.z + (z - at.z) * k));
+    const wish = least + 13 + (i % 3 === 1 ? 9 : 0);
+    const y = clamp(wish, at.y - 16, at.y + 20);
+    if (y < least + 4) return null;
+    rings.push({ x, y, z, h: at.h });
+    metres += Math.hypot(leg, y - at.y);
+    Object.assign(at, { x, y, z, h: at.h + turn * (i % 2 ? 1.5 : 0.6) });
+  }
+  return { rings, metres };
+}
 /** 0 to 3. `marks` ascending counts, or falling seconds when `less`. */
 export const medal = (n, marks, less = false) => marks.filter((m) => (less ? n <= m : n >= m)).length;
 /** Only what is better than the medal of last time pays. */

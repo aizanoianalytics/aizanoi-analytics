@@ -1,6 +1,7 @@
 /** The city as data: height, surfaces, buildings, road graph, and everything one can bump into. */
 import { clamp } from '../core/g.js';
 import { inCity } from './bounds.js';
+import { Roofs } from './roofs.js';
 import { unpack } from './unpack.js';
 import { Plots } from './plots.js';
 import { LEVELS } from '../data/levels.js';
@@ -192,6 +193,7 @@ export class World {
   }
   /** The city is built, nobody paints on its surfaces any more: 82 MB become 18. */
   settle() {
+    this.roofs = new Roofs(this.buildings);
     this.blocks = new Blocks(this.surf, this.sw, this.sh);
     this.surf = null;
   }
@@ -236,6 +238,11 @@ export class World {
   height(x, z, y = 1e9) {
     const pit = this.pit?.(x, z) ?? 0;
     let best = this.terrain(x, z) + (pit > 0 ? 0.03 - pit : this.meta.lift[this.surface(x, z)] ?? 0.1);
+    // Only what is well above the street asks for a roof under its feet.
+    if (y - best > 4 && y < 1e8 && this.roofs) {
+      const h = this.roofs.height(x, z);
+      if (h > best && h <= y + 0.7) best = h;
+    }
     const over = this.raisedAt(x, z);
     if (!over) return best;
     for (const s of over.strips) {
