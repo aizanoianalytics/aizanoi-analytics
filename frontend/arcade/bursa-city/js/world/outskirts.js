@@ -5,6 +5,7 @@ import { patch } from '../gfx/shading.js';
 import { LAYER } from '../gfx/textures.js';
 import { along } from './data.js';
 import { inCity } from './bounds.js';
+import { ORDER } from './stream.js';
 
 const REACH = 600;
 const T = 480;
@@ -54,6 +55,7 @@ function show(group, geometry, mat, cast = false) {
   mesh.receiveShadow = true;
   mesh.castShadow = cast;
   mesh.matrixAutoUpdate = false;
+  mesh.renderOrder = ORDER[mat.userData.order] ?? 0;
   mesh.userData.range = 1500;
   (G.ranged ??= []).push(mesh);
   group.add(mesh);

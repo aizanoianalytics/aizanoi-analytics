@@ -36,7 +36,7 @@ export default {
     a.objective(`${name} · get ready`);
     await a.wait(2, 'countdown');
     G.audio?.ui?.('ok');
-    await a.trip(start, stops.map((at, i) => ({ at, text: `${name} · gate ${i + 1}/${stops.length}`, r: 7 })), { vehicle: v, speed, chime: true });
+    await a.trip(start, stops.map((at, i) => ({ at, text: `${name} · gate ${i + 1}/${stops.length}`, r: 7 })), { vehicle: v, speed, chime: true, ghost: name });
     await a.halt(v);
     return { reward: model === 'bicycle' ? 600 : 900, score: 1000 - Math.round(a.timed / a.par * 600), board: `${model}:${name}` };
   },

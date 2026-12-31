@@ -114,13 +114,12 @@ export class Sky {
       uniforms: this.uniforms,
       side: THREE.BackSide,
       depthWrite: false,
-      depthTest: false,
       vertexShader: 'varying vec3 vR; void main(){ vR = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }',
       fragmentShader: SKY,
     });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), this.material);
     this.dome.frustumCulled = false;
-    this.dome.renderOrder = -10;
+    this.dome.renderOrder = 5; // the last of the solid things (ORDER in world/stream.js): only where nothing else is
     s.add(this.dome);
     this.envScene = new THREE.Scene();
     const d2 = new THREE.Mesh(this.dome.geometry, this.material);
@@ -307,7 +306,7 @@ export class Sky {
     U.uSky.value.set(night, this.wet, this.snow, G.time);
     U.uLamp.value.set(smooth(0.03, -0.05, sinH - grey * 0.05), dark, this.flash, now.wind);
     this.lampsOn = U.uLamp.value.x > 0.4;
-    this.snowLine.value = [1100, 1150, 1500, 2000, 2350, 3000, 3000, 3000, 3000, 2500, 1900, 1400][this.month];
+    this.snowLine.value = [1000, 1050, 1350, 1700, 1980, 2420, 3000, 3000, 3000, 2350, 1750, 1250][this.month];
   }
 
   shadows() {
@@ -317,9 +316,10 @@ export class Sky {
     const every = ['low', 'medium'].includes(G.settings.quality);
     this.sun.shadow.autoUpdate = !every;
     if (every && G.frame % 2 === 0) this.sun.shadow.needsUpdate = true;
-    this.farAge = (this.farAge ?? 1e9) + 1;
+    this.farAge = (this.farAge ?? 1e9) + G.dt;
     const q = this.farPos;
-    if (!q || this.farAge > 90 || (q.x - p.x) ** 2 + (q.z - p.z) ** 2 > 900) {
+    // The sun goes a quarter of a degree a second: two and a half seconds shift the shadow of a house by a hand or two.
+    if (!q || this.farAge > 2.5 || (q.x - p.x) ** 2 + (q.z - p.z) ** 2 > 900) {
       place(this.far, this.lightDir, p, 350, 60);
       this.far.shadow.needsUpdate = true;
       this.farAge = 0;
@@ -331,7 +331,7 @@ export class Sky {
     this.envAge += dt;
     if (G.settings.quality === 'lowest') {
       // The last one would stand still while the day goes on.
-      if (!this.env) return;
+      if (!this.env || !G.post.lowered) return;
       this.env.dispose();
       this.env = G.scene.environment = null;
       this.envAge = 1e9;
@@ -354,6 +354,8 @@ float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33
 float nz(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
 float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++){ s += a * nz(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1; a *= .5; } return s; }
+/** Heaped like cauliflower: noise folded at its middle. */
+float heap(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++){ s += a * (1. - abs(2. * nz(p) - 1.)); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1; a *= .52; } return s; }
 void main(){
   vec3 r = normalize(vR); float y = max(r.y, 0.);
   vec3 c = mix(hor, zen, 1. - pow(1. - y, 3.4));
@@ -362,11 +364,13 @@ void main(){
   c += sun * (pow(d, 8.) * .035 * (1. + low * 2.) + pow(d, 90.) * .12) * step(-.12, disc.y);
   // clouds lie on a slightly curved layer
   vec2 q = r.xz / (y + .11) * .85 + move;
-  float n = fbm(q * 1.15), m = fbm(q * 2.9 + 11.);
-  float th = mix(.72, .2, cover); float cl = smoothstep(th, th + .24, n * .78 + m * .3) * smoothstep(.0, .14, r.y);
-  float lit = clamp((fbm((q + disc.xz * .09) * 1.15) - n) * -2.2 + .55, 0., 1.);
-  float thick = smoothstep(th + .1, th + .5, n);
-  vec3 cc = amb * mix(1.25, .62, thick * (.4 + .6 * cover)) + sun * mix(.3, .07, thick) * lit * (1. + 3. * pow(d, 14.)) * smoothstep(-.1, .06, disc.y);
+  float n = fbm(q * 1.35), m = heap(q * 2.6 + 11.), body = n * .74 + m * .34 - .05;
+  float th = mix(.72, .2, cover), soft = mix(.1, .24, smoothstep(.6, .95, cover)); float cl = smoothstep(th, th + soft, body) * smoothstep(.0, .14, r.y);
+  // Lit where it thins out towards the sun, grey underneath where it is thick.
+  float lit = clamp((fbm((q + disc.xz * .1) * 1.35) - n) * -2.4 + .5 + (m - .62) * 1.1, 0., 1.);
+  float thick = smoothstep(th + .05, th + .34, body);
+  vec3 cc = amb * mix(1.28, .6, thick * (.55 + .45 * cover)) + sun * mix(.36, .09, thick) * lit * (1. + 3. * pow(d, 14.)) * smoothstep(-.1, .06, disc.y);
+  cc += sun * (1. - smoothstep(th, th + soft * 1.6, body)) * pow(d, 9.) * .5 * step(-.05, disc.y); // its edge burns against the light
   cc += hor * .18; cc *= mix(1., .85, cover * thick);
   // At night only the town lights the clouds, from below.
   cc = mix(cc, cc * .3 + vec3(.9, .56, .3) * .03 * (.5 + .5 * exp(-y * 2.5)), uSky.x);

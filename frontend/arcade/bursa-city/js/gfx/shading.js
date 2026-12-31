@@ -5,6 +5,7 @@
  */
 import * as THREE from '../vendor/three.module.min.js';
 import { G } from '../core/g.js';
+import { still } from './release.js';
 
 const { ShaderChunk } = THREE;
 const v4 = (...a) => ({ value: new THREE.Vector4(...a) });
@@ -87,7 +88,7 @@ float bcAO = 1.;
 #ifdef USE_FOG
   vec3 bcN = normalize(normal * mat3(viewMatrix));
   #ifndef NO_WEATHER
-  {
+  if (uSky.y + uSky.z > 0.) { // dry and without snow: nothing to work out
     float up = smoothstep(.2, .85, bcN.y);
     float wet = uSky.y * (.35 + .65 * up);
     #ifdef PUDDLES
@@ -126,7 +127,11 @@ ShaderChunk.lights_fragment_begin =
 {
   getDirectionalLightInfo( directionalLights[ 0 ], directLight );
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
-  if (receiveShadow) {
+  if (receiveShadow && max(directLight.color.r, directLight.color.b) > 1e-4
+  #ifdef NO_BACKLIGHT
+    && dot(geometryNormal, directLight.direction) > 0.
+  #endif
+  ) {
     float bcS = 1.;
     vec3 c0 = vDirectionalShadowCoord[0].xyz / vDirectionalShadowCoord[0].w, c1 = vDirectionalShadowCoord[1].xyz / vDirectionalShadowCoord[1].w;
     vec2 e0 = abs(c0.xy - .5) * 2., e1 = abs(c1.xy - .5) * 2.;
@@ -141,7 +146,7 @@ ShaderChunk.lights_fragment_begin =
 #endif
 #ifdef USE_FOG
 #ifndef NO_LAMPS
-{
+if (uLamp.x > 0.) { // by day the lamps are out
   float bcH = vWPos.y - bcGround(vWPos.xz);
   vec3 lamp = texture2D(uLampMap, (vWPos.xz - uRect.xy) * uRect.zw).rgb;
   lamp *= lamp * 2.5 * uLamp.x * smoothstep(9.5, 2.5, bcH);
@@ -224,10 +229,16 @@ export function patch(material, { key, uniforms = {}, vertex = '', fragment = ''
     shader.vertexShader = apply(shader.vertexShader, vs, vertex);
     shader.fragmentShader = apply(shader.fragmentShader, fs, fragment);
   };
-  material.customProgramCacheKey = () => key;
+  // Two patches of the same text are one program, whatever they are called: each costs the driver a good part of a second.
+  const text = [vertex, fragment, ...Object.entries(vs).flat(), ...Object.entries(fs).flat()].join('\u0001');
+  if (!known.has(text)) known.set(text, key);
+  const name = known.get(text);
+  material.customProgramCacheKey = () => name;
   material.userData.uniforms = uniforms;
   return material;
 }
+/** Text of a patch and the first name it had. */
+const known = new Map();
 function apply(src, parts, head) {
   for (const name in parts) {
     const cut = name[0] === '-';
@@ -239,8 +250,10 @@ function apply(src, parts, head) {
   return head ? src.replace('void main() {', `${head}\nvoid main() {`) : src;
 }
 
-/** Puts an image made of square tiles (`cols` per row) into an array texture, optionally at reduced size. */
-export async function arrayTexture(url, size, { srgb = false, cols = 1, count } = {}) {
+/** Puts an image made of square tiles (`cols` per row) into an array texture, optionally at reduced size. `pack`: it may be
+ *  squeezed; not where four things that have nothing to do with each other share a point, or where a shader divides by the
+ *  coarse levels: there the rounding shows as coloured blotches. */
+export async function arrayTexture(url, size, { srgb = false, cols = 1, count, pack = false } = {}) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   const plain = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
@@ -250,8 +263,8 @@ export async function arrayTexture(url, size, { srgb = false, cols = 1, count } 
   const bytes = size * size * 4;
   const data = new Uint8Array(bytes * n);
   // A 2D canvas would premultiply and lose colour where alpha is 0, so a throw-away WebGL context reads the tiles.
-  const canvas = new OffscreenCanvas(1, 1);
-  const gl = canvas.getContext('webgl2');
+  // Safari draws only in 2D on a canvas outside the page before version 17: an ordinary one does the same.
+  const gl = new OffscreenCanvas(1, 1).getContext('webgl2') ?? document.createElement('canvas').getContext('webgl2');
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
@@ -279,6 +292,7 @@ export async function arrayTexture(url, size, { srgb = false, cols = 1, count } 
   t.generateMipmaps = true;
   t.anisotropy = /low/.test(G.settings?.quality) ? 2 : 8;
   t.onUpdate = () => (t.source.data.data = null);
+  if (pack) still.set(t, pack === true ? {} : pack);
   t.needsUpdate = true;
   return t;
 }
@@ -289,6 +303,7 @@ export async function texture(url, { srgb = true, repeat = false } = {}) {
   const t = await loader.loadAsync(url);
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  still.set(t, {});
   t.anisotropy = /low/.test(G.settings?.quality) ? 2 : 8;
   return t;
 }

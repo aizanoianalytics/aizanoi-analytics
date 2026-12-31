@@ -17,6 +17,12 @@ export class Book {
     G.on('streetRaceEnd', (e) => e?.won && this.add('races'));
     G.on('enterVehicle', (e) => e.by === G.player && this.step('car'));
     G.on('stunt', () => this.step('jump'));
+    G.on('flight', () => this.step('fly'));
+    G.on('landing', (e) => {
+      this.add('flights');
+      if (e.metres) G.stunts?.record('glide', e.metres);
+    });
+    G.on('heist', plus('tills'));
     for (const type of ['load', 'newGame']) G.on(type, () => {
       this.pin?.remove();
       this.pin = this.shown = null;
@@ -48,11 +54,12 @@ export class Book {
     return {
       ...count, corners: foundNooks(G.world?.nooks, G.state.collected).length, jumps: G.stunts?.found ?? 0,
       stations: G.state.flags.visitedHubs?.length ?? 0, dares: Object.values(dares).filter((d) => d[1] > 0).length,
+      beads: G.beads?.found ?? 0, streets: G.streetsbook?.whole ?? 0, firms: G.business?.owned.length ?? 0, radars: G.radars?.found ?? 0,
     };
   }
   list() {
     const counts = this.counts();
-    return { percent: percent(counts), goals: GOALS.map((g) => ({ ...g, ...line(g, counts[g.id]) })), first: FIRST.map((s) => ({ ...s, done: !!this.data.first[s.id] })) };
+    return { percent: percent(counts, this.data.paid), goals: GOALS.map((g) => ({ ...g, ...line(g, counts[g.id], this.data.paid[g.id]) })), first: FIRST.map((s) => ({ ...s, done: !!this.data.first[s.id] })) };
   }
   /** The nearest thing of a kind that is still to be found, for the pin on the map; a corner is only given away roughly. */
   nearest(id) {
@@ -65,6 +72,11 @@ export class Book {
       dares: () => (G.dares?.list ?? DARES).filter((d) => !(dares[d.id]?.[1] > 0)).map((d) => ({ x: d.x, z: d.z, name: d.name })),
       stations: () => HUBS.filter((h) => !G.state.flags.visitedHubs?.includes(h)).map((h) => G.places[h]).filter(Boolean),
       teas: () => G.world.tables ?? [],
+      beads: () => G.beads.list.filter((b) => !got[b.id]).map((b) => ({ x: b.x, z: b.z, name: b.roof ? 'A blue bead, high up' : 'A blue bead' })),
+      radars: () => G.radars.list.filter((r) => !G.radars.book[r.id]).map((r) => ({ x: r.x, z: r.z, name: r.name })),
+      flights: () => G.air.stands,
+      duty: () => G.duty.stands.filter((q) => q.spot && q.id !== 'taxi').map((q) => ({ ...q.spot, name: q.label })),
+      firms: () => G.business.spots.filter((q) => !G.business.owns(q.f.id)).map((q) => ({ x: q.x, z: q.z, name: q.f.name })),
     }[id]?.() ?? [];
     return list.reduce((best, q) => (!best || flat(q, p) < flat(best, p) ? q : best), null);
   }
@@ -92,18 +104,21 @@ export class Book {
   }
   /** Whoever began by roaming is told the next of the first steps, with a pin on the map, and now and then again. */
   lead() {
-    if (!this.roaming || G.missions.active || G.activities.active || G.police.level || G.fares?.on || G.dares?.on) return;
+    if (!this.roaming || G.missions.active || G.activities.active || G.police.level || G.fares?.on || G.dares?.on || G.air?.flying) return;
     const step = nextFirst(this.data.first);
     if (!step) return;
     if (this.shown !== step.id) {
       this.shown = step.id;
-      const at = step.id === 'jump' ? this.nearest('jumps') : G.places[step.at];
+      this.times = 0;
+      const at = step.id === 'jump' ? this.nearest('jumps') : step.id === 'fly' ? this.nearest('flights') : G.places[step.at];
       this.pin?.remove();
       this.pin = at ? G.map.blip({ x: at.x, z: at.z, color: '#efae63', label: step.name, category: 'jobs' }) : null;
     }
     // Hints of other kinds go first, and nobody is told twice in a minute.
     if (G.time < this.told || G.ui.helping || G.phone.shown || G.shops.active || G.cam.still) return;
-    this.told = G.time + 150;
+    // The pin on the map stays; words are for the first two times.
+    this.times = (this.times ?? 0) + 1;
+    this.told = G.time + (this.times < 2 ? 150 : 900);
     G.ui.help(`${step.name}: ${step.how[0].toLowerCase()}${step.how.slice(1)}`.replace('the enter key', G.input.label('enter')), 9);
   }
 
@@ -117,12 +132,12 @@ export class Book {
       const [level, pay] = mark;
       paid[g.id] = level;
       G.econ.add(pay, 'City Book');
-      G.ui.notify(`${g.name}: ${g.marks[level - 1]} · +${money(pay)}`, { title: `City Book · ${percent(counts)}%`, icon: 'star', seconds: 5 });
+      G.ui.notify(`${g.name}: ${g.marks[level - 1]} · +${money(pay)}`, { title: `City Book · ${percent(counts, this.data.paid)}%`, icon: 'star', seconds: 5 });
       G.audio?.ui?.('win');
       this.next = G.time + 4;
       return;
     }
-    if (!this.data.whole && percent(counts) >= 100) {
+    if (!this.data.whole && percent(counts, this.data.paid) >= 100) {
       this.data.whole = true;
       G.econ.add(WHOLE, 'The whole City Book');
       G.ui.banner('The whole city', `Every mark in the book · +${money(WHOLE)}`);

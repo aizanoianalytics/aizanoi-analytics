@@ -190,7 +190,7 @@ export class CarLights {
         const dz = eye.z - pos.z;
         const d2 = dx * dx + dz * dz + (eye.y - pos.y) ** 2;
         if (d2 >= 14400) continue;
-        const a = v.look.a;
+        const a = v.look.seen;
         const lit = a[8] > 0 || v.lights === true;
         const stop = a[9];
         const left = a[10];
@@ -300,7 +300,7 @@ export class CarLights {
   }
 
   beacon(v, fade, night, wet, distBoost) {
-    const t = v.look.a[14] || this.clock + v.uid;
+    const t = v.look.seen[14] || this.clock + v.uid;
     const pulse = (t * 10.4) % 1 >= 0.35 ? 1 : 0.28;
     const redSide = (t * 2.6) % 1 >= 0.5;
     const isAmb = v.id === 'ambulans';

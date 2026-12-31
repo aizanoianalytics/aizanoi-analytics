@@ -116,6 +116,18 @@
         "url": "https://github.com/Vheissu/emerald-bayou"
       },
       {
+        "name": "gridlock-traffic-simulation (a junction is kept free while there is no room behind it)",
+        "by": "DelilahG",
+        "licence": "MIT",
+        "url": "https://github.com/DelilahG/gridlock-traffic-simulation"
+      },
+      {
+        "name": "JakSim (how people keep to a side as they pass each other)",
+        "by": "0xNihilist",
+        "licence": "MIT",
+        "url": "https://github.com/alexandephilia/JakSim"
+      },
+      {
         "name": "coastline (race from a standstill, starred glass)",
         "by": "Neel Satyavolu",
         "licence": "MIT",
@@ -126,6 +138,12 @@
         "by": "Kelvinn212",
         "licence": "MIT",
         "url": "https://github.com/Kelvinn212/astra-highway"
+      },
+      {
+        "name": "gta7 (who plays which part in a chase)",
+        "by": "GTA 7: Grand Turbo Anarchy contributors",
+        "licence": "MIT",
+        "url": "https://github.com/Tengs-Fan/gta7"
       }
     ]
   },
@@ -1225,6 +1243,174 @@
         "by": "oneshotofficial",
         "licence": "CC0 1.0",
         "url": "https://freesound.org/people/oneshotofficial/sounds/616758"
+      },
+      {
+        "name": "Car Door",
+        "by": "jackthemurray",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/433585/"
+      },
+      {
+        "name": "Car_Door-open-close.aif",
+        "by": "nmscher",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/86232/"
+      },
+      {
+        "name": "Car Door open and close 2.wav",
+        "by": "NachtmahrTV",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/556691/"
+      },
+      {
+        "name": "Clank Car Crash Collision",
+        "by": "qubodup",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/151624/"
+      },
+      {
+        "name": "S022_Plastic_Impact_Mono.wav",
+        "by": "Pól",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/385940/"
+      },
+      {
+        "name": "Car Crash",
+        "by": "squareal",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/237375/"
+      },
+      {
+        "name": "metal_collision.wav",
+        "by": "RichieMcMullen",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/386798/"
+      },
+      {
+        "name": "Car Crash_EXT.wav",
+        "by": "PauliusI",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/346299/"
+      },
+      {
+        "name": "Car Crash (with Glass)",
+        "by": "magnuswaker",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/592388/"
+      },
+      {
+        "name": "S023_Metal_Rail_Scrape_Mono.wav",
+        "by": "Pól",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/385939/"
+      },
+      {
+        "name": "bottle break.wav",
+        "by": "DeezSoundzTho",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/407431/"
+      },
+      {
+        "name": "Hard Glass Break 2",
+        "by": "ElevatorFan2020",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/861043/"
+      },
+      {
+        "name": "Body fall_01.wav",
+        "by": "deleted_user_2104797",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/346695/"
+      },
+      {
+        "name": "Animal Dog Bark 01.wav",
+        "by": "abhisheky948",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/625498/"
+      },
+      {
+        "name": "Animal Dog Bark 08.wav",
+        "by": "abhisheky948",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/625497/"
+      },
+      {
+        "name": "Dogs bark and howl",
+        "by": "Weak_Hero",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/612856/"
+      },
+      {
+        "name": "Cat Meow1.wav",
+        "by": "steffcaffrey",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/262312/"
+      },
+      {
+        "name": "cat meow II",
+        "by": "tuberatanka",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/110010/"
+      },
+      {
+        "name": "catmeow1",
+        "by": "Yoyodaman234",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/156643/"
+      },
+      {
+        "name": "crow.wav",
+        "by": "nigelcoop",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/75162/"
+      },
+      {
+        "name": "Crows and other birds",
+        "by": "Breviceps",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/515290/"
+      },
+      {
+        "name": "Gull.wav",
+        "by": "nigelcoop",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/73497/"
+      },
+      {
+        "name": "gear select.wav",
+        "by": "greatsoundstube",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/629324/"
+      },
+      {
+        "name": "hammering 2.wav",
+        "by": "cognito perceptu",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/17012/"
+      },
+      {
+        "name": "car horn.wav",
+        "by": "keweldog",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/182474/"
+      },
+      {
+        "name": "Car Horn Honk.wav",
+        "by": "DeVern",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/349922/"
+      },
+      {
+        "name": "Helicopter Loop.flac",
+        "by": "qubodup",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/187678/"
+      },
+      {
+        "name": "15_Tram passing by.wav",
+        "by": "16HPanskaWillheimova_Sara",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/497560/"
       }
     ]
   }

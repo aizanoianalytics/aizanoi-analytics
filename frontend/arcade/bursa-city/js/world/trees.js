@@ -290,7 +290,7 @@ const sway = (power) => `
 const UNI = 'uniform vec4 uSky; uniform vec4 uLamp;';
 
 /** The painted leaves are greener than any real crown. */
-const TONE = 'diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))), diffuseColor.rgb, .74) * vec3(1.04, .97, 1.);';
+const TONE = 'diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))), diffuseColor.rgb, .77) * vec3(1.03, .97, .98);';
 
 const SHED = 'uniform vec4 uLeaf; uniform vec4 uClear; uniform sampler2D uTwig; varying float vPhase; varying float vSwap;';
 
@@ -325,6 +325,8 @@ ${evergreen ? 'diffuseColor.rgb *= 1.8;' : 'if (vPhase < 1.5) diffuseColor.rgb *
       '-normal_fragment_begin': 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;',
       lights_fragment_end: `
 { // light shining through the leaves
+  // Leaves take light from every side: less glare on the sunny half, less night on the other.
+  reflectedLight.directDiffuse *= .8; reflectedLight.indirectDiffuse *= vec3(1.24, 1.24, 1.08);
   float through = pow(saturate(dot(-geometryViewDir, normalize((viewMatrix * vec4(uSunDir.xyz, 0.)).xyz))), 3.);
   #if NUM_DIR_LIGHTS > 0
   reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * vec3(1.08, 1.08, .6) * (.04 + .24 * through) * vColor.g * RECIPROCAL_PI;

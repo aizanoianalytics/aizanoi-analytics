@@ -42,7 +42,8 @@ export function overpass(world, k, mats, f, st) {
             const [x, z] = f.along(o, lat);
             return [x, f.y(o), z];
           };
-          world.walks.push([low(0, side * 2), low(end * (WELL - 2), side * 2.7), low(foot + end, side * 2.4), low(foot + end, 0), low(foot, 0), up(end * WELL), mid]);
+          // Through the middle of the turnstiles at 7.4, not across their corner.
+          world.walks.push([low(0, side * 2), low(end * (WELL - 2), side * 2.7), low(foot + end, side * 2.4), low(foot + end, 0), low(foot, 0), up(end * WELL), up(end * 9.2), up(end * 5.4), mid]);
         }
       const station = world.stations.find((s) => s.id === st.id);
       station.stairs = landings;

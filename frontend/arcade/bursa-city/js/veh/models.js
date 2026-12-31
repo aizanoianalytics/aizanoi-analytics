@@ -5,6 +5,8 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G } from '../core/g.js';
 import { patch } from '../gfx/shading.js';
+import { unglb } from '../gfx/unglb.js';
+import { still } from '../gfx/release.js';
 import { signs, liveryCell, plateCell, boardCell, parkedPlateGlsl } from './signs.js';
 
 export const DATA_SLOTS = 3;
@@ -191,6 +193,7 @@ function skins() {
   skinMap.colorSpace = THREE.SRGBColorSpace;
   skinMap.flipY = false;
   skinMap.anisotropy = 4;
+  still.set(skinMap, { opaque: true });
   return skinMap;
 }
 
@@ -443,18 +446,30 @@ export const Models = {
     }
     return m.floorY;
   },
+  /** Sends for the files. Called while the city is still being built, so that nobody waits for them afterwards. */
+  fetch() {
+    return (this.files ??= fetch(new URL('index.json', dir))
+      .then((r) => r.json())
+      .then((index) => Object.entries(index).map(([id, about]) => {
+        const file = fetch(new URL(`${id}.glb`, dir)).then(async (r) => {
+          if (!r.ok) throw new Error(`${id}: ${r.status}`);
+          return unglb(await r.arrayBuffer());
+        });
+        file.catch(() => {}); // whoever awaits it below hears of it
+        return [id, about, file];
+      })));
+  },
   async load(progress = () => {}) {
-    const index = await fetch(new URL('index.json', dir)).then((r) => r.json());
-    const ids = Object.keys(index);
+    const files = await this.fetch();
+    const ids = files.map(([id]) => id);
     let done = 0;
     await Promise.all(
-      ids.map(async (id) => {
-        const r = await fetch(new URL(`${id}.glb`, dir));
-        if (!r.ok) throw new Error(`${id}: ${r.status}`);
-        this.list[id] = build(id, index[id], readGlb(await r.arrayBuffer()));
+      files.map(async ([id, about, file]) => {
+        this.list[id] = build(id, about, readGlb(await file));
         progress(++done / ids.length);
       }),
     );
+    this.files = null;
     const make = () => {
       const pair = [carMaterial(false), carMaterial(true)];
       for (const m of pair) {
@@ -515,6 +530,7 @@ function build(id, index, nodes) {
     steerAxis: steer ? new THREE.Vector3(0, 0, 1).transformDirection(steer.m) : null,
     rim: steer?.prims.length ? rimOf(steer) : null,
     has: (n) => names.includes(n),
+    apron: names.includes('bumper_f'),
     optional: names.filter((n) => EXTRA.has(n)),
     slots: DATA_SLOTS + names.length,
   };
@@ -528,6 +544,8 @@ class Parts extends THREE.Skeleton {
     for (let i = 0; i < n; i++) new THREE.Matrix4().toArray(this.boneMatrices, i * 16);
   }
   update() {
+    if (!this.fresh) return;
+    this.fresh = false;
     if (this.boneTexture) this.boneTexture.needsUpdate = true;
   }
 }
@@ -549,6 +567,9 @@ export class Look {
       s.matrixAutoUpdate = false;
       s.castShadow = cast;
       s.receiveShadow = true;
+      // The coarse shadow map stands still for seconds: whoever drives would leave his shadow behind on the road.
+      s.onBeforeShadow = (r, o, c, light, geo) => this.moving && light === G.sky.far.shadow.camera && geo.setDrawRange(0, 0);
+      s.onAfterShadow = (r, o, c, light, geo) => geo.setDrawRange(0, Infinity);
       this.group.add(s);
       return s;
     };
@@ -561,6 +582,12 @@ export class Look {
   }
   /** The matrices. Never keep a reference: three swaps the array for a larger one at the first draw. */
   get a() {
+    // Whoever asks for them writes in them: only then they go to the graphics card again.
+    this.parts.fresh = true;
+    return this.parts.boneMatrices;
+  }
+  /** The same to read only. */
+  get seen() {
     return this.parts.boneMatrices;
   }
   /** Picks the model for a distance; true while the full one is drawn. */
@@ -573,15 +600,19 @@ export class Look {
   }
   /** Column c (0–3) of data slot s. */
   data(s, c, x, y, z, w) {
-    const o = s * 16 + c * 4;
-    this.a[o] = x;
-    this.a[o + 1] = y;
-    this.a[o + 2] = z;
-    this.a[o + 3] = w;
+    const o = s * 16 + c * 4, { a } = this;
+    a[o] = x;
+    a[o + 1] = y;
+    a[o + 2] = z;
+    a[o + 3] = w;
   }
   set(name, matrix) {
     const i = this.model.names.indexOf(name);
     if (i >= 0) matrix.toArray(this.a, (DATA_SLOTS + i) * 16);
+  }
+  /** The same by the number of the part. */
+  put(i, matrix) {
+    matrix.toArray(this.a, (DATA_SLOTS + i) * 16);
   }
   show(name, yes) {
     const i = this.model.names.indexOf(name);

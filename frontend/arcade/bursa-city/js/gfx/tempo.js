@@ -16,6 +16,8 @@ export function firstQuality({ coarse = false, memory, cores, gpu = '' } = {}) {
 }
 
 const LOW = 0.55;
+/** Longer than this, and a screen of sixty pictures a second does not get them all; for that alone up to this much is given up. */
+const AIM = 18.4, GOOD = 0.72;
 const FEWER = { high: 'medium', medium: 'low', low: 'lowest' };
 
 /** Watches how long frames take. `step` answers null or what is to be drawn with from now on: {auto, quality}. */
@@ -32,6 +34,10 @@ export class Tempo {
     this.wait = 1;
     this.rose = -1e9;
     this.first = null;
+    /** how long it has been just short of smooth, what was tried against it, and whether pixels are not the reason */
+    this.drag = 0;
+    this.trial = null;
+    this.stuck = false;
   }
 
   step(ms, quality, picked = false) {
@@ -49,7 +55,33 @@ export class Tempo {
       this.rose = this.time;
       return { auto: this.auto, quality };
     }
-    return null;
+    return this.smoother(ms, quality);
+  }
+
+  /** Fast enough to play, too slow for sixty a second: fewer pixels, if they are what takes the time. */
+  smoother(ms, quality) {
+    if (this.stuck) return null;
+    if (this.ms <= AIM || this.ms > this.limit) {
+      this.drag = Math.max(0, this.drag - ms * 0.5);
+      if (this.ms <= AIM && !this.drag) this.trial = null;
+      return null;
+    }
+    this.drag += ms;
+    if (this.drag < 3500) return null;
+    this.drag = 0;
+    const { trial } = this;
+    if (trial && this.ms > trial.ms * 0.96) {
+      // Nothing gained: the processor is the slow one, or the screen shows no more. The pixels come back for good.
+      this.stuck = true;
+      this.trial = null;
+      this.auto = trial.auto;
+      return { auto: this.auto, quality };
+    }
+    if (this.auto <= GOOD) return null;
+    if (this.time - this.rose < 20000) this.wait = Math.min(16, this.wait * 2);
+    this.trial = { auto: this.auto, ms: this.ms };
+    this.auto = Math.max(GOOD, this.auto - 0.1);
+    return { auto: this.auto, quality };
   }
 
   less(quality, picked, crawl) {

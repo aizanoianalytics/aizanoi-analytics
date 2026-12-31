@@ -1,16 +1,18 @@
 /** The city as data: height, surfaces, buildings, road graph, and everything one can bump into. */
 import { clamp } from '../core/g.js';
 import { inCity } from './bounds.js';
+import { Roofs } from './roofs.js';
 import { unpack } from './unpack.js';
+import { Plots } from './plots.js';
 import { LEVELS } from '../data/levels.js';
 import { storeys } from './liferules.js';
 import { Blocks, firstBytes } from './blocks.js';
 
-const get = async (name, kind = 'arrayBuffer') => {
+const get = async (name, kind = 'arrayBuffer', packed = true) => {
   const r = await fetch(new URL(`../../data/world/${name}`, import.meta.url));
   if (!r.ok) throw new Error(`${name}: ${r.status}`);
   const data = await r[kind]();
-  return kind === 'arrayBuffer' ? unpack(data) : data;
+  return kind === 'arrayBuffer' && packed ? unpack(data) : data;
 };
 
 /** The surface pictures unpacked by a worker, or null where there is none. */
@@ -36,18 +38,27 @@ const STOREY = {
   station: 4.2, canopy: 3.6, grand: 4.4, construction: 3,
 };
 
+/** Where the title and a new game begin. */
+const START = [-40, 330];
 /** The end of a route, beside the numbered junctions. */
 const GOAL = -2;
 
 export class World {
   async load(progress = () => {}) {
-    const names = ['terrain.bin', 'ground.bin', 'roofs.bin', 'kerbs.bin', 'horizon.bin'];
+    const names = ['terrain.bin', 'roofs.bin', 'kerbs.bin', 'horizon.bin'];
     let done = 0;
     const tick = (v) => (progress(++done / 9), v);
     // The surface takes longest: it is unpacked while the rest still comes in.
     const plan = get('world.json', 'json').then(tick);
     const surface = plan.then(({ meta }) => this.readSurface(meta));
     surface.catch(() => {});
+    // Of the ground only what the first pictures show; the rest comes in while the game runs.
+    const ground = plan.then(async ({ meta }) => {
+      this.plots = await new Plots((n) => get(n, 'arrayBuffer', false), { x0: meta.rect[0], z0: meta.rect[1], tile: meta.tile }).open();
+      await this.plots.near(START[0], START[1], 700);
+      tick();
+    });
+    ground.catch(() => {});
     const [meta, buildings, beyond, ...bins] = await Promise.all([
       plan,
       get('buildings.json', 'json').then(tick),
@@ -56,7 +67,7 @@ export class World {
     ]);
     Object.assign(this, meta);
     this.beyond = beyond;
-    [this.terrainBin, this.groundBin, this.roofsBin, this.kerbsBin, this.horizonBin] = bins;
+    [this.terrainBin, this.roofsBin, this.kerbsBin, this.horizonBin] = bins;
     const m = this.meta;
     m.lift[SURF.walk] = 0.18; // the kerb height the building rules ask for; the survey has 14 cm
     [this.x0, this.z0, this.x1, this.z1] = m.rect;
@@ -67,6 +78,7 @@ export class World {
     this.H = Float32Array.from(cm, (v) => v / 100);
     this.level(4245.1, 1091.6, 78, 100);
     await surface.then(tick);
+    await ground;
     this.readBuildings(buildings);
     this.solid = new Solid(this);
     this.readGraph();
@@ -179,8 +191,13 @@ export class World {
     const j = Math.floor(z - this.z0);
     return i < 0 || j < 0 || i >= this.sw || j >= this.sh ? SURF.yard : this.surf ? this.surf[j * this.sw + i] : this.blocks.get(i, j);
   }
+  /** Can there be a house round this point? The map of surfaces knows for sure where there is none, and at once. */
+  built(x, z) {
+    return this.surface(x, z) === SURF.building || this.surface(x - 1, z) === SURF.building || this.surface(x + 1, z) === SURF.building || this.surface(x, z - 1) === SURF.building || this.surface(x, z + 1) === SURF.building;
+  }
   /** The city is built, nobody paints on its surfaces any more: 82 MB become 18. */
   settle() {
+    this.roofs = new Roofs(this.buildings);
     this.blocks = new Blocks(this.surf, this.sw, this.sh);
     this.surf = null;
   }
@@ -225,6 +242,11 @@ export class World {
   height(x, z, y = 1e9) {
     const pit = this.pit?.(x, z) ?? 0;
     let best = this.terrain(x, z) + (pit > 0 ? 0.03 - pit : this.meta.lift[this.surface(x, z)] ?? 0.1);
+    // Only what is well above the street asks for a roof under its feet.
+    if (y - best > 4 && y < 1e8 && this.roofs) {
+      const h = this.roofs.height(x, z);
+      if (h > best && h <= y + 0.7) best = h;
+    }
     const over = this.raisedAt(x, z);
     if (!over) return best;
     for (const s of over.strips) {
@@ -640,6 +662,8 @@ export class Solid {
     this.cells = new Map();
     this.segs = [];
     this.posts = [];
+    /** goes up with every wall put up or taken away: whoever keeps a list looks again then */
+    this.count = 0;
     for (const b of world.buildings) {
       if (b.style === 'canopy' || b.own) continue;
       for (let i = 0; i < b.n; i++) {
@@ -661,6 +685,7 @@ export class Solid {
     if (L < 0.02) return null;
     const s = { ax, az, bx, bz, L, tx: (bx - ax) / L, tz: (bz - az) / L, y0, y1, ref };
     this.segs.push(s);
+    this.count++;
     const n = Math.ceil(L / 4);
     let last;
     for (let i = 0; i <= n; i++) {
@@ -676,6 +701,7 @@ export class Solid {
   /** Takes walls away again. */
   drop(segs) {
     const gone = new Set(segs);
+    this.count++;
     this.segs = this.segs.filter((s) => !gone.has(s));
     for (const s of segs)
       for (let i = 0, n = Math.ceil(s.L / 4); i <= n; i++) {
@@ -686,6 +712,7 @@ export class Solid {
   addPost(x, z, r, y0, y1, ref = null, handle = null) {
     const p = { x, z, r, y0, y1, ref, handle, gone: false };
     this.posts.push(p);
+    this.count++;
     this.cell(this.key(x, z)).posts.push(p);
     return p;
   }
@@ -701,6 +728,52 @@ export class Solid {
         if (!c) continue;
         if (seg) for (const s of c.segs) seg(s);
         if (post) for (const p of c.posts) if (!p.gone) post(p);
+      }
+  }
+  /**
+   * How much room there is round a point, `r` at the most: metres to the nearest wall or post between the heights `low` and
+   * `top`, bushes left out, posts that lie on the ground at the moment not.
+   */
+  room(x, z, r, low, top) {
+    let best = r * r;
+    const i1 = Math.floor((x + r + 8000) / 10);
+    const j0 = Math.floor((z - r + 8000) / 10);
+    const j1 = Math.floor((z + r + 8000) / 10);
+    for (let i = Math.floor((x - r + 8000) / 10); i <= i1; i++)
+      for (let j = j0; j <= j1; j++) {
+        const c = this.cells.get(i * 4096 + j);
+        if (!c) continue;
+        for (const s of c.segs) {
+          if (s.y1 < low || s.y0 > top) continue;
+          const t = clamp((x - s.ax) * s.tx + (z - s.az) * s.tz, 0, s.L);
+          const d = (x - s.ax - s.tx * t) ** 2 + (z - s.az - s.tz * t) ** 2;
+          if (d < best) best = d;
+        }
+        for (const p of c.posts) {
+          if (p.y1 < low || p.y0 > top || p.ref === 'bush') continue;
+          const d = Math.max(0, Math.sqrt((x - p.x) ** 2 + (z - p.z) ** 2) - p.r) ** 2;
+          if (d < best) best = d;
+        }
+      }
+    return Math.sqrt(best);
+  }
+  /** Lists walls and posts within `r` that stand between the heights `low` and `top`. */
+  reach(x, z, r, low, top, segs, posts) {
+    segs.length = posts.length = 0;
+    const rr = r * r;
+    const i1 = Math.floor((x + r + 8000) / 10);
+    const j0 = Math.floor((z - r + 8000) / 10);
+    const j1 = Math.floor((z + r + 8000) / 10);
+    for (let i = Math.floor((x - r + 8000) / 10); i <= i1; i++)
+      for (let j = j0; j <= j1; j++) {
+        const c = this.cells.get(i * 4096 + j);
+        if (!c) continue;
+        for (const s of c.segs) {
+          if (s.y1 < low || s.y0 > top) continue;
+          const t = clamp((x - s.ax) * s.tx + (z - s.az) * s.tz, 0, s.L);
+          if ((x - s.ax - s.tx * t) ** 2 + (z - s.az - s.tz * t) ** 2 < rr && !segs.includes(s)) segs.push(s);
+        }
+        for (const p of c.posts) if (!(p.y1 < low || p.y0 > top) && (x - p.x) ** 2 + (z - p.z) ** 2 < (r + p.r) ** 2) posts.push(p);
       }
   }
   /**

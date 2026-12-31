@@ -12,8 +12,9 @@ import play from './encounters/play.js';
 import trade from './encounters/trade.js';
 import road from './encounters/road.js';
 import feast from './encounters/feast.js';
+import legends from './encounters/legends.js';
 
-export const KINDS = [...street, ...play, ...trade, ...road, ...feast];
+export const KINDS = [...street, ...play, ...trade, ...road, ...feast, ...legends];
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Encounters {

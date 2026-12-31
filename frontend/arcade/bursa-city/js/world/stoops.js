@@ -61,6 +61,7 @@ function runs(world, ground) {
     list.push({ ...o, nx, nz, tx, tz, a: s - o.w / 2, e: s + o.w / 2, drop: o.y - Math.min(...g) });
   };
   for (const d of world.doors) put({ x: d.x, y: d.y, z: d.z, heading: d.heading, b: d.b, w: 1.7, door: true });
+  for (const d of world.porches ?? []) put({ ...d, w: 2.8, door: true });
   for (const s of world.shops) put({ x: s.x, y: s.y, z: s.z, heading: s.heading, b: s.b, w: s.w, shop: s });
   const out = [];
   for (const list of walls.values()) {

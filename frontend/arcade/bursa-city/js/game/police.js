@@ -1,10 +1,16 @@
-import { G, clamp, money } from '../core/g.js';
+import { G, clamp, money, pick } from '../core/g.js';
+import { policeOf } from '../core/comfort.js';
 import { along, SURF } from '../world/data.js';
 import { signalState } from '../world/dressing.js';
 import { LIMIT } from '../veh/lanes.js';
 import { inCity } from '../world/bounds.js';
-import { CALL, CALLOUT, CRIMES, FORGET, LIGHT_BUMP, PATIENCE, SPAWN, STARS, TRAFFIC, arrestSeconds, arrestTick, breath, carsFor, chaseSpeed, confiscated, dropAfter, fineFor, hidingPace, officerPace, report, sightRange } from './law.js';
+import { CALL, CALLOUT, CRIMES, FORGET, HOT, LIGHT_BUMP, PATIENCE, SPAWN, STARS, TIP, TIPS, TRAFFIC, WARM, arrestSeconds, arrestTick, breath, carsFor, chaseSpeed, confiscated, dropAfter, fineFor, compass, hidingPace, hue, looksAt, officerPace, reinforce, report, searchSpeed, sightRange } from './law.js';
+import { PARTS_FROM, PUSH, RAM_REST, TRUCE, share, station, turnsRound } from './tactics.js';
+import { HeliLook } from '../veh/heli.js';
 
+/** What comes of an offence that lights no star yet, in turn: only the first one is told how it works. */
+const LET_OFF = ['Once more soon and the police will come.', 'A patrol has been told to look out.', 'Somebody wrote it down.', 'The officer sighs and turns a page.'];
+const CALLERS = ['Police? I need to report something.', 'Hello, police? You have to see this.', 'Yes, police, please. He is still here!', 'Police? No, I will not hold the line.', 'Good day, I would like to complain about somebody.'];
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const live = (p) => p?.pos && !p.gone && (p.health ?? 100) > 0;
 const point = (p) => p.vehicle?.pos ?? p.pos;
@@ -59,12 +65,14 @@ export class Police {
       G.on('shot', ({ by, at }) => { if (fromPlayer(by)) this.report('shot', { at }); }),
       G.on('rammed', ({ by, vehicle, speed = 0 }) => {
         if (!fromPlayer(by)) return;
+        if (this.touched(vehicle)) return;
         if (speed >= LIGHT_BUMP) this.report('collision', { at: vehicle.pos });
         else if (!this.level && this.witnesses(vehicle.pos, .65, 40).length) this.scold('Careful there! Mind the other cars.');
       }),
       G.on('explosion', ({ by, at, vehicle }) => {
         if (fromPlayer(by) || G.player?.vehicle === vehicle) this.report('explosion', { at });
       }),
+      G.on('bang', ({ by, at }) => { if (fromPlayer(by)) this.report('bang', { at }); }),
       G.on('enterVehicle', (e) => this.enter(e)),
       G.on('vehicleTheft', ({ vehicle }) => this.report('theft', { at: vehicle?.pos })),
       G.on('trespass', ({ at } = {}) => this.report('trespass', { at })),
@@ -75,10 +83,136 @@ export class Police {
     ];
   }
 
+  /** One of the units and the player's car touched: whoever leaned on him has what he wanted, and all keep off for a while. */
+  touched(car) {
+    const u = this.cars.find((q) => q.car === car);
+    const ride = G.player?.vehicle;
+    if (!u || !ride || this.level < PARTS_FROM) return false;
+    if (this.clock < (this.ramRest ?? 0) && !u.leans) return u.part != null;
+    this.ramRest = this.clock + RAM_REST[this.level];
+    if (u.leans && !ride.bike && ride.onGround) {
+      // At the rear wheel: the tail goes away from the push. Steering into it catches the car.
+      const [side] = ride.local(car.pos.x, car.pos.z);
+      if (ride.arc) ride.arc.shove = Math.sign(side) * PUSH;
+      G.cam?.shake?.(0.2, 0.25);
+      u.leans = false;
+      u.mind.lean = 0;
+    }
+    return u.part != null;
+  }
+
+  /** His car burns, or he has just jumped out of it: even the police step back. */
+  peace(p) {
+    const v = p.vehicle;
+    if (v?.burning) {
+      if (!(this.truce > this.clock)) {
+        this.wordAt = this.clock + 9;
+        G.ui?.subtitle?.('Dispatch', 'Get back, all of you! That car is going to blow!', 3);
+      }
+      this.truce = this.clock + TRUCE;
+    }
+    return this.truce > this.clock;
+  }
+
+  /** Who does what among the cars behind a player at the wheel, ten times a second. */
+  parts(p, at, seen, dt) {
+    if ((this.partsIn = (this.partsIn ?? 0) - dt) > 0) return;
+    const step = 0.1 - this.partsIn;
+    this.partsIn = 0.1;
+    const ride = p.vehicle;
+    const speed = ride ? Math.hypot(ride.vx, ride.vz) : 0;
+    const on = !this.peace(p) && seen && ride && !ride.aircraft && speed > 5 && this.level >= PARTS_FROM;
+    const out = this.cars.filter((u) => !u.foot && live(u.car));
+    if (!on) {
+      for (const u of out) if (u.part) this.unpart(u);
+      return;
+    }
+    const [fx, fz] = [ride.vx / speed, ride.vz / speed];
+    const look = out.map((u) => {
+      const [dx, dz] = [u.car.pos.x - at.x, u.car.pos.z - at.z];
+      return { u, d: Math.hypot(dx, dz), along: dx * fx + dz * fz, side: dx * fz - dz * fx, facing: Math.sin(u.car.heading) * fx + Math.cos(u.car.heading) * fz, role: u.part };
+    });
+    const list = share(look, this.level);
+    const rest = this.clock < (this.ramRest ?? 0);
+    const crowd = look.some((q) => q.d < 11 && Math.abs(q.along) < 6);
+    const near = G.world.nearestRoad(at.x, at.z);
+    const room = !!near && near.road.width > 6.5;
+    look.forEach((q, i) => {
+      const { u } = q;
+      const { car } = u;
+      const part = list[i];
+      if (u.spin) return;
+      if (!part || car.pilot?.reverse) {
+        if (u.part) this.unpart(u);
+        return;
+      }
+      const own = Math.abs(car.speed);
+      if (turnsRound(q, own, { speed }) && this.clock > (u.spun ?? 0) && Math.abs(Math.abs(car.pos.y) - Math.abs(at.y ?? car.pos.y)) < 4 && this.swing(u)) return;
+      const mind = (u.mind ??= {});
+      mind.crowd = crowd;
+      const want = station(part, q, { speed, length: ride.length }, mind, { now: this.clock, dt: step, level: this.level, rest, room });
+      u.leans = !!want.lean || !!want.nudge;
+      // Two bodies rubbing along each other are no blow the engine would report: the push is felt as soon as they touch.
+      if (want.lean && q.along < 0.5 && q.along > -ride.length && Math.abs(q.side) < (car.width + ride.width) / 2 + 0.12) this.touched(car);
+      if (!u.goal) {
+        const goal = (u.goal = { station: true, id: 'station', length: 0, ride, pos: new G.THREE.Vector3(), get vx() { return this.ride.vx; }, get vz() { return this.ride.vz; } });
+        goal.pos.copy(car.pos);
+      }
+      u.goal.ride = ride;
+      u.goal.pos.set(at.x + fx * want.ahead + fz * want.side, at.y ?? car.pos.y, at.z + fz * want.ahead - fx * want.side);
+      const top = chaseSpeed(this.level) + (part === 'flank' || part === 'lead' ? 3 : 1);
+      if (u.part !== part || car.pilot?.target !== u.goal) {
+        u.part = part;
+        u.phase = 'part';
+        car.drive({ target: u.goal, style: 'chase', speed: clamp(want.speed, 3, top) });
+      }
+      car.pilot.max = clamp(want.speed, 3, top);
+    });
+  }
+  unpart(u) {
+    u.part = null;
+    u.leans = false;
+    u.phase = '';
+    u.next = 0;
+  }
+  /** Round on the handbrake, if there is room for it. */
+  swing(u) {
+    const { car } = u;
+    u.spun = this.clock + 6;
+    if (car.length > 5.2) return false;
+    for (let a = 0; a < 6.2; a += 0.79) if (G.world.solid.ray(car.pos.x, car.pos.y + 0.6, car.pos.z, Math.sin(a), Math.cos(a), 3.1) < 3) return false;
+    let free = true;
+    G.vehicles.around?.(car.pos.x, car.pos.z, 7, (o) => { if (Math.hypot(o.x - car.pos.x, o.z - car.pos.z) < 4.6) free = false; });
+    if (!free) return false;
+    const at = point(G.player);
+    const h = Math.atan2(at.x - car.pos.x, at.z - car.pos.z);
+    u.spin = { left: 1.25, dir: Math.sin(h - car.heading) >= 0 ? 1 : -1, turned: 0 };
+    u.part = null;
+    car.pilot = null;
+    G.audio?.play?.('handbrake', { at: car.pos });
+    return true;
+  }
+  /** One frame of it. */
+  swinging(u, dt) {
+    const s = u.spin;
+    const { car } = u;
+    s.left -= dt;
+    car.w = s.dir * 3 * Math.min(1, s.left * 4 + 0.3);
+    s.turned += Math.abs(car.w) * dt;
+    Object.assign(car.control, { throttle: 0, brake: 0.25, hand: true, steer: -s.dir });
+    if (s.left > 0 && s.turned < 2.9) return;
+    u.spin = null;
+    car.w = 0;
+    car.control.hand = false;
+    u.phase = '';
+    u.next = 0;
+  }
+
   resetSearch() {
     this.searching = this.evading = false;
     this.losing = this.hidden = this.radius = this.bonus = 0;
     this.lastSeen = null;
+    this.misled = false;
     this.used = new Set();
   }
 
@@ -92,10 +226,10 @@ export class Police {
   offend(kind) {
     const old = this.level;
     const why = CRIMES[kind][0];
-    const now = report(old, this.heat, kind);
+    const now = report(old, this.heat, kind, policeOf(G.settings).weight);
     if (now.level > old) this.set(now.level);
     this.heat = now.heat;
-    if (!this.level) this.scold(`${why} reported. Once more and the police will come for you.`);
+    if (!this.level) this.scold(`${why} reported. ${LET_OFF[(this.letOff = (this.letOff ?? -1) + 1) % LET_OFF.length]}`);
     if (this.level > old) G.ui?.notify?.(why, { title: 'Police dispatch', icon: '!', seconds: 3 });
   }
 
@@ -114,7 +248,7 @@ export class Police {
     if (next < 4) for (const u of this.cars) u.fire = 0;
     while (this.cars.length > carsFor(next)) this.sendHome(this.cars.pop());
     if (next < 3) this.dropBlocks();
-    if (next < 5) this.dropAir();
+    if (next < 3 || next < 5 && !G.player?.vehicle?.aircraft) this.dropAir();
     G.emit('stars', { level: next });
   }
 
@@ -138,7 +272,8 @@ export class Police {
     this.recent.clear();
     this.resetSearch();
     this.dispatch = this.clock;
-    this.scan = this.comply = this.warned = this.tries = 0;
+    this.truce = this.ramRest = 0;
+    this.scan = this.comply = this.warned = this.tries = this.tips = this.callAt = 0;
     this.traffic = null;
     this.outfit = null;
     this.lastCar = null;
@@ -190,14 +325,101 @@ export class Police {
     const p = player.vehicle;
     // Whoever ducks is hidden by less, and is not made out from as far.
     const low = !p && player.crouching;
-    const sighted = this.witnesses(at, low ? .65 : p ? .8 : 1.23, sightRange(this.level || 3, { fog: G.sky?.weather === 'fog', low, riding: !!p })).length;
+    // At a tea table one is a guest among guests.
+    const range = player.resting && this.searching ? 6 : sightRange(this.level || 3, { fog: G.sky?.weather === 'fog', low, riding: !!p });
+    const list = this.witnesses(at, low ? .65 : p ? .8 : 1.23, range);
+    // Whoever still searches only sees what lies in front of him; the little map shows which way they look.
+    const sighted = this.searching && this.level ? list.some((q) => looksAt(q.heading ?? 0, at.x - q.pos.x, at.z - q.pos.z, !q.police)) : list.length;
     if (sighted) return true;
     return !!(this.air?.at && distance(this.air.aim, at) < 14 && sight({ x: this.air.at.x, y: at.y, z: this.air.at.z }, at, 46, 1, 95));
+  }
+
+  /** For a few seconds after they lost him in a serious chase they go on the way he was going, not to where he was. */
+  guess(p) {
+    const v = p.vehicle;
+    if (this.level < HOT || this.hidden > WARM || this.misled || !v || v.aircraft) return null;
+    if (this.clock < (this.guessAt ?? 0) && this.guessed) return this.guessed;
+    this.guessAt = this.clock + 1.2;
+    const far = Math.min(this.hidden, 5);
+    const n = G.world.nearestRoad(this.lastSeen.x + (this.lastWay?.x ?? 0) * far, this.lastSeen.z + (this.lastWay?.z ?? 0) * far);
+    return (this.guessed = n ? { x: n.x, z: n.z } : null);
+  }
+
+  /** Whoever owes him a kindness has seen nothing. */
+  likes(q) {
+    return (G.peds?.street?.opinion(q) ?? 0) > .5;
+  }
+  /** Once in a search one of those sends them the wrong way. */
+  mislead(at) {
+    if (this.misled || this.hidden < 3 || G.frame % 30 || G.ui?.speaking) return;
+    const friend = G.peds.crowd.find((q) => !q.gone && !q.fear && !q.vehicle && q.state === 'foot' && q.health > 0 && distance(q.pos, at) < 22 && this.likes(q));
+    if (!friend) return;
+    this.misled = true;
+    const a = Math.atan2(this.lastSeen.x - at.x, this.lastSeen.z - at.z);
+    this.lastSeen = { x: this.lastSeen.x + Math.sin(a) * 55, z: this.lastSeen.z + Math.cos(a) * 55 };
+    friend.play?.('point', { loop: false, full: false });
+    friend.say?.(['Him? He ran to the metro! The OTHER way!', 'Officer, over there! Over the wall! I saw everything!', 'Never seen him. But he went THAT way.'][Math.random() * 3 | 0]);
+  }
+
+  /** At high stars a car everybody has heard about is not lost for long: somebody at the kerb telephones. Another car, or walking away, ends that. */
+  tip(p, at) {
+    const v = p.vehicle;
+    if (!v || v.aircraft || this.bonus || this.hidden < TIP[this.level] || (this.tips ?? 0) >= TIPS || Math.abs(v.speed) < 5 || G.frame % 20) return;
+    const near = this.witnesses(at, .8, 45, true).filter((q) => !this.likes(q));
+    if (!near.length) return;
+    this.tips = (this.tips ?? 0) + 1;
+    const { hidden } = this;
+    this.lastSeen = { x: at.x, z: at.z };
+    this.hidden = hidden * .35;
+    this.dispatch = Math.min(this.dispatch, this.clock + 1);
+    for (const u of this.cars) u.next = 0;
+    // The third call in a minute is acted on, not read out.
+    if (this.clock < (this.callAt ?? 0)) return;
+    this.callAt = this.clock + 40;
+    this.wordAt = this.clock + 9;
+    G.ui?.subtitle?.('Dispatch', `A caller has just seen him ${G.world.street(at.x, at.z) ? `on ${G.world.street(at.x, at.z)}` : `in ${G.world.district(at.x, at.z)}`}. All cars there.`, 3.5);
+  }
+
+  /** The button under a counter: they know where, and that it is serious. */
+  rob(at, stars) {
+    if (G.cheats?.on.nolaw || !live(G.player) || this.booking) return;
+    this.mark(at);
+    if (this.level < stars) this.set(stars);
+    G.ui?.notify?.(CRIMES.robbery[0], { title: 'Police dispatch', icon: '!', seconds: 3 });
+  }
+
+  /** A word over the radio now and then: where they think he is, and in what. */
+  radio(p, at, seen) {
+    if (G.ui?.speaking || G.missions?.active || this.clock < (this.wordAt ?? 0)) return;
+    const w = G.world;
+    const where = w.street(at.x, at.z) || w.district(at.x, at.z);
+    const say = (text, rest) => {
+      this.wordAt = this.clock + rest;
+      G.ui?.subtitle?.('Dispatch', text, 3.5);
+    };
+    if (this.level > (this.wordLevel ?? 0) && this.level > 2) {
+      this.wordLevel = this.level;
+      return say({ 3: 'All cars: he is not stopping. Block the road ahead of him.', 4: 'Shots allowed at the tyres. Spike strips on the main roads.', 5: 'The helicopter is up. Nobody goes home tonight.' }[this.level], 9);
+    }
+    this.wordLevel = this.level;
+    if (!seen) {
+      if (this.told_ || this.hidden < 2) return;
+      this.told_ = true;
+      return say(`Lost him near ${where}. Search every side street.`, 14);
+    }
+    const again = this.told_;
+    this.told_ = false;
+    const v = p.vehicle;
+    if (!v) return say(again ? `There he is again, on foot, ${where}.` : `Suspect on foot, ${where}.`, 26);
+    if (v.aircraft) return say('He is in the air! Who gave him a helicopter?', 30);
+    const kind = v.bike ? { bicycle: 'bicycle', motor: 'motorcycle' }[v.id] ?? 'scooter' : v.name;
+    say(`${again ? 'Got him again: ' : ''}${hue(v.paint ?? [1, 1, 1])} ${kind}, ${Math.abs(v.speed) > 3 ? `going ${compass(v.heading)} on` : 'standing on'} ${where}.`.replace(/^./, (c) => c.toUpperCase()), 24);
   }
 
   report(kind, { at, victim } = {}) {
     const crime = CRIMES[kind];
     const p = G.player;
+    if (G.duty?.excuses(kind) || G.dares?.excuses(kind) || G.cheats?.on.nolaw) return false;
     if (!crime || !live(p) || this.booking || this.clock < (this.recent.get(kind) ?? 0)) return false;
     at ??= point(p);
     const range = crime[2];
@@ -215,13 +437,18 @@ export class Police {
     }
     if (!range || this.calls.some((c) => c.kind === kind)) return false;
     const caller = this.witnesses(at, .85, range, true).filter((q) => q !== victim && !defending(q) &&
-      (q.play || q.say) && !q.seated && (q.state ?? 'foot') === 'foot' && !this.calls.some((c) => c.caller === q)).sort((a, b) => distance(a.pos, at) - distance(b.pos, at))[0];
+      (q.play || q.say) && !this.likes(q) && !q.seated && (q.state ?? 'foot') === 'foot' && !this.calls.some((c) => c.caller === q)).sort((a, b) => distance(a.pos, at) - distance(b.pos, at))[0];
     if (!caller) return false;
     this.calls.push({ kind, caller, left: CALL, health: caller.health, at: { x: at.x, z: at.z } });
     caller.lookAt?.(p);
     caller.play?.('phone', { loop: true });
-    caller.say?.('Police? I need to report something.');
-    G.ui?.notify?.('A witness is calling the police.', { seconds: 3 });
+    this.words = ((this.words ?? CALLERS.length * Math.random() | 0) + 1) % CALLERS.length;
+    caller.say?.(CALLERS[this.words]);
+    // The words above the street say it as well: the box only now and then.
+    if (this.clock > (this.boxed ?? 0)) {
+      this.boxed = this.clock + 90;
+      G.ui?.notify?.('A witness is calling the police.', { seconds: 3 });
+    }
     return true;
   }
 
@@ -422,12 +649,22 @@ export class Police {
     while (this.cars.some((u) => u.index === slot)) slot++;
     // Far off and never in the picture. If no road offers that now, the next try is a second away.
     const [min, max] = SPAWN;
-    const p = this.spot(at, min, max, slot + this.tries, null, true);
+    // A serious chase has cars before it, not only behind: they come from where he is heading for.
+    const ride = G.player.vehicle;
+    const fresh = this.level >= HOT && ride && !ride.aircraft && this.hidden < WARM && Math.abs(ride.speed) > 6;
+    const way = fresh && { x: ride.vx / Math.abs(ride.speed), z: ride.vz / Math.abs(ride.speed) };
+    const p = way && this.spot(ride.pos, min, max, slot + this.tries, way, true) || this.spot(at, min, max, slot + this.tries, null, true);
     this.tries = p ? 0 : this.tries + 1;
     if (!p || !G.vehicles?.spawn) return;
     const van = this.level >= 4 && !this.cars.some((u) => u.car.id === 'dobla');
     const car = G.vehicles.spawn(van ? 'dobla' : 'lineo', { ...p, locked: true });
     car.asPolice();
+    // One of them comes without the paint: a dark saloon with a lamp on the roof.
+    if (this.level >= 2 && slot % 3 === 1 && !van) {
+      car.livery = 0;
+      car.setColor('#15171a');
+      car.plain = true;
+    }
     car.siren = true;
     const unit = { car, ped: null, foot: false, phase: '', next: 0, index: slot };
     unit.marker = G.map?.blip?.({ x: p.x, z: p.z, follow: () => unit.foot && live(unit.ped) ? unit.ped.pos : car.pos,
@@ -437,6 +674,8 @@ export class Police {
 
   dropBlocks() {
     for (const car of this.blocks.splice(0)) removeCar(car);
+    this.strip?.mesh.removeFromParent();
+    this.strip = null;
     this.blockTime = 0;
   }
 
@@ -460,11 +699,43 @@ export class Police {
       car.stop();
       this.blocks.push(car);
     }
+    if (this.level >= 4) this.spikes(q, tx, tz, (at.x - x) * tx + (at.z - z) * tz > 0 ? 1 : -1);
+  }
+  /** A strip of nails across the lane, a car's length before the block. */
+  spikes(q, tx, tz, dir) {
+    const [x, z] = along(q.road, clamp(q.s + dir * 9, 3, q.road.length - 3));
+    const T = G.THREE;
+    const g = this.nailShape ??= new T.BoxGeometry(1, 0.05, 0.42);
+    const m = this.nailPaint ??= new T.MeshStandardMaterial({ color: '#c9a227', roughness: 0.7 });
+    const mesh = new T.Mesh(g, m);
+    const wide = Math.min(6.5, q.road.width * 0.8);
+    mesh.scale.x = wide;
+    mesh.position.set(x, G.world.height(x, z) + 0.03, z);
+    mesh.rotation.y = Math.atan2(tx, tz);
+    G.scene?.add(mesh);
+    this.strip = { mesh, x, z, tx, tz, wide };
+  }
+  tickStrip(v) {
+    const s = this.strip;
+    if (!s || !v || v.aircraft || !v.onGround || Math.abs(v.speed) < 3) return;
+    const dx = v.pos.x - s.x, dz = v.pos.z - s.z;
+    if (Math.abs(dx * s.tx + dz * s.tz) > v.length / 2 + 0.4 || Math.abs(dx * s.tz - dz * s.tx) > (s.wide + v.width) / 2 || Math.abs(v.pos.y - s.mesh.position.y) > 1) return;
+    v.punctured ??= new Set();
+    for (const w of v.wheels) if (w.front || v.bike) {
+      if (v.punctured.has(w.name)) continue;
+      v.punctured.add(w.name);
+      G.emit('tyrePunctured', { vehicle: v, wheel: w.name });
+    }
+    G.audio?.play?.('empty', { at: v.pos });
+    G.cam?.shake?.(.25, .3);
+    s.mesh.removeFromParent();
+    this.strip = null;
   }
 
   dropAir() {
     if (!this.air) return;
-    const { light, cone, sound } = this.air;
+    const { light, cone, sound, look } = this.air;
+    look?.dispose();
     light?.removeFromParent();
     light?.target.removeFromParent();
     cone?.removeFromParent();
@@ -481,7 +752,7 @@ export class Police {
       const above = aim.clone().add(new T.Vector3(8, 45, 0));
       this.air = { aim, at: above };
       if (G.scene) {
-        const light = new T.SpotLight(0xfff5d4, 6300, 95, .21, .42, 1.5);
+        const light = new T.SpotLight(0xfff5d4, 3600, 95, .21, .42, 1.5);
         const cone = new T.Mesh(new T.ConeGeometry(1, 1, 40, 1, true), new T.ShaderMaterial({
           uniforms: { strength: { value: .08 } },
           vertexShader: `
@@ -509,6 +780,7 @@ export class Police {
           transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
         }));
         this.air.light = light;
+        this.air.look = new HeliLook('police');
         this.air.cone = cone;
         G.scene.add(light, light.target, cone);
       }
@@ -519,7 +791,9 @@ export class Police {
     const scan = this.searching ? Math.min(32, this.radius * .47) : 6;
     const x = at.x + Math.sin(t * .58) * scan, z = at.z + Math.cos(t * .42) * scan;
     aim.lerp(new T.Vector3(x, G.world.height(x, z) + .18, z), 1 - Math.exp(-1.6 * dt));
+    const { x: ox, z: oz } = above;
     above.set(aim.x + Math.sin(t * .35) * 18, aim.y + 46, aim.z + Math.cos(t * .35) * 18);
+    this.flyAir(ox, oz, dt);
     if (light) {
       light.position.copy(above);
       light.target.position.copy(aim);
@@ -527,8 +801,51 @@ export class Police {
       const len = above.distanceTo(aim);
       cone.scale.set(len * .205, len, len * .205);
       cone.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), above.clone().sub(aim).normalize());
-      cone.material.uniforms.strength.value = .03 + .085 * (G.sky?.night ?? 0);
+      // From within the beam is no veil over the whole picture.
+      const eye = G.camera.position.clone().sub(above);
+      const way = aim.clone().sub(above).normalize();
+      const deep = eye.dot(way);
+      const out = clamp((eye.addScaledVector(way, -deep).length() - deep * .14) / 5, .12, 1);
+      cone.material.uniforms.strength.value = (.03 + .085 * (G.sky?.night ?? 0)) * out;
     }
+  }
+
+  /** The machine itself, nose along its way, leaning into the turn. */
+  flyAir(ox, oz, dt) {
+    const { look, at } = this.air;
+    if (!look) return;
+    const a = this.air;
+    const vx = (at.x - ox) / Math.max(dt, 1e-3), vz = (at.z - oz) / Math.max(dt, 1e-3);
+    const speed = Math.hypot(vx, vz);
+    if (speed > 1) a.h = (a.h ?? Math.atan2(vx, vz)) + Math.atan2(Math.sin(Math.atan2(vx, vz) - (a.h ?? 0)), Math.cos(Math.atan2(vx, vz) - (a.h ?? 0))) * (1 - Math.exp(-2.5 * dt));
+    const m = look.group.matrix;
+    m.makeRotationFromEuler(a.eul ??= new G.THREE.Euler(0, 0, 0, 'YXZ').set(Math.min(.2, speed * .008), a.h ?? 0, -.12, 'YXZ'));
+    a.eul.set(Math.min(.2, speed * .008), a.h ?? 0, -.12, 'YXZ');
+    // The lamp hangs under the nose: the body is above it.
+    m.setPosition(at.x, at.y + .3, at.z);
+    look.group.matrixWorldNeedsUpdate = true;
+    look.turn(this.clock * 27, 1);
+  }
+
+  /** A chase must not end in a knot at the first corner: they back out, slip past each other, and one that cannot is replaced out of sight. */
+  unknot(u, p, dt) {
+    const { car } = u;
+    if (u.foot || !car.pilot || car.pilot.reverse || !['pursue', 'search', 'part'].includes(u.phase) || Math.abs(car.speed) > .8) {
+      if (Math.abs(car.speed) > 4) u.knots = 0;
+      u.still = 0;
+      return false;
+    }
+    u.still = (u.still ?? 0) + dt;
+    if (u.still < 1.5) return false;
+    car.slip = G.time + 4;
+    if (u.still < 2.4) return false;
+    u.still = .6;
+    u.knots = (u.knots ?? 0) + 1;
+    car.pilot.backUp?.(true);
+    if (u.knots < 4 || distance(car.pos, point(p)) < 32 || G.peds?.sees?.(car.pos)) return false;
+    this.dispatch = Math.min(this.dispatch, this.clock + .4);
+    this.tries++;
+    return true;
   }
 
   stepUnit(u, p, at, seen) {
@@ -544,6 +861,8 @@ export class Police {
     const cover = this.level >= 4 && car.id === 'dobla' && d > 8 && d < 24;
     // Held up in traffic or by a kerb: the last stretch is quicker on foot.
     u.held = Math.abs(car.speed) < .8 ? u.held ?? this.clock : null;
+    if (u.spin) return this.swinging(u, this.dt);
+    if (u.part && !u.foot) return;
     const jammed = u.held !== null && this.clock - u.held > 4 && d < 75 && slow;
     if (!u.foot && G.peds && this.clock > (u.shaken ?? 0) && Math.abs(car.speed) < 3.1 && (ownSight && (stopping || cover) || jammed)) {
       const exit = car.point(car.width / 2 + .65, 0, .4);
@@ -577,14 +896,14 @@ export class Police {
       const q = u.ped;
       const space = distance(q.pos, here);
       const canSee = seen && sight(q.pos, here, 1.5, ride ? .7 : 1.15, 42);
-      if (this.level >= 4 && canSee && space > 5 && this.clock > Math.max(u.fire ?? 0, this.volley ?? 0) && !slow) {
+      if (this.level >= 4 && canSee && !this.peace(p) && space > 5 && this.clock > Math.max(u.fire ?? 0, this.volley ?? 0) && !slow) {
         q.lookAt?.(p);
         const tyre = ride && (u.tyreTries ?? 0) < 3 && (ride.punctured?.size ?? 0) < 2;
         if (tyre) u.tyreTries = (u.tyreTries ?? 0) + 1;
         G.combat?.officerShot?.(q, tyre ? ride : p, !!tyre);
         u.fire = this.clock + 2.4;
         // One at a time, however many there are.
-        this.volley = this.clock + 1.1;
+        this.volley = this.clock + (ride && Math.abs(ride.speed) > 8 && this.level < 5 ? 2.2 : 1.1);
       } else if (this.clock < (u.puffed ?? 0)) q.lookAt?.(p);
       else if (!canSee || space > 2) {
         q.walkTo?.(at.x, at.z, { run: true, speed: officerPace(this.level), straight: 50 });
@@ -615,32 +934,38 @@ export class Police {
       }
       return;
     }
+    // Nobody on a search stands about: from a street that is finished or shut on to another one.
+    if (u.phase === 'search' && Math.abs(car.speed) < 1.2) {
+      if ((u.idle = (u.idle ?? this.clock)) < this.clock - 1.8) {
+        u.idle = null;
+        u.next = 0;
+        u.turn = (u.turn ?? 0) + 2.3;
+      }
+    } else u.idle = null;
     let phase = seen ? 'pursue' : 'search';
     if (seen && !ride && (d < 8 && Math.abs(car.speed) < 3 || nearest && ownSight)) phase = 'hold';
     if (seen && ride && slow && d < 13 && this.level >= 2 && u.index > 0) phase = 'box';
-    if (ownSight && ride && !slow && this.level >= 3 && u.index === 0 && d < 20 && ride.local(car.pos.x, car.pos.z)[1] < -2) phase = 'ram';
     if (phase === u.phase && this.clock < u.next) return;
     const changed = phase !== u.phase;
     u.phase = phase;
+    if (phase !== 'search') u.turn = 0;
     u.next = this.clock + (phase === 'search' ? 5.7 : phase === 'box' ? 1.15 : 2.8);
     if (phase === 'hold') car.stop();
     else if (phase === 'search') {
-      const pace = Math.min(15, chaseSpeed(this.level));
+      const pace = searchSpeed(this.level, distance(car.pos, at));
       if (changed) car.drive({ to: at, style: 'fast', speed: pace });
       else {
-        const a = this.clock * .39 + u.index * 2.4;
+        const a = this.clock * .39 + u.index * 2.4 + (u.turn ?? 0);
         const r = this.radius * .76;
-        const n = G.world.nearestRoad(at.x + Math.sin(a) * r, at.z + Math.cos(a) * r);
-        car.drive({ to: n ?? at, style: 'fast', speed: Math.min(13, pace) });
+        const open = (q) => !q.shut && !q.tunnel && q.length > 25;
+        let n = null;
+        for (let k = 0; k < 5 && !(n && distance(n, car.pos) > 25); k++) n = G.world.nearestRoad(at.x + Math.sin(a + k) * r, at.z + Math.cos(a + k) * r, open) ?? n;
+        car.drive({ to: n ?? at, style: 'fast', speed: Math.min(this.level >= HOT ? 16 : 13, pace) });
       }
     } else if (phase === 'box') {
       const sign = u.index % 2 ? 1 : -1;
       const end = ride.point(sign * 2.1, 0, sign * (ride.length + .6));
       car.drive({ to: end, style: 'chase', speed: 6 });
-    } else if (phase === 'ram') {
-      if (!changed && car.pilot) return;
-      const target = { vehicle: ride, get pos() { return ride.point(0, 0, 6); } };
-      car.drive({ target, style: 'chase', speed: chaseSpeed(this.level) });
     } else if (changed || !car.pilot || car.pilot.target !== p || u.level !== this.level) {
       u.level = this.level;
       car.drive({ target: p, style: 'chase', speed: chaseSpeed(this.level) });
@@ -649,7 +974,8 @@ export class Police {
 
   enforce(p, at) {
     const v = p.vehicle;
-    if (v && G.world?.nearestRoad) {
+    if (v?.aircraft) this.traffic = null;
+    else if (v && G.world?.nearestRoad) {
       const n = G.world.nearestRoad(at.x, at.z);
       const prev = this.traffic;
       this.traffic = n && { n, at: { x: at.x, z: at.z }, v };
@@ -750,15 +1076,24 @@ export class Police {
       return;
     }
     this.lastSeen ??= { x: at.x, z: at.z };
-    if (this.level === 5) this.airSupport(this.searching ? this.lastSeen : at, dt);
+    if (this.level === 5 || this.level > 2 && p.vehicle?.aircraft) this.airSupport(this.searching ? this.lastSeen : at, dt);
     const seen = this.seen(at);
-    if (seen) this.mark(at);
-    else {
+    this.radio(p, seen ? at : this.lastSeen, seen);
+    if (seen) {
+      this.mark(at);
+      this.guessed = null;
+      if (p.vehicle) this.lastWay = { x: p.vehicle.vx, z: p.vehicle.vz };
+      // A glimpse does not start the count of the callers anew.
+      if ((this.inView = (this.inView ?? 0) + dt) > 6) this.tips = 0;
+    } else {
+      this.inView = 0;
+      this.tip(p, at);
+      this.mislead(at);
       this.searching = true;
-      this.hidden += dt * hidingPace(distance(at, this.lastSeen));
+      this.hidden += dt * (p.resting ? 1.6 : hidingPace(distance(at, this.lastSeen)));
       this.radius = Math.min(125, 24 + this.hidden * 3.1);
       this.evading = this.hidden >= 1.8;
-      this.losing = this.evading ? clamp((this.hidden + this.bonus) / dropAfter(this.level), 0, 1) : 0;
+      this.losing = this.evading ? clamp((this.hidden + this.bonus) / (dropAfter(this.level) * policeOf(G.settings).cool), 0, 1) : 0;
       if (this.losing >= 1) {
         if (this.level === 1) return this.shake();
         // One star at a time; the search goes on for the rest.
@@ -773,20 +1108,27 @@ export class Police {
       else if (!u.foot && this.lastSeen) {
         const d = distance(u.car.pos, this.lastSeen);
         if (!(d > (u.best ?? Infinity) - 6)) [u.best, u.bestAt] = [d, this.clock];
-        if (d < 70 || this.clock - u.bestAt < 9 || G.peds?.sees?.(u.car.pos)) continue;
+        // In a serious chase one that was left far behind is out of it at once.
+        const out = this.level >= HOT && distance(u.car.pos, at) > 260 && this.hidden < WARM ? 2.5 : 9;
+        if (d < 70 && out > 5 || this.clock - u.bestAt < out || G.peds?.sees?.(u.car.pos)) continue;
         this.cars.splice(i, 1);
         this.dropUnit(u);
         this.tries++;
         this.dispatch = Math.min(this.dispatch, this.clock + .5);
       }
     }
-    if (this.cars.length < carsFor(this.level) && this.clock >= this.dispatch && (!this.evading || this.hidden < 7 || distance(at, this.lastSeen) < 24)) {
+    if (this.cars.length < carsFor(this.level) && this.clock >= this.dispatch && (!this.evading || this.hidden < reinforce(this.level) || distance(at, this.lastSeen) < 24)) {
       this.dispatch = this.clock + (this.cars.length ? CALLOUT[1] : 2);
       this.unit(this.lastSeen);
     }
-    if (seen && this.level >= 3) this.blockade(at, p);
+    if (seen && this.level >= 3 && !p.vehicle?.aircraft) this.blockade(at, p);
+    this.tickStrip(p.vehicle);
     if (this.blocks.length && this.blocks.every((v) => distance(v.pos, this.lastSeen) > 200 || !live(v))) this.dropBlocks();
-    for (const u of this.cars) this.stepUnit(u, p, this.lastSeen, seen);
+    for (let i = this.cars.length - 1; i >= 0; i--) if (this.unknot(this.cars[i], p, dt)) this.dropUnit(this.cars.splice(i, 1)[0]);
+    this.dt = dt;
+    this.parts(p, at, seen, dt);
+    const goal = seen ? this.lastSeen : this.guess(p) ?? this.lastSeen;
+    for (const u of this.cars) this.stepUnit(u, p, goal, seen);
     const near = this.officers.some((q) => live(q) && !q.vehicle && sight(q.pos, at, 1.5, .9, p.vehicle ? 5 : 3.2));
     const carNear = this.cars.some(({ car }) => sight(car.pos, at, 1, .9, 9.5));
     if (seen && (near || carNear) && !this.warned) {
@@ -795,7 +1137,7 @@ export class Police {
       G.ui?.help?.('Stop and surrender, or get out of sight.', 4);
     }
     const riding = !!p.vehicle;
-    const close = p.enabled !== false && seen && (near || carNear && (!G.peds || riding)) && !G.input?.down?.('attack');
+    const close = p.enabled !== false && seen && !(this.truce > this.clock) && (near || carNear && (!G.peds || riding)) && !G.input?.down?.('attack');
     this.comply = arrestTick(this.comply, close, Math.abs(p.vehicle?.speed ?? p.speed ?? 0), dt);
     const share = this.comply / arrestSeconds(riding);
     if (share > .1) {

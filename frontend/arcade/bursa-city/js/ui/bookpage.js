@@ -1,9 +1,10 @@
 /** The City Book as a page of the pause menu. */
 import { G, money } from '../core/g.js';
+import { LEGENDS, known } from '../game/encounters/legends.js';
 import { MEDALS } from '../game/funrules.js';
 import { el, installStyle } from './hud.js';
 
-const FOUND = new Set(['corners', 'jumps', 'dares', 'stations', 'teas']);
+const FOUND = new Set(['corners', 'jumps', 'dares', 'stations', 'teas', 'beads', 'flights', 'duty', 'firms', 'radars']);
 
 export function showBook(parent, { button, resume }) {
   installStyle('fun');
@@ -34,7 +35,9 @@ export function showBook(parent, { button, resume }) {
     const marks = el('span', 'bc-book-marks', '★★★'.slice(0, g.level) + '☆☆☆'.slice(g.level));
     const foot = el('p', 'bc-book-foot');
     foot.append(marks, el('span', '', g.next === null ? 'Complete' : `next ${money(g.pays)}`));
-    card.append(top, bar, el('p', 'bc-book-how', g.how.replace('the interact key', G.input.label('interact'))), foot);
+    card.append(top, bar, el('p', 'bc-book-how', g.how.replace('the interact key', G.input.label('interact'))));
+    if (g.id === 'radars' && G.radars.best) card.append(el('p', 'bc-book-how', `Best: ${G.radars.best} km/h`));
+    card.append(foot);
     const to = g.next !== null && FOUND.has(g.id) ? G.book.nearest(g.id) : null;
     if (to) button(foot, 'Show me one', () => {
       G.map.route(to.x, to.z, to.name);
@@ -44,13 +47,33 @@ export function showBook(parent, { button, resume }) {
     grid.append(card);
   }
   parent.append(grid);
+  const been = G.streetsbook.list();
+  parent.append(el('h2', '', 'Streets you have been on'), el('p', 'bc-book-how', been[0].percent ? 'Drawn green on the big map. Half a neighbourhood pays 400 TL, all of it 1,500.' : 'Every street you walk or drive along turns green on the big map.'));
+  const areas = el('div', 'bc-book-dares');
+  for (const { name, percent: n } of been.filter((q) => q.percent)) {
+    const item = el('p');
+    item.append(el('strong', '', name), el('span', '', `${n}%`));
+    areas.append(item);
+  }
+  parent.append(areas);
+  const legends = LEGENDS.filter((l) => known(l.id));
+  if (legends.length) {
+    parent.append(el('h2', '', 'City legends'));
+    const told = el('div', 'bc-book-dares');
+    for (const l of legends) {
+      const item = el('p');
+      item.append(el('strong', '', l.name), el('span', '', l.tale));
+      told.append(item);
+    }
+    parent.append(told, el('p', 'bc-book-how', legends.length < LEGENDS.length ? 'They say there are more. Nobody will tell you where.' : 'You know them all. Now it is you they talk about.'));
+  }
   const { dares } = G.book.data;
   parent.append(el('h2', '', 'Street challenges'));
   const list = el('div', 'bc-book-dares');
   for (const d of G.dares.list) {
     const best = dares[d.id];
     const item = el('p');
-    item.append(el('strong', '', d.name), el('span', '', best ? `${MEDALS[best[1]]} · ${Math.round(best[0])} ${{ drift: 'm', dash: 's', near: 'close passes' }[d.kind] ?? 'knocked over'}` : G.world.street(d.x, d.z) || G.world.district(d.x, d.z)));
+    item.append(el('strong', '', d.name), el('span', '', best ? `${MEDALS[best[1]]} · ${Math.round(best[0])} ${{ drift: 'm', dash: 's', near: 'close passes', sky: 's', pop: 'popped' }[d.kind] ?? 'knocked over'}` : G.world.street(d.x, d.z) || G.world.district(d.x, d.z)));
     list.append(item);
   }
   parent.append(list);
