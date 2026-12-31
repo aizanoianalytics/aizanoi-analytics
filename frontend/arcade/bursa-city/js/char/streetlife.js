@@ -56,7 +56,7 @@ class Places {
 }
 
 /** Can one step out of this door and stand before it? Asked once. */
-function open(p) {
+export function open(p) {
   if (p.open !== undefined) return p.open;
   const w = G.world;
   const [fx, fz] = [Math.sin(p.heading), Math.cos(p.heading)];
@@ -430,9 +430,16 @@ export class StreetLife {
   /** Twice a second: greetings, and a wide berth round somebody with a gun in his hand. */
   tick() {
     const me = G.player;
+    const wet = G.sky.now.rain > 0.25;
     const gun = me && !me.vehicle && me.health > 0 && G.mode === 'play' && !G.encounters?.close && this.armed(me);
     for (const p of this.peds.crowd) {
-      if (p.gone || p.seated || p.fear || p.vehicle || p.state !== 'foot' || p.health <= 0 || p.scene || !p.near?.length) continue;
+      if (p.gone || p.seated || p.fear || p.vehicle || p.state !== 'foot' || p.health <= 0 || p.scene) continue;
+      // Caught by the rain in the middle of the way.
+      if (wet && p.trip && !p.trip.wet && !p.lead && !p.body.brolly && p.order?.kind === 'walk' && !p.kerb && Math.random() < 0.12 && G.world.surface(p.pos.x, p.pos.z) !== 0) {
+        this.cover(p, p.trip);
+        continue;
+      }
+      if (!p.near?.length) continue;
       if (gun && !p.lawOfficer && G.time > (p.wary ?? 0) && !G.combat.fights.has(p) && p.order?.kind !== 'yield') {
         const d = flat(p.pos, me.pos);
         const sees = Math.cos(Math.atan2(me.pos.x - p.pos.x, me.pos.z - p.pos.z) - p.heading) > 0.1;

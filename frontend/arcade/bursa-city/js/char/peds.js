@@ -156,6 +156,12 @@ export class Peds {
         ped.body.held = null;
         ped.body.play('idle', { loop: true });
       }
+      // On the carriageway with nothing to do: to the nearest pavement first of all.
+      if (!ped.offRoad && !G.nav.deck(ped.pos) && G.world.surface(ped.pos.x, ped.pos.z) === 0) {
+        ped.offRoad = true;
+        const p = G.nav.pavement(ped.pos.x, ped.pos.z, 14);
+        if (p) return void ped.walkTo(p.x, p.z, { y: p.y });
+      } else ped.offRoad = false;
       // Nobody stops to look at the phone in the middle of the carriageway.
       if (Math.random() < (ped.trip?.place ? 0.04 : 0.1) && ped.trip?.why !== 'jog' && G.sky.now.rain < 0.2 && G.world.surface(ped.pos.x, ped.pos.z) !== 0) {
         ped.pause = G.time + rnd(4, 14);
@@ -225,6 +231,7 @@ export class Peds {
     list.forEach((ped, i) => {
       ped.life = () => {
         if (G.time > until || list.some((o) => o.gone || o.fear)) {
+          ped.talks = undefined;
           ped.body.play('idle', { loop: true });
           return this.stroll(ped);
         }
@@ -344,7 +351,7 @@ export class Peds {
         if (!first && G.sky.hour > 6 && G.sky.hour < 23.5) this.street.emerge(eye.x, eye.z, 14, 80);
         continue;
       }
-      if (Math.random() < 0.09) this.group(p);
+      if (Math.random() < 0.09 && G.world.surface(p.x, p.z) !== 0) this.group(p);
       else {
         const ped = this.person(p.x, p.z, p.y);
         this.street.begin(ped);

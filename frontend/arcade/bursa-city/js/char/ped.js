@@ -524,6 +524,8 @@ export class Ped extends Person {
       if (!this.seated && (this.speed || !this.onGround || (G.frame + this.uid) % 20 === 0))
         this.real = this.move(Math.sin(this.heading) * this.speed, Math.cos(this.heading) * this.speed, dt, far);
       else this.real = 0;
+      // Against a wall or a car the feet do not go on walking on the spot.
+      if (this.speed > 0.4 && this.real < this.speed * 0.55 && !this.seated) this.speed = damp(this.speed, this.real + 0.2, 12, dt);
       if (!this.speed && !far && this.near?.length && !this.seated && this.order?.kind !== 'fight') this.spread(dt);
       // The steps of whoever passes close by, never at the cost of another sound.
       if (this.speed && !G.player?.vehicle && flat(this.pos, G.camera.position) < 13) this.steps(dt, 0.4, 0.5);

@@ -121,7 +121,7 @@ if (swing.x != 0.) {
   /** A real one goes on as one of these. */
   take(ped) {
     const nav = G.nav;
-    if (!nav.closestNodes(ped.pos.x, ped.pos.z, 14, -1, 1)) return false;
+    if (!Bodies[ped.who] || !nav.closestNodes(ped.pos.x, ped.pos.z, 14, -1, 1)) return false;
     const n = nav.candIdx[0];
     if (Math.abs(nav.NY[n] - ped.pos.y) > 1) return false;
     const q = this.add(n, n, { model: ped.who, layer: ped.body.layer, dress: ped.body.dress, name: ped.name, worn: ped.body.worn, girth: ped.body.girth, scale: ped.body.scale }, ped.pos.x, ped.pos.z, Math.max(1, ped.speed));

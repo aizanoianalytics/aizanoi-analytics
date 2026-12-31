@@ -8,6 +8,7 @@ import { address } from '../data/street-lines.js';
 import { ROAD } from '../data/road-lines.js';
 import { temperOf } from '../veh/flow.js';
 import { RANK } from '../veh/lanes.js';
+import { open } from '../char/streetlife.js';
 import { SURF } from '../world/data.js';
 
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -21,6 +22,7 @@ function fresh(kind) {
   return line;
 }
 const say = (ped, kind) => ped.say(address(fresh(kind), G.player.id === 'defne'));
+const lost = (p) => !p || p.gone || p.health <= 0;
 const fit = (p) => p && !p.gone && p.health > 0 && !p.fear && p.state === 'foot';
 
 export class Manners {
@@ -85,7 +87,8 @@ export class Manners {
   }
   async back(t) {
     const { v, ped } = t;
-    if (!fit(ped) || v.gone || v.wrecked || v.driver === G.player || !v.ambient) return this.end(t, false);
+    if (lost(ped) || v.gone || v.wrecked || v.driver === G.player || !v.ambient) return this.end(t, false);
+    if (!fit(ped)) return void (t.state = 'scared');
     const a = v.ambient;
     t.state = 'back';
     const ok = await ped.enter(v, 0);
@@ -107,11 +110,11 @@ export class Manners {
   }
 
   // ---- the second row ---------------------------------------------------------------------------------------------
-  /** A shop on the right within reach of the next few metres. */
+  /** A shop on the right within reach of the next few metres, or for the courier a front door. */
   shopFor(v) {
     const s = Math.sin(v.heading);
     const c = Math.cos(v.heading);
-    const list = G.peds.street.places.map.get('shop');
+    const list = G.peds.street.places.map.get(v.bike ? 'door' : 'shop');
     if (!list) return null;
     for (let i = -1; i <= 1; i++)
       for (let j = -1; j <= 1; j++)
@@ -120,7 +123,7 @@ export class Manners {
           const dz = p.z - v.pos.z;
           const ahead = dx * s + dz * c;
           const right = dz * s - dx * c;
-          if (ahead < 13 || ahead > 30 || right < 3 || right > 14 || !p.out || !p.open) continue;
+          if (ahead < 13 || ahead > 30 || right < 3 || right > 14 || Math.abs(p.y - v.pos.y) > 1.4 || !open(p)) continue;
           return { p, ahead };
         }
     return null;
@@ -145,7 +148,7 @@ export class Manners {
     const p = v.pilot;
     if (t.state === 'near') {
       if (G.time - t.since > 12 || p.s > t.stop + 3) return this.end(t);
-      p.wantShift = 0.4;
+      p.wantShift = v.bike ? 0.9 : 0.4;
       const gap = t.stop - p.s;
       if (gap > 0.6) {
         p.max = clamp(Math.sqrt(3 * gap), 0.8, 7);
@@ -166,12 +169,15 @@ export class Manners {
         if (!ped) return this.end(t);
         t.state = 'walk';
         const { out } = t.shop;
-        void ped.walkTo(out.x, out.z, { y: out.y, speed: 1.9, straight: 16 }).then((ok) => {
+        // The rider brings the lahmacun up while it is hot.
+        if (v.bike) ped.body.held = { kind: 'courier_bag', hand: 'right' };
+        void ped.walkTo(out.x, out.z, { y: out.y, speed: v.bike ? 2.7 : 1.9, straight: 16 }).then((ok) => {
           if (!this.tasks.has(t)) return;
-          if (!ok || !fit(ped)) return fit(ped) ? void this.back(t) : this.end(t, false);
+          if (!ok || !fit(ped)) return void this.back(t);
           t.state = 'in';
           G.peds.street.through(ped, t.shop, false, () => {
             ped.invisible = true;
+            ped.body.held = null;
             ped.seated = { stands: true, heading: t.shop.heading };
             ped.life = null;
             t.until = G.time + rnd(11, 26);
@@ -290,7 +296,7 @@ export class Manners {
     const seated = a.driver?.vehicle === v;
     // The timid one wants to be gone, and so does one of the hasty.
     if (!seated || mind === 'timid' || (mind === 'hasty' && hash(v.uid * 5) < 0.2)) return false;
-    if (theirs) this.next.row = G.time + 40;
+    if (theirs) this.next.row = G.time + 75;
     const t = this.begin(v, { kind: 'bump', state: 'stop', by, mind, seconds: rnd(9, 15) + (theirs ? 6 : 0), hit });
     if (!t) return false;
     v.pilot.pauseUntil = G.time + 90;
@@ -327,7 +333,7 @@ export class Manners {
     }
     if (t.state !== 'at') return void (G.time - t.since > 60 && t.state !== 'back' && this.end(t));
     const { ped } = t;
-    if (!fit(ped)) return this.end(t, false);
+    if (!fit(ped)) return;
     const foe = this.foe(t);
     if (!ped.speed && foe) ped.face(foe.x, foe.z, G.dt, 5);
     if (G.time > (t.word ?? 0) && !ped.order) {
@@ -379,6 +385,21 @@ export class Manners {
         if (v.ambient && !v.gone && !v.wrecked && v.ambient.panicUntil && v.pilot) v.pilot.pauseUntil = 0;
         continue;
       }
+      // Something frightened him away from the car: he comes back for it when it is quiet again.
+      if (!lost(t.ped) && !t.ped.vehicle) {
+        if (t.ped.fear) {
+          t.state = 'scared';
+          t.ped.seated = null;
+          t.ped.invisible = false;
+          t.seen = G.time;
+          if (v.pilot) v.pilot.pauseUntil = G.time + 30;
+          continue;
+        }
+        if (t.state === 'scared') {
+          if (G.time - t.seen > 1.5) void this.back(t);
+          continue;
+        }
+      }
       if (t.ped && !fit(t.ped) && t.state !== 'back' && t.ped.state !== 'leave' && !t.ped.vehicle) {
         this.end(t, false);
         // Its driver is gone for good.
@@ -405,7 +426,7 @@ export class Manners {
       if (!p || a.task || a.incident || a.park || a.panicUntil || a.flags || v.siren || v.speed < 3 || p.pauseUntil > G.time || dist2(v.pos, eye) > 95 ** 2) continue;
       if (hails && a.kind === 'minibus') {
         if (this.hail(v)) return void (this.next.hail = G.time + rnd(16, 34));
-      } else if (errands && !a.kind && !v.bike && a.driver?.vehicle === v && this.tasks.size < 3 && Math.random() < 0.3 && this.errand(v)) return void (this.next.errand = G.time + rnd(28, 60));
+      } else if (errands && (v.bike ? a.kind === 'courier' : !a.kind) && a.driver?.vehicle === v && this.tasks.size < 3 && Math.random() < 0.3 && this.errand(v)) return void (this.next.errand = G.time + rnd(28, 60));
     }
   }
 }

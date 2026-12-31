@@ -9,7 +9,7 @@ import { Animal } from './encounters/animals.js';
 
 const CAP = 48;
 const NEAR = 95;
-const GREY = [[0.2, 0.22, 0.26], [0.26, 0.28, 0.32], [0.13, 0.14, 0.17], [0.3, 0.24, 0.2], [0.5, 0.5, 0.5]];
+const GREY = [[0.075, 0.085, 0.11], [0.11, 0.12, 0.145], [0.075, 0.085, 0.11], [0.04, 0.044, 0.056], [0.13, 0.085, 0.065], [0.3, 0.3, 0.31]];
 
 /** A pigeon of forty triangles, looking along +z: the wings fold or beat in the shader (`wing`: side, 0 on the body). */
 function bird() {
@@ -24,7 +24,7 @@ function bird() {
     }
   };
   const ring = (z, y, r, n = 5) => Array.from({ length: n }, (_, i) => [Math.sin((i / n) * 6.283) * r, y + Math.cos((i / n) * 6.283) * r * 0.95, z]);
-  const body = [ring(-0.13, 0.115, 0.012), ring(-0.05, 0.11, 0.055), ring(0.05, 0.115, 0.058), ring(0.1, 0.165, 0.03), ring(0.13, 0.205, 0.026)];
+  const body = [ring(-0.13, 0.115, 0.012), ring(-0.05, 0.11, 0.055), ring(0.055, 0.12, 0.056), ring(0.092, 0.158, 0.037), ring(0.112, 0.19, 0.028)];
   for (let k = 0; k < body.length - 1; k++)
     for (let i = 0; i < 5; i++) {
       const [a, b, c, d] = [body[k][i], body[k][(i + 1) % 5], body[k + 1][(i + 1) % 5], body[k + 1][i]];
@@ -32,7 +32,7 @@ function bird() {
       tri(a, b, c, s);
       tri(a, c, d, s);
     }
-  for (let i = 0; i < 5; i++) tri(body[4][i], body[4][(i + 1) % 5], [0, 0.198, 0.175], 0.4);
+  for (let i = 0; i < 5; i++) tri(body[4][i], body[4][(i + 1) % 5], [0, 0.184, 0.155], 0.4);
   for (const s of [-1, 1]) {
     // Tail, then a wing of two plates.
     tri([0, 0.12, -0.11], [s * 0.035, 0.108, -0.225], [0, 0.112, -0.235], 0.55);
