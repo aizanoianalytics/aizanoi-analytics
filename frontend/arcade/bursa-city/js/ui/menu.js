@@ -169,7 +169,11 @@ export function createMenus() {
     const nav = el('nav', 'bc-menu-nav');
     const content = el('div', 'bc-menu-content');
     const footer = el('div', 'bc-menu-actions');
-    panel.append(el('p', 'bc-menu-kicker', kicker), title, nav, content, footer);
+    const over = el('p', 'bc-menu-kicker', kicker);
+    // For capitals: an i of Nilüfer keeps its dot, the one of City has none.
+    if (/^Ataevler|^Bursa City$/.test(kicker)) over.lang = kicker[0] === 'A' ? 'tr' : 'en';
+    if (heading === 'Bursa City') title.lang = 'en';
+    panel.append(over, title, nav, content, footer);
     layer.append(panel);
     const view = { layer, panel, title, nav, content, footer, prior: document.activeElement, padReady: performance.now() + 220 };
     if (top()) top().panel.inert = true;
