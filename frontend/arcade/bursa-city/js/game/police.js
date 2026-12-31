@@ -580,7 +580,7 @@ export class Police {
       const above = aim.clone().add(new T.Vector3(8, 45, 0));
       this.air = { aim, at: above };
       if (G.scene) {
-        const light = new T.SpotLight(0xfff5d4, 6300, 95, .21, .42, 1.5);
+        const light = new T.SpotLight(0xfff5d4, 3600, 95, .21, .42, 1.5);
         const cone = new T.Mesh(new T.ConeGeometry(1, 1, 40, 1, true), new T.ShaderMaterial({
           uniforms: { strength: { value: .08 } },
           vertexShader: `
@@ -629,7 +629,12 @@ export class Police {
       const len = above.distanceTo(aim);
       cone.scale.set(len * .205, len, len * .205);
       cone.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), above.clone().sub(aim).normalize());
-      cone.material.uniforms.strength.value = .03 + .085 * (G.sky?.night ?? 0);
+      // From within the beam is no veil over the whole picture.
+      const eye = G.camera.position.clone().sub(above);
+      const way = aim.clone().sub(above).normalize();
+      const deep = eye.dot(way);
+      const out = clamp((eye.addScaledVector(way, -deep).length() - deep * .14) / 5, .12, 1);
+      cone.material.uniforms.strength.value = (.03 + .085 * (G.sky?.night ?? 0)) * out;
     }
   }
 

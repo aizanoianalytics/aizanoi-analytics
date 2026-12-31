@@ -198,7 +198,7 @@ export class Dares {
         m.material.color.set(i === r.at ? '#ffd9fb' : '#a35cf0');
         m.material.opacity = i === r.at ? 1 : 0.6;
       });
-      r.mark = G.pointer(r.hoops[r.at], '#c79bff', HOOP + 1);
+      r.mark = G.pointer({ pos: r.hoops[r.at].position, height: HOOP + 0.6 }, '#c79bff', 0.9);
       r.after = null;
     } else r.mark = G.marker({ ...q, r: 2, color: '#c79bff' });
     if (!r.hoops) r.after = r.rings[r.at + 1] ? G.marker({ ...r.rings[r.at + 1], r: 1.3, color: '#7a5aa8' }) : null;

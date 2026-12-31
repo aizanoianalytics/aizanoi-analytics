@@ -8,7 +8,7 @@ const BANK = ['Everybody stay calm. Him too. Especially him.'];
 const ALARM = ['The button! He pressed the button!', 'Somebody is on the phone out the back!'];
 const HELLO = ['Welcome, abi. Come in, come in!', 'Buyurun! Everything is fresh today.', 'Looking is free, abi.', 'A tea? The kettle is on.', 'Hot one today. Come into the shade.', 'For you there is always a price.'];
 /** Who stands before which shop, as they do in every street of the city. */
-const KEEPER = { grocer: 'm_worker', bakery: 'm_worker', barber: 'm_adult2', clothes: 'f_adult', phone: 'm_young', tea: 'm_old', kebab: 'm_worker', fuel: 'm_worker', bank: 'm_suit' };
+const KEEPER = { grocer: 'm_adult', bakery: 'f_scarf', barber: 'm_adult2', clothes: 'f_adult', phone: 'm_young', tea: 'm_old', kebab: 'm_old2', fuel: 'm_worker', bank: 'm_suit' };
 const DONE = ['That was everything. Even the coins.', 'Empty. Would you like a receipt?'];
 
 export class Heist {
