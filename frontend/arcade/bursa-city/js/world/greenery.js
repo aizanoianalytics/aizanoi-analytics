@@ -278,7 +278,11 @@ function fillTile(world, tx, tz) {
   return { tx, tz, grass, flowers };
 }
 
+/** Metres round the feet where grass grows wherever one looks, and how far one may turn before it is asked again. */
+const ROUND = 9, TURNED = Math.cos(0.19);
+
 function refill(c, x, z, range, bloom) {
+  const { fx, fz, wide } = c;
   const r = Math.ceil(range / TILE) + 1;
   const [grass, flowers] = c.meshes.map((m) => m.geometry.attributes.root);
   let ng = 0;
@@ -287,6 +291,8 @@ function refill(c, x, z, range, bloom) {
     for (let i = x - r; i <= x + r; i++) {
       const d = Math.hypot(i - x, j - z) * TILE - TILE * 1.5;
       if (d >= range) continue;
+      // Beside the picture and behind the back: a tile counts from its near corner.
+      if (d > ROUND && (i - x) * fx + (j - z) * fz < Math.hypot(i - x, j - z) * wide - 1) continue;
       const slot = wrap(j) * SIZE + wrap(i);
       let cell = c.tiles[slot];
       if (cell?.tx !== i || cell.tz !== j) c.tiles[slot] = cell = fillTile(c.world, i, j);
@@ -325,8 +331,15 @@ export function updateGreenery() {
   const s = seasonState(G.sky?.date);
   cover.uniforms.uMeadow.value.set(range, s.dry, s.bloom);
   const bloomOn = s.bloom > 0.01;
-  if (cover.x === x && cover.z === z && cover.range === range && cover.bloomOn === bloomOn) return;
-  Object.assign(cover, { x, z, range, bloomOn });
+  // Half the width of the picture and as much again as one may turn; whoever looks up or down steeply sees all round.
+  const { elements: e } = G.camera.matrixWorld;
+  const l = Math.hypot(e[8], e[10]) || 1, fx = -e[8] / l, fz = -e[10] / l;
+  // In steps of six degrees, for the view opens a little with the speed of a car.
+  const half = Math.ceil((Math.atan(Math.tan((G.camera.fov * Math.PI) / 360) * G.camera.aspect) + 0.22) * 10) / 10;
+  const wide = l < 0.8 || half > 1.5 ? -2 : Math.cos(half);
+  const same = cover.wide === wide && (wide < -1 || cover.fx * fx + cover.fz * fz > TURNED);
+  if (same && cover.x === x && cover.z === z && cover.range === range && cover.bloomOn === bloomOn) return;
+  Object.assign(cover, { x, z, range, bloomOn, fx, fz, wide });
   refill(cover, x, z, range, s.bloom);
 }
 

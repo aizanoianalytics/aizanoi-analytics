@@ -229,6 +229,9 @@ export class Squeeze {
 /** Packs a list of [texture, options], a few in a row so that the page keeps breathing. */
 export async function squeeze(list) {
   const s = new Squeeze(G.renderer);
+  // Where the processor plays the graphics card there is nothing to save, and packing takes seconds.
+  const info = s.gl.getExtension('WEBGL_debug_renderer_info');
+  if (!G.debug && /swiftshader|llvmpipe|softpipe|basic render/i.test(s.gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : s.gl.RENDERER))) return s;
   if (s.format)
     try {
       for (const [t, o] of list) {

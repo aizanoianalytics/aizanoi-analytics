@@ -167,6 +167,12 @@ else {
     this.state = '';
   }
 
+  /** Every material of the driver's seat, for the shaders to be built beforehand. */
+  wares() {
+    const lit = { receiveShadow: true };
+    return [[this.material, lit], [this.fascia.material, lit], [this.mirrors.glass], [this.mirrors.shell], [this.wipers.mesh.material]];
+  }
+
   /** After the camera of this frame. */
   update(dt) {
     const v = G.player?.vehicle;
@@ -365,7 +371,7 @@ else {
 /** Panels are modelled from outside only: their inner faces, plain and dark, keep the road out of sight below the scuttle. */
 const LINER = [new THREE.MeshBasicMaterial({ side: THREE.BackSide }), new THREE.MeshBasicMaterial({ visible: false })];
 
-function shell(look) {
+export function shell(look) {
   const s = new THREE.SkinnedMesh(look.model.geometry, LINER);
   s.bindMode = THREE.DetachedBindMode;
   s.bind(look.parts, new THREE.Matrix4());

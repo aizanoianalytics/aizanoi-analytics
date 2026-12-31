@@ -36,6 +36,9 @@ function build() {
   G.scene.add(mesh);
 }
 
+/** Before the game begins, so that its shader is there when the first route is. */
+export const readyRoadline = () => void (mesh ?? build());
+
 export function updateRoadline() {
   const v = G.player?.vehicle;
   const way = v && v.driver === G.player && G.mode === 'play' && G.settings.roadline ? G.map?.line : null;

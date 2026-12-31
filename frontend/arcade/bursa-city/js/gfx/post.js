@@ -7,6 +7,11 @@ import { Bodies } from '../char/rig.js';
 import { Tempo } from './tempo.js';
 import { squeeze } from './squeeze.js';
 import { still } from './release.js';
+import { shell as lining } from '../veh/cockpit.js';
+import { propMaterial } from './props.js';
+import { busBoard, fitDoors } from '../game/transit/view.js';
+import { marker, pointer } from './marker.js';
+import { readyRoadline } from './roadline.js';
 import { Look, Models } from '../veh/models.js';
 import { railLook } from '../game/transit/train.js';
 
@@ -118,7 +123,31 @@ export class Post {
     const speck = new THREE.PlaneGeometry(1, 1);
     for (const name of ['walls', 'roofs', 'plain', 'railing', 'fence', 'hedge', 'hedgetips']) if (G.mats?.[name]) extras.add(Object.assign(new THREE.Mesh(speck, G.mats[name]), { castShadow: true, receiveShadow: true }));
     const car = Object.keys(Models.list)[0];
-    if (car) extras.add(new Look(car).group);
+    const look = car && new Look(car);
+    if (look) extras.add(look.group, lining(look));
+    // What first shows in the middle of a drive: the seat of the driver, markers, the line on the road.
+    const speckOf = (material, more) => Object.assign(new THREE.Mesh(speck, material), more);
+    for (const [m, more] of G.cockpit?.wares() ?? []) extras.add(speckOf(m, more));
+    const signs = [marker({ x: 0, z: 0, y: 0 }), pointer({ pos: { x: 0, y: 0, z: 0 } })];
+    readyRoadline();
+    if (G.held && !G.held.meshes.size) G.held.grow('phone');
+    // Couriers, flags and poles, doors of buses: plain materials, with a picture and without, in the shade and out of it.
+    const any = [...still.keys()].find((t) => t.isCanvasTexture);
+    for (const map of [null, any]) for (const side of [THREE.FrontSide, THREE.DoubleSide]) for (const receiveShadow of [false, true])
+      if (map !== undefined) extras.add(speckOf(new THREE.MeshStandardMaterial({ map, side }), { receiveShadow }));
+    // What people carry and drop, and the buses with their doors.
+    const loose = propMaterial({ key: 'street', side: THREE.DoubleSide });
+    extras.add(speckOf(loose, { receiveShadow: true, castShadow: true }));
+    const many = new THREE.InstancedMesh(speck, loose, 1);
+    many.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3), 3);
+    extras.add(Object.assign(many, { receiveShadow: true }));
+    const buses = ['citybus', 'minibus'].filter((id) => Models.list[id]).map((id) => {
+      const bus = new Look(id);
+      fitDoors(bus, id);
+      busBoard(bus, '16');
+      extras.add(bus.group);
+      return bus;
+    });
     const trains = ['metro_a', 'metro_b'].map((id) => railLook(extras, id, 0));
     G.scene.add(extras);
     r.setRenderTarget(this.main);
@@ -134,11 +163,36 @@ export class Post {
       r.compile(this.scene, this.cam);
     }
     r.setRenderTarget(null);
+    // three throws a program away with the last material that uses it, and builds it again for the next marker: these stay.
+    for (const p of r.info.programs) p.usedTimes++;
     extras.removeFromParent();
-    for (const t of trains) t.dispose();
-    // three waits for one program per material only; the first frame needs them all.
+    for (const t of [...trains, ...buses]) t.dispose();
+    for (const m of signs) m.remove();
+    await this.translated();
+  }
+
+  /** three waits for one program per material only; the next frame needs them all. */
+  async translated() {
     const end = performance.now() + 20000;
-    while (performance.now() < end && !r.info.programs.every((p) => p.isReady())) await new Promise((ok) => setTimeout(ok, 20));
+    while (performance.now() < end && !G.renderer.info.programs.every((p) => p.isReady())) await new Promise((ok) => setTimeout(ok, 20));
+  }
+
+  /** The lowest quality knows no shadows and no reflections, so every shader is another one. They are built while the old
+   *  picture runs on: the machine that needs them is the one that would stand still for seconds. */
+  async lowest() {
+    if (this.lowering) return this.lowering;
+    const { renderer: r, scene, sky } = G;
+    const { environment } = scene;
+    const before = new Set(r.info.programs);
+    for (const l of [sky.sun, sky.far]) l.castShadow = false;
+    scene.environment = null;
+    r.setRenderTarget(this.main);
+    r.compile(scene, G.camera);
+    r.setRenderTarget(null);
+    scene.environment = environment;
+    for (const l of [sky.sun, sky.far]) l.castShadow = true;
+    for (const p of r.info.programs) if (!before.has(p)) p.usedTimes++;
+    return (this.lowering = this.translated());
   }
 
   pass(mat, target) {
@@ -216,8 +270,12 @@ export class Post {
     const next = this.tempo.step(ms, settings.quality, settings.picked);
     if (!next) return;
     if (next.quality !== settings.quality) {
-      settings.quality = next.quality;
-      G.emit('settings', settings);
+      const change = () => {
+        settings.quality = next.quality;
+        G.emit('settings', settings);
+      };
+      if (next.quality !== 'lowest' || !settings.shadows) change();
+      else void this.lowest().then(() => settings.picked || change());
     } else this.resize();
   }
 }
