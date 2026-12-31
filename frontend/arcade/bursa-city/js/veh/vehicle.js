@@ -214,6 +214,10 @@ export class Vehicle {
     const d = this.eye ?? 0;
     if (d < 26 || !this.ambient || !this.pilot || !this.onGround || this.siren || this.burning || this.health <= 0 || this.up?.a ||
       G.time < this.lively || this.pilot.reverse || this.driver === G.player) return false;
+    // Only with a free road before it, or standing at a red light: where cars feel their way past each other every frame counts.
+    const { why, hold, approach } = this.pilot;
+    const still = this.vx * this.vx + this.vz * this.vz < 0.01;
+    if (still ? why !== 'signal' : why || hold || approach) return false;
     const after = d > 70 || !this.sighted ? 3 : 2;
     return (G.frame + this.uid) % after !== 0 && this.owed + dt * 2 < 0.0505;
   }
