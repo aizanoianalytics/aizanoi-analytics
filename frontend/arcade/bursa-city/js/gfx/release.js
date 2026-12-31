@@ -17,8 +17,13 @@ export function releaseTree(root) {
   root.traverse((o) => o.isMesh && releaseGeometry(o.geometry));
 }
 
+/** Pictures that stay as they are, and what is known of them: squeeze.js packs them on the graphics card before the game begins. */
+export const still = new Map();
+
 /** For pictures painted or loaded once. A copy (`clone`) of such a texture would find nothing left to upload. */
-export function releaseTexture(t) {
+export function releaseTexture(t, about = {}) {
+  // Tables of numbers are no pictures: they must stay exact.
+  if (!about.exact) still.set(t, about);
   const before = t.onUpdate;
   t.onUpdate = (q) => {
     before?.(q);

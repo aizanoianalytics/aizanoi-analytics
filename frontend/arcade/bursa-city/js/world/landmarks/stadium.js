@@ -1017,7 +1017,7 @@ export function buildStadium(world, mats, parent, rng) {
       box.min.x, box.min.z, box.max.x, box.max.z, NEAR_RANGE,
       () => nearMeshes,
       (on) => { farGroup.visible = !on; },
-      true,
+      { keep: true },
     );
   } else {
     (G.ranged ??= []).push(...nearMeshes, ...farMeshes);

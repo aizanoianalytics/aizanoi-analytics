@@ -114,13 +114,12 @@ export class Sky {
       uniforms: this.uniforms,
       side: THREE.BackSide,
       depthWrite: false,
-      depthTest: false,
       vertexShader: 'varying vec3 vR; void main(){ vR = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }',
       fragmentShader: SKY,
     });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), this.material);
     this.dome.frustumCulled = false;
-    this.dome.renderOrder = -10;
+    this.dome.renderOrder = 5; // the last of the solid things (ORDER in world/stream.js): only where nothing else is
     s.add(this.dome);
     this.envScene = new THREE.Scene();
     const d2 = new THREE.Mesh(this.dome.geometry, this.material);
@@ -317,9 +316,10 @@ export class Sky {
     const every = ['low', 'medium'].includes(G.settings.quality);
     this.sun.shadow.autoUpdate = !every;
     if (every && G.frame % 2 === 0) this.sun.shadow.needsUpdate = true;
-    this.farAge = (this.farAge ?? 1e9) + 1;
+    this.farAge = (this.farAge ?? 1e9) + G.dt;
     const q = this.farPos;
-    if (!q || this.farAge > 90 || (q.x - p.x) ** 2 + (q.z - p.z) ** 2 > 900) {
+    // The sun goes a quarter of a degree a second: two and a half seconds shift the shadow of a house by a hand or two.
+    if (!q || this.farAge > 2.5 || (q.x - p.x) ** 2 + (q.z - p.z) ** 2 > 900) {
       place(this.far, this.lightDir, p, 350, 60);
       this.far.shadow.needsUpdate = true;
       this.farAge = 0;

@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G, clamp, damp, smooth, wrap } from '../core/g.js';
 import { rear } from '../gfx/mirror.js';
+import { hidden } from '../gfx/seen.js';
 import { pose as postured } from './boarding.js';
 import { Feet } from './feet.js';
 import { drawWorn } from './worn.js';
@@ -520,7 +521,7 @@ export class Body {
     const d = Math.hypot(pos.x - cam.position.x, pos.y + 1 - cam.position.y, pos.z - cam.position.z);
     ball.center.set(pos.x, pos.y + 0.9, pos.z);
     this.distance = d;
-    this.shown = !this.hidden && d < SIGHT && (d < 14 || frustum.intersectsSphere(ball) || rear.sees(ball));
+    this.shown = !this.hidden && d < SIGHT && (d < 14 || rear.sees(ball) || (frustum.intersectsSphere(ball) && !(d > 30 && hidden(pos.x, pos.z, 0.9, pos.y + 2.1))));
     if (!this.shown) {
       giveRow(this.row);
       this.row = -1;
@@ -630,7 +631,7 @@ export class Body {
       if (k !== 1) this.matrix.multiply(M2.makeScale(k, k, k));
       this.matrix.setPosition(pos.x, pos.y, pos.z);
     }
-    Crowd.put(this.kind, this.matrix, this.row, this.layer, this.tone, far, this.girth);
+    Crowd.put(this.kind, this.matrix, this.row, this.layer, this.tone, far, this.girth, d);
     if (this.worn && this.bones) drawWorn(this, (b) => this.bones[b === B.head ? 0 : b === B.hand_r ? 2 : 1]);
     if (this.held && this.grip && d < 60) G.held?.put(this.held.kind, M2.multiplyMatrices(this.matrix, this.grip), this.held);
   }

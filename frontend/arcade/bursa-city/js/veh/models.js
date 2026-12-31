@@ -5,6 +5,8 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G } from '../core/g.js';
 import { patch } from '../gfx/shading.js';
+import { unglb } from '../gfx/unglb.js';
+import { still } from '../gfx/release.js';
 import { signs, liveryCell, plateCell, boardCell, parkedPlateGlsl } from './signs.js';
 
 export const DATA_SLOTS = 3;
@@ -191,6 +193,7 @@ function skins() {
   skinMap.colorSpace = THREE.SRGBColorSpace;
   skinMap.flipY = false;
   skinMap.anisotropy = 4;
+  still.set(skinMap, { opaque: true });
   return skinMap;
 }
 
@@ -451,7 +454,7 @@ export const Models = {
       ids.map(async (id) => {
         const r = await fetch(new URL(`${id}.glb`, dir));
         if (!r.ok) throw new Error(`${id}: ${r.status}`);
-        this.list[id] = build(id, index[id], readGlb(await r.arrayBuffer()));
+        this.list[id] = build(id, index[id], readGlb(await unglb(await r.arrayBuffer())));
         progress(++done / ids.length);
       }),
     );
@@ -549,6 +552,9 @@ export class Look {
       s.matrixAutoUpdate = false;
       s.castShadow = cast;
       s.receiveShadow = true;
+      // The coarse shadow map stands still for seconds: whoever drives would leave his shadow behind on the road.
+      s.onBeforeShadow = (r, o, c, light, geo) => this.moving && light === G.sky.far.shadow.camera && geo.setDrawRange(0, 0);
+      s.onAfterShadow = (r, o, c, light, geo) => geo.setDrawRange(0, Infinity);
       this.group.add(s);
       return s;
     };

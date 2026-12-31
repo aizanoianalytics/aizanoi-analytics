@@ -906,6 +906,7 @@ export class Vehicle {
     this.eye = d;
     if (!show) return;
     const near = look.level(d);
+    look.moving = Math.abs(this.speed) > 1.5;
     // Springs
     if (dt && !this.asleep) {
       const soft = this.mass > 3000 ? 0.6 : 1;

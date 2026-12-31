@@ -9,6 +9,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { G } from '../core/g.js';
 import { patch } from '../gfx/shading.js';
 import { releaseTexture } from '../gfx/release.js';
+import { unglb } from '../gfx/unglb.js';
 import { B, BONES, PARENT, loadClips, open } from './clips.js';
 import { smooth } from './smooth.js';
 import { faceData } from './face.js';
@@ -69,7 +70,6 @@ export function store(row, s, body, headless = false) {
       for (let i = 0; i < 3; i++) a[o + i * 4 + 3] = p[B.neck_01 * 3 + i] - (i === 1 ? 0.14 : 0);
     }
   }
-  poses.needsUpdate = true;
 }
 
 /** Behind the bones each row holds two more points: colour of the upper clothes and how far the eyes are shut, of the lower ones and the mouth. */
@@ -211,7 +211,7 @@ async function loadModel(id, index) {
     if (!r.ok) throw new Error(`${f}: ${r.status}`);
     return r;
   };
-  const j = open(await (await get(`${id}.glb`)).arrayBuffer());
+  const j = open(await unglb(await (await get(`${id}.glb`)).arrayBuffer()));
   const skin = j.skins[0].joints.map((i) => B[j.nodes[i].name]);
   const at = [];
   j.skins[0].joints.forEach((i, k) => (at[skin[k]] = j.world(i).p.toArray()));
@@ -250,7 +250,7 @@ async function loadModel(id, index) {
   canvas.height = size * pictures.length;
   const c = canvas.getContext('2d');
   pictures.forEach((p, i) => c.drawImage(p, 0, i * size, size, size));
-  const map = releaseTexture(new THREE.CanvasTexture(canvas));
+  const map = releaseTexture(new THREE.CanvasTexture(canvas), { opaque: true });
   map.flipY = false;
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
@@ -317,10 +317,10 @@ float bcHead = smoothstep(.75, .95, vPart.y) * smoothstep(.8, .2, vPart.x);`,
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     m.customDepthMaterial = depth;
     m.castShadow = m.receiveShadow = true;
-    // In the coarse shadow map a body is two dots wide.
+    // In the coarse shadow map a body is two dots wide. In the sharp one the plain body does for all but the nearest.
     m.onBeforeShadow = (r, o, c, light) => {
       m.userData.count = m.count;
-      if (light === G.sky.far.shadow.camera) m.count = 0;
+      m.count = light === G.sky.far.shadow.camera ? 0 : m.userData.shades;
     };
     m.onAfterShadow = () => void (m.count = m.userData.count);
     m.frustumCulled = false;
@@ -344,37 +344,86 @@ float bcHead = smoothstep(.75, .95, vPart.y) * smoothstep(.8, .2, vPart.x);`,
 }
 
 /** Collects the bodies of this frame: call `begin`, `put` for each body, `end`. */
+const wanted = [];
+let used = 0;
+/** Nearer than this one's shadow shows the fingers. */
+const FINE = 6.5;
 export const Crowd = {
   begin() {
-    for (const id in Bodies) Bodies[id].near.count = Bodies[id].far.count = 0;
+    used = 0;
   },
-  put(body, matrix, row, layer, tone, far, girth = 0) {
-    const m = far ? body.far : body.near;
-    if (m.count >= CAP) return;
-    matrix.toArray(m.instanceMatrix.array, m.count * 16);
-    const a = m.geometry.attributes.look.array;
-    const o = m.count * 4;
-    a[o] = row;
-    a[o + 1] = layer;
-    a[o + 2] = tone;
-    a[o + 3] = girth;
-    m.count++;
+  /** `d`: how far off it is. */
+  put(body, matrix, row, layer, tone, far, girth = 0, d = 0) {
+    const w = (wanted[used++] ??= { m: new Float32Array(16), look: new Float32Array(4) });
+    matrix.toArray(w.m);
+    w.look[0] = row;
+    w.look[1] = layer;
+    w.look[2] = tone;
+    w.look[3] = girth;
+    w.body = body;
+    // Who is drawn finely, and whose shadow is.
+    w.kind = far ? 2 : d < FINE ? 0 : 1;
   },
   end() {
-    for (const id in Bodies)
-      for (const m of [Bodies[id].near, Bodies[id].far]) {
-        m.visible = m.count > 0;
-        if (!m.count) continue;
-        m.instanceMatrix.clearUpdateRanges();
-        m.instanceMatrix.addUpdateRange(0, m.count * 16);
-        m.instanceMatrix.needsUpdate = true;
-        const look = m.geometry.attributes.look;
-        look.clearUpdateRanges();
-        look.addUpdateRange(0, m.count * 4);
-        look.needsUpdate = true;
-      }
+    for (const id in Bodies) {
+      const { near, far } = Bodies[id];
+      for (const m of [near, far]) m.count = m.userData.shades = 0;
+      // The fine mesh: first those who throw their shadow with it. The plain one: first those it shows, then the others' shadows.
+      fill(Bodies[id], near, 0, near.userData);
+      fill(Bodies[id], near, 1);
+      fill(Bodies[id], far, 2, far.userData);
+      const shown = far.count;
+      fill(Bodies[id], far, 1, far.userData);
+      upload(near);
+      upload(far);
+      far.count = shown;
+    }
+    rows();
   },
 };
+function fill(body, m, kind, shades = null) {
+  const { look } = m.geometry.attributes;
+  for (let i = 0; i < used && m.count < CAP; i++) {
+    const w = wanted[i];
+    if (w.kind !== kind || w.body !== body) continue;
+    m.instanceMatrix.array.set(w.m, m.count * 16);
+    look.array.set(w.look, m.count * 4);
+    m.count++;
+  }
+  if (shades) shades.shades = m.count;
+}
+function upload(m) {
+  m.visible = m.count > 0;
+  if (!m.count) return;
+  const { look } = m.geometry.attributes;
+  for (const [a, n] of [[m.instanceMatrix, 16], [look, 4]]) {
+    a.clearUpdateRanges();
+    a.addUpdateRange(0, m.count * n);
+    a.needsUpdate = true;
+  }
+}
+
+/** Hands over only the rows of the pose picture that somebody stands in: all of it is half a megabyte. */
+let handed = false;
+function rows() {
+  const { renderer } = G;
+  const t = renderer?.properties.get(poses).__webglTexture;
+  if (!t || !handed) {
+    // The first time three makes the texture.
+    poses.needsUpdate = true;
+    handed = !!t;
+    return;
+  }
+  let top = 0;
+  for (let i = 0; i < used; i++) top = Math.max(top, wanted[i].look[0]);
+  if (!used) return;
+  const gl = renderer.getContext();
+  const { width, data } = poses.image;
+  renderer.state.bindTexture(gl.TEXTURE_2D, t);
+  // Whatever the last picture was unpacked with does not suit rows of numbers.
+  for (const [k, v] of [[gl.UNPACK_FLIP_Y_WEBGL, false], [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false], [gl.UNPACK_ALIGNMENT, 4]]) gl.pixelStorei(k, v);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, top + 1, gl.RGBA, gl.FLOAT, data);
+}
 
 const free = [];
 export function takeRow() {
@@ -393,7 +442,7 @@ export async function loadPeople(progress = () => {}) {
   const [index, ...files] = await Promise.all([
     get('index.json').then((r) => r.json()),
     ...['anims', 'anims_extra'].map(async (f) => {
-      const [buf, about] = await Promise.all([get(`${f}.glb`).then((r) => r.arrayBuffer()), get(`${f}.json`).then((r) => r.json())]);
+      const [buf, about] = await Promise.all([get(`${f}.glb`).then((r) => r.arrayBuffer()).then(unglb), get(`${f}.json`).then((r) => r.json())]);
       return { buf, about };
     }),
   ]);

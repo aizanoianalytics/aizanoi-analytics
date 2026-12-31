@@ -147,6 +147,7 @@ async function boot() {
     document.body.classList.add('ready');
   });
   G.emit('boot');
+  void world.plots.rest(() => G.camera.position);
 }
 
 /** Interface, player and rules. */

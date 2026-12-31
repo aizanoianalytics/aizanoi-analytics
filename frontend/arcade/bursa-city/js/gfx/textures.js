@@ -28,7 +28,7 @@ export async function loadTextures(progress = () => {}) {
     return t;
   };
   [T.facadeA, T.facadeB, T.groundA, T.groundB] = await Promise.all([
-    load('facade_a', { srgb: true, cols: cols.facade, count: 32 }, () => plainFacade(0)),
+    load('facade_a', { srgb: true, cols: cols.facade, count: 32, pack: true }, () => plainFacade(0)),
     load('facade_b', { cols: cols.facade, count: 32 }, () => plainFacade(1)),
     load('ground_a', { srgb: true, cols: cols.ground, count: 14 }, () => plainGround(0)),
     load('ground_b', { cols: cols.ground, count: 14 }, () => plainGround(1)),

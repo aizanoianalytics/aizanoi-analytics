@@ -10,7 +10,8 @@ import { OWN, SHOPS, TRADES } from '../data/shops.js';
 import { Facades, F } from './facades.js';
 import { ROOM_BITS, STORE, WORKS } from './shoprooms.js';
 import { CLAD } from './liferules.js';
-import { Flags } from './stream.js';
+import { Flags, ORDER } from './stream.js';
+import { atLeast } from '../gfx/far.js';
 
 const T = 240;
 const CELLS = 2048;
@@ -45,6 +46,7 @@ function add(group, geometry, material, { cast = true, range = 0 } = {}) {
   mesh.castShadow = cast;
   mesh.receiveShadow = true;
   mesh.matrixAutoUpdate = false;
+  if (!material.transparent) mesh.renderOrder = ORDER.walls;
   group.add(mesh);
   if (range) {
     mesh.userData.range = range;
@@ -215,7 +217,10 @@ function cellTexture(cells) {
 
 function wallMaterial(cells) {
   const { facadeA, facadeB, groundB } = G.tex;
-  return patch(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }), {
+  // No light comes through a wall: whatever is turned away from the sun need not ask for its shadow.
+  const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+  mat.defines.NO_BACKLIGHT = '';
+  return patch(mat, {
     key: 'walls',
     uniforms: { wA: { value: facadeA }, wB: { value: facadeB }, wG: { value: groundB }, wCells: { value: cells } },
     vertex: `attribute vec4 cell, paintA, paintB; flat varying vec4 vCell; flat varying vec4 vPA; flat varying vec4 vPB; varying vec2 vF; flat varying vec3 vWN;`,
@@ -278,7 +283,7 @@ if (shed && (mod_ == ${F.clad} || mod_ == ${F.strip})) { // sheet metal in the c
     (k < .6 ? toLin(vPB.rgb) * 1.5 : k < .72 ? vec3(.12, .25, .42) : k < .82 ? vec3(.42, .1, .06) : k < .9 ? vec3(.13, .3, .2) : vec3(.85, .84, .78));
 }
 float above = vWPos.y - bcGround(vWPos.xz);
-float low = smoothstep(.62, .55, above + (bcNoise(vWPos.xz * .4) - .5) * .06);
+float low = above > .7 ? 0. : smoothstep(.62, .55, above + (bcNoise(vWPos.xz * .4) - .5) * .06);
 vec3 wall = fa.rgb * mix(vec3(1.), tint, fa.a) * mix(1., .5, jamb);
 if (!shed && inside && vPB.a > .05 && vPB.a < .4 && second > .5 && fa.a > .5) { // composite sheets, wood-look boards, glass mosaic
   vec2 w = vec2(dot(vWPos.xz, vec2(vWN.z, -vWN.x)), vWPos.y), fw = fwidth(w) + 1e-4;
@@ -446,38 +451,61 @@ function roof(p, b, dv, o) {
     }
 }
 
-/** Every building once more as a bare box with a lid, for the tiles that are too far away or not built yet. */
+/** Every building once more as a bare box with a lid, for the tiles that are too far away or not built yet. In sheets of
+ *  three by three tiles, the large houses first: from afar only those are drawn. */
 function plain(world, group, flags) {
-  const pos = [];
-  const col = [];
-  const at = [];
-  const idx = [];
-  for (const b of world.buildings) {
-    if (b.style === 'canopy') continue;
-    const o = pos.length / 3;
-    const wall = b.c1.map((v) => byte(lin(v) * 0.62));
-    const lid = roofTone(b).map((v) => byte(v * (b.roof ? 0.7 : 0.5)));
-    const put = (x, y, z, c) => (pos.push(x, y, z), col.push(...c), at.push((b.x - world.x0) / (flags.nx * T), (b.z - world.z0) / (flags.nz * T)));
-    for (const [y, c] of [[b.base - 1, wall], [b.top, wall], [b.top, lid]]) for (let i = 0; i < b.n; i++) put(b.pts[i * 2], y, b.pts[i * 2 + 1], c);
-    put(b.x, b.top + (b.roof ? Math.min(2.6, Math.hypot(b.x1 - b.x0, b.z1 - b.z0) * 0.12) : 0), b.z, lid);
-    for (let i = 0; i < b.n; i++) {
-      const j = (i + 1) % b.n;
-      const n = b.n;
-      idx.push(o + i, o + j, o + n + j, o + i, o + n + j, o + n + i, o + 2 * n + i, o + 2 * n + j, o + 3 * n);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(col), 3, true));
-  g.setAttribute('at', new THREE.Float32BufferAttribute(at, 2));
-  g.setIndex(idx);
   const mat = patch(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9, side: THREE.DoubleSide }), {
     key: 'plainwalls',
     uniforms: { near: { value: flags.texture } },
     vertex: 'attribute vec2 at; uniform sampler2D near;',
     vs: { project_vertex: 'if (texture2D(near, at).r > .5) gl_Position = vec4(0., 0., 2., 1.);' },
   });
-  add(group, g, mat, { cast: false });
+  const S = T * 3;
+  const sheets = new Map();
+  for (const b of world.buildings) {
+    if (b.style === 'canopy') continue;
+    const [i, j] = [Math.floor((b.x - world.x0) / S), Math.floor((b.z - world.z0) / S)];
+    const k = j * 1000 + i;
+    if (!sheets.has(k)) sheets.set(k, { i, j, list: [] });
+    sheets.get(k).list.push([Math.sqrt((b.top - b.base) * Math.max(b.x1 - b.x0, b.z1 - b.z0)), b]);
+  }
+  for (const { i: si, j: sj, list } of sheets.values()) {
+    list.sort((a, b) => b[0] - a[0]);
+    const pos = [];
+    const col = [];
+    const at = [];
+    const idx = [];
+    const ends = [];
+    for (const [, b] of list) {
+      const o = pos.length / 3;
+      const wall = b.c1.map((v) => byte(lin(v) * 0.62));
+      const lid = roofTone(b).map((v) => byte(v * (b.roof ? 0.7 : 0.5)));
+      const put = (x, y, z, c) => (pos.push(x, y, z), col.push(...c), at.push((b.x - world.x0) / (flags.nx * T), (b.z - world.z0) / (flags.nz * T)));
+      for (const [y, c] of [[b.base - 1, wall], [b.top, wall], [b.top, lid]]) for (let i = 0; i < b.n; i++) put(b.pts[i * 2], y, b.pts[i * 2 + 1], c);
+      put(b.x, b.top + (b.roof ? Math.min(2.6, Math.hypot(b.x1 - b.x0, b.z1 - b.z0) * 0.12) : 0), b.z, lid);
+      for (let i = 0; i < b.n; i++) {
+        const j = (i + 1) % b.n;
+        const n = b.n;
+        idx.push(o + i, o + j, o + n + j, o + i, o + n + j, o + n + i, o + 2 * n + i, o + 2 * n + j, o + 3 * n);
+      }
+      ends.push(idx.length);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(col), 3, true));
+    g.setAttribute('at', new THREE.Float32BufferAttribute(at, 2));
+    g.setIndex(idx);
+    const mesh = add(group, g, mat, { cast: false });
+    mesh.renderOrder = ORDER.far;
+    const sizes = Float32Array.from(list, (l) => l[0]);
+    const [x0, z0] = [world.x0 + si * S, world.z0 + sj * S];
+    // Nothing smaller than about two points of a full screen.
+    const level = (d) => {
+      const n = d < 1200 ? sizes.length : atLeast(sizes, d / 470);
+      return [0, n ? ends[n - 1] : 0];
+    };
+    G.far.add(mesh, [x0, z0, x0 + S, z0 + S], level, flags.covers(x0, z0, Math.min(x0 + S, world.x1), Math.min(z0 + S, world.z1)));
+  }
 }
 
 function cross(a, b, c) {

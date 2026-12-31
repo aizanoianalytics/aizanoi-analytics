@@ -4,9 +4,10 @@ import { G, seeded, clamp, lerp } from '../core/g.js';
 import { patch, U } from '../gfx/shading.js';
 import { LAYER } from '../gfx/textures.js';
 import { Mesher } from '../gfx/mesher.js';
+import { gridIndex } from '../gfx/far.js';
 import { releaseTexture } from '../gfx/release.js';
 import { along } from './data.js';
-import { Flags } from './stream.js';
+import { Flags, ORDER } from './stream.js';
 import { inCity } from './bounds.js';
 import { buildOutskirts, inOutskirts, outerHeight } from './outskirts.js';
 import { laneArrows, stops, turnOf } from './streetrules.js';
@@ -31,7 +32,7 @@ export function groundMaterial(opts = {}) {
   const scale = new Float32Array(16).fill(1);
   T.metres.forEach((m, i) => (scale[i] = 1 / m));
   scale[13] = scale[14] = scale[15] = scale[LAYER.yard];
-  return patch(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, ...opts }), {
+  return patch(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, userData: { order: 'ground' }, ...opts }), {
     key: 'ground',
     uniforms: { gA: { value: T.groundA }, gB: { value: T.groundB }, gScale: { value: scale } },
     vertex: 'attribute float layer; flat varying float vLayer;',
@@ -75,13 +76,14 @@ if (li < 2) {
   float worn = smoothstep(.35, .75, bcNoise(vWPos.xz * .045 + 31.) * .7 + bcNoise(vWPos.xz * .4) * .3);
   ga.rgb = mix(ga.rgb, ga.rgb * vec3(1.2, 1.19, 1.17) + .006, li == 1 ? .55 + .45 * worn : worn * .6);
   vec2 cell = floor(vWPos.xz / vec2(7., 5.)); vec2 f = vWPos.xz / vec2(7., 5.) - cell; float r = bcHash(cell);
-  vec2 q = abs(f - .5 - (vec2(r, fract(r * 7.)) - .5) * .4) * vec2(7., 5.) - vec2(.4 + r, .3 + fract(r * 9.) * .7) - bcNoise(vWPos.xz * 3.) * .12;
-  float cut = smoothstep(.05, -.02, max(q.x, q.y)) * step(li == 1 ? .82 : .93, fract(r * 31.)); // trenches dug up and closed again
-  ga.rgb = mix(ga.rgb, mean * .8, cut * .7);
-  if (far < .95) { // cracks: jagged, of changing width, and never a closed ring
+  if (fract(r * 31.) >= (li == 1 ? .82 : .93)) { // trenches dug up and closed again
+    vec2 q = abs(f - .5 - (vec2(r, fract(r * 7.)) - .5) * .4) * vec2(7., 5.) - vec2(.4 + r, .3 + fract(r * 9.) * .7) - bcNoise(vWPos.xz * 3.) * .12;
+    ga.rgb = mix(ga.rgb, mean * .8, smoothstep(.05, -.02, max(q.x, q.y)) * .7);
+  }
+  float open_ = far < .95 ? smoothstep(.5, .66, bcNoise(vWPos.xz * .33 + 57.)) : 0.;
+  if (open_ > 0.) { // cracks: jagged, of changing width, and never a closed ring
     vec2 cp = vWPos.xz * vec2(.62, .4) + bcNoise(vWPos.xz * 3.) * .3 + bcNoise(vWPos.zx * 13.) * .045;
     float c0 = bcNoise(cp) - .5; vec2 cg = vec2(bcNoise(cp + vec2(.04, 0.)) - .5 - c0, bcNoise(cp + vec2(0., .04)) - .5 - c0) / .04;
-    float open_ = smoothstep(.5, .66, bcNoise(vWPos.xz * .33 + 57.));
     float cw = abs(c0) / max(length(cg), .45) * 2.;
     ga.rgb *= mix(1., .5, smoothstep(.004 + .022 * open_, .002, cw) * open_ * (1. - far) * (.4 + .6 * worn));
   }
@@ -144,6 +146,7 @@ function add(group, geometry, mat, { cast = false, range = 0 } = {}) {
   mesh.receiveShadow = true;
   mesh.castShadow = cast;
   mesh.matrixAutoUpdate = false;
+  mesh.renderOrder = ORDER[mat.userData.order] ?? 0;
   group.add(mesh);
   // Small things are switched off beyond `range` metres (see world/index.js).
   if (range) {
@@ -154,43 +157,20 @@ function add(group, geometry, mat, { cast = false, range = 0 } = {}) {
 }
 
 function tiles(world, group, mat) {
-  const buf = world.groundBin;
-  const dv = new DataView(buf);
-  const [nx, nz, ns] = [4, 8, 12].map((o) => dv.getUint32(o, true));
+  const { plots } = world;
   const { lift, tile } = world.meta;
   const v = new THREE.Vector3();
   const flags = new Flags(world, tile);
-  let next = 16;
-  for (let j = 0; j < nz; j++)
-    for (let i = 0; i < nx; i++) {
-      const start = next;
-      const n = dv.getUint32(start, true);
-      next += 4 + ns * 4 + n * 4 + ((n + 3) & ~3);
-      for (let k = 0; k < ns; k++) next += (dv.getUint32(start + 4 + k * 4, true) * 2 + 3) & ~3;
-      if (!n) continue;
-      const [x, z] = [world.x0 + i * tile, world.z0 + j * tile];
-      G.stream.add(x, z, x + tile, z + tile, 640, () => build(i, j, start), (on) => flags.set(j * nx + i, on));
-    }
+  const { nx } = plots.about;
+  for (const [i, j] of plots.tiles()) {
+    const [x, z] = [world.x0 + i * tile, world.z0 + j * tile];
+    G.stream.add(x, z, x + tile, z + tile, 640, () => build(i, j), (on) => flags.set(j * nx + i, on), { ready: () => plots.ready(i, j) });
+  }
   plain(world, group, flags);
 
-  function build(i, j, o) {
-      const n = dv.getUint32(o, true);
-      const counts = Array.from({ length: ns }, (_, k) => dv.getUint32(o + 4 + k * 4, true));
-      o += 4 + ns * 4;
-      const xz = new Int16Array(buf, o, n * 2);
-      o += n * 4;
-      const sid = new Uint8Array(buf, o, n);
-      o += (n + 3) & ~3;
-      const index = new Uint16Array(counts.reduce((a, b) => a + b, 0));
-      let k = 0;
-      for (const c of counts) {
-        const src = new Uint16Array(buf, o, c);
-        // Triangles in the file run clockwise seen from above.
-        for (let q = 0; q < c; q += 3) index.set([src[q], src[q + 2], src[q + 1]], k + q);
-        k += c;
-        o += (c * 2 + 3) & ~3;
-      }
-      if (!k) return [];
+  function build(i, j) {
+      const { xz, sid, index } = plots.read(i, j);
+      const n = sid.length;
       const ox = world.x0 + i * tile;
       const oz = world.z0 + j * tile;
       const pos = new Float32Array(n * 3);
@@ -257,7 +237,7 @@ function plain(world, group, flags) {
   map.generateMipmaps = true;
   map.anisotropy = 8;
   map.needsUpdate = true;
-  const mat = patch(new THREE.MeshStandardMaterial({ map, roughness: 0.95 }), {
+  const mat = patch(new THREE.MeshStandardMaterial({ map, roughness: 0.95, userData: { order: 'far' } }), {
     key: 'plain',
     uniforms: { near: { value: flags.texture }, gA: { value: G.tex.groundA } },
     fragment: 'precision highp sampler2DArray; uniform sampler2D near; uniform sampler2DArray gA;',
@@ -279,18 +259,22 @@ if (close > 0.) { // whoever stands at the edge of the land sees blades beyond i
     for (let i0 = 0; i0 < nx; i0 += N) {
       const m = new Mesher();
       const [w, h] = [Math.min(N, nx - i0), Math.min(N, nz - j0)];
-      for (let j = j0; j <= j0 + h; j++)
-        for (let i = i0; i <= i0 + w; i++) {
-          const [x, z] = [world.x0 + i * S, world.z0 + j * S];
-          world.normal(x, z, v);
-          m.vert(x, world.terrain(x, z) + 0.05, z, v.x, v.y, v.z, i / nx, j / nz);
-        }
-      for (let j = 0; j < h; j++)
-        for (let i = 0; i < w; i++) {
-          const a = j * (w + 1) + i;
-          m.i.push(a, a + w + 1, a + 1, a + 1, a + w + 1, a + w + 2);
-        }
-      add(group, m.build(), mat);
+      const vert = (i, j, low = 0) => {
+        const [x, z] = [world.x0 + i * S, world.z0 + j * S];
+        world.normal(x, z, v);
+        m.vert(x, world.terrain(x, z) + 0.05 - low, z, v.x, v.y, v.z, i / nx, j / nz);
+      };
+      for (let j = j0; j <= j0 + h; j++) for (let i = i0; i <= i0 + w; i++) vert(i, j);
+      for (const j of [j0, j0 + h]) for (let i = i0; i <= i0 + w; i++) vert(i, j, 12);
+      for (const i of [i0, i0 + w]) for (let j = j0; j <= j0 + h; j++) vert(i, j, 12);
+      // Every square near by, every second and every third one further off: at 1500 m forty metres are not much more than a finger wide.
+      const levels = [1, 2, 3].map((step) => {
+        const start = m.i.length;
+        gridIndex(w, h, step, m.i);
+        return [start, m.i.length - start];
+      });
+      const box = [world.x0 + i0 * S, world.z0 + j0 * S, world.x0 + (i0 + w) * S, world.z0 + (j0 + h) * S];
+      G.far.add(add(group, m.build(), mat), box, (d) => levels[d < 1300 ? 0 : d < 2600 ? 1 : 2], flags.covers(...box));
     }
 }
 
@@ -511,14 +495,12 @@ function horizon(world) {
   const mat = new THREE.ShaderMaterial({
     uniforms: { ...U, sun: G.sky.sunColor, amb: G.sky.ambColor, snowLine: G.sky.snowLine },
     side: THREE.DoubleSide,
-    depthTest: false,
-    depthWrite: false,
     vertexShader: /* glsl */ `
 attribute vec4 dat; varying vec4 vD; varying vec3 vP;
 void main(){
   vD = dat; vP = position - cameraPosition;
   gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.);
-  gl_Position.z = 0.; // past the far plane, yet never clipped
+  gl_Position.z = gl_Position.w * .9999996; // past the far plane, yet never clipped: behind everything but the sky
 }`,
     fragmentShader: /* glsl */ `
 uniform vec4 uFogA, uFogB, uSunDir, uSky, uMood; uniform vec3 sun, amb; uniform float snowLine; varying vec4 vD; varying vec3 vP;
@@ -545,7 +527,7 @@ void main(){
   });
   const mesh = new THREE.Mesh(g, mat);
   mesh.frustumCulled = false;
-  mesh.renderOrder = -5;
+  mesh.renderOrder = ORDER.hills;
   return mesh;
 }
 

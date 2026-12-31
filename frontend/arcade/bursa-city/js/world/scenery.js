@@ -4,6 +4,8 @@
  */
 import * as THREE from '../vendor/three.module.min.js';
 import { G, seeded, dist2, clamp } from '../core/g.js';
+import { unglb } from '../gfx/unglb.js';
+import { still } from '../gfx/release.js';
 import { patch } from '../gfx/shading.js';
 import { FADE } from '../gfx/props.js';
 import { SURF, along } from './data.js';
@@ -193,6 +195,7 @@ async function fillAtlasTex(tex, file) {
   const blob = await res.blob();
   tex.image = await createImageBitmap(blob);
   tex.needsUpdate = true;
+  still.set(tex, { opaque: true });
   return tex;
 }
 
@@ -1354,7 +1357,7 @@ export async function buildScenery(world, field = G.field, group = null, rng = s
   const armMap = makeAtlasTex(false);
   const glbPromise = fetch(new URL('props.glb', MODEL_DIR)).then((r) => {
     if (!r.ok) throw new Error(`props.glb: ${r.status}`);
-    return r.arrayBuffer();
+    return r.arrayBuffer().then(unglb);
   });
   // Decode WebP atlases off-thread via createImageBitmap while guard + placement run on CPU.
   const texPromise = Promise.all([

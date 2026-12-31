@@ -2,15 +2,16 @@
 import { clamp } from '../core/g.js';
 import { inCity } from './bounds.js';
 import { unpack } from './unpack.js';
+import { Plots } from './plots.js';
 import { LEVELS } from '../data/levels.js';
 import { storeys } from './liferules.js';
 import { Blocks, firstBytes } from './blocks.js';
 
-const get = async (name, kind = 'arrayBuffer') => {
+const get = async (name, kind = 'arrayBuffer', packed = true) => {
   const r = await fetch(new URL(`../../data/world/${name}`, import.meta.url));
   if (!r.ok) throw new Error(`${name}: ${r.status}`);
   const data = await r[kind]();
-  return kind === 'arrayBuffer' ? unpack(data) : data;
+  return kind === 'arrayBuffer' && packed ? unpack(data) : data;
 };
 
 /** The surface pictures unpacked by a worker, or null where there is none. */
@@ -36,18 +37,27 @@ const STOREY = {
   station: 4.2, canopy: 3.6, grand: 4.4, construction: 3,
 };
 
+/** Where the title and a new game begin. */
+const START = [-40, 330];
 /** The end of a route, beside the numbered junctions. */
 const GOAL = -2;
 
 export class World {
   async load(progress = () => {}) {
-    const names = ['terrain.bin', 'ground.bin', 'roofs.bin', 'kerbs.bin', 'horizon.bin'];
+    const names = ['terrain.bin', 'roofs.bin', 'kerbs.bin', 'horizon.bin'];
     let done = 0;
     const tick = (v) => (progress(++done / 9), v);
     // The surface takes longest: it is unpacked while the rest still comes in.
     const plan = get('world.json', 'json').then(tick);
     const surface = plan.then(({ meta }) => this.readSurface(meta));
     surface.catch(() => {});
+    // Of the ground only what the first pictures show; the rest comes in while the game runs.
+    const ground = plan.then(async ({ meta }) => {
+      this.plots = await new Plots((n) => get(n, 'arrayBuffer', false), { x0: meta.rect[0], z0: meta.rect[1], tile: meta.tile }).open();
+      await this.plots.near(START[0], START[1], 700);
+      tick();
+    });
+    ground.catch(() => {});
     const [meta, buildings, beyond, ...bins] = await Promise.all([
       plan,
       get('buildings.json', 'json').then(tick),
@@ -56,7 +66,7 @@ export class World {
     ]);
     Object.assign(this, meta);
     this.beyond = beyond;
-    [this.terrainBin, this.groundBin, this.roofsBin, this.kerbsBin, this.horizonBin] = bins;
+    [this.terrainBin, this.roofsBin, this.kerbsBin, this.horizonBin] = bins;
     const m = this.meta;
     m.lift[SURF.walk] = 0.18; // the kerb height the building rules ask for; the survey has 14 cm
     [this.x0, this.z0, this.x1, this.z1] = m.rect;
@@ -67,6 +77,7 @@ export class World {
     this.H = Float32Array.from(cm, (v) => v / 100);
     this.level(4245.1, 1091.6, 78, 100);
     await surface.then(tick);
+    await ground;
     this.readBuildings(buildings);
     this.solid = new Solid(this);
     this.readGraph();

@@ -10,18 +10,20 @@ const { Feet } = await import(`../${ROUTE}/js/char/feet.js`);
 const { Boarding, places, pose: postured } = await import(`../${ROUTE}/js/char/boarding.js`);
 const THREE = await import(`../${ROUTE}/js/vendor/three.module.min.js`);
 
+const { unglb } = await import(`../${ROUTE}/js/gfx/unglb.js`);
 const buffer = (file) => {
   const b = readFileSync(file);
-  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+  return unglb(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 };
 const about = (name) => JSON.parse(readFileSync(path.join(people, `${name}.json`), 'utf8'));
 const files = ['anims', 'anims_extra'];
 const { open } = await import(`../${ROUTE}/js/char/clips.js`);
-loadClips(files.map((f) => ({ buf: buffer(path.join(people, `${f}.glb`)), about: about(f) })));
+loadClips(await Promise.all(files.map(async (f) => ({ buf: await buffer(path.join(people, `${f}.glb`)), about: about(f) }))));
+const kerem = await buffer(path.join(people, 'kerem.glb'));
 
 /** One of the people, as rig.js reads it. */
 const body = (() => {
-  const j = open(buffer(path.join(people, 'kerem.glb')));
+  const j = open(kerem);
   const at = [];
   for (const i of j.skins[0].joints) at[B[j.nodes[i].name]] = j.world(i).p.toArray();
   const v = (n) => new THREE.Vector3(...at[B[n]]);

@@ -6,6 +6,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { G } from '../core/g.js';
 import { rear } from './mirror.js';
 import { Store, inBox, pack, spare } from './instances.js';
+import { hidden, survey, unhide } from './seen.js';
 
 const T = 60;
 const sphere = new THREE.Sphere();
@@ -36,6 +37,10 @@ function sizeOf(g) {
   return g.boundingSphere.center.length() + g.boundingSphere.radius;
 }
 
+const sizeOfKind = (k) => Math.max(...k.lods.map((l) => sizeOf(l.geometry)));
+/** Metres one may walk before it is asked again what there is to see. */
+const STEP = 2.2;
+
 export class Field {
   constructor(scene) {
     this.scene = scene;
@@ -52,6 +57,8 @@ export class Field {
     this.found = [];
     this.at = new THREE.Vector3(1e9, 0, 0);
     this.dir = new THREE.Vector3();
+    this.left = {};
+    this.right = {};
     this.group = new THREE.Group();
     this.group.name = 'field';
     scene.add(this.group);
@@ -100,9 +107,10 @@ export class Field {
     if (!map) return;
     const draw = map.render;
     map.render = (lights, scene, camera) => {
-      if (scene !== this.scene || !lights.length || (!map.autoUpdate && !map.needsUpdate)) return draw.call(map, lights, scene, camera);
+      if (scene !== this.scene || !lights.length || (!map.autoUpdate && !map.needsUpdate)) return unhide(), draw.call(map, lights, scene, camera);
       const far = G.sky.far.shadow.needsUpdate;
       if (this.stale || far || this.light.dot(G.sky.lightDir) < 0.9998) this.shade(far);
+      unhide();
       this.casters.visible = true;
       draw.call(map, lights, scene, camera);
       this.casters.visible = false;
@@ -157,14 +165,31 @@ export class Field {
   update() {
     const c = G.camera;
     const d = c.getWorldDirection(p);
-    if (!this.dirty && this.at.distanceToSquared(c.position) < 20 && d.dot(this.dir) > 0.992) return;
+    if (!this.dirty && this.at.distanceToSquared(c.position) < STEP ** 2 && d.dot(this.dir) > 0.992) return;
     this.at.copy(c.position);
     this.dir.copy(d);
     this.stale = true;
+    survey(c, STEP + 0.2);
     frustum.setFromProjectionMatrix(mat.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse));
+    // The two sides of the picture, let out by as much as one may turn before this is asked again.
+    for (const [side, plane] of [[this.left, frustum.planes[1]], [this.right, frustum.planes[0]]]) Object.assign(side, { x: plane.normal.x, z: plane.normal.z, c: plane.constant + plane.normal.y * c.position.y });
+    // Whoever looks steeply up or down, or into a mirror, has the sides of his picture elsewhere.
+    this.level = Math.abs(d.y) < 0.55 && !rear.on;
     const scale = { lowest: 0.45, low: 0.6, medium: 0.85, high: 1, ultra: 1.35 }[G.settings.quality] ?? 1;
     for (const k of this.kinds.values()) this.fill(k, scale);
     this.dirty = false;
+  }
+
+  /** Whether thing `i` of a tile, about `size` large, can be left out: beside the picture or behind the houses. */
+  gone(t, i, size, dist) {
+    const o = i * 16, { m } = t;
+    const x = m[o + 12], y = m[o + 13], z = m[o + 14];
+    const r = size * Math.max(m[o + 5], Math.hypot(m[o], m[o + 2]));
+    if (this.level && dist > 9) {
+      const slack = r + 3.5 + dist * 0.15, { left, right } = this;
+      if (left.x * x + left.z * z + left.c < -slack || right.x * x + right.z * z + right.c < -slack) return true;
+    }
+    return dist > 20 && hidden(x, z, r, y + r);
   }
 
   /** Tiles of a kind that may lie within `r` metres of the camera; good until it is asked again. */
@@ -195,10 +220,11 @@ export class Field {
       for (let i = 0; i < t.n; i++) {
         if (t.m[i * 16 + 5] === 0) continue; // hidden
         const d = Math.hypot(t.m[i * 16 + 12] - cam.x, t.m[i * 16 + 14] - cam.z);
-        k.lods.forEach((l, j) => {
-          const f = l.fixed ? 1 : scale;
-          if (seen && d >= l.near && d < l.far * f) lists[j].push(t, i);
-        });
+        let out;
+        for (let j = 0; j < k.lods.length; j++) {
+          const l = k.lods[j];
+          if (d >= l.near && d < l.far * (l.fixed ? 1 : scale) && !(out ??= this.gone(t, i, (k.size ??= sizeOfKind(k)), d))) lists[j].push(t, i);
+        }
       }
     }
     k.lods.forEach((l, j) => {
@@ -249,33 +275,41 @@ export class Field {
     if (k.each) return this.fillEach(k, scale);
     const cam = this.at;
     const lists = k.lods.map(() => []);
+    const size = (k.size ??= sizeOfKind(k));
     for (const t of this.around(k, k.reach * Math.max(scale, 1))) {
       const dist = Math.hypot(t.x - cam.x, t.z - cam.z);
       const close = dist < T * 1.1;
       around(t);
-      const seen = close || frustum.intersectsSphere(sphere) || rear.sees(sphere);
-      k.lods.forEach((l, i) => {
+      if (!close && !frustum.intersectsSphere(sphere) && !rear.sees(sphere)) continue;
+      let some = null;
+      for (let j = 0; j < k.lods.length; j++) {
+        const l = k.lods[j];
         const far = l.limit ? l.limit() : l.fixed ? l.far : l.far * scale;
-        if (dist < (l.near ? l.near * scale : 0) || dist >= far) return;
-        if (seen) lists[i].push(t);
-      });
+        if (dist < (l.near ? l.near * scale : 0) || dist >= far) continue;
+        some ??= this.some(t, size, cam);
+        for (let q = 0; q < some.length; q++) lists[j].push(t, some[q]);
+      }
     }
-    k.lods.forEach((l, i) => {
-      const list = lists[i];
+    k.lods.forEach((l, j) => {
+      const list = lists[j];
       const { drawn } = l;
       let same = !this.dirty && drawn.length === list.length;
       for (let q = 0; same && q < list.length; q++) same = drawn[q] === list[q];
       if (same) return;
       l.drawn = list;
-      let n = 0;
-      for (const t of list) n += t.n;
-      const m = this.room(k, l, n);
+      const m = this.room(k, l, list.length / 2);
       if (!m) return;
-      let o = 0;
-      for (const t of list) {
-        t.copyAll(m, o);
-        o += t.n;
-      }
+      for (let n = 0; n < list.length; n += 2) list[n].copy(list[n + 1], m, n / 2);
     });
+  }
+
+  /** What of a tile is worth drawing. */
+  some(t, size, cam) {
+    const out = [];
+    for (let i = 0; i < t.n; i++) {
+      const o = i * 16;
+      if (t.m[o + 5] !== 0 && !this.gone(t, i, size, Math.hypot(t.m[o + 12] - cam.x, t.m[o + 14] - cam.z))) out.push(i);
+    }
+    return out;
   }
 }

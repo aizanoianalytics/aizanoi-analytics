@@ -18,7 +18,9 @@ import { buildLife } from './life.js';
 import { buildMaps } from '../gfx/maps.js';
 import { loadTextures } from '../gfx/textures.js';
 import { Field } from '../gfx/field.js';
+import { buildHorizon } from '../gfx/seen.js';
 import { Stream, detail } from './stream.js';
+import { Far } from '../gfx/far.js';
 import { releaseTexture, releaseTree } from '../gfx/release.js';
 import { U } from '../gfx/shading.js';
 
@@ -50,6 +52,17 @@ async function halve() {
   }));
 }
 
+/** What was painted for the city while it was built is never painted over. */
+function painted() {
+  const users = new Map();
+  const see = (o) => {
+    for (const { map } of [o.material].flat()) if (map?.isCanvasTexture) users.set(map.image, (users.get(map.image) ?? new Set()).add(map));
+  };
+  for (const g of G.scene.children) if (STILL.has(g.name)) g.traverse((o) => o.isMesh && see(o));
+  for (const k of G.field.kinds.values()) k.lods.forEach(see);
+  for (const list of users.values()) if (list.size === 1) for (const t of list) releaseTexture(t);
+}
+
 export class City {
   way = 0;
   eye = new THREE.Vector3();
@@ -60,6 +73,7 @@ export class City {
     const breathe = () => new Promise((r) => setTimeout(r));
     G.field = new Field(G.scene);
     G.stream = new Stream();
+    G.far = new Far();
     G.scene.add(buildGround(world));
     progress(0.7);
     await breathe();
@@ -82,6 +96,7 @@ export class City {
     G.scene.add(buildLife(world));
     G.scene.add(stopFaces(world));
     tuneTrees();
+    buildHorizon(world);
     G.field.settle();
     world.facades.cells = world.facades.map.image.data; // the same bytes the graphics card reads: millions of windows need no second list
     progress(0.95);
@@ -92,7 +107,8 @@ export class City {
     world.settle();
     world.facades.settle();
     for (const g of G.scene.children) if (STILL.has(g.name)) releaseTree(g);
-    for (const u of [U.uLampMap, U.uHeadMap, U.uHeightMap]) releaseTexture(u.value);
+    for (const u of [U.uLampMap, U.uHeadMap, U.uHeightMap]) releaseTexture(u.value, { exact: true });
+    painted();
     progress(1);
   }
 
@@ -100,13 +116,20 @@ export class City {
     const eye = G.camera.position;
     if (Math.hypot(eye.x - this.x, eye.z - this.z) < 150) {
       if (G.frame % 10 === 5) G.stream.look(eye.x, eye.z);
-    } else G.stream.flush(eye.x, eye.z, 260);
+    } else {
+      const { x, z } = eye;
+      G.stream.flush(x, z, 260);
+      // Somewhere else all at once: the ground there may still be on its way.
+      const { plots } = this.world;
+      if (!plots.has(x, z, 260)) void plots.near(x, z, 260).then(() => Math.hypot(this.x - x, this.z - z) < 260 && G.stream.flush(this.x, this.z, 260), () => {});
+    }
     [this.x, this.z] = [eye.x, eye.z];
     G.stream.run(4);
     if (G.frame % 10 === 0) {
       season(G.sky.date);
       tuneTrees();
       const k = detail();
+      G.far.update(eye.x, eye.z, U.uFogA.value.w);
       // Each is asked again once one has come far enough for the answer to change.
       this.way += this.eye.distanceTo(eye);
       this.eye.copy(eye);
