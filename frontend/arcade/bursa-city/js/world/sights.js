@@ -564,6 +564,30 @@ export function sideWalls(world) {
   return out.sort((a, b) => a[1] - b[1]);
 }
 
+/** The walls of the underpass, painted by the district as such walls are: tiles on one side, water lilies and hills on the other. */
+function underpass(world, m, uv) {
+  const [lily, hills, tiles] = ['lily', 'mountain', 'tiles'].map((n) => MURALS.findIndex((q) => q.name === n));
+  for (const w of world.retaining ?? []) {
+    const { a, b, nx, nz } = w;
+    if (Math.min(a[3] - a[2], b[3] - b[2]) < 1.2) continue;
+    const step = Math.round(w.s / 5);
+    const i = w.side ? tiles : (((step >> 2) % 2) + 2) % 2 ? lily : hills;
+    if (i < 0) continue;
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const [u, v, du, dv] = uv(`mural${i}`);
+    // As much of the picture as fits the height, counted from its foot; a hand's breadth of bare wall below and above.
+    const p = (q, y) => [q[0] + nx * 0.03, y, q[1] + nz * 0.03];
+    const high = (q) => q[3] - q[2] - 0.2;
+    const part = (q) => Math.min(1, high(q) / L / 2);
+    const quad = [p(a, a[2] + 0.18), p(b, b[2] + 0.18), p(b, b[3] - 0.02), p(a, a[3] - 0.02)];
+    m.data = [0, 0.85, 0, 0.035];
+    m.color = [1, 1, 1];
+    // Seen from the road the wall runs the other way on one of the two sides.
+    if ((b[0] - a[0]) * nz - (b[1] - a[1]) * nx < 0) m.quad(quad[1], quad[0], quad[3], quad[2], du, dv * Math.max(part(a), part(b)), u, v);
+    else m.quad(...quad, du, dv * Math.max(part(a), part(b)), u, v);
+  }
+}
+
 function gables(life, m, uv) {
   const { world } = life;
   const done = [];
@@ -704,6 +728,7 @@ export function planSights(life, group) {
   sheet.names(parkNames(life, m, sheet.uv));
   const walls = gables(life, m, sheet.uv);
   world.murals = walls;
+  underpass(world, m, sheet.uv);
   const n = NOOKS.find((q) => q.kind === 'gables');
   const far = (q) => Math.hypot(q.x - n.at[0], q.z - n.at[1]);
   const first = [...walls].sort((a, b) => far(a) - far(b))[0];

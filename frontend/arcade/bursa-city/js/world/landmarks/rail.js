@@ -72,6 +72,8 @@ function buildCutting(world, mats, parent) {
       quadOut(m, [a1[0] - ox * th, b1, a1[1] - oz * th], [a0[0] - ox * th, b0, a0[1] - oz * th], [a0[0] - ox * th, topA + 0.12, a0[1] - oz * th], [a1[0] - ox * th, topB + 0.12, a1[1] - oz * th], -ox, 0, -oz);
       quadOut(m, [a0[0] - ox * th, topA + 0.12, a0[1] - oz * th], [a0[0] + ox * th, b0 + (topA - b0) + 0.37, a0[1] + oz * th], [a1[0] + ox * th, topB + 0.12, a1[1] + oz * th], [a1[0] - ox * th, topB + 0.12, a1[1] - oz * th], 0, 1, 0);
       world.solid.addSeg(a0[0], a0[1], a1[0], a1[1], Math.min(lowA, lowB) - 1, Math.max(topA, topB) + 0.1, 'retaining');
+      // The face towards the road, for whoever paints it (sights.js): both ends as x, z, foot, top.
+      (world.retaining ??= []).push({ a: [p0[0], p0[2], lowA, topA], b: [p1[0], p1[2], lowB, topB], nx: -ox, nz: -oz, side: i, s });
     }
   }
   // Slab undersides, girders and parapet railings over the cutting.
