@@ -3,6 +3,7 @@
  * school, the mosque; look into windows, walk two and three together, greet each other, take cover from the rain, keep away
  * from a gun, and remember for a while who was kind or rude to them. The rules are in purpose.js and steer.js.
  */
+import { isMatch } from '../game/matchrules.js';
 import { G, clamp, damp, dampAngle, dist2, hash, pick, rnd, wrap } from '../core/g.js';
 import { shield } from '../game/encounters/scene.js';
 import { REASONS, company, reason, regard } from './purpose.js';
@@ -88,7 +89,7 @@ export class StreetLife {
     const { sky } = G;
     if (this.today && G.time - this.today.at < 5) return this.today;
     const weekday = sky.date?.getUTCDay?.() ?? 2;
-    return (this.today = { at: G.time, hour: sky.hour, weekday, weekend: weekday === 0 || weekday === 6, month: sky.date?.getUTCMonth?.() ?? 3, match: weekday === 0 || weekday === 6 });
+    return (this.today = { at: G.time, hour: sky.hour, weekday, weekend: weekday === 0 || weekday === 6, month: sky.date?.getUTCMonth?.() ?? 3, match: !!sky.date && isMatch(sky.date) });
   }
 
   // ---- reasons ----------------------------------------------------------------------------------------------------

@@ -3,6 +3,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { G, clamp } from '../../core/g.js';
 import { Mesher } from '../../gfx/mesher.js';
 import { propMaterial } from '../../gfx/props.js';
+import { phase } from '../../game/matchrules.js';
 import { use, rod, bar, quadOut, triOut, addFloor, pointInPoly } from './kit.js';
 
 const GREEN_A = 0x168a3e;
@@ -18,11 +19,10 @@ const TURF_B = 0x4b6d38;
 
 let stadiumUpdate = null;
 
+/** Lit up in the evening of a match, until the last ones have gone home. */
 function isMatchEvening() {
   const sky = G.sky;
-  if (!sky) return true;
-  const day = sky.date ? sky.date.getUTCDay() : 6;
-  return day === 0 || day === 3 || day === 5 || day === 6;
+  return !sky?.date || !!phase(sky.date, sky.hour);
 }
 
 function makeShellMaterial() {

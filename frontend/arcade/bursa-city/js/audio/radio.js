@@ -1,5 +1,6 @@
 import { G, clamp } from '../core/g.js';
 import { RADIO } from '../data/radio.js';
+import { Tape } from './tape.js';
 import { t, told } from '../ui/words.js';
 
 const valid = (n) => Number.isInteger(n) && n >= 0 && n < RADIO.length ? n : -1;
@@ -26,6 +27,7 @@ export class Radio {
       if (def.jingle) { this.sign = true; this.next = this.t + wait + 0.4; }
       else if (this.t + wait < this.next - 9) this.next = this.t + wait + 2.2;
     };
+    this.tape = new Tape(audio, this.program);
     this.index = -1;
     this.t = 0;
     this.next = Infinity;
@@ -76,8 +78,8 @@ export class Radio {
       G.ui?.notify?.(n < 0 ? 'Radio off' : `${RADIO[n].freq} · ${RADIO[n].name}`, { title: 'Radio', seconds: 2 });
     }
     this.index = n;
-    this.music.station(RADIO[n]?.id ?? null);
-    this.next = n < 0 ? Infinity : this.t + 1.1;
+    this.music.station(RADIO[n]?.own ? null : RADIO[n]?.id ?? null);
+    this.next = n < 0 || RADIO[n].own ? Infinity : this.t + 1.1;
     this.turns = 0;
     this.voiceUntil = 0;
     return n;
@@ -205,11 +207,13 @@ export class Radio {
     this.cut.frequency.setTargetAtTime(cutoff, t, 0.11);
     this.pan.pan.setTargetAtTime(pan, t, 0.13);
     this.program.gain.setTargetAtTime(this.t < this.voiceUntil ? 0.7 : 1, t, 0.11);
-    if (volume > 0.12 && dist <= 9 && this.t >= this.next && !this.a.ducking && RADIO[this.index]) this.talk(RADIO[this.index]);
+    if (volume > 0.12 && !this.tape.is(this.index) && dist <= 9 && this.t >= this.next && !this.a.ducking && RADIO[this.index]) this.talk(RADIO[this.index]);
+    this.tape.update(this.tape.is(this.index) && volume > 0.01 && !G.paused && !document.hidden);
     this.music.tick();
   }
 
   dispose() {
     this.music.station(null);
+    this.tape.stop();
   }
 }

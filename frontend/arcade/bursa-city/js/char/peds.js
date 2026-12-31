@@ -87,7 +87,7 @@ export class Peds {
     const a = HOURS[Math.floor(h) % 24];
     const b = HOURS[(Math.floor(h) + 1) % 24];
     const bad = 1 - 0.55 * clamp(s.wet ?? 0, 0, 1) - (s.weather === 'storm' ? 0.25 : 0);
-    return Math.round((COUNT[G.settings.quality] ?? 34) * (a + (b - a) * (h % 1)) * clamp(bad, 0.15, 1) * (this.bustle ?? 1) * (G.crowdScale ?? 1));
+    return Math.round((COUNT[G.settings.quality] ?? 34) * (a + (b - a) * (h % 1)) * clamp(bad, 0.15, 1) * (this.bustle ?? 1) * (G.match?.fans(G.camera.position) ? 1.5 : 1) * (G.crowdScale ?? 1));
   }
 
   /** The most the settings allow, at the busiest hour of the busiest place. */
