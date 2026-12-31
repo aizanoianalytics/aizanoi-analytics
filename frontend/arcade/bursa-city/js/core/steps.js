@@ -3,8 +3,7 @@
  * seconds from one corner to the next at 60, 15 and 10 pictures a second. When the processor itself is what is slow, two
  * steps would only make it slower: then the city runs a little late, as before.
  *
- * After the frame loop of neon-coast (src/04-main.js), Copyright (c) 2026 juw12, MIT, and the one of vice-harbor-2,
- * Copyright (c) 2026 bijiunta573, MIT. Licence texts: js/vendor/ported.LICENSE.
+ * That a long frame is worth more than one step is an idea of neon-coast (juw12) and vice-harbor-2 (bijiunta573); own code.
  */
 /** The longest step the rules of the city are made for, seconds, and what one of two may take for the sake of fewer of them. */
 export const STEP = 0.05;

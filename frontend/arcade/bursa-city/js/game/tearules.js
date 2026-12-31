@@ -6,6 +6,8 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 /** Below this it is no more than a sip that is missing. */
 export const FULL = 0.97;
+/** Our cars pull and brake harder than real ones, and a key knows no half: the foot down may not spill, a full stop may. */
+const THICK = 15;
 export const glass = () => ({ level: 1, x: 0, vx: 0, z: 0, vz: 0, lost: 0 });
 /** From which slant (radians) on it runs over: a full one early, half a glass hardly ever. */
 export const brim = (level) => 0.44 + (1 - level) * 0.75;
@@ -20,8 +22,8 @@ export function sway(g, { side = 0, ahead = 0, jolt = 0 }, dt) {
   let spilt = 0;
   for (let i = 0; i < n; i++) {
     for (const [p, v, pull] of [['x', 'vx', side], ['z', 'vz', ahead]]) {
-      const to = Math.atan(clamp(pull, -14, 14) / 9.81);
-      g[v] += ((to - g[p]) * 90 - g[v] * 7.5) * h;
+      const to = Math.atan(clamp(pull, -14, 14) / THICK);
+      g[v] += ((to - g[p]) * 48 - g[v] * 8) * h;
       g[p] += g[v] * h;
     }
     const over = Math.hypot(g.x, g.z) + Math.min(0.5, Math.abs(jolt) * 0.09) - brim(g.level);

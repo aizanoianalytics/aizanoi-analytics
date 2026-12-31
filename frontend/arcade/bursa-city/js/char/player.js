@@ -1,5 +1,6 @@
 /** Kerem or Defne: walking, climbing, stealing cars, driving, all from the input. */
 import { helped } from '../veh/steerhelp.js';
+import { keySteer } from '../veh/keysteer.js';
 import { G, clamp, damp, dampAngle, rnd, wrap } from '../core/g.js';
 import { SURF } from '../world/data.js';
 import { Person, blocked, doorPoint } from './person.js';
@@ -250,6 +251,10 @@ export class Player extends Person {
     c.throttle = i.axis('throttle');
     c.brake = i.axis('brake');
     c.steer = helped(i.axis('steer'), v);
+    // The keys, not the stick or the thumb: those can do it by themselves.
+    const key = (i.down('right') ? 1 : 0) - (i.down('left') ? 1 : 0);
+    this.turning = key && c.steer === key ? keySteer(this.turning ?? 0, key, v.speed, v.speed > 4 ? Math.atan2(v.arc?.lat ?? 0, v.speed) : 0, dt) : 0;
+    if (this.turning) c.steer = this.turning;
     c.hand = i.down('handbrake');
     // On two wheels: leaning back lifts the front one; on a bicycle it is standing on the pedals, and the jump key hops.
     c.lean = v.bike && (i.device === 'pad' ? (i.pad?.y ?? 0) > 0.55 : i.down('sprint')) ? 1 : 0;

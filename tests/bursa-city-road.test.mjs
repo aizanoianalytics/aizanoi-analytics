@@ -7,6 +7,7 @@ import { FULL, brim, glass, sway, teaBonus, teaShare } from '../frontend/arcade/
 import { RADARS, flashes, radarBook, radarNote } from '../frontend/arcade/bursa-city/js/game/radarrules.js';
 import { CALL, callTimes, farePay, rateOf, stopPay } from '../frontend/arcade/bursa-city/js/game/funrules.js';
 import { Streak } from '../frontend/arcade/bursa-city/js/game/stuntrules.js';
+import { SOFT, keySteer } from '../frontend/arcade/bursa-city/js/veh/keysteer.js';
 import { BURN, drive, temper, wake } from '../frontend/arcade/bursa-city/js/veh/arcade.js';
 
 test('a long frame is played in two steps, unless the processor is what is slow', () => {
@@ -186,4 +187,15 @@ test('speed cameras: a little is let pass, and the best figure stays', () => {
   assert.equal(book[id], 88);
   assert.ok(radarNote(book, RADARS[1].id, 91));
   assert.deepEqual(radarBook(undefined), {});
+});
+
+test('a steering key goes straight through in town and softly at speed, never in a slide', () => {
+  assert.equal(keySteer(0, 1, 11, 0, 0.016), 1);
+  let s = 0;
+  const at = [];
+  for (let i = 0; i < 60; i++) at.push(s = keySteer(s, -1, 28, 0, 1 / 60));
+  assert.ok(at[0] === -SOFT.first && at[8] > -0.65 && at[59] === -1);
+  assert.equal(keySteer(-1, 1, 28, 0, 0.016), SOFT.first, 'the other way at once');
+  assert.equal(keySteer(-1, 0, 28, 0, 0.016), 0);
+  assert.equal(keySteer(0, 1, 28, 0.3, 0.016), 1, 'countersteering has the whole wheel');
 });
