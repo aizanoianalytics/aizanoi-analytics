@@ -45,6 +45,7 @@ import { installBook } from './game/book.js';
 import { installDares } from './game/dares.js';
 import { installFares } from './game/fares.js';
 import { installLeisure } from './game/leisure.js';
+import { installStrays } from './game/strays.js';
 import { installPhotoMode } from './ui/photomode.js';
 import { installHelpCard } from './ui/helpcard.js';
 
@@ -175,6 +176,7 @@ function people(world) {
   installFares();
   installDares();
   installLeisure();
+  installStrays();
   installPhotoMode();
   installHelpCard();
   rules();
@@ -467,6 +469,7 @@ function simulate(dt) {
   if (!G.lookMode) G.cam.update(dt);
   G.transit.update(dt);
   G.peds.update(dt);
+  G.strays.update(dt);
   G.sky.update(dt);
   G.fx.update(dt);
   G.carLights.update(dt);

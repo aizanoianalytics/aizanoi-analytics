@@ -3,6 +3,7 @@ import { G, clamp } from '../core/g.js';
 import { LIMIT, RANK, curbOffset, lanePoint, lanes, trafficSites } from '../veh/lanes.js';
 import { LIVERY } from '../veh/signs.js';
 import { SURF } from '../world/data.js';
+import { Manners } from './manners.js';
 
 const QUALITY = { lowest: 0.36, low: 0.53, medium: 0.76, high: 1, ultra: 1.23 };
 // Relative spawn weights, not sales shares; the older stock is still on the road (R5 §8–9).
@@ -33,6 +34,7 @@ export class Traffic {
     this.wait = 0;
     this.parkCredit = 0;
     this.specialAt = {};
+    this.manners = new Manners(this);
     for (const p of trafficSites(G.world)) {
       const k = cell(p.x, p.z);
       if (!this.sites.has(k)) this.sites.set(k, []);
@@ -68,7 +70,7 @@ export class Traffic {
     if (!camera || !G.vehicles) return;
     const now = G.time, eye = camera.position;
     for (const v of this.cars) {
-      if (v.gone || v === G.player?.vehicle || (v.driver && v.driver !== v.ambient?.driver && v.driver !== v.ambient?.ped)) {
+      if (v.gone || v === G.player?.vehicle || (v.driver && v.driver !== v.ambient?.driver && v.driver !== v.ambient?.ped && v.driver !== v.ambient?.away)) {
         this.release(v);
         continue;
       }
@@ -87,6 +89,7 @@ export class Traffic {
       }
       if (a.incident && (Math.abs(v.speed) < 0.5 || a.incident.until < now)) this.reactOnFoot(v, a);
     }
+    if (G.mode !== 'title') this.manners.update(dt);
     if ((this.wait -= dt) > 0) return;
     const first = this.origin === undefined;
     this.wait = first ? 0.18 : 0.34;
@@ -113,6 +116,11 @@ export class Traffic {
       }
       // Somebody the player races stays, however far ahead.
       if (a.racing && !v.wrecked) continue;
+      // Its driver is in the baker's, or stands in the street and argues.
+      if (a.task && d < 150 ** 2) {
+        active++;
+        continue;
+      }
       const far = d > 255 ** 2 || (this.cars.size > want && d > 150 ** 2 && now - a.since > 12);
       const jam = !v.wrecked && !a.incident && v.pilot?.blocked > 20 && Math.abs(v.speed) < 0.5 && d > 17 ** 2;
       if (d > 440 ** 2 || ((far || jam) && !this.seen(eye, v.pos))) {
@@ -135,6 +143,7 @@ export class Traffic {
     const candidates = this.local(eye, clock);
     if (this.cars.size + 3 <= want + 5 && clock.wedding && now > (this.specialAt.wedding ?? 0) && this.convoy(candidates)) active += 3;
     const quota = Math.min(first ? 8 : 3, want - active);
+    let tries = 0;
     for (let i = 0; i < quota && candidates.length; i++) {
       let total = 0;
       let pick = 0;
@@ -145,6 +154,11 @@ export class Traffic {
       const p = candidates[pick];
       candidates[pick] = candidates.at(-1);
       candidates.pop();
+      // Nobody comes into being before the player's eyes, however far down the street.
+      if (dist2(eye, p) < 210 ** 2 && this.seen(eye, p)) {
+        if (tries++ < 9) i--;
+        continue;
+      }
       this.spawnLocal(p, clock);
     }
   }
@@ -232,6 +246,7 @@ export class Traffic {
     if (kind === 'minibus' || kind === 'school') opts.board = kind === 'school' ? 6 : 2 + (p.road.id & 1);
     const v = G.vehicles.spawn(id, opts);
     this.enrol(v, kind);
+    v.pilot?.temper(kind);
     v.siren = kind === 'ambulance';
     if (v.siren) v.look.show('lightbar', true);
     if (kind === 'courier') this.courierBox(v);
@@ -325,13 +340,13 @@ export class Traffic {
 
   behavior(v, eye, now) {
     const a = v.ambient, p = v.pilot;
-    if (!p || v.wrecked || a.incident) return;
+    if (!p || v.wrecked || a.incident || a.task) return;
     if (!a.flash) v.lights = (G.sky?.night ?? 0) > 0.34 || (G.sky?.wet ?? 0) > 0.27;
     if (a.panicUntil && a.panicUntil < now) {
       a.panicUntil = 0;
       this.resume(v);
     }
-    if (a.blink && !a.park && now > (p.pauseUntil ?? 0) && (a.kind !== 'departing' || now - a.since > 3)) {
+    if (a.blink && !a.park && now > (p.pauseUntil ?? 0) && now > (a.blinkTill ?? 0) && (a.kind !== 'departing' || now - a.since > 3)) {
       a.blink = false;
       v.blink = 0;
     }
@@ -413,8 +428,11 @@ export class Traffic {
   crash({ vehicle: v, power }, rammed = false) {
     const a = v?.ambient;
     const player = G.player;
+    if (a?.task) return;
+    if (a && this.cars.has(v) && v.pilot && !rammed && power > 0.11 && v.hurtBy?.ambient && this.manners.crashed(v, null, v.hurtBy)) return;
     if (!a || !this.cars.has(v) || !v.pilot || (!rammed && (power < 0.19 || !player?.vehicle || v.hurtBy !== player.vehicle))) return;
     if (a.incident || v.wrecked) return;
+    if (G.mode === 'play' && this.manners.crashed(v, null, player)) return void v.honk(0.4);
     a.incident = { serious: rammed ? power > 3.4 : power > 0.26, until: G.time + rand(5, 8), by: player?.pos ?? v.pos };
     a.park = false;
     v.pilot.pauseUntil = a.incident.until;
@@ -428,6 +446,7 @@ export class Traffic {
     for (const v of this.cars) {
       const a = v.ambient;
       if (v.siren || v.wrecked || !v.pilot || dist2(v.pos, at) > 66 ** 2) continue;
+      if (a.task) this.manners.end(a.task);
       if (v.speed < 1 && dist2(v.pos, at) < 23 ** 2 && !a.incident && G.peds?.spawn) {
         a.incident = { serious: true, panic: true, by: at, until: G.time + 8 };
         v.pilot.pauseUntil = a.incident.until;
@@ -600,6 +619,7 @@ export class Traffic {
     const a = v.ambient;
     for (const flag of a.flags ?? []) flag.removeFromParent();
     for (const label of a.labels ?? []) label.removeFromParent();
+    if (a.task) this.manners.end(a.task, false);
     this.removeDriver(v, a);
     if (v === G.player?.vehicle || (G.player && v.driver === G.player)) v.pilot = null;
     if (a.ped && !a.ped.vehicle) G.peds.join(a.ped);

@@ -116,6 +116,18 @@
         "url": "https://github.com/Vheissu/emerald-bayou"
       },
       {
+        "name": "gridlock-traffic-simulation (a junction is kept free while there is no room behind it)",
+        "by": "DelilahG",
+        "licence": "MIT",
+        "url": "https://github.com/DelilahG/gridlock-traffic-simulation"
+      },
+      {
+        "name": "JakSim (how people keep to a side as they pass each other)",
+        "by": "0xNihilist",
+        "licence": "MIT",
+        "url": "https://github.com/alexandephilia/JakSim"
+      },
+      {
         "name": "coastline (race from a standstill, starred glass)",
         "by": "Neel Satyavolu",
         "licence": "MIT",

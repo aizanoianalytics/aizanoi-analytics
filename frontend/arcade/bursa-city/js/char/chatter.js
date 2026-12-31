@@ -117,6 +117,8 @@ export class Chatter {
       this.bumped.set(p, G.time + 12);
       p.lookAt?.(me);
       p.bark('bump', 6);
+      p.jolt?.(me, 14);
+      G.emit('bumped', { ped: p });
       this.next = Math.max(this.next, 4);
       return;
     }

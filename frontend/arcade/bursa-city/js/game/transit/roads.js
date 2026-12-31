@@ -120,6 +120,8 @@ export class StopPilot extends Pilot {
     if (!legs) return super.plan();
     this.pts = [];
     this.stops = [];
+    this.zebras = [];
+    this.legs = [];
     this.at = this.len = this.s = 0;
     this.end = null;
     this.free = false;

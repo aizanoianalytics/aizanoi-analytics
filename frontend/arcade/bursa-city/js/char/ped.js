@@ -1,7 +1,11 @@
 /** People who are not the player: orders from missions and police, and lives of their own. */
-import { G, clamp, damp, dampAngle, pick, rnd, wrap } from '../core/g.js';
+import { G, clamp, damp, dampAngle, hash, pick, rnd, wrap } from '../core/g.js';
 import { BARKS } from '../data/barks.js';
 import { Person, doorPoint } from './person.js';
+import { dare, kerbOn, thanks } from '../veh/zebras.js';
+import { avoid } from './steer.js';
+
+const way = { x: 0, z: 0, scale: 1 };
 
 const WALK = 1.35;
 const RUN = 4.3;
@@ -200,37 +204,30 @@ export class Ped extends Person {
       }
       q = o.way[++o.i];
       d = flat(q, p);
-      if (q.cross && G.nav?.crossing(q) === 'wait') o.waiting = G.time + 1;
+      if (!this.fear) this.atKerb(o, o.way[o.i - 1], q);
     }
-    if (o.waiting && !this.fear) {
-      if (G.time < o.waiting) {
-        this.want = 0;
-        return false;
-      }
-      o.waiting = G.nav?.crossing(q) === 'wait' ? G.time + 1 : 0;
-      if (o.waiting) return false;
-    }
+    if (o.kerb && !this.fear) {
+      if (!this.looksOut(o, q)) return false;
+    } else if (o.haste && G.time > o.haste) o.haste = 0;
+    if (o.haste) speed = Math.max(speed, this.speed > 2 ? 3 : 1.9);
     let dx = (q.x - p.x) / (d || 1);
     let dz = (q.z - p.z) / (d || 1);
-    // Pass others on the right.
-    for (const other of this.near ?? []) {
-      const ox = other.pos.x - p.x;
-      const oz = other.pos.z - p.z;
-      const r = Math.hypot(ox, oz);
-      if (other.gone || r > 1.5 || r < 1e-3 || other.vehicle) continue;
-      const ahead = (ox * dx + oz * dz) / r;
-      const k = (1.5 - r) * 0.9;
-      dx -= (ox / r) * k * (ahead > 0 ? 0.6 : 0.3);
-      dz -= (oz / r) * k * (ahead > 0 ? 0.6 : 0.3);
-      if (ahead > 0.3) {
-        dx -= (oz / r) * k * 0.7;
-        dz += (ox / r) * k * 0.7;
-      }
+    let pace = 1;
+    // Along a wall there is one way only.
+    if (this.touch || this.bumped) this.tight = G.time + 0.8;
+    if (this.near?.length && !(G.time < this.tight)) {
+      const me = (this.walks ??= { x: 0, z: 0, side: 0, until: 0 });
+      me.x = p.x;
+      me.z = p.z;
+      avoid(me, dx, dz, speed, this.near, G.time, way);
+      ({ x: dx, z: dz, scale: pace } = way);
     }
     const want = Math.atan2(dx, dz);
     const turn = Math.abs(wrap(want - this.heading));
-    this.heading = dampAngle(this.heading, want, speed > 2.5 ? 9 : 6, dt);
-    this.want = speed * (turn > 1.2 ? 0.25 : 1) * (last && d < 1.2 ? clamp(d / 1.2, 0.45, 1) : 1);
+    // One turns in an arc, not on the heel.
+    if (speed > 2.5) this.heading = dampAngle(this.heading, want, 9, dt);
+    else this.heading += clamp(wrap(want - this.heading) * 6, -3.3, 3.3) * dt;
+    this.want = speed * pace * (turn > 1.2 ? 0.25 : 1) * (last && d < 1.2 ? clamp(d / 1.2, 0.45, 1) : 1);
     // Nobody strolls over the edge of a platform.
     if (this.ambient && !this.boards && p.y - G.world.terrain(p.x, p.z) > 0.7 && G.world.height(p.x + Math.sin(this.heading) * 0.45, p.z + Math.cos(this.heading) * 0.45, p.y + 0.6) < p.y - 0.65) this.want = this.speed = 0;
     // Stuck behind something: look for another way.
@@ -261,6 +258,73 @@ export class Ped extends Person {
       this.heading += rnd(-1.2, 1.2);
     }
     return false;
+  }
+
+  /** Between two points of the way there may lie a zebra, with or without a light, or simply the street. */
+  atKerb(o, from, q) {
+    const { nav } = G;
+    // Whoever is on the carriageway already gets off it.
+    if (!nav || G.world.surface(this.pos.x, this.pos.z) === 0) return void (o.kerb = null);
+    if (flat(this.pos, G.camera.position) > 110) return void (o.kerb = q.cross && nav?.crossing(q) === 'wait' ? { since: G.time, light: true, next: G.time + 1 } : null);
+    if (q.cross) {
+      if (nav.crossing(q)) return void (o.kerb = nav.crossing(q) === 'wait' ? { since: G.time, light: true, next: G.time + 1 } : null);
+      // The first of the two points is the near kerb.
+      if (!from?.cross) return;
+      let best = null;
+      let bd = 14 * 14;
+      for (const c of nav.cross) {
+        const d = (c.x - this.pos.x) ** 2 + (c.z - this.pos.z) ** 2;
+        if (d < bd) [best, bd] = [c, d];
+      }
+      if (best) o.kerb = { since: G.time, c: best, next: G.time + rnd(0.15, 0.6) };
+      return;
+    }
+    const c = !this.boards && (q.y ?? this.pos.y) - this.pos.y < 0.7 && kerbOn(this.pos, q);
+    if (c) o.kerb = { since: G.time, c, next: G.time + rnd(0.2, 0.7), off: c.off };
+  }
+
+  /** Stands at the kerb, looks both ways, and goes when it is safe. True: goes on. */
+  looksOut(o, q) {
+    const k = o.kerb;
+    // Up to the kerb first.
+    if (k.off > 0.9 && !k.there) {
+      if (k.c && Math.abs((this.pos.x - k.c.x) * -k.c.tz + (this.pos.z - k.c.z) * k.c.tx) > k.c.road.width / 2 + 0.95) return true;
+      k.there = true;
+      k.since = G.time;
+    }
+    this.crosses = k.c ?? null;
+    if (G.time < k.next) {
+      this.want = 0;
+      return false;
+    }
+    if (k.light) {
+      k.next = G.time + 0.6;
+      // No car far and wide: half of them do not wait for the little green man.
+      const bold = !this.lead && hash(this.uid * 41) < 0.5 && G.time - k.since > 3.5;
+      if (G.nav?.crossing(q) === 'wait' && !(bold && this.clearRoad(q))) {
+        this.want = 0;
+        return false;
+      }
+    } else if (!dare(k.c, G.time - k.since, 1.5 * this.pace)) {
+      k.next = G.time + 0.25;
+      this.want = 0;
+      // Left, right, left again.
+      const side = Math.sin((G.time - k.since) * 1.7 + this.uid) > 0 ? 1 : -1;
+      this.watch = { x: this.pos.x + k.c.tx * 9 * side, y: this.pos.y, z: this.pos.z + k.c.tz * 9 * side };
+      this.watchUntil = G.time + 0.6;
+      return false;
+    }
+    if (k.c && G.time - k.since > 1.2 && thanks(this) && !this.body.over && G.vehicles.list.some((v) => v.pilot?.gives === k.c)) void this.play('wave', { loop: false, full: false });
+    o.kerb = null;
+    this.crosses = null;
+    // Across the open street one does not dawdle.
+    o.haste = G.time + (k.c ? k.c.road.width / 1.7 : 4);
+    return true;
+  }
+
+  clearRoad(q) {
+    const c = kerbOn(this.pos, q);
+    return !c || dare(c, 0, 1.3);
   }
 
   /** The way with the shorter turn round a car that stands in it, or null if it does not. */
@@ -312,6 +376,27 @@ export class Ped extends Person {
       if (!best || cost < best.cost) best = { cost, points };
     }
     return best && [...best.points, ...rest.slice(n)];
+  }
+
+  /** Nobody stands in anybody else: whoever waits at the same kerb makes room. */
+  spread(dt) {
+    let x = 0;
+    let z = 0;
+    for (const o of this.near) {
+      if (o.gone || o.seated || o.vehicle || o.isPlayer) continue;
+      const dx = this.pos.x - o.pos.x;
+      const dz = this.pos.z - o.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 0.56) continue;
+      x += d > 1e-3 ? dx / d : Math.sin(this.uid);
+      z += d > 1e-3 ? dz / d : Math.cos(this.uid);
+    }
+    if (!x && !z) return;
+    const d = Math.hypot(x, z);
+    const to = { x: this.pos.x + (x / d) * 0.4, z: this.pos.z + (z / d) * 0.4 };
+    // Off the kerb into the traffic is no room.
+    if (d < 0.1 || (G.world.surface(to.x, to.z) === 0 && G.world.surface(this.pos.x, this.pos.z) !== 0)) return;
+    this.move((x / d) * 0.32, (z / d) * 0.32, dt);
   }
 
   free(to) {
@@ -383,6 +468,9 @@ export class Ped extends Person {
         }
         break;
       }
+      case 'beside':
+        G.peds.street.beside(this, o, dt);
+        break;
       case 'yield':
         // Hands up in front of a gun until it has been gone for a while.
         this.face(o.target.pos.x, o.target.pos.z, dt, 7);
@@ -436,11 +524,12 @@ export class Ped extends Person {
       if (!this.seated && (this.speed || !this.onGround || (G.frame + this.uid) % 20 === 0))
         this.real = this.move(Math.sin(this.heading) * this.speed, Math.cos(this.heading) * this.speed, dt, far);
       else this.real = 0;
+      if (!this.speed && !far && this.near?.length && !this.seated && this.order?.kind !== 'fight') this.spread(dt);
       // The steps of whoever passes close by, never at the cost of another sound.
       if (this.speed && !G.player?.vehicle && flat(this.pos, G.camera.position) < 13) this.steps(dt, 0.4, 0.5);
       // A glance at whoever comes close.
       const me = G.player;
-      if (this.ambient && !this.watch && !this.fear && me && !me.vehicle && (G.frame + this.uid) % 50 === 0 && Math.random() < 0.3 && flat(this.pos, me.pos) < 4.5 && Math.abs(wrap(Math.atan2(me.pos.x - this.pos.x, me.pos.z - this.pos.z) - this.heading)) < 1.2) {
+      if (this.ambient && !this.watch && !this.fear && me && !me.vehicle && (G.frame + this.uid) % 50 === 0 && Math.random() < G.peds.street.interest(me) && flat(this.pos, me.pos) < 6.5 && Math.abs(wrap(Math.atan2(me.pos.x - this.pos.x, me.pos.z - this.pos.z) - this.heading)) < 1.2) {
         this.watch = me;
         this.watchUntil = G.time + rnd(0.9, 2.4);
       }
