@@ -658,12 +658,13 @@ export class Audio {
             const entry = r.loop ? trimLoop(this.ctx, b) : { buffer: b, end: b.length / b.sampleRate };
             if (!byName.has(r.name)) byName.set(r.name, []);
             byName.get(r.name).push({ ...entry, file: r.file });
+            // Heard as soon as it is here, not when the last of them has come.
+            this.samples.set(r.name, byName.get(r.name).sort((x, y) => x.file.localeCompare(y.file)));
           } catch (err) {
             console.warn(err);
           }
         }
       }));
-      for (const [name, rows] of byName) this.samples.set(name, rows.sort((a, b) => a.file.localeCompare(b.file)));
       return this.samples;
     })();
   }
