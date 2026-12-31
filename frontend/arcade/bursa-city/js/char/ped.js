@@ -85,6 +85,32 @@ export class Ped extends Person {
     if (Math.random() < 0.35) this.bark('scared');
   }
 
+  /** Down on the spot with the arms over the head; every further bang makes it longer. */
+  duck(from) {
+    const until = G.time + rnd(4.5, 8);
+    if (this.order?.kind === 'duck') return void (this.order.until = until);
+    this.set_({ kind: 'duck', from: { x: from.x, z: from.z }, until, done: () => this.body.loop === 'cower' && this.play('idle', { loop: true, fade: 0.3 }) });
+    if (Math.random() < 0.3) this.bark('scared');
+  }
+  /** The telephone comes up first. */
+  film(at, seconds = rnd(8, 14)) {
+    if (this.body.held || this.body.over) return;
+    this.lookAt({ x: at.x, y: at.y, z: at.z, pos: at });
+    this.set_({ kind: 'film', at, until: G.time + seconds, done: () => {
+      if (this.body.held?.kind === 'phone') this.body.held = null;
+      if (this.body.over === 'phone') this.body.overlay(null);
+    } });
+    this.body.held = { kind: 'phone', hand: 'right', lit: true };
+    this.body.overlay('phone');
+  }
+  /** To somebody who lies there, and down beside him. */
+  help(who) {
+    this.texts = false;
+    if (this.body.held?.kind === 'phone') this.body.held = null;
+    this.body.overlay(null);
+    this.set_({ kind: 'help', who, to: who.pos, until: G.time + rnd(16, 26), stop: 0.8, straight: 7, done: () => this.body.loop === 'kneel' && this.play('idle', { loop: true, fade: 0.5 }) });
+  }
+
   /** Whoever stands about in the path of a car takes a few steps to the side when the driver sounds the horn. */
   makeWay(car) {
     if (!this.ambient || this.order || this.fear || this.seated || this.vehicle || this.health <= 0) return false;
@@ -471,6 +497,26 @@ export class Ped extends Person {
         }
         break;
       }
+      case 'duck':
+        // Down where he stands, until it has been quiet for a while; then away.
+        this.fear = 1;
+        if (this.body.loop !== 'cower') void this.play('cower', { loop: true, fade: 0.18 });
+        if (G.time > o.until) this.flee(o.from, rnd(5, 9));
+        break;
+      case 'film':
+        this.face(o.at.x, o.at.z, dt, 5);
+        if (G.time > o.until) this.set_(null);
+        break;
+      case 'help':
+        if (o.who.gone || o.who.vehicle || G.time > o.until) this.set_(null);
+        else if (!o.there) {
+          o.to = o.who.pos;
+          if (this.go(o, dt, RUN * 0.8) || flat(this.pos, o.to) < 0.95) o.there = G.time;
+        } else {
+          this.face(o.who.pos.x, o.who.pos.z, dt, 7);
+          if (this.body.loop !== 'kneel') void this.play('kneel', { loop: true, fade: 0.3 });
+        }
+        break;
       case 'beside':
         G.peds.street.beside(this, o, dt);
         break;

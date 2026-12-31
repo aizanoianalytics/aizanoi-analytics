@@ -1,4 +1,5 @@
 /** Everybody in the streets: spawning, the crowd around the camera, reactions, and being hit by cars. */
+import { nerve } from './temper.js';
 import { G, clamp, dampAngle, dist2, hash, pick, pickWeighted, rnd } from '../core/g.js';
 import { Crowd, fetchPeople, loadPeople } from './rig.js';
 import { Nav } from './nav.js';
@@ -43,7 +44,7 @@ export class Peds {
     this.distant = new Distant(this);
     G.nav = new Nav(G.world);
     G.held = new Held();
-    const scare = (r) => ({ at, by }) => this.scare(at, r, by);
+    const scare = (r) => ({ at, by }) => this.scare(at, r, by, true);
     this.off = [
       G.on('shot', scare(48)),
       G.on('explosion', scare(70)),
@@ -101,7 +102,7 @@ export class Peds {
     const a = HOURS[Math.floor(h) % 24];
     const b = HOURS[(Math.floor(h) + 1) % 24];
     const bad = 1 - 0.55 * clamp(s.wet ?? 0, 0, 1) - (s.weather === 'storm' ? 0.25 : 0);
-    return Math.round((COUNT[G.settings.quality] ?? 34) * (a + (b - a) * (h % 1)) * clamp(bad, 0.15, 1) * (this.bustle ?? 1) * (G.crowdScale ?? 1));
+    return Math.round((COUNT[G.settings.quality] ?? 34) * (a + (b - a) * (h % 1)) * clamp(bad, 0.15, 1) * (this.bustle ?? 1) * (G.match?.fans(G.camera.position) ? 1.5 : 1) * (G.crowdScale ?? 1));
   }
 
   /** The most the settings allow, at the busiest hour of the busiest place. */
@@ -331,6 +332,7 @@ export class Peds {
   }
 
   fill(first) {
+    if (!first) this.tendTo();
     const car = G.mode === 'title' ? null : G.player?.vehicle;
     const eye = car?.pos ?? G.focus ?? G.camera.position;
     // Somewhere else all at once (a teleport, a new scene): the street there is already busy.
@@ -366,6 +368,7 @@ export class Peds {
     const spots = need > 0 ? G.nav.spawns(eye.x, eye.z, lo, far ? TURN - 4 : slow ? 78 : 112, need, Math.random) : [];
     for (const p of spots) {
       if (!first && Math.random() < 0.35 && G.sky.hour > 6 && G.sky.hour < 23.5 && this.street.emerge(eye.x, eye.z, 14, 70)) continue;
+      if (G.match?.inside(p)) continue;
       if ((!first && this.sees(p)) || this.throng(p) || G.nav.pocket(p.x, p.z)) {
         if (!first && G.sky.hour > 6 && G.sky.hour < 23.5) this.street.emerge(eye.x, eye.z, 14, 80);
         continue;
@@ -390,13 +393,34 @@ export class Peds {
   }
 
   // ---- reactions --------------------------------------------------------------------------------------------------
-  scare(at, r, by) {
+  /** `bang`: a shot or worse, to which everybody has an answer of his own. */
+  scare(at, r, by, bang = false) {
     if (!at) return;
     for (const p of this.list) {
       if (p === by || p.vehicle || p.health <= 0 || p.lawOfficer || p.order?.kind === 'fight') continue;
       if (!p.ambient || dist2(p.pos.x, p.pos.z, at.x, at.z) > r * r) continue;
-      if (p.seated) this.rise(p, true);
-      p.flee(at);
+      const act = bang && !p.seated && !p.kid && p.state === 'foot' && !this.street.led?.(p) ? nerve(p.uid, p.who, { metres: Math.hypot(p.pos.x - at.x, p.pos.z - at.z) }) : 'run';
+      // Who runs already goes on running; who is down stays down.
+      if (p.order?.kind === 'duck' || (act === 'cower' && p.order?.kind !== 'flee')) p.duck(at);
+      else if (act === 'film' && !p.fear && p.order?.kind !== 'flee') p.film(at.pos ?? at);
+      else {
+        if (p.seated) this.rise(p, true);
+        p.flee(at);
+      }
+    }
+  }
+  /** Somebody lies there and the one who did it has gone some way: one of those who care kneels down beside him. */
+  tendTo() {
+    for (const q of this.crowd) {
+      if (q.gone || q.tended || q.vehicle || !(q.health <= 0 || q.state === 'ragdoll')) continue;
+      q.fell ??= G.time;
+      if (G.time - q.fell < 4 || G.combat.fights.has(q) || (dist2(q.pos.x, q.pos.z, G.player.pos.x, G.player.pos.z) < 100 && this.street.armed(G.player))) continue;
+      const near = this.crowd.filter((p) => p !== q && !p.gone && !p.fear && !p.seated && !p.kid && !p.lead && !p.scene && !p.vehicle && p.state === 'foot' && p.health > 0 && (!p.order || p.order.kind === 'walk') &&
+        Math.abs(p.pos.y - q.pos.y) < 1.5 && dist2(p.pos.x, p.pos.z, q.pos.x, q.pos.z) < 24 * 24 && nerve(p.uid, p.who, { gun: false, hurt: true }) === 'help');
+      if (!near.length) continue;
+      q.tended = true;
+      near.sort((a, b) => dist2(a.pos.x, a.pos.z, q.pos.x, q.pos.z) - dist2(b.pos.x, b.pos.z, q.pos.x, q.pos.z))[0].help(q);
+      return;
     }
   }
   witness(victim, by) {

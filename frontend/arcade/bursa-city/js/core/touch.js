@@ -14,6 +14,7 @@ const CAR = [
   ['lights', 'Lights', 'g'], ['radio', 'Radio', 'h'], ['next', 'Fire', 'i'],
 ];
 const TOP = [['pause', 'Menu'], ['phone', 'Phone'], ['nearby', 'Go'], ['camera', 'Camera']];
+const HANDS = 'Gesture';
 const NAMES = new Map([...FOOT, ...TOP].map(([a, text]) => [a, text]));
 for (const [a, text] of CAR) if (!NAMES.has(a)) NAMES.set(a, text);
 /** What is written on the button for an action, for the texts that say which one to press. */
@@ -23,6 +24,7 @@ export const touchName = (action) => {
   if (action === 'enter' && car) return 'Exit';
   if (action === 'next') return car ? 'Fire' : 'Arms';
   if (action === 'switch') return 'Swap';
+  if (action === 'gesture') return HANDS;
   return NAMES.get(action) ?? action[0].toUpperCase() + action.slice(1);
 };
 const SLIDE = /^(gas|brake|handbrake|next)$/;
@@ -101,6 +103,7 @@ export class Touch {
     this.rear = this.button(top, 'crouch', 'Behind', 'touch-small');
     this.arms = this.button(top, 'next', 'Arms', 'touch-small');
     this.swap = this.button(top, 'switch', 'Swap', 'touch-small');
+    this.hands = this.button(top, 'gesture', HANDS, 'touch-small');
 
     // A button may open a menu under the finger: the click that follows belongs to the button, not to the menu.
     addEventListener('pointerdown', () => { this.finger = null; }, true);
@@ -268,6 +271,7 @@ export class Touch {
     // At the wheel the trigger takes the place of the radio, in reach of the thumb on the gas.
     this.keys.classList.toggle('is-armed', !!(car && USE.next()));
     show(this.rear, car);
+    show(this.hands, !car && !!G.gestures?.may);
     show(this.swap, !car && (G.state?.unlocked?.length ?? 0) > 1 && !G.missions?.active && !G.activities?.active);
     for (const [a, b] of this.spots) {
       show(b, !USE[a] || USE[a]());

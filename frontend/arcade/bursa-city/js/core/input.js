@@ -8,7 +8,7 @@ const KEYS = {
   forward: ['KeyW'], back: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
   sprint: ['ShiftLeft', 'ShiftRight'], jump: ['Space'], handbrake: ['Space'], interact: ['KeyE'], enter: ['KeyF'],
   attack: ['Mouse0'], aim: ['Mouse2'], block: ['KeyQ'], crouch: ['KeyC'], horn: ['KeyH'], lights: ['KeyL'], radio: ['KeyR'], reload: ['KeyR'],
-  kick: ['KeyG'], photo: ['KeyO'], keys: ['F1'], nearby: ['KeyN'],
+  kick: ['KeyG'], photo: ['KeyO'], keys: ['F1'], nearby: ['KeyN'], gesture: ['KeyT'],
   phone: ['KeyP'], map: ['KeyM'], camera: ['KeyV'], switch: ['Tab'], pause: ['Escape'], walk: ['KeyX'],
   up: ['ArrowUp'], down: ['ArrowDown'], ok: ['Enter'], cancel: ['Escape', 'Backspace'], next: ['KeyZ'],
   weapon1: ['Digit1'], weapon2: ['Digit2'], weapon3: ['Digit3'], weapon4: ['Digit4'], weapon5: ['Digit5'], weapon6: ['Digit6'], weapon7: ['Digit7'],
@@ -17,16 +17,16 @@ const KEYS = {
 const ALSO = { ArrowUp: ['forward'], ArrowDown: ['back'], ArrowLeft: ['left'], ArrowRight: ['right'] };
 const PAD = {
   jump: [0], handbrake: [5, 1], ok: [0], cancel: [1], interact: [2], enter: [3], block: [4], attack: [7], aim: [6], horn: [10], sprint: [10],
-  crouch: [11], pause: [9], phone: [12], radio: [15], reload: [2], lights: [14], next: [5], kick: [1], up: [12], down: [13], left: [14], right: [15],
+  crouch: [11], pause: [9], phone: [12], radio: [15], reload: [2], lights: [14], gesture: [14], next: [5], kick: [1], up: [12], down: [13], left: [14], right: [15],
 };
 /** A short press does the first, holding it the second. */
 const HOLD = { 8: ['camera', 'map'], 13: ['nearby', 'switch'] };
 const LONG = 0.35;
 /** Buttons that mean one thing on foot and another at the wheel. */
 const RIDE = new Set(['handbrake', 'horn', 'radio', 'lights']);
-const FOOT = new Set(['kick', 'next', 'sprint', 'block', 'reload']);
+const FOOT = new Set(['gesture', 'kick', 'next', 'sprint', 'block', 'reload']);
 // The cross of the gamepad leafs through menus; what else it does has to wait until they are closed.
-const CROSS = ['phone', 'radio', 'lights'];
+const CROSS = ['phone', 'radio', 'lights', 'gesture'];
 const FIXED = new Set(['pause', 'up', 'down', 'ok', 'cancel', 'attack', 'aim']);
 const STORE = 'bursa-city-keys';
 
@@ -335,7 +335,7 @@ export class Input {
     if ([...FIXED].some((a) => KEYS[a].includes(code)) || /^(Control|Alt|Meta)/.test(code)) return false;
     // Jumping and the handbrake may share a key, as may other pairs of foot and car.
     const car = new Set(['handbrake', 'horn', 'lights', 'radio']);
-    const foot = new Set(['jump', 'crouch', 'block', 'sprint', 'walk', 'next', 'reload', 'kick']);
+    const foot = new Set(['jump', 'crouch', 'block', 'sprint', 'walk', 'next', 'reload', 'kick', 'gesture']);
     const old = this.map[action][0];
     for (const a in this.map) {
       if (a === action || !this.map[a].includes(code)) continue;

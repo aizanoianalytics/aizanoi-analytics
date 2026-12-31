@@ -149,6 +149,43 @@ export function showSettings(view, tools) {
     body.append(line);
   }
 
+  /** Songs from the player's own device. */
+  function tape(place) {
+    const own = G.audio?.radio?.tape;
+    if (!globalThis.indexedDB) return;
+    const line = place ?? el('div', 'bc-menu-row bc-set-row');
+    if (!place) body.append(line);
+    // The sound is set up with the first key one presses, which may have been the one that led here.
+    if (!own) return void setTimeout(() => line.isConnected && tape(line), 400);
+    const words = el('span', 'bc-set-name', 'Your own music');
+    const small = el('small');
+    words.append(small);
+    const set = el('span', 'bc-set-choice');
+    const pick = el('input');
+    Object.assign(pick, { type: 'file', accept: 'audio/*', multiple: true, hidden: true });
+    pick.setAttribute('aria-label', 'Choose songs');
+    const choose = button(set, 'Choose songs', () => pick.click());
+    const empty = button(set, 'Remove all', async () => {
+      await own.clear();
+      told();
+    });
+    const told = () => {
+      small.textContent = own.count ? `${own.count} songs on the last station of the car radio. They stay on this device.` : 'Pick songs from this device: they become the last station of the car radio and are sent nowhere.';
+      empty.hidden = !own.count;
+      choose.disabled = false;
+    };
+    pick.addEventListener('change', async () => {
+      choose.disabled = true;
+      small.textContent = 'Putting them on tape…';
+      const n = await own.add(pick.files);
+      told();
+      if (!n && pick.files.length) small.textContent = 'None of these could be kept.';
+      pick.value = '';
+    });
+    told();
+    line.append(words, set, pick);
+  }
+
   function open(i, first = false) {
     page = i;
     lists.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
@@ -161,6 +198,7 @@ export function showSettings(view, tools) {
         b.textContent = isFull() ? 'Leave full screen' : 'Full screen';
       });
     }
+    if (title === 'Sound') tape();
     button(body, 'Back to the defaults', () => {
       for (const [key] of rows) if (tools.defaults[key] !== undefined) s[key] = tools.defaults[key];
       save();

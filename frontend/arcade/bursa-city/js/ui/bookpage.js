@@ -1,5 +1,6 @@
 /** The City Book as a page of the pause menu. */
 import { G, money } from '../core/g.js';
+import { LEGENDS, known } from '../game/encounters/legends.js';
 import { MEDALS } from '../game/funrules.js';
 import { el, installStyle } from './hud.js';
 
@@ -44,6 +45,26 @@ export function showBook(parent, { button, resume }) {
     grid.append(card);
   }
   parent.append(grid);
+  const been = G.streetsbook.list();
+  parent.append(el('h2', '', 'Streets you have been on'), el('p', 'bc-book-how', been[0].percent ? 'Drawn green on the big map. Half a neighbourhood pays 400 TL, all of it 1,500.' : 'Every street you walk or drive along turns green on the big map.'));
+  const areas = el('div', 'bc-book-dares');
+  for (const { name, percent: n } of been.filter((q) => q.percent)) {
+    const item = el('p');
+    item.append(el('strong', '', name), el('span', '', `${n}%`));
+    areas.append(item);
+  }
+  parent.append(areas);
+  const legends = LEGENDS.filter((l) => known(l.id));
+  if (legends.length) {
+    parent.append(el('h2', '', 'City legends'));
+    const told = el('div', 'bc-book-dares');
+    for (const l of legends) {
+      const item = el('p');
+      item.append(el('strong', '', l.name), el('span', '', l.tale));
+      told.append(item);
+    }
+    parent.append(told, el('p', 'bc-book-how', legends.length < LEGENDS.length ? 'They say there are more. Nobody will tell you where.' : 'You know them all. Now it is you they talk about.'));
+  }
   const { dares } = G.book.data;
   parent.append(el('h2', '', 'Street challenges'));
   const list = el('div', 'bc-book-dares');

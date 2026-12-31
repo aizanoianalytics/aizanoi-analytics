@@ -555,7 +555,8 @@ export class Traffic {
     });
   }
 
-  flags(v) {
+  /** Out of both windows: the flag of a wedding, or `club` the green and white of a won match. */
+  flags(v, club = false) {
     const a = v.ambient;
     if (!this.flagMaterial) {
       const canvas = new OffscreenCanvas(120, 80);
@@ -587,12 +588,23 @@ export class Traffic {
       this.poleGeometry = new THREE.CylinderGeometry(0.009, 0.01, 0.45, 5);
       this.poleGeometry.translate(0, 0.225, 0);
     }
+    if (club && !this.clubMaterial) {
+      const canvas = new OffscreenCanvas(120, 80);
+      const g = canvas.getContext('2d');
+      for (let i = 0; i < 6; i++) {
+        g.fillStyle = i % 2 ? '#f3f4ee' : '#118a3c';
+        g.fillRect(i * 20, 0, 20, 80);
+      }
+      const map = new THREE.CanvasTexture(canvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      this.clubMaterial = new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide, roughness: 0.93 });
+    }
     a.celebrate = G.time + 60;
     a.hornAt = G.time + rand(1, 7);
     a.flags = [-1, 1].map((side) => {
       const flag = new THREE.Group();
       flag.position.set(side * v.width * 0.47, v.height * 0.69, -v.length * 0.15);
-      flag.add(new THREE.Mesh(this.flagGeometry, this.flagMaterial), new THREE.Mesh(this.poleGeometry, this.poleMaterial));
+      flag.add(new THREE.Mesh(this.flagGeometry, club ? this.clubMaterial : this.flagMaterial), new THREE.Mesh(this.poleGeometry, this.poleMaterial));
       v.look.group.add(flag);
       return flag;
     });

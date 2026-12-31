@@ -152,6 +152,8 @@ const recipes = {
   // The gas bottle lorry: its few notes over a horn loudspeaker, two streets away. The tune is our own.
   gas_truck: [[523, 0], [659, 0.24], [784, 0.48], [659, 0.72], [880, 0.96], [784, 1.32], [587, 1.68], [698, 1.92], [659, 2.16], [523, 2.52]].flatMap(([f, t]) => [s(f, f, 0.42, 0.5, t), s(f * 2, f * 2, 0.3, 0.3, t), s(f * 3, f * 3, 0.16, 0.12, t)]),
   bicycle_bell: [...bell(2100, 0.25, 0), ...bell(2100, 0.3, 0.16)],
+  // Two fingers in the mouth: up, a breath, and up and over.
+  whistle: [s(1720, 2480, 0.17, 0.62, 0), s(2480, 2520, 0.07, 0.6, 0.15), s(1850, 2850, 0.2, 0.7, 0.34), s(2850, 2100, 0.26, 0.6, 0.53), h(2600, 2300, 0.4, 0.05, 0.34)],
   drill: [r(138, 165, 0.95, 0.48, 0), h(2600, 1950, 0.96, 0.75, 0)],
   hammer: [0, 0.38, 0.74].flatMap((t) => [...hit(210, 0.18, 0.95, t), h(2400, 1200, 0.06, 0.5, t)]),
   saw: [r(185, 255, 1.45, 0.42, 0), h(2900, 2100, 1.45, 0.78, 0)],
@@ -509,7 +511,7 @@ const level = {
   crash_small: 0.8, crash_medium: 1.15, crash_big: 1.6, glass: 0.8, scrape: 0.7,
   car_horn: 0.92, horn_van: 0.58, horn_bus: 0.64, horn_scooter: 0.44,
   siren: 0.4, siren_yelp: 0.36, siren_ambulance: 0.4, helicopter: 2.9,
-  door_open: 0.62, door_close: 0.95, gear_shift: 0.3, dogs: 0.8, cats: 0.55, crows: 0.6, seagulls: 0.6, hammer: 0.6, drill: 0.34, saw: 0.34, phone_ring: 0.32, phone_ring_2: 0.32, phone_ring_3: 0.32, shutter_roll: 0.45, bicycle_bell: 0.4, scops_owl: 0.55, gas_truck: 0.5,
+  door_open: 0.62, door_close: 0.95, gear_shift: 0.3, dogs: 0.8, cats: 0.55, crows: 0.6, seagulls: 0.6, hammer: 0.6, drill: 0.34, saw: 0.34, phone_ring: 0.32, phone_ring_2: 0.32, phone_ring_3: 0.32, shutter_roll: 0.45, bicycle_bell: 0.4, whistle: 0.5, scops_owl: 0.55, gas_truck: 0.5,
   tyre_roll: 0.92, tyre_paved: 0.95, tyre_gravel: 0.95, tyre_wet: 0.95, skid: 2.3,
   punch: 0.72, punch_heavy: 0.85, body_hit: 0.68, bat_hit: 0.78, block: 0.62,
   metro_pass: 0.64, metro_roll: 0.95, metro_doors: 0.54, metro_chime: 0.42,

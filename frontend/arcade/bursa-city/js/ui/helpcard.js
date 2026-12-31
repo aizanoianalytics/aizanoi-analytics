@@ -5,7 +5,7 @@ import { el, installStyle } from './hud.js';
 const CARD = [
   ['On foot', [
     ['walk', 'forward left back right'], ['run', 'sprint'], ['jump, climb over a wall', 'jump'], ['crouch', 'crouch'], ['walk slowly', 'walk'],
-    ['talk, sit down, shop, stroke a cat', 'interact'], ['get in, take a car', 'enter'], ['look closer, farther', 'camera'],
+    ['talk, sit down, shop, stroke a cat', 'interact'], ['get in, take a car', 'enter'], ['gestures: greet, whistle, halay …', 'gesture'], ['look closer, farther', 'camera'],
   ]],
   ['At the wheel', [
     ['gas, brake, steer', 'forward back left right'], ['handbrake: slide round corners', 'handbrake'], ['look behind', 'crouch'], ['horn, also a dare at the lights', 'horn'],

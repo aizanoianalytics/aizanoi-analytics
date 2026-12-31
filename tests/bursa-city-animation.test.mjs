@@ -60,7 +60,9 @@ test('every clip the code asks for exists', () => {
   for (const n of ['bat_ready', 'rifle_idle', 'rifle_aim', 'pistol_idle', 'pistol_aim', 'guard', 'idle_hurt']) names.add(n);
   names.delete('door_open');
   assert.ok(names.size > 25);
-  for (const n of names) assert.ok(Clips[n] ?? Clips[table[n]], `the code plays '${n}'`);
+  // Made out of a standing one when it is first asked for.
+  const made = new Set([...readFileSync(path.join(ROUTE, 'js/char/moves.js'), 'utf8').matchAll(/^ {2}(\w+): \{ s: [\d.]+/gm)].map((m) => m[1]));
+  for (const n of names) assert.ok(Clips[n] ?? Clips[table[n]] ?? (made.has(n) || null), `the code plays '${n}'`);
 });
 
 test('loops close: the last picture is the first one', () => {

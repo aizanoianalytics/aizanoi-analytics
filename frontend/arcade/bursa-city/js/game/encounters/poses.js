@@ -17,7 +17,7 @@ function aim(pose, s, b, from, to) {
 }
 
 /** Wrist of one side to a point of the model (left, up, ahead); the elbow hangs towards `out`. */
-function reach(pose, kind, side, to, out) {
+export function reach(pose, kind, side, to, out) {
   const [a, b, c] = [B[`upperarm_${side}`], B[`lowerarm_${side}`], B[`hand_${side}`]];
   let s = solve(pose, kind, false);
   at(s, a, S);

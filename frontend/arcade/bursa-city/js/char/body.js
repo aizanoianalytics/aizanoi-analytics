@@ -8,6 +8,7 @@ import { Feet } from './feet.js';
 import { drawWorn } from './worn.js';
 import { restFeet, steady, steerWith } from './hands.js';
 import { Blink, mouth } from './face.js';
+import { HABITS, ON_THE_WAY, move } from './moves.js';
 import { B, BONES, Bodies, Clips, Crowd, Pose, alive, coarse, dyed, giveRow, solve, store, takeRow } from './rig.js';
 
 const FULL = new Set(['roll', 'climb', 'fall_down', 'get_up', 'knockback', 'jump_start', 'land', 'sit_down', 'stand_up', 'bat_heavy', 'bat_a', 'kick', 'dodge_back', 'dodge_l', 'dodge_r']);
@@ -23,6 +24,8 @@ const RANDOM = /^(sit|drive|tea|tavla|ride_bike|pedal|talk|listen|phone|idle|gua
 /** Hands on something with the pistol or rifle up. */
 const AIMED = /^(pistol|rifle)_(aim|idle)$/;
 const SEATED = /^(sit|drive|tea|tavla|ride_bike|pedal)/;
+/** Close to the ground, the feet flat on it. */
+const LOW = /^(squat|cower|kneel)$/;
 /** Loops in which one stands on both feet: these keep their place on the ground. */
 const STANDS = /^(idle|talk|phone|listen|refuse|guard|block|pistol|rifle|bat|consume|lean|insult)/;
 /** One-shots that move the feet off the spot themselves. */
@@ -330,7 +333,7 @@ export class Body {
 
   /** The clip this person has for a name. */
   clip(name) {
-    return Clips[this.names[name]] ?? Clips[name];
+    return Clips[this.names[name]] ?? Clips[name] ?? move(name, this.names === HERS);
   }
 
   gaits() {
@@ -375,18 +378,36 @@ export class Body {
     return Q.sample(this.clip(this.over), this.overTime);
   }
 
-  /** Whoever stands about shifts the weight or looks round now and then. */
+  /** Whoever stands about shifts the weight, looks round, scratches his head; some of it goes on while one walks. */
   fidget(dt) {
     const a = this.action;
+    const walks = Math.abs(this.speed) > 0.15;
     if (a?.idle) {
-      if (Math.abs(this.speed) > 0.15 || this.over || this.loop || this.look || this.stance) this.end();
+      if ((walks && !a.walk) || Math.abs(this.speed) > 2 || this.over || this.loop || this.look || this.stance) this.end();
       return;
     }
-    if (a || this.speed || this.loop || this.over || this.stance || this.crouch > 0.1) return void (this.rest = Math.max(this.rest, 5));
-    if ((this.rest -= dt) > 0) return;
-    this.rest = 9 + Math.random() * 18;
-    void this.play(Math.random() < 0.5 ? 'look' : 'shift', { loop: false, fade: 0.5 });
-    if (this.action) this.action.idle = true;
+    if (a || this.loop || this.over || this.stance || this.crouch > 0.1 || this.held) return void (this.rest = Math.max(this.rest, 5));
+    if (walks) {
+      // One in a while, and only at a stroll.
+      if (Math.abs(this.speed) > 1.8 || this.main || (this.rest -= dt * 0.3) > 0) return;
+    } else if ((this.rest -= dt) > 0) return;
+    this.rest = 8 + Math.random() * 16;
+    const u = Math.random();
+    const what = walks ? ON_THE_WAY[Math.floor(u * ON_THE_WAY.length)] : u < 0.24 ? 'look' : u < 0.45 ? 'shift' : this.habit();
+    void this.play(what, { loop: false, fade: walks || u >= 0.45 ? 0.2 : 0.5 });
+    if (this.action) Object.assign(this.action, { idle: true, walk: walks });
+  }
+  /** What goes with the hour and the weather, never twice in a row. */
+  habit() {
+    const { sky } = G;
+    const h = sky?.hour ?? 12;
+    let name = 'yawn';
+    if (!((h < 8.5 || h > 21.5) && Math.random() < 0.35)) {
+      const cold = (sky?.snow ?? 0) > 0.1 || (sky?.month ?? 5) < 3 || (sky?.month ?? 5) > 10;
+      name = cold && Math.random() < 0.4 ? 'rub_hands' : HABITS[Math.floor(Math.random() * HABITS.length)];
+      if (name === 'rub_hands' && !cold || name === 'hitch' && this.names === HERS || name === this.did) name = 'scratch_nose';
+    }
+    return (this.did = name);
   }
 
   animate(dt) {
@@ -467,7 +488,7 @@ export class Body {
     const a = this.action;
     if (a && (a.full || LEAPS.test(a.name))) return LEAPS.test(a.name) ? 0 : 1;
     if (!this.loop) return 2;
-    return STANDS.test(this.loop) ? 2 : SEATED.test(this.loop) ? 1 : 0;
+    return STANDS.test(this.loop) ? 2 : SEATED.test(this.loop) || LOW.test(this.loop) ? 1 : 0;
   }
 
   /** Additions that are not part of the clips. */

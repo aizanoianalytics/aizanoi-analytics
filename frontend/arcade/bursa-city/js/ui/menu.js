@@ -11,9 +11,9 @@ import { spoken } from './words.js';
 import { DEFAULTS } from '../game/state.js';
 
 const tabs = ['Map', 'City Book', 'Brief', 'Stats', 'Settings', 'Save/Load', 'Controls', 'Cheats', 'Quit to title'];
-const actions = 'forward back left right sprint jump interact enter attack aim block crouch handbrake kick horn lights radio nearby map phone photo keys camera switch pause up down ok cancel'.split(' ');
+const actions = 'forward back left right sprint jump interact enter attack aim block crouch handbrake kick horn lights radio nearby gesture map phone photo keys camera switch pause up down ok cancel'.split(' ');
 const labels = {
-  next: 'Next weapon', kick: 'Kick', photo: 'Photo mode', keys: 'All keys on one card', nearby: 'Nearest food, garage, station …', walk: 'Walk slowly (on / off)', crouch: 'Crouch / look behind at the wheel', block: 'Guard', camera: 'Camera distance / seat',
+  next: 'Next weapon', kick: 'Kick', photo: 'Photo mode', keys: 'All keys on one card', nearby: 'Nearest food, garage, station …', gesture: 'Gestures: tap repeats, held: all', walk: 'Walk slowly (on / off)', crouch: 'Crouch / look behind at the wheel', block: 'Guard', camera: 'Camera distance / seat',
   enter: 'Enter / exit vehicle', switch: 'Switch character', ok: 'Confirm', cancel: 'Back / cancel',
 };
 const keyNames = {
@@ -596,7 +596,7 @@ export function createMenus() {
     const f = G.input.family ?? 'xbox';
     for (const [button, does] of [['Left stick', 'Walk, steer'], ['Right stick', 'Look round'], [0, 'Jump'], [2, 'Use, talk / reload'], [3, 'Get in, get out'], [1, 'Kick'],
       [7, 'Strike, fire / gas'], [6, 'Aim / brake'], [4, 'Guard'], [5, 'Next weapon, held: all / handbrake'], [10, 'Run / horn'], [11, 'Crouch / look behind'],
-      [12, 'Phone'], [13, 'Nearest places, held: other character'], [14, 'Lights'], [15, 'Next radio station'], [8, 'Camera, held: map'], [9, 'Pause']]) {
+      [12, 'Phone'], [13, 'Nearest places, held: other character'], [14, 'Gestures / lights'], [15, 'Next radio station'], [8, 'Camera, held: map'], [9, 'Pause']]) {
       const item = row(list, does, '');
       item.classList.add('bc-menu-key');
       item.append(el('span', '', typeof button === 'number' ? padName(button, f) : button));

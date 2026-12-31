@@ -63,6 +63,8 @@ const TIPS = [
 
 TIPS.splice(1, 0, { id: 'keys', when: () => G.state.flags.tip_walk && G.input.device === 'keys', ok: () => G.keycard.on, long: 7,
   text: () => `${by('keys')} shows every key on one card.` });
+TIPS.push({ id: 'gesture', when: () => feet() && G.state.flags.tip_map && !G.missions.active && !G.state.flags.gestured && G.gestures.may && !!G.gestures.meant(7), ok: () => G.state.flags.gestured, long: 9,
+  text: () => (G.input.device === 'touch' ? 'The Gesture button: greet, whistle, or start a halay and see who joins.' : `Hold ${by('gesture')} to greet, whistle or start a halay. A tap repeats the last one.`) });
 TIPS.push({ id: 'photo', when: () => G.state.flags.tip_jobs, ok: () => G.photomode.on, long: 8,
   text: () => `${start(by('photo'))} stops the city for a picture: fly the camera, move the sun, save it.` });
 

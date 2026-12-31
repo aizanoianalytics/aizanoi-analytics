@@ -81,6 +81,20 @@ wearable('bag', (m) => {
   path(m, [[0.07, -0.46, 0.07], [0.045, -0.2, 0.05], [0.012, -0.02, 0.03], [0, 0.012, -0.02], [0.012, -0.02, -0.07], [0.045, -0.2, -0.13], [0.07, -0.46, -0.17]], 0.0055, 5);
 });
 
+// The scarf of the club: 0 in the middle of the neck, one end longer than the other.
+wearable('fanscarf', (m) => {
+  const stripe = (i) => ink(m, i % 2 ? 0xf3f4ee : 0x128a3d, M.plain);
+  const ring = (i) => [Math.sin((i / 14) * Math.PI * 2) * 0.082, 0.012 * Math.cos((i / 14) * Math.PI * 2) - 0.004, Math.cos((i / 14) * Math.PI * 2) * 0.088];
+  for (let i = 0; i < 14; i++) {
+    stripe(i);
+    path(m, [ring(i), ring(i + 1)], 0.03, 6);
+  }
+  for (const [x, n] of [[-0.05, 6], [0.045, 4]]) for (let i = 0; i < n; i++) {
+    stripe(i);
+    block(m, [x * (1 + i * 0.05), -0.055 - i * 0.06, 0.1 + Math.min(0.035, i * 0.012)], [0.075, 0.061, 0.018], 0.004);
+  }
+});
+
 // An umbrella: 0 in the fist, straight up.
 wearable('brolly', (m) => {
   ink(m, 0x6d7278, M.steel);
@@ -135,6 +149,7 @@ export function fit(kind) {
   out.at.glasses = out.at.sunglasses = place(k, k, k, 0, eyes.y, eyes.z);
   out.at.backpack = place(1, 1, 1, 0, h * 0.74, back + 0.005);
   out.at.bag = place(1, 1, 1, 0.12, top, 0.01 + (back + eyes.z) / 2 - 0.02);
+  out.at.fanscarf = place(1.05, 1, 1.05, 0, Math.min(top + 0.055, eyes.y - 0.17), (back + eyes.z) / 2 + 0.005);
   // Those with something on the head already, and hair no hat would go over.
   const bare = !/scarf|worker|old2?$|police|guard|fan/.test(id) && x * wide < 0.112 && ry * wide < 0.135 && ry > 0.05;
   if (bare) out.can.push('cap', 'beanie');
@@ -143,7 +158,7 @@ export function fit(kind) {
   return out;
 }
 
-const BONE = { cap: 'head', beanie: 'head', glasses: 'head', sunglasses: 'head', backpack: 'spine_03', bag: 'spine_03', brolly: 'hand_r' };
+const BONE = { cap: 'head', beanie: 'head', glasses: 'head', sunglasses: 'head', backpack: 'spine_03', bag: 'spine_03', fanscarf: 'spine_03', brolly: 'hand_r' };
 const COLOURS = {
   brolly: [0x1b1c20, 0x1b1c20, 0x26304a, 0x7a2424, 0x3a5a7a, 0x4d6146, 0x8a8d90, 0xb59a74],
   cap: [0x1b1c20, 0x26304a, 0x7a2424, 0xd8d4c8, 0x3d4630], beanie: [0x1b1c20, 0x3a3c40, 0x5a2230, 0x2f4a3a, 0x8c6a3a],
@@ -165,6 +180,7 @@ export function dressUp(ped) {
     kind: what === 'glasses' && sunny && age < 60 ? 'sunglasses' : what,
     tone: COLOURS[what]?.[Math.floor(Math.random() * COLOURS[what].length)] ?? 0xffffff,
   }));
+  if (G.match?.fans(ped.pos) && Math.random() < 0.6 && !/police|guard|^f_scarf/.test(kind.id)) body.worn.push({ kind: 'fanscarf', tone: 0xffffff });
 }
 
 /** Who has an umbrella puts it up when the rain starts and down when it is over; the arm is that of a caller on the phone. */
