@@ -8,6 +8,7 @@ import { M, propMaterial } from '../gfx/props.js';
 import { Mesher } from '../gfx/mesher.js';
 import { pickPaint } from '../veh/specs.js';
 import { signs } from '../veh/signs.js';
+import { temperOf } from '../veh/flow.js';
 import { BAYS, SPRAY, WATCHED, keepCar, yard } from './stuntrules.js';
 
 const OLD = /shaheen|kestrel|taurus|kamyon|tractor|w123|bicycle|courier|scooter|motor/;
@@ -70,15 +71,93 @@ export class CarLife {
   /** Whoever is honked at from behind makes room if he can, and says what he thinks of it. */
   honked(v) {
     const s = Math.sin(v.heading), c = Math.cos(v.heading);
+    // How often lately: once is a word, five times is an insult.
+    this.horns = G.time - (this.hornAt ?? -9) < 4 ? (this.horns ?? 0) + 1 : 1;
+    this.hornAt = G.time;
+    let greeted = false;
     for (const o of G.traffic.cars) {
       const [left, ahead] = v.local(o.pos.x, o.pos.z);
-      if (ahead < 0 || ahead > 26 || Math.abs(left) > 3.4 || o.siren || !o.pilot || Math.sin(o.heading) * s + Math.cos(o.heading) * c < 0.7) continue;
-      if (o.pilot.why === 'signal') {
-        if (Math.random() < 0.3) o.driver?.bark?.('horn', 8);
+      const same = Math.sin(o.heading) * s + Math.cos(o.heading) * c;
+      // Who comes the other way greets back with the lights, some with the horn.
+      if (!greeted && same < -0.7 && ahead > 4 && ahead < 38 && Math.abs(left) < 9 && o.pilot && !o.siren && o.speed > 2 && Math.random() < 0.6) {
+        greeted = true;
+        this.blinkBack(o, Math.random() < 0.4);
         continue;
       }
-      o.pilot.courtesy = G.time + 3.5;
-      if (Math.random() < 0.16) o.honk(0.25);
+      if (ahead < 0 || ahead > 26 || Math.abs(left) > 3.4 || o.siren || !o.pilot || Math.sin(o.heading) * s + Math.cos(o.heading) * c < 0.7) continue;
+      if (o.pilot.why === 'signal') {
+        if (this.horns > 2) this.answer(o, v);
+        else if (Math.random() < 0.3) o.driver?.bark?.('horn', 8);
+        continue;
+      }
+      const mind = temperOf(o.uid, o.ambient?.kind);
+      // The hasty one answers in kind and stays where he is, at the first go.
+      if (mind === 'hasty' && this.horns < 3) {
+        if (G.time > (this.rude ?? 0)) {
+          this.rude = G.time + 9;
+          this.answer(o, v);
+        }
+        continue;
+      }
+      o.pilot.courtesy = G.time + (mind === 'timid' ? 5.5 : 3.5);
+      if (this.horns > 3 && ahead < 14) this.answer(o, v);
+      else if (Math.random() < 0.16) o.honk(0.25);
+      (this.yielded ??= new Set()).add(o);
+    }
+  }
+  /** The lights once, as thanks or a greeting, and perhaps two short notes. */
+  blinkBack(o, loud) {
+    const a = o.ambient;
+    if (!a || a.flash) return;
+    a.flashWasOn = o.lights;
+    o.lights = o.lights ? 0 : true;
+    a.flash = G.time + 0.25;
+    if (loud) o.honk(0.14);
+  }
+  /** Honks back, and has something to say if somebody is seen at the wheel. */
+  answer(o, v) {
+    o.honk(rnd(0.45, 0.9));
+    o.driver?.lookAt?.(G.player);
+    if (flat(o.pos, v.pos) < 14 && Math.random() < 0.7) o.driver?.bark?.('horn', 6);
+  }
+  /** Whoever made room and has been passed gets a wave of the lights from the one who passed: he answers it. */
+  thanks(v) {
+    if (!this.yielded?.size) return;
+    for (const o of this.yielded) {
+      if (o.gone || !o.ambient || G.time - this.hornAt > 9) this.yielded.delete(o);
+      else {
+        const [left, ahead] = v.local(o.pos.x, o.pos.z);
+        if (ahead > -o.length || Math.abs(left) > 6) continue;
+        this.yielded.delete(o);
+        if (Math.random() < 0.5) this.blinkBack(o, false);
+      }
+    }
+  }
+
+  /** Bumper against bumper: how long somebody has been shoved, and what he makes of it by his temper. */
+  shoving(dt) {
+    const v = G.player.vehicle;
+    if (!v || v.driver !== G.player) return;
+    for (const o of G.traffic.cars) {
+      const a = o.ambient;
+      if (!(G.time - (o.shoved ?? -9) < 0.12)) {
+        if (a.shove) a.shove = Math.max(0, a.shove - dt * 0.25);
+        continue;
+      }
+      if (a.task || a.incident || o.siren || o.bike || !o.pilot) continue;
+      const before = a.shove ?? 0;
+      const now = (a.shove = before + dt);
+      const at = (t) => before < t && now >= t;
+      const mind = temperOf(o.uid, a.kind);
+      if (at(0.25)) {
+        o.honk(0.5);
+        o.driver?.lookAt?.(G.player);
+      }
+      if (at(0.8)) {
+        o.driver?.bark?.('horn', 3);
+        if (mind !== 'hasty') o.pilot.pushed = G.time + 4;
+      }
+      if (at(mind === 'hasty' ? 1.1 : 2.6) && !G.traffic.manners.crashed(o, null, G.player)) o.pilot.pushed = G.time + 6;
     }
   }
 
@@ -303,10 +382,12 @@ export class CarLife {
   }
 
   // ---- every frame --------------------------------------------------------------------------------------------------
-  update() {
+  update(dt = G.dt) {
     if (this.alarms.length) this.ring();
     const p = G.player;
     if (G.mode !== 'play' || !p) return;
+    this.shoving(dt);
+    if (p.vehicle && G.frame % 12 === 5) this.thanks(p.vehicle);
     if (G.frame % 40 === 7) {
       this.fetch();
       this.watchYard();

@@ -551,7 +551,7 @@ export function createMenus() {
     if (!wheels) return;
     parent.append(el('h2', '', `Stunt jumps ${wheels.found}/${wheels.total}`));
     for (const j of wheels.jumps) row(parent, j.best ? j.name : 'Not found yet', j.best ? `${j.best[0]} m · ${j.best[1]} s${j.best[2] ? ` · ${j.best[2]}×` : ''}` : `near ${G.world.street(j.x, j.z) || G.world.district(j.x, j.z)}`);
-    const words = { far: ['Longest flight', 'm'], air: ['Longest in the air', 's'], drift: ['Longest drift', 'm'], wheelie: ['Longest wheelie', 'm'], near: ['Close passes in a row', ''], speed: ['Top speed', 'km/h'], streak: ['Best run', 'TL'], glide: ['Longest flight under a wing', 'm'] };
+    const words = { far: ['Longest flight', 'm'], air: ['Longest in the air', 's'], drift: ['Longest drift', 'm'], wheelie: ['Longest wheelie', 'm'], near: ['Close passes in a row', ''], speed: ['Top speed', 'km/h'], radar: ['Fastest past a speed camera', 'km/h'], streak: ['Best run', 'TL'], glide: ['Longest flight under a wing', 'm'] };
     parent.append(el('h2', '', 'Best at the wheel'));
     for (const [key, [name, unit]] of Object.entries(words)) if (wheels.best[key]) row(parent, name, `${wheels.best[key]} ${unit}`.trim());
   }

@@ -2,12 +2,17 @@
 import { calm } from '../core/calm.js';
 import { G, damp } from '../core/g.js';
 import { installStyle } from '../ui/hud.js';
+import { wake } from '../veh/arcade.js';
 import { buildRamps } from '../world/ramps.js';
 import { ALL, FIRST, Flight, JUMPS, LEAST_AIR, Streak, cleared, flightOf, jumpBook, narrow, note, prize, trickName } from './stuntrules.js';
 
 const kmh = (v) => Math.round(v * 3.6);
 /** Metres, seconds, degrees as they are read best. */
-const say = { near: (n) => (n > 1 ? `Close ×${n}` : 'Close one'), drift: (m) => `Drift ${Math.round(m)} m`, fast: (s) => `Flat out ${s.toFixed(0)} s`, wheelie: (m) => `Wheelie ${Math.round(m)} m`, stoppie: (m) => `Stoppie ${Math.round(m)} m`, air: () => 'Airborne' };
+const say = { near: (n) => (n > 1 ? `Close ×${n}` : 'Close one'), drift: (m) => `Drift ${Math.round(m)} m`, fast: (s) => `Flat out ${s.toFixed(0)} s`, wheelie: (m) => `Wheelie ${Math.round(m)} m`, stoppie: (m) => `Stoppie ${Math.round(m)} m`, air: () => 'Airborne', smash: (n) => `Knocked over ×${n}`, burnout: (s) => `Burnout ${s.toFixed(0)} s`, draft: (s) => `Slipstream ${s.toFixed(0)} s` };
+/** From how much on each is worth a word. */
+const LEAST = { fast: 1, near: 0, air: 0, smash: 1, burnout: 1, draft: 1 };
+/** Seconds of a burnout that count in one run, and things knocked over that count within a second. */
+const ENOUGH = { burnout: 8, smash: 6 };
 
 export class Stunts {
   constructor() {
@@ -24,6 +29,14 @@ export class Stunts {
       if (e.vehicle !== v || !v || e.landing) return;
       this.touched = G.time;
       this.streak.crash(e.dv ?? 0);
+    });
+    this.fallen = [];
+    G.on('smash', ({ vehicle: v, ref }) => {
+      if (v !== G.player?.vehicle || !v.mine || ref === 'bush' || Math.hypot(v.vx, v.vz) < 4.5) return;
+      this.fallen = this.fallen.filter((t) => G.time - t < 1);
+      if (this.fallen.length >= ENOUGH.smash) return;
+      this.fallen.push(G.time);
+      this.streak.add('smash');
     });
     for (const type of ['load', 'newGame', 'death', 'arrested', 'exitVehicle']) G.on(type, () => this.drop(type === 'exitVehicle'));
   }
@@ -152,6 +165,8 @@ export class Stunts {
       this.fly(v, dt);
       this.pass(v, dt);
       this.slide(v, dt);
+      this.spin(v, dt);
+      this.tow(v, dt);
     } else if (this.flight.on || this.view) this.drop();
     this.hint(v);
     const cash = this.streak.tick(dt);
@@ -159,7 +174,7 @@ export class Stunts {
     if (this.until > G.time) return;
     const s = this.streak;
     if (!live || !s.live || s.points < 6) return this.write('', '');
-    const text = Object.entries(s.kinds).filter(([k, n]) => (k === 'fast' ? n >= 1 : k === 'near' || k === 'air' || n >= 6)).map(([k, n]) => say[k](n)).join(' · ');
+    const text = Object.entries(s.kinds).filter(([k, n]) => n >= (LEAST[k] ?? 6)).map(([k, n]) => say[k](n)).join(' · ');
     this.write(text, this.paying ? `${s.cash} TL${s.times > 1 ? `  ×${s.times.toFixed(s.times % 1 ? 2 : 0)}` : ''}` : s.times > 1 ? `×${s.times.toFixed(1)}` : '');
   }
 
@@ -269,6 +284,34 @@ export class Stunts {
     const top = v.bike ? 21 : 31;
     if (speed > top && v.speed > 0) s.add('fast', dt);
     if (speed > 25 && v.speed > 0) this.record('speed', kmh(speed));
+  }
+
+  /** Smoke on the spot; whoever stands near turns his head. */
+  spin(v, dt) {
+    const burn = v.mine && v.onGround ? v.arc?.burn ?? 0 : 0;
+    if (burn < 0.6) return void (this.spun = 0);
+    const before = this.spun ?? 0;
+    this.spun = before + dt;
+    const s = this.streak;
+    if (this.spun > 0.5 && (s.kinds.burnout ?? 0) < ENOUGH.burnout) s.add('burnout', dt);
+    if (before < 1.2 && this.spun >= 1.2) G.peds.gather(v.pos);
+  }
+  /** The air behind another car: looked for a few times a second, felt as a pull. */
+  tow(v, dt) {
+    const speed = Math.hypot(v.vx, v.vz);
+    if (G.frame % 6 === 0) {
+      let best = 0;
+      if (speed > 12 && v.mine && v.onGround) for (const o of G.vehicles.list) {
+        if (o === v || Math.abs(o.pos.y - v.pos.y) > 2 || Math.hypot(o.vx, o.vz) < 9) continue;
+        const [side, front] = v.local(o.pos.x, o.pos.z);
+        if (front < 0 || front > 30 || Math.cos(o.heading - v.heading) < 0.9) continue;
+        best = Math.max(best, wake(front - (v.length + o.length) / 2, side, speed));
+      }
+      this.pull = best;
+    }
+    v.draft = damp(v.draft ?? 0, this.pull ?? 0, this.pull > (v.draft ?? 0) ? 1.6 : 1.1, dt);
+    if (v.draft < 0.01) v.draft = 0;
+    if (this.pull > 0.4 && speed > 16) this.streak.add('draft', dt);
   }
 
   /** The first ramp somebody comes by is pointed out once. */

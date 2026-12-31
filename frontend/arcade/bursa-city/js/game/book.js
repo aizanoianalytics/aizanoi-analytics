@@ -54,7 +54,7 @@ export class Book {
     return {
       ...count, corners: foundNooks(G.world?.nooks, G.state.collected).length, jumps: G.stunts?.found ?? 0,
       stations: G.state.flags.visitedHubs?.length ?? 0, dares: Object.values(dares).filter((d) => d[1] > 0).length,
-      beads: G.beads?.found ?? 0, firms: G.business?.owned.length ?? 0,
+      beads: G.beads?.found ?? 0, firms: G.business?.owned.length ?? 0, radars: G.radars?.found ?? 0,
     };
   }
   list() {
@@ -73,6 +73,7 @@ export class Book {
       stations: () => HUBS.filter((h) => !G.state.flags.visitedHubs?.includes(h)).map((h) => G.places[h]).filter(Boolean),
       teas: () => G.world.tables ?? [],
       beads: () => G.beads.list.filter((b) => !got[b.id]).map((b) => ({ x: b.x, z: b.z, name: b.roof ? 'A blue bead, high up' : 'A blue bead' })),
+      radars: () => G.radars.list.filter((r) => !G.radars.book[r.id]).map((r) => ({ x: r.x, z: r.z, name: r.name })),
       flights: () => G.air.stands,
       duty: () => G.duty.stands.filter((q) => q.spot && q.id !== 'taxi').map((q) => ({ ...q.spot, name: q.label })),
       firms: () => G.business.spots.filter((q) => !G.business.owns(q.f.id)).map((q) => ({ x: q.x, z: q.z, name: q.f.name })),

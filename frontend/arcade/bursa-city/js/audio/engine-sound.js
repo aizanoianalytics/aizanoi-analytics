@@ -398,6 +398,8 @@ export class Engines {
 
   /** Rubber on the road: a heavy car groans, a light one squeals, on a wet or loose surface it is only a rub. */
   skid(rec, v, spd, full, surface) {
+    // On the spot the tyres turn, though the car does not.
+    if (full && v.arc?.burn) spd = Math.max(spd, v.arc.burn * 7);
     const slip = v.onGround === false ? 0 : v.slip ?? 0;
     const least = full ? 0.19 : 0.38;
     if (slip > least && spd > 2) {

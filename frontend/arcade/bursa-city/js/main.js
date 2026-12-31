@@ -2,6 +2,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { G, clamp, damp } from './core/g.js';
 import { quicken } from './core/quick.js';
+import { cost, steps } from './core/steps.js';
 import { Input } from './core/input.js';
 import { Camera } from './core/camera.js';
 import './gfx/shading.js';
@@ -57,6 +58,9 @@ import { installHeist } from './game/heist.js';
 import { installDuty } from './game/duty.js';
 import { installComfort } from './ui/comfort.js';
 import { installArms } from './ui/arms.js';
+import { installRadars } from './game/radars.js';
+import { installGhost } from './game/ghost.js';
+import { installAutoDrive } from './veh/autodrive.js';
 import { installNearby } from './ui/nearby.js';
 
 const canvas = document.getElementById('view');
@@ -212,6 +216,9 @@ function people(world) {
   installComfort();
   installNearby();
   installArms();
+  installAutoDrive();
+  installGhost();
+  installRadars();
   rules();
 }
 
@@ -469,7 +476,8 @@ function hints() {
   G.ui.prompt(text ? G.input.label?.('enter') ?? 'F' : null, text, 'enter');
 }
 
-function simulate(dt) {
+/** One step of the city. `last`: the one that is drawn, with all the seconds since the last picture in `whole`. */
+function simulate(dt, last = true, whole = dt) {
   if (LOOK) G.mode = 'look';
   else if (G.mode === 'title') flight();
   else {
@@ -492,6 +500,7 @@ function simulate(dt) {
     G.achievements.update?.(dt);
     G.air.update(dt);
     G.player.update(dt);
+    G.auto.update(dt);
     G.cheats.update();
     updateLimits();
     G.combat.update(dt);
@@ -502,6 +511,7 @@ function simulate(dt) {
   if (G.mode !== 'title' && !LOOK) {
     G.stunts.update(dt);
     G.race.update(dt);
+    G.radars.update();
     G.fares.update(dt);
     G.dares.update(dt);
     G.duty.update(dt);
@@ -515,12 +525,14 @@ function simulate(dt) {
   G.strays.update(dt);
   G.sky.update(dt);
   G.fx.update(dt);
-  G.carLights.update(dt);
-  G.contact.update();
-  G.cockpit.update(dt);
   G.city.update(dt);
-  updateMarkers();
-  updateRoadline();
+  if (last) {
+    G.carLights.update(whole);
+    G.contact.update();
+    G.cockpit.update(whole);
+    updateMarkers();
+    updateRoadline();
+  }
   if (G.mode === 'title' || LOOK) return;
   hints();
   const fx = G.post.fx;
@@ -535,20 +547,40 @@ function simulate(dt) {
   }
 }
 
+/** The city goes on by `dt` in `n` steps. Held keys count in all of them, a press and the mouse in the first. */
+function advance(n, dt) {
+  const { hits, look, turn } = G.input, { x, y } = look;
+  const part = dt / n;
+  const began = performance.now();
+  try {
+    for (let k = 0; k < n; k++) {
+      G.dt = part;
+      if (!G.paused) {
+        G.time += part;
+        G.frame++;
+      }
+      simulate(part, k === n - 1 || G.paused, dt);
+      if (G.paused) break;
+      if (n > 1) [G.input.hits, look.x, look.y, G.input.turn] = [new Set(), 0, 0, 0];
+    }
+  } finally {
+    [G.input.hits, look.x, look.y, G.input.turn] = [hits, x, y, turn];
+    spent = cost(spent, (performance.now() - began) / n);
+  }
+}
+let spent = 0;
+
 function frame(now) {
   requestAnimationFrame(frame);
   const ms = now - last;
   last = now;
-  let dt = clamp(ms / 1000, 0.001, 0.05); // never 0: speeds are measured by dividing by it
+  const [n, real] = steps(ms, spent);
+  let dt = real;
   if (!G.paused && G.mode === 'play' && G.combat) dt *= G.combat.slow(dt) * G.stunts.slow(dt) * G.cheats.slow() * G.settings.speed;
-  G.dt = dt;
   G.input.update(dt);
-  if (!G.paused) {
-    G.time += dt;
-    G.frame++;
-  }
   try {
-    simulate(dt);
+    advance(n, dt);
+    G.dt = dt;
     if (G.photomode?.on) G.photomode.update(dt);
     G.phone.update(dt);
     G.map.update?.(dt);

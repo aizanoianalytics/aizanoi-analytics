@@ -122,7 +122,9 @@ export function note(book, id, f) {
 // ---- the quiet counter ----------------------------------------------------------------------------------------------
 /** Seconds a run goes on after the last thing that counted, and what one unit of each is worth in points (a point is a lira). */
 export const KEEP = 4;
-export const WORTH = { near: 12, drift: 0.55, fast: 4, wheelie: 0.9, stoppie: 1.2, air: 30 };
+export const WORTH = { near: 12, drift: 0.55, fast: 4, wheelie: 0.9, stoppie: 1.2, air: 30, smash: 3, burnout: 1, draft: 2 };
+/** What keeps a run alive without raising what it is multiplied by: nobody shall live by knocking lamps over. */
+const PLAIN = new Set(['smash', 'burnout', 'draft']);
 export const MOST = 600;
 /** Things done at the wheel in quick succession: they add up, a new kind of thing multiplies, a crash ends it all. */
 export class Streak {
@@ -137,7 +139,8 @@ export class Streak {
     return this.left > 0;
   }
   get times() {
-    return Math.min(5, 1 + 0.5 * Math.max(0, Object.keys(this.kinds).length - 1) + 0.25 * Math.max(0, (this.kinds.near ?? 0) - 1));
+    const arts = Object.keys(this.kinds).filter((k) => !PLAIN.has(k)).length;
+    return Math.min(5, 1 + 0.5 * Math.max(0, arts - 1) + 0.25 * Math.max(0, (this.kinds.near ?? 0) - 1));
   }
   get cash() {
     return Math.min(MOST, Math.floor(this.points * this.times));

@@ -561,6 +561,8 @@ export class Pilot {
     if (this.between && Math.abs(this.shift) > 0.6) v = Math.min(v, this.between);
     else if (Math.abs(this.shift) < 0.4) this.between = 0;
     this.v = this.watch(this.walls(v, brake), brake);
+    // Shoved from behind he rolls on a little, red light or not, as far as there is room and nobody walks there.
+    if (this.pushed > G.time && !this.gives && (!this.hold || this.lastGap > 1.6)) this.v = Math.max(this.v, 2.3);
     if (this.roam && style.law && (this.thinks = (this.thinks ?? car.uid) + 1) % 9 === 0) this.changeLane();
     if (this.green && G.time >= this.green) {
       if (this.hold?.pilot && car.speed < 0.6 && this.hold.speed < 0.6 && this.mind.patience < 12) this.complain();
@@ -949,6 +951,7 @@ export class Pilot {
   complain() {
     const { car } = this;
     this.honked = G.time + rnd(6, 14);
+    if (this.mute) return;
     if (!car.ambient || G.time > quiet) {
       if (car.ambient) quiet = G.time + rnd(3, 9);
       car.honk(rnd(0.14, 0.32));

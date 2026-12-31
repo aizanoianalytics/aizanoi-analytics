@@ -412,6 +412,25 @@ export class Fx {
     this.puff(at);
   }
 
+  /** A little flame at the exhaust of the sporty ones as the throttle shuts: `v.pops` of them, one after the other. */
+  backfire(v, dt) {
+    if (!/^(shaheen|bavyer|civik|motor)$/.test(v.id)) return void (v.pops = 0);
+    if ((v.popIn = (v.popIn ?? 0.06) - dt) > 0) return;
+    v.pops--;
+    v.popIn = rnd(0.07, 0.16);
+    const at = v.look.model.at.exhaust;
+    v.point(at?.x ?? -v.width * 0.3, at?.y ?? 0.24, (at?.z ?? -v.length * 0.49) - 0.08, this.at);
+    const s = -Math.sin(v.heading) * 2, c = -Math.cos(v.heading) * 2;
+    this.particleAt(this.at, FLASH, ORANGE, 0.07, 0.17, 0.09, 1, v.vx + s, 0.1, v.vz + c);
+    this.particleAt(this.at, GLOW, ORANGE, 0.09, 0.36, 0.44, 0.36, v.vx + s, 0.1, v.vz + c);
+  }
+
+  /** The flash of a speed camera: white, for a blink. */
+  flashlight(at) {
+    this.particleAt(at, FLASH, WHITE, 0.12, 0.9, 1.5, 1.2, 0, 0, 0);
+    this.particleAt(at, GLOW, WHITE, 0.24, 2.2, 3.4, 0.7, 0, 0, 0);
+  }
+
   tracer(from, to) {
     const dx = to.x - from.x;
     const dy = to.y - from.y;
@@ -709,8 +728,9 @@ export class Fx {
           a.ez = ez;
           a.side = (a.side + dist) % 137 || 1;
         }
-        if (wheel.front && !v.bike && slide < 0.5) continue;
-        const rate = wet > 0.25 ? Math.min(24, speed * 1.1) * wet : earth ? Math.min(18, speed * 0.95) : spin ? slide * 24 : 0;
+        const burn = v.arc?.burn > 0.1 && v.mine;
+        if (burn ? !!wheel.front === v.rear : wheel.front && !v.bike && slide < 0.5) continue;
+        const rate = wet > 0.25 ? Math.min(24, speed * 1.1) * wet : earth ? Math.min(18, speed * 0.95) : spin ? slide * (burn ? 40 : 24) : 0;
         if (Math.random() >= dt * rate) continue;
         const h = world.height(x, z, p.y);
         const rear = speed > 1 ? Math.sign(v.speed) : 1;
