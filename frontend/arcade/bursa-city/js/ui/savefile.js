@@ -1,6 +1,4 @@
 /** Saved games as a file: to keep, or to carry to another browser or another machine. */
-import { G } from '../core/g.js';
-
 const SLOTS = [0, 1, 2, 3, 4, 5, 6, 9];
 export const MARK = 'bursa-city-saves';
 
@@ -27,8 +25,8 @@ export function unpack(text) {
   return Object.keys(out).length ? out : null;
 }
 
-export function download() {
-  const text = pack(G.readSlot);
+export function download(read) {
+  const text = pack(read);
   if (!text) return false;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -40,7 +38,7 @@ export function download() {
   return true;
 }
 /** Asks for a file and puts its games into their slots; how many came in, 0 when it was none of ours, null when nobody chose one. */
-export function upload() {
+export function upload(put) {
   return new Promise((done) => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -57,7 +55,7 @@ export function upload() {
       if (!file) return end(null);
       const games = file.size < 2e7 ? unpack(await file.text()) : null;
       let n = 0;
-      for (const slot in games) if (G.putSlot(Number(slot), games[slot])) n++;
+      for (const slot in games) if (put(Number(slot), games[slot])) n++;
       end(n);
     });
     input.click();

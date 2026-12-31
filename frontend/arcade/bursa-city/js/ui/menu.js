@@ -6,6 +6,7 @@ import { showBook } from './bookpage.js';
 import { download, upload } from './savefile.js';
 import { showSettings as settingsPage } from './settings.js';
 import { nextBox } from './spatial.js';
+import { spoken } from './words.js';
 import { DEFAULTS } from '../game/state.js';
 
 const tabs = ['Map', 'City Book', 'Brief', 'Stats', 'Settings', 'Save/Load', 'Controls', 'Quit to title'];
@@ -370,6 +371,7 @@ export function createMenus() {
         dispatch(view, action, true);
       }
     }
+    if (top() === view) view.tick?.();
     if (top() !== view) return;
     if (!view.wheelAim && direction && (nativeStick || allowContract) && (direction !== stickDirection || now >= stickRepeat)) {
       dispatch(view, direction, true);
@@ -454,9 +456,9 @@ export function createMenus() {
     }
     const files = el('div', 'bc-menu-actions');
     view.content.append(el('h2', '', 'As a file'), note(view.content, 'Browsers forget: keep a copy, or take your games to another device.'), files);
-    button(files, 'Download my games', () => { if (!download()) sound('error'); }, { disabled: !saves.some(Boolean) });
+    button(files, 'Download my games', () => { if (!download(G.readSlot)) sound('error'); }, { disabled: !saves.some(Boolean) });
     button(files, 'Open a file', async () => {
-      const n = await upload();
+      const n = await upload(G.putSlot);
       if (n === null || !stack.includes(view)) return;
       redo('button');
       const said = el('p', `bc-menu-note${n ? '' : ' bc-menu-error'}`, n ? n === 1 ? 'One game came in from the file.' : `${n} games came in from the file.` : 'There are no Bursa City games in that file.');
@@ -750,6 +752,15 @@ export function createMenus() {
         button(view.nav, 'Load', () => titlePage(view, 'Load')).dataset.page = 'Load';
         button(view.nav, 'Settings', () => titlePage(view, 'Settings')).dataset.page = 'Settings';
         button(view.nav, 'Credits', credits);
+        // In its own words, for whoever does not read the one the game speaks.
+        const other = spoken() === 'tr' ? 'en' : 'tr';
+        const flag = button(view.nav, { tr: 'Türkçe', en: 'English' }[other], () => {
+          G.settings.lang = other;
+          saveSettings();
+          titlePage(view);
+        });
+        flag.lang = other;
+        flag.dataset.raw = '';
       }
       if (view.back) button(view.footer, 'Back', view.back);
     });
@@ -794,10 +805,11 @@ export function createMenus() {
     });
   }
 
-  function wheel(items) {
+  /** `until`: chosen as soon as that is true (the key was let go); `first`: where it stands at the start. */
+  function wheel(items, { heading = 'Quick select', until = null, first = -1 } = {}) {
     if (!Array.isArray(items) || !items.some((item) => item != null && !item.disabled)) return Promise.resolve(null);
     return new Promise((resolve) => {
-      const view = overlay('radial', 'Quick select');
+      const view = overlay('radial', heading);
       const dial = el('div', 'bc-menu-wheel');
       const selectedLabel = el('span', 'bc-menu-wheel-label');
       selectedLabel.setAttribute('aria-live', 'polite');
@@ -860,7 +872,8 @@ export function createMenus() {
       view.back = () => { sound('back'); finish(null); };
       view.cleanup = () => resolve(result);
       button(view.footer, 'Cancel', view.back);
-      select(buttons.findIndex((item) => !item.disabled), true, false);
+      select(buttons[first] && !buttons[first].disabled ? first : buttons.findIndex((item) => !item.disabled), true, false);
+      view.tick = until && (() => { if (until()) finish(chosen); });
     });
   }
 

@@ -31,9 +31,17 @@ export function standard(g) {
 }
 const busy = (g) => g.buttons.some((b) => b?.pressed || b?.value > 0.35) || g.axes.slice(0, 4).some((v) => Math.abs(v) > 0.5);
 
+/** Refused in a frame without the permission, and missing in some browsers. */
+const all = () => {
+  try {
+    return globalThis.navigator?.getGamepads?.() ?? [];
+  } catch {
+    return [];
+  }
+};
 let last = -1;
 /** The one in the player's hands: whichever was touched last. Some mice and keyboards call themselves gamepads too. */
-export function activePad(list = globalThis.navigator?.getGamepads?.() ?? []) {
+export function activePad(list = all()) {
   let first = null, kept = null;
   for (const raw of list) {
     if (!raw?.connected || raw.buttons.length < 8 || raw.axes.length < 2) continue;

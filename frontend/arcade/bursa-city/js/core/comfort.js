@@ -15,6 +15,7 @@ export const COMFORT = {
   fights: ['normal', ['easy', 'normal', 'hard']],
   aimpad: ['normal', ['off', 'light', 'normal', 'strong']],
   steerhelp: ['auto', ['auto', 'off', 'light', 'strong']],
+  speed: [1, [0.5, 1, 0.05]],
   tips: [true],
   pausefocus: [true],
   // what is seen
@@ -25,6 +26,7 @@ export const COMFORT = {
   shake: [1, [0, 1, 0.1]],
   motion: ['auto', ['auto', 'full', 'reduced']],
   // hands
+  rawmouse: [false],
   invertX: [false],
   sensaim: [1, [0.2, 2, 0.05]],
   sprintmode: ['hold', ['hold', 'toggle']],

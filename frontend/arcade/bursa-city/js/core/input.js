@@ -76,8 +76,8 @@ export class Input {
     addEventListener('keydown', (e) => {
       if (e.defaultPrevented || this.typing(e)) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      // Firefox opens its quick search with / and ', and the search would swallow all that follows.
-      if ((this.byCode.has(e.code) && this.playing) || e.key === '/' || e.key === "'") e.preventDefault();
+      // Firefox opens its quick search with / and ' (with any letter, if one has it so), and it would swallow all that follows.
+      if ((this.byCode.has(e.code) && this.playing) || (e.key?.length === 1 && e.key !== ' ')) e.preventDefault();
       this.print(e.code, e.key);
       if (!e.repeat) this.press(e.code);
       this.device = 'keys';
@@ -134,7 +134,9 @@ export class Input {
   lock() {
     if (this.device === 'touch' || this.locked) return;
     // Refused when the page is not focused or right after Escape; the next click tries again.
-    this.canvas.requestPointerLock?.()?.catch?.(() => {});
+    const plain = () => this.canvas.requestPointerLock?.()?.catch?.(() => {});
+    if (!G.settings?.rawmouse) plain();
+    else this.canvas.requestPointerLock?.({ unadjustedMovement: true })?.catch?.((e) => e?.name === 'NotSupportedError' && plain());
   }
   /** A script that let the pointer go may take it back without a click. */
   regain() {

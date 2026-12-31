@@ -169,6 +169,28 @@ export class Touch {
     for (const t of ['pointerup', 'pointercancel']) node.addEventListener(t, (e) => last.delete(e.pointerId));
   }
 
+  /** One thumb for all pedals: it slides from the gas to the brake, and to the drift with the gas still down. */
+  slide(node) {
+    let on = null;
+    node.addEventListener('pointerdown', () => (on = node));
+    node.addEventListener('pointermove', (e) => {
+      if (!on) return;
+      const to = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.touch-btn');
+      if (!to || to === on || !/^(gas|brake|handbrake)$/.test(to.dataset.action)) return;
+      const keep = on.dataset.action === 'gas' && to.dataset.action === 'handbrake';
+      if (!keep) for (const [, b] of this.spots) if (b.classList.contains('on')) b.release();
+      on = to;
+      to.classList.add('on');
+      to.press();
+    });
+    const end = () => {
+      if (!on) return;
+      on = null;
+      for (const [a, b] of this.spots) if (/^(gas|brake|handbrake)$/.test(a) && b.classList.contains('on')) b.release();
+    };
+    for (const t of ['pointerup', 'pointercancel']) node.addEventListener(t, end);
+  }
+
   press(parent, text, cls, down, up) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -186,6 +208,8 @@ export class Touch {
       up();
     };
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, off);
+    b.press = down;
+    b.release = off;
     parent.append(b);
     return b;
   }
@@ -202,6 +226,7 @@ export class Touch {
       else this.held.delete(action);
     });
     b.dataset.action = action;
+    if (pedal || action === 'handbrake') this.slide(b);
     // Firing and aiming thumbs steer the view as well.
     if (action === 'attack' || action === 'aim') this.look(b);
     if (action === 'gas') b.addEventListener('touchend', () => {

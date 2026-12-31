@@ -48,6 +48,7 @@ import { installLeisure } from './game/leisure.js';
 import { installPhotoMode } from './ui/photomode.js';
 import { installHelpCard } from './ui/helpcard.js';
 import { installComfort } from './ui/comfort.js';
+import { installArms } from './ui/arms.js';
 import { installNearby } from './ui/nearby.js';
 
 const canvas = document.getElementById('view');
@@ -55,6 +56,7 @@ const bar = document.getElementById('boot-bar');
 const line = document.getElementById('boot-text');
 const query = new URLSearchParams(location.search);
 const LOOK = query.has('look');
+const BACK = 'bursa-city:back';
 /** slow flights behind the title: from, to, looking at (metres above ground) */
 const FLIGHTS = [
   { from: [120, 62, 330], to: [10, 48, 210], look: [-150, 6, 40] },
@@ -130,6 +132,12 @@ async function boot() {
   });
   // What was painted on the graphics card is gone with it: begin again from the last save.
   canvas.addEventListener('webglcontextlost', () => {
+    if (G.player && quiet()) G.save(0);
+    // Phones take the graphics card away from a game in the background: go on where it was.
+    if (G.mode === 'play') sessionStorage.setItem(BACK, '1');
+    const again = () => setTimeout(() => !document.hidden && location.reload(), 2500);
+    again();
+    document.addEventListener('visibilitychange', again);
     G.paused = true;
     line.textContent = 'The graphics card was reset. If nothing happens, reload the page.';
     document.body.classList.remove('ready');
@@ -141,7 +149,10 @@ async function boot() {
   await step(1);
   if (LOOK) G.lookMode = true;
   else if (query.has('play')) play(() => G.newGame({ roam: query.has('roam') }));
-  else G.menu.title();
+  else if (sessionStorage.getItem(BACK) && G.slots()[0]) {
+    sessionStorage.removeItem(BACK);
+    play(() => G.load(0) || G.newGame());
+  } else G.menu.title();
   requestAnimationFrame((now) => {
     last = now;
     frame(now);
@@ -181,6 +192,7 @@ function people(world) {
   installHelpCard();
   installComfort();
   installNearby();
+  installArms();
   rules();
 }
 
@@ -446,6 +458,7 @@ function simulate(dt) {
     if (G.paused) return;
     G.tips.update();
     G.nearby.update();
+    G.arms.update(dt);
     if (G.paused) return;
     G.comfort.update();
     G.carlife.update(dt);
@@ -501,7 +514,7 @@ function frame(now) {
   const ms = now - last;
   last = now;
   let dt = clamp(ms / 1000, 0.001, 0.05); // never 0: speeds are measured by dividing by it
-  if (!G.paused && G.mode === 'play' && G.combat) dt *= G.combat.slow(dt) * G.stunts.slow(dt);
+  if (!G.paused && G.mode === 'play' && G.combat) dt *= G.combat.slow(dt) * G.stunts.slow(dt) * G.settings.speed;
   G.dt = dt;
   G.input.update(dt);
   if (!G.paused) {
