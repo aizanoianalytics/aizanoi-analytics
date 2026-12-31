@@ -603,7 +603,7 @@ function parkNames(life, m, uv) {
     const k = road.road.width / 2 + 3.6;
     const p = life.spot(road.x + nx * k, road.z + nz * k, 18, 1, GREEN, { step: 0.4 }, (a, b) => world.nearestRoad(a, b).d > world.nearestRoad(a, b).road.width / 2 + 2.4);
     if (!p) continue;
-    names.push([label, p, Math.atan2(-nx, -nz)]);
+    names.push([label.replace(/(^|\s)\S/g, (c) => c.toLocaleUpperCase('tr')), p, Math.atan2(-nx, -nz)]);
   }
   names.forEach(([, p, a], i) => {
     const y = world.height(...p) - 0.03;
@@ -670,8 +670,9 @@ function decorations(world) {
     const key = `${Math.round(x / 34)},${Math.round(z / 34)}`;
     if (taken.has(key)) continue;
     taken.add(key);
-    // Beside the mast, along the pavement, so that no lorry takes it with it.
-    list.push([x, world.height(x, z), z, Math.atan2(road.tx, road.tz) - Math.PI / 2]);
+    // Turned to whoever comes along the street, on the pavement's side of the mast, so that no lorry takes it with it.
+    const side = (x - road.x) * road.tz - (z - road.z) * road.tx < 0 ? Math.PI : 0;
+    list.push([x, world.height(x, z), z, Math.atan2(road.tx, road.tz) + side]);
   }
   const mats = {};
   for (const name in kinds) {
