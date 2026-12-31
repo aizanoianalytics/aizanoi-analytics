@@ -33,6 +33,20 @@ function crowded(x, y, z, own = null) {
   return yes;
 }
 
+/** A car, driven or parked, between a low camera and what it films. */
+function hidden(x, z, o) {
+  const dx = o.pos.x - x, dz = o.pos.z - z;
+  const d = Math.hypot(dx, dz) || 1;
+  let yes = false;
+  const test = (px, pz, r) => {
+    const f = ((px - x) * dx + (pz - z) * dz) / d;
+    if (f > 0 && f < d - o.length * 0.7 && Math.abs((px - x) * dz - (pz - z) * dx) / d < r) yes = true;
+  };
+  for (const v of G.vehicles.list) if (v !== o.car && Math.abs(v.pos.y - o.pos.y) < 2.5) test(v.pos.x, v.pos.z, v.width * 0.6);
+  if (d < 45) G.vehicles.around((x + o.pos.x) / 2, (z + o.pos.z) / 2, d / 2, (q) => test(q.x, q.z, 0.9));
+  return yes;
+}
+
 export class FilmCam {
   constructor(camera) {
     this.camera = camera;
@@ -80,7 +94,7 @@ export class FilmCam {
       if (Math.abs(h - y - 1) > 3.5 || crowded(x, h, z)) continue;
       const mid = y + o.height * 0.55;
       const [a, b] = [this.ahead(o, far * 0.55), this.ahead(o, far + 14)];
-      if (![a, p, b].every((q) => clearView(x, h, z, q.x, mid, q.z))) continue;
+      if (![a, p, b].every((q) => clearView(x, h, z, q.x, mid, q.z)) || (o.car && hidden(x, z, o))) continue;
       return { x, y: h, z };
     }
     return null;
@@ -142,7 +156,7 @@ export class FilmCam {
       if (kind === 'kerb' && this.spot) {
         const { x, y, z } = this.spot;
         const d = Math.hypot(o.pos.x - x, o.pos.z - z) || 1;
-        this.cut.seen = G.world.solid.ray(x, y, z, (o.pos.x - x) / d, (o.pos.z - z) / d, d, (mid - y) / d) > d - 2;
+        this.cut.seen = G.world.solid.ray(x, y, z, (o.pos.x - x) / d, (o.pos.z - z) / d, d, (mid - y) / d) > d - 2 && !(o.car && hidden(x, z, o));
         this.cut.past = (x - o.pos.x) * o.vx + (z - o.pos.z) * o.vz < 0 ? d : -d;
       } else if (kind) {
         this.cut.seen = this.open(o, this.place(kind, o, this.cut.t));
