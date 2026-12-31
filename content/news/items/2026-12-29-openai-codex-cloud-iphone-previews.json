@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-29-openai-codex-cloud-iphone-previews",
+  "title": "OpenAI adds live iPhone and iPad app previews to Codex Cloud",
+  "summary": "OpenAI said Codex Cloud can now generate live previews of iPhone and iPad apps that users can interact with beside the chat without setting up Xcode. The feature is available to ChatGPT Plus, Pro and Business accounts with Codex Cloud access. OpenAI's help documentation says the preview runs in a browser, supports only a subset of SwiftUI, and that building, signing and installing a finished app still requires a Mac running Xcode.",
+  "category": "ai",
+  "priority": 42,
+  "tags": [
+    "openai",
+    "codex",
+    "ios",
+    "developers"
+  ],
+  "sources": [
+    {
+      "publisher": "SiliconANGLE",
+      "url": "https://siliconangle.com/2026/12/28/openais-codex-cloud-adds-support-for-live-app-previews-on-iphones-and-ipads",
+      "publishedAt": "2026-12-28T20:00:00Z"
+    },
+    {
+      "publisher": "OpenAI Developers",
+      "url": "https://x.com/OpenAIDevs/status/2137619257206976604",
+      "publishedAt": "2026-12-28T19:00:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-29T05:04:00Z",
+  "updatedAt": "2026-12-29T05:06:00Z",
+  "retrievedAt": "2026-12-29T05:06:00Z"
+}

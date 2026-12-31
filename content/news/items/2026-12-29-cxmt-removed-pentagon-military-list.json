@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-29-cxmt-removed-pentagon-military-list",
+  "title": "Pentagon removes Chinese memory maker CXMT from military-companies list",
+  "summary": "The Pentagon is removing ChangXin Memory Technologies from its Section 1260H list of Chinese military companies, a Federal Register notice disclosed on Dec 28 shows. Reuters reported the decision follows an August appeals-court ruling that the Pentagon had denied lidar maker Hesai due process. The notice says the removal is 'without prejudice', so CXMT could be relisted, and separate US procurement restrictions on its chips remain in place. Shares of Micron and US-listed SK Hynix fell between 2% and 4% on Dec 28.",
+  "category": "technology",
+  "priority": 62,
+  "tags": [
+    "cxmt",
+    "semiconductors",
+    "pentagon",
+    "us-china",
+    "memory"
+  ],
+  "sources": [
+    {
+      "publisher": "The Straits Times (Reuters)",
+      "url": "https://www.straitstimes.com/business/us-removes-cxmt-from-pentagons-list-of-chinese-military-companies",
+      "publishedAt": "2026-12-28T22:18:00Z"
+    },
+    {
+      "publisher": "TMC Insight",
+      "url": "https://insight.tmcnet.com/insight/pentagon-moves-to-remove-cxmt-from-military-company-list-220686",
+      "publishedAt": "2026-12-28T14:00:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-29T05:04:00Z",
+  "updatedAt": "2026-12-29T05:06:00Z",
+  "retrievedAt": "2026-12-29T05:06:00Z"
+}

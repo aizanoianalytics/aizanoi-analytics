@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-29-aws-bedrock-managed-agents-openai",
+  "title": "AWS previews a Bedrock service that runs OpenAI's Codex agent loop",
+  "summary": "Amazon Web Services published documentation for Amazon Bedrock Managed Agents for OpenAI, a preview service that runs OpenAI's Codex agent harness as a managed capability on Bedrock. Inference and session state remain in Bedrock while tool execution runs in customer-controlled compute; requests are authorised with IAM roles and signed with AWS Signature Version 4 instead of an OpenAI API key, and can be recorded in CloudTrail. AWS said the preview carries no separate fee, with customers paying for model inference and AWS resources.",
+  "category": "technology",
+  "priority": 52,
+  "tags": [
+    "aws",
+    "openai",
+    "agents",
+    "cloud",
+    "bedrock"
+  ],
+  "sources": [
+    {
+      "publisher": "AWS Machine Learning Blog",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/",
+      "publishedAt": "2026-12-28T17:08:00Z"
+    },
+    {
+      "publisher": "The Next Web",
+      "url": "https://thenextweb.com/news/aws-bedrock-managed-agents-openai-codex-preview",
+      "publishedAt": "2026-12-28T18:34:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-29T05:04:00Z",
+  "updatedAt": "2026-12-29T05:06:00Z",
+  "retrievedAt": "2026-12-29T05:06:00Z"
+}

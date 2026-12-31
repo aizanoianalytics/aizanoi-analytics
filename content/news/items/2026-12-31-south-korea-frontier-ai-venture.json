@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-31-south-korea-frontier-ai-venture",
+  "title": "South Korea approves $6.76 billion public-private push for a frontier AI developer",
+  "summary": "South Korea approved a plan to invest at least 9 trillion won, about $6.76 billion, in a public-private joint venture to develop frontier AI models able to compete with OpenAI and Anthropic. The government will contribute 4.64 trillion won by 2030 while private consortia must match or exceed that amount; applications run through March 31 and the venture is targeted to launch in July. Consortia must show plans for 10,000 Nvidia Vera Rubin GPUs and models above 2 trillion parameters.",
+  "category": "technology",
+  "priority": 60,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "south-korea",
+    "ai-policy",
+    "investment"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "The Korea Times",
+      "url": "https://www.koreatimes.co.kr/business/tech-science/20261230/korea-to-invest-at-least-676-bil-to-set-up-frontier-ai-model-developer",
+      "publishedAt": "2026-12-30T08:23:00Z"
+    },
+    {
+      "publisher": "Yonhap",
+      "url": "https://www.yna.co.kr/view/AKR20261230120400017",
+      "publishedAt": "2026-12-30T07:00:00Z"
+    },
+    {
+      "publisher": "Korea JoongAng Daily",
+      "url": "https://www.koreajoongangdaily.com/business/korea-to-invest-35-billion-in-publicprivate-frontier-ai-company/13047653",
+      "publishedAt": "2026-12-30T09:00:00Z"
+    }
+  ]
+}

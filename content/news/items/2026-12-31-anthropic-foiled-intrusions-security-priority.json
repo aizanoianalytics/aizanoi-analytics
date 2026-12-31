@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-31-anthropic-foiled-intrusions-security-priority",
+  "title": "Anthropic says it blocked intrusion attempts around time of Google Gemini breach",
+  "summary": "Anthropic detected and stopped attempts to break into its systems around the time an attacker copied code from two Google Gemini models, a person familiar with the matter said. There was no indication anything was stolen and no impact on source code, customer or employee data, models or model weights. Chief executive Dario Amodei said Anthropic has moved senior technical staff into security work and will expand that effort in January, calling security its top priority for the new year.",
+  "category": "ai",
+  "priority": 74,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "anthropic",
+    "security",
+    "cybersecurity"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Reuters (via HuffPost)",
+      "url": "https://huffpost.com/entry/anthropic-google-ai-breach_n_6b35c8d0e4b0a1b65003bfa8",
+      "publishedAt": "2026-12-30T18:00:00Z"
+    },
+    {
+      "publisher": "Investing.com",
+      "url": "https://www.investing.com/news/stock-market-news/anthropic-foiled-hack-attempts-similar-to-google-breach--report-5107716",
+      "publishedAt": "2026-12-30T12:00:00Z"
+    },
+    {
+      "publisher": "The Information",
+      "url": "https://www.theinformation.com/briefings/security-anthropics-top-priority-says-dario-amodei",
+      "publishedAt": "2026-12-31T01:10:36Z"
+    }
+  ]
+}

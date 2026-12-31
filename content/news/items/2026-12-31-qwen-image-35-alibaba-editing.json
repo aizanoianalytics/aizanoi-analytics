@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-31-qwen-image-35-alibaba-editing",
+  "title": "Alibaba's Qwen-Image-3.5 promises stable edits across 100-plus rounds",
+  "summary": "Alibaba's Qwen team released Qwen-Image-3.5, an image generation and editing model supporting text-to-image, image-to-image and multi-turn editing, with an opt-in consistent_edit setting meant to preserve untouched regions across more than 100 successive edits. It can also output native RGBA transparent images through a separate force_rgba parameter, though the two modes cannot be combined in one call. The model is priced at $0.012 per 1,000 output images.",
+  "category": "ai",
+  "priority": 44,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "alibaba",
+    "qwen",
+    "image-generation"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "MarkTechPost",
+      "url": "https://www.marktechpost.com/2026-12-30/alibaba-qwen-image-3-5-image-editing-model",
+      "publishedAt": "2026-12-30T15:00:00Z"
+    },
+    {
+      "publisher": "Unite.AI",
+      "url": "https://www.unite.ai/alibabas-qwen-image-3-5-targets-consistency-beyond-100-edits/",
+      "publishedAt": "2026-12-30T18:00:00Z"
+    },
+    {
+      "publisher": "Neurohive",
+      "url": "https://neurohive.io/en/news/qwen-image-3-5-alibaba-image-editing-model/",
+      "publishedAt": "2026-12-30T16:00:00Z"
+    }
+  ]
+}

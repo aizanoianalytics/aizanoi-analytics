@@ -1,0 +1,43 @@
+{
+  "id": "2026-12-29-robbyant-ant-group-series-a-6bn",
+  "title": "Ant Group's robotics arm Robbyant raises RMB 6 billion for embodied AI",
+  "summary": "Robbyant, the Shanghai robotics company founded by fintech group Ant, said on Tuesday it closed a Series A of 6 billion yuan backed by more than 20 strategic and financial investors. Reuters put the dollar equivalent at about $840 million; Bloomberg reported roughly $898 million. The company did not disclose a valuation. Founded in December 2024, Robbyant said the capital will fund its embodied-native foundation models and commercial deployment, including LingBot models it says adapt across more than 20 robot configurations from 17 manufacturers.",
+  "category": "ai",
+  "priority": 60,
+  "tags": [
+    "robotics",
+    "funding",
+    "china",
+    "ant-group",
+    "ai"
+  ],
+  "sources": [
+    {
+      "publisher": "Reuters (via MarketScreener)",
+      "url": "https://www.marketscreener.com/news/ant-group-founded-ai-firm-robbyant-raises-840-million-in-funding-round-ce7959d8d98cf521",
+      "publishedAt": "2026-12-29T02:02:00Z"
+    },
+    {
+      "publisher": "Bloomberg",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-29/ant-unit-robbyant-raises-898-million-for-humanoid-expansion",
+      "publishedAt": "2026-12-29T02:00:00Z"
+    },
+    {
+      "publisher": "Unite.AI",
+      "url": "https://www.unite.ai/robbyant-raises-rmb-6b-series-a-to-advance-embodied-ai-models",
+      "publishedAt": "2026-12-28T12:00:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-29T05:04:00Z",
+  "updatedAt": "2026-12-29T05:06:00Z",
+  "retrievedAt": "2026-12-29T05:06:00Z"
+}

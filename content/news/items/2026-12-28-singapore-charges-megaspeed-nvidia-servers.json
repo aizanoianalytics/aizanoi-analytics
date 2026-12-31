@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-28-singapore-charges-megaspeed-nvidia-servers",
+  "title": "Singapore charges Megaspeed over $161.84 million in Nvidia servers",
+  "summary": "Singapore police said Megaspeed International was charged on December 28 with two offences over an alleged conspiracy with Aperia International to illegally transfer 576 servers containing Nvidia chips, valued at about US$161.84 million, to Superphi. Police described the servers as benefits of criminal conduct and said Megaspeed is the seventh company charged in the Nvidia-chip investigations. The case was adjourned to February 22, 2027.",
+  "category": "technology",
+  "priority": 60,
+  "tags": [
+    "nvidia",
+    "singapore",
+    "export-controls",
+    "megaspeed"
+  ],
+  "sources": [
+    {
+      "publisher": "Singapore Police Force",
+      "url": "https://www.police.gov.sg/media-hub/news/2026/12/20261228_megaspeed_international_pte_ltd_charged_for_conspiring_to_illegally_transfer_servers_containing_nvidia_chips_which_were_benefits_of_criminal_conduct",
+      "publishedAt": "2026-12-28T00:00:00Z"
+    },
+    {
+      "publisher": "Channel NewsAsia",
+      "url": "https://www.channelnewsasia.com/singapore/nvidia-megaspeed-charged-alleged-criminal-proceeds-6738441",
+      "publishedAt": "2026-12-28T00:00:00Z"
+    },
+    {
+      "publisher": "BBC News",
+      "url": "http://www.bbc.co.uk/news/articles/c6wyy9080x2mo",
+      "publishedAt": "2026-12-28T02:47:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-28T05:01:00Z",
+  "updatedAt": "2026-12-28T05:02:00Z",
+  "retrievedAt": "2026-12-28T05:02:00Z"
+}

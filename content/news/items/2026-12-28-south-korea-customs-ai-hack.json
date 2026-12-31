@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-28-south-korea-customs-ai-hack",
+  "title": "South Korea customs breach exposes data of 860,000 travellers",
+  "summary": "South Korea's Korea Customs Service said a suspected AI-assisted cyberattack breached its online traveller declaration system, exposing names, dates of birth, the first three characters of passport numbers and customs details of an estimated 860,000 people. The agency said it detected abnormal access on Tuesday and blocked it; it plans to notify affected travellers and seek a joint inspection with the national intelligence service and cybersecurity agency.",
+  "category": "technology",
+  "priority": 62,
+  "tags": [
+    "south-korea",
+    "cybersecurity",
+    "data-breach",
+    "ai"
+  ],
+  "sources": [
+    {
+      "publisher": "Reuters via CTV News",
+      "url": "https://www.ctvnews.ca/sci-tech/article/south-korea-says-suspected-ai-hack-exposes-data-of-860000-travellers/",
+      "publishedAt": "2026-12-25T00:00:00Z"
+    },
+    {
+      "publisher": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/25/suspected-ai-hack-compromises-data-of-860000-travellers-to-south-korea",
+      "publishedAt": "2026-12-25T00:00:00Z"
+    },
+    {
+      "publisher": "The Daily Star",
+      "url": "https://www.thedailystar.net/news/technology/news/ai-powered-cyberattack-exposes-data-860000-travellers-south-korea-4369906",
+      "publishedAt": "2026-12-26T14:02:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-28T05:01:00Z",
+  "updatedAt": "2026-12-28T05:02:00Z",
+  "retrievedAt": "2026-12-28T05:02:00Z"
+}

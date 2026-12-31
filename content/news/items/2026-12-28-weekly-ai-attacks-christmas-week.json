@@ -1,0 +1,53 @@
+{
+  "id": "2026-12-28-weekly-ai-attacks-christmas-week",
+  "title": "Christmas week showed the attack surface AI is being pointed at",
+  "summary": "China's Caixin reported AI-assisted intrusions at more than 50 third-party payment firms, where altered ERP code sent transfer orders to banks; South Korea's customs agency said a suspected AI-enabled breach exposed data on 860,000 travellers; Japan's government, already responding to breaches, launched a roughly 140-person AI penetration-testing unit under its November emergency cybersecurity package. The common thread is unglamorous: business software, payment links and public-facing forms, not science-fiction targets.",
+  "category": "technology",
+  "priority": 66,
+  "tags": [
+    "weekly",
+    "cybersecurity",
+    "ai",
+    "china"
+  ],
+  "sources": [
+    {
+      "publisher": "Reuters via Investing.com",
+      "url": "https://www.investing.com/news/stock-market-news/aipowered-hack-hits-over-50-chinese-payment-firms-caixin-reports-5104183",
+      "publishedAt": "2026-12-27T00:33:00Z"
+    },
+    {
+      "publisher": "Reuters via CTV News",
+      "url": "https://www.ctvnews.ca/sci-tech/article/south-korea-says-suspected-ai-hack-exposes-data-of-860000-travellers/",
+      "publishedAt": "2026-12-25T00:00:00Z"
+    },
+    {
+      "publisher": "AP News",
+      "url": "https://apnews.com/article/japan-government-takaichi-cybersecurity-package-cyberattack-8ba038fde849e7ea9c49126ecd770972",
+      "publishedAt": "2026-11-06T00:00:00Z"
+    },
+    {
+      "publisher": "IPA via PR TIMES",
+      "url": "https://prtimes.jp/main/html/rd/p/000000058.000178657.html",
+      "publishedAt": "2026-12-22T00:00:00Z"
+    },
+    {
+      "publisher": "Yahoo News Japan",
+      "url": "https://news.yahoo.co.jp/articles/bfcc8fa8e7963cf371bf6561bf66046291154704",
+      "publishedAt": "2026-12-23T00:00:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "weekly",
+  "publishedAt": "2026-12-28T05:00:00Z",
+  "week": "2026-W53",
+  "updatedAt": "2026-12-28T05:02:00Z",
+  "retrievedAt": "2026-12-28T05:02:00Z"
+}

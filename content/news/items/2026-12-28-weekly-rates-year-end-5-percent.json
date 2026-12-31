@@ -1,0 +1,53 @@
+{
+  "id": "2026-12-28-weekly-rates-year-end-5-percent",
+  "title": "A 5% ten-year and a 3.4% core PCE: the Fed enters 2027 boxed in",
+  "summary": "The Fed raised rates to 4.00%-4.25% on a unanimous December vote and markets expect another increase in January. November core PCE at 3.4% was the highest since 2023, headline PCE 3.8%, and third-quarter GDP still grew 4.3%. The S&P 500's 1.78% weekly gain to 7,430.93 leaves it about 8% higher for 2026 but more than 5% below October's record, with the 10-year near 5% and $183 billion of Treasury note auctions between Monday and Tuesday. Cheap money is not on the 2027 agenda.",
+  "category": "economy-markets",
+  "priority": 70,
+  "tags": [
+    "weekly",
+    "federal-reserve",
+    "inflation",
+    "treasury-yields"
+  ],
+  "sources": [
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/23/pce-inflation-november.html",
+      "publishedAt": "2026-12-23T13:30:00Z"
+    },
+    {
+      "publisher": "U.S. Bureau of Economic Analysis",
+      "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026",
+      "publishedAt": "2026-12-23T13:30:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/business/wall-st-week-ahead-investors-eye-fed-minutes-close-out-volatile-us-stocks-year-2026-12-24",
+      "publishedAt": "2026-12-24T00:00:00Z"
+    },
+    {
+      "publisher": "FXEmpire",
+      "url": "https://fxempire.com/forecasts/article/the-week-ahead-fed-minutes-test-stock-market-recovery-in-holiday-shortened-week-1655502",
+      "publishedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "publisher": "AP News",
+      "url": "https://apnews.com/article/federal-reserve-minutes-dominate-a-holiday-shortened-week-7e08ac5fc9aae1319b448aaea741e803",
+      "publishedAt": "2026-12-27T00:00:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "weekly",
+  "publishedAt": "2026-12-28T05:00:00Z",
+  "week": "2026-W53",
+  "updatedAt": "2026-12-28T05:02:00Z",
+  "retrievedAt": "2026-12-28T05:02:00Z"
+}

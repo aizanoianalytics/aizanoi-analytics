@@ -1,0 +1,47 @@
+{
+  "id": "2026-12-31-nsa-encryption-ai-warning",
+  "title": "NSA leads warning to move off encryption methods exposed to AI findings",
+  "summary": "The National Security Agency, in a statement with four other federal agencies, named four families of cryptography that organizations should move away from after recent AI-assisted cryptanalysis findings, saying three are especially vulnerable and should be mitigated immediately. The advisory cites DSA and elliptic-curve methods and urges migration to post-quantum cryptography, while keeping the existing federal deadlines of 2030 for key establishment and 2031 for digital signatures.",
+  "category": "technology",
+  "priority": 78,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "nsa",
+    "encryption",
+    "cryptography",
+    "ai-security"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "NSA",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+      "publishedAt": "2026-12-30T18:00:00Z"
+    },
+    {
+      "publisher": "Ars Technica",
+      "url": "https://arstechnica.com/security/2026/12/nsa-advises-immediate-transition-to-quantum-safe-crypto-what-you-should-know",
+      "publishedAt": "2026-12-30T23:00:00Z"
+    },
+    {
+      "publisher": "Reuters (via Yahoo News)",
+      "url": "https://yahoo.com/news/us/articles/nsa-urges-companies-upgrade-encryption-000000237.html",
+      "publishedAt": "2026-12-31T01:00:00Z"
+    },
+    {
+      "publisher": "Axios",
+      "url": "https://axios.com/2026/12/31/nsa-cryptography-algorithms-ai-threats",
+      "publishedAt": "2026-12-31T00:00:00Z"
+    }
+  ]
+}

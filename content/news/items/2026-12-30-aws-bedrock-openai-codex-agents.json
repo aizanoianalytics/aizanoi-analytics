@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-30-aws-bedrock-openai-codex-agents",
+  "title": "AWS brings OpenAI's Codex harness to Bedrock as a managed agent service",
+  "summary": "Amazon Web Services introduced a preview of Bedrock Managed Agents for OpenAI, which runs the Codex agent loop as a managed capability while inference and session state stay on Bedrock and tool execution runs in a customer-controlled environment. The two companies also made OpenAI models and Codex available through Bedrock in limited preview, with usage billable against existing AWS cloud commitments.",
+  "category": "ai",
+  "priority": 56,
+  "publishedAt": "2026-12-30T05:15:00Z",
+  "updatedAt": "2026-12-30T05:15:00Z",
+  "retrievedAt": "2026-12-30T05:15:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "aws",
+    "openai",
+    "codex",
+    "enterprise"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "AWS Machine Learning Blog",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview",
+      "publishedAt": "2026-12-28T17:08:00Z"
+    },
+    {
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/openai-on-aws",
+      "publishedAt": "2026-12-28T17:00:00Z"
+    }
+  ]
+}

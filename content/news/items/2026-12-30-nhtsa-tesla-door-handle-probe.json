@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-30-nhtsa-tesla-door-handle-probe",
+  "title": "US safety regulator widens Tesla door-handle probe to 3.7 million vehicles",
+  "summary": "The National Highway Traffic Safety Administration escalated its Tesla door-handle investigation to an engineering analysis covering about 3.7 million Model S, X, 3, Y and Cybertruck vehicles with electronic exterior handles and no mechanical override. The agency has received 34 complaints of inoperative handles, 29 alleging occupants were trapped, and says the handles can fail when the 12-volt battery loses power.",
+  "category": "technology",
+  "priority": 62,
+  "publishedAt": "2026-12-30T05:15:00Z",
+  "updatedAt": "2026-12-30T05:15:00Z",
+  "retrievedAt": "2026-12-30T05:15:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "tesla",
+    "nhtsa",
+    "safety"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Reuters (via The Hindu BusinessLine)",
+      "url": "https://www.thehindubusinessline.com/companies/us-expands-tesla-door-handle-probe-to-3-7-million-vehicles/article71868231.ece",
+      "publishedAt": "2026-12-29T00:00:00Z"
+    },
+    {
+      "publisher": "LiveMint",
+      "url": "https://www.livemint.com/auto-news/us-expands-tesla-door-handle-probe-to-cover-3-7-million-cars-over-fears-occupants-could-get-trapped-11798603806671.html",
+      "publishedAt": "2026-12-29T00:00:00Z"
+    }
+  ]
+}

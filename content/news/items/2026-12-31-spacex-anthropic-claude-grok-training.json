@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-31-spacex-anthropic-claude-grok-training",
+  "title": "SpaceX engineers used Anthropic models to train Grok, New York Times reports",
+  "summary": "The New York Times reported that SpaceX engineers relied on distillation, using one AI model's answers to train another, comparing Grok's responses with Anthropic's Claude models and sometimes feeding Claude outputs into Grok. After complaints from senior Anthropic leaders, SpaceX and Tesla staff were told access was disabled, though some was later restored. Elon Musk called the number of Anthropic coding examples microscopic against Grok's roughly 130 trillion training tokens; SpaceX shares fell about 3% on Wednesday.",
+  "category": "ai",
+  "priority": 80,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "spacex",
+    "anthropic",
+    "grok",
+    "ai-training"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Reuters (via Yahoo Finance)",
+      "url": "https://finance.yahoo.com/news/spacex-covertly-used-anthropic-ai-165400475.html",
+      "publishedAt": "2026-12-30T16:54:00Z"
+    },
+    {
+      "publisher": "LiveMint",
+      "url": "https://www.livemint.com/ai/elon-musk-s-spacex-accused-of-using-anthropic-s-claude-ai-to-train-grok-company-reportedly-cuts-off-access-11798691213186.html",
+      "publishedAt": "2026-12-30T12:00:00Z"
+    },
+    {
+      "publisher": "Invezz (via TradingView)",
+      "url": "https://www.tradingview.com/news/invezz:265c517c3094b:0-spacex-stock-falls-3-as-anthropic-cuts-off-grok-ai-training-access/",
+      "publishedAt": "2026-12-30T17:03:00Z"
+    }
+  ]
+}

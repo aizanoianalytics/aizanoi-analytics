@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-31-snap-500m-teen-safety-settlement",
+  "title": "Snap agrees to pay up to $500 million and reshape Snapchat for teen users",
+  "summary": "Snap agreed to pay up to $500 million to settle claims by attorneys general in 38 states and Washington, D.C., over teen use of Snapchat, with about $350 million currently payable over eight years. The settlement, scheduled to take effect Feb. 1 and subject to court approval, requires a default 90-minute daily limit for users under 18, overnight and school-hour restrictions, stronger parental controls and age-verification changes. Snap shares rose 3.3% on Wednesday.",
+  "category": "technology",
+  "priority": 68,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "snap",
+    "snapchat",
+    "teens",
+    "settlement"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "CBS News",
+      "url": "https://www.cbsnews.com/news/snap-settlement-snapchat-teen-safety-changes/",
+      "publishedAt": "2026-12-30T19:20:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/business/snapchat-parent-settles-with-states-over-claims-harm-teen-mental-health-2026-12-30",
+      "publishedAt": "2026-12-30T17:00:00Z"
+    },
+    {
+      "publisher": "California Attorney General",
+      "url": "https://oag.ca.gov/news/press-releases/attorney-general-bonta-secures-settlement-parent-company-snapchat-continues",
+      "publishedAt": "2026-12-30T18:00:00Z"
+    }
+  ]
+}

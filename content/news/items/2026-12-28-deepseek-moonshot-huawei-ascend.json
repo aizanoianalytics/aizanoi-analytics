@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-28-deepseek-moonshot-huawei-ascend",
+  "title": "DeepSeek, Moonshot expand Huawei Ascend use to cut Nvidia reliance",
+  "summary": "Nikkei Asia reports that DeepSeek and Moonshot AI are deepening their use of Huawei Ascend chips for training and inference as Beijing pushes domestic semiconductors. DeepSeek said it trained its newest model on Ascend accelerators alongside Nvidia GPUs, while Moonshot's lower-cost K3.2 Flash model was optimized for Huawei and Alibaba processors. The shift comes as Washington tightens curbs on advanced Nvidia sales to China.",
+  "category": "ai",
+  "priority": 58,
+  "tags": [
+    "deepseek",
+    "huawei",
+    "nvidia",
+    "chips"
+  ],
+  "sources": [
+    {
+      "publisher": "Nikkei Asia",
+      "url": "https://asia.nikkei.com/business/technology/artificial-intelligence/china-s-deepseek-moonshot-ai-adopt-huawei-chips-to-cut-nvidia-reliance",
+      "publishedAt": "2026-12-27T16:17:00Z"
+    },
+    {
+      "publisher": "The Wall Street Journal",
+      "url": "https://www.wsj.com/tech/ai/chinas-deepseek-releases-ai-model-upgrade-trained-on-nvidia-huawei-chips-d278abec",
+      "publishedAt": "2026-12-15T07:03:00Z"
+    },
+    {
+      "publisher": "Investing.com",
+      "url": "https://www.investing.com/news/stock-market-news/chinas-moonshot-rolls-out-new-lowercost-ai-model-5099435",
+      "publishedAt": "2026-12-21T23:01:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-28T05:01:00Z",
+  "updatedAt": "2026-12-28T05:02:00Z",
+  "retrievedAt": "2026-12-28T05:02:00Z"
+}
