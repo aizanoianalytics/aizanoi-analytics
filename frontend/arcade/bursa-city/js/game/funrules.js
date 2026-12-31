@@ -30,9 +30,12 @@ export const WHOLE = 25000;
 export const goal = (id) => GOALS.find((g) => g.id === id);
 /** Marks reached with `n`, 0 to 3. */
 export const reached = (g, n) => g.marks.filter((m) => count(n) >= m).length;
-/** One line of the book: how far, what comes next and what it pays. `next` null when all is done. */
-export function line(g, n) {
-  const level = reached(g, n);
+/**
+ * One line of the book: how far, what comes next and what it pays. `next` null when all is done.
+ * What was reached once stays reached (`paid`), also when the city has more to find since than it had then.
+ */
+export function line(g, n, paid = 0) {
+  const level = Math.max(reached(g, n), Math.min(3, count(paid)));
   const next = g.marks[level] ?? null;
   const last = g.marks[level - 1] ?? 0;
   return { n: count(n), level, next, pays: next === null ? 0 : g.pays[level], share: next === null ? 1 : clamp((count(n) - last) / (next - last), 0, 1) };
@@ -44,9 +47,9 @@ export function due(g, n, paid = 0) {
   return out;
 }
 /** 0 to 100 for the whole book. */
-export function percent(counts) {
+export function percent(counts, paid) {
   let sum = 0;
-  for (const g of GOALS) sum += Math.min(1, count(counts?.[g.id]) / g.marks[2]);
+  for (const g of GOALS) sum += Math.min(1, Math.max(count(counts?.[g.id]), g.marks[Math.min(3, count(paid?.[g.id])) - 1] ?? 0) / g.marks[2]);
   return Math.floor((sum / GOALS.length) * 100 + 1e-9);
 }
 /** What is kept in the save; anything else in it is left out. */

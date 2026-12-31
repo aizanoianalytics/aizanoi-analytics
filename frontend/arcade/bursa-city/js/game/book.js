@@ -59,7 +59,7 @@ export class Book {
   }
   list() {
     const counts = this.counts();
-    return { percent: percent(counts), goals: GOALS.map((g) => ({ ...g, ...line(g, counts[g.id]) })), first: FIRST.map((s) => ({ ...s, done: !!this.data.first[s.id] })) };
+    return { percent: percent(counts, this.data.paid), goals: GOALS.map((g) => ({ ...g, ...line(g, counts[g.id], this.data.paid[g.id]) })), first: FIRST.map((s) => ({ ...s, done: !!this.data.first[s.id] })) };
   }
   /** The nearest thing of a kind that is still to be found, for the pin on the map; a corner is only given away roughly. */
   nearest(id) {
@@ -131,12 +131,12 @@ export class Book {
       const [level, pay] = mark;
       paid[g.id] = level;
       G.econ.add(pay, 'City Book');
-      G.ui.notify(`${g.name}: ${g.marks[level - 1]} · +${money(pay)}`, { title: `City Book · ${percent(counts)}%`, icon: 'star', seconds: 5 });
+      G.ui.notify(`${g.name}: ${g.marks[level - 1]} · +${money(pay)}`, { title: `City Book · ${percent(counts, this.data.paid)}%`, icon: 'star', seconds: 5 });
       G.audio?.ui?.('win');
       this.next = G.time + 4;
       return;
     }
-    if (!this.data.whole && percent(counts) >= 100) {
+    if (!this.data.whole && percent(counts, this.data.paid) >= 100) {
       this.data.whole = true;
       G.econ.add(WHOLE, 'The whole City Book');
       G.ui.banner('The whole city', `Every mark in the book · +${money(WHOLE)}`);
