@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-31-openai-chip-fab-ohio-jalapeno",
+  "title": "OpenAI leaves door open to building its own chip fab as Jalapeno rollout takes shape",
+  "summary": "OpenAI hardware vice president Richard Ho told Semafor he would not rule out an in-house semiconductor fab, describing a path toward full vertical integration. OpenAI plans an 8 GW Ohio data center for 2028 built around its Broadcom-developed Jalapeno inference accelerators. Ho said OpenAI's compute needs are so large that no single supplier can meet them, and that the company is working with AMD on new chips while not ruling out Nvidia or Google.",
+  "category": "ai",
+  "priority": 66,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "openai",
+    "chips",
+    "jalapeno",
+    "data-centers"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Chip Dispatch",
+      "url": "https://chipdispatch.com/articles/openai-won-t-rule-out-own-chip-fab-amid-reported-8-gw-ohio-plan",
+      "publishedAt": "2026-12-30T18:00:00Z"
+    },
+    {
+      "publisher": "TokenPost",
+      "url": "https://www.tokenpost.com/news/business/84447",
+      "publishedAt": "2026-12-31T01:20:00Z"
+    }
+  ]
+}

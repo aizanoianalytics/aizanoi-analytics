@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-30-google-gemini-code-theft",
+  "title": "Google says attacker copied code from two Gemini 4 models",
+  "summary": "Google disclosed that an intruder exploited a vulnerability involving an employee credential to enter a standalone cloud testing environment on Dec. 24 and 25 and copy code from Gemini 4 Hydrogen and Gemini 4 Carbon. Alphabet filed a Form 8-K reporting a material cybersecurity incident; Google said it blocked the access and found no sign of model tampering or customer-data exposure, and has not said whether model weights were taken.",
+  "category": "ai",
+  "priority": 84,
+  "publishedAt": "2026-12-30T05:15:00Z",
+  "updatedAt": "2026-12-30T05:15:00Z",
+  "retrievedAt": "2026-12-30T05:15:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "google",
+    "gemini",
+    "security"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Reuters (via Investing.com)",
+      "url": "https://www.investing.com/news/stock-market-news/google-says-attacker-stole-code-two-gemini-ai-models-in-testing-environment-breach-5106129",
+      "publishedAt": "2026-12-29T00:00:00Z"
+    },
+    {
+      "publisher": "The Japan Times",
+      "url": "https://www.japantimes.co.jp/business/2026/12/30/tech/google-hacker-gemini-ai-data-breach/",
+      "publishedAt": "2026-12-30T00:00:00Z"
+    }
+  ]
+}

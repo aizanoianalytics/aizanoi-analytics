@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-30-oracle-broadcom-jalapeno-financing",
+  "title": "Oracle lines up up to $15.7 billion in financing for OpenAI's Jalapeño chips",
+  "summary": "Oracle has arranged as much as $15.7 billion in financing to buy OpenAI-designed Jalapeño data-centre chips, with Broadcom identified as the lender in reporting by The Information. Oracle's quarterly filing describes a secured delayed-draw facility from an unnamed supplier at a fixed 5.5 percent annual rate, drawable in instalments until March 2029, with nothing drawn as of Nov. 30; neither company confirmed the lender or the chips.",
+  "category": "ai",
+  "priority": 60,
+  "publishedAt": "2026-12-30T05:15:00Z",
+  "updatedAt": "2026-12-30T05:15:00Z",
+  "retrievedAt": "2026-12-30T05:15:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "openai",
+    "oracle",
+    "broadcom",
+    "chips"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "The Information",
+      "url": "https://www.theinformation.com/articles/oracle-borrowing-16-billion-buy-openais-jalapeno-chips",
+      "publishedAt": "2026-12-29T00:00:00Z"
+    },
+    {
+      "publisher": "Reuters (via The Hindu BusinessLine)",
+      "url": "https://www.thehindubusinessline.com/info-tech/oracle-borrowing-up-to-16-billion-to-buy-openais-jalapeno-chips/article71871244.ece",
+      "publishedAt": "2026-12-30T00:00:00Z"
+    },
+    {
+      "publisher": "Oracle Corp (SEC 10-Q)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/R13.htm",
+      "publishedAt": "2026-12-22T00:00:00Z"
+    }
+  ]
+}

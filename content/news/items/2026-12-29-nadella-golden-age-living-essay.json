@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-29-nadella-golden-age-living-essay",
+  "title": "Nadella asks whether AI will leave people better off in year-end essay",
+  "summary": "Microsoft chief executive Satya Nadella published an essay titled 'A Golden Age for the Living', arguing that AI progress should be judged by outcomes for people rather than model benchmarks. He wrote that pouring fortunes into more capable models alone will not produce better societies, called for a shorter lag between invention and impact, and said authority must stay with people, with agents treated as insider risks given separate identities, task-limited access, readable action logs and an emergency brake.",
+  "category": "ai",
+  "priority": 48,
+  "tags": [
+    "microsoft",
+    "satya-nadella",
+    "ai-policy",
+    "essay"
+  ],
+  "sources": [
+    {
+      "publisher": "The Economic Times",
+      "url": "https://economictimes.indiatimes.com/tech/tech-bytes/more-capable-ai-models-alone-wont-build-better-societies-says-microsofts-nadella/articleshow/137095915.cms",
+      "publishedAt": "2026-12-28T10:00:00Z"
+    },
+    {
+      "publisher": "ANI",
+      "url": "https://www.aninews.in/news/business/ai-progress-must-be-judged-by-real-world-impact-not-model-benchmarks-satya-nadella20261228074152",
+      "publishedAt": "2026-12-28T02:11:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-29T05:04:00Z",
+  "updatedAt": "2026-12-29T05:06:00Z",
+  "retrievedAt": "2026-12-29T05:06:00Z"
+}

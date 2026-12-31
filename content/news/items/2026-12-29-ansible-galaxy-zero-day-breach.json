@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-29-ansible-galaxy-zero-day-breach",
+  "title": "Ansible Galaxy stays offline after zero-day breach in code registry",
+  "summary": "Ansible Galaxy, the public registry of collections for Red Hat's automation tool, has been offline since Dec 26 after a security incident its community team confirmed on Dec 28. Security firm Lava said an attacker used a zero-day to compromise Galaxy's production systems on Dec 7 and that it reported the intrusion to Red Hat on Dec 26. The Ansible team said it rotated credentials and invalidated all Galaxy sessions. Neither Lava nor Ansible has said whether collections served in the interval were altered.",
+  "category": "technology",
+  "priority": 58,
+  "tags": [
+    "ansible",
+    "supply-chain",
+    "security",
+    "red-hat",
+    "zero-day"
+  ],
+  "sources": [
+    {
+      "publisher": "The Next Web",
+      "url": "https://thenextweb.com/news/ansible-galaxy-breach-lava-security-red-hat-offline",
+      "publishedAt": "2026-12-28T18:13:00Z"
+    },
+    {
+      "publisher": "MLQ.ai",
+      "url": "https://mlq.ai/news/ansible-galaxy-outage-was-a-security-breach-via-a-zero-day-researchers-say/",
+      "publishedAt": "2026-12-28T18:41:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-29T05:04:00Z",
+  "updatedAt": "2026-12-29T05:06:00Z",
+  "retrievedAt": "2026-12-29T05:06:00Z"
+}

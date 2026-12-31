@@ -1,0 +1,47 @@
+{
+  "id": "2026-12-28-wall-street-week-fed-minutes",
+  "title": "Wall Street closes 2026 with Fed minutes in focus and yields above 5%",
+  "summary": "U.S. stocks enter the final four sessions of 2026 after two weekly gains, with the S&P 500 at 7,430.93, up 1.78% for the week and about 8% for the year, while the 10-year Treasury yield sits near 5%. Investors will parse Wednesday's minutes from the December 8-9 Fed meeting, when rates rose to 4.00%-4.25% in a unanimous vote, alongside $183 billion of Treasury note auctions and Chicago PMI data.",
+  "category": "economy-markets",
+  "priority": 64,
+  "tags": [
+    "wall-street",
+    "federal-reserve",
+    "treasury-yields",
+    "markets"
+  ],
+  "sources": [
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/business/wall-st-week-ahead-investors-eye-fed-minutes-close-out-volatile-us-stocks-year-2026-12-24",
+      "publishedAt": "2026-12-24T00:00:00Z"
+    },
+    {
+      "publisher": "AP News",
+      "url": "https://apnews.com/article/federal-reserve-minutes-dominate-a-holiday-shortened-week-7e08ac5fc9aae1319b448aaea741e803",
+      "publishedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "publisher": "FXEmpire",
+      "url": "https://fxempire.com/forecasts/article/the-week-ahead-fed-minutes-test-stock-market-recovery-in-holiday-shortened-week-1655502",
+      "publishedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "publisher": "21stworth",
+      "url": "https://21stworth.com/stories/us-markets-week-ahead-december-28-31-2026",
+      "publishedAt": "2026-12-27T00:00:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-28T05:01:00Z",
+  "updatedAt": "2026-12-28T05:02:00Z",
+  "retrievedAt": "2026-12-28T05:02:00Z"
+}

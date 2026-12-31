@@ -1,0 +1,43 @@
+{
+  "id": "2026-12-29-anthropic-umber-finch-claude-desktop",
+  "title": "Anthropic pulls hidden 'Umber Finch' scanner from Claude Desktop",
+  "summary": "Anthropic removed an undocumented device-fingerprinting module from Claude Desktop after a developer reverse-engineered version 20.3155.1, BleepingComputer reported. The component, called Umber Finch, ran 153 native system queries in an offline test and generated a report with 136 fields, including hardware identifiers, TPM keys, proxy and hosts-file settings, loaded DLLs and keyboard and mouse activity counts. Anthropic's Addy Osmani said it was a test enabled on some accounts to catch resellers, did not read chats and has been switched off; version 20.3155.2 no longer ships it.",
+  "category": "ai",
+  "priority": 68,
+  "tags": [
+    "anthropic",
+    "claude",
+    "privacy",
+    "security",
+    "ai"
+  ],
+  "sources": [
+    {
+      "publisher": "BleepingComputer",
+      "url": "https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/",
+      "publishedAt": "2026-12-28T15:23:00Z"
+    },
+    {
+      "publisher": "Security Affairs",
+      "url": "https://securityaffairs.com/206760/ai/claude-desktop-secretly-collected-136-device-data-fields-researchers-find.html",
+      "publishedAt": "2026-12-28T16:00:00Z"
+    },
+    {
+      "publisher": "SiliconANGLE",
+      "url": "https://siliconangle.com/2026/12/28/anthropic-removes-claude-desktop-module-that-collected-user-device-data",
+      "publishedAt": "2026-12-28T18:00:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-29T05:04:00Z",
+  "updatedAt": "2026-12-29T05:06:00Z",
+  "retrievedAt": "2026-12-29T05:06:00Z"
+}

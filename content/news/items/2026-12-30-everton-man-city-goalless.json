@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-30-everton-man-city-goalless",
+  "title": "Everton hold Manchester City to goalless draw as Rulli keeps clean sheet",
+  "summary": "Everton held Manchester City to a 0-0 draw at Hill Dickinson Stadium, with City goalkeeper Geronimo Rulli making a decisive save from Carlos Alcaraz after Enzo Maresca dropped Gianluigi Donnarumma. Erling Haaland's seven-match scoring run ended as City missed the chance to close on leaders Arsenal, while Everton remained without a win in eight league games.",
+  "category": "football",
+  "priority": 55,
+  "publishedAt": "2026-12-30T05:15:00Z",
+  "updatedAt": "2026-12-30T05:15:00Z",
+  "retrievedAt": "2026-12-30T05:15:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "premier-league",
+    "everton",
+    "manchester-city"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/football/2026/dec/29/everton-manchester-city-premire-league-match-report",
+      "publishedAt": "2026-12-29T22:00:00Z"
+    },
+    {
+      "publisher": "ESPN",
+      "url": "https://www.global.espn.com/football/report/_/gameId/401879192",
+      "publishedAt": "2026-12-29T22:00:00Z"
+    }
+  ]
+}

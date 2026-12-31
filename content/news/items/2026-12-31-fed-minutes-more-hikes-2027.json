@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-31-fed-minutes-more-hikes-2027",
+  "title": "Fed minutes show broad support for more hikes, some open to larger moves",
+  "summary": "Minutes of the Federal Reserve's Dec. 8-9 meeting showed almost all participants judged further rate increases would likely be appropriate under their baseline outlooks, with a couple seeing merit in a 50-basis-point move. The committee unanimously raised the target range to 4%-4.25%, and projections pointed to at least two more hikes in 2027. After the release, CME FedWatch showed roughly an 85% probability of a quarter-point increase at the Jan. 26-27 meeting.",
+  "category": "economy-markets",
+  "priority": 84,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "federal-reserve",
+    "rates",
+    "inflation"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm",
+      "publishedAt": "2026-12-30T19:00:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/30/fed-officials-see-more-rate-hikes-ahead-with-some-open-to-bigger-moves-minutes-show.html",
+      "publishedAt": "2026-12-30T19:00:00Z"
+    },
+    {
+      "publisher": "Investing.com (via Yahoo Finance)",
+      "url": "https://finance.yahoo.com/news/almost-fed-monetary-policy-committee-192922478.html",
+      "publishedAt": "2026-12-30T19:29:00Z"
+    }
+  ]
+}

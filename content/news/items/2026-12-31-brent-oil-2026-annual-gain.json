@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-31-brent-oil-2026-annual-gain",
+  "title": "Brent crude ends 2026 up 43%, its biggest annual gain since 2021",
+  "summary": "Brent crude settled near $87 a barrel on Wednesday, leaving the global benchmark about 43% higher in 2026, its largest yearly gain since 2021, after conflict in the Arabian Gulf briefly drove prices to $126.41. Oil fell about 3% in Wednesday's session as US crude inventories rose by 5 million barrels to 428.3 million, offsetting fresh attacks on Riyadh and a US strike on Cuba. US crude gained about 34% over the year.",
+  "category": "economy-markets",
+  "priority": 54,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "oil",
+    "brent",
+    "commodities",
+    "2026"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Reuters (via The Star)",
+      "url": "https://www.thestar.com.my/business/2026/12/31/oil-falls-3-but-retains-strong-annual-gains",
+      "publishedAt": "2026-12-31T00:00:00Z"
+    },
+    {
+      "publisher": "Reuters (via Euronext)",
+      "url": "https://live.euronext.com/en/financial-news/oil-down-more-2-us-inventories-rise-prices-still-sharply-year",
+      "publishedAt": "2026-12-30T21:00:00Z"
+    },
+    {
+      "publisher": "CNBC-TV18",
+      "url": "https://www.cnbctv18.com/market/commodities/brent-slips-to-86-even-as-oil-heads-for-biggest-annual-gain-in-five-years-20063112.htm",
+      "publishedAt": "2026-12-30T22:00:00Z"
+    }
+  ]
+}

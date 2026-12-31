@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-31-google-tpu-output-nvidia-2027",
+  "title": "Google TPU output expected to match Nvidia's AI chip volumes in 2027, Reuters reports",
+  "summary": "Google expects contract manufacturers such as TSMC to produce roughly as many of its tensor processing units in 2027 as Nvidia's AI chips, according to people familiar with its plans. Meta has agreed to lease most of the 2027 TPU capacity held by Crux AI, a Google and Blackstone joint venture, and Google has said nearly 100 customers use its TPUs. Analysts see the gap narrowing as customers diversify away from Nvidia.",
+  "category": "ai",
+  "priority": 62,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "google",
+    "tpu",
+    "nvidia",
+    "ai-chips"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Reuters (via Yahoo Finance)",
+      "url": "https://finance.yahoo.com/news/nvidias-grip-ai-market-loosens-170325560.html",
+      "publishedAt": "2026-12-29T17:08:00Z"
+    },
+    {
+      "publisher": "TrendForce",
+      "url": "https://www.trendforce.com/news/2026/12/30/news-google-closes-in-on-nvidia-with-2027-tpu-production-reportedly-to-match-the-chip-giants-ai-gpu-volumes",
+      "publishedAt": "2026-12-30T02:00:00Z"
+    },
+    {
+      "publisher": "Seoul Economic Daily",
+      "url": "https://en.sedaily.com/world/2026/12/30/google-tpu-output-nears-nvidia-gpu-levels-next-year",
+      "publishedAt": "2026-12-30T03:00:00Z"
+    }
+  ]
+}

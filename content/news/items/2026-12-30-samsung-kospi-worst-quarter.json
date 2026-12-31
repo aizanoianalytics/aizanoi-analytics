@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-30-samsung-kospi-worst-quarter",
+  "title": "Samsung sinks to worst quarter since 2000 as AI chip doubts hit Seoul",
+  "summary": "Samsung Electronics fell more than 2 percent on the last Seoul trading day of 2026, taking its quarterly loss to about 34 percent, its worst quarter since 2000, while SK hynix dropped more than 3 percent. The Kospi is down about 25 percent since the end of September, its worst quarter in 26 years, as analysts cut memory-chip earnings forecasts and investors question the durability of the AI buildout.",
+  "category": "economy-markets",
+  "priority": 66,
+  "publishedAt": "2026-12-30T05:15:00Z",
+  "updatedAt": "2026-12-30T05:15:00Z",
+  "retrievedAt": "2026-12-30T05:15:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "samsung",
+    "sk-hynix",
+    "kospi"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Bloomberg (via Yahoo Finance)",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/samsung-shares-poised-worst-quarter-030343190.html",
+      "publishedAt": "2026-12-30T03:03:00Z"
+    },
+    {
+      "publisher": "The Business Times",
+      "url": "https://www.businesstimes.com.sg/companies-markets/telcos-media-tech/samsung-shares-poised-worst-quarter-26-years-ai-doubts",
+      "publishedAt": "2026-12-30T00:00:00Z"
+    }
+  ]
+}
