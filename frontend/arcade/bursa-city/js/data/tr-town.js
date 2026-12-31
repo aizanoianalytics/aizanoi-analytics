@@ -19,7 +19,7 @@ export const DOLASMA = {
   'The stick': 'Çubuk', 'pulling it back': 'geri çekince', 'pushing it': 'ileri itince',
 
   // ---- bangers, shooting from the car, the fist and the law --------------------------------------------------------------
-  'No bangers left. Pine Ridge Outdoor sells them by the handful.': 'Torpil kalmadı. Çam Sırtı Av ve Doğa avuçla satıyor.', 'Bangers · 6': 'Torpil · 6 adet', 'Light, throw, look innocent. Loud rather than deadly.': 'Yak, at, masum bak. Öldürmez, ödü patlatır.', Bangers: 'Torpil',
+  'No bangers left. Pine Ridge Outdoor sells them by the handful.': 'Torpil kalmadı. Çamlıtepe Av ve Doğa avuçla satıyor.', 'Bangers · 6': 'Torpil · 6 adet', 'Light, throw, look innocent. Loud rather than deadly.': 'Yak, at, masum bak. Öldürmez, ödü patlatır.', Bangers: 'Torpil',
   'Bangers bought. Hold attack, look where it should land, let go.': 'Torpil alındı. Saldırıya basılı tut, düşeceği yere bak, bırak.', 'Setting off bangers': 'Torpil patlatma', 'Armed robbery': 'Silahlı soygun', 'Out of ammunition.': 'Mermi bitti.',
   'The mouse aims, the keys go on driving. Tyres and engines give way.': 'Fare nişan alır, tuşlar sürmeye devam eder. Lastik de motor da dayanmaz.',
   'That is my car! Get out!': 'O benim arabam! İn aşağı!', 'Not my car, you don’t!': 'Benim arabamı mı? Yok öyle şey!', 'Hey! I am still paying for that!': 'Hey! Onun taksiti bitmedi daha!', 'Passer-by': 'Yoldan geçen',
@@ -28,7 +28,7 @@ export const DOLASMA = {
   '{#} TL is what they ask.': 'İstenen para: {} TL.', 'Yours. About {} a day in the till · {}': 'Artık senin. Kasaya günde aşağı yukarı {1} · {2}', 'Buy {} · {} · earns {} a day': 'Satın al: {1} · {2} · günlük kazancı {3}',
   'Tea and food are free everywhere.': 'Çay da yemek de her yerde bedava.', 'Challenges pay half as much again.': 'Meydan okumalar bir buçuk katı öder.', 'Fares pay half as much again.': 'Yolcular bir buçuk katı öder.',
   'Two supporters come running when you fight.': 'Kavgada iki taraftar yardımına koşar.', 'Petrol and car washes are free everywhere.': 'Benzin de yıkama da her yerde bedava.', 'Repairs and paint are free everywhere.': 'Tamir de boya da her yerde bedava.',
-  'Pine Ridge Outdoor': 'Çam Sırtı Av ve Doğa', 'Rounds and bangers are free.': 'Mermi de torpil de bedava.', Supporter: 'Taraftar', 'Hands off our chairman!': 'Başkanımıza dokunma!', 'Baklava for the chairman!': 'Başkana baklava!',
+  'Pine Ridge Outdoor': 'Çamlıtepe Av ve Doğa', 'Rounds and bangers are free.': 'Mermi de torpil de bedava.', Supporter: 'Taraftar', 'Hands off our chairman!': 'Başkanımıza dokunma!', 'Baklava for the chairman!': 'Başkana baklava!',
 
   // ---- somebody else's till -----------------------------------------------------------------------------------------------
   'All right, all right! Not the glass, it is new!': 'Tamam, tamam! Camı kırma, daha yeni taktırdım!', 'Take it, take it! Just mind the simit!': 'Al, al! Yalnız simitlere dikkat et!', 'Again? Fine. Hold the bag open.': 'Yine mi sen? İyi. Tut şu torbayı.',
@@ -153,6 +153,9 @@ export const DOLASMA = {
   // ---- rows of small things --------------------------------------------------------------------------------------------
   'Eastbound M2 → M1': 'Doğuya M2 → M1', '{=} to {=}': '{1} → {2}', 'Return loop': 'Dönüş turu', 'Start at {=}, finish at {=}': 'Başlangıç {1}, bitiş {2}', '{#} parcels': '{} koli',
   '{} captured ({#}/{#}).': '{1} çekildi ({2}/{3}).', '{} refund': '{} · iade', 'listening to the radio': 'telsiz dinleniyor', '{#} m up': '{} m havada', '{=} played': '{} oynandı', 'again to stop': 'bir daha: kapat',
+
+  '{#} touches': '{} vuruş', 'Timsah Record': 'Timsah Rekoru', West: 'Batı', East: 'Doğu', 'South-west': 'Güneybatı', '{#} spots': '{} yer', 'Full East Panorama': 'Bütün Doğu', 'Civic & Stadium': 'Meydan ve Stat', 'Select parcel route': 'Koli yolunu seç', 'Photo walk': 'Fotoğraf turu', 'Taxi meter {} · {=}\'s stop': 'Taksimetre {1} · {2} iniyor',
+  '{#}% ({#}/{#})': '%{1} ({2}/{3})',   'suspect {#} m away': 'şüpheli {} m ötede', '{#} waiting': '{} kişi bekliyor', 'Open thread': 'Konuyu aç', '{#} replies': '{} yanıt', '{#} reply': '{} yanıt',
 
   // ---- odds and ends ----------------------------------------------------------------------------------------------------
   'Press {=} or {=} as the ball drops near your boot.': 'Top ayağına düşerken {1} ya da {2} tuşuna bas.', 'Press {=} as the ball drops near your boot.': 'Top ayağına düşerken {} tuşuna bas.',

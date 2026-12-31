@@ -112,12 +112,13 @@ const FIELD = /^(prompt|label|title|sub|hint|help|goal|brief|note|desc|blurb|act
 const CODE = /gl_|vec[234]|float |uniform |#include|void main|^M ?-?\d|rgba?\(|\dpx|\dv[wh]\b|sans-serif|^bc-|^\.|^#|https?:|\bease\b|=>|;|^\(|\]$|^\[|deg\)|^[\w-]+(\.[\w-]+)+$|\bbc-/;
 
 /** Everything a player may read out of the sources: { file, line, text }. */
-export function sources(dirs = ['game/', 'ui/', 'world/', 'char/', 'veh/', 'core/', 'audio/radio.js']) {
+export function sources(dirs = ['game/', 'minigames/', 'ui/', 'world/', 'char/', 'veh/', 'core/', 'audio/radio.js']) {
   const out = [];
   for (const file of dirs.flatMap((d) => (d.endsWith('/') ? files(d) : [d]))) {
     if (file === 'ui/words.js') continue;
     const src = readFileSync(new URL(file, JS), 'utf8');
-    for (const { at, text: raw, call, prop } of literals(src)) {
+    const found = literals(src).flatMap((l) => (/^\s*<\w/.test(l.text) ? l.text.split(/<[^>]*>|\n/).filter((x) => x.trim()).map((text) => ({ ...l, text, prop: 'label' })) : [l]));
+    for (const { at, text: raw, call, prop } of found) {
       const text = deed(raw.trim()) || raw.trim();
       if (!/[A-Za-z]{2}/.test(text) || CODE.test(text) || SILENT.test(call)) continue;
       const sentence = /[A-Za-zÇĞİÖŞÜçğıöşü’'_]{2,}[,.:!?…]? [A-Za-zÇĞİÖŞÜçğıöşü_“]/.test(text.replaceAll(HOLE, '__')) && /[a-z]{2}/.test(text);
@@ -157,12 +158,15 @@ export async function lines() {
 
 export async function filed() {
   const all = {};
-  for (const name of ['story', 'talk', 'air', 'press']) all[name] = (await import(new URL(`data/tr-${name}.js`, JS))).default;
+  for (const name of ['story', 'talk', 'air', 'press', 'play']) all[name] = (await import(new URL(`data/tr-${name}.js`, JS))).default;
   return all;
 }
 
 /** Names, and what is Turkish in both. */
 const NAMES = new Set([
+  'Klip', 'Tube', 'Bursa', 'Dust Street', 'Highway Taxi', 'Concrete Block', 'Tight Spot', 'Swallow SMG', 'Eagle Rifle', 'KlipTube', 'CİVCİV ARENA', 'Tight Spot · Ataevler',
+  'Rıfat', 'Cengiz', 'Selma', 'Okey', 'Yek dü', 'Yek se', 'Yek çahar', 'Yek penç', 'Yek şeş', 'Dü bara', 'Dü çahar', 'Dü penç', 'Se se', 'Se çahar', 'Penc ü se', 'Şeş ü se',
+  'Çahar çahar', 'Penc ü çahar', 'Şeş ü çahar', 'Penç penç', 'Şeş beş', 'Tavla',
   'Beşevler Caddesi', 'Bayraktepe Sokak', 'Tarihi Abdal Köprüsü', 'Mihraplı Parkı', 'Bursa Şehir Stadyumu', 'Çalık Halil Dede', 'Ata Bulvarı', 'Turgut Reis', 'Küçük Sanayi',
   'Fatih Sultan Mehmet', 'BursaRay', 'Fikret', 'Cazgır', 'En büyük asker bizim asker!', 'Âşık Veli', 'Ozan Dursun', 'Saz Hüseyin', 'Kerem Can', 'Rıza Dayı', 'Fehmi Dede',
   'Cevdet Amca', 'Hep yek', 'Dü se', 'Dü beş', 'Emine Teyze', 'Alper Bey', 'Timsah Orkun', 'Kornacı Nermin', 'Şoför Hülya', 'Şoför Nebi', 'Kornacı Hayri', 'Rıza Dede',
@@ -176,6 +180,12 @@ const NAMES = new Set([
 ]);
 /** Pieces of a sentence that is translated as a whole (the test puts a few of them together), code, key words. */
 const PIECES = new Set([
+  'Done. \u0001', 'Abi, \u0001', '\u0001 floor\u0001 finished at level \u0001. Not one balcony fell on a passer-by.',
+  '\u0001 confirmed, flattened \u0001 time\u0001, $\u0001 left in the tin. Final score \u0001.', 'Çay \u0001 · Simit \u0001',
+  '\u0001 km on the clock, \u0001 checkpoint\u0001, \u0001 near miss\u0001 tipped. The dispatcher is not impressed.',
+  'Street \u0001: \u0001. \u0001 move\u0001 used, score \u0001.', '800 \u0001px Georgia, "Times New Roman", serif', '\u0001 finished.', 'mp-banner mp-show\u0001',
+  ', \u0001 undoes', 'Choose a highlighted target\u0001.', 'Pick a checker that can move\u0001.', '· first to \u0001', ', with a mars worth double points',
+  'You beat \u0001 \u0001\u0001. \u0001', '\u0001 wins \u0001–\u0001\u0001. \u0001',
   '\u0001 km/h', '\u0001 · \u0001 km', '\u0001 · \u0001 · \u0001 km', 'Your \u0001 waits · \u0001 m \u0001',
   'or \u0001', 'mini mini-\u0001', '\u0001 and \u0001', 'Hold \u0001 to climb. \u0001 to steer, \u0001 dives, \u0001 brakes.',
   'I have a \u0001, I have children, I have BLOOD PRESSURE!', 'and \u0001 more', '\u0001 gets you up.', '\u0001Hold \u0001 and the day goes by faster.', 'on \u0001',

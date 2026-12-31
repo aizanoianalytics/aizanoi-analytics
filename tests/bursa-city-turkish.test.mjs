@@ -55,6 +55,10 @@ test('sentences put together from pieces come out in one language', () => {
     'Hold Right mouse to aim: the view turns to whoever comes at you. Left mouse fires, R changes the magazine, the wheel changes the weapon.', 'W gets you up. Hold Space and the day goes by faster.',
     'BursaRay is closed · first train at 06:10', 'Get off at Küçük Sanayi in 40 s, the last stop on the map · M1', 'Way out: follow the green ring · 14 m on your right, up the stairs',
     'Pick up Fikret and 2 more', '2 unread messages', '1 mission done', 'I have a wife, I have children, I have BLOOD PRESSURE!', 'Carry the parcel up to Münevver’s flat. Next: third floor.', '3/7 shares signed. Knock at Fadime Teyze’s door, floor 3.',
+    'Choose a highlighted target. Esc cancels, Backspace undoes.', 'Pick a checker that can move.', 'Pick a checker that can move, LB undoes.', 'Score: 2 – 1 · first to 3',
+    'You beat Rıfat 3–1, with a mars worth double points. Your 1,200 TL stake is still yours.', 'Cengiz wins 3–2. You will hear about this for a week.', 'Street 2: Courier Rush. 14 moves used, score 1,250.',
+    '12 floors finished at level 3. Not one balcony fell on a passer-by.', '4.2 km on the clock, 1 checkpoint, 3 near misses tipped. The dispatcher is not impressed.',
+    'Selma hit zero points and is out. The next round of çay is on the losers.', 'Leaving now forfeits your 500 TL stake. Rıfat will happily drink your çay.', '7 confirmed, flattened 2 times, $1200 left in the tin. Final score 900.',
   ]) {
     const to = say(text);
     assert.notEqual(to, text);

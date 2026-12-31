@@ -1,7 +1,7 @@
 /**
  * The language of the interface. The game writes English into the page as ever; where another language is chosen, what
  * lands there is looked up in one dictionary (js/data/tr.js) and exchanged before it is painted. What people say, the radio,
- * the newspaper and the feed come after it, in the background (js/data/tr-story.js, -talk, -air, -press): whole sentences,
+ * the newspaper and the feed come after it, in the background (js/data/tr-story.js, -talk, -air, -press, -play): whole sentences,
  * filed under a short mark of the English one. `node scripts/bursa-city/turkish.mjs` lists what has no Turkish yet.
  */
 import { address } from '../data/street-lines.js';
@@ -61,6 +61,7 @@ export function dictionary(words, filed = []) {
     }
     const money = /^([+−-]?)([\d,]+)(\.\d+)? TL$/.exec(text);
     if (money) return `${money[1]}${money[2].replaceAll(',', '.')}${(money[3] ?? '').replace('.', ',')} TL`;
+    if (/^\d+%$/.test(text)) return `%${text.slice(0, -1)}`;
     if (/^[\d.]+ k?m$/.test(text)) return text.replace('.', ',');
     if (!/[A-Za-z]/.test(text)) return text;
     if (deep < 4) for (const s of shapes) {
@@ -79,6 +80,10 @@ export function dictionary(words, filed = []) {
       return s.to.replace(/\{(\d?)\}/g, (_, k) => parts[k ? k - 1 : n++] ?? '');
     }
     if (!/[A-Za-z]{2}/.test(text)) return text;
+    if (text.endsWith(':')) {
+      const name = look(text.slice(0, -1), deep);
+      return name === null ? null : `${name}:`;
+    }
     // Rows of small things: "Slot 1 · Fair · 12:40". A sentence is never put together from halves.
     if (deep < 4) for (const mark of [' · ', ': ', ', ']) {
       if (!text.includes(mark)) continue;
@@ -186,7 +191,7 @@ const watch = globalThis.MutationObserver && new MutationObserver((list) => {
 });
 /** What people say, fetched behind the game's back: nobody waits for it. */
 async function speech(mine) {
-  const list = await Promise.all(['story', 'talk', 'air', 'press'].map((name) => import(`../data/tr-${name}.js`).then((m) => m.default, () => null)));
+  const list = await Promise.all(['story', 'talk', 'air', 'press', 'play'].map((name) => import(`../data/tr-${name}.js`).then((m) => m.default, () => null)));
   if (book !== mine) return;
   mine.more(list.filter(Boolean));
   into(document.body);
