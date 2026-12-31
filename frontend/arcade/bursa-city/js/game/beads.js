@@ -41,8 +41,18 @@ export class Beads {
   /** The same places on every visit: the highest flat roofs far from each other, then corners without traffic. */
   place() {
     const w = G.world;
-    const roofs = w.buildings.filter((b) => !b.own && !b.roof && b.top - b.base > 12 && b.x1 - b.x0 > 7 && b.z1 - b.z0 > 7 && w.roofs?.at(b.x, b.z)?.near > 2.4)
-      .map((b) => ({ x: b.x, z: b.z, y: b.top + 1.25, roof: true }));
+    const roofs = w.buildings.filter((b) => !b.own && !b.roof && b.top - b.base > 12 && b.x1 - b.x0 > 7 && b.z1 - b.z0 > 7 && this.middle(b))
+      .map((b) => {
+        // Beside the head of the stairs, not in it.
+        const q = { x: b.x, z: b.z };
+        for (const [x, z] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [3, 3], [-3, -3]]) {
+          const o = w.roofs.at(b.x + x, b.z + z);
+          if (o?.b !== b || o.near < 1.2 || !this.clear(b.x + x, b.z + z, b.top)) continue;
+          Object.assign(q, { x: b.x + x, z: b.z + z });
+          break;
+        }
+        return { ...q, y: b.top + 1.25, roof: true };
+      });
     const high = spreadOut(roofs, HIGH, G.places.kerem_home);
     const low = [];
     for (let i = -52; i < 42; i++) for (let j = -12; j < 53; j++) {
@@ -56,6 +66,19 @@ export class Beads {
       low.push({ x, z, y: w.height(x, z) + 1.15 });
     }
     return [...high, ...spreadOut(low, BEADS - high.length, G.places.station_bes)].map((p, i) => ({ ...p, id: `bead_${String(i + 1).padStart(2, '0')}` }));
+  }
+  clear(x, z, y) {
+    let ok = true;
+    G.world.solid.near(x, z, 2.6, (s) => {
+      if (s.ref !== 'stairhouse' || Math.abs(s.y0 - y) > 1.5) return;
+      const mx = (s.ax + s.bx) / 2 - x, mz = (s.az + s.bz) / 2 - z;
+      if (mx * mx + mz * mz < 7) ok = false;
+    });
+    return ok;
+  }
+  middle(b) {
+    const q = G.world.roofs?.at(b.x, b.z);
+    return q?.b === b && q.near > 2.4;
   }
   get found() {
     const c = G.state?.collected ?? {};

@@ -518,11 +518,15 @@ export function createMenus() {
       }
     }
     addStats(state.stats);
+    if (G.business) {
+      parent.append(el('h2', '', `Shares in the city ${G.business.owned.length}/${G.business.spots.length}`));
+      for (const { f, x, z } of G.business.spots) row(parent, f.name, G.business.owns(f.id) ? `yours · ${money(G.business.cash(f))} in the till` : `${money(f.price)} · ${G.world.street(x, z) || G.world.district(x, z)}`);
+    }
     const wheels = G.stunts?.list();
     if (!wheels) return;
     parent.append(el('h2', '', `Stunt jumps ${wheels.found}/${wheels.total}`));
     for (const j of wheels.jumps) row(parent, j.best ? j.name : 'Not found yet', j.best ? `${j.best[0]} m · ${j.best[1]} s${j.best[2] ? ` · ${j.best[2]}×` : ''}` : `near ${G.world.street(j.x, j.z) || G.world.district(j.x, j.z)}`);
-    const words = { far: ['Longest flight', 'm'], air: ['Longest in the air', 's'], drift: ['Longest drift', 'm'], wheelie: ['Longest wheelie', 'm'], near: ['Close passes in a row', ''], speed: ['Top speed', 'km/h'], streak: ['Best run', 'TL'] };
+    const words = { far: ['Longest flight', 'm'], air: ['Longest in the air', 's'], drift: ['Longest drift', 'm'], wheelie: ['Longest wheelie', 'm'], near: ['Close passes in a row', ''], speed: ['Top speed', 'km/h'], streak: ['Best run', 'TL'], glide: ['Longest flight under a wing', 'm'] };
     parent.append(el('h2', '', 'Best at the wheel'));
     for (const [key, [name, unit]] of Object.entries(words)) if (wheels.best[key]) row(parent, name, `${wheels.best[key]} ${unit}`.trim());
   }

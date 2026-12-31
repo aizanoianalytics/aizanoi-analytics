@@ -240,7 +240,7 @@ export class Police {
   report(kind, { at, victim } = {}) {
     const crime = CRIMES[kind];
     const p = G.player;
-    if (G.duty?.excuses(kind) || G.cheats?.on.nolaw) return false;
+    if (G.duty?.excuses(kind) || G.dares?.excuses(kind) || G.cheats?.on.nolaw) return false;
     if (!crime || !live(p) || this.booking || this.clock < (this.recent.get(kind) ?? 0)) return false;
     at ??= point(p);
     const range = crime[2];

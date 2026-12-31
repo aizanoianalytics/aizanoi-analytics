@@ -244,6 +244,7 @@ export class Air {
     this.mode = null;
     this.said = '';
     this.cloths = [];
+    this.stairs();
     this.pads = PADS.map((p, i) => {
       const q = clearing(p.at, 6.5);
       return q && { ...p, ...q, heading: i * 1.3, kind: 'heli' };
@@ -255,6 +256,19 @@ export class Air {
     for (const p of this.pads) G.map?.blip?.({ x: p.x, z: p.z, category: 'transport', label: p.name, color: '#9c3b7a' });
     for (const p of this.stands) G.map?.blip?.({ x: p.x, z: p.z, category: 'transport', label: 'Paramotor', color: '#9c3b7a' });
     for (const type of ['load', 'newGame', 'switchChar', 'arrested', 'death', 'missionStart']) G.on(type, () => this.reset(type));
+  }
+  /** The heads of the staircases on the flat roofs are walls, now that somebody walks about up there. */
+  stairs() {
+    const kind = G.field.kinds.get('stairhouse');
+    const { solid } = G.world;
+    if (!kind) return;
+    for (const t of kind.tiles.values()) for (let i = 0; i < t.n; i++) {
+      const o = i * 16, { m } = t;
+      if (!m[o + 5]) continue;
+      const at = (x, z) => [m[o + 12] + m[o] * x + m[o + 8] * z, m[o + 14] + m[o + 2] * x + m[o + 10] * z];
+      const c = [at(-1.5, -2), at(1.5, -2), at(1.5, 2), at(-1.5, 2)];
+      for (let k = 0; k < 4; k++) solid.addSeg(...c[k], ...c[(k + 1) % 4], m[o + 13], m[o + 13] + 2.6, 'stairhouse');
+    }
   }
   get hint() {
     return !!this.prompting;
@@ -633,13 +647,19 @@ export class Air {
     this.prompting = false;
     if (what.h) void this.enter(what.h);
     else {
-      p.vel.set(Math.sin(p.heading) * 4, 3.5, Math.cos(p.heading) * 4);
-      p.pos.y += 0.3;
-      this.unfold(true);
-      this.start = G.time + 2.6;
-      G.emit('flight', { kind: 'motor', from: what.s.id });
+      this.strap(p.heading, what.s.id);
       this.teach('motor', () => `Hold ${G.input.device === 'pad' ? 'RT' : G.input.label('jump')} to climb. ${this.names().turn} to steer, ${this.names().ahead} dives, ${this.names().back} brakes.`, 9);
     }
+  }
+  /** Off the ground with the motor on the back. */
+  strap(heading, from) {
+    const p = G.player;
+    p.heading = heading;
+    p.vel.set(Math.sin(heading) * 4, 3.5, Math.cos(heading) * 4);
+    p.pos.y += 0.3;
+    this.unfold(true);
+    this.start = G.time + 2.6;
+    G.emit('flight', { kind: 'motor', from });
   }
   update(dt) {
     if (G.mode !== 'play') return;

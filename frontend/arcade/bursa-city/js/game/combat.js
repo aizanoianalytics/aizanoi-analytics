@@ -262,6 +262,11 @@ export class Combat {
       const q = carHit(o, d, car);
       if (q.t < hit.t) hit = { ...q, car };
     }
+    if (by === G.player) for (const target of this.targets ?? []) {
+      const x = target.pos.x - o.x, y = target.pos.y - o.y, z = target.pos.z - o.z;
+      const t = x * d.x + y * d.y + z * d.z;
+      if (t > 0 && t < hit.t && (x - d.x * t) ** 2 + (y - d.y * t) ** 2 + (z - d.z * t) ** 2 < target.r ** 2) hit = { t, part: 'air', target };
+    }
     return hit;
   }
 
@@ -430,6 +435,7 @@ export class Combat {
       if (tyre && (q.car !== tyre || q.part !== 'tyre')) continue;
       const power = spec.power * (id === 'shotgun' ? clamp(1.1 - q.t / 35, .23, 1) : 1);
       if (q.car) this.hitCar(q, power, by, ray);
+      q.target?.hit();
       if (q.ped) {
         const last = hits.get(q.ped);
         const amount = power * (q.part === 'head' && id === 'pistol' ? 1.55 : q.part === 'legs' ? .65 : 1);

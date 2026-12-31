@@ -16,12 +16,13 @@ export class Roofs {
         }
     }
   }
-  /** The house under a spot and how far the spot is from its nearest wall, or null. */
+  /** The house under a spot, the highest where one stands within another, and how far the spot is from its nearest wall, or null. */
   at(x, z) {
     const list = this.cells.get(key(x, z));
     if (!list) return null;
+    let best = null;
     for (const b of list) {
-      if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue;
+      if ((best && b.top <= best.b.top) || x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue;
       let inside = false;
       let near = Infinity;
       const { pts, n } = b;
@@ -32,9 +33,9 @@ export class Roofs {
         const t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L));
         near = Math.min(near, (x - ax - (bx - ax) * t) ** 2 + (z - az - (bz - az) * t) ** 2);
       }
-      if (inside) return { b, near: Math.sqrt(near) };
+      if (inside) best = { b, near: Math.sqrt(near) };
     }
-    return null;
+    return best;
   }
   /** Height of the roof at a spot: flat, or up its slope as the tiles are laid (world/dressing.js). */
   height(x, z) {

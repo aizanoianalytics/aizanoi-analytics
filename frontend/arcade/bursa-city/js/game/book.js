@@ -18,7 +18,10 @@ export class Book {
     G.on('enterVehicle', (e) => e.by === G.player && this.step('car'));
     G.on('stunt', () => this.step('jump'));
     G.on('flight', () => this.step('fly'));
-    G.on('landing', plus('flights'));
+    G.on('landing', (e) => {
+      this.add('flights');
+      if (e.metres) G.stunts?.record('glide', e.metres);
+    });
     G.on('heist', plus('tills'));
     for (const type of ['load', 'newGame']) G.on(type, () => {
       this.pin?.remove();

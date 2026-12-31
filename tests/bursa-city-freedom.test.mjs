@@ -8,6 +8,7 @@ const get = (f) => import(new URL(f, root));
 const air = await get('game/airrules.js');
 const bang = await get('game/bangrules.js');
 const roam = await get('game/roamrules.js');
+const { skyCourse, skyMarks } = await get('game/funrules.js');
 const law = await get('game/law.js');
 const { Typed } = await get('game/cheatwords.js');
 const { Roofs } = await get('world/roofs.js');
@@ -159,4 +160,23 @@ test('shifts pay more the longer they go on, and a throw at speed earns the bett
   for (const s of Object.values(roam.SHIFTS)) assert.ok(s.pay(5, 0) > s.pay(1, 0));
   assert.ok(roam.tipOf(12, 15) > roam.tipOf(3, 4));
   assert.ok(roam.rideTime(1000, 0) > 100);
+});
+
+test('a round of rings in the air clears the houses, can be climbed and comes home', () => {
+  const from = { x: 0, y: 0, z: 0 };
+  const top = (x, z) => 8 + 9 * (Math.sin(x / 60) > 0.2 && Math.cos(z / 50) > 0);
+  const { rings, metres } = skyCourse(from, 0.4, top, () => true);
+  assert.equal(rings.length, 9);
+  let last = { ...from, y: 4 };
+  for (const r of rings) {
+    assert.ok(r.y > top(r.x, r.z) + 4);
+    assert.ok(Math.abs(r.y - last.y) <= 20.001, 'no steeper than the motor climbs');
+    last = r;
+  }
+  assert.ok(Math.hypot(last.x, last.z) < 330, 'not across the province');
+  assert.ok(metres > 700 && metres < 800);
+  assert.equal(skyCourse(from, 0, () => 300, () => true), null);
+  assert.equal(skyCourse(from, 0, top, (x) => x > 1e6), null);
+  const [bronze, silver, gold] = skyMarks({ marks: [1.65, 1.3, 1.08] }, metres);
+  assert.ok(bronze > silver && silver > gold && gold > metres / 14.5, 'gold can be flown');
 });
