@@ -1,4 +1,5 @@
 import { G, clamp, money } from '../core/g.js';
+import { policeOf } from '../core/comfort.js';
 import { along, SURF } from '../world/data.js';
 import { signalState } from '../world/dressing.js';
 import { LIMIT } from '../veh/lanes.js';
@@ -92,7 +93,7 @@ export class Police {
   offend(kind) {
     const old = this.level;
     const why = CRIMES[kind][0];
-    const now = report(old, this.heat, kind);
+    const now = report(old, this.heat, kind, policeOf(G.settings).weight);
     if (now.level > old) this.set(now.level);
     this.heat = now.heat;
     if (!this.level) this.scold(`${why} reported. Once more and the police will come for you.`);
@@ -758,7 +759,7 @@ export class Police {
       this.hidden += dt * hidingPace(distance(at, this.lastSeen));
       this.radius = Math.min(125, 24 + this.hidden * 3.1);
       this.evading = this.hidden >= 1.8;
-      this.losing = this.evading ? clamp((this.hidden + this.bonus) / dropAfter(this.level), 0, 1) : 0;
+      this.losing = this.evading ? clamp((this.hidden + this.bonus) / (dropAfter(this.level) * policeOf(G.settings).cool), 0, 1) : 0;
       if (this.losing >= 1) {
         if (this.level === 1) return this.shake();
         // One star at a time; the search goes on for the rest.

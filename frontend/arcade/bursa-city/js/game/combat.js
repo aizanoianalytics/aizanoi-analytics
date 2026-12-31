@@ -1,4 +1,5 @@
 import { G, clamp, rnd, wrap } from '../core/g.js';
+import { AIM, harmOf } from '../core/comfort.js';
 import { PEOPLE, PLAYER, taken } from './tough.js';
 import {
   BLOWS, COMMIT, CONTACT, COUNTER, GAP, GUARD, HARM, MISS, PARRY, PAUSE, RING, SOAK, STAGGER, STAGGER_ARMED, STEADY, UNHURT, VIEW, WARY, WINDUP,
@@ -221,7 +222,7 @@ export class Combat {
     if (!c) return { o, d };
     const hit = this.trace(c, d, 85, by);
     if (assist) {
-      let best = .974, target;
+      let best = assist.near, target;
       for (const p of this.actors()) {
         if (p === by || !active(p) || p.vehicle || meters(p.pos, by.pos) > 30) continue;
         const t = eye(p, 1.16), v = t.clone().sub(c);
@@ -232,7 +233,7 @@ export class Combat {
         best = dot;
         target = t;
       }
-      if (target) return { o, d: d.lerp(target.sub(o).normalize(), .76).normalize() };
+      if (target) return { o, d: d.lerp(target.sub(o).normalize(), assist.pull).normalize() };
     }
     if (hit.t > 1) d.copy(c.clone().addScaledVector(d, hit.t).sub(o).normalize());
     return { o, d };
@@ -276,7 +277,7 @@ export class Combat {
       this.stagger(ped, melee, part === 'head' ? 2 : 1, by);
     }
     if (ped === G.player && melee) this.safe = G.time + UNHURT;
-    const worn = taken(amount, ped === G.player ? PLAYER : PEOPLE);
+    const worn = taken(ped === G.player ? amount * harmOf(G.settings) : amount, ped === G.player ? PLAYER : PEOPLE);
     const absorbed = Math.min(ped.armor ?? 0, worn * .65);
     if (absorbed) ped.armor -= absorbed;
     ped.health = Math.max(0, (ped.health ?? 100) - worn + absorbed);
@@ -777,7 +778,7 @@ export class Combat {
         this.cool = .3;
         return;
       }
-      if (this.fire(p, id, this.aim(p, aim && (G.settings.aimhelp || ['pad', 'touch'].includes(input.device))))) {
+      if (this.fire(p, id, this.aim(p, aim && (input.device === 'keys' ? G.settings.aimhelp && AIM.normal : AIM[G.settings.aimpad])))) {
         slot.loaded--;
         slot.ammo--;
       }

@@ -47,6 +47,8 @@ import { installFares } from './game/fares.js';
 import { installLeisure } from './game/leisure.js';
 import { installPhotoMode } from './ui/photomode.js';
 import { installHelpCard } from './ui/helpcard.js';
+import { installComfort } from './ui/comfort.js';
+import { installNearby } from './ui/nearby.js';
 
 const canvas = document.getElementById('view');
 const bar = document.getElementById('boot-bar');
@@ -177,6 +179,8 @@ function people(world) {
   installLeisure();
   installPhotoMode();
   installHelpCard();
+  installComfort();
+  installNearby();
   rules();
 }
 
@@ -441,6 +445,9 @@ function simulate(dt) {
     keys();
     if (G.paused) return;
     G.tips.update();
+    G.nearby.update();
+    if (G.paused) return;
+    G.comfort.update();
     G.carlife.update(dt);
     G.missions.update(dt);
     G.encounters.update(dt);

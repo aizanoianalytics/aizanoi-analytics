@@ -30,10 +30,10 @@ export const TRAFFIC = new Set(['speed', 'red']);
 export const PATIENCE = 60;
 
 /** After an offence somebody saw: the new weight and the stars it stands for; one offence lights at most one star more, an explosion two. */
-export function report(level, heat, kind) {
+export function report(level, heat, kind, strict = 1) {
   const [, most, , weight] = CRIMES[kind];
   const from = Math.max(heat, STARS[level]);
-  const sum = from + weight;
+  const sum = from + weight * strict;
   let stars = level;
   while (stars < 5 && sum >= STARS[stars + 1] - 1e-6) stars++;
   const next = Math.max(level, Math.min(stars, most, level + (kind === 'explosion' ? 2 : 1)));

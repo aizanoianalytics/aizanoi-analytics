@@ -5,6 +5,13 @@ import { el, installStyle } from './hud.js';
 import { publicPlace } from '../world/names.js';
 import { ahead, arrived, left, metres, nextTurn, snap } from '../game/guide.js';
 import { foundNooks } from '../data/nooks.js';
+import { groupOf, status as hoursOf } from '../game/nearrules.js';
+import { safe } from '../core/comfort.js';
+import { ride, taxiTo } from './nearby.js';
+import { t } from './words.js';
+
+const tone = (color) => (G.settings?.markers === 'safe' ? safe(color) : color);
+const FILTERS = 'bursa-city:map';
 
 const paper = '#eee3ca';
 const margin = '#d8c8a7';
@@ -12,9 +19,9 @@ const ink = '#293d36';
 const blue = '#195a94';
 const tau = Math.PI * 2;
 const labels = {
-  missions: ['Missions', '#b32a1c', 'M'], shops: ['Shops', '#8d431e', 'S'],
+  missions: ['Missions', '#b32a1c', 'M'], food: ['Food and tea', '#a3541b', 'F'], cars: ['Garage and petrol', '#3f5673', 'G'], shops: ['Shops', '#8d431e', 'S'],
   jobs: ['Jobs', '#5f4281', 'J'], homes: ['Homes', '#2f6649', 'H'],
-  transport: ['Transport', '#20615e', 'T'], weapons: ['Weapons', '#8c1f2b', 'W'], nooks: ['Found on foot', '#7a5a12', '★'], dares: ['Challenges', '#7a4fb0', 'C'],
+  transport: ['Transport', '#20615e', 'T'], weapons: ['Weapons', '#8c1f2b', 'W'], help: ['Hospital, police', '#b0223a', '+'], nooks: ['Found on foot', '#7a5a12', '★'], dares: ['Challenges', '#7a4fb0', 'C'],
 };
 // Marker colours that vanish as lettering on the light paper are darkened for the label
 const readable = (hex, most = 0.45) => {
@@ -35,6 +42,7 @@ const placeKinds = {
   ihsaniye_kebab: 'shops', karaman_bakery: 'shops', hurriyet_tea: 'shops', odunluk_clothes: 'shops', fsm_clothes: 'shops',
   karaman_garage: 'jobs', konak_garage: 'jobs', fuel_karaman: 'shops', fuel_sogukkuyu: 'shops',
   fuel_cali_road: 'shops', fuel_ucevler: 'shops', fuel_izmir_west: 'shops', fuel_sanayi: 'shops',
+  hospital: 'help', doruk_hospital: 'help', police: 'help',
   cali_grocer: 'shops', cali_bakery: 'shops', cali_tea: 'shops', cali_barber: 'shops', yaylacik_tea: 'shops',
   ucevler_bakery: 'shops', cali_garage: 'jobs', cali_industry: 'jobs',
 };
@@ -329,6 +337,14 @@ export function createMap(world) {
   }
   const blips = new Set();
   const filters = new Set(Object.keys(labels));
+  try {
+    for (const key of JSON.parse(localStorage.getItem(FILTERS)) ?? []) filters.delete(key);
+  } catch { /* Everything is shown. */ }
+  const keep = () => {
+    try {
+      localStorage.setItem(FILTERS, JSON.stringify(Object.keys(labels).filter((key) => !filters.has(key))));
+    } catch { /* For this visit only, then. */ }
+  };
   const direction = new G.THREE.Vector3();
   let overlay = null;
   let localTarget = null, target = null, lastOrigin = null;
@@ -488,7 +504,7 @@ export function createMap(world) {
     for (const marker of blips) {
       if (!filters.has(marker.category) && labels[marker.category]) continue;
       const p = markerPoint(marker);
-      if (p) miniMark(p, marker.color ?? labels[marker.category]?.[1] ?? ink, labels[marker.category]?.[2], true);
+      if (p) miniMark(p, tone(marker.color ?? labels[marker.category]?.[1] ?? ink), labels[marker.category]?.[2], true);
     }
     searchRing(ctx, project, scale);
     if (target) miniMark(target, blue, null, true);
@@ -527,7 +543,8 @@ export function createMap(world) {
     const places = G.places ?? {};
     for (const [id, p] of Object.entries(places)) {
       if (!point(p) || !p.name || id.startsWith('station_') || id === 'north_gate') continue;
-      result.push({ x: p.x, z: p.z, label: p.name, category: placeKinds[id] });
+      const shop = G.shops?.list?.[id];
+      result.push({ id, x: p.x, z: p.z, heading: p.heading, label: p.name, category: groupOf(shop?.kind) ?? placeKinds[id], shop });
     }
     const add = (list, category) => {
       for (const entry of list ?? []) {
@@ -573,7 +590,8 @@ export function createMap(world) {
     function text(name, q, { angle = 0, tone = ink, font = '600 11px system-ui, sans-serif' } = {}) {
       if (!name || seen.has(name) || !visible(q, 4)) return false;
       ctx.font = font;
-      const len = Math.min(ctx.measureText(name).width, w * 0.52);
+      const said = t(name);
+      const len = Math.min(ctx.measureText(said).width, w * 0.52);
       const px = Math.abs(Math.cos(angle)) * len / 2 + Math.abs(Math.sin(angle)) * 6 + 3;
       const py = Math.abs(Math.sin(angle)) * len / 2 + Math.abs(Math.cos(angle)) * 6 + 2;
       const box = { a: q.x - px, b: q.y - py, c: q.x + px, d: q.y + py };
@@ -582,8 +600,8 @@ export function createMap(world) {
       busy.push(box); seen.add(name);
       ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(angle);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-      ctx.lineWidth = 3; ctx.strokeStyle = '#fbf0d9'; ctx.strokeText(name, 0, 0, len);
-      ctx.fillStyle = tone; ctx.fillText(name, 0, 0, len); ctx.restore();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#fbf0d9'; ctx.strokeText(said, 0, 0, len);
+      ctx.fillStyle = tone; ctx.fillText(said, 0, 0, len); ctx.restore();
       return true;
     }
     function mark(p, important = false) {
@@ -593,7 +611,7 @@ export function createMap(world) {
       const style = labels[p.category];
       // The gold of a story mission drowns in the paper: there it is the red of its key
       const pale = p.category === 'missions' && readable(p.color ?? ink) !== (p.color ?? ink);
-      const own = (pale ? null : p.color) ?? style?.[1] ?? ink, color = readable(own, 0.62);
+      const own = tone((pale ? null : p.color) ?? style?.[1] ?? ink), color = readable(own, 0.62);
       if (p.angle !== undefined) arrow(ctx, q.x, q.y, p.angle, 7, color);
       else glyph(ctx, q.x, q.y, color, style?.[2], p.category === 'missions' ? 9 : style ? 7 : 3);
       reserved.push(q);
@@ -616,7 +634,7 @@ export function createMap(world) {
     if (zoom < 1.4) districts();
     if (target) {
       const q = project(target);
-      if (visible(q, 8)) { waypointPin(ctx, q.x, q.y); reserved.push(q); spots.push({ ...q, pin: true }); text(target.name ?? 'Waypoint', { x: q.x, y: q.y - 16 }, { tone: blue }); }
+      if (visible(q, 8)) { waypointPin(ctx, q.x, q.y); reserved.push(q); spots.push({ ...q, pin: true }); text(target.name ?? 'Your pin', { x: q.x, y: q.y - 16 }, { tone: blue }); }
     }
     if (player) {
       const q = project(player);
@@ -694,6 +712,7 @@ export function createMap(world) {
     G.audio?.ui?.('click');
     if (spot?.pin) return clearRoute();
     const scale = fullScale(view);
+    view.chosen = spot?.at ?? null;
     if (spot) route(spot.at.x, spot.at.z, spot.name);
     else route(view.x + (x - view.w / 2) / scale, view.z + (y - view.h / 2) / scale);
   }
@@ -704,8 +723,7 @@ export function createMap(world) {
   }
 
   function gamepad() {
-    for (const pad of navigator.getGamepads?.() ?? []) if (pad?.connected && pad.mapping === 'standard') return pad;
-    return null;
+    return G.input?.standard?.() ?? null;
   }
 
   function axes(names, native) {
@@ -739,14 +757,15 @@ export function createMap(world) {
     }
     const mx = axes(axisX, pad?.axes[0]), mz = axes(axisZ, pad?.axes[1]);
     if (focused !== canvas) {
-      const at = view.buttons.indexOf(focused);
+      const list = view.buttons.filter((b) => !b.hidden);
+      const at = list.indexOf(focused);
       const stick = Math.abs(mx) > Math.abs(mz) ? mx : mz;
       const dir = Math.abs(stick) > 0.55 ? Math.sign(stick) : 0;
       const stickStep = dir && (dir !== view.stickDir || now >= view.stickRepeat) ? dir : 0;
       if (stickStep) view.stickRepeat = now + (dir === view.stickDir ? 140 : 320);
       view.stickDir = dir;
       const step = (edge.has('right') || edge.has('down') ? 1 : 0) - (edge.has('left') || edge.has('up') ? 1 : 0) || stickStep;
-      if (step && at >= 0) view.buttons[(at + step + view.buttons.length) % view.buttons.length].focus();
+      if (step && at >= 0) list[(at + step + list.length) % list.length].focus();
       else if (edge.has('ok') && at >= 0) focused.click();
       return;
     }
@@ -778,7 +797,7 @@ export function createMap(world) {
     canvas.tabIndex = 0;
     canvas.style.touchAction = 'none';
     canvas.setAttribute('aria-label', 'Bursa city plan. Arrow keys pan. Plus or minus zooms. Enter sets a waypoint at the crosshair. Delete clears it.');
-    const note = el('div', 'bc-map-note', 'Drag or stick to pan · Scroll, pinch, +/− or right stick to zoom · Tap, Enter or Confirm to pin · Pad X switches map/tools.');
+    const note = el('div', 'bc-map-note', { pad: `Left stick moves the sheet, right stick zooms · ${G.input.label('ok')} sets a pin, once more takes it off · ${G.input.label('interact')} goes to the buttons.`, touch: 'Draw with one finger, zoom with two. Tap a place for the way there, tap it again to take the pin off.' }[G.input?.device] ?? 'Drag to move, wheel to zoom. Click a place for the way there, click it again to take the pin off.');
     const status = el('output', 'bc-map-status');
     status.setAttribute('aria-live', 'polite');
     note.append(' ', status);
@@ -804,6 +823,16 @@ export function createMap(world) {
     button(tools, 'Find player', () => { view.zoom = Math.max(2, view.zoom); centerPlayer(view); });
     button(tools, 'Set waypoint', () => pin(view));
     button(tools, 'Clear waypoint', clearRoute);
+    // For places one has been to before.
+    const cab = button(tools, '', () => {
+      const to = view.chosen;
+      if (!to) return;
+      if (parent) G.menu.close();
+      else close();
+      G.pause(false);
+      void ride({ ...to, name: to.label });
+    });
+    cab.hidden = true;
     if (!parent) button(tools, 'Close map', close);
     else {
       panel.addEventListener('focusin', ({ relatedTarget }) => {
@@ -814,11 +843,22 @@ export function createMap(world) {
         (tab ?? view.focus)?.focus({ preventScroll: true });
       });
     }
-    for (const [key, [label, , char]] of Object.entries(labels)) {
-      const b = button(legend, `${char} · ${label}`, () => {
+    const every = button(legend, 'All', () => {
+      const on = filters.size < Object.keys(labels).length;
+      for (const key of Object.keys(labels)) on ? filters.add(key) : filters.delete(key);
+      for (const b of legend.querySelectorAll('[data-category]')) b.setAttribute('aria-pressed', String(on));
+      keep();
+    });
+    every.className = 'bc-map-all';
+    for (const [key, [label, color, char]] of Object.entries(labels)) {
+      const b = button(legend, '', () => {
         if (filters.has(key)) filters.delete(key); else filters.add(key);
         b.setAttribute('aria-pressed', String(filters.has(key)));
+        keep();
       });
+      const badge = el('i', 'bc-map-badge', char);
+      badge.style.backgroundColor = tone(color);
+      b.append(badge, el('span', '', label));
       b.dataset.category = key;
       b.setAttribute('aria-pressed', String(filters.has(key)));
     }
@@ -828,7 +868,7 @@ export function createMap(world) {
       const key = event.key;
       if (key === 'Escape' && !parent) { event.preventDefault(); event.stopPropagation(); close(); return; }
       if (key === 'Tab' && !parent) {
-        const nodes = [...view.buttons, canvas];
+        const nodes = [...view.buttons.filter((b) => !b.hidden), canvas];
         const index = nodes.indexOf(document.activeElement);
         if ((event.shiftKey && index === 0) || (!event.shiftKey && index === nodes.length - 1)) {
           event.preventDefault(); nodes[event.shiftKey ? nodes.length - 1 : 0].focus();
@@ -875,8 +915,16 @@ export function createMap(world) {
           lastPaint = now;
         }
       }
-      const info = target ? `${target.name ?? 'Waypoint'} · ${progress ? `${metres(left(routeLine, progress))} by road` : 'no road route'}. Tap it again to take it off.` : 'No waypoint.';
-      if (status.textContent !== info) status.textContent = info;
+      const info = target ? `${target.name ?? 'Your pin'} · ${progress ? `${metres(left(routeLine, progress))} by road` : 'no road route'}${view.chosen?.shop ? ` · ${hoursOf(view.chosen.shop, G.shops.isOpen(view.chosen.shop))}` : ''}` : 'No waypoint.';
+      if (view.said !== info) status.textContent = view.said = info;
+      if (now - (view.asked ?? 0) > 400) {
+        view.asked = now;
+        const to = target && view.chosen;
+        const cost = to ? taxiTo(to) : null;
+        cab.hidden = !cost;
+        const say = cost ? `Taxi there · ${Math.round(cost.fare).toLocaleString('en-US')} TL` : '';
+        if (cab.said !== say) cab.textContent = cab.said = say;
+      }
       view.raf = requestAnimationFrame(tick);
     }
     view.raf = requestAnimationFrame(tick);

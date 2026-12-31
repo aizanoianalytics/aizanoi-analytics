@@ -17,7 +17,7 @@ const CARD = [
     ['change weapon', 'Mouse wheel'], ['weapon by number', '1 … 6'], ['new magazine', 'reload'],
   ]],
   ['Anywhere', [
-    ['map; click sets a pin', 'map'], ['phone: jobs, taxi, your car', 'phone'], ['photo mode', 'photo'], ['pause, City Book, settings', 'pause'],
+    ['nearest food, garage, station …', 'nearby'], ['map; click sets a pin', 'map'], ['phone: jobs, taxi, your car', 'phone'], ['photo mode', 'photo'], ['pause, City Book, settings', 'pause'],
     ['other character', 'switch'], ['this card', 'keys'],
   ]],
 ];
