@@ -6,7 +6,7 @@ import { LAYER } from '../gfx/textures.js';
 import { Mesher } from '../gfx/mesher.js';
 import { gridIndex } from '../gfx/far.js';
 import { releaseTexture } from '../gfx/release.js';
-import { along } from './data.js';
+import { SURF, along } from './data.js';
 import { Flags, ORDER } from './stream.js';
 import { inCity } from './bounds.js';
 import { buildOutskirts, inOutskirts, outerHeight } from './outskirts.js';
@@ -646,6 +646,37 @@ function paint(world, group) {
       const off = r.oneway ? -half + ((i + 0.5) * r.width) / lanes : r.width / 4;
       for (const back of [2, 26]) if (s1 - back > s0 + 8) arrow(r, s1 - back, off, turn);
     });
+  }
+  // Bays of the car parks: a line between any two places side by side, and one at either end of a row.
+  const lots = new Map();
+  const cell = (x, z) => Math.floor(x / 4) * 8192 + Math.floor(z / 4);
+  const yard = world.parked.filter(([x, z]) => [SURF.service, SURF.asphalt].includes(world.surface(x, z)) && !(world.nearestRoad(x, z, (r) => r.cls !== 'service')?.d < 4));
+  for (const p of yard) lots.get(cell(p[0], p[1]))?.push(p) ?? lots.set(cell(p[0], p[1]), [p]);
+  for (const p of yard) {
+    const [x, z, h] = p;
+    const [sh, ch] = [Math.sin(h), Math.cos(h)];
+    /** Metres to the next place on this side, none: 0. */
+    const next = (side) => {
+      for (let i = -1; i < 2; i++) for (let k = -1; k < 2; k++) for (const q of lots.get(cell(x, z) + i * 8192 + k) ?? []) {
+        const [dx, dz] = [q[0] - x, q[1] - z];
+        const across = (dx * ch - dz * sh) * side;
+        if (across > 2 && across < 3.4 && Math.abs(dx * sh + dz * ch) < 0.7 && Math.abs(Math.sin(q[2] - h)) < 0.12) return across;
+      }
+      return 0;
+    };
+    const [left, right] = [next(1), next(-1)];
+    if (!left && !right) continue;
+    for (const [side, d, own] of [[1, left, true], [-1, right, !right]]) {
+      if (!own) continue; // the neighbour paints it
+      const off = (side * (d || left || right)) / 2;
+      const at = (along, over) => {
+        const X = x + sh * along + ch * (off + over), Z = z + ch * along - sh * (off + over);
+        const ground = world.terrain(X, Z);
+        return [X, world.height(X, Z, ground + 0.4) + 0.018, Z];
+      };
+      const m = part(x, z);
+      for (const [from, to] of [[-2.4, 0], [0, 2.4]]) m.quad(at(from, -0.05), at(to, -0.05), at(to, 0.05), at(from, 0.05));
+    }
   }
   world.zebras = [];
   for (const [cx, cz] of world.crossings) {

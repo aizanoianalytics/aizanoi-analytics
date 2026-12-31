@@ -8,7 +8,7 @@ const REACH = 1.95;
 
 /** Which keys aim and fire at the wheel: the triggers of a pad are the pedals there. */
 export function hands(i) {
-  if (i.device === 'pad') return { aim: i.down('block'), fire: i.down('next') };
+  if (i.device === 'pad') return { aim: i.down('block'), fire: i.down('block') && i.down('next') };
   if (i.device === 'touch') return { aim: i.touch.held.has('next'), fire: i.touch.held.has('next') };
   return { aim: i.down('aim'), fire: i.down('attack') };
 }
@@ -58,7 +58,7 @@ export class DriveBy {
       const flags = (G.state.flags ??= {});
       if (!flags.tip_driveby) {
         flags.tip_driveby = true;
-        G.ui.help('The mouse aims, the keys go on driving. Tyres and engines give way.', 6);
+        G.ui.help({ pad: `The right stick aims, ${i.label('next')} fires. Tyres and engines give way.`, touch: 'Hold Fire: he aims at whoever is nearest to the middle of the view. Tyres and engines give way.' }[i.device] ?? 'The mouse aims, the keys go on driving. Tyres and engines give way.', 6);
       }
     }
     // The view stays where it is pointed as long as the gun is out.

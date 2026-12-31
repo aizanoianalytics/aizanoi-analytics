@@ -278,6 +278,12 @@ export class Input {
     const now = new Set();
     const ride = !!G.player?.vehicle;
     for (const a in PAD) if (PAD[a].some(on) && !(ride ? FOOT : RIDE).has(a)) now.add(a);
+    // At the wheel the triggers are pedals: the left shoulder leans out with the pistol, and as long as it does the right one fires.
+    if (ride && on(PAD.block[0]) && G.combat?.weapons?.pistol) {
+      now.add('block');
+      if (on(PAD.next[0])) now.add('next');
+      if (!on(PAD.handbrake[1])) now.delete('handbrake');
+    }
     const menu = G.mode !== 'play' || G.paused || G.phone?.shown || G.shops?.active || G.activities?.picker || G.activities?.run?.choosing || G.ui?.choosing;
     for (const a of now) if (!this.padDown.has(a) && !(menu && CROSS.includes(a))) this.fresh.add(a);
     const time = performance.now() / 1000;

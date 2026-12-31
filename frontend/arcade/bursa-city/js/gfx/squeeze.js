@@ -5,6 +5,8 @@
  * and a buffer on the card carries them over into the packed texture. No second set of files.
  *
  * Computers get BC7 in its mode 6 (one line of colours with 16 steps per block), telephones ASTC 4x4 with a line of 8 steps.
+ * Where the four channels have nothing to do with each other (slopes, roughness, height) one line stains them: such pictures
+ * may use mode 5 as well, block by block, with a line of 4 steps of its own for whichever channel strays most.
  * Written from the format descriptions (Khronos Data Format Specification, chapters BPTC and ASTC); the fit is the usual one:
  * main axis of the 16 colours, then the best ends for the steps chosen (least squares).
  */
@@ -16,7 +18,7 @@ void main(){ gl_Position = vec4(vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID ==
 const shader = (array, astc) => `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray; precision highp usampler2D;
 uniform ${array ? 'sampler2DArray' : 'sampler2D'} t; uniform ivec4 at; // width, height, level, layer
-uniform bool srgb; out uvec4 bits;
+uniform bool srgb, split; out uvec4 bits;
 #define N ${astc ? '3' : '4'}
 const float TOP = ${astc ? '7.' : '15.'};
 vec4 load(ivec2 p){
@@ -31,6 +33,52 @@ void put(uint v, int from, int n){
   out_[w] |= v << s;
   if (s + n > 32) out_[w + 1] |= v >> (32 - s);
 }
+${astc ? '' : /* glsl */ `
+vec4 turned(vec4 v, int r){ return r == 1 ? v.agbr : r == 2 ? v.rabg : r == 3 ? v.rgab : v; }
+/** Mode 5: what is left over after packing the block with channel r set apart (0: the fourth). Writes the bits when asked. */
+float five(vec4 c[16], int r, bool write){
+  vec4 s[16]; vec4 mid = vec4(0.); float lo = 255., hi = 0.;
+  for (int i = 0; i < 16; i++) { s[i] = turned(c[i], r); mid += s[i]; lo = min(lo, s[i].a); hi = max(hi, s[i].a); }
+  mid /= 16.;
+  mat3 cov = mat3(0.);
+  for (int i = 0; i < 16; i++) { vec3 d = s[i].rgb - mid.rgb; cov += outerProduct(d, d); }
+  vec3 dia = vec3(cov[0][0], cov[1][1], cov[2][2]);
+  float m = max(dia.x, max(dia.y, dia.z));
+  vec3 ax = m < 1e-3 ? vec3(.577) : dia.x == m ? cov[0] : dia.y == m ? cov[1] : cov[2];
+  for (int k = 0; k < 6; k++) { ax = cov * ax; ax /= max(length(ax), 1e-6); }
+  float a0 = 1e9, a1 = -1e9;
+  for (int i = 0; i < 16; i++) { float d = dot(s[i].rgb - mid.rgb, ax); a0 = min(a0, d); a1 = max(a1, d); }
+  vec4 e0 = vec4(clamp(mid.rgb + ax * a0, 0., 255.), lo), e1 = vec4(clamp(mid.rgb + ax * a1, 0., 255.), hi);
+  for (int k = 0; k < 3; k++) {
+    vec3 d = e1.rgb - e0.rgb; float l = max(dot(d, d), 1e-4), l4 = max(e1.a - e0.a, 1e-4);
+    vec2 aa = vec2(0.), ab = vec2(0.), bb = vec2(0.); vec4 ca = vec4(0.), cb = vec4(0.);
+    for (int i = 0; i < 16; i++) {
+      vec2 w = floor(clamp(vec2(dot(s[i].rgb - e0.rgb, d) / l, (s[i].a - e0.a) / l4), 0., 1.) * 3. + .5) / 3., u = 1. - w;
+      aa += u * u; ab += u * w; bb += w * w; ca += u.xxxy * s[i]; cb += w.xxxy * s[i];
+    }
+    vec2 det = aa * bb - ab * ab;
+    if (det.x > 1e-3) { e0.rgb = clamp((ca.rgb * bb.x - cb.rgb * ab.x) / det.x, 0., 255.); e1.rgb = clamp((cb.rgb * aa.x - ca.rgb * ab.x) / det.x, 0., 255.); }
+    if (det.y > 1e-3) { e0.a = clamp((ca.a * bb.y - cb.a * ab.y) / det.y, 0., 255.); e1.a = clamp((cb.a * aa.y - ca.a * ab.y) / det.y, 0., 255.); }
+  }
+  uvec4 q0 = uvec4(vec4(e0.rgb * 127. / 255., e0.a) + .5), q1 = uvec4(vec4(e1.rgb * 127. / 255., e1.a) + .5);
+  vec4 f0 = vec4(vec3((q0.rgb << 1u) | (q0.rgb >> 6u)), q0.a), f1 = vec4(vec3((q1.rgb << 1u) | (q1.rgb >> 6u)), q1.a), d = f1 - f0;
+  float l = max(dot(d.rgb, d.rgb), 1e-4), left = 0.; uvec2 w[16];
+  for (int i = 0; i < 16; i++) {
+    float t4 = abs(d.a) < 1e-3 ? 0. : (s[i].a - f0.a) / d.a;
+    w[i] = uvec2(clamp(vec2(dot(s[i].rgb - f0.rgb, d.rgb) / l, t4), 0., 1.) * 3. + .5);
+    vec4 x = f0 + d * (vec4(uvec4(w[i].xxxy)) * 21.33) / 64. - s[i];
+    left += dot(x, x);
+  }
+  if (!write) return left;
+  if (w[0].x > 1u) { uvec3 h = q0.rgb; q0.rgb = q1.rgb; q1.rgb = h; for (int i = 0; i < 16; i++) w[i].x = 3u - w[i].x; }
+  if (w[0].y > 1u) { uint h = q0.a; q0.a = q1.a; q1.a = h; for (int i = 0; i < 16; i++) w[i].y = 3u - w[i].y; }
+  out_ = uint[4](0u, 0u, 0u, 0u);
+  put(32u, 0, 6); put(uint(r), 6, 2);
+  put(q0.r, 8, 7); put(q1.r, 15, 7); put(q0.g, 22, 7); put(q1.g, 29, 7); put(q0.b, 36, 7); put(q1.b, 43, 7); put(q0.a, 50, 8); put(q1.a, 58, 8);
+  put(w[0].x, 66, 1); put(w[0].y, 97, 1);
+  for (int i = 1; i < 16; i++) { put(w[i].x, 65 + i * 2, 2); put(w[i].y, 96 + i * 2, 2); }
+  return left;
+}`}
 void main(){
   ivec2 o = ivec2(gl_FragCoord.xy) * 4;
   vec4 c[16]; vec4 mid = vec4(0.), lo = vec4(255.), hi = vec4(0.);
@@ -87,7 +135,13 @@ ${astc ? /* glsl */ `
   put(q0.r, 7, 7); put(q1.r, 14, 7); put(q0.g, 21, 7); put(q1.g, 28, 7); put(q0.b, 35, 7); put(q1.b, 42, 7); put(q0.a, 49, 7); put(q1.a, 56, 7);
   put(p0, 63, 1); put(p1, 64, 1);
   put(w[0], 65, 3);
-  for (int i = 1; i < 16; i++) put(w[i], 64 + i * 4, 4);`}
+  for (int i = 1; i < 16; i++) put(w[i], 64 + i * 4, 4);
+  if (split) {
+    float left = 0.; int best = -1;
+    for (int i = 0; i < 16; i++) { uint k = w[i]; vec4 a = vec4(q0 * 2u + p0), b = vec4(q1 * 2u + p1); vec4 x = mix(a, b, float(k) / 15.) - c[i]; left += dot(x, x); }
+    for (int r = 0; r < 4; r++) { float e = five(c, r, false); if (e < left) { left = e; best = r; } }
+    if (best >= 0) five(c, best, true);
+  }`}
   bits = uvec4(out_[0], out_[1], out_[2], out_[3]);
 }`;
 
@@ -128,13 +182,13 @@ export class Squeeze {
       }
       gl.linkProgram(p);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'no packing shader');
-      return { p, ...Object.fromEntries(['t', 'at', 'srgb'].map((n) => [n, gl.getUniformLocation(p, n)])) };
+      return { p, ...Object.fromEntries(['t', 'at', 'srgb', 'split'].map((n) => [n, gl.getUniformLocation(p, n)])) };
     })());
   }
 
   /** Packs `t` if the card and the picture allow it; true when it did. The page must not change the texture afterwards.
-   *  `opaque`: its fourth channel means nothing. */
-  pack(t, { opaque = false } = {}) {
+   *  `opaque`: its fourth channel means nothing; `split`: its channels have little to do with each other. */
+  pack(t, { opaque = false, split = false } = {}) {
     const { gl, renderer, format: f } = this;
     if (!f || (f.astc && !opaque)) return false;
     const array = !!t.isDataArrayTexture;
@@ -170,6 +224,7 @@ export class Squeeze {
     gl.bindVertexArray(this.vao);
     gl.uniform1i(at.t, 0);
     gl.uniform1i(at.srgb, srgb ? 1 : 0);
+    gl.uniform1i(at.split, split ? 1 : 0);
     for (const c of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE, gl.SCISSOR_TEST, gl.SAMPLE_ALPHA_TO_COVERAGE, gl.POLYGON_OFFSET_FILL, gl.STENCIL_TEST]) gl.disable(c);
     gl.colorMask(true, true, true, true);
     let sum = 0;

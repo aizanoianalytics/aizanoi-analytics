@@ -1,4 +1,4 @@
-import { G, clamp, money } from '../core/g.js';
+import { G, clamp, money, pick } from '../core/g.js';
 import { policeOf } from '../core/comfort.js';
 import { along, SURF } from '../world/data.js';
 import { signalState } from '../world/dressing.js';
@@ -7,6 +7,9 @@ import { inCity } from '../world/bounds.js';
 import { CALL, CALLOUT, CRIMES, FORGET, HOT, LIGHT_BUMP, PATIENCE, SPAWN, STARS, TIP, TIPS, TRAFFIC, WARM, arrestSeconds, arrestTick, breath, carsFor, chaseSpeed, confiscated, dropAfter, fineFor, compass, hidingPace, hue, looksAt, officerPace, reinforce, report, searchSpeed, sightRange } from './law.js';
 import { HeliLook } from '../veh/heli.js';
 
+/** What comes of an offence that lights no star yet, in turn: only the first one is told how it works. */
+const LET_OFF = ['Once more soon and the police will come.', 'A patrol has been told to look out.', 'Somebody wrote it down.', 'The officer sighs and turns a page.'];
+const CALLERS = ['Police? I need to report something.', 'Hello, police? You have to see this.', 'Yes, police, please. He is still here!', 'Police? No, I will not hold the line.', 'Good day, I would like to complain about somebody.'];
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const live = (p) => p?.pos && !p.gone && (p.health ?? 100) > 0;
 const point = (p) => p.vehicle?.pos ?? p.pos;
@@ -98,7 +101,7 @@ export class Police {
     const now = report(old, this.heat, kind, policeOf(G.settings).weight);
     if (now.level > old) this.set(now.level);
     this.heat = now.heat;
-    if (!this.level) this.scold(`${why} reported. Once more and the police will come for you.`);
+    if (!this.level) this.scold(`${why} reported. ${LET_OFF[(this.letOff = (this.letOff ?? -1) + 1) % LET_OFF.length]}`);
     if (this.level > old) G.ui?.notify?.(why, { title: 'Police dispatch', icon: '!', seconds: 3 });
   }
 
@@ -283,8 +286,12 @@ export class Police {
     this.calls.push({ kind, caller, left: CALL, health: caller.health, at: { x: at.x, z: at.z } });
     caller.lookAt?.(p);
     caller.play?.('phone', { loop: true });
-    caller.say?.('Police? I need to report something.');
-    G.ui?.notify?.('A witness is calling the police.', { seconds: 3 });
+    caller.say?.(pick(CALLERS));
+    // The words above the street say it as well: the box only now and then.
+    if (this.clock > (this.boxed ?? 0)) {
+      this.boxed = this.clock + 90;
+      G.ui?.notify?.('A witness is calling the police.', { seconds: 3 });
+    }
     return true;
   }
 
