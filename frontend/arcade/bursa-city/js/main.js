@@ -1,7 +1,7 @@
 /** Starts the game and runs the frame loop. */
-import './core/quick.js';
 import * as THREE from './vendor/three.module.min.js';
 import { G, clamp, damp } from './core/g.js';
+import { quicken } from './core/quick.js';
 import { Input } from './core/input.js';
 import { Camera } from './core/camera.js';
 import './gfx/shading.js';
@@ -120,6 +120,7 @@ async function boot() {
   G.post = new Post();
   G.marker = marker;
   G.pointer = pointer;
+  quicken();
   await step(0.94, 'Putting the kettle on');
   people(world);
   addEventListener('resize', () => {

@@ -106,7 +106,11 @@ export class City {
     // From here on everything stands where it stands: what was only needed to find the places goes.
     world.settle();
     world.facades.settle();
-    for (const g of G.scene.children) if (STILL.has(g.name)) releaseTree(g);
+    for (const g of G.scene.children) if (STILL.has(g.name)) {
+      releaseTree(g);
+      // Thousands of tiles that lie where their numbers say: nobody needs to ask them every picture whether they have moved.
+      if (g.name !== 'landmarks') g.updateMatrixWorld = () => {};
+    }
     for (const u of [U.uLampMap, U.uHeadMap, U.uHeightMap]) releaseTexture(u.value, { exact: true });
     painted();
     progress(1);

@@ -152,8 +152,9 @@ function walls(facades, tileOf, world, group) {
     for (const w of list) {
       if (w.parapet) parapet(part, w.b);
       else wall(part, w);
-      if (++n % 150 === 0) yield;
+      if (++n % 100 === 0) yield;
     }
+    yield;
     if (list.length) return [add(group, part.build(), mat)];
     return [];
   };
@@ -456,7 +457,7 @@ function roofs(world, tileOf, group) {
     let n = 0;
     for (const [b, o] of list) {
       roof(p, b, dv, o);
-      if (++n % 25 === 0) yield;
+      if (++n % 8 === 0) yield;
     }
     if (!p.lay.n) return [];
     const g = new THREE.BufferGeometry();
