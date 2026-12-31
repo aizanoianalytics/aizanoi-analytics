@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G } from '../core/g.js';
 import { releaseGeometry } from '../gfx/release.js';
+import { showed } from '../gfx/seen.js';
 
 export const detail = () => ({ lowest: 0.5, low: 0.65, medium: 0.85, high: 1, ultra: 1.4 }[G.settings.quality] ?? 1);
 
@@ -85,6 +86,7 @@ export class Stream {
     if (on === t.on) return;
     t.on = on;
     for (const m of t.meshes) m.visible = on;
+    showed();
     t.shown?.(on);
   }
 

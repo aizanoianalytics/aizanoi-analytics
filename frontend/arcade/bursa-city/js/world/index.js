@@ -19,9 +19,10 @@ import { dressUp } from './sights.js';
 import { buildMaps } from '../gfx/maps.js';
 import { loadTextures } from '../gfx/textures.js';
 import { Field } from '../gfx/field.js';
-import { buildHorizon } from '../gfx/seen.js';
+import { buildHorizon, hall, showed } from '../gfx/seen.js';
 import { Stream, detail } from './stream.js';
 import { Far } from '../gfx/far.js';
+import { still } from '../gfx/moved.js';
 import { releaseTexture, releaseTree } from '../gfx/release.js';
 import { U } from '../gfx/shading.js';
 
@@ -112,7 +113,12 @@ export class City {
     for (const g of G.scene.children) if (STILL.has(g.name)) {
       releaseTree(g);
       // Thousands of tiles that lie where their numbers say: nobody needs to ask them every picture whether they have moved.
-      if (g.name !== 'landmarks') g.updateMatrixWorld = () => {};
+      if (g.name !== 'landmarks') {
+        g.updateMatrixWorld = still;
+        hall(g);
+      }
+      // A big wheel, a carousel, a barrier: whatever else stands there is asked now and then whether it has begun to move.
+      else g.userData.seldom = true;
     }
     for (const u of [U.uLampMap, U.uHeadMap, U.uHeightMap]) releaseTexture(u.value, { exact: true });
     painted();
@@ -137,7 +143,7 @@ export class City {
       dressUp(G.sky.date);
       tuneTrees();
       const k = detail();
-      G.far.update(eye.x, eye.z, U.uFogA.value.w);
+      if (G.far.update(eye.x, eye.z, U.uFogA.value.w)) showed();
       // Each is asked again once one has come far enough for the answer to change.
       this.way += this.eye.distanceTo(eye);
       this.eye.copy(eye);
@@ -152,6 +158,7 @@ export class City {
           continue;
         }
         const spare = u.box.clampPoint(eye, near).distanceTo(eye) - u.range * k;
+        if (m.visible !== spare < 0) showed();
         m.visible = spare < 0;
         u.due = this.way + Math.abs(spare);
         if (u.due < this.due) this.due = u.due;

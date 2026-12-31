@@ -59,14 +59,19 @@ export class Far {
     this.sheets.push({ mesh, x0, z0, x1, z1, level, cover });
   }
 
+  /** True when a sheet came or went. */
   update(x, z, density) {
     const end = hazed(density);
+    let changed = false;
     for (const s of this.sheets) {
       const d = Math.hypot(Math.max(s.x0 - x, 0, x - s.x1), Math.max(s.z0 - z, 0, z - s.z1));
       const { drawRange } = s.mesh.geometry;
       const [start, count] = s.level(d);
-      s.mesh.visible = d < end && count > 0 && !s.cover();
+      const on = d < end && count > 0 && !s.cover();
+      if (on !== s.mesh.visible) changed = true;
+      s.mesh.visible = on;
       if (drawRange.start !== start || drawRange.count !== count) s.mesh.geometry.setDrawRange(start, count);
     }
+    return changed;
   }
 }

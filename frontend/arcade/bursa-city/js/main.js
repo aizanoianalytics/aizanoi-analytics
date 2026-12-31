@@ -9,6 +9,7 @@ import { Sky } from './gfx/sky.js';
 import { Post } from './gfx/post.js';
 import { firstQuality } from './gfx/tempo.js';
 import { marker, pointer, updateMarkers } from './gfx/marker.js';
+import { inTurn, onlyMoved } from './gfx/moved.js';
 import { updateRoadline } from './gfx/roadline.js';
 import { City } from './world/index.js';
 import { Models } from './veh/models.js';
@@ -104,7 +105,8 @@ async function boot() {
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  G.scene = new THREE.Scene();
+  renderer.setOpaqueSort(inTurn);
+  G.scene = onlyMoved(new THREE.Scene());
   G.camera = new THREE.PerspectiveCamera(G.settings.fov, innerWidth / innerHeight, 0.15, 7000);
   G.scene.add(G.camera);
   G.sky = new Sky();
@@ -315,7 +317,9 @@ function rules() {
     if (G.field) G.field.dirty = true;
     if (drawn === (drawn = picture())) return;
     G.post.resize();
-    G.sky.setShadows();
+    if (G.settings.quality !== 'lowest' || G.post.lowered) return G.sky.setShadows();
+    // Without shadows and reflections every shader is another one: the old light stays until they are there.
+    void G.post.lowest().then(() => G.sky.setShadows());
   });
   addEventListener('pagehide', () => quiet() && G.save(0));
   G.on('wantPause', () => {
