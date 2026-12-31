@@ -12,10 +12,10 @@ const weather = ['clear', 'fair', 'overcast', 'drizzle', 'rain', 'storm', 'fog',
 const quality = ['lowest', 'low', 'medium', 'high', 'ultra'];
 const defaults = {
   quality: 'high', shadows: true, scale: 1, fov: 65, sens: 1, invertY: false,
-  master: 1, music: 0.7, sfx: 0.9, radio: 0.7, voices: 1,
+  master: 1, music: 0.7, sfx: 0.9, engine: 0.9, ambience: 0.9, voices: 0.9, radio: 0.7, speaker: 'auto',
   subtitles: true, blood: false, roadline: true, aimhelp: false, touch: 'auto',
 };
-const volumes = ['master', 'music', 'sfx', 'radio', 'voices'];
+const volumes = ['master', 'music', 'sfx', 'engine', 'ambience', 'voices', 'radio'];
 const number = (value, low = 0, high = Number.MAX_SAFE_INTEGER) =>
   Number.isFinite(value) && value >= low && value <= high;
 const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -51,6 +51,7 @@ function settingsFrom(value) {
   if (number(saved.scale, 0.25, 3)) settings.scale = saved.scale;
   if (number(saved.fov, 30, 120)) settings.fov = saved.fov;
   if (number(saved.sens, 0.05, 10)) settings.sens = saved.sens;
+  if (['auto', 'phone', 'full'].includes(saved.speaker)) settings.speaker = saved.speaker;
   if (['auto', 'on', 'off', true, false].includes(saved.touch)) settings.touch = saved.touch;
   const volume = {};
   for (const name of volumes) {

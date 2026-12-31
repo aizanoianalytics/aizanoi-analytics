@@ -57,6 +57,8 @@ export class RailFleet {
   }
 
   drop(r) {
+    r.roll?.stop?.(0.6);
+    r.roll = null;
     r.views.forEach((v) => v?.dispose());
     r.views = [];
   }
@@ -126,14 +128,15 @@ export class RailFleet {
       train.horn = G.time + 2.4;
       G.audio.play('horn_bus', { at: train.cars[0], volume: 0.9 });
     }
+    // One loop for as long as the wheels turn: duller and slower as the train comes to rest.
     const speed = state.v / PEAK;
-    const volume = (mine ? 0.3 : 0.58) * Math.min(1, 0.25 + speed);
-    if (train.roll?.active) train.roll.set({ at: p, volume: state.v > 0.4 ? volume : 0 });
-    // The recording is 4.6 s long; the next one comes in while the last fades.
-    if (state.v < 2 || d > 160 || G.time < (train.rolls ?? 0)) return;
-    const rate = 0.75 + 0.35 * speed;
-    train.rolls = G.time + 3.5 / rate;
-    train.roll = G.audio.play('metro_pass', { at: p, volume, rate, priority: 1.5 });
+    if (state.v < 0.4 || d > 170) {
+      train.roll?.stop(0.5);
+      train.roll = null;
+      return;
+    }
+    if (!train.roll?.active) train.roll = G.audio.play('metro_roll', { at: p, loop: true, offset: true, volume: 0, priority: 1.5, attack: 0.3 });
+    train.roll.set({ at: p, volume: (mine ? 1.1 : 1) * Math.min(1, 0.15 + 1.1 * speed), rate: 0.72 + 0.42 * speed, cut: 700 + 5200 * speed });
   }
 
   contactsAt(train, car, ridden, dt) {

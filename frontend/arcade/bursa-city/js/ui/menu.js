@@ -7,7 +7,7 @@ const tabs = ['Map', 'City Book', 'Brief', 'Stats', 'Settings', 'Save/Load', 'Co
 const actions = 'forward back left right sprint jump interact enter attack aim block crouch handbrake kick horn lights radio phone photo keys map camera switch pause up down ok cancel'.split(' ');
 const labels = {
   quality: 'Graphics quality', scale: 'Render scale', fov: 'Field of view', sens: 'Look sensitivity',
-  invertY: 'Invert vertical look', sfx: 'Sound effects', master: 'Master volume', voices: 'Voice volume',
+  invertY: 'Invert vertical look', sfx: 'Sound effects', master: 'Master volume', voices: 'Voices of people', engine: 'Engine volume', ambience: 'City ambience', speaker: 'Sound made for',
   radio: 'Radio volume', music: 'Music volume', touch: 'Touch controls', blood: 'Show blood', roadline: 'Route arrows on the road',
   next: 'Next weapon', kick: 'Kick', photo: 'Photo mode', keys: 'All keys on one card', aimhelp: 'Aim assist with the mouse', walk: 'Walk slowly (on / off)', crouch: 'Crouch / look behind at the wheel', block: 'Guard', camera: 'Camera distance / seat',
   enter: 'Enter / exit vehicle', switch: 'Switch character', ok: 'Confirm', cancel: 'Back / cancel',
@@ -15,6 +15,7 @@ const labels = {
 const settingChoices = {
   quality: ['lowest', 'low', 'medium', 'high', 'ultra'],
   touch: ['auto', 'on', 'off'],
+  speaker: ['auto', 'full', 'phone'],
 };
 const keyNames = {
   Mouse0: 'Left mouse', Mouse1: 'Middle mouse', Mouse2: 'Right mouse', ShiftLeft: 'Shift', ShiftRight: 'Right Shift', ControlLeft: 'Ctrl', ControlRight: 'Right Ctrl',
@@ -23,7 +24,7 @@ const keyNames = {
 const volumeRange = [0, 1, 0.05];
 const settingRanges = {
   scale: [0.5, 2, 0.05], fov: [45, 100, 1], sens: [0.1, 4, 0.05],
-  master: volumeRange, music: volumeRange, sfx: volumeRange, radio: volumeRange, voices: volumeRange,
+  master: volumeRange, music: volumeRange, sfx: volumeRange, radio: volumeRange, voices: volumeRange, engine: volumeRange, ambience: volumeRange,
 };
 const facts = [
   // docs/research/r5-today-transport.md §1–3, 9.

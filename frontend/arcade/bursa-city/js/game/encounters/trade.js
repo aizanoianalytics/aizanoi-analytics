@@ -158,7 +158,7 @@ const queue = {
       next = G.time + rnd(5, 8);
       const p = line.shift();
       p.play('interact', { loop: false, full: false });
-      G.audio?.play?.('door_open', { at: p.pos, volume: 0.25 });
+      G.audio?.play?.('house_door_open', { at: p.pos, volume: 0.4 });
       void p.wait(1.2).then(() => {
         if (p.gone || s.over) return;
         p.body.held = { kind: 'shopping_bag', hand: 'right' };

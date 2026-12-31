@@ -3,10 +3,14 @@ import { Music } from './music.js';
 import { Engines, engineClass } from './engine-sound.js';
 import { Ambience } from './ambience.js';
 import { Radio } from './radio.js';
+import { Space } from './space.js';
+import { StreetMusic } from './street-music.js';
+import { fall, stepBack } from './room.js';
+import { loadBand } from './music/band.js';
 
 const bank = new URL('../../data/sfx/', import.meta.url);
 const fade = 0.012;
-const cap = 40;
+const cap = 44;
 const stopless = { stop() {}, set() {}, active: false };
 const surfaces = ['asphalt', 'paved', 'grass', 'gravel', 'snow', 'tile'];
 const ui = ['click', 'back', 'move', 'ok', 'error', 'cash', 'message', 'win', 'lose'];
@@ -30,6 +34,11 @@ const recipes = {
   land: [...hit(86, 0.24, 0.95), h(680, 260, 0.14, 0.45, 0.01)],
   door_open: [...tap(720), h(1100, 520, 0.16, 0.42, 0.04), s(165, 110, 0.14, 0.35, 0.05)],
   door_close: [...hit(92, 0.22, 1.0), ...tap(860), h(1400, 580, 0.09, 0.5, 0.015)],
+  // The doors of houses, shops and tea rooms; those of cars are recordings.
+  house_door_open: [...tap(520), h(700, 380, 0.2, 0.3, 0.05), s(130, 95, 0.12, 0.25, 0.06)],
+  house_door_close: [...hit(78, 0.24, 0.9), ...tap(560)],
+  gear_shift: [...tap(420), s(120, 84, 0.06, 0.5, 0.01), ...hit(160, 0.05, 0.35, 0.07)],
+  scrape: [h(1500, 700, 0.8, 0.5, 0), h(3200, 1800, 0.6, 0.25, 0.02)],
   car_start: [r(46, 52, 0.22, 0.65, 0), r(52, 56, 0.22, 0.7, 0.22), h(950, 520, 0.45, 0.55, 0), r(56, 84, 0.42, 0.9, 0.42), s(42, 30, 0.55, 0.6, 0.44)],
   // Realistic dual-tone automotive diaphragm horns (reed synthesis with bell formant).
   car_horn: [r(396, 395, 0.42, 0.85, 0), r(497, 495, 0.43, 0.72, 0.008), h(1600, 1200, 0.025, 0.22, 0)],
@@ -133,6 +142,8 @@ const recipes = {
   ball_bounce: [0, 0.62, 1.15, 1.6, 1.98, 2.3].flatMap((t, i) => [s(165, 105, 0.09, 0.8 - i * 0.1, t), h(540, 300, 0.05, 0.35 - i * 0.04, t)]),
   gutter_drip: [0, 0.71, 1.18, 2.02, 2.6, 3.41, 3.9].flatMap((t, i) => [s(1050 + 130 * (i % 4), 1500 + 130 * (i % 4), 0.05, 0.42, t), h(1500, 900, 0.02, 0.1, t)]),
   moped_far: [r(84, 116, 1.3, 0.5, 0), r(104, 90, 1.5, 0.5, 1.2)],
+  // The gas bottle lorry: its few notes over a horn loudspeaker, two streets away. The tune is our own.
+  gas_truck: [[523, 0], [659, 0.24], [784, 0.48], [659, 0.72], [880, 0.96], [784, 1.32], [587, 1.68], [698, 1.92], [659, 2.16], [523, 2.52]].flatMap(([f, t]) => [s(f, f, 0.42, 0.5, t), s(f * 2, f * 2, 0.3, 0.3, t), s(f * 3, f * 3, 0.16, 0.12, t)]),
   bicycle_bell: [...bell(2100, 0.25, 0), ...bell(2100, 0.3, 0.16)],
   drill: [r(138, 165, 0.95, 0.48, 0), h(2600, 1950, 0.96, 0.75, 0)],
   hammer: [0, 0.38, 0.74].flatMap((t) => [...hit(210, 0.18, 0.95, t), h(2400, 1200, 0.06, 0.5, t)]),
@@ -169,7 +180,9 @@ const textures = {
   crickets: [3900, 5100, 0.4], refrigerator: [100, 340, 0.12],
   tractor_idle: [45, 720, 0.16], tractor_pull: [60, 1180, 0.20],
   helicopter: [42, 420, 0.45],
-  siren: [620, 1480, 0.5], siren_ambulance: [680, 1180, 0.72],
+  // Rails under a carriage, for as long as it rolls.
+  metro_roll: [70, 900, 0.2],
+  siren: [620, 1480, 0.5], siren_yelp: [640, 1520, 0.5], siren_ambulance: [680, 1180, 0.72],
 };
 
 const alias = {
@@ -180,6 +193,10 @@ const alias = {
 
 const sections = (t, d) => Math.min(1, t / 0.005, (d - t) / 0.008);
 const family = (name) => /^(ui_|phone_ring|message|pickup|cash)/.test(name) ? 5 : /^(pistol|shotgun|siren|explosion|crash_big)/.test(name) ? 4 : 2;
+// What the houses throw back, and what of it makes everything else step aside for a moment: [how much, seconds].
+const LOUD = /^(pistol|shotgun|explosion|crash_|car_horn|horn_|thunder|glass|scrape|helicopter)/;
+const PUSH = { pistol: [0.5, 0.16], pistol_far: [0.15, 0.1], shotgun: [0.6, 0.22], explosion: [0.72, 0.9], crash_big: [0.6, 0.45], crash_medium: [0.35, 0.25], thunder_near: [0.3, 1.2] };
+const PEOPLE = /^(market|teahouse|playground)/;
 
 function step(name, variant) {
   const f = { asphalt: 1350, paved: 1950, grass: 2650, gravel: 3600, snow: 1050, tile: 3200 }[name.slice(5)];
@@ -231,7 +248,7 @@ function bake(ctx, name, variant) {
   const tex = textures[name];
   const layers = tex ? null : recipes[name] ?? step(name, variant);
   const alarm = name.startsWith('siren');
-  const dur = tex ? alarm ? (name === 'siren' ? 3.22 : 2.32) : 8.2 : Math.max(...layers.map(([t, d]) => t + d)) + 0.014;
+  const dur = tex ? alarm ? (name === 'siren' ? 3.22 : name === 'siren_yelp' ? 1.32 : 2.32) : 8.2 : Math.max(...layers.map(([t, d]) => t + d)) + 0.014;
   const data = new Float32Array(Math.ceil(dur * sr));
   const rnd = seeded([...name].reduce((n, c) => (n * 37 + c.charCodeAt(0)) | 0, variant + 1));
   if (tex) {
@@ -277,8 +294,8 @@ function bake(ctx, name, variant) {
       const drift = 0.5 + 0.22 * Math.sin(t * 0.77 + 0.4) + 0.16 * Math.sin(t * 1.31 + 2.1) + 0.12 * Math.sin(t * 2.19 + 4.3);
 
       if (alarm) {
-        const x = name === 'siren' ? t / 3.1 : t / 0.55;
-        const amp = name === 'siren'
+        const x = name === 'siren' ? t / 3.1 : name === 'siren_yelp' ? t / 0.3 : t / 0.55;
+        const amp = name !== 'siren_ambulance'
           ? 0.5 - 0.5 * Math.cos(TAU * x)
           : 0.5 + 0.5 * Math.tanh(7.5 * Math.sin(Math.PI * x));
         ph += TAU * (lo + (hi - lo) * amp) / sr;
@@ -481,13 +498,14 @@ export function glide(param, value, now, dur = 0.04) {
 // Balanced per-sound level trim: impactful shots/crashes, natural steps, clean UI, non-harsh sirens.
 const level = {
   whoosh: 0.08, static: 0.16,
-  pistol: 0.92, pistol_far: 0.8, shotgun: 1.0, explosion: 0.98,
-  crash_small: 0.65, crash_medium: 0.82, crash_big: 0.95, glass: 0.68,
+  pistol: 2.5, pistol_far: 1.3, shotgun: 2.3, explosion: 1.9, reload: 0.85, empty: 0.6,
+  crash_small: 0.8, crash_medium: 1.15, crash_big: 1.6, glass: 0.8, scrape: 0.7,
   car_horn: 0.92, horn_van: 0.58, horn_bus: 0.64, horn_scooter: 0.44,
-  siren: 0.34, siren_ambulance: 0.34,
-  tyre_roll: 0.92, tyre_paved: 0.95, tyre_gravel: 0.95, tyre_wet: 0.95, skid: 1.35,
+  siren: 0.4, siren_yelp: 0.36, siren_ambulance: 0.4, helicopter: 2.9,
+  door_open: 0.62, door_close: 0.95, gear_shift: 0.3, dogs: 0.8, cats: 0.55, crows: 0.6, seagulls: 0.6, hammer: 0.6, drill: 0.34, saw: 0.34, phone_ring: 0.32, phone_ring_2: 0.32, phone_ring_3: 0.32, shutter_roll: 0.45, bicycle_bell: 0.4, scops_owl: 0.55, gas_truck: 0.5,
+  tyre_roll: 0.92, tyre_paved: 0.95, tyre_gravel: 0.95, tyre_wet: 0.95, skid: 2.3,
   punch: 0.72, punch_heavy: 0.85, body_hit: 0.68, bat_hit: 0.78, block: 0.62,
-  metro_pass: 0.64, metro_doors: 0.54, metro_chime: 0.42,
+  metro_pass: 0.64, metro_roll: 0.95, metro_doors: 0.54, metro_chime: 0.42,
   thunder_near: 0.86, thunder_far: 0.62, cash: 0.48,
 };
 
@@ -535,12 +553,23 @@ export class Audio {
     this.gate = this.node(this.paused || document.hidden ? 0 : 1);
     this.mix = this.node();
     // Generous clean headroom with transparent compression (no hard waveshaper clipping).
-    this.headroom = this.node(0.82);
+    this.headroom = this.node(0.62);
     this.buses = {};
-    for (const name of ['music', 'radio', 'sfx', 'voices']) {
+    // Everything but music, radio and the menu can step aside for a shot or a crash.
+    this.aside = this.node();
+    this.aside.connect(this.master);
+    for (const name of ['music', 'radio', 'sfx', 'voices', 'ambience', 'engine']) {
       this.buses[name] = this.node();
-      this.buses[name].connect(this.master);
+      this.buses[name].connect(['ambience', 'engine', 'voices'].includes(name) ? this.aside : this.master);
     }
+    // What the surroundings answer (space.js): `live` for everyday sounds, `loud` for what rings through the street.
+    this.wet = this.node();
+    this.wet.connect(this.buses.sfx);
+    this.space = new Space(this);
+    this.live = this.node(0.22);
+    this.loud = this.node(0.85);
+    this.live.connect(this.space.input);
+    this.loud.connect(this.space.input);
     this.buses.ui = this.node();
     this.menuGate = this.node(document.hidden ? 0 : 1);
     this.buses.ui.connect(this.menuGate).connect(this.mix);
@@ -553,39 +582,59 @@ export class Audio {
       n.Q.value = 0.707;
       return n;
     };
+    // Glue first: slow, two to one, so that a shot keeps its edge. Then a wall for peaks, and a soft ceiling behind it.
     this.comp = ctx.createDynamicsCompressor();
-    this.comp.threshold.value = -12;
-    this.comp.knee.value = 18;
-    this.comp.ratio.value = 4.2;
-    this.comp.attack.value = 0.003;
-    this.comp.release.value = 0.15;
-    // Gentle soft safety ceiling above 0.72 so normal play stays 100% linear while 30-voice stress stays < -1 dBFS.
+    this.comp.threshold.value = -20;
+    this.comp.knee.value = 14;
+    this.comp.ratio.value = 1.8;
+    this.comp.attack.value = 0.018;
+    this.comp.release.value = 0.24;
+    this.wallComp = ctx.createDynamicsCompressor();
+    this.wallComp.threshold.value = -7;
+    this.wallComp.knee.value = 3;
+    this.wallComp.ratio.value = 16;
+    this.wallComp.attack.value = 0.0015;
+    this.wallComp.release.value = 0.11;
     this.guard = ctx.createWaveShaper();
-    this.guard.oversample = '4x';
+    this.guard.oversample = '2x';
     this.guard.curve = Float32Array.from({ length: 8193 }, (_, i) => {
       const x = i / 4096 - 1;
       const a = Math.abs(x);
-      return Math.sign(x) * (a < 0.68 ? a : 0.68 + 0.16 * Math.tanh((a - 0.68) / 0.16));
+      return Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.18 * Math.tanh((a - 0.7) / 0.18));
     });
     this.master.connect(this.gate).connect(this.mix);
-    this.mix.connect(highpass(24)).connect(this.headroom)
-      .connect(this.comp).connect(this.guard).connect(this.node(0.86)).connect(ctx.destination);
+    const trimmed = this.mix.connect(highpass(24)).connect(this.headroom);
+    // A telephone cannot play an engine's lowest tones: it gets their overtones instead, and no bass to rattle with.
+    this.full = this.node(1);
+    this.small = this.node(0);
+    trimmed.connect(this.full).connect(this.comp);
+    const thin = highpass(190), under = ctx.createBiquadFilter(), over = ctx.createWaveShaper(), band = ctx.createBiquadFilter(), top = highpass(170);
+    under.type = band.type = 'lowpass';
+    under.frequency.value = 170;
+    band.frequency.value = 900;
+    over.curve = Float32Array.from({ length: 1025 }, (_, i) => { const x = i / 512 - 1; return Math.tanh(3.2 * x) * 0.55 + (Math.abs(x) - 0.25) * 0.35; });
+    over.oversample = '2x';
+    this.trimmed = trimmed;
+    this.small.connect(thin).connect(this.comp);
+    this.small.connect(under).connect(over).connect(band).connect(top).connect(this.comp);
+    this.comp.connect(this.wallComp).connect(this.guard).connect(this.node(0.94)).connect(ctx.destination);
     this.music = this.makeMusic(this.duck.music);
     this.radio = new Radio(this);
     this.engines = new Engines(this);
     this.ambience = new Ambience(this);
+    this.streetMusic = new StreetMusic(this);
     this.duckUntil = 0;
     this.ducking = false;
     this.setVolumes(true);
   }
 
   makeMusic(dest) {
-    const music = new Music(this.ctx, dest);
-    const s = music.synth;
-    s.comp.disconnect(s.limiter);
-    s.limiter.disconnect(s.out);
-    s.comp.connect(s.out);
-    return music;
+    return new Music(this.ctx, dest);
+  }
+
+  /** The two worklets: the band and the engines. The game sounds without them, too, only plainer. */
+  ready() {
+    return this.worklets ??= Promise.all([loadBand(this.ctx), this.engines.load()]);
   }
 
   load() {
@@ -595,6 +644,9 @@ export class Audio {
       const rows = await res.json();
       const byName = new Map();
       const jobs = rows.filter((r) => r.license === 'CC0' && /^[\w-]+\.m4a$/.test(r.file));
+      // What everybody hears in the first minute comes first; thunder can wait.
+      const first = /^(ui_|step_|door_|car_door|road|sparrows|tyre_roll|wind|punch|crash_)/;
+      jobs.sort((a, b) => first.test(b.file) - first.test(a.file));
       let next = 0;
       await Promise.all(Array.from({ length: 5 }, async () => {
         while (next < jobs.length) {
@@ -632,7 +684,15 @@ export class Audio {
     if (document.hidden || this.disposed) return false;
     this.unlocked = true;
     this.gestures?.splice(0).forEach((off) => off());
+    void this.ready();
     void this.load().catch((err) => console.warn(err));
+    // A phone call or another app takes the sound away on iOS; the next touch brings it back.
+    ctx.onstatechange = () => {
+      if (ctx.state === 'running' || ctx.state === 'closed' || this.paused || document.hidden) return;
+      void ctx.resume().catch(() => {});
+      const again = () => { if (!this.paused && ctx.state !== 'closed') void ctx.resume().catch(() => {}); };
+      for (const type of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(type, again, { capture: true, once: true });
+    };
     if (this.nextTheme !== undefined) this.music.theme(this.nextTheme);
     this.sync();
     return true;
@@ -646,13 +706,37 @@ export class Audio {
     const master = curve(G.settings?.master ?? 1);
     const sfx = curve(G.settings?.sfx ?? 0.78);
     // Keep music & radio slightly below SFX/voices so music never buries gameplay or speech.
-    const busTrim = { master: 1, sfx: 1.05, voices: 1.15, ui: 1.42, music: 0.46, radio: 0.62 };
+    const busTrim = { master: 1, sfx: 1.05, voices: 1.05, ambience: 1.05, engine: 1.05, ui: 0.75, music: 1.5, radio: 2.1 };
     for (const [name, node] of Object.entries({ master: this.master, ...this.buses })) {
       const base = name === 'ui' ? master * sfx : name === 'master' ? master : curve(G.settings?.[name] ?? 0.78);
       const v = base * (busTrim[name] ?? 1);
       if (instant === true) node.gain.value = v;
       else glide(node.gain, v, t, 0.065);
     }
+    const small = this.smallSpeaker() ? 1 : 0;
+    if (small && !this.phone) this.trimmed.connect(this.small); // Three filters and a shaper that nobody else has to pay for.
+    this.phone ||= !!small;
+    for (const [node, v] of [[this.full, 1 - small], [this.small, small * 0.62]]) {
+      if (instant === true) node.gain.value = v;
+      else glide(node.gain, v, t, 0.1);
+    }
+  }
+
+  /** Left to itself: a touch screen the size of a hand plays through a speaker the size of a fingernail. */
+  smallSpeaker() {
+    const want = G.settings?.speaker ?? 'auto';
+    if (want !== 'auto') return want === 'phone';
+    return !!globalThis.matchMedia?.('(pointer: coarse)').matches && Math.min(globalThis.screen?.width ?? 9999, globalThis.screen?.height ?? 9999) < 520;
+  }
+
+  /** Room for something loud: city, engines and people step back for a moment, music and radio a little less. */
+  push(deep, seconds) {
+    const t = this.ctx.currentTime;
+    if (t < (this.pushed ?? 0) && deep <= (this.pushDeep ?? 0)) return;
+    this.pushed = t + seconds;
+    this.pushDeep = deep;
+    const step = (p, v, back) => { p.cancelScheduledValues(t); p.setTargetAtTime(v, t, 0.012); p.setTargetAtTime(back, t + seconds, 0.22); };
+    step(this.aside.gain, 1 - deep, 1);
   }
 
   sync() {
@@ -684,14 +768,20 @@ export class Audio {
     this.sync();
   }
 
+  /** Somebody speaks: music and radio step back, as far as it matters. */
   talk(e) {
     if (!this.duck) return;
     const seconds = clamp(e?.seconds ?? (e?.text ? 1.15 + e.text.length * 0.055 : 3), 0.7, 15);
     const t = this.ctx.currentTime;
+    const at = e?.who?.pos, me = G.player?.pos;
+    const story = !e?.who || e.who === G.player || !!G.missions?.active;
+    const deep = stepBack({ story, distance: at && me ? Math.hypot(at.x - me.x, at.z - me.z) : 0 });
+    if (deep === 1) return;
+    if (this.ducking && t < this.duckUntil && deep > this.duckDeep) return;
     this.duckUntil = Math.max(this.duckUntil, t + seconds);
+    this.duckDeep = deep;
     this.ducking = true;
-    // Deep clean duck (-15 dB) so music/radio never drowns out speech.
-    for (const n of Object.values(this.duck)) glide(n.gain, 0.18, t, 0.085);
+    for (const n of Object.values(this.duck)) glide(n.gain, deep, t, 0.085);
   }
 
   theme(name) {
@@ -732,7 +822,7 @@ export class Audio {
     return {
       d,
       pan: clamp((-Math.cos(h) * dx + Math.sin(h) * dz) / Math.max(2, d), -1, 1),
-      gain: 1 / (1 + (d / 10) ** 1.65),
+      gain: fall(d),
       cut: 520 + 16200 / (1 + (d / 16) ** 1.55),
     };
   }
@@ -765,10 +855,12 @@ export class Audio {
     lp.type = 'lowpass';
     lp.Q.value = 0.5;
     const pan = ctx.createStereoPanner();
-    const bus = o.bus === 'radio' ? this.duck.radio : this.buses[o.bus] ?? this.buses.sfx;
+    const bus = o.bus === 'radio' ? this.duck.radio : this.buses[o.bus ?? o.group] ?? this.buses.sfx;
     g.connect(vol).connect(distance).connect(lp).connect(pan).connect(bus);
+    // Beds and the menu have no place in the street; everything else gets its answer from the houses.
+    if (o.loud || (o.bus !== 'ui' && o.bus !== 'radio' && o.group !== 'ambience' && o.bus !== 'ambience')) pan.connect(o.loud ? this.loud : this.live);
     const nodes = [g, vol, distance, lp, pan];
-    const v = { at, priority, atTime: start, end: Infinity, active: true, stopping: false, swap: false, ui: o.bus === 'ui' };
+    const v = { at, priority, atTime: start, end: Infinity, active: true, stopping: false, swap: false, ui: o.bus === 'ui', near: !at || o.near };
     const position = (instant) => {
       const p = this.spatial(v.at);
       const t = ctx.currentTime;
@@ -776,8 +868,9 @@ export class Audio {
       const ownVeh = muffled && o.vehicle && o.vehicle === G.player?.vehicle;
       const cabGain = muffled ? (ownVeh ? 0.46 : 0.36) : 1;
       const cabCut = muffled ? (ownVeh ? 1350 : 1050) : 22000;
-      const gain = p.gain * cabGain;
-      const cut = clamp(Math.min(p.cut, o.cut ?? 22000, cabCut), 80, 22000);
+      const heard = this.space.through(v, p.gain * cabGain, Math.min(p.cut, o.cut ?? 22000, cabCut));
+      const gain = heard.gain;
+      const cut = clamp(heard.cut, 80, 22000);
       if (instant) {
         distance.gain.value = gain;
         lp.frequency.value = cut;
@@ -790,6 +883,8 @@ export class Audio {
       }
     };
     v.position = position;
+    // A short sound is over before the feelers reach it: ask at once.
+    if (at && !o.near && !o.loop) v.wall = this.space.shut(at);
     v.set = (x = {}) => {
       if (!v.active || v.stopping) return;
       const moved = v.at !== x.at && x.at !== undefined;
@@ -892,10 +987,12 @@ export class Audio {
     const rate = clamp((o.rate ?? 1) * baseRate, 0.3, 3);
     const loop = o.loop ?? !!textures[name];
     const at = !loop && o.at ? { x: o.at.x, y: o.at.y, z: o.at.z } : o.at;
-    const stepVol = walking ? 0.68 * (o.stepVariant !== undefined ? 1 : 0.92 + Math.random() * 0.16) : 0.62;
+    const stepVol = walking ? 0.5 * (o.stepVariant !== undefined ? 1 : 0.92 + Math.random() * 0.16) : 0.62;
     const volume = (o.volume ?? 1) * (level[name] ?? stepVol);
     const cut = o.cut ?? (name === 'step_asphalt' ? 4200 : name === 'step_grass' ? 5200 : undefined);
-    return this.voice({ ...o, at, volume, cut, priority: o.priority ?? family(name) }, (input, at) => {
+    if (PUSH[name] && !o.bus) this.push(PUSH[name][0] * clamp((o.volume ?? 1) * (at ? this.spatial(at).gain : 1), 0, 1), PUSH[name][1]);
+    const group = o.group ?? (PEOPLE.test(name) ? 'voices' : undefined);
+    return this.voice({ ...o, at, volume, cut, group, loud: o.loud ?? LOUD.test(name), priority: o.priority ?? family(name) }, (input, at) => {
       const ctx = this.ctx;
       const key = `${name}:${i}`;
       let asset = samples?.[i];
@@ -948,9 +1045,11 @@ export class Audio {
       this.ducking = false;
       for (const n of Object.values(this.duck)) glide(n.gain, 1, t, 0.42);
     }
+    this.space.update(dt, this.voices);
     this.engines.update(dt);
     this.ambience.update(dt, this.engines.near);
     this.radio.update(dt);
+    this.streetMusic.update(dt);
     this.music.tick();
     for (const v of this.voices) {
       if (v.at && !v.stopping) v.position(false);
