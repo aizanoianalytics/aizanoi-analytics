@@ -122,3 +122,22 @@ test('colours for colour-blind eyes stay apart, and the dictionary puts sentence
   assert.equal(d.say('Nobody knows this'), 'Nobody knows this');
   assert.deepEqual([...d.missing], ['Nobody knows this']);
 });
+
+test('the Turkish dictionary is whole: every part has its place, nothing is empty', async () => {
+  const { TR } = await import('../frontend/arcade/bursa-city/js/data/tr.js');
+  const all = Object.entries(TR);
+  assert.ok(all.length > 1900);
+  for (const [from, to] of all) {
+    assert.ok(typeof to === 'string' && to.trim(), from);
+    const holes = (from.match(/\{=?\}/g) ?? []).length;
+    const used = [...to.matchAll(/\{(\d?)\}/g)].map((m) => m[1]);
+    assert.ok(used.every((n) => n === '' || (n >= 1 && n <= holes)), from);
+    if (holes > 1 && used.length) assert.ok(used.every(Boolean) || used.length === holes, from);
+    if (!holes) assert.ok(!used.length, from);
+  }
+  const { say } = dictionary(TR);
+  assert.equal(say('Hold Shift to block, Shift + Space steps aside. Raise your guard just as the blow comes: he staggers, and your next one is a hook.').match(/Shift/g).length, 2);
+  assert.equal(say('2 KESTEL in 40 s: ring\u00a012\u00a0m on your left · 1 EMEK is here: wait here'), '2 KESTEL 40 sn sonra: halka 12 m solda · 1 EMEK burada: burada bekle');
+  assert.equal(say('BursaRay: the green ring leads to the turnstile · 24 m on your left, down the stairs'), 'BursaRay: yeşil halka turnikeye götürür · 24 m solda, merdivenden aşağı');
+  assert.equal(say('+3,750 TL'), '+3.750 TL');
+});

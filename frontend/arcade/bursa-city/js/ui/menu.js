@@ -495,7 +495,7 @@ export function createMenus() {
     const shift = !active && G.activities?.run;
     if (shift) {
       parent.append(el('h2', '', 'Under way'));
-      row(parent, shift.job?.title ?? 'Shift', shift.text || 'On shift.', true);
+      row(parent, shift.job?.title ?? 'Side job', shift.text || 'On shift.', true);
       button(parent.lastElementChild, 'End shift', () => {
         confirm('End this shift?', 'What you have not been paid for yet is lost.', 'End shift', () => {
           G.activities.cancel();
@@ -503,7 +503,7 @@ export function createMenus() {
         });
       });
     }
-    parent.append(el('h2', '', 'Open'));
+    parent.append(el('h2', '', 'Open missions'));
     const open = available.filter((item) => (item.id ?? item) !== (active?.id ?? active));
     if (open.length) open.forEach(brief);
     else note(parent, 'No missions open for this character.');
@@ -582,10 +582,16 @@ export function createMenus() {
   }
 
   /** What every button of the controller does, by the names on the one in use. */
-  function padText() {
+  function padButtons(parent) {
+    const list = parent.appendChild(el('div', 'bc-menu-keys'));
     const f = G.input.family ?? 'xbox';
-    const b = (i) => padName(i, f);
-    return `left stick moves, right stick looks · ${b(0)} jumps, ${b(2)} interacts, ${b(3)} gets in and out, ${b(1)} kicks · ${b(7)} strikes, fires and drives, ${b(6)} aims and brakes · ${b(4)} guards, ${b(5)} takes the next weapon; at the wheel ${b(5)} is the handbrake · ${b(10)} runs, or sounds the horn · ${b(11)} crouches, or looks behind at the wheel · D-pad: ↑ phone, ↓ nearest places (hold: the other character), ← lights, → radio · ${b(8)}: camera (hold: map), ${b(9)}: pause.`;
+    for (const [button, does] of [['Left stick', 'Walk, steer'], ['Right stick', 'Look round'], [0, 'Jump'], [2, 'Use, talk / reload'], [3, 'Get in, get out'], [1, 'Kick'],
+      [7, 'Strike, fire / gas'], [6, 'Aim / brake'], [4, 'Guard'], [5, 'Next weapon, held: all / handbrake'], [10, 'Run / horn'], [11, 'Crouch / look behind'],
+      [12, 'Phone'], [13, 'Nearest places, held: other character'], [14, 'Lights'], [15, 'Next radio station'], [8, 'Camera, held: map'], [9, 'Pause']]) {
+      const item = row(list, does, '');
+      item.classList.add('bc-menu-key');
+      item.append(el('span', '', typeof button === 'number' ? padName(button, f) : button));
+    }
   }
 
   function showBindings(view, edit, parent = view.content, kind = '') {
@@ -605,7 +611,7 @@ export function createMenus() {
     };
     if (kind === 'pad') {
       parent.append(el('h2', '', 'Buttons'));
-      note(parent, padText());
+      padButtons(parent);
       return;
     }
     if (edit) {
@@ -616,7 +622,11 @@ export function createMenus() {
     } else {
       note(parent, 'Menus: Tab or arrow keys to move, Enter to select, Escape to go back. On a controller, use the stick or D-pad, confirm and back. On touch, tap the options.');
       note(parent, 'On foot: the mouse wheel changes the weapon, guard and jump together step aside, a guard raised just before the blow parries. In talks, hold the interact key to skip to the end.');
-      note(parent, `Controller: ${padText()}`);
+      if (G.input.pad) {
+        parent.append(el('h2', '', 'Gamepad'));
+        padButtons(parent);
+        parent.append(el('h2', '', 'Keys'));
+      }
     }
     if (typeof G.input?.bindings !== 'function' && !canBind) {
       note(parent, 'In-game bindings are not available.');

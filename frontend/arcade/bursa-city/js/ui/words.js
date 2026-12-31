@@ -4,7 +4,7 @@
  * not know stays English: dialogues, the radio, the newspaper.
  */
 const TEXTS = new Set(['aria-label', 'title', 'placeholder', 'aria-valuetext']);
-const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CANVAS', 'KBD']);
+const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CANVAS']);
 
 /**
  * `words`: { English: other }. `{}` stands for a part of its own, which is looked up again; `{=}` for one that is left as
@@ -18,10 +18,12 @@ export function dictionary(words) {
       continue;
     }
     const raw = [];
+    // A part never reaches over the next dot, unless the sentence has dots of its own.
+    const hole = from.includes('·') ? '(.+?)' : '([^·]+?)';
     const re = from.split(/(\{=?\})/).map((s) => {
       if (s === '{}' || s === '{=}') {
         raw.push(s === '{=}');
-        return '(.+?)';
+        return hole;
       }
       return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }).join('');

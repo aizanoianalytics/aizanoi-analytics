@@ -7,13 +7,13 @@ import { follow, stick, tilted } from './comfort.js';
 
 const FOOT = [
   ['attack', 'Hit', 'a'], ['jump', 'Jump', 'b'], ['aim', 'Aim', 'c'], ['enter', 'Car', 'd'], ['interact', 'Use', 'e'],
-  ['crouch', 'Crouch', 'g'], ['block', 'Guard', 'h'], ['reload', 'Load', 'h'],
+  ['crouch', 'Crouch', 'g'], ['block', 'Guard', 'h'], ['reload', 'Reload', 'h'],
 ];
 const CAR = [
   ['gas', 'Gas', 'a'], ['brake', 'Brake', 'b'], ['handbrake', 'Drift', 'c'], ['enter', 'Exit', 'd'], ['interact', 'Use', 'e'], ['horn', 'Horn', 'f'],
   ['lights', 'Lights', 'g'], ['radio', 'Radio', 'h'],
 ];
-const TOP = [['pause', 'Menu'], ['phone', 'Phone'], ['nearby', 'Go'], ['camera', 'View']];
+const TOP = [['pause', 'Menu'], ['phone', 'Phone'], ['nearby', 'Go'], ['camera', 'Camera']];
 const NAMES = new Map([...FOOT, ...TOP].map(([a, text]) => [a, text]));
 for (const [a, text] of CAR) if (!NAMES.has(a)) NAMES.set(a, text);
 /** What is written on the button for an action, for the texts that say which one to press. */
