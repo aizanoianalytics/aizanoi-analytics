@@ -51,6 +51,8 @@
 .touch-g, .touch-h { width: calc(50 * var(--s)); height: calc(50 * var(--s)); font-size: calc(11 * var(--s)); }
 .touch-g { --x: 176; --y: 104; }
 .touch-h { --x: 96; --y: 154; }
+.touch-i { --x: 90; --y: 152; }
+.touch-keys.is-armed .touch-h { --x: 170; --y: 164; }
 .touch-arrows { position: absolute; inset-inline-start: max(14px, env(safe-area-inset-left, 0px)); bottom: calc(var(--b) + 18px); display: flex; gap: 14px; direction: ltr; }
 .touch-arrow { position: static; width: calc(92 * var(--s)); height: calc(92 * var(--s)); border-radius: 22px; font-size: calc(30 * var(--s)); }
 .touch-top { position: absolute; inset-inline-end: var(--r); top: max(8px, env(safe-area-inset-top, 0px)); display: flex; flex-direction: row-reverse; gap: 6px; }

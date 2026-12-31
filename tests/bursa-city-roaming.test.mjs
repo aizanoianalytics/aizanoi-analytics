@@ -36,6 +36,17 @@ test('each mark is paid once, and marks passed at one go are all paid', () => {
   assert.deepEqual(due(g, 0, undefined), []);
 });
 
+test('a mark once paid stays, also when there is more to find since', () => {
+  const g = GOALS.find((q) => q.id === 'corners');
+  assert.deepEqual(line(g, 12, 3), { n: 12, level: 3, next: null, pays: 0, share: 1 });
+  assert.equal(line(g, 6, 2).level, 2);
+  assert.equal(line(g, 6, 2).next, g.marks[2]);
+  assert.equal(line(g, 12, 1).level, 2);
+  const only = percent({ corners: 12 }, { corners: 3 });
+  assert.equal(only, percent({ corners: g.marks[2] }));
+  assert.ok(percent({ corners: 12 }) < only);
+});
+
 test('the whole book is a hundred percent, more of one thing does not make up for another', () => {
   assert.equal(percent({}), 0);
   assert.equal(percent(Object.fromEntries(GOALS.map((g) => [g.id, g.marks[2]]))), 100);

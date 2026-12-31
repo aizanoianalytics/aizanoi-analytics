@@ -50,7 +50,7 @@ export function showBook(parent, { button, resume }) {
   for (const d of G.dares.list) {
     const best = dares[d.id];
     const item = el('p');
-    item.append(el('strong', '', d.name), el('span', '', best ? `${MEDALS[best[1]]} · ${Math.round(best[0])} ${{ drift: 'm', dash: 's', near: 'close passes' }[d.kind] ?? 'knocked over'}` : G.world.street(d.x, d.z) || G.world.district(d.x, d.z)));
+    item.append(el('strong', '', d.name), el('span', '', best ? `${MEDALS[best[1]]} · ${Math.round(best[0])} ${{ drift: 'm', dash: 's', near: 'close passes', sky: 's', pop: 'popped' }[d.kind] ?? 'knocked over'}` : G.world.street(d.x, d.z) || G.world.district(d.x, d.z)));
     list.append(item);
   }
   parent.append(list);

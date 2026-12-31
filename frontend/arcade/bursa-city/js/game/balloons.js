@@ -38,7 +38,7 @@ export class Balloons {
     if (i < 0) return;
     this.list.splice(i, 1);
     this.drop(b);
-    G.audio?.play?.('empty', { at: b.pos, volume: 1, rate: 0.6 });
+    G.audio?.play?.('balloon_pop', { at: b.pos, rate: rnd(0.9, 1.15) });
     G.fx?.sparks?.(b.pos, null, 14);
     this.popped();
   }

@@ -92,6 +92,7 @@ export class Facades {
     for (const b of world.buildings) this.building(b);
     this.balconies.push(...this.late);
     this.sunk();
+    world.porches = this.porches();
     this.steps = planStoops(world);
     this.raised();
     for (const [type, x, z] of KEPT) this.keep(type, x, z);
@@ -106,6 +107,24 @@ export class Facades {
         if (this.cells[at] === F.shopDoor || this.cells[at] === F.shopWindow) this.cells[at + 1] |= roomBits('dentist', k % 3, 3);
       }
     }
+  }
+
+  /** Glass doors in the long walls of market halls and stores that keep no shops of their own: they want steps where the hall stands on a foot of stone. */
+  porches() {
+    const out = [];
+    for (const w of this.walls) {
+      if (w.v0 >= 1 || w.b.style !== 'commercial' || w.b.shops || w.b.own) continue;
+      let last = -9;
+      for (let k = 0; k < w.bays; k++) {
+        if (this.cells[(w.start + k) * 2] !== F.shopDoor || k - last < 6) continue;
+        const t = (k + 0.5) / w.bays;
+        const [x, z] = [w.ax + (w.bx - w.ax) * t, w.az + (w.bz - w.az) * t];
+        if (this.doors.some((d) => Math.hypot(d.x - x, d.z - z) < 3)) continue;
+        last = k;
+        out.push({ x, y: w.b.floor, z, heading: Math.atan2(w.nx, w.nz), b: w.b });
+      }
+    }
+    return out;
   }
 
   /** On the uphill side of a house the street may lie well above its floor: the way in is up there, and no shop below. */

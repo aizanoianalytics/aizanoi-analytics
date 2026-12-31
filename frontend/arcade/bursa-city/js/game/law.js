@@ -59,6 +59,12 @@ export const CALLOUT = [9, 5];
 export const CALL = 7;
 /** Top speed of a pursuit (m/s): at one and two stars any car in town gets away from it. */
 export const chaseSpeed = (level) => [0, 13, 16, 20, 25, 30][level] ?? 30;
+/** From so many stars on it is a serious chase: cars come from ahead and hurry to where he was last seen. Below that he only has to leave. */
+export const HOT = 3;
+/** Seconds unseen during which they still know which way he went. */
+export const WARM = 9;
+/** How fast (m/s) one on a search drives, `far` metres from where he was last seen. */
+export const searchSpeed = (level, far = 0) => (level >= HOT && far > 60 ? chaseSpeed(level) : Math.min(15, chaseSpeed(level)));
 /** A runner on foot (sprint 6.2, jog 3.2 m/s) shakes off the officers of the first two stars. */
 export const officerPace = (level) => (level <= 2 ? 3.7 : 4.4);
 /** Seconds an officer runs before he has to get his breath back, and how long that takes: getting away on foot is a matter of nerve. */

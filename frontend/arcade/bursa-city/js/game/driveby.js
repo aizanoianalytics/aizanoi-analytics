@@ -8,7 +8,7 @@ const REACH = 1.95;
 
 /** Which keys aim and fire at the wheel: the triggers of a pad are the pedals there. */
 export function hands(i) {
-  if (i.device === 'pad') return { aim: i.down('block'), fire: i.down('next') };
+  if (i.device === 'pad') return { aim: i.down('block'), fire: i.down('block') && i.down('next') };
   if (i.device === 'touch') return { aim: i.touch.held.has('next'), fire: i.touch.held.has('next') };
   return { aim: i.down('aim'), fire: i.down('attack') };
 }
@@ -58,13 +58,12 @@ export class DriveBy {
       const flags = (G.state.flags ??= {});
       if (!flags.tip_driveby) {
         flags.tip_driveby = true;
-        G.ui.help('The mouse aims, the keys go on driving. Tyres and engines give way.', 6);
+        G.ui.help({ pad: `The right stick aims, ${i.label('next')} fires. Tyres and engines give way.`, touch: 'Hold Fire: he aims at whoever is nearest to the middle of the view. Tyres and engines give way.' }[i.device] ?? 'The mouse aims, the keys go on driving. Tyres and engines give way.', 6);
       }
     }
     // The view stays where it is pointed as long as the gun is out.
     G.cam.free = Math.max(G.cam.free, 0.6);
     slot.loaded ??= filled(8, slot.ammo);
-    const auto = i.device !== 'keys';
     const { o, d } = c.aim(p, true, this.origin(v, { x: Math.sin(G.cam.yaw), z: Math.cos(G.cam.yaw) }));
     const turn = wrap(Math.atan2(d.x, d.z) - v.heading);
     p.body.aimYaw = damp(p.body.aimYaw ?? 0, clamp(turn, -REACH, REACH), 16, dt);
@@ -92,7 +91,9 @@ export class DriveBy {
       return;
     }
     this.dry = 0;
-    const fire = auto ? h.fire && !!(c.over || i.device === 'pad') : h.fire;
+    // On glass he waits a moment for somebody to come into the sights, then he just shoots.
+    this.wait = i.device === 'touch' && h.fire && !c.over ? (this.wait ?? 0) + dt : 0;
+    const fire = h.fire && (i.device !== 'touch' || !!c.over || this.wait > 0.5);
     if (!fire || this.cool > 0 || Math.abs(turn) > REACH + 0.5) return;
     this.cool = DELAY;
     if (c.fire(p, 'pistol', { o, d })) {

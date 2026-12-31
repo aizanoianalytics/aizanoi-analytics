@@ -137,6 +137,7 @@ if (wing != 0.) {
     f.up = G.time;
     f.away = Math.atan2(f.x - from.x, f.z - from.z) + rnd(-0.4, 0.4);
     f.next = null;
+    if (dist2(f.x, f.z, G.camera.position.x, G.camera.position.z) < 15 * 15) G.audio?.play?.('pigeons', { at: { x: f.x, y: G.world.height(f.x, f.z) + 1, z: f.z }, rate: rnd(0.92, 1.08) });
     for (const b of f.birds) {
       b.a = f.away + rnd(-0.5, 0.5);
       b.vy = rnd(2.6, 4.2);

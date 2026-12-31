@@ -459,7 +459,7 @@ function hints() {
   if (G.frame % 8 || G.transit.hint || G.encounters.hint || G.race.hint || G.fares.hint || G.dares.hint || G.leisure.hint || G.air.hint || G.duty.hint || G.business.hint) return;
   const p = G.player;
   let text = '';
-  if (p.free && p.state === 'foot' && !p.vehicle && !p.boarding) {
+  if (p.free && p.state === 'foot' && !p.vehicle && !p.boarding && !G.heist.run) {
     const v = G.vehicles.reach(p.pos.x, p.pos.z, p.pos.y, 2.6);
     if (v && !v.wrecked) text = v.driver ? (v.mission ? 'Get in' : 'Take the car') : v.bike ? 'Ride' : 'Get in';
   } else if (p.free && p.vehicle?.burning && p.vehicle.driver === p) text = 'On fire! Stop, get out and run';

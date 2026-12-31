@@ -12,9 +12,11 @@ const live = new Set();
 function material(color, fade) {
   return new THREE.ShaderMaterial({
     uniforms: { color: { value: new THREE.Color(tone(color)) }, pulse: { value: 1 } },
-    vertexShader: 'varying float h; void main() { h = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform vec3 color; uniform float pulse; varying float h;
-      void main() { gl_FragColor = vec4(color * 1.6, ${fade ? 'pow(max(0.0, 1.0 - h), 1.6) * 0.65' : '0.95'} * pulse); }`,
+    // Where the wall is seen from the edge it would end in a hard upright line; right before the lens it is a veil.
+    vertexShader: `varying float h; varying vec3 n; varying vec3 eye;
+      void main() { h = position.y; n = normalize(mat3(modelViewMatrix) * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); eye = -p.xyz; gl_Position = projectionMatrix * p; }`,
+    fragmentShader: `uniform vec3 color; uniform float pulse; varying float h; varying vec3 n; varying vec3 eye;
+      void main() { gl_FragColor = vec4(color * 1.6, ${fade ? 'pow(max(0.0, 1.0 - h), 1.6) * 0.65 * min(1.0, 1.35 * pow(dot(normalize(n), normalize(eye)), 2.0)) * smoothstep(0.4, 3.0, length(eye))' : '0.95'} * pulse); }`,
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
   });
 }

@@ -292,7 +292,7 @@ export async function arrayTexture(url, size, { srgb = false, cols = 1, count, p
   t.generateMipmaps = true;
   t.anisotropy = /low/.test(G.settings?.quality) ? 2 : 8;
   t.onUpdate = () => (t.source.data.data = null);
-  if (pack) still.set(t, {});
+  if (pack) still.set(t, pack === true ? {} : pack);
   t.needsUpdate = true;
   return t;
 }

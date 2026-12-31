@@ -93,6 +93,13 @@ const recipes = {
     h(340, 62, 1.45, 0.9, 0.02),
     h(980, 140, 1.1, 0.58, 0.06),
   ],
+  // Rubber that gives way: a dry crack, and the air behind it.
+  balloon_pop: [h(4600, 1500, 0.016, 1.1, 0), h(1500, 320, 0.075, 0.7, 0.002), s(310, 110, 0.06, 0.5, 0.001)],
+  // A dozen pigeons going up: soft claps close upon each other that thin out as they get away. Kept low, or it hisses.
+  pigeons: Array.from({ length: 34 }, (_, k) => {
+    const t = 0.055 * k ** 0.93 + 0.021 * Math.sin(k * 12.9898), f = 760 + 260 * Math.sin(k * 7.3), v = (0.62 + 0.3 * Math.sin(k * 4.7)) * Math.exp(-k / 17);
+    return [h(f, f * 0.55, 0.042, v, t), s(f * 0.3, f * 0.2, 0.034, v * 0.32, t)];
+  }).flat(),
   indicator: [h(2800, 1600, 0.016, 0.52, 0), s(760, 620, 0.02, 0.32, 0)],
   handbrake: [0, 0.036, 0.072, 0.108, 0.144].flatMap((t) => [h(3200, 1700, 0.02, 0.65, t), s(980, 760, 0.022, 0.25, t)]),
   // Pneumatic air release + sliding track + muffled seal thump.
@@ -498,7 +505,7 @@ export function glide(param, value, now, dur = 0.04) {
 // Balanced per-sound level trim: impactful shots/crashes, natural steps, clean UI, non-harsh sirens.
 const level = {
   whoosh: 0.08, static: 0.16,
-  pistol: 2.5, pistol_far: 1.3, shotgun: 2.3, explosion: 1.9, reload: 0.85, empty: 0.6,
+  pistol: 2.5, pistol_far: 1.3, shotgun: 2.3, explosion: 1.9, reload: 0.85, empty: 0.6, balloon_pop: 0.95, pigeons: 0.34,
   crash_small: 0.8, crash_medium: 1.15, crash_big: 1.6, glass: 0.8, scrape: 0.7,
   car_horn: 0.92, horn_van: 0.58, horn_bus: 0.64, horn_scooter: 0.44,
   siren: 0.4, siren_yelp: 0.36, siren_ambulance: 0.4, helicopter: 2.9,

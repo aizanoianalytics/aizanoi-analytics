@@ -58,7 +58,7 @@ export class HelpCard {
       for (const [what, actions] of rows) {
         const row = el('p');
         const keys = el('span', 'bc-keys-set');
-        const names = actions === 'Mouse wheel' || actions === '1 … 7' ? [actions] : actions.split(' ').map((a) => G.input.label(a)).filter(Boolean);
+        const names = actions === 'Mouse wheel' || actions === '1 … 7' ? [actions] : (actions === 'aim attack' && G.input.device !== 'keys' ? G.input.device === 'pad' ? 'block next' : 'next' : actions).split(' ').map((a) => G.input.label(a)).filter(Boolean);
         for (const n of names) keys.append(el('kbd', '', NAMES[n] ?? n));
         row.append(keys, el('span', '', what));
         part.append(row);
