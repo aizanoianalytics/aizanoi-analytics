@@ -60,13 +60,15 @@ function car(id, material) {
   return { group, step: () => {} };
 }
 
-/** One run of a course: `id` its name, `shape` a kind of vehicle, 'run' or 'sky'. */
+/** One run of a course: `id` its name, `shape` a kind of vehicle, 'run' or 'sky', `gates` how many there are today. */
 export class GhostRun {
-  constructor(id, shape) {
+  constructor(id, shape, gates = 0) {
     this.id = id;
     this.rec = new Recorder();
     this.best = unpack(load()[id]);
     this.at = {};
+    // A parked car can move or drop one of them: then the shape runs along, but there is nothing to compare at the gates.
+    if (gates && this.best && this.best.gates.length !== gates) this.best.gates = [];
     if (this.best) {
       this.material = skin();
       this.body = Models.list[shape] ? car(shape, this.material) : runner(this.material, shape === 'sky');
@@ -129,4 +131,4 @@ export class GhostRun {
 }
 
 /** Whoever sets a course asks for it here; the places are part of the name, so that another way is another course. */
-export const installGhost = () => (G.ghostRun = (id, shape) => new GhostRun(id, shape));
+export const installGhost = () => (G.ghostRun = (id, shape, gates) => new GhostRun(id, shape, gates));

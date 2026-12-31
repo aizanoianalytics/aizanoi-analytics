@@ -131,7 +131,7 @@ export class Dares {
     }
     if (r.rings) {
       const end = r.rings.at(-1);
-      r.ghost = G.ghostRun?.(`${dare.id}:${r.rings.length}:${Math.round(end.x / 5)}:${Math.round(end.z / 5)}`, dare.kind === 'sky' ? 'sky' : 'run');
+      r.ghost = G.ghostRun?.(`${dare.id}:${Math.round(end.x / 5)}:${Math.round(end.z / 5)}`, dare.kind === 'sky' ? 'sky' : 'run', r.rings.length);
     }
     this.on = r;
     this.bare();
@@ -160,16 +160,18 @@ export class Dares {
   /** Rings about 45 m apart along the way somebody on foot would take to a place some streets away. */
   course(dare) {
     let best = null;
+    // From the sign, not from where he stands: the same way every time, so that one can run against oneself.
+    const from = { x: dare.x, y: G.world.height(dare.x, dare.z, G.player.pos.y + 1), z: dare.z };
     for (let k = 0; k < 10; k++) {
       const a = dare.heading + 0.7 + k * 0.63;
       for (const d of [230, 170, 120]) {
         const to = G.nav.pavement(dare.x + Math.sin(a) * d, dare.z + Math.cos(a) * d, 25);
         if (!to) continue;
-        const way = G.nav.path(G.player.pos, to);
+        const way = G.nav.path(from, to);
         if (!way?.length || flat(way.at(-1), to) > 6) continue;
         let metres = 0;
         let run = 0;
-        let last = G.player.pos;
+        let last = from;
         const rings = [];
         for (const q of way) {
           const s = flat(q, last);
@@ -186,7 +188,7 @@ export class Dares {
         else rings[rings.length - 1] = { x: to.x, y: to.y, z: to.z };
         rings.metres = metres;
         // Rather one with corners than a straight pavement, and never a tour of the quarter.
-        const bends = metres / Math.max(1, flat(G.player.pos, to));
+        const bends = metres / Math.max(1, flat(from, to));
         if (metres > 130 && metres < 460 && rings.length > 2 && (!best || Math.min(1.6, bends) > best.bends)) best = { rings, bends: Math.min(1.6, bends) };
       }
       if (best && k > 4) break;
