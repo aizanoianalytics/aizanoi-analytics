@@ -131,7 +131,7 @@ export class Life {
   }
   weed() {
     for (const kind of G.field.kinds.values()) {
-      if (!this.floors || !/^green_(scrub|ornament|stone)$/.test(kind.name)) continue;
+      if (!this.floors || !/^green_(scrub|ornament|stone|reed)$/.test(kind.name)) continue;
       for (const t of kind.tiles.values()) for (let i = 0; i < t.n; i++) if (t.m[i * 16 + 5] && this.floors.hits(t.m[i * 16 + 12], t.m[i * 16 + 14], 0.2)) G.field.hide({ t, i });
     }
   }

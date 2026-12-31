@@ -12,6 +12,7 @@ import { M, propMaterial } from '../gfx/props.js';
 import { Mesher } from '../gfx/mesher.js';
 import { SURF } from './data.js';
 import { inCity } from './bounds.js';
+import { F } from './facades.js';
 import { publicPlace } from './names.js';
 import { face, signMaterial, solid } from './dressing.js';
 import { beam } from './lifekit.js';
@@ -93,7 +94,7 @@ const SIGHTS = {
       // The clef, bent out of one pipe: [side, height] in units of its size, drawn after the sign itself.
       const c = [[0.02, 0.36], [0.2, 0.3], [0.2, 0.44], [0.02, 0.5], [-0.2, 0.42], [-0.24, 0.24], [-0.02, 0.1], [0.26, 0.14], [0.36, 0.34], [0.24, 0.56], [-0.02, 0.6], [-0.3, 0.7], [-0.4, 0.95], [-0.2, 1.2], [0.12, 1.42], [0.22, 1.66], [0.12, 1.84], [-0.02, 1.7], [-0.02, 1.4], [0.1, 0.6], [0.16, 0], [0.08, -0.18], [-0.12, -0.16], [-0.1, -0.02]];
       const S = 2, curve = new THREE.CatmullRomCurve3(c.map(([x, y]) => new THREE.Vector3(x * S, 0.8 + y * S, -1.6)));
-      m.data = [0, 0.35, 0.2, 0.05];
+      m.data = [0, 0.35, 0.2, 0.22];
       m.tint(0xb8231c);
       const pts = curve.getPoints(60).map((q) => q.toArray());
       for (let i = 1; i < pts.length; i++) beam(m, pts[i - 1], pts[i], 0.13);
@@ -541,27 +542,24 @@ const SIGHTS = {
 
 /* ---------- painted gables, names of the parks ---------- */
 
-/** Broad walls without a window that one sees from a street: [wall, distance, x, z of the middle]. */
-export function blindWalls(world) {
+/** What may be painted over: bare wall and small windows; nothing with a balcony, a stair or a door. */
+const QUIET = new Set([F.plain, F.pvc, F.shutter, F.bath, F.wood, F.ac, F.modern]);
+/** Side walls that one sees from a street, the ones with the fewest windows first: [wall, rank, x, z of the middle]. */
+export function sideWalls(world) {
   const { walls, cells } = world.facades;
   const out = [];
   for (const w of walls) {
-    if (w.b.own || w.runs || w.L < 6 || w.L > 17 || w.y1 - w.y0 < 7 || !['coop', 'apart', 'newapart'].includes(w.b.style)) continue;
+    if (w.b.own || w.runs || w.blind || w.shop || w.L < 6 || w.L > 15 || w.y1 - w.y0 < 7.5 || !['coop', 'apart', 'newapart'].includes(w.b.style)) continue;
     const [x, z] = [(w.ax + w.bx) / 2, (w.az + w.bz) / 2];
     if (!inCity(x, z, 40)) continue;
-    let bare = true;
-    for (let i = w.start; bare && i < w.start + w.bays * w.rows; i++) bare = cells[i * 2] === 0;
-    if (!bare) continue;
+    let [quiet, panes] = [true, 0];
+    for (let i = w.start; quiet && i < w.start + w.bays * w.rows; i++) quiet = QUIET.has(cells[i * 2]), panes += cells[i * 2] === F.plain ? 0 : 1;
+    if (!quiet) continue;
     // Room to stand back, and a street from which one looks up at it.
-    const free = (y, max) => [-0.5, 0, 0.5].every((q) => {
-      const [dx, dz, L] = [w.nx + w.nz * q, w.nz - w.nx * q, Math.hypot(1, q)];
-      return world.solid.ray(x + w.nx * 0.4, y, z + w.nz * 0.4, dx / L, dz / L, max) >= max;
-    });
-    if (!free(w.y0 + 1.5, 17)) continue;
-    const low = free(world.terrain(x + w.nx * 2, z + w.nz * 2) + 2.4, 15) ? 0 : 40;
+    if ([2, 5, 8, 12, 16].some((d) => [-0.35, 0, 0.35].some((q) => world.surface(x + (w.nx + w.nz * q) * d, z + (w.nz - w.nx * q) * d) === SURF.building))) continue;
     const road = world.nearestRoad(x + w.nx * 12, z + w.nz * 12, (r) => ['primary', 'secondary', 'tertiary', 'residential'].includes(r.cls));
     if (!road || road.d > 26 || (road.x - x) * w.nx + (road.z - z) * w.nz < 3) continue;
-    out.push([w, road.d - w.L * 2 - (road.road.cls === 'residential' ? 0 : 25) + low + 14 * treesBefore(x, z, w.nx, w.nz, 2, 16, w.L / 2 + 3), x, z]);
+    out.push([w, road.d + (24 * panes) / (w.bays * w.rows) - (road.road.cls === 'residential' ? 0 : 15) + 14 * treesBefore(x, z, w.nx, w.nz, 1, 19, w.L / 2 + 3), x, z]);
   }
   return out.sort((a, b) => a[1] - b[1]);
 }
@@ -569,12 +567,12 @@ export function blindWalls(world) {
 function gables(life, m, uv) {
   const { world } = life;
   const done = [];
-  for (const [w, rank, x, z] of blindWalls(world)) {
-    if (rank > 30) break; // behind trees nobody sees it
+  for (const [w, rank, x, z] of sideWalls(world)) {
+    if (rank > 45) break; // behind trees nobody sees it
     if (done.length >= MURALS.length) break;
     if (done.some((q) => Math.hypot(q.x - x, q.z - z) < 420)) continue;
     const ground = Math.max(world.terrain(w.ax + w.nx, w.az + w.nz), world.terrain(w.bx + w.nx, w.bz + w.nz));
-    const [lo, hi] = [Math.max(w.y0, ground + 1.1), w.y1 - 0.5];
+    const [lo, hi] = [Math.max(w.y0 + 0.1, ground + 2.9), w.y1 - 0.5];
     const wide = Math.min(w.L - 0.5, (hi - lo) * 0.62), high = Math.min(hi - lo, wide / 0.5);
     if (high < 5.5) continue;
     const [tx, tz] = [(w.bx - w.ax) / w.L, (w.bz - w.az) / w.L];
@@ -621,6 +619,7 @@ function parkNames(life, m, uv) {
     });
     life.hold(...p, 1.1, 1.6, [[-1.02, 0, 0.12], [1.02, 0, 0.12], [-0.4, 0, 0.12], [0.4, 0, 0.12]], a);
   });
+  if (G.debug) world.parkBoards = names.map(([label, p, a]) => [label, ...p, a]);
   return names.map((q) => q[0]);
 }
 

@@ -295,7 +295,7 @@ if (!shed && inside && vPB.a > .05 && vPB.a < .4 && second > .5 && fa.a > .5) { 
     vec2 e = abs(fract(w / .05) - .5); wall = mix(wall, vec3(.42), step(.44, max(e.x, e.y)) * .5 * smoothstep(.012, .004, fw.y));
   }
 }
-if (!shed && inside && vPB.a < .05 && second < .5 && fa.a > .5) { // what came with the insulation: strips through the windows, belts, steps under the eaves
+if (!shed && inside && rows > 3.5 && vPB.a < .05 && second < .5 && fa.a > .5) { // what came with the insulation: strips through the windows, belts, steps under the eaves
   float motif = fract(vPA.a * 61.7), on_ = 0., fx = fract(vF.x), px_ = fwidth(vF.x) + 1e-4;
   if (motif < .16) on_ = mod_ > 0 && mod_ < 6 && vF.y > 1. ? smoothstep(.36 + px_, .36, abs(fx - .5)) : 0.;
   else if (motif < .27) on_ = step(1., bay.y) * step(fract(vF.y), .24) * step(.5, fract(bay.y * .5));
@@ -409,7 +409,7 @@ diffuseColor.rgb = wall;`,
       lights_physical_fragment: /* glsl */ `
 material.specularColor = mix(material.specularColor, vec3(.13, .14, .15), glossy);
 bcAO = mix(1., smoothstep(-.6, 2.4, above) * .35 + .65, 1. - glassMask);
-bcAO *= 1. - .42 * uSky.x * smoothstep(2., 10., above) * (1. - glassMask); // above the lamps a wall is a dark thing with lit windows`,
+bcAO *= 1. - .6 * uSky.x * smoothstep(2., 10., above) * (1. - glassMask); // above the lamps a wall is a dark thing with lit windows`,
     },
   });
 }
