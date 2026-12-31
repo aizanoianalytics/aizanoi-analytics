@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-29-bitcoin-slips-back-below-50000",
+  "title": "Bitcoin slips back below $50,000 as risk appetite weakens",
+  "summary": "Bitcoin fell back below $50,000 on Monday, giving up a brief recovery above the level, as the US strike on Cuba and tighter US chip export rules curbed appetite for risk assets. Bloomberg reported the drop; ChoSun Biz cited CoinMarketCap data showing bitcoin at $48,927 at 8:30 a.m. in Seoul on Dec 29, down 0.35% from 24 hours earlier, with Ether near $1,571. Investors were also waiting for minutes of the Federal Reserve's December meeting, due on Dec 30.",
+  "category": "economy-markets",
+  "priority": 54,
+  "tags": [
+    "bitcoin",
+    "crypto",
+    "ether",
+    "markets"
+  ],
+  "sources": [
+    {
+      "publisher": "Bloomberg",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-28/bitcoin-btc-50-000-china-chip-curbs-dent-appetite-cryptocurrency",
+      "publishedAt": "2026-12-28T06:53:00Z"
+    },
+    {
+      "publisher": "ChoSun Biz",
+      "url": "https://biz.chosun.com/en/en-finance/2026/12/29/HMW3QV4GRVFHVGDQVTPIYYQY3A/",
+      "publishedAt": "2026-12-28T23:38:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-29T05:04:00Z",
+  "updatedAt": "2026-12-29T05:06:00Z",
+  "retrievedAt": "2026-12-29T05:06:00Z"
+}

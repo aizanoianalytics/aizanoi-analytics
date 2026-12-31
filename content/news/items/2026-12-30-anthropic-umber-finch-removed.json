@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-30-anthropic-umber-finch-removed",
+  "title": "Anthropic removes hidden 'Umber Finch' device scanner from Claude Desktop",
+  "summary": "Anthropic has removed an undocumented module from Claude Desktop after a developer reverse-engineered the app and published findings on the 153 system queries and 136-field report it could produce. The company described 'Umber Finch' as a fraud-prevention test that ran from Dec. 15 to Dec. 27 on fewer than 10 percent of accounts, said it did not read chats or documents, and said it is deleting the data collected.",
+  "category": "ai",
+  "priority": 88,
+  "publishedAt": "2026-12-30T05:15:00Z",
+  "updatedAt": "2026-12-30T05:15:00Z",
+  "retrievedAt": "2026-12-30T05:15:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "anthropic",
+    "claude",
+    "privacy"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner",
+      "publishedAt": "2026-12-29T11:11:00Z"
+    },
+    {
+      "publisher": "BleepingComputer",
+      "url": "https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/",
+      "publishedAt": "2026-12-29T00:00:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/30/anthropic-claude-privacy-backlash.html",
+      "publishedAt": "2026-12-30T00:00:00Z"
+    }
+  ]
+}

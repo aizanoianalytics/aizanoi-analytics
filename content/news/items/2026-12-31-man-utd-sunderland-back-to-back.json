@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-31-man-utd-sunderland-back-to-back",
+  "title": "Rashford and Fernandes give Manchester United back-to-back wins",
+  "summary": "Marcus Rashford scored after two minutes and set up Bruno Fernandes in the 67th as Manchester United beat Sunderland 2-0 at Old Trafford for their first back-to-back Premier League wins since May. Fernandes had a first-half penalty saved by Robin Roefs, but two clean sheets in a row lifted United above Sunderland and further from the relegation zone. Manager Mauricio Pochettino called it the perfect way to finish 2026.",
+  "category": "football",
+  "priority": 46,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "manchester-united",
+    "sunderland",
+    "premier-league"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "BBC Sport",
+      "url": "https://www.bbc.co.uk/sport/football/live/cm6227gd9776t",
+      "publishedAt": "2026-12-30T21:45:00Z"
+    },
+    {
+      "publisher": "The York Press (PA)",
+      "url": "https://www.yorkpress.co.uk/sport/26856171.marcus-rashford-scores-man-utd-ease-relegation-talk-sunderland-win/",
+      "publishedAt": "2026-12-30T22:00:00Z"
+    },
+    {
+      "publisher": "Flashscore",
+      "url": "https://www.flashscore.com/news/soccer-premier-league-man-utd-vs-sunderland-report-30-12-2026/bRWbz9IP/",
+      "publishedAt": "2026-12-30T22:00:00Z"
+    }
+  ]
+}

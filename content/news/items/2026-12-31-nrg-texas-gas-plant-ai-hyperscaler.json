@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-31-nrg-texas-gas-plant-ai-hyperscaler",
+  "title": "NRG to build $3.2 billion Texas gas plant for AI hyperscaler under 15-year deal",
+  "summary": "NRG Energy signed a long-term power purchase agreement with an unnamed investment-grade cloud and AI hyperscaler to serve about 1 GW of new data center load, backed by a planned 1.2 GW combined-cycle natural gas plant near Donie, Texas. The roughly $3.2 billion project is expected to bring its first unit online in late 2029, with full contracted capacity by early 2030 and 200 MW available to the ERCOT grid. NRG expects about $500 million in annual adjusted EBITDA once operating.",
+  "category": "technology",
+  "priority": 58,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "nrg",
+    "energy",
+    "data-centers",
+    "texas"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "NRG Energy",
+      "url": "https://investors.nrg.com/news-releases/news-release-details/nrg-announces-power-purchase-agreement-and-development-12-gw-new",
+      "publishedAt": "2026-12-30T12:00:00Z"
+    },
+    {
+      "publisher": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/30/nrg-energy-to-build-3point2-billion-texas-plant-under-15-year-ai-hyperscaler-deal.html",
+      "publishedAt": "2026-12-30T12:00:00Z"
+    },
+    {
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/business/energy/nrg-invest-32-billion-texas-gas-plant-ai-data-center-deal-2026-12-30",
+      "publishedAt": "2026-12-30T13:00:00Z"
+    }
+  ]
+}

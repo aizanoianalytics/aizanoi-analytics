@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-30-meta-wang-leaked-remarks",
+  "title": "Meta AI chief Alexandr Wang apologises for leaked retreat remarks",
+  "summary": "Alexandr Wang, Meta's chief AI officer, apologised after the New York Times published audio from a private summer retreat in which he said AI would outrun humans at building businesses and used a slur about human ability. Wang called the language 'totally dumb and wrong' but said the excerpts were taken out of context, while event host Greenoaks said he had been asked to explore provocative scenarios.",
+  "category": "ai",
+  "priority": 70,
+  "publishedAt": "2026-12-30T05:15:00Z",
+  "updatedAt": "2026-12-30T05:15:00Z",
+  "retrievedAt": "2026-12-30T05:15:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "meta",
+    "alexandr-wang",
+    "ai-leadership"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "The New York Times",
+      "url": "https://www.nytimes.com/2026/12/29/science/alexandr-wang-meta-leaked-audio.html",
+      "publishedAt": "2026-12-29T00:00:00Z"
+    },
+    {
+      "publisher": "The Verge",
+      "url": "https://www.theverge.com/tech/1063402/meta-ai-alexandr-wang-recording",
+      "publishedAt": "2026-12-29T00:00:00Z"
+    },
+    {
+      "publisher": "Engadget",
+      "url": "https://www.engadget.com/2359570/meta-ai-chief-says-humans-are-so-stupid-in-leaked-comments/",
+      "publishedAt": "2026-12-29T00:00:00Z"
+    }
+  ]
+}

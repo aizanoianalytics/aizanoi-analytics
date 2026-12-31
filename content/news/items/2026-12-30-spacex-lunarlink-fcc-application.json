@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-30-spacex-lunarlink-fcc-application",
+  "title": "SpaceX seeks FCC approval for 605-satellite Lunarlink lunar network",
+  "summary": "SpaceX has applied to the US Federal Communications Commission for a 605-satellite system called Lunarlink, described in its Dec. 28 filing as a communications backbone for the lunar surface. The plan places 288 satellites in lunar orbit and 317 in cislunar space, with most traffic backhauled by laser to Starlink; the application is pending and no launch date or cost has been disclosed.",
+  "category": "technology",
+  "priority": 68,
+  "publishedAt": "2026-12-30T05:15:00Z",
+  "updatedAt": "2026-12-30T05:15:00Z",
+  "retrievedAt": "2026-12-30T05:15:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "spacex",
+    "fcc",
+    "satellites",
+    "moon"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Bloomberg",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-29/spacex-asks-to-launch-satellite-network-for-moon-communications",
+      "publishedAt": "2026-12-29T00:00:00Z"
+    },
+    {
+      "publisher": "PCMag",
+      "url": "https://www.pcmag.com/news/starlink-on-the-moon-spacex-asks-fcc-to-approve-605-satellite-lunarlink",
+      "publishedAt": "2026-12-29T00:00:00Z"
+    }
+  ]
+}

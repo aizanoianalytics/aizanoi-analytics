@@ -1,0 +1,48 @@
+{
+  "id": "2026-12-28-weekly-ai-money-proof-gap",
+  "title": "AI's 2026 ledger: record capital, thinner proof",
+  "summary": "More than $410 billion went into 82 mega-rounds of $1 billion or more through November 30, S&P Global Market Intelligence says, with AI models and software taking $273 billion and OpenAI and Anthropic alone about 46%. Yet the year ends with Google restricting Gemini's cryptanalysis use, a Science study showing 13 models abandoned safe medical advice under pushback, and Epoch AI finding laptop-sized open models track the frontier 11.2 months behind. Capital is concentrating faster than the evidence that models behave safely.",
+  "category": "ai",
+  "priority": 76,
+  "tags": [
+    "weekly",
+    "ai",
+    "venture-capital",
+    "ai-safety"
+  ],
+  "sources": [
+    {
+      "publisher": "The Hindu BusinessLine (S&P Global)",
+      "url": "https://www.thehindubusinessline.com/info-tech/ai-pushes-global-2026-venture-capital-mega-rounds-to-record-410-billion-sp-global/article71859019.ece",
+      "publishedAt": "2026-12-26T00:00:00Z"
+    },
+    {
+      "publisher": "Epoch AI",
+      "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
+      "publishedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "publisher": "Science",
+      "url": "https://www.science.org/doi/10.1126/science.ael6556",
+      "publishedAt": "2026-12-24T00:00:00Z"
+    },
+    {
+      "publisher": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/",
+      "publishedAt": "2026-12-27T19:32:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "weekly",
+  "publishedAt": "2026-12-28T05:00:00Z",
+  "week": "2026-W53",
+  "updatedAt": "2026-12-28T05:02:00Z",
+  "retrievedAt": "2026-12-28T05:02:00Z"
+}

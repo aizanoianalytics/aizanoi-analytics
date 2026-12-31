@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-31-arsenal-fulham-comeback",
+  "title": "Arsenal come from behind to beat Fulham and go six points clear",
+  "summary": "Arsenal recovered from conceding after 12 minutes to win 2-1 at Craven Cottage, moving six points clear at the top of the Premier League. Piero Hincapie equalised in the 20th minute and Christos Tzolis finished a rapid break started by goalkeeper David Raya's long throw on 41 minutes. Fulham stayed in the game after the break but slipped to a fourth straight league defeat, increasing pressure on manager Alvaro Arbeloa.",
+  "category": "football",
+  "priority": 52,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "arsenal",
+    "fulham",
+    "premier-league"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Sky Sports",
+      "url": "https://www.skysports.com/football/fulham-vs-arsenal/report/559618",
+      "publishedAt": "2026-12-30T21:37:00Z"
+    },
+    {
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/football/2026/dec/30/fulham-arsenal-premier-league-match-report",
+      "publishedAt": "2026-12-30T21:30:00Z"
+    },
+    {
+      "publisher": "ESPN",
+      "url": "https://www.espn.com/soccer/report/_/gameId/401879191",
+      "publishedAt": "2026-12-30T21:30:00Z"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-31-liverpool-villa-comeback",
+  "title": "Liverpool come from 2-0 down to win 5-2 at 10-man Aston Villa",
+  "summary": "Liverpool scored five unanswered goals after trailing 2-0 to win 5-2 at Aston Villa and end the hosts' long unbeaten run. Pau Torres and John McGinn's penalty put Villa ahead, but Tyrone Mings was sent off before half-time and Trey Nyoni pulled one back deep in first-half stoppage time. Alexis Mac Allister, Federico Chiesa, Lewis Koumas and Florian Wirtz completed the turnaround, lifting Liverpool back into the top four.",
+  "category": "football",
+  "priority": 50,
+  "publishedAt": "2026-12-31T05:02:00Z",
+  "updatedAt": "2026-12-31T05:02:00Z",
+  "retrievedAt": "2026-12-31T05:02:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "liverpool",
+    "aston-villa",
+    "premier-league"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "ESPN",
+      "url": "https://africa.espn.com/football/report/_/gameId/401879194",
+      "publishedAt": "2026-12-30T22:00:00Z"
+    },
+    {
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/football/live/2026/dec/30/aston-villa-v-liverpool-premier-league-live-score-updates",
+      "publishedAt": "2026-12-30T23:13:00Z"
+    },
+    {
+      "publisher": "Yahoo Sports",
+      "url": "https://sports.yahoo.com/soccer/articles/aston-villa-2-liverpool-5-221928430.html",
+      "publishedAt": "2026-12-30T22:19:00Z"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-30-dollar-high-fed-minutes",
+  "title": "Dollar near 22-month high as markets await Fed December minutes",
+  "summary": "The dollar index reached a 22-month high against the euro on Tuesday and is on course for an 8.6 percent annual gain, its best year since 2015, ahead of minutes from the Federal Reserve's Dec. 8-9 meeting due Wednesday. The Fed raised rates by a quarter point this month and projections show at least another half point of tightening in 2027; the euro is heading for a 9.5 percent annual loss.",
+  "category": "economy-markets",
+  "priority": 64,
+  "publishedAt": "2026-12-30T05:15:00Z",
+  "updatedAt": "2026-12-30T05:15:00Z",
+  "retrievedAt": "2026-12-30T05:15:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "tags": [
+    "dollar",
+    "federal-reserve",
+    "euro"
+  ],
+  "kind": "daily",
+  "sources": [
+    {
+      "publisher": "Reuters (via LiveMint)",
+      "url": "https://www.livemint.com/market/dollar-reaches-22-month-high-as-fed-minutes-loom-11798572737309.html",
+      "publishedAt": "2026-12-30T00:00:00Z"
+    },
+    {
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "publishedAt": "2026-12-09T00:00:00Z"
+    }
+  ]
+}

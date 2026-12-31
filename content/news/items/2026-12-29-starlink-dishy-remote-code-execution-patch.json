@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-29-starlink-dishy-remote-code-execution-patch",
+  "title": "Researchers detail remote exploit in Starlink terminals, patched in March",
+  "summary": "At the Chaos Communication Congress in Hamburg, Vienna University of Technology researchers Georg Felber and Johannes Berndorfer demonstrated a remote full-chain exploit against Starlink user terminals. By impersonating a client of the firmware-delivery service used by the dish's power supply unit, they triggered a stack overflow that gave remote code execution without physical access, needing only network reachability to the terminal. SpaceX patched the flaw in March after a private report; the researchers praised the response and said the company paid a bug bounty.",
+  "category": "technology",
+  "priority": 40,
+  "tags": [
+    "starlink",
+    "spacex",
+    "security",
+    "exploit"
+  ],
+  "sources": [
+    {
+      "publisher": "The Register",
+      "url": "https://www.theregister.com/security/2026/12/28/starlink-praised-for-quick-patch-of-rce-vuln-in-dishy-terminal/5318495",
+      "publishedAt": "2026-12-28T20:40:00Z"
+    }
+  ],
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": [],
+  "kind": "daily",
+  "publishedAt": "2026-12-29T05:04:00Z",
+  "updatedAt": "2026-12-29T05:06:00Z",
+  "retrievedAt": "2026-12-29T05:06:00Z"
+}
