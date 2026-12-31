@@ -193,15 +193,19 @@ export function buildPlan(def) {
     };
   }
   const bars = [];
+  const times = {};
   for (const name of def.form) {
     const part = parts[name];
+    const nth = times[name] = (times[name] ?? 0) + 1;
     if (!part) throw new Error('Missing section: ' + name);
     if (!part.chords.length) throw new Error('Missing chords: ' + name);
     for (let i = 0; i < part.bars; i++) {
       const tok = part.chords[i % part.chords.length];
-      bars.push({ section: name, bar: i, of: part.bars, chord: parseChord(def, tok), token: tok });
+      bars.push({ section: name, bar: i, of: part.bars, chord: parseChord(def, tok), token: tok, nth, last: i === part.bars - 1 });
     }
   }
+  // How often each section comes at all: the last chorus may open up.
+  for (const b of bars) b.final = b.nth === times[b.section] && b.nth > 1;
   return { def, beatLen, beatsPerBar, barDur, parts, bars, total: bars.length * barDur };
 }
 
@@ -242,7 +246,7 @@ export function validateSong(def) {
     for (const p of pats) {
       const n = p.replace(/\s+/g, '').length;
       if (n !== steps) issues.push(name + ': drum pattern length ' + n + ' != steps ' + steps);
-      if (/[^KSC HOPYTWYZBDEQGRM F.]/.test(p.replace(/\s+/g, ''))) issues.push(name + ': odd drum char in ' + p);
+      if (/[^KSCHOPYTWZBDEQGRMFLlNJX.]/.test(p.replace(/\s+/g, ''))) issues.push(name + ': odd drum char in ' + p);
     }
   }
   for (const layer of def.layers || []) {

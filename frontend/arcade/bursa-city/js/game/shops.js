@@ -247,6 +247,7 @@ export class Shops {
     installStyle();
     this.previousFocus = document.activeElement;
     this.active = { ...shop, char: chars(), state: G.state, amount: 500 };
+    if (!G.player?.vehicle && shop.kind !== 'tea') G.audio?.play?.('house_door_open', { volume: 0.5 });
     this.layer = G.ui.layer('bc-shops-layer');
     this.panel = el('section', 'bc-shops');
     this.panel.setAttribute('role', 'dialog');
