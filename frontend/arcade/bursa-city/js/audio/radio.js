@@ -1,5 +1,6 @@
 import { G, clamp } from '../core/g.js';
 import { RADIO } from '../data/radio.js';
+import { t, told } from '../ui/words.js';
 
 const valid = (n) => Number.isInteger(n) && n >= 0 && n < RADIO.length ? n : -1;
 const timeOf = (sky) => {
@@ -89,7 +90,7 @@ export class Radio {
 
   format(text) {
     const hour = G.sky?.hour ?? 12;
-    const values = { weather: G.sky?.weather ?? 'fair', time: timeOf(G.sky), hour: String(Math.floor(hour)), station: RADIO[this.index]?.name ?? '', dj: RADIO[this.index]?.dj ?? '' };
+    const values = { weather: t(G.sky?.weather ?? 'fair'), time: timeOf(G.sky), hour: String(Math.floor(hour)), station: RADIO[this.index]?.name ?? '', dj: RADIO[this.index]?.dj ?? '' };
     return text.replace(/\{\{?(weather|time|hour|station|dj)\}\}?|%(weather|time|hour|station|dj)%/gi, (_, a, b) => values[(a ?? b).toLowerCase()]);
   }
 
@@ -136,7 +137,8 @@ export class Radio {
     const warn = kind === 'talk' && s.weather?.[w]?.length && (s.id === 'trafik' || i % 2 === 0) ? s.weather[w] : null;
     const list = warn ?? s[kind];
     const raw = kind === 'news' ? this.headlines(s, i) : list[i % list.length];
-    const text = this.format(raw);
+    // Told first, filled in after: the hour and the weather are in no dictionary.
+    const text = told(this.format(t(raw)));
     const sec = clamp(1.45 + text.length * 0.046, 2.5, 10);
     if (G.settings?.subtitles !== false && G.ui?.subtitle) G.ui.subtitle(s.dj, text, sec);
     else if (G.settings?.subtitles !== false) G.ui?.notify?.(text, { title: s.name, seconds: sec });
