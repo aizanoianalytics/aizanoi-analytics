@@ -19,6 +19,12 @@ export class Radio {
     this.pan = ctx.createStereoPanner();
     this.program.connect(this.loc).connect(this.cut).connect(this.pan).connect(audio.duck.radio);
     this.music = audio.makeMusic(this.program);
+    // The station speaks where a station speaks: over the jingle, and now and then into the first bars of a song.
+    this.music.onItem = (def, wait, fresh) => {
+      if (this.index < 0 || !fresh) return;
+      if (def.jingle) { this.sign = true; this.next = this.t + wait + 0.4; }
+      else if (this.t + wait < this.next - 9) this.next = this.t + wait + 2.2;
+    };
     this.index = -1;
     this.t = 0;
     this.next = Infinity;
@@ -65,7 +71,7 @@ export class Radio {
     if (v && v !== this.car) return n;
     if (this.index === n) return n;
     if (manual) {
-      this.a.play('static', { bus: 'radio', volume: 0.62, priority: 6 });
+      this.a.play('ui_move', { bus: 'ui', volume: 0.3, priority: 6 });
       G.ui?.notify?.(n < 0 ? 'Radio off' : `${RADIO[n].freq} · ${RADIO[n].name}`, { title: 'Radio', seconds: 2 });
     }
     this.index = n;
@@ -124,7 +130,8 @@ export class Radio {
     const i = this.slots.get(s.id) ?? 0;
     this.slots.set(s.id, i + 1);
     const slot = this.turns++;
-    const kind = slot === 0 ? 'idents' : this.news.length || slot % 4 === 3 ? 'news' : slot % 4 === 2 ? 'ads' : 'talk';
+    const kind = slot === 0 || this.sign ? 'idents' : this.news.length || slot % 4 === 3 ? 'news' : slot % 4 === 2 ? 'ads' : 'talk';
+    this.sign = false;
     const w = G.sky?.weather;
     const warn = kind === 'talk' && s.weather?.[w]?.length && (s.id === 'trafik' || i % 2 === 0) ? s.weather[w] : null;
     const list = warn ?? s[kind];
@@ -167,17 +174,16 @@ export class Radio {
     let pan = 0, cutoff = 7800, dist = 0;
     if (car && this.inside && this.index >= 0) {
       if (car.bike) {
-        volume = 0.62;
-        cutoff = 7800;
+        volume = 0.58;
+        cutoff = 9000;
       } else if (this.a.inCabin()) {
         // Inside closed car cabin (driver's seat view 2): full, clear interior stereo.
-        volume = 0.68;
-        cutoff = 11500;
+        volume = 0.72;
+        cutoff = 15000;
       } else {
-        // Exterior view (0/1) with closed windows: softer and slightly muffled through car glass.
-        const open = (car.doors?.fl?.a ?? 0) > 0.25 || (car.doors?.fr?.a ?? 0) > 0.25;
-        volume = open ? 0.54 : 0.42;
-        cutoff = open ? 5200 : 2600;
+        // The camera floats behind the car, the ears stay at the wheel: only a breath of glass between.
+        volume = 0.64;
+        cutoff = 10500;
       }
     } else if (car && !this.inside) {
       const pos = car.pos;
@@ -187,8 +193,8 @@ export class Radio {
       const open = Math.max(car.doors?.fl?.a ?? 0, car.doors?.fr?.a ?? 0) > 0.25 || (this.door && this.t - this.exitAt < 1.2);
       pan = s.pan;
       dist = s.d;
-      cutoff = Math.min(s.cut, open ? 4100 : 1100);
-      volume *= s.gain * (open ? 0.38 : 0.14) * (1 - clamp((dist - 16) / 36, 0, 1));
+      cutoff = Math.min(s.cut, open ? 6000 : 1100);
+      volume *= s.gain * (open ? 0.62 : 0.2) * (1 - clamp((dist - 16) / 36, 0, 1));
     }
     if (G.mode === 'title') volume = 0;
     this.volume = volume;
@@ -196,7 +202,7 @@ export class Radio {
     this.loc.gain.setTargetAtTime(volume, t, 0.14);
     this.cut.frequency.setTargetAtTime(cutoff, t, 0.11);
     this.pan.pan.setTargetAtTime(pan, t, 0.13);
-    this.program.gain.setTargetAtTime(this.t < this.voiceUntil ? 0.46 : 1, t, 0.11);
+    this.program.gain.setTargetAtTime(this.t < this.voiceUntil ? 0.7 : 1, t, 0.11);
     if (volume > 0.12 && dist <= 9 && this.t >= this.next && !this.a.ducking && RADIO[this.index]) this.talk(RADIO[this.index]);
     this.music.tick();
   }
