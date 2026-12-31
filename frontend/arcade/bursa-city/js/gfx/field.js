@@ -3,6 +3,7 @@
  * one instanced mesh per kind and level of detail is refilled from the tiles in sight.
  */
 import * as THREE from '../vendor/three.module.min.js';
+import { still } from './moved.js';
 import { G } from '../core/g.js';
 import { rear } from './mirror.js';
 import { Store, inBox, pack, spare } from './instances.js';
@@ -82,6 +83,8 @@ export class Field {
     this.group = new THREE.Group();
     this.group.name = 'field';
     scene.add(this.group);
+    // Its meshes stand at nought: where the things are is told by their instances.
+    this.group.updateMatrixWorld = this.casters.updateMatrixWorld = still;
   }
 
   /** lods: [{geometry, material, near, far, cast}] ; several entries of one distance band draw several materials.

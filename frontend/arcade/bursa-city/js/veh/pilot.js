@@ -20,6 +20,57 @@ const AHEAD = 85;
 /** Even two of the same temper do not drive in step: -1 ... 1 from the number of the car. */
 const own = (uid, k) => { const v = Math.sin(uid * 12.9898 + k * 78.233) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };
 const junctions = new WeakMap();
+/** Six numbers for every bit of the way ahead, see `watch`. */
+const WAY = new Float64Array(6 * 160);
+const NONE = [];
+/** What `watch` knows of its own car and the nearest thing on its way: one for all, numbers that are changed in place leave no garbage. */
+const EYE = { x: 0.1, y: 0.1, z: 0.1, fx: 0.1, fz: 0.1, s: 0.1, reach: 0.1, half: 0.1, wide: 0.1, squeeze: 0.1, x0: 0.1, x1: 0.1, z0: 0.1, z1: 0.1, gap: 0.1, their: 0.1, lat: 0.1, held: 0.1, ahead: 0, hold: null };
+function see(ox, oz, half, long, heading, vx, vz, who) {
+  const e = EYE;
+  const dx = ox - e.x;
+  const dz = oz - e.z;
+  const far = e.reach + long;
+  if (dx * dx + dz * dz > far * far) return;
+  // Nowhere near the way.
+  const off = long + e.wide + 1.9;
+  if (ox < e.x0 - off || ox > e.x1 + off || oz < e.z0 - off || oz > e.z1 + off) return;
+  const person = !!who.pos && !who.spec;
+  // Whoever stands beside the body, at a bus door say, is already being passed.
+  if (person && Math.abs(dx * e.fx + dz * e.fz) < e.half && Math.abs(dx * e.fz - dz * e.fx) > e.wide + 0.1) return;
+  const sh = Math.sin(heading) * Math.max(0, long - half);
+  const ch = Math.cos(heading) * Math.max(0, long - half);
+  const wide = half + e.wide + (person ? 0.55 : 0.08) - e.squeeze;
+  const ends = long > half ? 1 : 0;
+  for (let i = 0; i < e.ahead; i += 6) {
+    const px = WAY[i], pz = WAY[i + 1], tx = WAY[i + 2], tz = WAY[i + 3], len = WAY[i + 4], s = WAY[i + 5];
+    for (let k = -ends; k <= ends; k++) {
+      const ex = ox + sh * k - px;
+      const ez = oz + ch * k - pz;
+      const fwd = ex * tx + ez * tz;
+      if (fwd < -1.2 || fwd > len + 1.2) continue;
+      const lat = ex * tz - ez * tx;
+      if (Math.abs(lat) > wide) continue;
+      const g = s + fwd - e.s - e.half - half;
+      if (s + fwd < e.s - Math.min(half, 0.85)) continue;
+      if (g < e.gap) {
+        e.gap = g;
+        e.hold = who;
+        e.their = vx * tx + vz * tz;
+        // Positive: it stands left of my line.
+        e.lat = lat;
+        e.held = half;
+      }
+    }
+    if (e.hold === who) break;
+  }
+}
+const parkedOne = (o) => {
+  if (Math.abs(o.y - EYE.y) < 1.8) see(o.x, o.z, o.hw, o.hl, o.h, 0, 0, o);
+};
+const walker = (p) => {
+  if (p.vehicle || p.gone || Math.abs(p.pos.y - EYE.y) > 2.5) return;
+  see(p.pos.x, p.pos.z, 0.35, 0.35, 0, 0, 0, p);
+};
 /** The street honks as a whole, not every car for itself: the next horn of the traffic at the earliest then. */
 let quiet = 0;
 
@@ -31,6 +82,10 @@ export const passes = (a, b) =>
   !!a.police && !!b.police && (a.slip > G.time || b.slip > G.time);
 
 export class Pilot {
+  // As in char/person.js: one shape for all, whatever comes later.
+  lat = 0; holdHalf = 0; pass = null; behind = 0; sat = undefined; thinks = undefined; wallShift = null; between = 0; hold = null; gives = null; lastGap = 0;
+  settled = 0; green = 0; late = 0; courtesy = 0; spaced = 0; towed = 0; back = 0; backAngle = 0; replan = false; lead = 0; approach = null; planned = 0; leg = null; next = null; s = 0; goalPath = null;
+
   constructor(car, order) {
     this.car = car;
     this.angle = 0;
@@ -194,7 +249,7 @@ export class Pilot {
       if (d < 0.35) return;
       this.len += d;
     }
-    this.pts.push({ x, z, tx, tz, v, s: this.len });
+    this.pts.push({ x, z, tx, tz, v, s: this.len, turn: -1, road: undefined, count: -1, room: NONE });
   }
 
   addLeg({ road, dir, start, end }, last, next) {
@@ -498,16 +553,21 @@ export class Pilot {
     const brake = style.brake * wet;
     const cap = this.max ?? Infinity;
     let v = Infinity;
-    for (let i = this.at; i < pts.length - 1 && pts[i].s < this.s + AHEAD; i++) {
+    // Reckoned in squares: one root at the end does for all of them.
+    const law = style.law ? this.pace : 1;
+    const most = this.max && !style.law ? cap : 0;
+    const damped = style.limit * law * (0.73 + 0.27 * wet);
+    const round = style.corner * wet;
+    const { s } = this;
+    for (let i = this.at; i < pts.length - 1 && pts[i].s < s + AHEAD; i++) {
       const p = pts[i];
       const n = pts[i + 1];
-      p.turn ??= Math.atan2(Math.abs(p.tx * n.tz - p.tz * n.tx), p.tx * n.tx + p.tz * n.tz) / Math.max(n.s - p.s, 0.5);
-      const limit = p.v * style.limit * (style.law ? this.pace : 1) * (0.73 + 0.27 * wet);
-      const own = Math.min(this.max && !style.law ? cap : limit, Math.sqrt((style.corner * wet) / Math.max(p.turn, 1e-4)));
-      const d = Math.max(0, p.s - this.s);
-      v = Math.min(v, Math.sqrt(own * own + 2 * brake * d));
+      if (p.turn < 0) p.turn = Math.atan2(Math.abs(p.tx * n.tz - p.tz * n.tx), p.tx * n.tx + p.tz * n.tz) / Math.max(n.s - p.s, 0.5);
+      const limit = most || p.v * damped;
+      const own = Math.min(limit * limit, round / Math.max(p.turn, 1e-4)) + 2 * brake * Math.max(0, p.s - s);
+      if (own < v) v = own;
     }
-    v = Math.min(v, cap);
+    v = Math.min(Math.sqrt(v), cap);
     this.why = '';
     if (this.end !== null && !this.target) v = Math.min(v, Math.sqrt(2 * brake * 0.65 * Math.max(0, this.end - this.s - 0.18)));
 
@@ -592,6 +652,13 @@ export class Pilot {
           const d = p.s + j * len / n - this.s;
           if (d < car.length * 0.24) continue;
           const off = this.shift + (shift - this.shift) * clamp(d / 5, 0, 1);
+          // How much room there is does not change from one look to the next.
+          if (p.count !== solid.count || p.room.length !== n) {
+            p.count = solid.count;
+            p.room = new Array(n).fill(-1);
+          }
+          if (p.room[j] < 0) p.room[j] = solid.room(p.x + (q.x - p.x) * j / n, p.z + (q.z - p.z) * j / n, 3.4, low - 2.5, top + 2.5);
+          if (p.room[j] > r + Math.abs(off) + 0.02) continue;
           x = p.x + (q.x - p.x) * j / n - p.tz * off;
           z = p.z + (q.z - p.z) * j / n + p.tx * off;
           hit = false;
@@ -666,7 +733,7 @@ export class Pilot {
       !(lock.p.car.speed < 0.3 && lock.p.why !== 'zebra' && long > (this.car.uid < lock.p.car.uid ? 0 : 6)))) return false;
     for (const o of G.vehicles.list) {
       const p = o.pilot, q = p?.approach;
-      if (o === this.car || q?.node !== st.node || q.road === st.road || o.wrecked) continue;
+      if (!q || o === this.car || q.node !== st.node || q.road === st.road || o.wrecked) continue;
       const gap = q.s - p.s - o.length / 2 - 0.6;
       if (gap > 6 + Math.max(o.speed, 0) * 1.6 || gap < -o.length - 3 || p.why === 'signal' || p.hold || p.gives) continue;
       if (!meets(q)) continue;
@@ -777,52 +844,56 @@ export class Pilot {
     const { car, pts, style } = this;
     const u = Math.max(0, car.speed);
     const reach = Math.max(20, car.length + 6 + u * 1.7 + u * u / 10);
-    let hold = null;
-    let gap = 1e9;
-    let their = 0;
     // In a deadlock everyone folds the mirrors and creeps by.
     const squeeze = Math.min(0.45, Math.max(0, this.blocked - 12) * 0.03);
     const fx = Math.sin(car.heading);
     const fz = Math.cos(car.heading);
-    const see = (ox, oz, half, long, heading, vx, vz, who) => {
-      const dx = ox - car.pos.x;
-      const dz = oz - car.pos.z;
-      const far = reach + long;
-      if (dx * dx + dz * dz > far * far) return;
-      const sh = Math.sin(heading) * Math.max(0, long - half);
-      const ch = Math.cos(heading) * Math.max(0, long - half);
-      const person = who.pos && !who.spec;
-      const wide = half + car.width / 2 + (person ? 0.55 : 0.08) - squeeze;
-      // Whoever stands beside the body, at a bus door say, is already being passed.
-      if (person && Math.abs(dx * fx + dz * fz) < car.length / 2 && Math.abs(dx * fz - dz * fx) > car.width / 2 + 0.1) return;
-      for (let i = this.at; i < pts.length - 1 && pts[i].s < this.s + reach; i++) {
-        const p = pts[i];
-        const n = pts[i + 1];
-        const len = n.s - p.s;
-        const tx = (n.x - p.x) / len, tz = (n.z - p.z) / len;
-        const px = p.x - tz * this.shift;
-        const pz = p.z + tx * this.shift;
-        for (let k = long > half ? -1 : 0; k <= (long > half ? 1 : 0); k++) {
-          const ex = ox + sh * k - px;
-          const ez = oz + ch * k - pz;
-          const fwd = ex * tx + ez * tz;
-          if (fwd < -1.2 || fwd > len + 1.2) continue;
-          const lat = ex * tz - ez * tx;
-          if (Math.abs(lat) > wide) continue;
-          const g = p.s + fwd - this.s - car.length / 2 - half;
-          if (p.s + fwd < this.s - Math.min(half, 0.85)) continue;
-          if (g < gap) {
-            gap = g;
-            hold = who;
-            their = vx * tx + vz * tz;
-            // Positive: it stands left of my line.
-            this.lat = lat;
-            this.holdHalf = half;
-          }
-        }
-        if (hold === who) break;
-      }
-    };
+    // The stretch ahead, worked out once for all who may stand on it: start, direction, length, distance along the way.
+    let ahead = 0;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = this.at; i < pts.length - 1 && pts[i].s < this.s + reach; i++) {
+      const p = pts[i];
+      const n = pts[i + 1];
+      const len = n.s - p.s;
+      const tx = (n.x - p.x) / len, tz = (n.z - p.z) / len;
+      const px = p.x - tz * this.shift, pz = p.z + tx * this.shift;
+      const ex = px + tx * len, ez = pz + tz * len;
+      if (px < x0) x0 = px;
+      if (ex < x0) x0 = ex;
+      if (px > x1) x1 = px;
+      if (ex > x1) x1 = ex;
+      if (pz < z0) z0 = pz;
+      if (ez < z0) z0 = ez;
+      if (pz > z1) z1 = pz;
+      if (ez > z1) z1 = ez;
+      if (ahead + 6 > WAY.length) break;
+      WAY[ahead] = px;
+      WAY[ahead + 1] = pz;
+      WAY[ahead + 2] = tx;
+      WAY[ahead + 3] = tz;
+      WAY[ahead + 4] = len;
+      WAY[ahead + 5] = p.s;
+      ahead += 6;
+    }
+    const e = EYE;
+    e.x = car.pos.x;
+    e.y = car.pos.y;
+    e.z = car.pos.z;
+    e.fx = fx;
+    e.fz = fz;
+    e.s = this.s;
+    e.reach = reach;
+    e.half = car.length / 2;
+    e.wide = car.width / 2;
+    e.squeeze = squeeze;
+    e.ahead = ahead;
+    e.x0 = x0;
+    e.x1 = x1;
+    e.z0 = z0;
+    e.z1 = z1;
+    e.gap = 1e9;
+    e.their = 0;
+    e.hold = null;
     const chase = this.target?.vehicle ?? this.target;
     const sin = Math.sin(car.heading), cos = Math.cos(car.heading);
     // The last way out of a knot of traffic cars: one of them passes the others that stand across or against it.
@@ -830,7 +901,10 @@ export class Pilot {
     if (car.ambient && this.blocked > 30 && knot?.ambient && across(car, knot)) this.ghost = G.time + 8;
     let emergency = null;
     let evasive = 0;
-    for (const o of G.vehicles.list) {
+    const cars = G.vehicles.ranked();
+    // The row is that of the last frame: a metre and a half more.
+    for (let i = cars.from(car.pos.x - reach - 9.5); i < cars.on.length && cars.x[i] < car.pos.x + reach + 9.5; i++) {
+      const o = cars.on[i];
       if (o === car || o === chase || Math.abs(o.pos.y - car.pos.y) > 3) continue;
       const dx = o.pos.x - car.pos.x, dz = o.pos.z - car.pos.z;
       if (dx * dx + dz * dz > (reach + 8) ** 2) continue;
@@ -854,17 +928,17 @@ export class Pilot {
         }
       }
     }
-    G.vehicles.around?.(car.pos.x, car.pos.z, Math.min(reach, 42), (o) => {
-      if (Math.abs(o.y - car.pos.y) < 1.8) see(o.x, o.z, o.hw, o.hl, o.h, 0, 0, o);
-    });
-    const step = (p) => {
-      if (p.vehicle || p.gone || Math.abs(p.pos.y - car.pos.y) > 2.5) return;
-      see(p.pos.x, p.pos.z, 0.35, 0.35, 0, 0, 0, p);
-    };
+    G.vehicles.around?.(car.pos.x, car.pos.z, Math.min(reach, 42), parkedOne);
     if (style !== STYLE.chase) {
       // Whoever rides along in this very car is not in its way.
-      if (G.player && !G.player.vehicle && !car.riders.includes(G.player)) step(G.player);
-      for (const p of G.peds?.crowd ?? []) if (p?.pos) step(p);
+      if (G.player && !G.player.vehicle && !car.riders.includes(G.player)) walker(G.player);
+      const people = G.peds?.ranked();
+      if (people) for (let i = people.from(car.pos.x - reach - 1.4); i < people.on.length && people.x[i] < car.pos.x + reach + 1.4; i++) walker(people.on[i]);
+    }
+    const { hold, gap, their } = e;
+    if (hold) {
+      this.lat = e.lat;
+      this.holdHalf = e.held;
     }
     // Hemmed in, one no longer pulls over: getting out of there is what helps the siren.
     if (this.blocked > 10) emergency = null;

@@ -331,7 +331,7 @@ export class Sky {
     this.envAge += dt;
     if (G.settings.quality === 'lowest') {
       // The last one would stand still while the day goes on.
-      if (!this.env) return;
+      if (!this.env || !G.post.lowered) return;
       this.env.dispose();
       this.env = G.scene.environment = null;
       this.envAge = 1e9;

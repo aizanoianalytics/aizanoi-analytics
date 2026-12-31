@@ -169,6 +169,7 @@ export class Post {
     for (const t of [...trains, ...buses]) t.dispose();
     for (const m of signs) m.remove();
     await this.translated();
+    this.lowered = G.settings.quality === 'lowest';
   }
 
   /** three waits for one program per material only; the next frame needs them all. */
@@ -184,15 +185,16 @@ export class Post {
     const { renderer: r, scene, sky } = G;
     const { environment } = scene;
     const before = new Set(r.info.programs);
+    const cast = sky.sun.castShadow;
     for (const l of [sky.sun, sky.far]) l.castShadow = false;
     scene.environment = null;
     r.setRenderTarget(this.main);
     r.compile(scene, G.camera);
     r.setRenderTarget(null);
     scene.environment = environment;
-    for (const l of [sky.sun, sky.far]) l.castShadow = true;
+    for (const l of [sky.sun, sky.far]) l.castShadow = cast;
     for (const p of r.info.programs) if (!before.has(p)) p.usedTimes++;
-    return (this.lowering = this.translated());
+    return (this.lowering = this.translated().then(() => void (this.lowered = true)));
   }
 
   pass(mat, target) {

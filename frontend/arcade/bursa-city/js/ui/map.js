@@ -232,6 +232,30 @@ function categoryOf(tag) {
   return null;
 }
 
+/** Marks of the little map, each painted once at twice its size and then only laid down: thirty times a second there are up to a hundred. */
+const FINE = 2;
+const stamps = new Map();
+function stamp(ctx, id, x, y, reach, angle, paint) {
+  let s = stamps.get(id);
+  if (!s) {
+    s = document.createElement('canvas');
+    s.width = s.height = Math.ceil(reach * 2 * FINE);
+    const c = s.getContext('2d');
+    c.scale(FINE, FINE);
+    paint(c, s.width / 2 / FINE);
+    stamps.set(id, s);
+  }
+  const w = s.width / FINE;
+  if (!angle) return void ctx.drawImage(s, x - w / 2, y - w / 2, w, w);
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.drawImage(s, -w / 2, -w / 2, w, w);
+  ctx.rotate(-angle);
+  ctx.translate(-x, -y);
+}
+const dot = (ctx, x, y, color, char, size) => stamp(ctx, `${color}|${char ?? ''}|${size}`, x, y, size + 6, 0, (c, m) => glyph(c, m, m, color, char, size));
+const dart = (ctx, x, y, angle, size, color) => stamp(ctx, `${color}|>|${size}`, x, y, size + 3, angle, (c, m) => arrow(c, m, m, 0, size, color));
+
 function glyph(ctx, x, y, color, char, size) {
   ctx.beginPath();
   ctx.arc(x, y, size, 0, tau);
@@ -485,13 +509,15 @@ export function createMap(world) {
       return { x: cx + dx * c - dz * s, y: cy + dx * s + dz * c };
     };
     const rim = r - 10;
+    const most = (rim + 1) / scale;
     function miniMark(p, color, char, pinned) {
+      if (!pinned && (Math.abs(p.x - pos.x) > most || Math.abs(p.z - pos.z) > most)) return;
       const q = project(p);
       const dx = q.x - cx, dy = q.y - cy, length = Math.hypot(dx, dy);
       if (length > rim) {
-        if (pinned) arrow(ctx, cx + dx * rim / length, cy + dy * rim / length, Math.atan2(dx, -dy), 6, color);
+        if (pinned) dart(ctx, cx + dx * rim / length, cy + dy * rim / length, Math.atan2(dx, -dy), 6, color);
       } else if (p === target) waypointPin(ctx, q.x, q.y);
-      else glyph(ctx, q.x, q.y, color, char, char ? 6.3 : 4);
+      else dot(ctx, q.x, q.y, color, char, char ? 6.3 : 4);
     }
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, tau); ctx.clip();
@@ -510,8 +536,8 @@ export function createMap(world) {
     searchRing(ctx, project, scale);
     sightCones(ctx, project, scale, angle);
     if (target) miniMark(target, blue, null, true);
-    if (G.player) arrow(ctx, cx, cy, heading - (G.player.heading ?? heading), 9, ink);
-    glyph(ctx, cx + rim * s, cy - rim * c, ink, 'N', 7);
+    if (G.player) dart(ctx, cx, cy, heading - (G.player.heading ?? heading), 9, ink);
+    dot(ctx, cx + rim * s, cy - rim * c, ink, 'N', 7);
     ctx.restore();
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, r - 0.5, 0, tau); ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();

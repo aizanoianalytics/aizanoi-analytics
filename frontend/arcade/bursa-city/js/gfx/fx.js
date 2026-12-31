@@ -243,6 +243,7 @@ export class Fx {
     p.kind = kind;
     p.age = 0;
     p.life = life;
+    this.alive = Math.max(this.alive ?? 0, this.clock + life);
     p.size = size;
     p.end = end;
     p.alpha = alpha;
@@ -831,6 +832,8 @@ export class Fx {
   stepParticles(dt, eye) {
     const rain = G.sky?.isRaining ? 1.2 : 1;
     const wind = (G.sky?.weather === 'lodos' ? 2.6 : 0.2) * (G.sky?.now?.wind ?? 0.3);
+    // All of them have burnt out: nothing to look through.
+    if (this.clock > (this.alive ?? 0) + 1.2) return;
     const list = this.particles;
     const vx = this.view.x;
     const vy = this.view.y;

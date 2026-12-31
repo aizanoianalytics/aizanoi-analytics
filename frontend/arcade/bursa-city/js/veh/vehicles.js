@@ -6,6 +6,7 @@ import { passes } from './pilot.js';
 import { Vehicle } from './vehicle.js';
 import { parkedPlate, signs } from './signs.js';
 import { parking, roadsAt } from './lanes.js';
+import { Row } from '../core/row.js';
 
 const CELL = 24;
 const key = (x, z) => Math.floor((x + 8000) / CELL) * 4096 + Math.floor((z + 8000) / CELL);
@@ -13,6 +14,8 @@ const key = (x, z) => Math.floor((x + 8000) / CELL) * 4096 + Math.floor((z + 800
 export class Vehicles {
   constructor() {
     this.list = [];
+    this.row = new Row();
+    this.pairs = [];
     this.cells = new Map();
     /** Lamps and other furniture run over, until somebody has put them up again. */
     this.felled = [];
@@ -33,7 +36,13 @@ export class Vehicles {
     if (id === 'police') o.police = true;
     const v = new Vehicle(spec, o);
     this.list.push(v);
+    this.row.stale = this.row.other = true;
+    this.longest = Math.max(this.longest ?? 0, v.length + 0.2);
     return v;
+  }
+  /** The live ones from west to east, for whoever looks for those near a point: see core/row.js. */
+  ranked() {
+    return this.row.sort(this.list);
   }
   /** Where a vehicle can stand at p: there, or behind whatever stands there already, never inside it. */
   behind(id, p, h) {
@@ -51,6 +60,7 @@ export class Vehicles {
   drop(v) {
     const i = this.list.indexOf(v);
     if (i >= 0) this.list.splice(i, 1);
+    this.row.stale = this.row.other = true;
   }
 
   nearest(x, z, max = 1e9, ok = null) {
@@ -260,20 +270,32 @@ export class Vehicles {
 
   // ---- every frame ------------------------------------------------------------------------------------------------
   update(dt) {
-    const { list } = this;
+    const { list, pairs } = this;
     for (let i = list.length - 1; i >= 0; i--) list[i]?.update(dt);
-    for (let i = 0; i < list.length; i++) {
-      const a = list[i];
-      const moving = !a.asleep && Math.hypot(a.vx, a.vz) > 0.05;
-      for (let j = i + 1; j < list.length; j++) {
-        const b = list[j];
+    this.row.stale = true;
+    // Who touches whom: along the row only as far as the two can reach.
+    const { on, x } = this.ranked();
+    pairs.length = 0;
+    for (let i = 0; i < on.length; i++) {
+      const a = on[i];
+      for (let j = i + 1; j < on.length && x[j] - x[i] < this.longest; j++) {
+        const b = on[j];
         if (a.asleep && b.asleep) continue;
         const dx = a.pos.x - b.pos.x;
         const dz = a.pos.z - b.pos.z;
         const r = (a.length + b.length) / 2 + 0.2;
-        if (dx * dx + dz * dz < r * r && Math.abs(a.pos.y - b.pos.y) < 1.8 && !passes(a, b)) this.bump(a, b);
+        if (dx * dx + dz * dz < r * r && Math.abs(a.pos.y - b.pos.y) < 1.8) pairs.push(a, b);
       }
-      if (moving && a.spec.class !== 'rail') this.touchParked(a);
+    }
+    for (let i = 0; i < pairs.length; i += 2) {
+      const a = pairs[i];
+      const b = pairs[i + 1];
+      if (!a.gone && !b.gone && !passes(a, b)) this.bump(a, b);
+    }
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      // Those that only rolled on (vehicle.js) have their turn with the next proper step.
+      if (!a.asleep && !a.owed && a.vx * a.vx + a.vz * a.vz > 0.0025 && a.spec.class !== 'rail') this.touchParked(a);
     }
     if (G.frame % 30 === 0) {
       this.tidy();
@@ -358,8 +380,11 @@ export class Vehicles {
     const ca = this.circles(a);
     const ra = a.width / 2;
     let hit = null;
+    const long = a.length / 2 + 0.6;
     this.around(a.pos.x, a.pos.z, a.length / 2 + 3.2, (o) => {
       if (hit || Math.abs(o.y - a.pos.y) > 1.8) return;
+      const away = long + o.hl + o.hw;
+      if ((o.x - a.pos.x) ** 2 + (o.z - a.pos.z) ** 2 > away * away) return;
       const s = Math.sin(o.h);
       const c = Math.cos(o.h);
       for (const [x, z] of ca) {
@@ -403,7 +428,9 @@ export class Vehicles {
       pos.z = oz - l * s + f * c;
       hit = who;
     };
-    for (const v of this.list) {
+    const { on, x } = this.ranked();
+    for (let i = this.row.from(pos.x - 9); i < on.length && x[i] < pos.x + 9; i++) {
+      const v = on[i];
       if ((v.pos.x - pos.x) ** 2 + (v.pos.z - pos.z) ** 2 > (v.length / 2 + 1) ** 2) continue;
       one(v.pos.x, v.pos.z, v.pos.y, v.heading, v.width / 2 - 0.05, v.length / 2 - 0.05, v.height, v);
     }

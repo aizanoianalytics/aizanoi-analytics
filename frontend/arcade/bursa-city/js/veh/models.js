@@ -530,6 +530,7 @@ function build(id, index, nodes) {
     steerAxis: steer ? new THREE.Vector3(0, 0, 1).transformDirection(steer.m) : null,
     rim: steer?.prims.length ? rimOf(steer) : null,
     has: (n) => names.includes(n),
+    apron: names.includes('bumper_f'),
     optional: names.filter((n) => EXTRA.has(n)),
     slots: DATA_SLOTS + names.length,
   };
@@ -543,6 +544,8 @@ class Parts extends THREE.Skeleton {
     for (let i = 0; i < n; i++) new THREE.Matrix4().toArray(this.boneMatrices, i * 16);
   }
   update() {
+    if (!this.fresh) return;
+    this.fresh = false;
     if (this.boneTexture) this.boneTexture.needsUpdate = true;
   }
 }
@@ -579,6 +582,12 @@ export class Look {
   }
   /** The matrices. Never keep a reference: three swaps the array for a larger one at the first draw. */
   get a() {
+    // Whoever asks for them writes in them: only then they go to the graphics card again.
+    this.parts.fresh = true;
+    return this.parts.boneMatrices;
+  }
+  /** The same to read only. */
+  get seen() {
     return this.parts.boneMatrices;
   }
   /** Picks the model for a distance; true while the full one is drawn. */
@@ -591,15 +600,19 @@ export class Look {
   }
   /** Column c (0–3) of data slot s. */
   data(s, c, x, y, z, w) {
-    const o = s * 16 + c * 4;
-    this.a[o] = x;
-    this.a[o + 1] = y;
-    this.a[o + 2] = z;
-    this.a[o + 3] = w;
+    const o = s * 16 + c * 4, { a } = this;
+    a[o] = x;
+    a[o + 1] = y;
+    a[o + 2] = z;
+    a[o + 3] = w;
   }
   set(name, matrix) {
     const i = this.model.names.indexOf(name);
     if (i >= 0) matrix.toArray(this.a, (DATA_SLOTS + i) * 16);
+  }
+  /** The same by the number of the part. */
+  put(i, matrix) {
+    matrix.toArray(this.a, (DATA_SLOTS + i) * 16);
   }
   show(name, yes) {
     const i = this.model.names.indexOf(name);

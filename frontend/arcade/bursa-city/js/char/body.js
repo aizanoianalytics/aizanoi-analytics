@@ -1,14 +1,14 @@
 /** One animated person: gaits, looping clips, one-shot actions, held poses, looking and aiming, drawn through rig.js. */
 import * as THREE from '../vendor/three.module.min.js';
 import { G, clamp, damp, smooth, wrap } from '../core/g.js';
-import { rear } from '../gfx/mirror.js';
 import { hidden } from '../gfx/seen.js';
+import { inSight } from '../gfx/sight.js';
 import { pose as postured } from './boarding.js';
 import { Feet } from './feet.js';
 import { drawWorn } from './worn.js';
 import { restFeet, steady, steerWith } from './hands.js';
 import { Blink, mouth } from './face.js';
-import { B, BONES, Bodies, Clips, Crowd, Pose, alive, dyed, giveRow, solve, store, takeRow } from './rig.js';
+import { B, BONES, Bodies, Clips, Crowd, Pose, alive, coarse, dyed, giveRow, solve, store, takeRow } from './rig.js';
 
 const FULL = new Set(['roll', 'climb', 'fall_down', 'get_up', 'knockback', 'jump_start', 'land', 'sit_down', 'stand_up', 'bat_heavy', 'bat_a', 'kick', 'dodge_back', 'dodge_l', 'dodge_r']);
 /** one-shots that end in a pose worth keeping */
@@ -20,6 +20,8 @@ const SITS = /^(drive|sit)$/;
 const ANKLE = 0.11;
 /** Nobody starts these in step with a neighbour. */
 const RANDOM = /^(sit|drive|tea|tavla|ride_bike|pedal|talk|listen|phone|idle|guard)/;
+/** Hands on something with the pistol or rifle up. */
+const AIMED = /^(pistol|rifle)_(aim|idle)$/;
 const SEATED = /^(sit|drive|tea|tavla|ride_bike|pedal)/;
 /** Loops in which one stands on both feet: these keep their place on the ground. */
 const STANDS = /^(idle|talk|phone|listen|refuse|guard|block|pistol|rifle|bat|consume|lean|insult)/;
@@ -92,11 +94,7 @@ function half(q, out, i, k = 1) {
 }
 const ROOT = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
 const how = { want: 0, lock: true, speed: 0, ground: null };
-const M = new THREE.Matrix4();
 const M2 = new THREE.Matrix4();
-const ball = new THREE.Sphere(new THREE.Vector3(), 1.4);
-const frustum = new THREE.Frustum();
-let seen = -1;
 const reach = { at: new THREE.Vector3(), axis: null, R: 0, turn: 0 };
 const bar = { grips: [{ at: new THREE.Vector3() }, { at: new THREE.Vector3() }] };
 
@@ -109,6 +107,12 @@ function boneMatrix(s, body, b, out) {
 }
 
 export class Body {
+  // As in person.js: one shape for all, whatever comes later.
+  brolly = undefined; worn = undefined; gait = null; loopRate = 1; stance = null; board = null; airborne = false; ground = null; hidden = false;
+  distance = 1e9; seen = false; holds = 0; treads = 0; steadied = 0; hipAt = null; solved = null; bones = undefined; blink = undefined; open = 0;
+  overOn = false; overTime = 0; overRate = 1; grip = undefined; swings = false; stiff = false; second = false; struck = undefined; reach = undefined;
+  stay = undefined; aimYaw = 0; main = false; row = -1; shown = false; waited = 0; speed = 0;
+
   constructor(model, { variant = 0, scale = 1, tone = 1, formal = false } = {}) {
     if (!P) prepare();
     this.set(model, variant);
@@ -517,20 +521,23 @@ export class Body {
     if (this.tilt) P.turn(B.spine_01, 1, 0, 0, this.tilt);
   }
 
+  /** Whether somebody whom nobody saw in the last frame would be seen at `pos` now. */
+  appears(pos) {
+    const at = G.camera.position;
+    const x = pos.x - at.x, z = pos.z - at.z;
+    const d2 = x * x + z * z;
+    return !this.hidden && d2 < SIGHT * SIGHT && (d2 < 196 || (inSight(pos.x, pos.y + 0.9, pos.z, 1.6) && !(d2 > 900 && hidden(pos.x, pos.z, 0.9, pos.y + 2.1))));
+  }
+
   /**
    * Advances and draws. `seat` = {matrix, x, y, z, wheel}: the hips go to that point of the vehicle's frame, a driver's
    * hands to its wheel.
    */
   update(dt, pos, heading, seat = null) {
     const cam = G.camera;
-    if (seen !== G.frame) {
-      seen = G.frame;
-      frustum.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    }
     const d = Math.hypot(pos.x - cam.position.x, pos.y + 1 - cam.position.y, pos.z - cam.position.z);
-    ball.center.set(pos.x, pos.y + 0.9, pos.z);
     this.distance = d;
-    this.shown = !this.hidden && d < SIGHT && (d < 14 || rear.sees(ball) || (frustum.intersectsSphere(ball) && !(d > 30 && hidden(pos.x, pos.z, 0.9, pos.y + 2.1))));
+    this.shown = !this.hidden && d < SIGHT && (d < 14 || (inSight(pos.x, pos.y + 0.9, pos.z, 1.4) && !(d > 30 && hidden(pos.x, pos.z, 0.9, pos.y + 2.1))));
     if (!this.shown) {
       giveRow(this.row);
       this.row = -1;
@@ -545,7 +552,8 @@ export class Body {
     if (fresh && this.dress) dyed(this.row, this.dress.top, this.dress.legs);
     this.waited += dt;
     if (d < 13) this.live(dt);
-    const every = d < 26 ? 1 : d < 55 ? 2 : 4;
+    // At sixty pictures a second a pose may stand for two of them sooner than at thirty.
+    const every = G.dt < 0.024 ? (d < 18 ? 1 : d < 40 ? 2 : d < 62 ? 3 : 4) : d < 26 ? 1 : d < 55 ? 2 : 4;
     const far = d > FAR;
     if (fresh || this.main || (G.frame + this.skip) % every === 0) {
       const step = this.waited;
@@ -555,7 +563,14 @@ export class Body {
         this.feet.reset();
       }
       else {
+        // Ten steps away nobody sees a finger move.
+        const few = d > 11 && this.seen && !this.main;
+        if (few) {
+          coarse(true);
+          P.fingers(this.last);
+        }
         this.animate(step);
+        if (few) coarse(false);
         this.finish(step, heading, pos);
       }
       let s = solve(P, this.kind, far);
@@ -604,7 +619,7 @@ export class Body {
         s = solve(P, this.kind, far);
       }
       // The free hand comes up under the raised pistol.
-      const two = this.held && !far && !this.ragdoll && /^(pistol|rifle)_(aim|idle)$/.test(this.over) && !/reload/.test(this.action?.name) ? G.held?.grip(this.held.kind) : null;
+      const two = this.held && !far && !this.ragdoll && AIMED.test(this.over) && !/reload/.test(this.action?.name) ? G.held?.grip(this.held.kind) : null;
       this.steadied = damp(this.steadied ?? 0, two?.second ? this.overW : 0, 14, step);
       if (two?.second && this.steadied > 0.02) {
         const gun = boneMatrix(s, this.kind, B.hand_r, M2).multiply(this.kind.grip[0]).multiply(two.matrix);
@@ -612,7 +627,8 @@ export class Body {
         s = solve(P, this.kind, far);
       }
       store(this.row, s, this.kind, !!seat?.eyes);
-      this.hipAt = [s.p[B.pelvis * 3], s.p[B.pelvis * 3 + 1], s.p[B.pelvis * 3 + 2]];
+      this.hipAt ??= [0, 0, 0];
+      for (let i = 0; i < 3; i++) this.hipAt[i] = s.p[B.pelvis * 3 + i];
       this.solved = s;
       if (this.worn && d < 45 && (this.worn.length || this.brolly?.up)) {
         this.bones ??= [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()];
@@ -641,7 +657,7 @@ export class Body {
       this.matrix.setPosition(pos.x, pos.y, pos.z);
     }
     Crowd.put(this.kind, this.matrix, this.row, this.layer, this.tone, far, this.girth, d);
-    if (this.worn && this.bones) drawWorn(this, (b) => this.bones[b === B.head ? 0 : b === B.hand_r ? 2 : 1]);
+    if (this.worn && this.bones && d < 45) drawWorn(this, (b) => this.bones[b === B.head ? 0 : b === B.hand_r ? 2 : 1]);
     if (this.held && this.grip && d < 60) G.held?.put(this.held.kind, M2.multiplyMatrices(this.matrix, this.grip), this.held);
   }
 

@@ -47,6 +47,7 @@ export class RailFleet {
     this.gates = new Map(world.stations.map((s) => [s.id, gatePosts(world, s)]));
     this.live = new Map();
     this.cache = [];
+    this.running = [];
     this.contacts = new WeakMap();
   }
 
@@ -74,14 +75,22 @@ export class RailFleet {
     // A run lasts hours of game time. In the dead of night the trains nobody watches are in the depot.
     const minute = ((now % 1440) + 1440) % 1440;
     const shut = minute >= 100 && minute < 320;
-    for (const trip of this.cache) {
+    // Which runs are on their way changes from one minute to the next only.
+    if (this.minute !== Math.floor(now) || this.running.from !== this.cache.length) {
+      this.minute = Math.floor(now);
+      this.running = this.cache.filter((t) => now - t.start > -1.5 && now - t.start < t.line.duration + 1.5);
+      this.running.from = this.cache.length;
+    }
+    for (const trip of this.running) {
       const age = now - trip.start;
       if (age < 0 || age >= trip.line.duration) continue;
+      const { track, index } = trip.line;
+      const mine = ride?.start === trip.start && ride.line === trip.line;
+      // A train that is far off is not asked where it is for a moment.
+      if (!mine && G.time < trip.later && G.time > trip.later - 0.6 && dist(focus, trip.seen) < 30) continue;
       const state = runAt(trip.line, age);
       if (!state) continue;
-      const { track, index } = trip.line;
-      const key = `${index}:${trip.start}`;
-      const mine = ride?.start === trip.start && ride.line === trip.line;
+      const key = (trip.key ??= `${index}:${trip.start}`);
       const p = carPose(this.world, track, state.s - (trip.count - 1) * GAP / 2);
       const d = dist(p, focus);
       let train = this.live.get(key);
@@ -90,7 +99,14 @@ export class RailFleet {
         train = { ...trip, views: [], cars: [] };
         this.live.set(key, train);
       }
-      if (!train || !mine && d > 330 && unseen(p, 32)) continue;
+      if (!train) {
+        if (d > NEAR + 60) {
+          trip.later = G.time + 0.5;
+          trip.seen = { x: focus.x, y: 0, z: focus.z };
+        }
+        continue;
+      }
+      if (!mine && d > 330 && unseen(p, 32)) continue;
       active.add(key);
       const previous = train.state;
       train.state = state;

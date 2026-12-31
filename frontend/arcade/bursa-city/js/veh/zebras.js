@@ -34,7 +34,8 @@ export function peopleAt(c) {
     else if (Math.abs(b) < wide + 2.3 && (p.crosses === c || (p === G.player && over * b < 0 && Math.abs(over) > 0.6))) out.push({ b, vb, waits: true, p });
   };
   if (G.player && !G.transit?.ride) one(G.player);
-  for (const p of G.peds?.list ?? []) one(p);
+  const all = G.peds?.everybody?.();
+  if (all) for (let i = all.from(c.x - wide - 4); i < all.on.length && all.x[i] < c.x + wide + 4; i++) one(all.on[i]);
   return out;
 }
 

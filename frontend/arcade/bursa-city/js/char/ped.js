@@ -9,6 +9,8 @@ const way = { x: 0, z: 0, scale: 1 };
 
 const WALK = 1.35;
 const RUN = 4.3;
+/** What one can do without watching every step. */
+const CALM = { walk: true, beside: true };
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Ped extends Person {
@@ -497,14 +499,52 @@ export class Ped extends Person {
     return 0;
   }
 
-  update(dt) {
+  /**
+   * How many frames one step of thinking serves. Whoever is far off thinks, steers and feels the walls in every second or
+   * third frame, for the time since; the way he goes he goes in all of them. Whom nobody sees stands still in between.
+   */
+  calm() {
+    const { body } = this;
+    const d = body.distance;
+    if (!(d > 12) || this.beware === G.frame || !this.ambient || this.state !== 'foot' || !this.onGround || this.vehicle || this.busy || this.leap || this.fear || this.health <= 0 ||
+      this.over || G.time < (this.held ?? 0) || (this.order && !CALM[this.order.kind])) return 1;
+    // On the carriageway and at the kerb one keeps one's eyes open, and so does whoever goes along.
+    const way = this.lead?.order ?? this.order;
+    if (way?.kerb || way?.haste) return 1;
+    return !body.shown ? 6 : d > 40 ? 3 : d > 18 ? 2 : 1;
+  }
+
+  update(frame) {
+    const after = this.calm();
+    if (after > 1 && (G.frame + this.uid) % after) {
+      // Never more than a twentieth of a second at once, a tenth out of sight: on a slow machine that is every frame again.
+      if (after === 6) {
+        if (this.owed + frame * 2 < 0.101 && !this.body.appears(this.pos)) {
+          this.owed += frame;
+          this.behind += frame;
+          return;
+        }
+      } else if (this.owed + frame * 2 < 0.0505) {
+        this.owed += frame;
+        if (this.speed && !this.seated) {
+          const v = this.speed * frame;
+          this.pos.x += Math.sin(this.heading) * v;
+          this.pos.z += Math.cos(this.heading) * v;
+        }
+        return this.draw(frame);
+      }
+    }
+    const dt = frame + this.owed;
+    // The part of it he has not walked yet, either.
+    frame += this.behind;
+    this.owed = this.behind = 0;
     this.tick(dt);
     if (this.gone) return;
     if (this.vehicle) {
       // Somebody who follows gets out with the one followed.
       const o = this.order;
       if (o?.kind === 'follow' && !o.target.vehicle && Math.abs(this.vehicle.speed) < 1) this.leave();
-      return this.draw(dt);
+      return this.draw(frame);
     }
     this.act(dt);
     if (this.gone) return;
@@ -514,7 +554,7 @@ export class Ped extends Person {
       const far = flat(this.pos, G.camera.position) > 70;
       // Far away nobody minds the walls: whoever strayed behind one is put back in the street before it shows.
       if (this.ambient && !this.seated && this.pos.y < 300 && (G.frame + this.uid) % (far ? 40 : 90) === 0) {
-        const out = G.world.solid.outside(this.pos.x, this.pos.z, this.pos.y + 0.3);
+        const out = G.world.built(this.pos.x, this.pos.z) && G.world.solid.outside(this.pos.x, this.pos.z, this.pos.y + 0.3);
         if (out) {
           this.pos.set(out.x, G.world.height(out.x, out.z, this.pos.y + 0.6), out.z);
           if (this.order) this.order.way = null;
@@ -523,7 +563,7 @@ export class Ped extends Person {
       this.speed = damp(this.speed, this.want, this.want > this.speed ? 5 : 9, dt);
       if (this.speed < 0.03) this.speed = 0;
       if (!this.seated && (this.speed || !this.onGround || (G.frame + this.uid) % 20 === 0))
-        this.real = this.move(Math.sin(this.heading) * this.speed, Math.cos(this.heading) * this.speed, dt, far);
+        this.real = this.move(Math.sin(this.heading) * this.speed, Math.cos(this.heading) * this.speed, frame, far, dt);
       else this.real = 0;
       // Against a wall or a car the feet do not go on walking on the spot.
       if (this.speed > 0.4 && this.real < this.speed * 0.55 && !this.seated) this.speed = damp(this.speed, this.real + 0.2, 12, dt);
@@ -546,6 +586,6 @@ export class Ped extends Person {
       if (talk && !this.body.over) this.body.overlay('talk');
       else if (!talk && this.body.over === 'talk') this.body.overlay(null);
     }
-    this.draw(dt);
+    this.draw(frame);
   }
 }

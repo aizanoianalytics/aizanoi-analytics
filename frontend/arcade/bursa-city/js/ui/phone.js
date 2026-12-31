@@ -518,7 +518,8 @@ export class Phone {
     }
     if (!this.shown && this.calls.length) this.incoming();
 
-    const context = `${this.kerem}:${dateKey()}`;
+    // Whose day it is changes at midnight or with the person: looked up twice a second while the phone is away.
+    const context = this.shown || !this.context || G.frame % 30 === 0 ? `${this.kerem}:${dateKey()}` : this.context;
     if (this.context !== context) {
       const hadContext = !!this.context;
       this.context = context;

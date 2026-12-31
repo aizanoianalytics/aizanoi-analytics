@@ -220,6 +220,12 @@ function bakeClips(j, first) {
   return names;
 }
 
+/** Bones that reading and blending look after: while `few`, the fingers stay as they are. */
+let some = null;
+export function coarse(few) {
+  some = few ? LIMBS : ALL;
+}
+
 /** One set of rotations against the rest pose plus the shift of the hips (in units of hip height). */
 export class Pose {
   constructor() {
@@ -231,6 +237,18 @@ export class Pose {
     this.r.fill(0);
     for (let i = 3; i < this.r.length; i += 4) this.r[i] = 1;
     this.h.fill(0);
+  }
+  /** Only the fingers of another pose. */
+  fingers(o) {
+    const { r } = this;
+    const s = o.r;
+    for (let k = 0; k < FINGERS.length; k++) {
+      const i = FINGERS[k] * 4;
+      r[i] = s[i];
+      r[i + 1] = s[i + 1];
+      r[i + 2] = s[i + 2];
+      r[i + 3] = s[i + 3];
+    }
   }
   copy(o) {
     this.r.set(o.r);
@@ -248,9 +266,11 @@ export class Pose {
     const w = Math.min(a + 1, c.frames - 1) * n;
     const { r, h } = this;
     const s = c.rot;
-    if (m < 0.02) for (let i = 0; i < n; i++) r[i] = s[o + i];
+    const list = some ?? ALL;
+    if (m < 0.02 && list === ALL) for (let i = 0; i < n; i++) r[i] = s[o + i];
     else
-      for (let i = 0; i < n; i += 4) {
+      for (let b = 0; b < list.length; b++) {
+        const i = list[b] * 4;
         const d = s[o + i] * s[w + i] + s[o + i + 1] * s[w + i + 1] + s[o + i + 2] * s[w + i + 2] + s[o + i + 3] * s[w + i + 3];
         const y = d < 0 ? -m : m;
         const x = 1 - m;
@@ -268,7 +288,9 @@ export class Pose {
     if (w <= 0) return this;
     const { r } = this;
     const s = o.r;
-    for (let b = 0, i = 0; i < r.length; b++, i += 4) {
+    const list = some ?? ALL;
+    for (let k = 0; k < list.length; k++) {
+      const b = list[k], i = b * 4;
       let y = mask ? w * mask[b] : w;
       if (y <= 0) continue;
       const x = 1 - y;
