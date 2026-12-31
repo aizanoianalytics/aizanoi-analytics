@@ -867,11 +867,20 @@ export class Vehicle {
     }
     const gas = this.backing ? this.control.brake : this.control.throttle;
     // Off the gas at high revs: what is left in the hot pipe goes off by itself.
-    if (this.mine && gas < 0.1 && e.load > 0.55 && e.rpm > 0.62 && !this.shift) this.pops = 1 + Math.floor(Math.random() * 2.6);
+    if (this.mine) {
+      if (gas > 0.7) this.hotPipe = 0.5;
+      else if (this.hotPipe > 0) {
+        this.hotPipe -= dt;
+        if (gas < 0.1 && e.rpm > 0.62) {
+          this.pops = 1 + Math.floor(Math.random() * 2.6);
+          this.hotPipe = 0;
+        }
+      }
+    }
     e.load = damp(e.load, gas, 10, dt);
     if (this.pops > 0) G.fx?.backfire?.(this, dt);
     this.shift = Math.max(0, (this.shift ?? 0) - dt);
-    if (this.backing || this.speed < -0.5) e.gear = -1;
+    if (this.backing || (this.speed < -0.5 && !(this.arc?.burn > 0.1))) e.gear = -1;
     else {
       if (e.gear < 1) e.gear = 1;
       const n = e.gear;
