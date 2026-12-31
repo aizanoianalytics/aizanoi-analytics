@@ -103,7 +103,7 @@ export class Book {
   }
   /** Whoever began by roaming is told the next of the first steps, with a pin on the map, and now and then again. */
   lead() {
-    if (!this.roaming || G.missions.active || G.activities.active || G.police.level || G.fares?.on || G.dares?.on) return;
+    if (!this.roaming || G.missions.active || G.activities.active || G.police.level || G.fares?.on || G.dares?.on || G.air?.flying) return;
     const step = nextFirst(this.data.first);
     if (!step) return;
     if (this.shown !== step.id) {
