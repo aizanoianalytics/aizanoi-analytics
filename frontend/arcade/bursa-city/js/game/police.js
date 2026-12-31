@@ -4,7 +4,7 @@ import { along, SURF } from '../world/data.js';
 import { signalState } from '../world/dressing.js';
 import { LIMIT } from '../veh/lanes.js';
 import { inCity } from '../world/bounds.js';
-import { CALL, CALLOUT, CRIMES, FORGET, LIGHT_BUMP, PATIENCE, SPAWN, STARS, TIP, TIPS, TRAFFIC, arrestSeconds, arrestTick, breath, carsFor, chaseSpeed, confiscated, dropAfter, fineFor, compass, hidingPace, hue, looksAt, officerPace, reinforce, report, sightRange } from './law.js';
+import { CALL, CALLOUT, CRIMES, FORGET, HOT, LIGHT_BUMP, PATIENCE, SPAWN, STARS, TIP, TIPS, TRAFFIC, WARM, arrestSeconds, arrestTick, breath, carsFor, chaseSpeed, confiscated, dropAfter, fineFor, compass, hidingPace, hue, looksAt, officerPace, reinforce, report, searchSpeed, sightRange } from './law.js';
 import { HeliLook } from '../veh/heli.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -141,7 +141,7 @@ export class Police {
     this.recent.clear();
     this.resetSearch();
     this.dispatch = this.clock;
-    this.scan = this.comply = this.warned = this.tries = 0;
+    this.scan = this.comply = this.warned = this.tries = this.tips = this.callAt = 0;
     this.traffic = null;
     this.outfit = null;
     this.lastCar = null;
@@ -213,9 +213,12 @@ export class Police {
     this.lastSeen = { x: at.x, z: at.z };
     this.hidden = hidden * .35;
     this.dispatch = Math.min(this.dispatch, this.clock + 1);
+    for (const u of this.cars) u.next = 0;
+    // The third call in a minute is acted on, not read out.
+    if (this.clock < (this.callAt ?? 0)) return;
+    this.callAt = this.clock + 40;
     this.wordAt = this.clock + 9;
     G.ui?.subtitle?.('Dispatch', `A caller has just seen him ${G.world.street(at.x, at.z) ? `on ${G.world.street(at.x, at.z)}` : `in ${G.world.district(at.x, at.z)}`}. All cars there.`, 3.5);
-    for (const u of this.cars) u.next = 0;
   }
 
   /** The button under a counter: they know where, and that it is serious. */
@@ -482,7 +485,11 @@ export class Police {
     while (this.cars.some((u) => u.index === slot)) slot++;
     // Far off and never in the picture. If no road offers that now, the next try is a second away.
     const [min, max] = SPAWN;
-    const p = this.spot(at, min, max, slot + this.tries, null, true);
+    // A serious chase has cars before it, not only behind: they come from where he is heading for.
+    const ride = G.player.vehicle;
+    const fresh = this.level >= HOT && ride && !ride.aircraft && this.hidden < WARM && Math.abs(ride.speed) > 6;
+    const way = fresh && { x: ride.vx / Math.abs(ride.speed), z: ride.vz / Math.abs(ride.speed) };
+    const p = way && this.spot(ride.pos, min, max, slot + this.tries, way, true) || this.spot(at, min, max, slot + this.tries, null, true);
     this.tries = p ? 0 : this.tries + 1;
     if (!p || !G.vehicles?.spawn) return;
     const van = this.level >= 4 && !this.cars.some((u) => u.car.id === 'dobla');
@@ -780,7 +787,7 @@ export class Police {
     u.next = this.clock + (phase === 'search' ? 5.7 : phase === 'box' ? 1.15 : 2.8);
     if (phase === 'hold') car.stop();
     else if (phase === 'search') {
-      const pace = Math.min(15, chaseSpeed(this.level));
+      const pace = searchSpeed(this.level, distance(car.pos, at));
       if (changed) car.drive({ to: at, style: 'fast', speed: pace });
       else {
         const a = this.clock * .39 + u.index * 2.4 + (u.turn ?? 0);
@@ -788,7 +795,7 @@ export class Police {
         const open = (q) => !q.shut && !q.tunnel && q.length > 25;
         let n = null;
         for (let k = 0; k < 5 && !(n && distance(n, car.pos) > 25); k++) n = G.world.nearestRoad(at.x + Math.sin(a + k) * r, at.z + Math.cos(a + k) * r, open) ?? n;
-        car.drive({ to: n ?? at, style: 'fast', speed: Math.min(13, pace) });
+        car.drive({ to: n ?? at, style: 'fast', speed: Math.min(this.level >= HOT ? 16 : 13, pace) });
       }
     } else if (phase === 'box') {
       const sign = u.index % 2 ? 1 : -1;
@@ -913,8 +920,10 @@ export class Police {
     this.radio(p, seen ? at : this.lastSeen, seen);
     if (seen) {
       this.mark(at);
-      this.tips = 0;
+      // A glimpse does not start the count of the callers anew.
+      if ((this.inView = (this.inView ?? 0) + dt) > 6) this.tips = 0;
     } else {
+      this.inView = 0;
       this.tip(p, at);
       this.searching = true;
       this.hidden += dt * (p.resting ? 1.6 : hidingPace(distance(at, this.lastSeen)));
@@ -935,7 +944,9 @@ export class Police {
       else if (!u.foot && this.lastSeen) {
         const d = distance(u.car.pos, this.lastSeen);
         if (!(d > (u.best ?? Infinity) - 6)) [u.best, u.bestAt] = [d, this.clock];
-        if (d < 70 || this.clock - u.bestAt < 9 || G.peds?.sees?.(u.car.pos)) continue;
+        // In a serious chase one that was left far behind is out of it at once.
+        const out = this.level >= HOT && distance(u.car.pos, at) > 260 && this.hidden < WARM ? 2.5 : 9;
+        if (d < 70 && out > 5 || this.clock - u.bestAt < out || G.peds?.sees?.(u.car.pos)) continue;
         this.cars.splice(i, 1);
         this.dropUnit(u);
         this.tries++;

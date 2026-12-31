@@ -2,6 +2,7 @@
 import { G } from '../core/g.js';
 
 const LONG = 14; // seconds a tip may stand
+const READ = 4; // seconds after which one that was cut off counts as read
 const done = (id) => G.state.done.includes(id);
 const key = (action) => G.input.label(action);
 const feet = () => G.player.state === 'foot' && !G.player.vehicle;
@@ -67,6 +68,8 @@ TIPS.push({ id: 'photo', when: () => G.state.flags.tip_jobs, ok: () => G.photomo
 
 export function installTips() {
   let tip = null, since = 0, start, mine = '';
+  /** Seconds each stood there, in all its goes: what was cut off half read comes once more, not ten times. */
+  const stood = new Map();
   const drop = () => {
     tip = null;
     lost = 0;
@@ -98,8 +101,14 @@ export function installTips() {
       }
       const other = G.ui.helping;
       if (G.cam.still || G.air?.flying || G.phone.shown || G.shops.active || G.police.booking || G.player.health <= 0 || G.activities?.active || (other && other !== mine)) return;
-      const story = !!G.missions?.active;
-      if (tip && ((story && !tip.early) || (!tip.when() && !tip.ok(start)))) tip = null; // its moment has passed: some other time
+      // Nobody reads about the phone with the police behind him either.
+      const story = !!G.missions?.active || G.police.level > 0;
+      if (tip) stood.set(tip.id, (stood.get(tip.id) ?? 0) + G.dt);
+      if (tip && ((story && !tip.early) || (!tip.when() && !tip.ok(start)))) {
+        // Its moment has passed: some other time, unless there was time enough to read it.
+        if (stood.get(tip.id) > READ) flags[`tip_${tip.id}`] = true;
+        tip = null;
+      }
       if (!tip) {
         tip = TIPS.find((t) => !flags[`tip_${t.id}`] && (!story || t.early) && t.when());
         if (!tip) return;

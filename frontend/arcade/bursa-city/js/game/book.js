@@ -108,13 +108,16 @@ export class Book {
     if (!step) return;
     if (this.shown !== step.id) {
       this.shown = step.id;
+      this.times = 0;
       const at = step.id === 'jump' ? this.nearest('jumps') : step.id === 'fly' ? this.nearest('flights') : G.places[step.at];
       this.pin?.remove();
       this.pin = at ? G.map.blip({ x: at.x, z: at.z, color: '#efae63', label: step.name, category: 'jobs' }) : null;
     }
     // Hints of other kinds go first, and nobody is told twice in a minute.
     if (G.time < this.told || G.ui.helping || G.phone.shown || G.shops.active || G.cam.still) return;
-    this.told = G.time + 150;
+    // The pin on the map stays; words are for the first two times.
+    this.times = (this.times ?? 0) + 1;
+    this.told = G.time + (this.times < 2 ? 150 : 900);
     G.ui.help(`${step.name}: ${step.how[0].toLowerCase()}${step.how.slice(1)}`.replace('the enter key', G.input.label('enter')), 9);
   }
 
