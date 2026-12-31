@@ -355,12 +355,30 @@ if (!shed && inside && vPB.a > .05 && vPB.a < .4 && second > .5 && fa.a > .5) { 
     vec2 e = abs(fract(w / .05) - .5); wall = mix(wall, vec3(.42), step(.44, max(e.x, e.y)) * .5 * smoothstep(.012, .004, fw.y));
   }
 }
+if (!shed && inside && rows > 3.5 && vPB.a < .05 && second < .5 && fa.a > .5) { // what came with the insulation: strips through the windows, belts, steps under the eaves
+  float motif = fract(dot(vPA.rgb, vec3(31.7, 57.3, 91.1)) + dot(vPB.rgb, vec3(17.9, 43.1, 7.7))), on_ = 0., fx = fract(vF.x), px_ = fwidth(vF.x) + 1e-4;
+  if (motif < .16) on_ = mod_ > 0 && mod_ < 6 && vF.y > 1. ? smoothstep(.36 + px_, .36, abs(fx - .5)) : 0.;
+  else if (motif < .27) on_ = step(1., bay.y) * step(fract(vF.y), .24) * step(.5, fract(bay.y * .5));
+  else if (motif < .38) on_ = step(floor(vF.x * bayW / 1.4) + floor((rows - vF.y) * 2.), 5.);
+  wall = mix(wall, fa.rgb * toLin(vPB.rgb) * 1.62, on_ * .92);
+}
 if (!shed && inside && vPB.a < .4 && vF.y > 1.) { // half of the houses have a moulding at every floor
   float line_ = fract(vF.y), px_ = fwidth(vF.y), band_ = 1. - smoothstep(.05, .05 + px_, line_);
   wall *= mix(1., mix(1.2, .72, step(line_, .012)), band_ * fa.a * step(.5, fract(vPA.a * 37.)) * smoothstep(.12, .03, px_));
 }
 if (bay.y < 0.) { // stone or cement foot of the wall
   wall = fa.rgb * vec3(.55, .54, .52) * (vPA.a > .5 ? 1. : .8);
+  float foot = fract(vPA.a * 53.);
+  if (!shed && foot < .72 && above < 9.) { // on a slope the foot is a storey high: rough ashlar, ceramic tiles or paint, seldom bare cement
+    vec2 w = vec2(dot(vWPos.xz, vec2(vWN.z, -vWN.x)), vWPos.y), fw = fwidth(w) + 1e-4, sz = foot < .4 ? vec2(.52, .24) : vec2(.6, .3);
+    if (foot < .6) {
+      vec2 q = w / sz; q.x += foot < .4 ? bcHash(vec2(floor(q.y), 7.)) : 0.; vec2 e = min(fract(q), 1. - fract(q)) * sz; float id = bcHash(floor(q) + vPA.a);
+      float near_ = smoothstep(.09, .012, max(fw.x, fw.y)), joint = smoothstep(.002, foot < .4 ? .016 : .006, min(e.x, e.y));
+      vec3 st = foot < .4 ? mix(vec3(.3, .27, .225), vec3(.2, .195, .185), id) * (.75 + .5 * bcNoise(w * 9.)) : mix(tint, vec3(.17, .1, .075), .72) * (.88 + .24 * id);
+      wall = st * mix(1., mix(foot < .4 ? .5 : .62, 1., joint), near_);
+    } else wall = toLin(vPB.rgb) * .8 * (.85 + .3 * bcNoise(w * .7));
+    fb = vec4(.5, .5, foot < .4 ? .9 : .5, 0.);
+  }
 } else wall = mix(wall, wall * vec3(.6, .58, .56), low * fa.a * step(vPB.a, .4));
 // Rain marks, soot and old paint.
 float along = dot(vWPos.xz, vec2(vWN.z, -vWN.x));
@@ -368,6 +386,29 @@ float streak = bcNoise(vec2(along * 2.6, vWPos.y * .16)) * .6 + bcNoise(vec2(alo
 float patchy = bcNoise(vec2(along, vWPos.y) * .35 + vPA.a * 40.);
 wall *= mix(1., mix(.8, 1.02, smoothstep(.08, .4, streak)), .22 * fa.a);
 wall *= mix(.96, 1.03, patchy); wall *= mix(.72, 1., smoothstep(-.1, 1.3, above));
+if (vPB.a > .9 && inside) { // a shell: one looks between the columns, through bare floors, out at the other side
+  float open_ = mod_ == ${F.frame} || mod_ == ${F.brick} ? smoothstep(.034, .02, dot(fa.rgb, vec3(.333))) : 0.;
+  if (open_ > .01) {
+    vec3 ray = normalize(vWPos - cameraPosition), tng = vec3(vWN.z, 0., -vWN.x);
+    vec3 d = vec3(dot(ray, tng), ray.y, max(-dot(ray, vWN), .02)), p = vec3((bay.x + fract(vF.x)) * bayW, fract(vF.y) * 3., 0.);
+    float t = min((d.y > 0. ? 3. - p.y : p.y) / max(abs(d.y), 1e-3), 13. / d.z); vec3 q = p + d * t;
+    float day = 1. - uSky.x * .93, col_ = 9.;
+    vec3 in_ = q.y > 2.98 ? vec3(.17, .165, .155) : q.y < .02 ? vec3(.12, .112, .1) : vec3(.5, .53, .55) * step(abs(fract(q.x / 3.2) - .5), .42) * step(.3, q.y) + .06;
+    in_ *= mix(1., .55 + .45 * smoothstep(6., 0., min(q.z, 13. - q.z)), step(q.z, 12.9));
+    for (int k = 1; k < 4; k++) { // the columns behind
+      float tz = float(k) * 3.4 / d.z; vec3 c = p + d * tz;
+      if (tz < t && c.y > 0. && c.y < 3. && abs(fract(c.x / 3.2) - .5) > .44) { in_ = vec3(.2, .195, .185) / (.8 + .3 * float(k)); break; }
+    }
+    wall = mix(wall, in_ * day, open_);
+  }
+  float net_ = fract(vPA.a * 7.3), top_ = rows - 1. - floor(net_ * 9.);
+  if (net_ < .6 && bay.y < top_ && bay.y > .5 && bcHash(vec2(floor((bay.x + vCell.x) / 3.), floor(bay.y / 2.))) < .72) { // nets that catch what falls
+    vec2 w = vec2(dot(vWPos.xz, vec2(vWN.z, -vWN.x)), vWPos.y); float fold = bcNoise(vec2(w.x * 1.3, w.y * .22 + uSky.w * uLamp.w * .3)), px_ = fwidth(w.x) + fwidth(w.y);
+    float holes = mix(.82, step(.3, max(abs(fract(w.x / .05) - .5), abs(fract(w.y / .05) - .5)) * 2.), smoothstep(.02, .006, px_));
+    vec3 dye = net_ < .3 ? vec3(.05, .19, .1) : vec3(.06, .15, .29);
+    wall = mix(wall, dye * (.6 + 1. * fold) * mix(1., 1.5, step(.965, fract(w.y / 3.))), holes * .86);
+  }
+}
 glassMask = fb.a * step(.0, bay.y); glassGlow = vec3(0.); glossy = glassMask;
 if (raised) { // the shutter is up in the daytime, a few stay late
   vec2 fr = vec2(fract(vF.x), fract(vF.y)); float H = 4.2, lampy, late = step(.93, fract(bh * 29.));
@@ -412,6 +453,8 @@ if (raised) { // the shutter is up in the daytime, a few stay late
     inner = mix(inner, cloth * folds * .3 * (1. - power * .9), cover);
     lit = mix(lit, cloth * folds * warm * .5 * on * power, cover * .86);
   }
+  // From afar a window is a point of light, not the average of its panes and curtains.
+  if (!shop) lit *= 1. + 1.5 * smoothstep(50., 260., vFogDepth);
   wall = mix(wall, inner, glassMask); glassGlow = lit * glassMask;
 }
 diffuseColor.rgb = wall;`,
@@ -425,7 +468,8 @@ diffuseColor.rgb = wall;`,
       emissivemap_fragment: 'totalEmissiveRadiance += glassGlow;',
       lights_physical_fragment: /* glsl */ `
 material.specularColor = mix(material.specularColor, vec3(.13, .14, .15), glossy);
-bcAO = mix(1., smoothstep(-.6, 2.4, above) * .35 + .65, 1. - glassMask);`,
+bcAO = mix(1., smoothstep(-.6, 2.4, above) * .35 + .65, 1. - glassMask);
+bcAO *= 1. - .6 * uSky.x * smoothstep(2., 10., above) * (1. - glassMask); // above the lamps a wall is a dark thing with lit windows`,
     },
   });
 }
@@ -488,6 +532,7 @@ function roof(p, b, dv, o) {
         [c, d] = [d, c];
         n = n.map((v) => -v);
       }
+      if (hip) n = calm(a, c, d, n);
       tri(p, a, c, d, n, hip ? LAYER.rooftile : LAYER.roofflat, col);
       if (hip)
         for (const [u, v] of [[a, c], [c, d], [d, a]]) {
@@ -573,6 +618,15 @@ function cross(a, b, c) {
   const n = [y * w - z * v, z * u - x * w, x * v - y * u];
   const L = Math.hypot(...n) || 1;
   return n.map((q) => q / L);
+}
+/** Every jog of a wall leaves a narrow dent in the roof above it. No tiler builds those: slivers are lit nearly like a level roof. */
+function calm(a, b, c, n) {
+  const side = [[a, b], [b, c], [c, a]].map(([p, q]) => Math.hypot(q[0] - p[0], q[2] - p[2]));
+  const area = Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]));
+  const k = Math.min(1, Math.max(0, 1.9 - area / Math.max(...side)));
+  if (!k) return n;
+  const m = [n[0] * (1 - 0.8 * k), n[1], n[2] * (1 - 0.8 * k)], L = Math.hypot(...m);
+  return m.map((v) => v / L);
 }
 function tri(p, a, b, c, n, layer, col) {
   const s = Math.hypot(n[0], n[2]);

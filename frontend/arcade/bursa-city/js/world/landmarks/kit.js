@@ -209,7 +209,17 @@ function slabTexture() {
 
 export function makeMats() {
   const atlas = makeAtlas();
-  const plain = propMaterial({});
+  // Broad plain walls and slabs: weather, and a darker foot, or they look like cardboard.
+  const plain = propMaterial({
+    key: 'lm-plain',
+    fs: {
+      color_fragment: `if (vExtra.y > .74 && vExtra.z < .05 && vExtra.w < .01 && vFogDepth < 160.) {
+  float up_ = vWPos.y - bcGround(vWPos.xz); vec2 w_ = vec2(vWPos.x + vWPos.z, vWPos.y);
+  diffuseColor.rgb *= mix(.86, 1.06, bcNoise(vWPos.xz * .55 + vWPos.y * .8)) * mix(.93, 1.05, bcNoise(w_ * vec2(5., 1.1))) * mix(.95, 1.04, bcNoise(w_ * 23.) * smoothstep(20., 6., vFogDepth) + .25);
+  diffuseColor.rgb *= mix(.76, 1., smoothstep(-.1, .7, up_ + bcNoise(w_ * 2.) * .3));
+}`,
+    },
+  });
   const map = propMaterial({
     key: 'lm-map',
     map: atlas.map,

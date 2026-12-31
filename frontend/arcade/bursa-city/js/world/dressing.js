@@ -488,16 +488,16 @@ function piece(world, tiles, index, i, k) {
     w.data = M.plain;
     w.color = tone;
     wall(0.55, 0.2, 'plain');
-    const c = m('railing');
+    const c = m('rails');
     c.data = M.iron;
     c.color = iron.map((v) => Math.min(1, v * 5));
-    panel('railing', 0.55, 1.35, 1);
+    panel('rails', 0.55, 1.35, 1);
     posts(1.38, iron);
   } else if (kind === 1) {
-    const c = m('railing');
+    const c = m('rails');
     c.data = M.iron;
     c.color = iron.map((v) => Math.min(1, v * 5));
-    panel('railing', 0.05, 1.15, 0.9);
+    panel('rails', 0.05, 1.15, 0.9);
     posts(1.2, iron);
   } else if (kind === 2) {
     const w = m('plain');

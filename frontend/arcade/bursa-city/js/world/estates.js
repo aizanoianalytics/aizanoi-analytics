@@ -96,6 +96,7 @@ export function buildEstates(world) {
     const i = index.get(text);
     const h = Math.min(tall, ((s.size - 0.5) * H) / wide[i]);
     if (h < 0.3) return false;
+    w.named = true;
     const len = (wide[i] / H) * h;
     const t = s.at / w.L;
     const out = jutAt(w.runs, t * w.bays);

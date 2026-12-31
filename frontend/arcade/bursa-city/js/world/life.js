@@ -15,6 +15,7 @@ import { face, glazed, signMaterial, solid, wallDistance } from './dressing.js';
 import { WARE, YARD, ROOF, blade, bunting, signSheet } from './lifekit.js';
 import { BLADES, OFFICES, besideDoor, bladeShare, waresOf, within } from './liferules.js';
 import { planNooks } from './nooks.js';
+import { planSights } from './sights.js';
 
 const T = 120;
 const NEAR = 105, FAR = 300;
@@ -130,7 +131,7 @@ export class Life {
   }
   weed() {
     for (const kind of G.field.kinds.values()) {
-      if (!this.floors || !/^green_(scrub|ornament|stone)$/.test(kind.name)) continue;
+      if (!this.floors || !/^green_(scrub|ornament|stone|reed)$/.test(kind.name)) continue;
       for (const t of kind.tiles.values()) for (let i = 0; i < t.n; i++) if (t.m[i * 16 + 5] && this.floors.hits(t.m[i * 16 + 12], t.m[i * 16 + 14], 0.2)) G.field.hide({ t, i });
     }
   }
@@ -192,6 +193,7 @@ export function buildLife(world) {
   mosques(life);
   sites(life);
   flagsAcross(life);
+  planSights(life, group);
   life.weed();
   life.stream(group);
   life.ground = life.cars = life.up = life.fronts = life.blades = life.floors = null; // what was asked while things found their places

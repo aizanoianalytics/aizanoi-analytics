@@ -15,6 +15,7 @@ import { holdStairs } from './landmarks/rail.js';
 import { buildStreets } from './streets.js';
 import { tidy } from './tidy.js';
 import { buildLife } from './life.js';
+import { dressUp } from './sights.js';
 import { buildMaps } from '../gfx/maps.js';
 import { loadTextures } from '../gfx/textures.js';
 import { Field } from '../gfx/field.js';
@@ -131,6 +132,7 @@ export class City {
     G.stream.run(4);
     if (G.frame % 10 === 0) {
       season(G.sky.date);
+      dressUp(G.sky.date);
       tuneTrees();
       const k = detail();
       G.far.update(eye.x, eye.z, U.uFogA.value.w);

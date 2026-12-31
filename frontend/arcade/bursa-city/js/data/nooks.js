@@ -15,6 +15,19 @@ export const NOOKS = [
   { id: 'wreck', kind: 'wreck', name: 'Grandfather’s Shaheen', at: [-1100, 430], text: 'It only wants a battery, he said. The thistles have been waiting with it for eleven years.' },
   { id: 'mural', kind: 'mural', name: 'The Sleeping Cat of Beşevler', at: [820, 1180], text: 'Painted in one night. The housing committee voted twice to cover it, and lost twice.' },
   { id: 'library', kind: 'library', name: 'The Library without a Door', at: [-189, 1988], text: 'Take one, leave one. Page 90 of the detective novel is missing; ask at the tea garden.' },
+  // Built by world/sights.js, last of all, with room looked for in the same way.
+  { id: 'clef', kind: 'clef', name: 'The Stage in Müzik Parkı', at: [1569, -222], text: 'Open to anybody with a guitar until ten. After ten, open to anybody with a quiet guitar.' },
+  { id: 'lily', kind: 'lily', name: 'The Water Lily', at: [2008, 18], text: 'Nilüfer means water lily. This one never closes, never wilts, and is cleaned every second Tuesday.' },
+  { id: 'shadow', kind: 'shadow', name: 'Karagöz Behind the Sheet', at: [939, 1650], text: 'Two leather men have been arguing here since the fourteenth century. After dark you can see who is winning.' },
+  { id: 'terrace', kind: 'terrace', name: 'The Uludağ Terrace', at: [2572, 1784], text: 'The board names every peak. On clear mornings the mountain moves in next door; by noon it has gone back.' },
+  { id: 'bazaar', kind: 'bazaar', name: 'The Thursday Market', at: [1102, -204], text: 'It is always Thursday here. Tomatoes by the kilo, advice for nothing.' },
+  { id: 'gables', kind: 'gables', name: 'Paint on a Blind Wall', at: [1300, 500], text: 'One gable, forty tins of paint, no permission. There are more of them; look up where the windows stop.' },
+  { id: 'wagon', kind: 'wagon', name: 'Wagon No. 12', at: [2489, 1126], text: 'Retired from the line, now serving tea. The doors still close on whoever dawdles.' },
+  { id: 'skate', kind: 'skate', name: 'The Little Half-Pipe', at: [770, -440], text: 'Built by the municipality, tested by grandchildren, feared by grandmothers. Bicycles and scooters welcome.' },
+  { id: 'cocoon', kind: 'cocoon', name: 'The Cocoon', at: [3640, 1310], text: 'One cocoon, a kilometre of thread. Bursa dressed sultans with it, and still will not tell what the worm was paid.' },
+  { id: 'stork', kind: 'stork', name: 'The Stork Who Stayed', at: [-3230, 2300], text: 'All the others leave for Africa in August. He looked at the prices and stayed.' },
+  { id: 'anchor', kind: 'anchor', name: 'An Anchor, 25 km from the Sea', at: [2370, 319], text: 'A present from the shipyards of Nikolayev, the sister city. Nobody asked how it got up the hill.' },
+  { id: 'lights', kind: 'lights', name: 'Lights in the Lime Trees', at: [2724, 262], text: 'Switched on at dusk by a man who says he does not know who switches them on.' },
 ];
 export const nookKey = (id) => `nook_${id}`;
 /** Those the save has found, for the map. */
