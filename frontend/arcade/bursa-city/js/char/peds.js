@@ -12,6 +12,7 @@ import { dressUp, rainy } from './worn.js';
 import { LEAP, startle } from '../game/feel.js';
 import { Distant, TURN } from './distant.js';
 import { StreetLife } from './streetlife.js';
+import { Row } from '../core/row.js';
 
 const OUT = 135;
 /** So many wait for a train or bus even if the street is full already. */
@@ -32,6 +33,9 @@ export class Peds {
   constructor() {
     this.list = [];
     this.crowd = [];
+    /** Everybody, and the passers-by alone, from west to east. */
+    this.row = new Row();
+    this.crowdRow = new Row();
     this.clock = 0;
     this.hitWait = new WeakMap();
     this.chatter = new Chatter();
@@ -62,9 +66,15 @@ export class Peds {
   spawn(model, options = {}) {
     const ped = new Ped(typeof model === 'string' ? model : 'm_adult', options);
     this.list.push(ped);
+    this.row.stale = this.row.other = true;
     return ped;
   }
+  /** The passers-by from west to east, for whoever looks for those near a point: see core/row.js. */
+  ranked() {
+    return this.crowdRow.sort(this.crowd);
+  }
   drop(ped) {
+    for (const r of [this.row, this.crowdRow]) r.stale = r.other = true;
     for (const l of [this.list, this.crowd]) {
       const i = l.indexOf(ped);
       if (i >= 0) l.splice(i, 1);
@@ -121,6 +131,7 @@ export class Peds {
     ped.ambient = true;
     ped.who = model;
     this.crowd.push(ped);
+    this.crowdRow.stale = this.crowdRow.other = true;
     return ped;
   }
 
@@ -129,6 +140,7 @@ export class Peds {
     if (!ped || ped.gone) return;
     ped.ambient = true;
     if (!this.crowd.includes(ped)) this.crowd.push(ped);
+    this.crowdRow.stale = this.crowdRow.other = true;
     if (!ped.seated) this.stroll(ped);
   }
 
@@ -535,16 +547,18 @@ export class Peds {
 
   /** Cars against people. */
   cars(dt) {
-    const all = this.all ??= [];
-    all.length = 0;
-    if (G.player && !G.player.vehicle && !G.transit?.ride) all.push(G.player);
-    for (const p of this.list) all.push(p);
+    const me = G.player && !G.player.vehicle && !G.transit?.ride ? G.player : null;
+    const row = this.row.sort(this.list);
     for (const v of G.vehicles.list) {
       const speed = Math.hypot(v.vx, v.vz);
       if (speed < 1.2 || (v.eye ?? 0) > 130) continue;
       const mine = v.driver === G.player && speed > 7;
       const r = v.length / 2 + 1 + (mine ? Math.max(LEAP.ahead, speed * 1.1) : speed * 1.1);
-      for (const p of all) {
+      // The player first, then those who stand no further east or west than the car can reach.
+      for (let i = me ? -1 : row.from(v.pos.x - r); i < row.on.length; i++) {
+        const p = i < 0 ? me : row.on[i];
+        if (i < 0) i = row.from(v.pos.x - r) - 1;
+        else if (row.x[i] > v.pos.x + r) break;
         if (p.vehicle || p.gone || p.state === 'enter' || Math.abs(p.pos.y - v.pos.y) > 1.6) continue;
         // Its own driver takes the seat a moment after the car is there.
         if (v.ambient?.driver === p) continue;
@@ -624,6 +638,8 @@ export class Peds {
       alight(this);
       // Neighbours for keeping apart.
       const c = G.camera.position;
+      this.row.stale = true;
+      const { on, x } = this.row.sort(this.list);
       for (const p of this.list) {
         if (p.vehicle || dist2(p.pos.x, p.pos.z, c.x, c.z) > 60 ** 2) {
           p.near = null;
@@ -631,17 +647,25 @@ export class Peds {
         }
         const near = (p.near ??= []);
         near.length = 0;
-        for (const o of this.list) if (o !== p && !o.vehicle && dist2(o.pos.x, o.pos.z, p.pos.x, p.pos.z) < 20 && Math.abs(o.pos.y - p.pos.y) < 2) near.push(o);
+        for (let i = this.row.from(p.pos.x - 4.5); i < on.length && x[i] < p.pos.x + 4.5; i++) {
+          const o = on[i];
+          if (o !== p && !o.vehicle && dist2(o.pos.x, o.pos.z, p.pos.x, p.pos.z) < 20 && Math.abs(o.pos.y - p.pos.y) < 2) near.push(o);
+        }
         if (G.player && !G.player.vehicle && dist2(G.player.pos.x, G.player.pos.z, p.pos.x, p.pos.z) < 20) near.push(G.player);
       }
     }
+    this.row.stale = this.crowdRow.stale = true;
     this.cars(dt);
     this.leaps(dt);
     this.chatter.update(dt);
     Crowd.begin();
     G.held.begin();
     G.player?.draw(dt);
-    for (const p of [...this.list]) if (!p.gone) p.update(dt);
+    // Somebody may come or go on the way: those of the beginning of the frame.
+    const now = this.now ??= [];
+    now.length = 0;
+    for (const p of this.list) now.push(p);
+    for (const p of now) if (!p.gone) p.update(dt);
     if (!G.noCrowd) this.distant.update(dt);
     busRiders();
     Riders.draw();

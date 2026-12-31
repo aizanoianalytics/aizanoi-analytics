@@ -1,8 +1,8 @@
 /** One animated person: gaits, looping clips, one-shot actions, held poses, looking and aiming, drawn through rig.js. */
 import * as THREE from '../vendor/three.module.min.js';
 import { G, clamp, damp, smooth, wrap } from '../core/g.js';
-import { rear } from '../gfx/mirror.js';
 import { hidden } from '../gfx/seen.js';
+import { inSight } from '../gfx/sight.js';
 import { pose as postured } from './boarding.js';
 import { Feet } from './feet.js';
 import { drawWorn } from './worn.js';
@@ -92,11 +92,7 @@ function half(q, out, i, k = 1) {
 }
 const ROOT = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
 const how = { want: 0, lock: true, speed: 0, ground: null };
-const M = new THREE.Matrix4();
 const M2 = new THREE.Matrix4();
-const ball = new THREE.Sphere(new THREE.Vector3(), 1.4);
-const frustum = new THREE.Frustum();
-let seen = -1;
 const reach = { at: new THREE.Vector3(), axis: null, R: 0, turn: 0 };
 const bar = { grips: [{ at: new THREE.Vector3() }, { at: new THREE.Vector3() }] };
 
@@ -523,14 +519,9 @@ export class Body {
    */
   update(dt, pos, heading, seat = null) {
     const cam = G.camera;
-    if (seen !== G.frame) {
-      seen = G.frame;
-      frustum.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    }
     const d = Math.hypot(pos.x - cam.position.x, pos.y + 1 - cam.position.y, pos.z - cam.position.z);
-    ball.center.set(pos.x, pos.y + 0.9, pos.z);
     this.distance = d;
-    this.shown = !this.hidden && d < SIGHT && (d < 14 || rear.sees(ball) || (frustum.intersectsSphere(ball) && !(d > 30 && hidden(pos.x, pos.z, 0.9, pos.y + 2.1))));
+    this.shown = !this.hidden && d < SIGHT && (d < 14 || (inSight(pos.x, pos.y + 0.9, pos.z, 1.4) && !(d > 30 && hidden(pos.x, pos.z, 0.9, pos.y + 2.1))));
     if (!this.shown) {
       giveRow(this.row);
       this.row = -1;
@@ -545,7 +536,8 @@ export class Body {
     if (fresh && this.dress) dyed(this.row, this.dress.top, this.dress.legs);
     this.waited += dt;
     if (d < 13) this.live(dt);
-    const every = d < 26 ? 1 : d < 55 ? 2 : 4;
+    // At sixty pictures a second a pose may stand for two of them sooner than at thirty.
+    const every = G.dt < 0.024 ? (d < 18 ? 1 : d < 40 ? 2 : d < 62 ? 3 : 4) : d < 26 ? 1 : d < 55 ? 2 : 4;
     const far = d > FAR;
     if (fresh || this.main || (G.frame + this.skip) % every === 0) {
       const step = this.waited;

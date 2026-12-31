@@ -20,6 +20,8 @@ const AHEAD = 85;
 /** Even two of the same temper do not drive in step: -1 ... 1 from the number of the car. */
 const own = (uid, k) => { const v = Math.sin(uid * 12.9898 + k * 78.233) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };
 const junctions = new WeakMap();
+/** Six numbers for every bit of the way ahead, see `watch`. */
+const WAY = new Float64Array(6 * 160);
 /** The street honks as a whole, not every car for itself: the next horn of the traffic at the earliest then. */
 let quiet = 0;
 
@@ -666,7 +668,7 @@ export class Pilot {
       !(lock.p.car.speed < 0.3 && lock.p.why !== 'zebra' && long > (this.car.uid < lock.p.car.uid ? 0 : 6)))) return false;
     for (const o of G.vehicles.list) {
       const p = o.pilot, q = p?.approach;
-      if (o === this.car || q?.node !== st.node || q.road === st.road || o.wrecked) continue;
+      if (!q || o === this.car || q.node !== st.node || q.road === st.road || o.wrecked) continue;
       const gap = q.s - p.s - o.length / 2 - 0.6;
       if (gap > 6 + Math.max(o.speed, 0) * 1.6 || gap < -o.length - 3 || p.why === 'signal' || p.hold || p.gives) continue;
       if (!meets(q)) continue;
@@ -784,24 +786,49 @@ export class Pilot {
     const squeeze = Math.min(0.45, Math.max(0, this.blocked - 12) * 0.03);
     const fx = Math.sin(car.heading);
     const fz = Math.cos(car.heading);
+    // The stretch ahead, worked out once for all who may stand on it: start, direction, length, distance along the way.
+    let ahead = 0;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = this.at; i < pts.length - 1 && pts[i].s < this.s + reach; i++) {
+      const p = pts[i];
+      const n = pts[i + 1];
+      const len = n.s - p.s;
+      const tx = (n.x - p.x) / len, tz = (n.z - p.z) / len;
+      const px = p.x - tz * this.shift, pz = p.z + tx * this.shift;
+      const ex = px + tx * len, ez = pz + tz * len;
+      if (px < x0) x0 = px;
+      if (ex < x0) x0 = ex;
+      if (px > x1) x1 = px;
+      if (ex > x1) x1 = ex;
+      if (pz < z0) z0 = pz;
+      if (ez < z0) z0 = ez;
+      if (pz > z1) z1 = pz;
+      if (ez > z1) z1 = ez;
+      if (ahead + 6 > WAY.length) break;
+      WAY[ahead] = px;
+      WAY[ahead + 1] = pz;
+      WAY[ahead + 2] = tx;
+      WAY[ahead + 3] = tz;
+      WAY[ahead + 4] = len;
+      WAY[ahead + 5] = p.s;
+      ahead += 6;
+    }
     const see = (ox, oz, half, long, heading, vx, vz, who) => {
       const dx = ox - car.pos.x;
       const dz = oz - car.pos.z;
       const far = reach + long;
       if (dx * dx + dz * dz > far * far) return;
+      // Nowhere near the way.
+      const off = long + car.width / 2 + 1.9;
+      if (ox < x0 - off || ox > x1 + off || oz < z0 - off || oz > z1 + off) return;
       const sh = Math.sin(heading) * Math.max(0, long - half);
       const ch = Math.cos(heading) * Math.max(0, long - half);
       const person = who.pos && !who.spec;
       const wide = half + car.width / 2 + (person ? 0.55 : 0.08) - squeeze;
       // Whoever stands beside the body, at a bus door say, is already being passed.
       if (person && Math.abs(dx * fx + dz * fz) < car.length / 2 && Math.abs(dx * fz - dz * fx) > car.width / 2 + 0.1) return;
-      for (let i = this.at; i < pts.length - 1 && pts[i].s < this.s + reach; i++) {
-        const p = pts[i];
-        const n = pts[i + 1];
-        const len = n.s - p.s;
-        const tx = (n.x - p.x) / len, tz = (n.z - p.z) / len;
-        const px = p.x - tz * this.shift;
-        const pz = p.z + tx * this.shift;
+      for (let i = 0; i < ahead; i += 6) {
+        const px = WAY[i], pz = WAY[i + 1], tx = WAY[i + 2], tz = WAY[i + 3], len = WAY[i + 4], s = WAY[i + 5];
         for (let k = long > half ? -1 : 0; k <= (long > half ? 1 : 0); k++) {
           const ex = ox + sh * k - px;
           const ez = oz + ch * k - pz;
@@ -809,8 +836,8 @@ export class Pilot {
           if (fwd < -1.2 || fwd > len + 1.2) continue;
           const lat = ex * tz - ez * tx;
           if (Math.abs(lat) > wide) continue;
-          const g = p.s + fwd - this.s - car.length / 2 - half;
-          if (p.s + fwd < this.s - Math.min(half, 0.85)) continue;
+          const g = s + fwd - this.s - car.length / 2 - half;
+          if (s + fwd < this.s - Math.min(half, 0.85)) continue;
           if (g < gap) {
             gap = g;
             hold = who;
@@ -830,7 +857,10 @@ export class Pilot {
     if (car.ambient && this.blocked > 30 && knot?.ambient && across(car, knot)) this.ghost = G.time + 8;
     let emergency = null;
     let evasive = 0;
-    for (const o of G.vehicles.list) {
+    const cars = G.vehicles.ranked();
+    // The row is that of the last frame: a metre and a half more.
+    for (let i = cars.from(car.pos.x - reach - 9.5); i < cars.on.length && cars.x[i] < car.pos.x + reach + 9.5; i++) {
+      const o = cars.on[i];
       if (o === car || o === chase || Math.abs(o.pos.y - car.pos.y) > 3) continue;
       const dx = o.pos.x - car.pos.x, dz = o.pos.z - car.pos.z;
       if (dx * dx + dz * dz > (reach + 8) ** 2) continue;
@@ -864,7 +894,8 @@ export class Pilot {
     if (style !== STYLE.chase) {
       // Whoever rides along in this very car is not in its way.
       if (G.player && !G.player.vehicle && !car.riders.includes(G.player)) step(G.player);
-      for (const p of G.peds?.crowd ?? []) if (p?.pos) step(p);
+      const people = G.peds?.ranked();
+      if (people) for (let i = people.from(car.pos.x - reach - 1.4); i < people.on.length && people.x[i] < car.pos.x + reach + 1.4; i++) step(people.on[i]);
     }
     // Hemmed in, one no longer pulls over: getting out of there is what helps the siren.
     if (this.blocked > 10) emergency = null;

@@ -5,6 +5,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G, TAU, clamp, damp, lerp, wrap, rnd } from '../core/g.js';
 import { hidden } from '../gfx/seen.js';
+import { inSight } from '../gfx/sight.js';
 import { SURF } from '../world/data.js';
 import { Look } from './models.js';
 import { Pilot } from './pilot.js';
@@ -27,6 +28,7 @@ const GRIPS = {
   bicycle: { at: [0.228, 0.983, 0.155], out: [0.3, -0.3, -0.9] },
 };
 const TANK = { scooter: 8, motor: 12, truck: 300, bus: 250, minibus: 80, van: 70, tractor: 90, bicycle: 1 };
+const WHEEL = { has: (n) => n.charCodeAt(0) === 119 && n.startsWith('wheel') };
 const m4 = new THREE.Matrix4();
 const rot = new THREE.Matrix4();
 const body = new THREE.Matrix4();
@@ -52,7 +54,7 @@ export class Vehicle {
     this.track = this.bike ? 0 : (at.wheel_fl?.x ?? 0.7);
     this.wheels = [];
     for (const n of this.look.model.names)
-      if (n.startsWith('wheel')) this.wheels.push({ name: n, at: at[n], front: /_f/.test(n), spin: rnd(0, TAU), y: 0 });
+      if (n.startsWith('wheel')) this.wheels.push({ name: n, slot: this.look.model.names.indexOf(n), at: at[n], front: /_f/.test(n), spin: rnd(0, TAU), y: 0 });
     this.inertia = (mass * (length * length + width * width)) / 12;
     this.rear = /shaheen|kestrel|bavyer|w123|truck|bus|van|tractor/.test(spec.id + spec.class) || this.bike;
 
@@ -93,6 +95,9 @@ export class Vehicle {
     this.gone = false;
     this.near = [];
     this.posts = [];
+    /** Seconds the driver and the tyres have not been asked about, and until when they are asked in every frame. */
+    this.owed = 0;
+    this.lively = 0;
 
     this.livery = livery || (spec.id === 'ambulans' ? LIVERY.ambulance : 0);
     this.board = board;
@@ -194,8 +199,39 @@ export class Vehicle {
   }
 
   // ---- one frame --------------------------------------------------------------------------------------------------
-  update(dt) {
-    if (this.pos.x !== this.px || this.pos.z !== this.pz || this.heading !== this.ph) {
+  /**
+   * May it go on for this frame the way it goes? Far off, or behind the camera, the driver and the tyres of a traffic car
+   * have their say in every second or third frame, for the time since; it moves on in all of them. Never more than a
+   * twentieth of a second at once: on a slow machine that is every frame again.
+   */
+  rolls(dt) {
+    const d = this.eye ?? 0;
+    if (d < 26 || !this.ambient || !this.pilot || !this.onGround || this.siren || this.burning || this.health <= 0 || this.up?.a ||
+      G.time < this.lively || this.pilot.reverse || this.driver === G.player) return false;
+    const after = d > 70 || !this.sighted ? 3 : 2;
+    return (G.frame + this.uid) % after !== 0 && this.owed + dt * 2 < 0.0505;
+  }
+  /** On for one frame with the speeds of the last one. */
+  roll(dt) {
+    this.owed += dt;
+    if (this.asleep || (!this.vx && !this.vz)) return this.draw(dt, true);
+    this.heading = wrap(this.heading + this.w * dt);
+    this.pos.x += this.vx * dt;
+    this.pos.z += this.vz * dt;
+    this.pos.y += this.speed * Math.sin(this.groundPitch) * dt;
+    this.px = this.pos.x;
+    this.pz = this.pos.z;
+    this.ph = this.heading;
+    this.draw(dt, true);
+  }
+
+  update(frame) {
+    const moved = this.pos.x !== this.px || this.pos.z !== this.pz || this.heading !== this.ph;
+    if (!moved && this.rolls(frame)) return this.roll(frame);
+    // The way on is that of this frame, all else makes up for those before it.
+    const dt = frame + this.owed;
+    this.owed = 0;
+    if (moved) {
       // Somebody moved the car from outside.
       if (this.px !== undefined) this.settle();
       this.asleep = false;
@@ -217,9 +253,9 @@ export class Vehicle {
       this.gather(dt);
       this.clear ??= { x: this.pos.x, z: this.pos.z };
       const n = mine ? Math.max(1, Math.ceil(dt * 120)) : far < 60 ? 2 : 1;
-      for (let i = 0; i < n; i++) this.step(dt / n, i === n - 1);
+      for (let i = 0; i < n; i++) this.step(dt / n, i === n - 1, frame / n, dt);
       this.keepOut();
-      this.ground(dt);
+      this.ground(dt, frame);
       if (this.bike && this.id !== 'bicycle') this.rear_(dt);
       this.motor(dt);
       if (!this.driver && !this.pilot && Math.hypot(this.vx, this.vz) < 0.06 && this.onGround && Math.abs(this.sp.pv) + Math.abs(this.sp.hv) < 0.02) {
@@ -233,7 +269,7 @@ export class Vehicle {
     this.px = this.pos.x;
     this.pz = this.pos.z;
     this.ph = this.heading;
-    this.draw(dt);
+    this.draw(frame);
   }
 
   /** Up on one wheel: leaning back with the throttle open, or on the front brake. Too far, and the rider lies in the road. */
@@ -257,28 +293,16 @@ export class Vehicle {
     this.first = false;
   }
 
-  /** Obstacles that can be reached this frame. */
+  /** Obstacles that can be reached this frame, and some more: they hold until the car is a metre further on. */
   gather(dt) {
-    const r = this.length / 2 + 1.5 + Math.hypot(this.vx, this.vz) * dt;
-    const y = this.pos.y;
-    const top = y + this.height * 0.9;
-    this.near.length = 0;
-    this.posts.length = 0;
-    const { x, z } = this.pos;
-    G.world.solid.near(
-      x,
-      z,
-      r,
-      (s) => {
-        if (s.y1 < y + 0.32 || s.y0 > top) return;
-        const t = clamp((x - s.ax) * s.tx + (z - s.az) * s.tz, 0, s.L);
-        if ((x - s.ax - s.tx * t) ** 2 + (z - s.az - s.tz * t) ** 2 < r * r && !this.near.includes(s)) this.near.push(s);
-      },
-      (p) => {
-        if (p.y1 < y + 0.3 || p.y0 > top) return;
-        if ((x - p.x) ** 2 + (z - p.z) ** 2 < (r + p.r) ** 2) this.posts.push(p);
-      },
-    );
+    const go = Math.hypot(this.vx, this.vz) * dt;
+    const { x, y, z } = this.pos;
+    const { solid } = G.world;
+    const at = (this.gathered ??= { x: 1e9, y: 0, z: 0, room: 0, count: -1 });
+    if (at.count === solid.count && Math.abs(at.y - y) < 0.12 && Math.hypot(at.x - x, at.z - z) + go < at.room) return;
+    const room = go + (this.speed > 3 ? 1.5 : 0.7);
+    Object.assign(at, { x, y, z, room, count: solid.count });
+    solid.reach(x, z, this.length / 2 + 1.5 + room, y + 0.32, y + this.height * 0.9, this.near, this.posts);
   }
 
   /** Grip of the ground under the car. */
@@ -341,7 +365,8 @@ export class Vehicle {
     return s;
   }
 
-  step(dt, last) {
+  /** `on`: how long it moves; `whole`: the time of all steps together. Both differ from `dt` after frames of rolling on. */
+  step(dt, last, on = dt, whole = G.dt) {
     const s = Math.sin(this.heading);
     const k = Math.cos(this.heading);
     let u = this.vx * s + this.vz * k;
@@ -352,11 +377,11 @@ export class Vehicle {
     if (this.mine && !this.onGround) this.w *= Math.exp(-2.5 * dt);
     this.vx = s * u + k * lat;
     this.vz = k * u - s * lat;
-    this.heading = wrap(this.heading + this.w * dt);
-    this.pos.x += this.vx * dt;
-    this.pos.z += this.vz * dt;
+    this.heading = wrap(this.heading + this.w * on);
+    this.pos.x += this.vx * on;
+    this.pos.z += this.vz * on;
     if (last) {
-      this.accel = damp(this.accel ?? 0, (u - this.speed) / Math.max(G.dt, 1e-3), 12, G.dt);
+      this.accel = damp(this.accel ?? 0, (u - this.speed) / Math.max(whole, 1e-3), 12, whole);
       this.side = u * this.w;
       this.speed = u;
     }
@@ -594,6 +619,7 @@ export class Vehicle {
     const turn = (rz * jx - rx * jz) / this.inertia;
     this.w = this.mine ? steady(this.w, turn) : clamp(this.w + turn, -7, 7);
     this.asleep = false;
+    this.lively = G.time + 0.6;
   }
 
   /** dv: speed lost in m/s at the world point x,z. */
@@ -737,7 +763,7 @@ export class Vehicle {
   }
 
   /** Height and tilt from the ground under the wheels; flight when it falls away. */
-  ground(dt) {
+  ground(dt, on = dt) {
     const w = G.world;
     const s = Math.sin(this.heading);
     const c = Math.cos(this.heading);
@@ -767,7 +793,7 @@ export class Vehicle {
     const roll = this.bike ? 0 : Math.atan2(hl - hR, 2 * t);
     const target = hr + ((hf - hr) * -this.zb) / (this.za - this.zb);
     const climb = this.speed * Math.sin(this.groundPitch);
-    const free = y + (this.vy - GRAV * dt) * dt;
+    const free = y + (this.vy - GRAV * on) * on;
     if (this.first) {
       this.pos.y = target;
       this.groundPitch = pitch;
@@ -799,10 +825,10 @@ export class Vehicle {
     this.airTime = 0;
     this.trick = damp(this.trick ?? 0, 0, 7, dt);
     const before = this.pos.y;
-    this.pos.y = damp(this.pos.y + climb * dt, target, 26, dt);
+    this.pos.y = damp(this.pos.y + climb * on, target, 26, dt);
     // Never sink more than a tyre can swallow.
     if (this.pos.y < target - 0.16) this.pos.y = target - 0.16;
-    const jolt = this.pos.y - before - climb * dt;
+    const jolt = this.pos.y - before - climb * on;
     this.sp.hv -= clamp(jolt * 2.2, -0.4, 0.4);
     // A car that came down on its side or roof takes a moment to roll back onto its wheels.
     this.righting = Math.max(0, (this.righting ?? 0) - dt);
@@ -899,18 +925,36 @@ export class Vehicle {
   }
 
   // ---- drawing ----------------------------------------------------------------------------------------------------
-  draw(dt) {
+  /** `on`: nothing but the way has changed since the last frame. */
+  draw(dt, on = false) {
     const { look, sp } = this;
     const eye = G.camera.position;
-    const d = Math.hypot(eye.x - this.pos.x, eye.y - this.pos.y, eye.z - this.pos.z);
-    const show = d < 420 && !(d > 45 && hidden(this.pos.x, this.pos.z, this.length / 2 + 0.4, this.pos.y + this.height + 0.5));
-    look.group.visible = show;
+    const { x, y, z } = this.pos;
+    const d = Math.hypot(eye.x - x, eye.y - y, eye.z - z);
+    // In the picture, or soon: the camera of this frame may have turned a little further.
+    this.sighted = d < 26 || inSight(x, y + 1, z, this.length / 2 + 1 + d * 0.05);
     this.eye = d;
-    if (!show) return;
+    const { group } = look;
+    if (!on) group.visible = d < 420 && !(d > 45 && hidden(x, z, this.length / 2 + 0.4, y + this.height + 0.5));
+    if (!group.visible) {
+      this.sighted = false;
+      sp.h = sp.p = sp.r = sp.hv = sp.pv = sp.rv = 0;
+      return;
+    }
     const near = look.level(d);
     look.moving = Math.abs(this.speed) > 1.5;
+    const L = this.lights || (this.lights === false && this.driver && (G.sky?.night ?? 0) > 0.35);
+    this.lit = !!L;
+    // Of a car behind the camera only the shadow can be seen.
+    if (dt && !near && !on) sp.h = sp.p = sp.r = sp.hv = sp.pv = sp.rv = 0;
+    if (dt && (!this.sighted || (on && !near))) {
+      if (!on) sp.h = sp.p = sp.r = sp.hv = sp.pv = sp.rv = 0;
+      this.frame(group.matrix);
+      group.matrixWorldNeedsUpdate = true;
+      return;
+    }
     // Springs
-    if (dt && !this.asleep) {
+    if (dt && near && !this.asleep) {
       const soft = this.mass > 3000 ? 0.6 : 1;
       const kp = 95 * soft;
       const n = Math.max(1, Math.ceil(dt / 0.012));
@@ -932,22 +976,20 @@ export class Vehicle {
     // A two-wheeler leans into the turn instead.
     const lean = this.bike ? Math.atan(clamp(this.side ?? 0, -6.5, 6.5) / GRAV) : 0;
     this.lean = this.bike ? damp(this.lean ?? 0, this.driver ? lean : 0.12, 8, dt || 1) : 0;
-    const g = look.group;
-    this.frame(g.matrix);
-    g.matrixWorldNeedsUpdate = true;
+    this.frame(group.matrix);
+    group.matrixWorldNeedsUpdate = true;
 
     // Paint and lamps
-    const L = this.lights || (this.lights === false && this.driver && (G.sky?.night ?? 0) > 0.35);
-    this.lit = !!L;
     const blink = this.blink && (G.time * 1.5) % 1 < 0.5;
     const stop = (this.control.brake > 0.05 && !this.backing && (this.driver || this.pilot)) ? 1 : 0;
-    look.data(0, 0, ...this.paint, this.dirt);
+    const { paint } = this;
+    look.data(0, 0, paint[0], paint[1], paint[2], this.dirt);
     look.data(0, 1, 0.032, 0.033, 0.035, clamp((100 - this.health) / 500, 0, 0.2));
     look.data(0, 2, L ? 1 : 0, stop, blink && this.blink <= 0 ? 1 : 0, blink && (this.blink > 0 || this.blink === -2) ? 1 : 0);
     look.data(0, 3, this.backing ? 1 : 0, this.doors.fl.a > 0.1 ? 0.08 + 0.27 * (G.sky?.night ?? 0) : 0, this.siren ? G.time + this.uid : 0, this.taxi && !this.riders.length ? 1 : 0);
     if (this.burn) look.data(0, 1, 0.02, 0.02, 0.02, this.burn);
     look.data(2, 0, this.plateCell, this.livery, this.board, this.broken);
-    look.data(2, 1, G.cam?.within && G.player?.vehicle === this && !this.bike ? 1 : 0, this.look.model.names.includes('bumper_f') ? 0 : this.length / 2, 0, 0);
+    look.data(2, 1, G.cam?.within && G.player?.vehicle === this && !this.bike ? 1 : 0, look.model.apron ? 0 : this.length / 2, 0, 0);
 
     if (look.leaves && this.id === 'citybus') {
       const door = this.doors.fr;
@@ -963,8 +1005,10 @@ export class Vehicle {
     }
     this.bodyMatrix(body);
     const m = look.model;
-    for (const n of m.names) {
-      if (n.startsWith('wheel')) continue;
+    const { names } = m;
+    for (let i = 0; i < names.length; i++) {
+      const n = names[i];
+      if (WHEEL.has(n)) continue;
       if ((n === 'taxisign' && !this.taxi) || (n === 'lightbar' && !this.police)) continue;
       const p = m.at[n];
       if (n === 'steer') {
@@ -986,25 +1030,31 @@ export class Vehicle {
         const shake = this.asleep ? 0 : Math.sin(G.time * 23 + this.uid) * Math.min(0.03, Math.abs(this.speed) * 0.0025);
         hang.set(-0.62 * k, 0.45, (this.length / 2 - 0.2) * k);
         this.turn(m4, hang, rot.makeRotationZ((-0.17 + shake) * k)).premultiply(body);
-      } else m4.copy(body);
-      look.set(n, m4);
+      } else {
+        look.put(i, body);
+        continue;
+      }
+      look.put(i, m4);
     }
     const spin = (this.speed * dt) / this.wr;
     const locked = this.control.hand && Math.abs(this.speed) > 1;
-    this.wheels.forEach((q) => {
-      if (!(locked && !q.front)) q.spin = (q.spin + spin + (this.slip > 0.25 && this.control.throttle && Math.abs(this.speed) < 7 ? dt * 25 : 0)) % TAU;
+    const race = this.slip > 0.25 && this.control.throttle && Math.abs(this.speed) < 7 ? dt * 25 : 0;
+    const sp1 = Math.sin(this.groundPitch), sr1 = Math.sin(this.groundRoll);
+    const settle = dt ? 1 - Math.exp(-25 * dt) : 1;
+    for (const q of this.wheels) {
+      if (!(locked && !q.front)) q.spin = (q.spin + spin + race) % TAU;
       let up = 0;
       if (this.hs && this.onGround) {
-        const plane = this.pos.y + Math.sin(this.groundPitch) * q.at.z + Math.sin(this.groundRoll) * q.at.x;
+        const plane = y + sp1 * q.at.z + sr1 * q.at.x;
         const k = q.at.z > 0 ? (q.at.x >= 0 ? 0 : 1) : q.at.x >= 0 ? 2 : 3;
         up = clamp(this.hs[k] - plane, -0.07, 0.1);
       } else if (!this.onGround) up = -0.06;
-      q.y = damp(q.y, up, 25, dt || 1);
+      q.y += (up - q.y) * settle;
       eul.set(q.spin, q.front ? this.steer : 0, 0, 'YXZ');
       this.turn(m4, q.at, rot.makeRotationFromEuler(eul));
       m4.elements[13] += q.y;
-      look.set(q.name, m4);
-    });
+      look.put(q.slot, m4);
+    }
   }
   /** The two grips of the handlebar as they stand now: right, left. */
   bar() {

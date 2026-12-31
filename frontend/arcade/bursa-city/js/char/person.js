@@ -115,8 +115,8 @@ export class Person {
     G.audio?.play?.(`step_${this.surface}`, { at: this.pos, volume: loud * (v < 2 ? 0.5 : v < 4.5 ? 0.75 : 1), priority });
   }
 
-  /** Walks with the wanted ground velocity; walls, cars and steps have their say. */
-  move(vx, vz, dt, cheap = false) {
+  /** Walks with the wanted ground velocity; walls, cars and steps have their say. `whole`: seconds since the last call, if more than those to walk. */
+  move(vx, vz, dt, cheap = false, whole = dt) {
     const w = G.world;
     const p = this.pos;
     const x = p.x;
@@ -147,7 +147,7 @@ export class Person {
       p.z = z;
     } else if (this.onGround) {
       if (h < p.y - 0.6) this.onGround = false;
-      else p.y = Math.abs(h - p.y) < 0.02 ? h : damp(p.y, h, 22, dt);
+      else p.y = Math.abs(h - p.y) < 0.02 ? h : damp(p.y, h, 22, whole);
     }
     if (!this.onGround) {
       this.vel.y -= 13 * dt;
