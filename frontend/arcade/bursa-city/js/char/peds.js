@@ -567,6 +567,8 @@ export class Peds {
         // Its own driver takes the seat a moment after the car is there.
         if (v.ambient?.driver === p) continue;
         if (dist2(p.pos.x, p.pos.z, v.pos.x, v.pos.z) > r * r) continue;
+        // Beside a car that rolls every frame counts, seen or not (`calm` in ped.js).
+        p.beware = G.frame;
         const [l, f] = v.local(p.pos.x, p.pos.z);
         const w = v.width / 2 + 0.22;
         const nose = v.length / 2 + 0.25;

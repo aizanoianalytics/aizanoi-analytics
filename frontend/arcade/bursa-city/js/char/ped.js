@@ -506,8 +506,11 @@ export class Ped extends Person {
   calm() {
     const { body } = this;
     const d = body.distance;
-    if (!(d > 12) || !this.ambient || this.state !== 'foot' || !this.onGround || this.vehicle || this.busy || this.leap || this.fear || this.health <= 0 ||
+    if (!(d > 12) || this.beware === G.frame || !this.ambient || this.state !== 'foot' || !this.onGround || this.vehicle || this.busy || this.leap || this.fear || this.health <= 0 ||
       this.over || G.time < (this.held ?? 0) || (this.order && !CALM[this.order.kind])) return 1;
+    // On the carriageway and at the kerb one keeps one's eyes open, and so does whoever goes along.
+    const way = this.lead?.order ?? this.order;
+    if (way?.kerb || way?.haste) return 1;
     return !body.shown ? 6 : d > 40 ? 3 : d > 18 ? 2 : 1;
   }
 

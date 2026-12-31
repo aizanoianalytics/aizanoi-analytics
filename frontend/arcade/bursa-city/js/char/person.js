@@ -78,7 +78,7 @@ export class Person {
   // as numbers, or every change would leave garbage behind.
   isPlayer = false; ambient = false; who = undefined; kid = undefined; lead = undefined; mates = undefined; friend = undefined; lawOfficer = undefined;
   order = null; think = null; life = undefined; seated = undefined; near = undefined; walks = undefined; watch = null; watchUntil = 0;
-  busy = undefined; leap = undefined; held = undefined; over = undefined; fear = 0; owed = 0; behind = 0; want = 0; real = 9;
+  busy = undefined; leap = undefined; held = undefined; over = undefined; fear = 0; owed = 0; behind = 0; beware = -9; want = 0; real = 9;
   touch = null; bumped = null; tight = 0; trip = undefined; step = undefined; offRoad = undefined; idler = undefined; texts = undefined; talks = undefined;
   pause = undefined; doing = undefined; glass = undefined; talking = 0; chat = undefined; chatAt = 0; greets = 0; stride = 0.3; surface = undefined; timers = undefined;
   place = undefined; legs = 0; floor = undefined; across = 0; shift = 0; doll = undefined; invisible = undefined; scene = undefined; boards = undefined; wasFar = undefined; toFar = undefined;
