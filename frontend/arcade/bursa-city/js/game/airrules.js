@@ -49,7 +49,7 @@ export function heliStep(s, c, floor, dt, lift = 1) {
     if (over > HELI.high + 6) rise = Math.min(rise, -2);
     if (rise < 0) rise = Math.max(rise, -(1.6 + over * 0.9));
     if (lift < 0.2) rise = -7;
-    s.vy = damp(s.vy, rise, 2.6, dt);
+    s.vy = damp(s.vy, rise, over < 14 && rise < 0 ? 6 : 2.6, dt);
     s.pitch = damp(s.pitch, clamp(-a / HELI.pull, -1, 1) * HELI.tilt * 0.6 - share * Math.sign(u) * HELI.tilt * 0.55, 3.2, dt);
     // Positive roll lifts the left side: into a bend to the left the left side goes down.
     s.roll = damp(s.roll, clamp(-s.w * (0.12 + share * 0.5), -HELI.bank, HELI.bank), 3.2, dt);

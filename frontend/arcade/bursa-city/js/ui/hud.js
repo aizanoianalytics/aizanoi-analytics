@@ -259,13 +259,14 @@ export function createUI(root = document.body) {
   /** The crosshair is as wide as the shot may go; a hit crosses it, a fresh magazine runs round it. */
   function aiming(live) {
     const c = G.combat, p = G.player;
+    const seat = live && !!c?.driveby?.on;
     const armed = live && !!c?.gun && p?.state === 'foot' && !p.vehicle && p.free;
-    const on = armed && (!!G.input?.down?.('aim') || G.time < (p.raised ?? 0) || !!c.reload);
+    const on = seat || armed && (!!G.input?.down?.('aim') || G.time < (p.raised ?? 0) || !!c.reload);
     show(cross, on);
     if (!on) return;
     const gap = Math.round(3 + pixels(c.spread(), G.camera?.fov ?? 60, innerHeight));
     if (gap !== lastGap) cross.style.setProperty('--gap', `${lastGap = gap}px`);
-    cross.classList.toggle('is-foe', !!c.over && c.isFoe(c.over));
+    cross.classList.toggle('is-foe', !!c.over && (c.over.police || c.isFoe(c.over)));
     const hit = G.time < c.marker.until;
     cross.classList.toggle('is-hit', hit);
     if (hit) cross.classList.toggle('is-down', c.marker.down);
@@ -510,13 +511,14 @@ export function createUI(root = document.body) {
     const slot = G.combat?.weapons?.[id];
     // In the magazine / in the pockets.
     const loaded = Math.min(slot?.loaded ?? 0, slot?.ammo ?? 0);
-    const ammo = G.combat?.gun && slot ? `${loaded} / ${(slot.ammo ?? 0) - loaded}` : '';
+    const ammo = G.combat?.gun && slot ? `${loaded} / ${(slot.ammo ?? 0) - loaded}` : G.combat?.thrown && slot ? `× ${slot.ammo ?? 0}` : '';
     // Empty hands are named only for a moment after the change.
     if (id !== lastWeapon && lastWeapon) weaponUntil = now + 1.8;
     show(weapon, id !== 'fists' || now < weaponUntil);
     if (id !== lastWeapon || ammo !== lastAmmo) {
-      text(weaponName, ammo ? `${label(id)} ${ammo}` : label(id));
-      weapon.classList.toggle('is-empty', !!ammo && !loaded);
+      const name = id === 'torpil' ? 'Bangers' : label(id);
+      text(weaponName, ammo ? `${name} ${ammo}` : name);
+      weapon.classList.toggle('is-empty', !!ammo && !loaded && !slot?.ammo);
       lastWeapon = id;
       lastAmmo = ammo;
     }

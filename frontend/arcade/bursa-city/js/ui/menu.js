@@ -2,8 +2,9 @@ import { G, clamp, money } from '../core/g.js';
 import { el, installStyle } from './hud.js';
 import { free, mayFree } from '../game/unstuck.js';
 import { showBook } from './bookpage.js';
+import { showCheats } from './cheatpage.js';
 
-const tabs = ['Map', 'City Book', 'Brief', 'Stats', 'Settings', 'Save/Load', 'Controls', 'Quit to title'];
+const tabs = ['Map', 'City Book', 'Brief', 'Stats', 'Settings', 'Save/Load', 'Controls', 'Cheats', 'Quit to title'];
 const actions = 'forward back left right sprint jump interact enter attack aim block crouch handbrake kick horn lights radio phone photo keys map camera switch pause up down ok cancel'.split(' ');
 const labels = {
   quality: 'Graphics quality', scale: 'Render scale', fov: 'Field of view', sens: 'Look sensitivity',
@@ -706,6 +707,7 @@ export function createMenus() {
           } else note(view.content, 'The city map is not available yet.');
           break;
         case 'City Book': showBook(view.content, { button, resume: () => resume(view) }); break;
+        case 'Cheats': showCheats(view.content, { button, resume: () => resume(view) }); break;
         case 'Brief': showBriefs(view.content, view); break;
         case 'Stats': showStats(view.content); break;
         case 'Settings': showSettings(view); break;

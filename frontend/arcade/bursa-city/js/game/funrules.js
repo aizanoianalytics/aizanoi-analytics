@@ -19,6 +19,11 @@ export const GOALS = [
   { id: 'goals', name: 'Street football goals', how: 'The children always need one more player.', marks: [1, 5, 15], pays: [250, 750, 2000] },
   { id: 'animals', name: 'Cats and dogs stroked', how: 'Walk up slowly.', marks: [2, 8, 20], pays: [250, 750, 2000] },
   { id: 'teas', name: 'Glasses of tea', how: 'Sit down at any tea table.', marks: [1, 5, 12], pays: [150, 500, 1500] },
+  { id: 'beads', name: 'Blue beads', how: 'They hang on roofs and in quiet corners. A paramotor finds the high ones.', marks: [10, 30, 60], pays: [500, 1500, 4000] },
+  { id: 'flights', name: 'Soft landings', how: 'By helicopter, paramotor or parachute, from high up and in one piece.', marks: [1, 5, 15], pays: [500, 1250, 3000] },
+  { id: 'duty', name: 'Calls answered', how: 'Take a police car, an ambulance or a courier scooter and press the interact key at the wheel.', marks: [3, 15, 40], pays: [500, 1500, 4000] },
+  { id: 'firms', name: 'Shares in the city', how: 'A gold ring stands before every business that is for sale.', marks: [1, 3, 7], pays: [500, 2000, 6000] },
+  { id: 'tills', name: 'Tills emptied', how: 'Point a gun over the counter. The police hear of it.', marks: [1, 3, 8], pays: [250, 1000, 3000] },
 ];
 /** For every last mark in the book. */
 export const WHOLE = 25000;
@@ -64,6 +69,7 @@ export function openBook(saved) {
 export const FIRST = [
   { id: 'car', name: 'Take a car', how: 'Stand beside any car and press the enter key.' },
   { id: 'jump', name: 'Fly off a ramp', how: 'A ramp is marked on your map. Take it at full speed.' },
+  { id: 'fly', name: 'Take off', how: 'A paramotor stands ready in the park. Run, and it lifts you.' },
   { id: 'bat', name: 'Buy a baseball bat', how: 'Pine Ridge Outdoor sells them, open until 23:00.', at: 'weapons' },
   { id: 'metro', name: 'Ride the BursaRay', how: 'Walk in at a station, pay at the gate, step aboard.', at: 'station_ata' },
   { id: 'garage', name: 'See Zafer at the garage', how: 'Paint, repairs, tuning. New paint shakes off the police.', at: 'garage' },

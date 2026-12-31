@@ -11,6 +11,8 @@ const GOOD = ['Here already? Keep the rest.', 'My uncle drove a taxi for thirty 
 const FAIR = ['Right here is fine, thanks.', 'Well, we arrived.', 'Take it. And eat something, you look pale.'];
 const LATE = ['By now I could have walked it.', 'The wedding is over, by the way.', 'I pay what the meter says. Not a kuruş more.'];
 const KNOCK = ['Hey! That was a car!', 'Allah Allah! I have a family!', 'The brake is the one in the middle!', 'My eggs! I had EGGS!'];
+const BOLT = ['Look, a stork!', 'I left my wallet in my other life!', 'My cousin pays! He is right behind you!'];
+const CAUGHT = ['All right! All right! Take it, with interest!', 'You run fast for somebody who sits all day.', 'I was only stretching my legs!'];
 const NEAR = ['Ooh! Do that again!', 'You could have posted a letter through that gap.'];
 
 export class Fares {
@@ -57,6 +59,7 @@ export class Fares {
     this.on = null;
     this.clean(r);
     for (const q of r.party) this.release(q, r.v);
+    if (r.dodger) this.release(r.dodger, r.v);
     G.ui.objective('');
     if (text) G.ui.notify(`${text}${r.count ? ` ${r.count} ${r.count === 1 ? 'fare' : 'fares'}, ${money(r.earned)}.` : ''}`, { title: r.kind === 'taxi' ? 'Taxi' : 'Dolmuş', seconds: 5 });
   }
@@ -178,10 +181,64 @@ export class Fares {
     this.say(ASK, { to: to.name });
     r.since = since;
   }
+  /** Now and then somebody tries to go without paying; whoever catches up with him gets twice the fare. */
+  bolt(sum) {
+    const r = this.on;
+    const [q] = r.party;
+    this.say(BOLT);
+    this.clean(r);
+    r.party = [];
+    Object.assign(r, { phase: 'dodge', dodger: q, sum, until: G.time + 30, bolts: G.time });
+    G.ui.objective(`${q.name} did not pay. Catch up on foot.`);
+    r.arrow = G.pointer(q, '#ff7a4a', 0.8);
+    void q.leave().then(() => !q.gone && q.flee(r.v, 24), () => {});
+  }
+  dodge() {
+    const r = this.on;
+    const q = r.dodger;
+    const p = G.player;
+    const d = q.gone ? 99 : flat(q.pos, p.pos);
+    const out = !q.vehicle && G.time > r.bolts + 1.6;
+    const caught = out && !p.vehicle && (d < 1.35 || q.state === 'ragdoll');
+    if (!caught && !q.gone && q.health > 0 && G.time < r.until && d < 90 && !(G.input.hit('interact') && !G.ui.asking && p.vehicle === r.v)) {
+      if (out && q.order?.kind !== 'flee' && q.state === 'foot') q.flee(p, 8);
+      return;
+    }
+    r.arrow?.remove();
+    r.arrow = r.dodger = null;
+    G.ui.objective('');
+    if (caught) {
+      const sum = r.sum * 2;
+      if (q.state === 'foot') {
+        q.set_?.(null);
+        q.fear = 0;
+        void q.play('hands_up', { loop: false });
+      }
+      q.say?.(pick(CAUGHT));
+      r.earned += sum;
+      r.count++;
+      G.econ.add(sum, 'Taxi fare');
+      G.audio?.ui?.('cash');
+      G.ui.banner(money(sum), 'the fare, and as much again for the run');
+      G.book?.add('fares');
+      q.wait(2.5).then(() => this.release(q, r.v));
+    } else {
+      G.ui.notify('Gone, and so is the fare.', { title: 'Taxi', seconds: 3 });
+      this.release(q, r.v);
+    }
+    // Time to walk back to the car.
+    this.left = G.time + 10;
+    r.again = G.time + 3;
+    r.phase = 'seek';
+  }
   async drop() {
     const r = this.on;
     r.phase = 'drop';
     const { fare, tip } = farePay(r.kind, { metres: r.to.metres, heads: r.party.length, left: r.left, time: r.time, smooth: r.smooth, streak: this.row });
+    if (r.kind === 'taxi' && r.party.length === 1 && r.count >= 2 && !/_old|scarf/.test(r.party[0].model) && G.time > (this.calm ?? 0) && Math.random() < 0.2) {
+      this.calm = G.time + 400;
+      return this.bolt(fare);
+    }
     this.say(r.left <= 0 ? LATE : tip > fare * 0.45 ? GOOD : FAIR);
     this.clean(r);
     this.row = r.left > 0 ? this.row + 1 : 0;
@@ -203,7 +260,7 @@ export class Fares {
   // ---- every frame --------------------------------------------------------------------------------------------------
   offer(v) {
     const p = G.player;
-    const free = p.free && v?.driver === p && this.kind(v) && !v.mission && !v.wrecked && !G.missions.active && !G.activities.active && !G.police.level && !G.transit.ride && !G.shops.active && !G.race.offer && !G.race.race && !G.encounters.scene?.met && !G.dares?.on;
+    const free = p.free && v?.driver === p && this.kind(v) && !v.mission && !v.wrecked && !G.missions.active && !G.activities.active && !G.police.level && !G.transit.ride && !G.shops.active && !G.race.offer && !G.race.race && !G.encounters.scene?.met && !G.dares?.on && !G.duty?.on;
     if (this.car !== v) {
       this.car = v;
       this.asked = 0;
@@ -228,6 +285,7 @@ export class Fares {
     if (!r) return this.offer(p.vehicle);
     const { v } = r;
     if (v.gone || v.wrecked || v.burning) return this.stop('That car has done its last trip.');
+    if (r.phase === 'dodge') return this.dodge();
     if (p.vehicle !== v) {
       if (G.time - (this.left ?? 0) > 12 || flat(p.pos, v.pos) > 30) this.stop('End of the shift.');
       else if (G.frame % 20 === 0) G.ui.objective('Back to the wheel, or the shift is over');

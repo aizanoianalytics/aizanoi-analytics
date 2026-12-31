@@ -135,7 +135,10 @@ export class Touch {
     }
     if (!this.root) this.build();
     this.root.hidden = false;
-    this.arms.hidden = !!G.player?.vehicle || Object.keys(G.combat?.weapons ?? {}).length < 2;
+    // At the wheel the same button fires the pistol at whoever is nearest to the middle.
+    const seat = !!G.player?.vehicle;
+    this.arms.hidden = seat ? !(G.combat?.weapons?.pistol?.ammo > 0) : Object.keys(G.combat?.weapons ?? {}).length < 2;
+    if (this.arms.textContent !== (seat ? 'Fire' : 'Arms')) this.arms.textContent = seat ? 'Fire' : 'Arms';
     const set = G.player?.vehicle ? 'car' : 'foot';
     this.rear.hidden = set !== 'car';
     if (set !== this.set) {

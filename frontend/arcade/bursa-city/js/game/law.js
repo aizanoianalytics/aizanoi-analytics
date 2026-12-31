@@ -19,6 +19,7 @@ export const CRIMES = {
   assault: ['Assault', 2, 31, 0.6], theft: ['Vehicle theft', 2, 36, 0.6], collision: ['Dangerous driving', 2, 27, 0.4],
   speed: ['Speeding', 1, 0, 0.35], red: ['Running a red light', 1, 0, 0.35], weapon: ['Brandishing a weapon', 2, 25, 0.5],
   officer: ['Assault on an officer', 4, 40, 1.1], shot: ['Shots fired', 4, 75, 1], explosion: ['Explosion', 5, 110, 2.6],
+  bang: ['Setting off bangers', 2, 38, 0.55], robbery: ['Armed robbery', 3, 60, 1.5],
   trespass: ['Trespassing', 2, 28, 0.5], snatch: ['Bag theft', 1, 32, 0.6],
 };
 /** Weight at which each star comes. */
@@ -75,3 +76,22 @@ export function fineFor(level, wallet) {
 }
 /** Firearms stay with the police from three stars on; nobody is searched for a bat. */
 export const confiscated = (level, weapon) => level >= 3 && (weapon === 'pistol' || weapon === 'shotgun');
+
+/** While they search they only see what is in front of them: half the angle (radians) of a car and of an officer, and how near (m) somebody is noticed from any side. */
+export const LOOK = { car: 1.05, foot: 1.35, near: 11 };
+/** Does somebody at (0, 0) who looks along `heading` make out what lies at (dx, dz)? */
+export function looksAt(heading, dx, dz, foot = false) {
+  const d = Math.hypot(dx, dz);
+  if (d < (foot ? LOOK.near * 0.7 : LOOK.near)) return true;
+  return (Math.sin(heading) * dx + Math.cos(heading) * dz) / d > Math.cos(foot ? LOOK.foot : LOOK.car);
+}
+/** Which way somebody goes, as it is said over the radio. In this city north is up the map, towards smaller z. */
+export const compass = (h) => ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west'][Math.round((((h % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8];
+/** A colour in one word. rgb 0…1, linear. */
+export function hue([r, g, b]) {
+  const most = Math.max(r, g, b), least = Math.min(r, g, b);
+  if (most < 0.03) return 'black';
+  if (most - least < most * 0.28) return most > 0.55 ? 'white' : most > 0.2 ? 'silver' : 'grey';
+  if (r === most) return g > b * 1.6 && g > r * 0.45 ? 'yellow' : g > b * 1.5 ? (most > 0.35 ? 'beige' : 'brown') : 'red';
+  return g === most ? 'green' : 'blue';
+}

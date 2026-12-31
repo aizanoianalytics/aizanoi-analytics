@@ -120,7 +120,7 @@ export class Camera {
       const lx = looking ? i.look.x : 0;
       const ly = looking ? i.look.y : 0;
       // The view goes slower over somebody who means harm.
-      const slow = aim ? (G.combat?.over && G.combat.isFoe(G.combat.over) ? 0.38 : 0.6) : 1;
+      const slow = G.combat?.driveby?.on ? 0.6 : aim ? (G.combat?.over && G.combat.isFoe(G.combat.over) ? 0.38 : 0.6) : 1;
       this.yaw = wrap(this.yaw - lx * slow);
       this.pitch = clamp(this.pitch - ly * slow, -1.25, 0.95);
       this.free = lx || ly ? (p.vehicle ? 0.35 : 1.4) : Math.max(0, this.free - dt);
@@ -371,7 +371,8 @@ export class Camera {
     this.over = over;
     this.yaw = behind;
     // Wider with speed, and in good time: that is what makes 60 feel like 60 in a street.
-    this.fov = damp(this.fov, G.settings.fov + (still ? 15 * clamp((speed - 6) / 30, 0, 1) ** 0.8 : 0), 3, dt);
+    const gun = G.combat?.driveby?.on;
+    this.fov = damp(this.fov, G.settings.fov + (gun ? -12 : still ? 15 * clamp((speed - 6) / 30, 0, 1) ** 0.8 : 0), gun ? 8 : 3, dt);
     this.lens(this.fov);
     if (speed > 34 && still && this.quake.left <= 0) this.shake((speed - 34) * 0.004, 0.2);
   }

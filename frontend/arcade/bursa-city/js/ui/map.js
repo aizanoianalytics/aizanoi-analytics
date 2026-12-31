@@ -1,5 +1,6 @@
 import { DISTRICTS } from '../data/districts.js';
 import { inCity } from '../world/bounds.js';
+import { LOOK, sightRange } from '../game/law.js';
 import { G, clamp } from '../core/g.js';
 import { el, installStyle } from './hud.js';
 import { publicPlace } from '../world/names.js';
@@ -365,7 +366,7 @@ export function createMap(world) {
     if (now < nextCheck) return;
     nextCheck = now + 100;
     // There: the pin the player set himself has done its work. Missions and shifts take theirs away themselves.
-    if (!G.missions?.active && !G.activities?.run && !G.fares?.on && !G.race?.race && G.mode === 'play' &&
+    if (!G.missions?.active && !G.activities?.run && !G.fares?.on && !G.duty?.on && !G.race?.race && G.mode === 'play' &&
         (arrived(Math.hypot(p.x - target.x, p.z - target.z), !!G.player?.vehicle) || G.player?.vehicle && progress?.d2 < 100 && left(routeLine, progress) < 6)) {
       const { name } = target;
       clearRoute();
@@ -491,6 +492,7 @@ export function createMap(world) {
       if (p) miniMark(p, marker.color ?? labels[marker.category]?.[1] ?? ink, labels[marker.category]?.[2], true);
     }
     searchRing(ctx, project, scale);
+    sightCones(ctx, project, scale, angle);
     if (target) miniMark(target, blue, null, true);
     if (G.player) arrow(ctx, cx, cy, heading - (G.player.heading ?? heading), 9, ink);
     glyph(ctx, cx + rim * s, cy - rim * c, ink, 'N', 7);
@@ -516,6 +518,29 @@ export function createMap(world) {
     ctx.setLineDash([9, 5]);
     ctx.stroke();
     ctx.setLineDash([]);
+  }
+
+  /** Which way the police look while they search: whoever stays out of these is not found. */
+  function sightCones(ctx, project, scale, angle) {
+    const police = G.police;
+    if (!police?.level || !police.searching) return;
+    const units = [...police.cars.map((u) => (u.foot && u.ped ? u.ped : u.car)), ...police.blocks];
+    for (const u of units) {
+      if (!u || u.gone) continue;
+      const q = project(u.pos);
+      const half = u.police ? LOOK.car : LOOK.foot;
+      const way = Math.PI / 2 - (u.heading ?? 0) + angle;
+      const r = sightRange(police.level, { riding: !!G.player?.vehicle, low: G.player?.crouching }) * scale;
+      const g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+      g.addColorStop(0, 'rgba(44,100,177,.6)');
+      g.addColorStop(1, 'rgba(44,100,177,.08)');
+      ctx.beginPath();
+      ctx.moveTo(q.x, q.y);
+      ctx.arc(q.x, q.y, r, way - half, way + half);
+      ctx.closePath();
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
   }
 
   function markerPoint(marker) {

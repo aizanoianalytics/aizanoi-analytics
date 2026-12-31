@@ -3,7 +3,7 @@ import { G, money } from '../core/g.js';
 import { MEDALS } from '../game/funrules.js';
 import { el, installStyle } from './hud.js';
 
-const FOUND = new Set(['corners', 'jumps', 'dares', 'stations', 'teas']);
+const FOUND = new Set(['corners', 'jumps', 'dares', 'stations', 'teas', 'beads', 'flights', 'duty', 'firms']);
 
 export function showBook(parent, { button, resume }) {
   installStyle('fun');

@@ -163,10 +163,16 @@ export class Heli {
             s.onGround = !(c.up > 0.05 && s.spool >= 1);
             if (fall > 0.6) G.audio?.play?.('land', { at: this.pos, volume: clamp(fall / 5, 0.3, 1) });
             if (this.wrecked) this.burst();
+            else if (driven && fall < 4 && this.top > 15 && this.off && Math.hypot(this.pos.x - this.off[0], this.pos.z - this.off[1]) > 80) G.emit('landing', { kind: 'heli', heli: this });
+            this.top = 0;
           }
           this.pos.y = g;
           if (s.vy < 0) s.vy = 0;
-        } else if (s.onGround && this.pos.y > g + 0.5) s.onGround = false;
+        } else if (s.onGround && this.pos.y > g + 0.5) {
+          s.onGround = false;
+          this.top = 0;
+          this.off = [this.pos.x, this.pos.z];
+        } else if (!s.onGround) this.top = Math.max(this.top ?? 0, this.pos.y - g);
       }
     }
     this.heading = s.h = wrap(s.h);
@@ -244,7 +250,7 @@ export class Air {
     }).filter(Boolean);
     this.stands = MOTORS.map((p) => {
       const q = clearing(p.at, 4.5);
-      return q && { ...p, ...q, kind: 'motor' };
+      return q && { ...p, ...q, name: 'A paramotor', kind: 'motor' };
     }).filter(Boolean);
     for (const p of this.pads) G.map?.blip?.({ x: p.x, z: p.z, category: 'transport', label: p.name, color: '#9c3b7a' });
     for (const p of this.stands) G.map?.blip?.({ x: p.x, z: p.z, category: 'transport', label: 'Paramotor', color: '#9c3b7a' });
@@ -261,7 +267,7 @@ export class Air {
     return this.mode || (G.player?.vehicle?.aircraft ? 'heli' : null);
   }
   get idle() {
-    return !G.missions.active && !G.activities.active && !G.transit.ride && !G.shops.active && G.player.free && !G.player.boarding && !G.dares?.on && !G.fares?.on;
+    return !G.missions.active && !G.activities.active && !G.transit.ride && !G.shops.active && G.player.free && !G.player.boarding && !G.dares?.on && !G.fares?.on && !G.duty?.on;
   }
   reset(type) {
     const p = G.player;
@@ -289,7 +295,7 @@ export class Air {
       const h = this.helis[i];
       h.update(dt);
       const d = flat(h.pos, p.pos);
-      const home = flat(h.pos, h.pad) < 1;
+      const home = flat(h.pos, h.pad) < 1 && h.pad.id !== 'brought';
       if (h.driver === p) h.left = G.time;
       // Blown up, or left somewhere and forgotten: tomorrow another one stands on the pad.
       if (h.done || (home ? d > 520 : d > 330 && G.time - (h.left ?? 0) > 60)) {
@@ -341,6 +347,27 @@ export class Air {
     } finally {
       this.busy = false;
     }
+  }
+  /** One set down beside the player (cheats.js). */
+  bring() {
+    const p = G.player;
+    if (p.vehicle || this.mode) return void G.ui.help('Get out first.', 2);
+    const q = clearing([p.pos.x, p.pos.z], 5.2, 80);
+    if (!q) return void G.ui.help('No room for it here.', 3);
+    G.vehicles.clear(q.x, q.z, 5);
+    const pad = { id: 'brought', name: 'Helicopter', kind: 'heli', heading: p.heading, ...q };
+    const h = new Heli(pad);
+    h.left = G.time;
+    this.helis.push(h);
+    G.map.route(q.x, q.z, 'Helicopter');
+  }
+  lift() {
+    const p = G.player;
+    if (p.vehicle || this.mode || p.state !== 'foot') return void G.ui.help('Get out first.', 2);
+    p.vel.set(Math.sin(p.heading) * 4, 5, Math.cos(p.heading) * 4);
+    p.pos.y += 0.3;
+    this.unfold(true);
+    this.start = G.time + 5;
   }
   /** Out: a step down on the ground, a jump in the air. */
   leave(h) {
@@ -453,7 +480,7 @@ export class Air {
     } else if (Math.hypot(x, z) > 7) void p.play('roll', { full: true, rate: 1.5, fade: 0.1 });
     const house = G.world.roofs?.at(p.pos.x, p.pos.z);
     const roof = !!house && p.pos.y > house.b.top - 1;
-    if (this.since && G.time - this.since > 6) G.emit('landing', { roof, metres: this.metres, seconds: G.time - this.since, motor: this.motor, at: { x: p.pos.x, y: p.pos.y, z: p.pos.z } });
+    if (!harm && this.since && G.time - this.since > 6) G.emit('landing', { kind: this.motor ? 'motor' : 'chute', roof, metres: this.metres, seconds: G.time - this.since, motor: this.motor, at: { x: p.pos.x, y: p.pos.y, z: p.pos.z } });
     if (roof) this.teach('roof', () => 'From the edge of a roof you can jump and open the parachute again.', 6);
   }
 

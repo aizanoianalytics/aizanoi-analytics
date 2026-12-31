@@ -31,7 +31,7 @@ const TIPS = [
   { id: 'work', when: () => !G.state.flags.roam && feet() && G.state.flags.tip_walk && !done('k01') && !G.missions.active && near(G.places.kerem_home, 90), ok: () => G.missions.active || done('k01'), long: 40,
     text: () => 'Talk to Nermin in the light by the door.' },
   { id: 'star', early: true, when: () => G.police.level > 0, ok: () => !G.police.level, long: 18,
-    text: () => 'Get out of sight and out of the blue ring on the map: the stars drain one by one. Another car helps.' },
+    text: () => 'Get out of sight and out of the blue ring on the map: the stars drain one by one. Keep out of the blue cones; another car helps, and so does a seat at a tea table.' },
   { id: 'fight', early: true, when: () => feet() && fought(), ok: () => !fought(), long: 16,
     text: () => `Hold ${by('block')} to block, ${by('block')} + ${key('jump')} steps aside. Raise your guard just as the blow comes: he staggers, and your next one is a hook.` },
   { id: 'gun', early: true, when: () => feet() && G.combat.gun, ok: () => G.input.hit('attack') && G.input.down('aim'), long: 12,

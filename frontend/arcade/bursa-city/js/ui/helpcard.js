@@ -10,11 +10,11 @@ const CARD = [
   ['At the wheel', [
     ['gas, brake, steer', 'forward back left right'], ['handbrake: slide round corners', 'handbrake'], ['look behind', 'crouch'], ['horn, also a dare at the lights', 'horn'],
     ['next radio station', 'radio'], ['radio up and down', 'Mouse wheel'], ['lights, siren', 'lights'], ['camera, driver’s seat', 'camera'],
-    ['wheelie on two wheels', 'sprint'], ['work with a taxi or minibus', 'interact'],
+    ['pistol out of the window', 'aim attack'], ['jump out while it rolls', 'enter'], ['wheelie on two wheels', 'sprint'], ['work with a taxi or minibus', 'interact'],
   ]],
   ['Trouble', [
     ['strike, fire', 'attack'], ['aim', 'aim'], ['guard; just in time it parries', 'block'], ['step aside', 'block jump'], ['kick', 'kick'],
-    ['change weapon', 'Mouse wheel'], ['weapon by number', '1 … 6'], ['new magazine', 'reload'],
+    ['change weapon', 'Mouse wheel'], ['weapon by number', '1 … 7'], ['new magazine', 'reload'],
   ]],
   ['Anywhere', [
     ['map; click sets a pin', 'map'], ['phone: jobs, taxi, your car', 'phone'], ['photo mode', 'photo'], ['pause, City Book, settings', 'pause'],
@@ -58,7 +58,7 @@ export class HelpCard {
       for (const [what, actions] of rows) {
         const row = el('p');
         const keys = el('span', 'bc-keys-set');
-        const names = actions === 'Mouse wheel' || actions === '1 … 6' ? [actions] : actions.split(' ').map((a) => G.input.label(a)).filter(Boolean);
+        const names = actions === 'Mouse wheel' || actions === '1 … 7' ? [actions] : actions.split(' ').map((a) => G.input.label(a)).filter(Boolean);
         for (const n of names) keys.append(el('kbd', '', NAMES[n] ?? n));
         row.append(keys, el('span', '', what));
         part.append(row);

@@ -57,7 +57,7 @@ export class Dares {
     return G.book.data.dares[id] ?? null;
   }
   get idle() {
-    return !G.missions.active && !G.activities.active && !G.police.level && !G.transit.ride && !G.shops.active && !G.fares.on && !G.race.race && G.player.health > 0;
+    return !G.missions.active && !G.activities.active && !G.police.level && !G.transit.ride && !G.shops.active && !G.fares.on && !G.duty.on && !G.race.race && G.player.health > 0;
   }
 
   // ---- begin and end ------------------------------------------------------------------------------------------------

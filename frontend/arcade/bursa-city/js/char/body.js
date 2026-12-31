@@ -505,6 +505,13 @@ export class Body {
       P.turn(B.spine_02, 1, 0, 0, -this.aimPitch * 0.5 * this.overW);
       P.turn(B.spine_03, 1, 0, 0, -this.aimPitch * 0.5 * this.overW);
     }
+    if (this.aimYaw && this.overW > 0.01) {
+      // Out of the seat: the back turns as far as it goes, the shoulders do the rest.
+      const k = this.aimYaw * this.overW;
+      P.turn(B.spine_01, 0, 1, 0, k * 0.28);
+      P.turn(B.spine_02, 0, 1, 0, k * 0.34);
+      P.turn(B.spine_03, 0, 1, 0, k * 0.38);
+    }
     if (this.lean) P.turn(B.pelvis, 0, 0, 1, this.lean);
     if (this.tilt) P.turn(B.spine_01, 1, 0, 0, this.tilt);
   }
