@@ -1,4 +1,5 @@
 /** Shared helpers for Civciv Arena gaming lounge: storage, dated prices, chiptune synth, keys. */
+import { activePad } from '../../core/pads.js';
 
 export const SCORE_KEY = 'bursa-city.arcade';
 export const GAME_META = {
@@ -160,7 +161,7 @@ export function createKeys(win = window) {
   // A gamepad plays the keys: stick or cross for the arrows, A drops, fires and confirms, B leaves.
   const padSet = new Set();
   const readPad = () => {
-    const g = [...(globalThis.navigator?.getGamepads?.() ?? [])].find((p) => p?.connected);
+    const g = activePad()?.pad;
     const on = (i) => g.buttons[i]?.pressed || g.buttons[i]?.value > 0.35;
     const now = new Set();
     if (g) {

@@ -9,6 +9,7 @@
   background: #080f19b8;
   font: 500 15px/1.4 var(--bc-text, 'Segoe UI', sans-serif);
   color-scheme: dark;
+  -webkit-user-select: none;
   user-select: none;
   pointer-events: auto;
 }

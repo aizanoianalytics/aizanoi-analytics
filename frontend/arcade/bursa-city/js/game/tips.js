@@ -27,7 +27,7 @@ const start = (text) => text[0].toUpperCase() + text.slice(1);
 /** when: it is of use; ok(start): it has been done; start is what mark() gave when the tip came up; early: during a mission too. */
 const TIPS = [
   { id: 'walk', early: true, when: feet, mark: () => ({ ...G.player.pos }), ok: (p) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) > 3,
-    text: () => `${move()} walks, ${look()} looks around. Hold ${by('sprint')} to run.` },
+    text: () => (G.input.device === 'touch' ? 'Left thumb walks: push it further and he runs. Right thumb looks around.' : `${move()} walks, ${look()} looks around. ${G.settings.sprintmode === 'toggle' ? 'Press' : 'Hold'} ${by('sprint')} to run.`) },
   { id: 'work', when: () => !G.state.flags.roam && feet() && G.state.flags.tip_walk && !done('k01') && !G.missions.active && near(G.places.kerem_home, 90), ok: () => G.missions.active || done('k01'), long: 40,
     text: () => 'Talk to Nermin in the light by the door.' },
   { id: 'star', early: true, when: () => G.police.level > 0, ok: () => !G.police.level, long: 18,
@@ -37,7 +37,7 @@ const TIPS = [
   { id: 'gun', early: true, when: () => feet() && G.combat.gun, ok: () => G.input.hit('attack') && G.input.down('aim'), long: 12,
     text: () => `Hold ${key('aim')} to aim: the view turns to whoever comes at you. ${key('attack')} fires, ${key('reload')} changes the magazine${G.input.device === 'keys' ? ', the wheel changes the weapon' : ''}.` },
   { id: 'drive', early: true, when: () => G.player.vehicle && G.player.state !== 'foot', mark: () => ({ ...G.player.pos }), ok: (p) => Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) > 60,
-    text: () => (G.input.device === 'keys' ? `${key('forward')} drives, ${key('back')} brakes and reverses, ${key('handbrake')} throws the tail round corners.` : G.input.device === 'pad' ? 'RT drives, LT brakes and reverses, B throws the tail round a corner.' : 'Pedals on the right, steering on the left.') },
+    text: () => (G.input.device === 'keys' ? `${key('forward')} drives, ${key('back')} brakes and reverses, ${key('handbrake')} throws the tail round corners.` : G.input.device === 'pad' ? `${key('attack')} drives, ${key('aim')} brakes and reverses, ${key('handbrake')} throws the tail round a corner.` : 'Pedals on the right, steering on the left. Settings, Touch has arrows and tilting as well.') },
   { id: 'behind', when: () => G.player.vehicle && G.state.flags.tip_drive, ok: () => !G.player.vehicle || G.input.hit('crouch'), long: 8,
     text: () => `Hold ${by('crouch')} at the wheel to look behind you.` },
   { id: 'cabin', when: () => G.player.vehicle && G.state.flags.tip_behind, ok: () => !G.player.vehicle || G.input.hit('radio'), long: 9,
@@ -47,7 +47,9 @@ const TIPS = [
   { id: 'phone', when: () => settled() && !G.missions.active, ok: () => G.phone.shown,
     text: () => `Take out your phone with ${by('phone')}: contacts, jobs, the news and the camera are in it.` },
   { id: 'map', when: () => settled() && !G.missions.active && G.state.flags.tip_phone, ok: () => G.map.isOpen,
-    text: () => (G.input.device !== 'keys' ? 'The map is in the pause menu. Mark a place on it and arrows on the road lead you there.' : `Open the map with ${by('map')}. Click a place on it: at the wheel, arrows on the road lead you there.`) },
+    text: () => (G.input.device === 'touch' ? 'Tap the little map to open the big one. Mark a place on it and arrows on the road lead you there.' : G.input.device === 'pad' ? `${start(key('map'))} for the map. Mark a place on it and arrows on the road lead you there.` : `Open the map with ${by('map')}. Click a place on it: at the wheel, arrows on the road lead you there.`) },
+  { id: 'near', when: () => G.state.flags.tip_map && !G.missions.active, ok: () => !!G.nearby?.sheet, long: 12,
+    text: () => `Hungry, out of petrol, or after a bat? ${start(by('nearby'))} shows the nearest of everything and marks the way.` },
   { id: 'car', when: () => feet() && G.state.flags.tip_map && !G.missions.active, ok: () => G.player.vehicle,
     text: () => `Stand beside any vehicle and press ${by('enter')} to take it. Somebody may see you.` },
   { id: 'armed', when: () => feet() && G.state.flags.tip_walk && !G.missions.active && !armed() && near(G.places.weapons, 260), ok: () => armed() || near(G.places.weapons, 6), long: 12,
@@ -87,6 +89,7 @@ export function installTips() {
   G.tips = {
     update() {
       const { flags } = G.state;
+      if (!G.settings.tips) return;
       if (tip && tip.ok(start)) {
         flags[`tip_${tip.id}`] = true;
         tip = null;

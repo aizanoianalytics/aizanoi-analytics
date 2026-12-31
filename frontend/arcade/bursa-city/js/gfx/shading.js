@@ -263,8 +263,8 @@ export async function arrayTexture(url, size, { srgb = false, cols = 1, count, p
   const bytes = size * size * 4;
   const data = new Uint8Array(bytes * n);
   // A 2D canvas would premultiply and lose colour where alpha is 0, so a throw-away WebGL context reads the tiles.
-  const canvas = new OffscreenCanvas(1, 1);
-  const gl = canvas.getContext('webgl2');
+  // Safari draws only in 2D on a canvas outside the page before version 17: an ordinary one does the same.
+  const gl = new OffscreenCanvas(1, 1).getContext('webgl2') ?? document.createElement('canvas').getContext('webgl2');
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());

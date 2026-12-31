@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { G, clamp, damp, dampAngle, lerp, wrap } from './g.js';
 import { eyeOf } from '../veh/specs.js';
+import { calm } from './calm.js';
 import { LEAF } from '../world/trees.js';
 
 const V = (a) => (Array.isArray(a) ? new THREE.Vector3(...a) : new THREE.Vector3(a.x, a.y, a.z));
@@ -16,7 +17,6 @@ const dir = new THREE.Vector3();
 const at = new THREE.Vector3();
 const spot = new THREE.Vector3();
 const tilt = new THREE.Matrix4();
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const NEAR = [2.3, 3.3, 5]; // metres behind who walks
 const WALL = 0.36; // what the eye keeps free on either side
 
@@ -97,6 +97,7 @@ export class Camera {
   }
 
   shake(power = 0.2, seconds = 0.3) {
+    power *= G.settings.shake ?? 1;
     const q = this.quake;
     if (power * seconds < q.power * q.left) return;
     Object.assign(q, { power, left: seconds, time: seconds });

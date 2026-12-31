@@ -1,10 +1,10 @@
 /** Joy at the wheel: the jumps with their slow picture, narrow passes, slides, wheelies and what they pay. Rules in stuntrules.js. */
+import { calm } from '../core/calm.js';
 import { G, damp } from '../core/g.js';
 import { installStyle } from '../ui/hud.js';
 import { buildRamps } from '../world/ramps.js';
 import { ALL, FIRST, Flight, JUMPS, LEAST_AIR, Streak, cleared, flightOf, jumpBook, narrow, note, prize, trickName } from './stuntrules.js';
 
-const still = matchMedia('(prefers-reduced-motion: reduce)');
 const kmh = (v) => Math.round(v * 3.6);
 /** Metres, seconds, degrees as they are read best. */
 const say = { near: (n) => (n > 1 ? `Close ×${n}` : 'Close one'), drift: (m) => `Drift ${Math.round(m)} m`, fast: (s) => `Flat out ${s.toFixed(0)} s`, wheelie: (m) => `Wheelie ${Math.round(m)} m`, stoppie: (m) => `Stoppie ${Math.round(m)} m`, air: () => 'Airborne' };
@@ -106,7 +106,7 @@ export class Stunts {
   }
   /** Beside the way of the car, where there is a clear view of it. */
   film(v, ahead) {
-    if (still.matches || G.cam.view === 2 || G.cam.still || !this.paying) return;
+    if (calm.matches || G.cam.view === 2 || G.cam.still || !this.paying) return;
     const w = G.world;
     const [s, c] = [v.vx / (Math.hypot(v.vx, v.vz) || 1), v.vz / (Math.hypot(v.vx, v.vz) || 1)];
     const mid = { x: v.pos.x + s * ahead * 0.62, z: v.pos.z + c * ahead * 0.62 };

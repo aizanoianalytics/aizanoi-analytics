@@ -1,0 +1,154 @@
+/* Sizes, touch controls, settings, the panel of near places: what makes the game easier to hold. */
+.bc-hud-subtitle, .bc-hud-help { font-size: calc(1em * var(--bc-text-size, 1)); }
+.bc-hud-subtitle b { color: var(--bc-sodium); }
+
+/* ---- a display that steps back ------------------------------------------------------------------------------------ */
+.bc-hud :is(.bc-hud-money, .bc-hud-time, .bc-hud-weapon, .bc-hud-mini, .bc-hud-place) { transition: opacity .6s; }
+.bc-hud-idle .bc-hud :is(.bc-hud-money, .bc-hud-time, .bc-hud-weapon) { opacity: 0; }
+.bc-hud-idle .bc-hud .bc-hud-mini { opacity: .55; }
+:root[data-hud='off'] .bc-hud :is(.bc-hud-money, .bc-hud-time, .bc-hud-weapon, .bc-hud-mini, .bc-hud-place, .bc-hud-radio, .bc-hud-speed, .bc-hud-gain, .bc-hud-saved) { display: none; }
+
+/* ---- keycaps as they look on the device ---------------------------------------------------------------------------- */
+:root[data-device='pad'] .bc-hud kbd:not(:empty) { min-width: 1.75em; border-radius: 1em; text-align: center; color: #fff; background: #2c3b49; box-shadow: inset 0 0 0 1px #8296a8; }
+:root[data-device='pad'][data-pad='xbox'] kbd[data-key='A'], :root[data-device='pad'][data-pad='ps'] kbd[data-key='△'] { color: #8fe08f; }
+:root[data-device='pad'][data-pad='xbox'] kbd[data-key='B'], :root[data-device='pad'][data-pad='ps'] kbd[data-key='○'] { color: #ff9184; }
+:root[data-device='pad'][data-pad='xbox'] kbd[data-key='X'], :root[data-device='pad'][data-pad='ps'] kbd[data-key='✕'] { color: #8fc4ff; }
+:root[data-device='pad'][data-pad='xbox'] kbd[data-key='Y'] { color: #ffd76a; }
+:root[data-device='pad'][data-pad='ps'] kbd[data-key='□'] { color: #f2a6da; }
+
+/* ---- on-screen controls -------------------------------------------------------------------------------------------- */
+.touch {
+  --s: calc(1px * var(--ts, 1));
+  --r: max(14px, env(safe-area-inset-right, 0px));
+  --b: max(12px, env(safe-area-inset-bottom, 0px));
+  position: fixed; inset: 0; z-index: 3; pointer-events: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.bc-lefty .touch { direction: rtl; --r: max(14px, env(safe-area-inset-left, 0px)); }
+.touch [hidden], .touch[hidden] { display: none !important; }
+.touch-look { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+.touch-zone { position: absolute; inset-inline-start: 0; bottom: 0; width: 44%; height: 70%; pointer-events: auto; touch-action: none; }
+.touch-ring { position: absolute; left: 0; top: 0; width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 55%); background: rgb(16 24 32 / 28%); opacity: 0; }
+.touch-ring.on { opacity: var(--tf, .8); }
+.touch-ring.is-run { border-color: #93e0ae; box-shadow: 0 0 0 5px rgb(147 224 174 / 25%); }
+.touch-knob { position: absolute; left: 36px; top: 36px; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 255 255 / 70%); }
+.touch-keys { position: absolute; inset-inline-end: 0; bottom: 0; width: 0; height: 0; }
+.touch-btn {
+  position: absolute; box-sizing: border-box; width: calc(66 * var(--s)); height: calc(66 * var(--s)); padding: 0 2px; border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 65%); background: rgb(16 24 32 / 58%); color: #fff; opacity: var(--tf, .8);
+  font: 700 calc(13.5 * var(--s))/1.05 var(--bc-text, sans-serif); text-shadow: 0 1px 2px #000; pointer-events: auto; touch-action: none;
+}
+.touch-btn.on { background: rgb(79 163 107 / 85%); opacity: 1; }
+.touch-btn.is-lit { border-color: #93e0ae; background: rgb(35 92 58 / 80%); }
+/* Under the thumb the big one, round it what goes with it; what is rare lies further up. */
+.touch-keys > * { bottom: calc(var(--b) + var(--y) * var(--s)); inset-inline-end: calc(var(--r) + var(--x) * var(--s)); }
+.touch-a { --x: 6; --y: 14; width: calc(88 * var(--s)); height: calc(88 * var(--s)); font-size: calc(16 * var(--s)); }
+.touch-b { --x: 106; --y: 2; }
+.touch-c { --x: 98; --y: 78; }
+.touch-d { --x: 16; --y: 114; border-color: #ffc078; }
+.touch-e { --x: 180; --y: 34; border-color: #93e0ae; }
+.touch-f { --x: 180; --y: 34; width: calc(54 * var(--s)); height: calc(54 * var(--s)); }
+.touch-g, .touch-h { width: calc(50 * var(--s)); height: calc(50 * var(--s)); font-size: calc(11 * var(--s)); }
+.touch-g { --x: 176; --y: 104; }
+.touch-h { --x: 96; --y: 154; }
+.touch-arrows { position: absolute; inset-inline-start: max(14px, env(safe-area-inset-left, 0px)); bottom: calc(var(--b) + 18px); display: flex; gap: 14px; direction: ltr; }
+.touch-arrow { position: static; width: calc(92 * var(--s)); height: calc(92 * var(--s)); border-radius: 22px; font-size: calc(30 * var(--s)); }
+.touch-top { position: absolute; inset-inline-end: var(--r); top: max(8px, env(safe-area-inset-top, 0px)); display: flex; flex-direction: row-reverse; gap: 6px; }
+.touch-small { position: static; width: auto; min-width: 50px; height: 40px; padding: 0 9px; border-radius: 10px; font-size: 12.5px; }
+
+/* The left thumb needs the corner of the little map: with touch it moves up, and a tap on it opens the big one. */
+body:has(.touch:not([hidden])) .bc-hud { --bc-mini: calc(96px * var(--bc-hud-size, 1)); }
+body:has(.touch:not([hidden])) .bc-hud-grid {
+  grid-template: 'mini feed dash' auto 'drive choice dash' auto '. choice .' minmax(0, 1fr) 'captions captions captions' auto / minmax(calc(110px * var(--bc-hud-size, 1)), auto) minmax(0, 1fr) 326px;
+}
+body:has(.touch:not([hidden])) .bc-hud-mini { align-self: start; pointer-events: auto; cursor: pointer; }
+body:has(.touch:not([hidden])) .bc-hud-feed { width: min(100%, 330px); }
+body:has(.touch:not([hidden])) .bc-hud-captions { justify-self: center; max-width: min(46%, 420px); padding: 0; }
+body:has(.touch:not([hidden])) .bc-hud-help { -webkit-line-clamp: 4; }
+@media (orientation: landscape) and (max-width: 940px) { body:has(.touch:not([hidden])) .bc-hud-help { margin-top: 44px; } }
+@media (max-height: 520px) { .bc-menu-layer .bc-menu-wheel-item { width: auto; min-width: 44px; white-space: nowrap; font-size: 12px; } .bc-menu-radial .bc-menu-panel { padding-inline: 24px; } }
+body:has(.touch:not([hidden])) .bc-hud-banner { grid-area: 2 / 2; }
+body:has(.touch:not([hidden])) .bc-hud-dash { margin-top: 48px; }
+body:has(.touch:not([hidden])) .bc-hud-drive { align-items: flex-start; align-self: start; }
+body:has(.touch:not([hidden])) .bc-hud-drive > * { text-align: start; }
+body:has(.touch:not([hidden])) .bc-hud-choice button { min-height: 42px; }
+.bc-lefty body:has(.touch:not([hidden])) .bc-hud-grid {
+  grid-template-areas: 'dash feed mini' 'dash choice drive' '. choice .' 'captions captions captions';
+  grid-template-columns: 326px minmax(0, 1fr) minmax(calc(110px * var(--bc-hud-size, 1)), auto);
+}
+.bc-lefty body:has(.touch:not([hidden])) .bc-hud-feed { justify-self: end; }
+.bc-lefty body:has(.touch:not([hidden])) .bc-hud-dash { align-items: flex-start; }
+.bc-lefty body:has(.touch:not([hidden])) :is(.bc-hud-mini, .bc-hud-drive) { justify-self: end; }
+@media (orientation: portrait) {
+  .touch-zone { width: 50%; height: 46%; }
+  .touch-top { flex-wrap: wrap; max-width: calc(100vw - 134px); }
+  body:has(.touch:not([hidden])) .bc-hud-grid,
+  .bc-lefty body:has(.touch:not([hidden])) .bc-hud-grid {
+    grid-template: 'mini dash' auto 'drive drive' auto 'feed feed' auto 'banner banner' auto 'choice choice' minmax(0, 1fr) 'captions captions' auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  body:has(.touch:not([hidden])) .bc-hud-banner { grid-area: banner; }
+  body:has(.touch:not([hidden])) .bc-hud-captions { max-width: 100%; margin-bottom: calc(232px * var(--ts, 1)); }
+  body:has(.touch:not([hidden])) .bc-hud-dash { margin-top: 92px; }
+  body:has(.touch:not([hidden])) .bc-hud-feed { width: 100%; }
+}
+
+/* ---- the first time upright ---------------------------------------------------------------------------------------- */
+.bc-turn-layer { z-index: 40; display: grid; place-items: center; pointer-events: none; }
+.bc-turn { display: grid; justify-items: center; gap: 12px; max-width: 300px; margin: 20px; padding: 18px; color: var(--bc-paper); background: var(--bc-ink); border: 1px solid var(--bc-line); border-top: 4px solid var(--bc-sodium); font: 600 15px/1.4 var(--bc-text); text-align: center; pointer-events: auto; }
+.bc-turn p { margin: 0; }
+.bc-turn button { min-height: 44px; padding: 0 18px; color: #102419; background: var(--bc-green); border: 0; font: 800 15px var(--bc-text); }
+.bc-turn-phone { width: 30px; height: 52px; border: 3px solid var(--bc-sodium); border-radius: 6px; animation: bc-turn 2.4s ease-in-out infinite; }
+@keyframes bc-turn { 0%, 25% { transform: none; } 60%, 100% { transform: rotate(-90deg); } }
+
+/* ---- settings ------------------------------------------------------------------------------------------------------ */
+.bc-set-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.bc-set-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; }
+.bc-set-name { flex: 1 1 210px; }
+.bc-set-name small { display: block; color: var(--bc-soft); font-weight: 500; font-size: .86em; }
+.bc-set-choice { display: flex; flex-wrap: wrap; gap: 4px; }
+.bc-menu-layer .bc-set-choice button { min-height: 32px; }
+.bc-map-badge, .bc-near-badge { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-inline-end: .4em; border-radius: 50%; color: #fff9e9; font: 800 .82em/1 var(--bc-text); box-shadow: 0 0 0 1px #fff5de; }
+.bc-map-legend button { display: inline-flex; align-items: center; }
+.bc-map-panel .bc-map-legend button:not([aria-pressed='true'], .bc-map-all) { opacity: .62; }
+.bc-map-legend .bc-map-all { border-style: solid; }
+@media (max-height: 560px), (max-width: 520px) {
+  /* one row each, drawn sideways with the finger: the room belongs to the map */
+  .bc-map-tools, .bc-map-legend { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+  .bc-map-tools, .bc-map-legend, .bc-map-tools > *, .bc-map-legend > * { flex: none; }
+}
+.bc-map-panel .bc-map-legend button[aria-pressed='true']:not(.bc-map-all) { color: var(--bc-paper); background: var(--bc-panel); border-color: var(--bc-green); }
+
+/* ---- take me to … --------------------------------------------------------------------------------------------------- */
+.bc-near { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 6px; }
+.bc-near-row { display: flex; gap: 4px; }
+.bc-menu-layer .bc-near + button { margin-top: 8px; }
+.bc-menu-layer .bc-near-go { display: flex; flex: 1; align-items: center; min-width: 0; min-height: 52px; text-align: start; }
+.bc-near-badge { flex: none; width: 2em; height: 2em; font-size: .95em; }
+.bc-near-words { flex: 1; min-width: 0; }
+.bc-near-words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bc-near-words span, .bc-near-words small { color: var(--bc-soft); font-weight: 500; }
+.bc-near-words small { font-size: .84em; }
+.bc-near-words small.is-shut { color: #ffb08f; }
+.bc-near-far { margin-inline-start: .5em; color: var(--bc-green); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bc-near-cab > * { display: block; }
+.bc-near-cab small { color: var(--bc-sodium); font-weight: 600; white-space: nowrap; }
+.bc-menu-nearby .bc-menu-heading { font-size: clamp(22px, 4vmin, 40px); }
+
+.bc-calm :is(.bc-hud, .bc-menu-layer, .bc-map-panel, .bc-phone-layer, .bc-turn, .bc-stunt) :is(*, *::before, *::after) { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+/* fingers are wider than a mouse */
+:root[data-device='touch'] :is(.bc-menu-layer, .bc-map-panel) button { min-height: 40px; }
+:root[data-device='touch'] .bc-menu-row input[type='range'] { height: 36px; }
+:root[data-device='touch'] .bc-menu-row input[type='checkbox'] { width: 28px; height: 28px; }
+.bc-menu-content:has(> .bc-map-embedded) { overflow: hidden; display: flex; }
+@media (max-height: 475px) and (orientation: landscape) {
+  .bc-menu-pause .bc-menu-kicker, .bc-menu-pause .bc-menu-heading { display: none; }
+  .bc-menu-pause .bc-menu-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .bc-menu-pause .bc-menu-nav > * { flex: none; }
+  .bc-map-screen .bc-map-panel { height: 100%; }
+  .bc-menu-pause .bc-menu-panel:has(.bc-map-embedded) { height: 100%; }
+  .bc-menu-pause .bc-menu-content:has(> .bc-map-embedded) { flex: 1; }
+  .bc-map-panel .bc-map-canvas { flex: 1 1 0; min-height: 90px; height: auto; }
+}
+/* saved games in one line each */
+.bc-menu-card:has(> .bc-menu-actions) { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+.bc-menu-card > .bc-menu-actions { grid-area: 1 / 2 / 3 / 3; padding-top: 0; }

@@ -100,6 +100,10 @@ export class Cheats {
       v.airTime = 0;
     });
   }
+  /** Half a word is in the air: letters in it that open something wait. */
+  get typing() {
+    return this.typed.begun(performance.now());
+  }
   get used() {
     return !!G.state?.flags?.cheated;
   }

@@ -1,4 +1,5 @@
 /** Kerem or Defne: walking, climbing, stealing cars, driving, all from the input. */
+import { helped } from '../veh/steerhelp.js';
 import { G, clamp, damp, dampAngle, rnd, wrap } from '../core/g.js';
 import { SURF } from '../world/data.js';
 import { Person, blocked, doorPoint } from './person.js';
@@ -248,7 +249,7 @@ export class Player extends Person {
     }
     c.throttle = i.axis('throttle');
     c.brake = i.axis('brake');
-    c.steer = i.axis('steer');
+    c.steer = helped(i.axis('steer'), v);
     c.hand = i.down('handbrake');
     // On two wheels: leaning back lifts the front one; on a bicycle it is standing on the pedals, and the jump key hops.
     c.lean = v.bike && (i.device === 'pad' ? (i.pad?.y ?? 0) > 0.55 : i.down('sprint')) ? 1 : 0;

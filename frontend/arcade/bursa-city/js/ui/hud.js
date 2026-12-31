@@ -2,6 +2,7 @@ import { G, clamp, money } from '../core/g.js';
 import { CAST } from '../data/cast.js';
 import { RADIO } from '../data/radio.js';
 import { pixels, side as fromSide } from '../game/feel.js';
+import { calm as reduced } from '../core/calm.js';
 import { deed, metres } from '../game/guide.js';
 
 const art = {
@@ -22,11 +23,16 @@ const art = {
 };
 const weather = { clear: 'Clear', fair: 'Fair', overcast: 'Overcast', drizzle: 'Drizzle', rain: 'Rain',
   storm: 'Storm', fog: 'Fog', snow: 'Snow', lodos: 'Lodos wind' };
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const sound = (name) => G.audio?.ui?.(name);
 const label = (value) => String(value ?? '').replace(/[_-]/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
 const show = (node, yes) => { if (node.hidden === yes) node.hidden = !yes; };
-const text = (node, value) => { if (node.textContent !== value) node.textContent = value; };
+const written = new WeakMap();
+/** Writes only what is new. What stands in the page may be a translation of it, so it is not asked. */
+const text = (node, value) => {
+  if (written.get(node) === value) return;
+  written.set(node, value);
+  node.textContent = value;
+};
 
 export function el(tag, cls, value) {
   const node = document.createElement(tag);
@@ -37,7 +43,9 @@ export function el(tag, cls, value) {
 
 export function installStyle(name) {
   const href = new URL(`../../css/${name}.css`, import.meta.url).href;
-  if (Array.from(document.styleSheets).some((sheet) => sheet.href === href) ||
+  // What another sheet brings along is there already; a second copy at the end would overrule all that came after it.
+  const has = (sheet) => sheet.href === href || Array.from(sheet.cssRules ?? []).some((r) => r.styleSheet && has(r.styleSheet));
+  if (Array.from(document.styleSheets).some(has) ||
       Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some((link) => link.href === href)) return;
   const link = el('link');
   link.rel = 'stylesheet';
@@ -125,6 +133,8 @@ export function createUI(root = document.body) {
   bannerBox.append(bannerTitle, bannerSub);
   const mini = box('mini');
   const map = el('canvas');
+  // A finger on the little map opens the big one.
+  mini.addEventListener('click', () => { if (!G.phone?.shown && !G.shops?.active) G.input?.tap?.('map'); });
   map.width = map.height = 384;
   map.setAttribute('aria-label', 'Minimap');
   const mapCtx = map.getContext('2d');
@@ -156,7 +166,7 @@ export function createUI(root = document.body) {
   subtitleBox.setAttribute('aria-live', 'polite');
   const goal = box('objective');
   /** Some jobs say the same line as objective and as help. */
-  const twice = () => !goal.hidden && goal.textContent === said;
+  const twice = () => !goal.hidden && written.get(goal) === said;
   const interaction = box('prompt', 'button');
   let asks = 'interact';
   interaction.type = 'button';
@@ -406,9 +416,7 @@ export function createUI(root = document.body) {
     if (active && now >= active.until) active.none == null ? choose(active.index) : finish(active.none);
     if (active && !blocked() && performance.now() - keyAt > 100) {
       const input = G.input;
-      let pad;
-      const pads = navigator.getGamepads?.();
-      if (pads) for (const item of pads) if (item?.connected && item.mapping === 'standard') { pad = item; break; }
+      const pad = input?.standard?.();
       const next = pad?.buttons[0]?.pressed ? 'ok'
         : pad?.buttons[12]?.pressed || pad?.buttons[14]?.pressed || pad?.axes[1] < -.5 || pad?.axes[0] < -.5 ? 'up'
           : pad?.buttons[13]?.pressed || pad?.buttons[15]?.pressed || pad?.axes[1] > .5 || pad?.axes[0] > .5 ? 'down' : '';
@@ -460,7 +468,7 @@ export function createUI(root = document.body) {
       if (car.aircraft) {
         text(gear, `${Math.max(0, Math.round(car.over || 0))} m up`);
         lastGear = null;
-      } else if (g !== lastGear || !gear.textContent) {
+      } else if (g !== lastGear) {
         text(gear, `Gear ${g < 0 ? 'R' : g === 0 ? 'N' : g ?? '–'}`);
         lastGear = g;
       }
@@ -561,7 +569,7 @@ export function createUI(root = document.body) {
     dismiss() { for (const { node } of stack.splice(0)) node.remove(); },
     subtitle(who, message, seconds = 4, hint = '') {
       const name = who?.name ?? CAST[who]?.name ?? (typeof who === 'string' ? who : '');
-      text(subtitleBox, message ? `${name ? `${name}: ` : ''}${message}` : '');
+      subtitleBox.replaceChildren(...(message ? [...(name ? [el('b', '', `${name}: `)] : []), el('span', '', message)] : []));
       if (message && hint) subtitleBox.append(el('small', '', hint));
       subUntil = message ? now + seconds : now;
       show(subtitleBox, !!message && G.settings?.subtitles !== false);
@@ -571,6 +579,8 @@ export function createUI(root = document.body) {
     objective(message) { text(goal, message || ''); show(goal, !!message); },
     /** What the help box says at the moment. */
     get helping() { return now < hintUntil ? said : ''; },
+    /** Does this action (a key, a button under the thumb) do anything here? */
+    asks(action) { return (!interaction.hidden && asks === action) || (action === 'interact' && now < hintUntil && !!asking); },
     /** Is there something the interact key does right here? */
     get asking() { return now < hintUntil && !!asking; },
     help(message, seconds = 5) {
@@ -579,7 +589,7 @@ export function createUI(root = document.body) {
       const key = (word) => G.input?.label?.(word.toLowerCase());
       asking = deed(said);
       if (asking) {
-        text(askKey, key('Interact') || 'E');
+        text(askKey, askKey.dataset.key = key('Interact') || 'E');
         text(askText, asking);
       } else text(helpBox, (message || '').replace(/\b(Hold |Press |press )?(Interact|Camera(?= or Interact))\b/g, (all, verb, word) => (key(word) ? `${verb ?? ''}${key(word)}` : all)));
       hintUntil = message ? now + seconds : now;
@@ -597,7 +607,7 @@ export function createUI(root = document.body) {
     },
     prompt(key, message, action = 'interact') {
       asks = action;
-      if (key != null) { text(keycap, String(key)); text(hint, message ?? 'Interact'); }
+      if (key != null) { text(keycap, keycap.dataset.key = String(key)); text(hint, message ?? 'Interact'); }
       show(interaction, key != null);
     },
     bar(name) {
