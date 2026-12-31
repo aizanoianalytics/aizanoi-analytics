@@ -295,6 +295,13 @@ if (!shed && inside && vPB.a > .05 && vPB.a < .4 && second > .5 && fa.a > .5) { 
     vec2 e = abs(fract(w / .05) - .5); wall = mix(wall, vec3(.42), step(.44, max(e.x, e.y)) * .5 * smoothstep(.012, .004, fw.y));
   }
 }
+if (!shed && inside && vPB.a < .05 && second < .5 && fa.a > .5) { // what came with the insulation: strips through the windows, belts, steps under the eaves
+  float motif = fract(vPA.a * 61.7), on_ = 0., fx = fract(vF.x), px_ = fwidth(vF.x) + 1e-4;
+  if (motif < .16) on_ = mod_ > 0 && mod_ < 6 && vF.y > 1. ? smoothstep(.36 + px_, .36, abs(fx - .5)) : 0.;
+  else if (motif < .27) on_ = step(1., bay.y) * step(fract(vF.y), .24) * step(.5, fract(bay.y * .5));
+  else if (motif < .38) on_ = step(floor(vF.x * bayW / 1.4) + floor((rows - vF.y) * 2.), 5.);
+  wall = mix(wall, fa.rgb * toLin(vPB.rgb) * 1.62, on_ * .92);
+}
 if (!shed && inside && vPB.a < .4 && vF.y > 1.) { // half of the houses have a moulding at every floor
   float line_ = fract(vF.y), px_ = fwidth(vF.y), band_ = 1. - smoothstep(.05, .05 + px_, line_);
   wall *= mix(1., mix(1.2, .72, step(line_, .012)), band_ * fa.a * step(.5, fract(vPA.a * 37.)) * smoothstep(.12, .03, px_));
@@ -386,6 +393,8 @@ if (raised) { // the shutter is up in the daytime, a few stay late
     inner = mix(inner, cloth * folds * .3 * (1. - power * .9), cover);
     lit = mix(lit, cloth * folds * warm * .5 * on * power, cover * .86);
   }
+  // From afar a window is a point of light, not the average of its panes and curtains.
+  if (!shop) lit *= 1. + 1.5 * smoothstep(50., 260., vFogDepth);
   wall = mix(wall, inner, glassMask); glassGlow = lit * glassMask;
 }
 diffuseColor.rgb = wall;`,
@@ -399,7 +408,8 @@ diffuseColor.rgb = wall;`,
       emissivemap_fragment: 'totalEmissiveRadiance += glassGlow;',
       lights_physical_fragment: /* glsl */ `
 material.specularColor = mix(material.specularColor, vec3(.13, .14, .15), glossy);
-bcAO = mix(1., smoothstep(-.6, 2.4, above) * .35 + .65, 1. - glassMask);`,
+bcAO = mix(1., smoothstep(-.6, 2.4, above) * .35 + .65, 1. - glassMask);
+bcAO *= 1. - .42 * uSky.x * smoothstep(2., 10., above) * (1. - glassMask); // above the lamps a wall is a dark thing with lit windows`,
     },
   });
 }

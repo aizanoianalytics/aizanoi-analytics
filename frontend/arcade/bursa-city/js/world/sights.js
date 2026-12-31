@@ -45,7 +45,7 @@ function plantCrowns(world) {
   crowns = new Map();
   for (const [x, z] of world.trees) (crowns.get(cell(x, z)) ?? crowns.set(cell(x, z), []).get(cell(x, z))).push([x, z]);
 }
-export function treesWithin(x, z, r) {
+function treesWithin(x, z, r) {
   let n = 0;
   for (let i = -Math.ceil(r / 12); i <= Math.ceil(r / 12); i++) for (let j = -Math.ceil(r / 12); j <= Math.ceil(r / 12); j++)
     for (const t of crowns.get(cell(x + i * 12, z + j * 12)) ?? []) if (Math.hypot(t[0] - x, t[1] - z) < r) n++;
@@ -63,8 +63,8 @@ function treesBefore(x, z, fx, fz, near, far, wide) {
 }
 /** As life.spot, first under the open sky, then with a tree close by, then anywhere. */
 function clearing(life, at, reach, r, surfaces, opts, open, test = null) {
-  for (const keep of [open, open * 0.6, 0]) {
-    const p = life.spot(...at, reach, r, surfaces, opts, (x, z) => (!keep || !treesWithin(x, z, keep)) && (!test || test(x, z)));
+  for (const [keep, room] of [[open, r + 3], [open * 0.75, r + 1], [open * 0.6, 0], [0, 0]]) {
+    const p = life.spot(...at, reach, r, surfaces, opts, (x, z) => (!keep || !treesWithin(x, z, keep)) && (!room || !life.ground.hits(x, z, room)) && (!test || test(x, z)));
     if (p) return p;
   }
   return null;
@@ -119,7 +119,7 @@ const SIGHTS = {
 
   lily(life, n) {
     const { world } = life;
-    const p = clearing(life, n.at, 70, 4, GREEN, { step: 0.45 }, 7);
+    const p = clearing(life, n.at, 90, 4, GREEN, { step: 0.45 }, 8);
     if (!p) return null;
     const y = world.terrain(...p);
     life.put(true, p[0], y, p[1], 0, (m) => {
@@ -320,10 +320,10 @@ const SIGHTS = {
       sign('hat', 1.5, 0.28, 2.8, W / 2 + 0.03, 0.4);
       // An awning over the tables, bulbs along its edge.
       use(m, 'plain', 0x9c2520);
-      for (let k = 0; k < 10; k++) m.tint(k % 2 ? 0x9c2520 : 0xe8dfc4), both(m, [-2.6 + k * 0.7, 2.45, 3.3], [-1.9 + k * 0.7, 2.45, 3.3], [-1.9 + k * 0.7, 2.85, 1.2], [-2.6 + k * 0.7, 2.85, 1.2]);
-      use(m, 'iron', 0x2c3032).box(-2.55, 1.2, 3.25, 0.05, 2.5, 0.05).box(4.35, 1.2, 3.25, 0.05, 2.5, 0.05);
+      for (let k = 0; k < 10; k++) m.tint(k % 2 ? 0x9c2520 : 0xe8dfc4), both(m, [-2.6 + k * 0.7, 2.28, 3.3], [-1.9 + k * 0.7, 2.28, 3.3], [-1.9 + k * 0.7, 2.62, 1.22], [-2.6 + k * 0.7, 2.62, 1.22]);
+      use(m, 'iron', 0x2c3032).box(-2.55, 1.1, 3.25, 0.05, 2.36, 0.05).box(4.35, 1.1, 3.25, 0.05, 2.36, 0.05);
       glow(m, 0xffd08a, 1);
-      for (let k = 0; k < 11; k++) m.sphere(-2.5 + k * 0.69, 2.38, 3.3, 0.045, 6, 4);
+      for (let k = 0; k < 11; k++) m.sphere(-2.5 + k * 0.69, 2.22, 3.3, 0.045, 6, 4);
       for (const x of [-1.2, 1, 3.2]) {
         use(m, 'plain', 0x6e4b30).box(x, 0.72, 2.4, 0.8, 0.05, 0.8);
         use(m, 'iron', 0x2c3032).tube(x, 0, 2.4, 0.04, 0.04, 0.7, 6, false);
@@ -406,15 +406,20 @@ const SIGHTS = {
         const [b, c] = [q(u), q(v)];
         m.tri([0, 0.72, 0], c, b).tri([0, 0.72, 0], b, c);
       }
-      const N = 26, S = 16, at = (i, k) => {
-        const t = i / N, x = Math.cos(t * Math.PI) * 1.15, w = 0.56 * Math.sin(t * Math.PI) ** 0.72 * (1 - 0.1 * Math.cos((x / 1.15) * Math.PI));
-        const q = (k / S) * TAU, bump = i % 2 ? 1 : 0.978;
-        return [x, 1.42 + Math.sin(q) * w * bump, Math.cos(q) * w * bump];
-      };
+      const [N, S, o] = [30, 18, m.count];
+      const half = (x) => 0.6 * Math.max(0, 1 - Math.abs(x / 1.2) ** 2.6) ** 0.5 * (1 - 0.13 * Math.exp(-((x / 0.35) ** 2)));
+      m.data = [0, 0.38, 0, 0.03];
+      for (let i = 0; i <= N; i++) {
+        const x = -1.2 * Math.cos((i / N) * Math.PI), w = half(x), slope = (half(x + 0.01) - half(x - 0.01)) / 0.02;
+        m.tint(0xefe6cf, i % 2 ? 1 : 0.93);
+        for (let k = 0; k <= S; k++) {
+          const q = (k / S) * TAU, L = Math.hypot(1, Math.min(9, Math.abs(slope)));
+          m.vert(x, 1.5 + Math.sin(q) * w, Math.cos(q) * w, -Math.sign(slope) * Math.min(9, Math.abs(slope)) / L, Math.sin(q) / L, Math.cos(q) / L);
+        }
+      }
       for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) {
-        m.data = [0, 0.4, 0, 0.03];
-        m.tint(0xefe6cf, i % 2 ? 1 : 0.9);
-        m.quad(at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1));
+        const q = o + i * (S + 1) + k;
+        m.i.push(q, q + S + 1, q + 1, q + 1, q + S + 1, q + S + 2);
       }
       sign('ipek', 1.7, 0.42, 0.34, 1.102, 0.06);
     }, 'cocoon');
@@ -424,7 +429,7 @@ const SIGHTS = {
 
   stork(life, n) {
     const { world } = life;
-    const p = clearing(life, n.at, 160, 1, ROUGH, { step: 0.7 }, 13, (x, z) => { const q = world.nearestRoad(x, z); return q && q.d > q.road.width / 2 + 2 && q.d < 26; });
+    const p = clearing(life, n.at, 330, 1, ROUGH, { step: 0.7 }, 14, (x, z) => { const q = world.nearestRoad(x, z); return q && q.d > q.road.width / 2 + 2 && q.d < 26; });
     if (!p) return null;
     const a = facing(world, p), H = 8.4;
     life.put(true, p[0], world.terrain(...p), p[1], a, (m, r) => {
@@ -452,7 +457,6 @@ const SIGHTS = {
         beam(m, [0, 1.46, 0.32], [0, 1.38, 0.66], 0.03);
       });
       bird(0.12, 0.1, 0.4, true);
-      use(m, 'plain', 0x2f6fa0).box(0, 1.7, 0.16, 0.5, 0.26, 0.02);
     }, 'stork');
     life.hold(...p, 1, H, [[0, 0, 0.2]]);
     return { x: p[0], z: p[1], y: world.height(...p), r: 7 };
@@ -549,10 +553,15 @@ export function blindWalls(world) {
     for (let i = w.start; bare && i < w.start + w.bays * w.rows; i++) bare = cells[i * 2] === 0;
     if (!bare) continue;
     // Room to stand back, and a street from which one looks up at it.
-    if ([2, 4, 8, 13, 19].some((d) => [-Math.min(0.5, 4 / d), 0, Math.min(0.5, 4 / d)].some((s) => world.surface(x + w.nx * d + w.nz * s * d, z + w.nz * d - w.nx * s * d) === SURF.building))) continue;
+    const free = (y, max) => [-0.5, 0, 0.5].every((q) => {
+      const [dx, dz, L] = [w.nx + w.nz * q, w.nz - w.nx * q, Math.hypot(1, q)];
+      return world.solid.ray(x + w.nx * 0.4, y, z + w.nz * 0.4, dx / L, dz / L, max) >= max;
+    });
+    if (!free(w.y0 + 1.5, 17)) continue;
+    const low = free(world.terrain(x + w.nx * 2, z + w.nz * 2) + 2.4, 15) ? 0 : 40;
     const road = world.nearestRoad(x + w.nx * 12, z + w.nz * 12, (r) => ['primary', 'secondary', 'tertiary', 'residential'].includes(r.cls));
     if (!road || road.d > 26 || (road.x - x) * w.nx + (road.z - z) * w.nz < 3) continue;
-    out.push([w, road.d - w.L * 2 - (road.road.cls === 'residential' ? 0 : 25) + 14 * treesBefore(x, z, w.nx, w.nz, 2, 16, w.L / 2 + 2), x, z]);
+    out.push([w, road.d - w.L * 2 - (road.road.cls === 'residential' ? 0 : 25) + low + 14 * treesBefore(x, z, w.nx, w.nz, 2, 16, w.L / 2 + 3), x, z]);
   }
   return out.sort((a, b) => a[1] - b[1]);
 }
@@ -560,7 +569,8 @@ export function blindWalls(world) {
 function gables(life, m, uv) {
   const { world } = life;
   const done = [];
-  for (const [w, , x, z] of blindWalls(world)) {
+  for (const [w, rank, x, z] of blindWalls(world)) {
+    if (rank > 30) break; // behind trees nobody sees it
     if (done.length >= MURALS.length) break;
     if (done.some((q) => Math.hypot(q.x - x, q.z - z) < 420)) continue;
     const ground = Math.max(world.terrain(w.ax + w.nx, w.az + w.nz), world.terrain(w.bx + w.nx, w.bz + w.nz));

@@ -19,7 +19,7 @@ export const NOOKS = [
   { id: 'clef', kind: 'clef', name: 'The Stage in Müzik Parkı', at: [1569, -222], text: 'Open to anybody with a guitar until ten. After ten, open to anybody with a quiet guitar.' },
   { id: 'lily', kind: 'lily', name: 'The Water Lily', at: [2008, 18], text: 'Nilüfer means water lily. This one never closes, never wilts, and is cleaned every second Tuesday.' },
   { id: 'shadow', kind: 'shadow', name: 'Karagöz Behind the Sheet', at: [939, 1650], text: 'Two leather men have been arguing here since the fourteenth century. After dark you can see who is winning.' },
-  { id: 'terrace', kind: 'terrace', name: 'The Uludağ Terrace', at: [2820, 800], text: 'The board names every peak. On clear mornings the mountain moves in next door; by noon it has gone back.' },
+  { id: 'terrace', kind: 'terrace', name: 'The Uludağ Terrace', at: [2380, 2380], text: 'The board names every peak. On clear mornings the mountain moves in next door; by noon it has gone back.' },
   { id: 'bazaar', kind: 'bazaar', name: 'The Thursday Market', at: [1102, -204], text: 'It is always Thursday here. Tomatoes by the kilo, advice for nothing.' },
   { id: 'gables', kind: 'gables', name: 'Paint on a Blind Wall', at: [1300, 500], text: 'One gable, forty tins of paint, no permission. There are more of them; look up where the windows stop.' },
   { id: 'wagon', kind: 'wagon', name: 'Wagon No. 12', at: [2489, 1126], text: 'Retired from the line, now serving tea. The doors still close on whoever dawdles.' },

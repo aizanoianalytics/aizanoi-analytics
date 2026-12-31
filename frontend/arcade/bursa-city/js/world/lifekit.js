@@ -612,8 +612,8 @@ export function signSheet(THREE) {
   cell('capa', 1240, 1356, 280, 44, (w, h) => (paper('#24272a', w, h), write('NİLÜFER · NİKOLAYEV', w / 2, 23, 21, '#e9e2cc', w - 16)));
   // What one sees from the terrace, with the heights.
   cell('pano', 1648, 1348, 396, 52, (w, h) => {
-    paper('#dfe7ea', w, h);
-    x.fillStyle = '#5b7a8c';
+    paper('#b9d3e2', w, h);
+    x.fillStyle = '#2f5468';
     x.beginPath();
     x.moveTo(0, h);
     for (const [a, b] of [[0, 40], [50, 34], [92, 25], [128, 28], [170, 14], [196, 17], [226, 10], [262, 20], [300, 24], [344, 33], [396, 38], [396, h]]) x.lineTo(a, b);
