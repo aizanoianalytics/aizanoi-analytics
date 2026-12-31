@@ -1,5 +1,5 @@
 import { G } from '../../core/g.js';
-import { chapter, gap, isKerem, length, point, sweep } from './locations.js';
+import { gap, isKerem, length, point, sweep } from './locations.js';
 
 export const trials = [
   ['bicycle', 'Park and School', [[-102, 275], [-245, 219], [-241, 426], [72, 505], [143, 359], [-102, 275]], 5.4],
@@ -21,7 +21,7 @@ const lapKm = ([, name, list]) => {
 
 export default {
   id: 'trial', title: 'Two Wheels, One Clock', place: 'park', brief: 'Eight bicycle and scooter time trials from Hürriyet to Yaylacık.',
-  unlock: () => isKerem() && chapter(1),
+  unlock: () => isKerem(),
   async run(a) {
     const [model, name, [at, ...stops], speed] = trials[await a.choose('Time trial', trials.map((t) => `${t[1]} · ${t[0]} · ${lapKm(t)} km`))];
     const start = a.p(at, true);
@@ -36,7 +36,7 @@ export default {
     a.objective(`${name} · get ready`);
     await a.wait(2, 'countdown');
     G.audio?.ui?.('ok');
-    await a.trip(start, stops.map((at, i) => ({ at, text: `${name} · gate ${i + 1}/${stops.length}`, r: 7 })), { vehicle: v, speed, chime: true });
+    await a.trip(start, stops.map((at, i) => ({ at, text: `${name} · gate ${i + 1}/${stops.length}`, r: 7 })), { vehicle: v, speed, chime: true, ghost: name });
     await a.halt(v);
     return { reward: model === 'bicycle' ? 600 : 900, score: 1000 - Math.round(a.timed / a.par * 600), board: `${model}:${name}` };
   },

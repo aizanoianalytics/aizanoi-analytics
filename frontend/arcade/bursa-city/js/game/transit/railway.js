@@ -2,13 +2,15 @@ import { clamp } from '../../core/g.js';
 
 export const CAR = 27;
 export const GAP = 27.25;
-export const DWELL = 18;
+/** Long enough to find a door. */
+export const DWELL = 26;
 export const EDGE = 95;
 export const PEAK = 19;
 const DAY = 1440;
 const OPEN = 360;
 const CLOSE = 1470;
-const BLOCK = 39;
+/** Least time between two trains on the same rails: one has left its stop before the next pulls in. */
+export const BLOCK = DWELL + 18;
 
 export const clock = (sky) => Math.floor(+sky.date / 86400000) * DAY + sky.hour * 60;
 export const headway = (h) => h >= 7 && h < 10 || h >= 16 && h < 20 ? 6 : h >= 10 && h < 16 ? 8 : 10;

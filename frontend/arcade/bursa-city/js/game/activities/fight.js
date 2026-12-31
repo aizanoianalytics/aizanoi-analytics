@@ -1,5 +1,5 @@
 import { G } from '../../core/g.js';
-import { chapter, clock, isKerem } from './locations.js';
+import { clock, isKerem } from './locations.js';
 
 const rounds = [
   [['m_worker', 'Orhan']], [['m_young2', 'Ferit']], [['m_worker', 'Tayfun'], ['m_young', 'İlker']],
@@ -7,7 +7,7 @@ const rounds = [
 
 export default {
   id: 'fight', title: 'Last Round', place: 'industry', brief: 'Three rounds, fists only, after the shutters come down.',
-  unlock: () => isKerem() && chapter(2) && (clock() >= 19 || clock() < 2),
+  unlock: () => isKerem() && (clock() >= 19 || clock() < 2),
   async run(a) {
     const p = a.place('industry');
     if (G.player.vehicle) await a.leave(G.player.vehicle, 'Step out for the fight.');

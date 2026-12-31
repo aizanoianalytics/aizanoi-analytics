@@ -62,6 +62,53 @@ function palm(kind, l, bh) {
   return T.copy(rim).sub(a);
 }
 
+/** Bends arm l until its wrist is at T with the hand turned as `hand`, the elbow towards `pole`; S is the shoulder. */
+function bend(P, s, kind, l, w) {
+  const tail = l ? '_l' : '_r';
+  const [bu, bl, bh] = [B[`upperarm${tail}`], B[`lowerarm${tail}`], B[`hand${tail}`]];
+  S.fromArray(s.p, bu * 3);
+  const l1 = a.fromArray(kind.at[bl]).sub(b.fromArray(kind.at[bu])).length();
+  const l2 = a.fromArray(kind.at[bh]).sub(b.fromArray(kind.at[bl])).length();
+  const long = (l1 + l2) * 0.985;
+  a.subVectors(T, S);
+  const d = Math.min(a.length(), long);
+  a.normalize();
+  T.copy(S).addScaledVector(a, d);
+  pole.addScaledVector(a, -pole.dot(a)).normalize();
+  const c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d);
+  E.copy(S).addScaledVector(a, l1 * c).addScaledVector(pole, l1 * Math.sqrt(Math.max(0, 1 - c * c)));
+  // Upper arm, then forearm: the shortest turn from where they are.
+  const now = (bone) => new THREE.Quaternion().fromArray(s.q, bone * 4);
+  const qu = now(bu);
+  a.fromArray(kind.at[bl]).sub(b.fromArray(kind.at[bu])).applyQuaternion(qu).normalize();
+  qu.premultiply(swing.setFromUnitVectors(a, b.subVectors(E, S).normalize()));
+  const ql = now(bl);
+  a.fromArray(kind.at[bh]).sub(b.fromArray(kind.at[bl])).applyQuaternion(ql).normalize();
+  b.subVectors(T, E).normalize();
+  ql.premultiply(swing.setFromUnitVectors(a, b));
+  // Half of the hand's roll belongs to the forearm.
+  twist.copy(hand).multiply(q.copy(ql).conjugate());
+  const roll = 2 * Math.atan2(twist.x * b.x + twist.y * b.y + twist.z * b.z, twist.w);
+  ql.premultiply(swing.setFromAxisAngle(b, 0.5 * Math.atan2(Math.sin(roll), Math.cos(roll))));
+  put(P, bu, qu, now(PARENT[bu]), w);
+  put(P, bl, ql, qu, w);
+  put(P, bh, hand, ql, w);
+}
+
+/** Along the barrel and up go the thumb of the hand that steadies a gun, round the grip its fingers; in the gun's frame. */
+const THUMB = [-0.05, 0.72, 0.69], WRAP = [-0.82, -0.3, 0.45];
+/** The other hand on a gun: `gun` is its frame in the space of the model, `at` where the palm goes in it. The caller solves again. */
+export function steady(P, s, kind, gun, at, l, w = 1) {
+  rim.copy(at).applyMatrix4(gun);
+  tangent.set(...THUMB).transformDirection(gun);
+  dir.set(...WRAP).transformDirection(gun);
+  dir.addScaledVector(tangent, -dir.dot(tangent)).normalize();
+  palm(kind, l, B[l ? 'hand_l' : 'hand_r']);
+  pole.set(l ? 0.45 : -0.45, -1, -0.1);
+  bend(P, s, kind, l, w);
+  close(P, kind, l, w);
+}
+
 /**
  * `wheel` = {at, axis (towards the driver), R, turn}, or {grips: [right, left] of {at, out (along the grip, outwards)}}, in the space of the model, `s` the solved pose P. Changes P; the caller
  * solves again. `w` fades it.
@@ -87,31 +134,9 @@ export function steerWith(P, s, kind, wheel, w = 1) {
     // Over the top of a big wheel the arm is too short: the hand stays back.
     for (let i = 0; i < 6; i++, t -= turn / 6) if (place(kind, wheel, k, l, bh, t).distanceTo(S) < long) break;
     place(kind, wheel, k, l, bh, t);
-    a.subVectors(T, S);
-    const d = Math.min(a.length(), long);
-    a.normalize();
-    T.copy(S).addScaledVector(a, d);
     if (wheel.grips) pole.set(k * 0.8, -0.8, -0.3);
     else pole.set(k * 0.35, -1, -0.1);
-    pole.addScaledVector(a, -pole.dot(a)).normalize();
-    const c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d);
-    E.copy(S).addScaledVector(a, l1 * c).addScaledVector(pole, l1 * Math.sqrt(Math.max(0, 1 - c * c)));
-    // Upper arm, then forearm: the shortest turn from where they are.
-    const now = (bone) => new THREE.Quaternion().fromArray(s.q, bone * 4);
-    const qu = now(bu);
-    a.fromArray(kind.at[bl]).sub(b.fromArray(kind.at[bu])).applyQuaternion(qu).normalize();
-    qu.premultiply(swing.setFromUnitVectors(a, b.subVectors(E, S).normalize()));
-    const ql = now(bl);
-    a.fromArray(kind.at[bh]).sub(b.fromArray(kind.at[bl])).applyQuaternion(ql).normalize();
-    b.subVectors(T, E).normalize();
-    ql.premultiply(swing.setFromUnitVectors(a, b));
-    // Half of the hand's roll belongs to the forearm.
-    twist.copy(hand).multiply(q.copy(ql).conjugate());
-    const roll = 2 * Math.atan2(twist.x * b.x + twist.y * b.y + twist.z * b.z, twist.w);
-    ql.premultiply(swing.setFromAxisAngle(b, 0.5 * Math.atan2(Math.sin(roll), Math.cos(roll))));
-    put(P, bu, qu, now(PARENT[bu]), w);
-    put(P, bl, ql, qu, w);
-    put(P, bh, hand, ql, w);
+    bend(P, s, kind, l, w);
     if (wheel.grips) close(P, kind, l, w);
   }
 }

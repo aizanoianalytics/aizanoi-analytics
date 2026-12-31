@@ -4,11 +4,14 @@ import { G, hash } from '../core/g.js';
 import { patch } from '../gfx/shading.js';
 import { LAYER } from '../gfx/textures.js';
 import { Mesher } from '../gfx/mesher.js';
+import { releaseTexture } from '../gfx/release.js';
 import { propMaterial, M } from '../gfx/props.js';
 import { OWN, SHOPS, TRADES } from '../data/shops.js';
 import { Facades, F } from './facades.js';
 import { ROOM_BITS, STORE, WORKS } from './shoprooms.js';
-import { Flags } from './stream.js';
+import { CLAD } from './liferules.js';
+import { Flags, ORDER } from './stream.js';
+import { atLeast } from '../gfx/far.js';
 
 const T = 240;
 const CELLS = 2048;
@@ -27,8 +30,18 @@ export function buildBuildings(world) {
   tiles.forEach((t, i) => {
     const [x, z] = [world.x0 + (i % flags.nx) * T, world.z0 + Math.floor(i / flags.nx) * T];
     if (t.walls.length || t.roofs.length)
-      G.stream.add(x, z, x + T, z + T, 1300, () => [...wall(t.walls), ...roof(t.roofs)], (on) => flags.set(i, on));
+      G.stream.add(x, z, x + T, z + T, 1000, function* () {
+        const a = yield* wall(t.walls);
+        yield;
+        const b = yield* roof(t.roofs);
+        // Both at once, or the house would stand open for a moment.
+        return [...a, ...b];
+      }, (on) => flags.set(i, on));
   });
+  facades.settle = () => {
+    for (const t of tiles) t.walls = compact(t.walls);
+    facades.walls = facades.balconies = facades.late = facades.near = facades.steps = null;
+  };
   plain(world, group, flags);
   signs(world, group);
   return group;
@@ -39,6 +52,7 @@ function add(group, geometry, material, { cast = true, range = 0 } = {}) {
   mesh.castShadow = cast;
   mesh.receiveShadow = true;
   mesh.matrixAutoUpdate = false;
+  if (!material.transparent) mesh.renderOrder = ORDER.walls;
   group.add(mesh);
   if (range) {
     mesh.userData.range = range;
@@ -49,39 +63,81 @@ function add(group, geometry, material, { cast = true, range = 0 } = {}) {
 
 /* ---------- walls ---------- */
 
+/** A list of numbers of one kind that grows as it is written: spreading into plain arrays took most of the time a tile cost. */
+class Grow {
+  constructor(type, room) {
+    this.a = new type(room);
+    this.n = 0;
+  }
+  /** Room for `k` more; answers where they begin. */
+  more(k) {
+    const at = this.n;
+    this.n += k;
+    if (this.n > this.a.length) {
+      const old = this.a;
+      this.a = new old.constructor(Math.max(this.n, old.length * 2));
+      this.a.set(old);
+    }
+    return at;
+  }
+  cut() {
+    return this.a.slice(0, this.n);
+  }
+}
+
 class WallPart {
   constructor() {
-    this.pos = [];
-    this.nor = [];
-    this.uv = [];
-    this.cell = [];
-    this.c1 = [];
-    this.c2 = [];
-    this.idx = [];
+    this.pos = new Grow(Float32Array, 6000);
+    this.nor = new Grow(Int8Array, 6000);
+    this.uv = new Grow(Float32Array, 4000);
+    this.cell = new Grow(Float32Array, 8000);
+    this.c1 = new Grow(Uint8Array, 8000);
+    this.c2 = new Grow(Uint8Array, 8000);
+    this.quads = 0;
   }
   quad(a, b, c, d, n, uv, cell, c1, c2) {
-    const o = this.pos.length / 3;
-    this.pos.push(...a, ...b, ...c, ...d);
-    for (let i = 0; i < 4; i++) {
-      this.nor.push(...n);
-      this.cell.push(...cell);
-      this.c1.push(...c1);
-      this.c2.push(...c2);
+    this.quads++;
+    const p = this.pos.more(12), P = this.pos.a, m = this.nor.more(12), N = this.nor.a, t = this.uv.more(8), U = this.uv.a;
+    const o = this.cell.more(16), C = this.cell.a, q = this.c1.more(16), A = this.c1.a, B = (this.c2.more(16), this.c2.a);
+    for (let k = 0; k < 3; k++) {
+      P[p + k] = a[k];
+      P[p + 3 + k] = b[k];
+      P[p + 6 + k] = c[k];
+      P[p + 9 + k] = d[k];
+      const v = Math.round(n[k] * 127);
+      N[m + k] = N[m + 3 + k] = N[m + 6 + k] = N[m + 9 + k] = v;
     }
-    this.uv.push(...uv);
-    this.idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    for (let k = 0; k < 8; k++) U[t + k] = uv[k];
+    for (let k = 0; k < 16; k++) {
+      C[o + k] = cell[k & 3];
+      A[q + k] = c1[k & 3];
+      B[q + k] = c2[k & 3];
+    }
   }
   build() {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(this.nor, (v) => Math.round(v * 127)), 3, true));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
-    g.setAttribute('cell', new THREE.Float32BufferAttribute(this.cell, 4));
-    g.setAttribute('paintA', new THREE.BufferAttribute(Uint8Array.from(this.c1), 4, true));
-    g.setAttribute('paintB', new THREE.BufferAttribute(Uint8Array.from(this.c2), 4, true));
-    g.setIndex(this.idx);
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos.cut(), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(this.nor.cut(), 3, true));
+    g.setAttribute('uv', new THREE.BufferAttribute(this.uv.cut(), 2));
+    g.setAttribute('cell', new THREE.BufferAttribute(this.cell.cut(), 4));
+    g.setAttribute('paintA', new THREE.BufferAttribute(this.c1.cut(), 4, true));
+    g.setAttribute('paintB', new THREE.BufferAttribute(this.c2.cut(), 4, true));
+    g.setIndex(new THREE.BufferAttribute(fours(this.quads), 1));
     return g;
   }
+}
+/** Two triangles for every four corners. */
+function fours(n) {
+  const idx = new (n * 4 > 65535 ? Uint32Array : Uint16Array)(n * 6);
+  for (let i = 0, o = 0, q = 0; i < n; i++, o += 4) {
+    idx[q++] = o;
+    idx[q++] = o + 1;
+    idx[q++] = o + 2;
+    idx[q++] = o;
+    idx[q++] = o + 2;
+    idx[q++] = o + 3;
+  }
+  return idx;
 }
 
 /** Sorts walls into tiles; the function returned builds one tile's list. */
@@ -90,21 +146,72 @@ function walls(facades, tileOf, world, group) {
   for (const b of world.buildings) if (b.style !== 'canopy' && !b.own && !b.roof) tileOf(b).walls.push({ b, parapet: true });
   const mat = wallMaterial((facades.map = cellTexture(facades.cells)));
   G.mats = { ...G.mats, walls: mat };
-  return (list) => {
+  return function* (list) {
     const part = new WallPart();
-    for (const w of list) w.parapet ? parapet(part, w.b) : wall(part, w);
-    return list.length ? [add(group, part.build(), mat)] : [];
+    let n = 0;
+    for (const w of list) {
+      if (w.parapet) parapet(part, w.b);
+      else wall(part, w);
+      if (++n % 100 === 0) yield;
+    }
+    yield;
+    if (list.length) return [add(group, part.build(), mat)];
+    return [];
+  };
+}
+
+const NUMBERS = ['ax', 'az', 'bx', 'bz', 'y0', 'y1', 'v0', 'v1', 'n', 'rows', 'start', 'bays', 'L', 'nx', 'nz', 'seed'];
+/** The walls of a tile as plain numbers: over a hundred thousand objects weigh ten times that. Read like the list itself. */
+function compact(list) {
+  const data = new Float64Array(list.length * NUMBERS.length);
+  list.forEach((w, i) => w.parapet || NUMBERS.forEach((k, j) => (data[i * NUMBERS.length + j] = w[k])));
+  const houses = list.map((w) => w.b), low = Uint8Array.from(list, (w) => +!!w.parapet);
+  const runs = list.some((w) => w.runs) ? list.map((w) => w.runs) : null;
+  return {
+    length: list.length,
+    *[Symbol.iterator]() {
+      for (let i = 0; i < low.length; i++) {
+        const b = houses[i];
+        if (low[i]) yield { b, parapet: true };
+        else {
+          const w = { b, c1: b.c1, c2: b.c2, runs: runs?.[i] };
+          for (let j = 0; j < NUMBERS.length; j++) w[NUMBERS[j]] = data[i * NUMBERS.length + j];
+          yield w;
+        }
+      }
+    },
   };
 }
 
 function wall(part, w) {
     const { b } = w;
     const c1 = [...w.c1.map((v) => byte(v)), byte(w.seed / 256)];
-    const c2 = [...w.c2.map((v) => byte(v)), byte(b.style === 'industrial' ? 0.5 : b.style === 'construction' ? 1 : 0)];
+    const c2 = [...w.c2.map((v) => byte(v)), byte(b.style === 'industrial' ? 0.5 : b.style === 'construction' ? 1 : CLAD[b.clad ?? 0])];
+    if (w.runs && w.v0 >= 1) return stepped(part, w, c1, c2);
     part.quad(
       [w.ax, w.y0, w.az], [w.bx, w.y0, w.bz], [w.bx, w.y1, w.bz], [w.ax, w.y1, w.az], [w.nx, 0, w.nz],
       [0, w.v0, w.n, w.v0, w.n, w.v1, 0, w.v1], [w.start, w.bays, w.rows, w.L / w.n], c1, c2,
     );
+}
+
+const FLAT = [0, 1, 0, 1]; // no bays: plain render
+/** Upper floors whose rooms step out: every run of bays with its cheeks, its underside and the edge of its roof (after istanbul-two-sides, MIT). */
+function stepped(part, w, c1, c2) {
+  const { ax, az, bx, bz, nx, nz, n, y0, v0, v1 } = w;
+  const at = (k, z, y) => [ax + ((bx - ax) * k) / n + nx * z, y, az + ((bz - az) * k) / n + nz * z];
+  const up = w.b.roof ? 0 : 0.85, top = w.y1 + up;
+  const uv = (L, h) => [0, 0, L / 3.2, 0, L / 3.2, h / 3, 0, h / 3];
+  const cell = [w.start, w.bays, w.rows, w.L / n];
+  for (const [k0, k1, z] of w.runs) {
+    part.quad(at(k0, z, y0), at(k1, z, y0), at(k1, z, w.y1), at(k0, z, w.y1), [nx, 0, nz], [k0, v0, k1, v0, k1, v1, k0, v1], cell, c1, c2);
+    if (!z) continue;
+    const L = ((k1 - k0) * w.L) / n, H = top - y0;
+    part.quad(at(k0, 0, y0), at(k0, z, y0), at(k0, z, top), at(k0, 0, top), [-nz, 0, nx], uv(z, H), FLAT, c1, c1);
+    part.quad(at(k1, z, y0), at(k1, 0, y0), at(k1, 0, top), at(k1, z, top), [nz, 0, -nx], uv(z, H), FLAT, c1, c1);
+    part.quad(at(k0, 0, y0), at(k1, 0, y0), at(k1, z, y0), at(k0, z, y0), [0, -1, 0], uv(L, z), FLAT, c1, c1);
+    if (up) part.quad(at(k0, z, w.y1), at(k1, z, w.y1), at(k1, z, top), at(k0, z, top), [nx, 0, nz], uv(L, up), FLAT, c1, c1);
+    part.quad(at(k0, z, top), at(k1, z, top), at(k1, 0, top), at(k0, 0, top), [0, 1, 0], uv(L, z), FLAT, c1, c1);
+  }
 }
 
 /** Low wall around a flat roof: outside, top and inside. */
@@ -116,7 +223,6 @@ function parapet(part, b) {
   const c1 = [...b.c1.map(byte), byte((b.seed % 251) / 256)];
   const y0 = b.top;
   const y1 = b.top + h;
-  const flat = [0, 1, 0, 1];
   for (let i = 0; i < b.n; i++) {
     const j = (i + 1) % b.n;
     const [ax, az, bx, bz] = [b.pts[i * 2], b.pts[i * 2 + 1], b.pts[j * 2], b.pts[j * 2 + 1]];
@@ -125,9 +231,9 @@ function parapet(part, b) {
     const n = [-(bz - az) / L, 0, (bx - ax) / L];
     const [ix, iz, jx, jz] = [inner[i * 2], inner[i * 2 + 1], inner[j * 2], inner[j * 2 + 1]];
     const uv = [0, 0, L / 3.2, 0, L / 3.2, h / 3, 0, h / 3];
-    part.quad([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az], n, uv, flat, c1, c1);
-    part.quad([ax, y1, az], [bx, y1, bz], [jx, y1, jz], [ix, y1, iz], [0, 1, 0], uv, flat, c1, c1);
-    part.quad([jx, y0, jz], [ix, y0, iz], [ix, y1, iz], [jx, y1, jz], [-n[0], 0, -n[2]], uv, flat, c1, c1);
+    part.quad([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az], n, uv, FLAT, c1, c1);
+    part.quad([ax, y1, az], [bx, y1, bz], [jx, y1, jz], [ix, y1, iz], [0, 1, 0], uv, FLAT, c1, c1);
+    part.quad([jx, y0, jz], [ix, y0, iz], [ix, y1, iz], [jx, y1, jz], [-n[0], 0, -n[2]], uv, FLAT, c1, c1);
   }
 }
 
@@ -166,7 +272,10 @@ function cellTexture(cells) {
 
 function wallMaterial(cells) {
   const { facadeA, facadeB, groundB } = G.tex;
-  return patch(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }), {
+  // No light comes through a wall: whatever is turned away from the sun need not ask for its shadow.
+  const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+  mat.defines.NO_BACKLIGHT = '';
+  return patch(mat, {
     key: 'walls',
     uniforms: { wA: { value: facadeA }, wB: { value: facadeB }, wG: { value: groundB }, wCells: { value: cells } },
     vertex: `attribute vec4 cell, paintA, paintB; flat varying vec4 vCell; flat varying vec4 vPA; flat varying vec4 vPB; varying vec2 vF; flat varying vec3 vWN;`,
@@ -209,6 +318,16 @@ bool shed = vPB.a > .4 && vPB.a < .6, raised = mod_ == ${F.open}; if (raised) mo
 vec2 dx = dFdx(vF), dy = dFdy(vF);
 vec2 fu = vF; if (bays < 1.5 && vF.x < 1. && bayW > 3.2) fu.x = vF.x * bayW / 3.2;
 vec4 fa = textureGrad(wA, vec3(fu, float(mod_)), dx, dy), fb = textureGrad(wB, vec3(fu, float(mod_)), dx, dy);
+// Windows and shop fronts lie behind the wall (idea of istanbul-3d, MIT): the picture is read where the line of sight meets the pane, the rest is reveal.
+float jamb = 0.; bool front_ = mod_ == ${F.shopDoor} || mod_ == ${F.shopWindow} || mod_ == ${F.shopShut} || mod_ == ${F.tea} || mod_ == ${F.grocer};
+if (inside && !shed && vFogDepth < 70. && fa.a < .5 && (front_ || (mod_ > 0 && mod_ < 6) || mod_ == ${F.wood} || mod_ == ${F.modern} || mod_ == ${F.sliding} || mod_ == ${F.old})) {
+  vec3 eye = normalize(vWPos - cameraPosition); float into = max(-dot(eye, vWN), .15);
+  float deep = (front_ ? .32 : .16) * smoothstep(70., 40., vFogDepth);
+  vec2 hole = fu + vec2(dot(eye, vec3(vWN.z, 0., -vWN.x)) / (fu.x == vF.x ? bayW : 3.2), eye.y / (front_ ? 3.6 : 2.9)) * deep / into;
+  vec4 behind = floor(hole) == floor(fu) ? textureGrad(wA, vec3(hole, float(mod_)), dx, dy) : vec4(vec3(.3), 1.);
+  if (behind.a < .5) { fa = behind; fb = textureGrad(wB, vec3(hole, float(mod_)), dx, dy); }
+  else { jamb = 1.; fa = vec4(behind.rgb, 1.); fb = vec4(.5, .5, .9, 0.); }
+}
 float bh = bcHash(vec2(vPA.a * 255. + bay.x * 1.31 + vCell.x * .017, bay.y * 3.7 + vPA.a * 91.));
 vec3 tint = toLin(mix(vPA.rgb, vPB.rgb, second)) * 1.62;
 if (shed && (mod_ == ${F.clad} || mod_ == ${F.strip})) { // sheet metal in the colour of the house
@@ -219,10 +338,47 @@ if (shed && (mod_ == ${F.clad} || mod_ == ${F.strip})) { // sheet metal in the c
     (k < .6 ? toLin(vPB.rgb) * 1.5 : k < .72 ? vec3(.12, .25, .42) : k < .82 ? vec3(.42, .1, .06) : k < .9 ? vec3(.13, .3, .2) : vec3(.85, .84, .78));
 }
 float above = vWPos.y - bcGround(vWPos.xz);
-float low = smoothstep(.62, .55, above + (bcNoise(vWPos.xz * .4) - .5) * .06);
-vec3 wall = fa.rgb * mix(vec3(1.), tint, fa.a);
+float low = above > .7 ? 0. : smoothstep(.62, .55, above + (bcNoise(vWPos.xz * .4) - .5) * .06);
+vec3 wall = fa.rgb * mix(vec3(1.), tint, fa.a) * mix(1., .5, jamb);
+if (!shed && inside && vPB.a > .05 && vPB.a < .4 && second > .5 && fa.a > .5) { // composite sheets, wood-look boards, glass mosaic
+  vec2 w = vec2(dot(vWPos.xz, vec2(vWN.z, -vWN.x)), vWPos.y), fw = fwidth(w) + 1e-4;
+  if (vPB.a < .15) {
+    vec2 g = w / vec2(1.6, .95), e = abs(fract(g) - .5) * vec2(1.6, .95), j = smoothstep(vec2(.8, .475) - .012 - fw, vec2(.8, .475) - .012 + fw, e);
+    wall = mix(tint * .5, wall, .35) * mix(.92, 1.08, bcHash(floor(g))) * mix(1., .3, max(j.x, j.y) * smoothstep(.12, .02, fw.y)); fb = vec4(.5, .5, .45, fb.a);
+  } else if (vPB.a < .25) {
+    float row_ = floor(w.y / .15), plank = floor(w.x / 2.4 + bcHash(vec2(row_, 3.)));
+    float grain = bcNoise(vec2(w.x * 1.6, w.y * 34.) + plank * 7.);
+    wall = mix(vec3(.17, .085, .04), vec3(.34, .19, .095), bcHash(vec2(row_, plank)) * .6 + grain * .4 * smoothstep(.05, .01, fw.y)) * mix(1., .45, smoothstep(.055, .072, abs(fract(w.y / .15) - .5) * .15) * smoothstep(.06, .015, fw.y));
+  } else {
+    vec2 c = floor(w / .05); float n = mix(.5, bcHash(c), smoothstep(.04, .008, fw.y));
+    wall *= mix(.72, 1.22, n) * mix(.9, 1.06, bcHash(floor(w / .6)));
+    vec2 e = abs(fract(w / .05) - .5); wall = mix(wall, vec3(.42), step(.44, max(e.x, e.y)) * .5 * smoothstep(.012, .004, fw.y));
+  }
+}
+if (!shed && inside && rows > 3.5 && vPB.a < .05 && second < .5 && fa.a > .5) { // what came with the insulation: strips through the windows, belts, steps under the eaves
+  float motif = fract(dot(vPA.rgb, vec3(31.7, 57.3, 91.1)) + dot(vPB.rgb, vec3(17.9, 43.1, 7.7))), on_ = 0., fx = fract(vF.x), px_ = fwidth(vF.x) + 1e-4;
+  if (motif < .16) on_ = mod_ > 0 && mod_ < 6 && vF.y > 1. ? smoothstep(.36 + px_, .36, abs(fx - .5)) : 0.;
+  else if (motif < .27) on_ = step(1., bay.y) * step(fract(vF.y), .24) * step(.5, fract(bay.y * .5));
+  else if (motif < .38) on_ = step(floor(vF.x * bayW / 1.4) + floor((rows - vF.y) * 2.), 5.);
+  wall = mix(wall, fa.rgb * toLin(vPB.rgb) * 1.62, on_ * .92);
+}
+if (!shed && inside && vPB.a < .4 && vF.y > 1.) { // half of the houses have a moulding at every floor
+  float line_ = fract(vF.y), px_ = fwidth(vF.y), band_ = 1. - smoothstep(.05, .05 + px_, line_);
+  wall *= mix(1., mix(1.2, .72, step(line_, .012)), band_ * fa.a * step(.5, fract(vPA.a * 37.)) * smoothstep(.12, .03, px_));
+}
 if (bay.y < 0.) { // stone or cement foot of the wall
   wall = fa.rgb * vec3(.55, .54, .52) * (vPA.a > .5 ? 1. : .8);
+  float foot = fract(vPA.a * 53.);
+  if (!shed && foot < .72 && above < 9.) { // on a slope the foot is a storey high: rough ashlar, ceramic tiles or paint, seldom bare cement
+    vec2 w = vec2(dot(vWPos.xz, vec2(vWN.z, -vWN.x)), vWPos.y), fw = fwidth(w) + 1e-4, sz = foot < .4 ? vec2(.52, .24) : vec2(.6, .3);
+    if (foot < .6) {
+      vec2 q = w / sz; q.x += foot < .4 ? bcHash(vec2(floor(q.y), 7.)) : 0.; vec2 e = min(fract(q), 1. - fract(q)) * sz; float id = bcHash(floor(q) + vPA.a);
+      float near_ = smoothstep(.09, .012, max(fw.x, fw.y)), joint = smoothstep(.002, foot < .4 ? .016 : .006, min(e.x, e.y));
+      vec3 st = foot < .4 ? mix(vec3(.3, .27, .225), vec3(.2, .195, .185), id) * (.75 + .5 * bcNoise(w * 9.)) : mix(tint, vec3(.17, .1, .075), .72) * (.88 + .24 * id);
+      wall = st * mix(1., mix(foot < .4 ? .5 : .62, 1., joint), near_);
+    } else wall = toLin(vPB.rgb) * .8 * (.85 + .3 * bcNoise(w * .7));
+    fb = vec4(.5, .5, foot < .4 ? .9 : .5, 0.);
+  }
 } else wall = mix(wall, wall * vec3(.6, .58, .56), low * fa.a * step(vPB.a, .4));
 // Rain marks, soot and old paint.
 float along = dot(vWPos.xz, vec2(vWN.z, -vWN.x));
@@ -230,6 +386,29 @@ float streak = bcNoise(vec2(along * 2.6, vWPos.y * .16)) * .6 + bcNoise(vec2(alo
 float patchy = bcNoise(vec2(along, vWPos.y) * .35 + vPA.a * 40.);
 wall *= mix(1., mix(.8, 1.02, smoothstep(.08, .4, streak)), .22 * fa.a);
 wall *= mix(.96, 1.03, patchy); wall *= mix(.72, 1., smoothstep(-.1, 1.3, above));
+if (vPB.a > .9 && inside) { // a shell: one looks between the columns, through bare floors, out at the other side
+  float open_ = mod_ == ${F.frame} || mod_ == ${F.brick} ? smoothstep(.034, .02, dot(fa.rgb, vec3(.333))) : 0.;
+  if (open_ > .01) {
+    vec3 ray = normalize(vWPos - cameraPosition), tng = vec3(vWN.z, 0., -vWN.x);
+    vec3 d = vec3(dot(ray, tng), ray.y, max(-dot(ray, vWN), .02)), p = vec3((bay.x + fract(vF.x)) * bayW, fract(vF.y) * 3., 0.);
+    float t = min((d.y > 0. ? 3. - p.y : p.y) / max(abs(d.y), 1e-3), 13. / d.z); vec3 q = p + d * t;
+    float day = 1. - uSky.x * .93, col_ = 9.;
+    vec3 in_ = q.y > 2.98 ? vec3(.17, .165, .155) : q.y < .02 ? vec3(.12, .112, .1) : vec3(.5, .53, .55) * step(abs(fract(q.x / 3.2) - .5), .42) * step(.3, q.y) + .06;
+    in_ *= mix(1., .55 + .45 * smoothstep(6., 0., min(q.z, 13. - q.z)), step(q.z, 12.9));
+    for (int k = 1; k < 4; k++) { // the columns behind
+      float tz = float(k) * 3.4 / d.z; vec3 c = p + d * tz;
+      if (tz < t && c.y > 0. && c.y < 3. && abs(fract(c.x / 3.2) - .5) > .44) { in_ = vec3(.2, .195, .185) / (.8 + .3 * float(k)); break; }
+    }
+    wall = mix(wall, in_ * day, open_);
+  }
+  float net_ = fract(vPA.a * 7.3), top_ = rows - 1. - floor(net_ * 9.);
+  if (net_ < .6 && bay.y < top_ && bay.y > .5 && bcHash(vec2(floor((bay.x + vCell.x) / 3.), floor(bay.y / 2.))) < .72) { // nets that catch what falls
+    vec2 w = vec2(dot(vWPos.xz, vec2(vWN.z, -vWN.x)), vWPos.y); float fold = bcNoise(vec2(w.x * 1.3, w.y * .22 + uSky.w * uLamp.w * .3)), px_ = fwidth(w.x) + fwidth(w.y);
+    float holes = mix(.82, step(.3, max(abs(fract(w.x / .05) - .5), abs(fract(w.y / .05) - .5)) * 2.), smoothstep(.02, .006, px_));
+    vec3 dye = net_ < .3 ? vec3(.05, .19, .1) : vec3(.06, .15, .29);
+    wall = mix(wall, dye * (.6 + 1. * fold) * mix(1., 1.5, step(.965, fract(w.y / 3.))), holes * .86);
+  }
+}
 glassMask = fb.a * step(.0, bay.y); glassGlow = vec3(0.); glossy = glassMask;
 if (raised) { // the shutter is up in the daytime, a few stay late
   vec2 fr = vec2(fract(vF.x), fract(vF.y)); float H = 4.2, lampy, late = step(.93, fract(bh * 29.));
@@ -259,7 +438,7 @@ if (raised) { // the shutter is up in the daytime, a few stay late
   float power = uLamp.y, on, tv = 0.; vec3 warm;
   if (shop) { on = bay.y < .5 ? 1. : step(bh, mix(1., .3, power)); warm = mix(vec3(1., .86, .62), vec3(.86, .95, 1.), step(.4, bh)); }
   else {
-    on = step(bh, .46 * power + .02); float k = fract(bh * 13.7);
+    on = step(bh, uMood.x * power + .015); float k = fract(bh * 13.7);
     warm = k < .55 ? vec3(1., .66, .34) : vec3(.9, .94, 1.); tv = step(.88, k);
   }
   vec3 inner = rm * (shop ? .22 : .1) * (1. - power * .85);
@@ -274,6 +453,8 @@ if (raised) { // the shutter is up in the daytime, a few stay late
     inner = mix(inner, cloth * folds * .3 * (1. - power * .9), cover);
     lit = mix(lit, cloth * folds * warm * .5 * on * power, cover * .86);
   }
+  // From afar a window is a point of light, not the average of its panes and curtains.
+  if (!shop) lit *= 1. + 1.5 * smoothstep(50., 260., vFogDepth);
   wall = mix(wall, inner, glassMask); glassGlow = lit * glassMask;
 }
 diffuseColor.rgb = wall;`,
@@ -287,7 +468,8 @@ diffuseColor.rgb = wall;`,
       emissivemap_fragment: 'totalEmissiveRadiance += glassGlow;',
       lights_physical_fragment: /* glsl */ `
 material.specularColor = mix(material.specularColor, vec3(.13, .14, .15), glossy);
-bcAO = mix(1., smoothstep(-.6, 2.4, above) * .35 + .65, 1. - glassMask);`,
+bcAO = mix(1., smoothstep(-.6, 2.4, above) * .35 + .65, 1. - glassMask);
+bcAO *= 1. - .6 * uSky.x * smoothstep(2., 10., above) * (1. - glassMask); // above the lamps a wall is a dark thing with lit windows`,
     },
   });
 }
@@ -314,16 +496,20 @@ function roofs(world, tileOf, group) {
   }
   const mat = roofMaterial();
   G.mats.roofs = mat;
-  return (list) => {
-    const p = { pos: [], nor: [], uv: [], col: [], lay: [] };
-    for (const [b, o] of list) roof(p, b, dv, o);
-    if (!p.lay.length) return [];
+  return function* (list) {
+    const p = { pos: new Grow(Float32Array, 6000), nor: new Grow(Int8Array, 6000), uv: new Grow(Float32Array, 4000), col: new Grow(Uint8Array, 6000), lay: new Grow(Uint8Array, 2000) };
+    let n = 0;
+    for (const [b, o] of list) {
+      roof(p, b, dv, o);
+      if (++n % 8 === 0) yield;
+    }
+    if (!p.lay.n) return [];
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(p.pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(p.nor, (v) => Math.round(v * 127)), 3, true));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(p.uv, 2));
-    g.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(p.col), 3, true));
-    g.setAttribute('layer', new THREE.BufferAttribute(Uint8Array.from(p.lay), 1));
+    g.setAttribute('position', new THREE.BufferAttribute(p.pos.cut(), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(p.nor.cut(), 3, true));
+    g.setAttribute('uv', new THREE.BufferAttribute(p.uv.cut(), 2));
+    g.setAttribute('color', new THREE.BufferAttribute(p.col.cut(), 3, true));
+    g.setAttribute('layer', new THREE.BufferAttribute(p.lay.cut(), 1));
     return [add(group, g, mat)];
   };
 }
@@ -346,6 +532,7 @@ function roof(p, b, dv, o) {
         [c, d] = [d, c];
         n = n.map((v) => -v);
       }
+      if (hip) n = calm(a, c, d, n);
       tri(p, a, c, d, n, hip ? LAYER.rooftile : LAYER.roofflat, col);
       if (hip)
         for (const [u, v] of [[a, c], [c, d], [d, a]]) {
@@ -368,38 +555,61 @@ function roof(p, b, dv, o) {
     }
 }
 
-/** Every building once more as a bare box with a lid, for the tiles that are too far away or not built yet. */
+/** Every building once more as a bare box with a lid, for the tiles that are too far away or not built yet. In sheets of
+ *  three by three tiles, the large houses first: from afar only those are drawn. */
 function plain(world, group, flags) {
-  const pos = [];
-  const col = [];
-  const at = [];
-  const idx = [];
-  for (const b of world.buildings) {
-    if (b.style === 'canopy') continue;
-    const o = pos.length / 3;
-    const wall = b.c1.map((v) => byte(lin(v) * 0.62));
-    const lid = roofTone(b).map((v) => byte(v * (b.roof ? 0.7 : 0.5)));
-    const put = (x, y, z, c) => (pos.push(x, y, z), col.push(...c), at.push((b.x - world.x0) / (flags.nx * T), (b.z - world.z0) / (flags.nz * T)));
-    for (const [y, c] of [[b.base - 1, wall], [b.top, wall], [b.top, lid]]) for (let i = 0; i < b.n; i++) put(b.pts[i * 2], y, b.pts[i * 2 + 1], c);
-    put(b.x, b.top + (b.roof ? Math.min(2.6, Math.hypot(b.x1 - b.x0, b.z1 - b.z0) * 0.12) : 0), b.z, lid);
-    for (let i = 0; i < b.n; i++) {
-      const j = (i + 1) % b.n;
-      const n = b.n;
-      idx.push(o + i, o + j, o + n + j, o + i, o + n + j, o + n + i, o + 2 * n + i, o + 2 * n + j, o + 3 * n);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(col), 3, true));
-  g.setAttribute('at', new THREE.Float32BufferAttribute(at, 2));
-  g.setIndex(idx);
   const mat = patch(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9, side: THREE.DoubleSide }), {
     key: 'plainwalls',
     uniforms: { near: { value: flags.texture } },
     vertex: 'attribute vec2 at; uniform sampler2D near;',
     vs: { project_vertex: 'if (texture2D(near, at).r > .5) gl_Position = vec4(0., 0., 2., 1.);' },
   });
-  add(group, g, mat, { cast: false });
+  const S = T * 3;
+  const sheets = new Map();
+  for (const b of world.buildings) {
+    if (b.style === 'canopy') continue;
+    const [i, j] = [Math.floor((b.x - world.x0) / S), Math.floor((b.z - world.z0) / S)];
+    const k = j * 1000 + i;
+    if (!sheets.has(k)) sheets.set(k, { i, j, list: [] });
+    sheets.get(k).list.push([Math.sqrt((b.top - b.base) * Math.max(b.x1 - b.x0, b.z1 - b.z0)), b]);
+  }
+  for (const { i: si, j: sj, list } of sheets.values()) {
+    list.sort((a, b) => b[0] - a[0]);
+    const pos = [];
+    const col = [];
+    const at = [];
+    const idx = [];
+    const ends = [];
+    for (const [, b] of list) {
+      const o = pos.length / 3;
+      const wall = b.c1.map((v) => byte(lin(v) * 0.62));
+      const lid = roofTone(b).map((v) => byte(v * (b.roof ? 0.7 : 0.5)));
+      const put = (x, y, z, c) => (pos.push(x, y, z), col.push(...c), at.push((b.x - world.x0) / (flags.nx * T), (b.z - world.z0) / (flags.nz * T)));
+      for (const [y, c] of [[b.base - 1, wall], [b.top, wall], [b.top, lid]]) for (let i = 0; i < b.n; i++) put(b.pts[i * 2], y, b.pts[i * 2 + 1], c);
+      put(b.x, b.top + (b.roof ? Math.min(2.6, Math.hypot(b.x1 - b.x0, b.z1 - b.z0) * 0.12) : 0), b.z, lid);
+      for (let i = 0; i < b.n; i++) {
+        const j = (i + 1) % b.n;
+        const n = b.n;
+        idx.push(o + i, o + j, o + n + j, o + i, o + n + j, o + n + i, o + 2 * n + i, o + 2 * n + j, o + 3 * n);
+      }
+      ends.push(idx.length);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(col), 3, true));
+    g.setAttribute('at', new THREE.Float32BufferAttribute(at, 2));
+    g.setIndex(idx);
+    const mesh = add(group, g, mat, { cast: false });
+    mesh.renderOrder = ORDER.far;
+    const sizes = Float32Array.from(list, (l) => l[0]);
+    const [x0, z0] = [world.x0 + si * S, world.z0 + sj * S];
+    // Nothing smaller than about two points of a full screen.
+    const level = (d) => {
+      const n = d < 1200 ? sizes.length : atLeast(sizes, d / 470);
+      return [0, n ? ends[n - 1] : 0];
+    };
+    G.far.add(mesh, [x0, z0, x0 + S, z0 + S], level, flags.covers(x0, z0, Math.min(x0 + S, world.x1), Math.min(z0 + S, world.z1)));
+  }
 }
 
 function cross(a, b, c) {
@@ -409,16 +619,34 @@ function cross(a, b, c) {
   const L = Math.hypot(...n) || 1;
   return n.map((q) => q / L);
 }
+/** Every jog of a wall leaves a narrow dent in the roof above it. No tiler builds those: slivers are lit nearly like a level roof. */
+function calm(a, b, c, n) {
+  const side = [[a, b], [b, c], [c, a]].map(([p, q]) => Math.hypot(q[0] - p[0], q[2] - p[2]));
+  const area = Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]));
+  const k = Math.min(1, Math.max(0, 1.9 - area / Math.max(...side)));
+  if (!k) return n;
+  const m = [n[0] * (1 - 0.8 * k), n[1], n[2] * (1 - 0.8 * k)], L = Math.hypot(...m);
+  return m.map((v) => v / L);
+}
 function tri(p, a, b, c, n, layer, col) {
   const s = Math.hypot(n[0], n[2]);
   // u runs along the eaves, v up the slope.
   const [dx, dz] = s > 0.05 ? [n[0] / s, n[2] / s] : [1, 0];
-  for (const q of [a, b, c]) {
-    p.pos.push(...q);
-    p.nor.push(...n);
-    p.uv.push(q[0] * -dz + q[2] * dx, -(q[0] * dx + q[2] * dz) / Math.max(n[1], 0.2));
-    p.col.push(...col);
-    p.lay.push(layer);
+  const at = p.lay.more(3);
+  p.pos.more(9);
+  p.nor.more(9);
+  p.uv.more(6);
+  p.col.more(9);
+  for (let k = 0; k < 3; k++) {
+    const q = k === 0 ? a : k === 1 ? b : c, o = (at + k) * 3;
+    for (let e = 0; e < 3; e++) {
+      p.pos.a[o + e] = q[e];
+      p.nor.a[o + e] = Math.round(n[e] * 127);
+      p.col.a[o + e] = col[e];
+    }
+    p.uv.a[(at + k) * 2] = q[0] * -dz + q[2] * dx;
+    p.uv.a[(at + k) * 2 + 1] = -(q[0] * dx + q[2] * dz) / Math.max(n[1], 0.2);
+    p.lay.a[at + k] = layer;
   }
 }
 
@@ -497,7 +725,7 @@ function signs(world, group) {
     const s = SHOPS[type];
     drawSign(x, ...at, s, s.names[+n], s.sub[+n % s.sub.length], +n);
   }
-  const map = new THREE.CanvasTexture(c);
+  const map = releaseTexture(new THREE.CanvasTexture(c));
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
   const box = propMaterial({ key: 'sign', map, fs: { map_fragment: 'if (vMapUv.x < 0.) diffuseColor.rgb = vColor; diffuseColor.rgb *= .92;' } });
@@ -507,13 +735,23 @@ function signs(world, group) {
   /** Gives a shop the sign of a place of the story, also once the signs hang. */
   world.resign = (s, id) => {
     if (!OWN[id]) return;
-    const [m, first, u, v] = marks.get(s);
+    const [m, first, u, v, band] = marks.get(s);
     const [u1, v1] = corner(index.get(`own:${id}`));
     const uv = built.get(m).getAttribute('uv');
     for (let q = first; q < first + 4; q++) uv.setXY(q, uv.getX(q) + u1 - u, uv.getY(q) + v1 - v);
     uv.needsUpdate = true;
+    const col = built.get(m).getAttribute('color');
+    for (let q = band; q < band + 4; q++) col.setXYZ(q, ...board(`own:${id}`));
+    col.needsUpdate = true;
     [s.name, s.sub] = OWN[id];
     s.sign = `own:${id}`;
+  };
+  const painted = new THREE.Color();
+  /** Colour of the board a name is printed on. */
+  const board = (key) => {
+    const [type, n] = key.split(':');
+    const [s, i] = type === 'own' ? [OWN_INK[Object.keys(OWN).indexOf(n) % OWN_INK.length], Object.keys(OWN).indexOf(n)] : [SHOPS[type], +n];
+    return painted.set(i % 4 === 3 ? s.text : s.sign).toArray();
   };
   for (const s of [...world.shops, ...workshops]) {
     const k = Math.floor((s.x - world.x0) / T) * 1000 + Math.floor((s.z - world.z0) / T);
@@ -522,24 +760,34 @@ function signs(world, group) {
     const i = index.get(s.sign);
     const { w, h, y } = signBox(s);
     const [u, v] = corner(i);
-    marks.set(s, [m, m.count, u, v]);
+    const start = m.count;
+    m.at(s.x, y, s.z, s.heading, () => {
+      // One band of boards over all shops of a front; the names keep their size.
+      const [W, H] = s.gate ? [w, h] : [s.w - 0.03, BAND];
+      const o = m.count;
+      m.data = M.plain;
+      m.color = s.gate ? [0.16, 0.16, 0.17] : board(s.sign);
+      m.quad([-W / 2, -H / 2, 0.15], [W / 2, -H / 2, 0.15], [W / 2, H / 2, 0.15], [-W / 2, H / 2, 0.15]);
+      m.data = M.iron;
+      m.color = [0.16, 0.16, 0.17];
+      m.box(0, 0, 0.075, W, H, 0.15, '+z-z');
+      for (let q = o * 2; q < m.t.length; q += 2) m.t[q] = -1;
+    });
+    marks.set(s, [m, m.count, u, v, start]);
     m.at(s.x, y, s.z, s.heading, () => {
       m.color = [1, 1, 1];
       m.data = s.shut ? M.plain : [0, 0.45, 0, 0.16];
       const a = [w / 2, h / 2, 0.16];
       m.quad([-a[0], -a[1], a[2]], [a[0], -a[1], a[2]], [a[0], a[1], a[2]], [-a[0], a[1], a[2]], 1 / COLS - 0.002, 1 / rows - 0.0004, u + 0.001, v + 0.0002);
-      m.data = M.iron;
-      m.color = [0.16, 0.16, 0.17];
-      const o = m.count;
-      m.box(0, 0, 0.075, w, h, 0.16, '+z-z');
-      for (let q = o * 2; q < m.t.length; q += 2) m.t[q] = -1;
     });
   }
   const built = new Map();
   for (const m of parts.values())
     if (!m.empty) {
       built.set(m, m.build());
+      built.get(m).userData.keep = true; // `resign` writes to it
       add(group, built.get(m), box, { cast: false, range: 260 });
+      m.p = m.n = m.t = m.c = m.e = m.i = null; // only its name is needed from here on
     }
 }
 
@@ -567,6 +815,9 @@ function trades(world) {
   }
   return list;
 }
+
+/** Height of the band of boards over the shops of a house. */
+const BAND = 0.76;
 
 /** Size of a shop's sign and the height of its middle. */
 export function signBox(s) {

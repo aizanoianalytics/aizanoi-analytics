@@ -4,10 +4,13 @@ import { G, seeded, clamp, lerp } from '../core/g.js';
 import { patch, U } from '../gfx/shading.js';
 import { LAYER } from '../gfx/textures.js';
 import { Mesher } from '../gfx/mesher.js';
-import { along } from './data.js';
-import { Flags } from './stream.js';
+import { gridIndex } from '../gfx/far.js';
+import { releaseTexture } from '../gfx/release.js';
+import { SURF, along } from './data.js';
+import { Flags, ORDER } from './stream.js';
 import { inCity } from './bounds.js';
 import { buildOutskirts, inOutskirts, outerHeight } from './outskirts.js';
+import { laneArrows, stops, turnOf } from './streetrules.js';
 
 /** World surface index -> texture layer. */
 const LAYERS = [
@@ -19,7 +22,7 @@ const LAYERS = [
 
 /** Mean colour of each surface as seen from afar, the eleventh for what lies under buildings. */
 const FAR_TONES = [
-  [92, 90, 86], [126, 121, 113], [100, 98, 93], [132, 124, 114], [108, 102, 96], [70, 98, 56], [86, 98, 58],
+  [82, 82, 83], [126, 121, 113], [90, 90, 90], [132, 124, 114], [108, 102, 96], [70, 98, 56], [86, 98, 58],
   [126, 123, 116], [122, 118, 110], [104, 102, 72], [96, 90, 82],
   [110, 112, 60], [112, 88, 64], [128, 114, 90],
 ];
@@ -29,7 +32,7 @@ export function groundMaterial(opts = {}) {
   const scale = new Float32Array(16).fill(1);
   T.metres.forEach((m, i) => (scale[i] = 1 / m));
   scale[13] = scale[14] = scale[15] = scale[LAYER.yard];
-  return patch(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, ...opts }), {
+  return patch(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, userData: { order: 'ground' }, ...opts }), {
     key: 'ground',
     uniforms: { gA: { value: T.groundA }, gB: { value: T.groundB }, gScale: { value: scale } },
     vertex: 'attribute float layer; flat varying float vLayer;',
@@ -37,6 +40,7 @@ export function groundMaterial(opts = {}) {
 precision highp sampler2DArray;
 uniform sampler2DArray gA; uniform sampler2DArray gB; uniform float gScale[16]; flat varying float vLayer;
 #define PUDDLES
+#define WETSHINE (li < 3 ? .2 : .34)
 #define LAMP_TINT (li == 5 || li == 6 || li == 9 ? vec3(.5, .57, .52) : vec3(1.))
 #define SNOWMASK (vLayer < 1.5 ? .35 : 1.)`,
     vs: { begin_vertex: 'vLayer = layer;' },
@@ -65,20 +69,44 @@ if (li == 5 || li == 6 || li == 9 || li == 0) {
 }
 // From afar only the mean colour and large blotches remain, or the pattern would show as a grid.
 vec3 mean = textureLod(gA, vec3(.5, .5, lay), 9.).rgb;
-if (li < 2) { ga.rgb *= vec3(2.95, 2.85, 2.65); mean *= vec3(2.95, 2.85, 2.65); } // the pictures show fresh tar; these streets are years old
+if (li < 2) { ga.rgb *= vec3(2.05, 2.07, 2.1); mean *= vec3(2.05, 2.07, 2.1); } // the pictures show fresh tar; these streets are some years old
+if (li == 2) { // every quarter was paved in another year: interlocking bricks, red and grey cobbles, square slabs, hexagons
+  vec2 kerb_ = vWPos.xz + (vec2(bcNoise(vWPos.xz * .011), bcNoise(vWPos.zx * .011 + 40.)) - .5) * 190.;
+  float quarter = bcHash(floor(kerb_ / 390.) + 11.);
+  bool grand = abs(vWPos.x - (vWPos.z > -450. ? 1590. - .15 * min(vWPos.z, 600.) : 1455. - .44 * vWPos.z)) < 52. && vWPos.z < 960.; // the pavements of Fatih Sultan Mehmet Bulvarı are laid in red and grey stone
+  int kind_ = grand ? 1 : quarter < .4 ? 0 : quarter < .58 ? 1 : quarter < .84 ? 2 : 3;
+  if (kind_ > 0) {
+    vec2 sz = kind_ == 1 ? vec2(.2, .1) : vec2(.4), q = vWPos.xz / sz, id, e; float pick_;
+    if (kind_ == 3) { // hexagons
+      vec2 h = vWPos.xz / .26, s_ = vec2(1., 1.7320508), a_ = mod(h, s_) - s_ * .5, b_ = mod(h - s_ * .5, s_) - s_ * .5, g_ = dot(a_, a_) < dot(b_, b_) ? a_ : b_;
+      id = floor((h - g_) * 4. + .5); vec2 o_ = abs(g_); e = vec2(.5 - max(o_.x, dot(o_, vec2(.5, .8660254)))) * .26; sz = vec2(.26);
+    } else {
+      q.x += .5 * mod(floor(q.y), 2.); id = floor(q); vec2 f_ = fract(q); e = min(f_, 1. - f_) * sz;
+    }
+    pick_ = bcHash(id); float joint = smoothstep(.0015, .007, min(e.x, e.y)), wide = fwidth(vWPos.x) + fwidth(vWPos.z), sharp = smoothstep(.1, .015, wide);
+    float grain = dot(ga.rgb, vec3(.333)) / max(dot(textureLod(gA, vec3(guv, lay), 6.).rgb, vec3(.333)), .02);
+    float band = step(.72, fract(vWPos.x * .19 + vWPos.z * .19)); // a course of the other colour every few metres
+    vec3 stone = kind_ == 1 ? mix(vec3(.3, .29, .275), vec3(.27, .135, .105), step(.62, mix(pick_, band, .45)))
+      : kind_ == 2 ? mix(vec3(.36, .345, .32), vec3(.27, .26, .245), step(.8, pick_)) : mix(vec3(.31, .3, .28), vec3(.24, .22, .2), step(.7, pick_));
+    stone *= mix(1., .82 + .36 * bcHash(id + 5.), sharp);
+    ga.rgb = stone * mix(1., clamp(grain, .7, 1.3), .5) * mix(1., mix(.42, 1., joint), sharp);
+    mean = stone; gb.rg = mix(gb.rg, vec2(.5), .75);
+  }
+}
 if (li == 4) { ga.rgb *= vec3(1.75, 1.68, 1.55); mean *= vec3(1.75, 1.68, 1.55); } // pale limestone between the rails
 ga.rgb = mix(ga.rgb, mean * mix(.86, 1.14, bcNoise(vWPos.xz * .5)), far * (li == 2 || li == 3 ? .5 : .92));
 if (li < 2) {
   float worn = smoothstep(.35, .75, bcNoise(vWPos.xz * .045 + 31.) * .7 + bcNoise(vWPos.xz * .4) * .3);
-  ga.rgb = mix(ga.rgb, ga.rgb * vec3(1.3, 1.26, 1.19) + .012, li == 1 ? .55 + .45 * worn : worn * .6);
+  ga.rgb = mix(ga.rgb, ga.rgb * vec3(1.2, 1.19, 1.17) + .006, li == 1 ? .55 + .45 * worn : worn * .6);
   vec2 cell = floor(vWPos.xz / vec2(7., 5.)); vec2 f = vWPos.xz / vec2(7., 5.) - cell; float r = bcHash(cell);
-  vec2 q = abs(f - .5 - (vec2(r, fract(r * 7.)) - .5) * .4) * vec2(7., 5.) - vec2(.4 + r, .3 + fract(r * 9.) * .7) - bcNoise(vWPos.xz * 3.) * .12;
-  float cut = smoothstep(.05, -.02, max(q.x, q.y)) * step(li == 1 ? .82 : .93, fract(r * 31.)); // trenches dug up and closed again
-  ga.rgb = mix(ga.rgb, mean * .8, cut * .7);
-  if (far < .95) { // cracks: jagged, of changing width, and never a closed ring
+  if (fract(r * 31.) >= (li == 1 ? .82 : .93)) { // trenches dug up and closed again
+    vec2 q = abs(f - .5 - (vec2(r, fract(r * 7.)) - .5) * .4) * vec2(7., 5.) - vec2(.4 + r, .3 + fract(r * 9.) * .7) - bcNoise(vWPos.xz * 3.) * .12;
+    ga.rgb = mix(ga.rgb, mean * .8, smoothstep(.05, -.02, max(q.x, q.y)) * .7);
+  }
+  float open_ = far < .95 ? smoothstep(.5, .66, bcNoise(vWPos.xz * .33 + 57.)) : 0.;
+  if (open_ > 0.) { // cracks: jagged, of changing width, and never a closed ring
     vec2 cp = vWPos.xz * vec2(.62, .4) + bcNoise(vWPos.xz * 3.) * .3 + bcNoise(vWPos.zx * 13.) * .045;
     float c0 = bcNoise(cp) - .5; vec2 cg = vec2(bcNoise(cp + vec2(.04, 0.)) - .5 - c0, bcNoise(cp + vec2(0., .04)) - .5 - c0) / .04;
-    float open_ = smoothstep(.5, .66, bcNoise(vWPos.xz * .33 + 57.));
     float cw = abs(c0) / max(length(cg), .45) * 2.;
     ga.rgb *= mix(1., .5, smoothstep(.004 + .022 * open_, .002, cw) * open_ * (1. - far) * (.4 + .6 * worn));
   }
@@ -87,6 +115,7 @@ if (li == 5 || li == 6 || li == 9) {
   float l = dot(ga.rgb, vec3(.3, .6, .1));
   ga.rgb = mix(vec3(l) * vec3(1.02, 1.06, .78), ga.rgb, li == 5 ? .7 : .55) * 1.45;
   if (li != 5) ga.rgb *= mix(vec3(1.), mix(vec3(.82, 1., .7), vec3(1.12, 1.08, .78), big), .8);
+  if (li != 5 && rural == 0) ga.rgb *= li == 9 ? vec3(.88, .99, .78) : vec3(.9, .94, .84);
 }
 if (rural == 13) ga.rgb = mix(vec3(dot(ga.rgb, vec3(.33))), ga.rgb, .5) * vec3(1.5, 1.32, 1.08); // a farm track
 else if (rural > 0) { // the plots of tools/build_world.py: 36 x 120 m, one direction for each square of 480 m
@@ -104,6 +133,10 @@ else if (rural > 0) { // the plots of tools/build_world.py: 36 x 120 m, one dire
     vec3 leaf = luck < .32 ? vec3(.17, .25, .06) : luck < .62 ? vec3(.47, .37, .18) : luck < .82 ? vec3(.1, .17, .05) : vec3(.27, .29, .1);
     ga.rgb = mix(leaf, vec3(.27, .19, .12), smoothstep(.45, .8, w + (rough - .5) * .5) * .65 * close) * (.8 + .4 * rough);
   }
+}
+if (vFogDepth < 11. && li < 9) { // grit and pores, for whoever looks down at his own feet
+  vec2 fine = guv * 5.3 + 3.7; float grit = texture(gA, vec3(fine, lay)).g / max(textureLod(gA, vec3(.5, .5, lay), 9.).g, .02);
+  ga.rgb *= mix(1., clamp(grit, .55, 1.5), (li < 3 ? .42 : .26) * smoothstep(11., 3., vFogDepth));
 }
 ga.rgb *= mix(.8, 1.12, big);
 float gao = texture2D(uLampMap, (vWPos.xz - uRect.xy) * uRect.zw).a;
@@ -137,6 +170,7 @@ function add(group, geometry, mat, { cast = false, range = 0 } = {}) {
   mesh.receiveShadow = true;
   mesh.castShadow = cast;
   mesh.matrixAutoUpdate = false;
+  mesh.renderOrder = ORDER[mat.userData.order] ?? 0;
   group.add(mesh);
   // Small things are switched off beyond `range` metres (see world/index.js).
   if (range) {
@@ -147,43 +181,20 @@ function add(group, geometry, mat, { cast = false, range = 0 } = {}) {
 }
 
 function tiles(world, group, mat) {
-  const buf = world.groundBin;
-  const dv = new DataView(buf);
-  const [nx, nz, ns] = [4, 8, 12].map((o) => dv.getUint32(o, true));
+  const { plots } = world;
   const { lift, tile } = world.meta;
   const v = new THREE.Vector3();
   const flags = new Flags(world, tile);
-  let next = 16;
-  for (let j = 0; j < nz; j++)
-    for (let i = 0; i < nx; i++) {
-      const start = next;
-      const n = dv.getUint32(start, true);
-      next += 4 + ns * 4 + n * 4 + ((n + 3) & ~3);
-      for (let k = 0; k < ns; k++) next += (dv.getUint32(start + 4 + k * 4, true) * 2 + 3) & ~3;
-      if (!n) continue;
-      const [x, z] = [world.x0 + i * tile, world.z0 + j * tile];
-      G.stream.add(x, z, x + tile, z + tile, 900, () => build(i, j, start), (on) => flags.set(j * nx + i, on));
-    }
+  const { nx } = plots.about;
+  for (const [i, j] of plots.tiles()) {
+    const [x, z] = [world.x0 + i * tile, world.z0 + j * tile];
+    G.stream.add(x, z, x + tile, z + tile, 640, () => build(i, j), (on) => flags.set(j * nx + i, on), { ready: () => plots.ready(i, j) });
+  }
   plain(world, group, flags);
 
-  function build(i, j, o) {
-      const n = dv.getUint32(o, true);
-      const counts = Array.from({ length: ns }, (_, k) => dv.getUint32(o + 4 + k * 4, true));
-      o += 4 + ns * 4;
-      const xz = new Int16Array(buf, o, n * 2);
-      o += n * 4;
-      const sid = new Uint8Array(buf, o, n);
-      o += (n + 3) & ~3;
-      const index = new Uint16Array(counts.reduce((a, b) => a + b, 0));
-      let k = 0;
-      for (const c of counts) {
-        const src = new Uint16Array(buf, o, c);
-        // Triangles in the file run clockwise seen from above.
-        for (let q = 0; q < c; q += 3) index.set([src[q], src[q + 2], src[q + 1]], k + q);
-        k += c;
-        o += (c * 2 + 3) & ~3;
-      }
-      if (!k) return [];
+  function build(i, j) {
+      const { xz, sid, index } = plots.read(i, j);
+      const n = sid.length;
       const ox = world.x0 + i * tile;
       const oz = world.z0 + j * tile;
       const pos = new Float32Array(n * 3);
@@ -214,12 +225,25 @@ function plain(world, group, flags) {
   const lit = Float64Array.from({ length: 256 * 3 }, (_, i) => ((FAR_TONES[Math.floor(i / 3)] ?? FAR_TONES[9])[i % 3] / 255) ** 2.2);
   const surf = world.surf;
   const d = new Uint8Array(w * h * 4);
+  // Most squares are one surface all through: their colour is known beforehand.
+  const whole = new Uint32Array(256);
+  const one = new Uint8Array(whole.buffer);
+  for (let t = 0; t < 256; t++) one.set([0, 1, 2].map((k) => 255 * ((lit[t * 3 + k] * Q * Q) / (Q * Q)) ** (1 / 2.2)).concat(255), t * 4);
+  const out = new Uint32Array(d.buffer);
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++) {
+      const s = j * Q * world.sw + i * Q;
+      const first = surf[s];
+      let same = true;
+      for (let b = 0, q = s; same && b < Q; b++, q += world.sw) same = surf[q] === first && surf[q + 1] === first && surf[q + 2] === first && surf[q + 3] === first;
+      if (same) {
+        out[j * w + i] = whole[first];
+        continue;
+      }
       let [r, g, l] = [0, 0, 0];
       for (let b = 0; b < Q; b++)
         for (let a = 0; a < Q; a++) {
-          const t = surf[(j * Q + b) * world.sw + i * Q + a] * 3;
+          const t = surf[s + b * world.sw + a] * 3;
           r += lit[t];
           g += lit[t + 1];
           l += lit[t + 2];
@@ -230,14 +254,14 @@ function plain(world, group, flags) {
       d[o + 2] = 255 * (l / (Q * Q)) ** (1 / 2.2);
       d[o + 3] = 255;
     }
-  const map = new THREE.DataTexture(d, w, h, THREE.RGBAFormat);
+  const map = releaseTexture(new THREE.DataTexture(d, w, h, THREE.RGBAFormat));
   map.colorSpace = THREE.SRGBColorSpace;
   map.minFilter = THREE.LinearMipmapLinearFilter;
   map.magFilter = THREE.LinearFilter;
   map.generateMipmaps = true;
   map.anisotropy = 8;
   map.needsUpdate = true;
-  const mat = patch(new THREE.MeshStandardMaterial({ map, roughness: 0.95 }), {
+  const mat = patch(new THREE.MeshStandardMaterial({ map, roughness: 0.95, userData: { order: 'far' } }), {
     key: 'plain',
     uniforms: { near: { value: flags.texture }, gA: { value: G.tex.groundA } },
     fragment: 'precision highp sampler2DArray; uniform sampler2D near; uniform sampler2DArray gA;',
@@ -259,18 +283,22 @@ if (close > 0.) { // whoever stands at the edge of the land sees blades beyond i
     for (let i0 = 0; i0 < nx; i0 += N) {
       const m = new Mesher();
       const [w, h] = [Math.min(N, nx - i0), Math.min(N, nz - j0)];
-      for (let j = j0; j <= j0 + h; j++)
-        for (let i = i0; i <= i0 + w; i++) {
-          const [x, z] = [world.x0 + i * S, world.z0 + j * S];
-          world.normal(x, z, v);
-          m.vert(x, world.terrain(x, z) + 0.05, z, v.x, v.y, v.z, i / nx, j / nz);
-        }
-      for (let j = 0; j < h; j++)
-        for (let i = 0; i < w; i++) {
-          const a = j * (w + 1) + i;
-          m.i.push(a, a + w + 1, a + 1, a + 1, a + w + 1, a + w + 2);
-        }
-      add(group, m.build(), mat);
+      const vert = (i, j, low = 0) => {
+        const [x, z] = [world.x0 + i * S, world.z0 + j * S];
+        world.normal(x, z, v);
+        m.vert(x, world.terrain(x, z) + 0.05 - low, z, v.x, v.y, v.z, i / nx, j / nz);
+      };
+      for (let j = j0; j <= j0 + h; j++) for (let i = i0; i <= i0 + w; i++) vert(i, j);
+      for (const j of [j0, j0 + h]) for (let i = i0; i <= i0 + w; i++) vert(i, j, 12);
+      for (const i of [i0, i0 + w]) for (let j = j0; j <= j0 + h; j++) vert(i, j, 12);
+      // Every square near by, every second and every third one further off: at 1500 m forty metres are not much more than a finger wide.
+      const levels = [1, 2, 3].map((step) => {
+        const start = m.i.length;
+        gridIndex(w, h, step, m.i);
+        return [start, m.i.length - start];
+      });
+      const box = [world.x0 + i0 * S, world.z0 + j0 * S, world.x0 + (i0 + w) * S, world.z0 + (j0 + h) * S];
+      G.far.add(add(group, m.build(), mat), box, (d) => levels[d < 1300 ? 0 : d < 2600 ? 1 : 2], flags.covers(...box));
     }
 }
 
@@ -302,7 +330,7 @@ function skirts(world, pos, sid, index) {
     // The lowest surface has no edge to hide, and tiles continue in their neighbour.
     const rim = (u, v, o) => Math.abs(u - v) < 0.02 && Math.abs((u - o) / tile - Math.round((u - o) / tile)) < 0.0002;
     if (lift[sid[a]] < 0.01 || rim(ax, bx, world.x0) || rim(az, bz, world.z0) || n > 65000) continue;
-    out.p.push(ax, ay, az, ax, ay - 0.18, az, bx, by - 0.18, bz, bx, by, bz);
+    out.p.push(ax, ay, az, ax, ay - 0.22, az, bx, by - 0.22, bz, bx, by, bz);
     const y = LAYERS[sid[a]];
     out.l.push(y, y, y, y);
     out.i.push(n, n + 1, n + 2, n, n + 2, n + 3);
@@ -311,12 +339,15 @@ function skirts(world, pos, sid, index) {
   return out;
 }
 
-function layered(mesher, layer) {
+export function layered(mesher, layer) {
   const g = mesher.build();
   const a = typeof layer === 'number' ? new Uint8Array(mesher.count).fill(layer) : Uint8Array.from(layer);
   g.setAttribute('layer', new THREE.BufferAttribute(a, 1));
   return g;
 }
+
+/** Top of the kerb stones over the carriageway. */
+export const KERB = 0.19;
 
 function kerbs(world, group, mat) {
   const dv = new DataView(world.kerbsBin);
@@ -355,10 +386,10 @@ function kerbs(world, group, mat) {
         const tz = ((b[1] - a[1]) / L) * W;
         const ha = world.terrain(...a);
         const hb = world.terrain(...b);
-        const ta = [a[0], ha + 0.155, a[1]];
-        const tb = [b[0], hb + 0.155, b[1]];
+        const ta = [a[0], ha + KERB - 0.005, a[1]];
+        const tb = [b[0], hb + KERB - 0.005, b[1]];
         m.quad([a[0], ha - 0.05, a[1]], [b[0], hb - 0.05, b[1]], tb, ta);
-        m.quad(ta, tb, [b[0] + tz, hb + 0.16, b[1] - tx], [a[0] + tz, ha + 0.16, a[1] - tx]);
+        m.quad(ta, tb, [b[0] + tz, hb + KERB, b[1] - tx], [a[0] + tz, ha + KERB, a[1] - tx]);
       }
       return [add(group, layered(m, LAYER.apron), mat)];
     });
@@ -488,17 +519,17 @@ function horizon(world) {
   const mat = new THREE.ShaderMaterial({
     uniforms: { ...U, sun: G.sky.sunColor, amb: G.sky.ambColor, snowLine: G.sky.snowLine },
     side: THREE.DoubleSide,
-    depthTest: false,
-    depthWrite: false,
     vertexShader: /* glsl */ `
 attribute vec4 dat; varying vec4 vD; varying vec3 vP;
 void main(){
-  vD = dat; vP = position - cameraPosition;
-  gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.);
-  gl_Position.z = 0.; // past the far plane, yet never clipped
+  // A lens makes a mountain small that fills the south for whoever stands there: Uludağ gets half of it back.
+  vec3 p = position; p.y += max(p.y - 260., 0.) * .55;
+  vD = dat; vP = p - cameraPosition;
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
+  gl_Position.z = gl_Position.w * .9999996; // past the far plane, yet never clipped: behind everything but the sky
 }`,
     fragmentShader: /* glsl */ `
-uniform vec4 uFogA, uFogB, uSunDir, uSky; uniform vec3 sun, amb; uniform float snowLine; varying vec4 vD; varying vec3 vP;
+uniform vec4 uFogA, uFogB, uSunDir, uSky, uMood; uniform vec3 sun, amb; uniform float snowLine; varying vec4 vD; varying vec3 vP;
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float nz(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
@@ -513,23 +544,29 @@ void main(){
   c = mix(c, vec3(.42,.36,.31) * (.6 + .6 * h1(floor(real * .03))), town * .6);
   float s = max(smoothstep(snowLine - 130., snowLine + 130., vD.x + (k - .5) * 420.), uSky.z * .9);
   c = mix(c, vec3(.82,.87,.94), s);
-  vec3 col = c * (sun * max(dot(n, uSunDir.xyz), 0.) * .32 + amb);
+  // Gullies too fine for the survey, so that slopes read as slopes.
+  float gully = nz(vec2(atan(real.x, real.y) * 260., vD.x * .004)) * .6 + nz(real * .0021) * .4;
+  c *= mix(1., .55 + .9 * gully, smoothstep(300., 900., vD.x));
+  vec3 col = c * (sun * max(dot(n, uSunDir.xyz), 0.) * mix(.34, .52, uMood.z) + amb);
   col += vec3(1., .62, .25) * step(.965, h1(floor(real * .012))) * step(vD.x, 330.) * uSky.x * .5;
-  float f = 1. - exp(-uFogA.w * .34 * vD.y * exp(-max(vD.x - 90., 0.) * .0009));
+  float f = 1. - exp(-uFogA.w * .27 * vD.y * exp(-max(vD.x - 90., 0.) * .0009));
   float g = pow(max(dot(normalize(vP), uSunDir.xyz), 0.), 6.) * uSunDir.w;
-  gl_FragColor = vec4(mix(col, mix(uFogA.rgb, uFogB.rgb, g), clamp(f, 0., .94)), 1.);
+  // Clear air is blue long before it is white: the high ridge stands out against the sky behind it.
+  float high = smoothstep(350., 1500., vD.x) * (1. - smoothstep(.0007, .0022, uFogA.w));
+  vec3 air = mix(uFogA.rgb, uFogB.rgb, g); air = mix(air, air * vec3(.5, .62, .82), high * .85 * (1. - .6 * g));
+  gl_FragColor = vec4(mix(col, air, clamp(f, 0., mix(.94, .72, high))), 1.);
 }`,
   });
   const mesh = new THREE.Mesh(g, mat);
   mesh.frustumCulled = false;
-  mesh.renderOrder = -5;
+  mesh.renderOrder = ORDER.hills;
   return mesh;
 }
 
 /** The old hearts of Çalı and Yaylacık, x, z, radius: nobody ever painted lanes between their houses. */
 const UNPAINTED = [[-3400, 5800, 190], [-4840, 5250, 170]];
 
-/** White road paint: lane dashes, edge lines, zebra crossings, stop lines. */
+/** White road paint: lane dashes, edge lines, arrows, zebra crossings, stop lines. */
 function paint(world, group) {
   const T = 300;
   const parts = new Map();
@@ -559,20 +596,87 @@ function paint(world, group) {
   const degree = new Map();
   for (const r of world.roads) for (const n of [r.a, r.b]) degree.set(n, (degree.get(n) ?? 0) + 1);
   world.degree = degree;
+  /** What meets at a junction beside `r`; yards and car parks do not interrupt a street. */
+  const others = (r, n) => [...world.out[n], ...world.incoming(n).map((road) => ({ road, dir: 0 }))].filter((e) => e.road !== r && e.road.cls !== 'service');
+  /** Arrow 5 m long whose tip lies at arc length s; `turn` as in streetrules.js. */
+  const arrow = (road, tip, off, turn) => {
+    const [x, z, tx, tz] = along(road, tip - 2.5);
+    if (!inside(x, z) || road.bridge) return;
+    const p = (u, v) => {
+      const [X, Z] = [x + tx * v - tz * (off + u), z + tz * v + tx * (off + u)];
+      return [X, world.terrain(X, Z) + 0.018, Z];
+    };
+    const m = part(x, z);
+    m.quad(p(-0.075, -2.5), p(0.075, -2.5), p(0.075, turn ? 0.72 : 0.75), p(-0.075, turn ? 0.72 : 0.75));
+    if (!turn) return void m.tri(p(-0.32, 0.7), p(0.32, 0.7), p(0, 2.5));
+    const bar = [p(0, 0.45), p(turn * 0.5, 0.95), p(turn * 0.5, 1.25), p(0, 0.75)];
+    const head = [p(turn * 0.5, 0.55), p(turn * 1.05, 1.1), p(turn * 0.5, 1.65)];
+    if (turn < 0) bar.reverse(), head.reverse();
+    m.quad(...bar);
+    m.tri(...head);
+  };
   for (const r of world.roads) {
     if (!['trunk', 'primary', 'secondary', 'tertiary'].includes(r.cls) || r.length < 12 || r.round) continue;
-    const s0 = degree.get(r.a) > 2 ? 12 : 0;
-    const s1 = r.length - (degree.get(r.b) > 2 ? 12 : 0);
+    const [from, to] = [others(r, r.a), others(r, r.b)];
+    const meets = (list) => new Set(list.map((e) => e.road)).size > 1;
+    const s0 = meets(from) ? 12 : 0;
+    const s1 = r.length - (meets(to) ? 12 : 0);
     const half = r.width / 2;
     const lanes = r.oneway ? Math.max(1, Math.round(r.width / 3.6)) : 2;
     if (r.cls === 'trunk' && !r.link) for (const k of [-1, 1]) line(r, 0, r.length, k * (half - 0.25), 0.15);
+    else if (r.cls === 'primary' && !r.link) for (const k of [-1, 1]) line(r, s0, s1, k * (half - 0.22), 0.12);
     for (let l = 1; l < lanes; l++) {
       const off = -half + (r.width * l) / lanes;
-      const [on, gap] = r.cls === 'trunk' ? [6, 9] : [3, 5];
-      for (let s = s0; s + on < s1; s += on + gap) if (rand() > 0.05) line(r, s, s + on, off, 0.13);
+      const [on, gap] = r.cls === 'trunk' ? [6, 9] : [3, 3];
+      // Nobody changes lanes on the last metres before a junction.
+      const solid = meets(to) && r.cls !== 'trunk' && s1 - s0 > 40 ? s1 - 15 : s1;
+      for (let s = s0; s + on < solid; s += on + gap) if (rand() > 0.05) line(r, s, s + on, off, 0.14);
+      if (solid < s1) line(r, solid, s1 + 2, off, 0.14);
     }
-    if (degree.get(r.b) > 2 && r.length > 25 && !r.round)
-      line(r, s1 + 3.4, s1 + 3.8, r.oneway ? 0 : r.width / 4, r.oneway ? r.width * 0.9 : r.width * 0.44);
+    if (!meets(to) || r.length < 25 || r.cls === 'trunk') continue;
+    if (stops(r.cls, to.map((e) => e.road.cls))) line(r, s1 + 3.4, s1 + 3.8, r.oneway ? 0 : r.width / 4, r.oneway ? r.width * 0.9 : r.width * 0.44);
+    if (r.length < 55) continue;
+    const [, , tx, tz] = along(r, r.length);
+    const ways = to.filter((e) => e.dir).map((e) => {
+      const [, , ox, oz] = along(e.road, e.dir > 0 ? Math.min(8, e.road.length) : Math.max(0, e.road.length - 8));
+      return turnOf(tx, tz, ox * e.dir, oz * e.dir);
+    });
+    const own = r.oneway ? lanes : 1;
+    laneArrows(own, ways).forEach((turn, i) => {
+      const off = r.oneway ? -half + ((i + 0.5) * r.width) / lanes : r.width / 4;
+      for (const back of [2, 26]) if (s1 - back > s0 + 8) arrow(r, s1 - back, off, turn);
+    });
+  }
+  // Bays of the car parks: a line between any two places side by side, and one at either end of a row.
+  const lots = new Map();
+  const cell = (x, z) => Math.floor(x / 4) * 8192 + Math.floor(z / 4);
+  const yard = world.parked.filter(([x, z]) => [SURF.service, SURF.asphalt].includes(world.surface(x, z)) && !(world.nearestRoad(x, z, (r) => r.cls !== 'service')?.d < 4));
+  for (const p of yard) lots.get(cell(p[0], p[1]))?.push(p) ?? lots.set(cell(p[0], p[1]), [p]);
+  for (const p of yard) {
+    const [x, z, h] = p;
+    const [sh, ch] = [Math.sin(h), Math.cos(h)];
+    /** Metres to the next place on this side, none: 0. */
+    const next = (side) => {
+      for (let i = -1; i < 2; i++) for (let k = -1; k < 2; k++) for (const q of lots.get(cell(x, z) + i * 8192 + k) ?? []) {
+        const [dx, dz] = [q[0] - x, q[1] - z];
+        const across = (dx * ch - dz * sh) * side;
+        if (across > 2 && across < 3.4 && Math.abs(dx * sh + dz * ch) < 0.7 && Math.abs(Math.sin(q[2] - h)) < 0.12) return across;
+      }
+      return 0;
+    };
+    const [left, right] = [next(1), next(-1)];
+    if (!left && !right) continue;
+    for (const [side, d, own] of [[1, left, true], [-1, right, !right]]) {
+      if (!own) continue; // the neighbour paints it
+      const off = (side * (d || left || right)) / 2;
+      const at = (along, over) => {
+        const X = x + sh * along + ch * (off + over), Z = z + ch * along - sh * (off + over);
+        const ground = world.terrain(X, Z);
+        return [X, world.height(X, Z, ground + 0.4) + 0.018, Z];
+      };
+      const m = part(x, z);
+      for (const [from, to] of [[-2.4, 0], [0, 2.4]]) m.quad(at(from, -0.05), at(to, -0.05), at(to, 0.05), at(from, 0.05));
+    }
   }
   world.zebras = [];
   for (const [cx, cz] of world.crossings) {

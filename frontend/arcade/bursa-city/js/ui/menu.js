@@ -1,26 +1,24 @@
 import { G, clamp, money } from '../core/g.js';
+import { padName } from '../core/pads.js';
 import { el, installStyle } from './hud.js';
+import { free, mayFree } from '../game/unstuck.js';
+import { showBook } from './bookpage.js';
+import { showCheats } from './cheatpage.js';
+import { download, upload } from './savefile.js';
+import { showSettings as settingsPage } from './settings.js';
+import { nextBox } from './spatial.js';
+import { spoken } from './words.js';
+import { DEFAULTS } from '../game/state.js';
 
-const tabs = ['Map', 'Brief', 'Stats', 'Settings', 'Save/Load', 'Controls', 'Quit to title'];
-const actions = 'forward back left right sprint jump interact enter attack aim block crouch handbrake horn lights radio phone map camera switch pause up down ok cancel'.split(' ');
+const tabs = ['Map', 'City Book', 'Brief', 'Stats', 'Settings', 'Save/Load', 'Controls', 'Cheats', 'Quit to title'];
+const actions = 'forward back left right sprint jump interact enter attack aim block crouch handbrake kick horn lights radio nearby gesture map phone photo keys camera switch pause up down ok cancel'.split(' ');
 const labels = {
-  quality: 'Graphics quality', scale: 'Render scale', fov: 'Field of view', sens: 'Look sensitivity',
-  invertY: 'Invert vertical look', sfx: 'Sound effects', master: 'Master volume', voices: 'Voice volume',
-  radio: 'Radio volume', music: 'Music volume', touch: 'Touch controls', blood: 'Show blood',
+  next: 'Next weapon', kick: 'Kick', photo: 'Photo mode', keys: 'All keys on one card', nearby: 'Nearest food, garage, station …', gesture: 'Gestures: tap repeats, held: all', walk: 'Walk slowly (on / off)', crouch: 'Crouch / look behind at the wheel', block: 'Guard', camera: 'Camera distance / seat',
   enter: 'Enter / exit vehicle', switch: 'Switch character', ok: 'Confirm', cancel: 'Back / cancel',
-};
-const settingChoices = {
-  quality: ['lowest', 'low', 'medium', 'high', 'ultra'],
-  touch: ['auto', 'on', 'off'],
 };
 const keyNames = {
   Mouse0: 'Left mouse', Mouse1: 'Middle mouse', Mouse2: 'Right mouse', ShiftLeft: 'Shift', ShiftRight: 'Right Shift', ControlLeft: 'Ctrl', ControlRight: 'Right Ctrl',
   AltLeft: 'Alt', AltRight: 'Right Alt', Escape: 'Esc', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', BracketLeft: '[', BracketRight: ']',
-};
-const volumeRange = [0, 1, 0.05];
-const settingRanges = {
-  scale: [0.5, 2, 0.05], fov: [45, 100, 1], sens: [0.1, 4, 0.05],
-  master: volumeRange, music: volumeRange, sfx: volumeRange, radio: volumeRange, voices: volumeRange,
 };
 const facts = [
   // docs/research/r5-today-transport.md §1–3, 9.
@@ -107,7 +105,7 @@ function slotDetails(info) {
 
 function slots() {
   const found = G.slots?.() ?? [];
-  const result = [null, null, null, null];
+  const result = Array(10).fill(null);
   if (Array.isArray(found)) found.forEach((info, index) => {
     if (!info || typeof info !== 'object') return;
     const slot = info.slot ?? index;
@@ -121,7 +119,7 @@ function latestSlot(saves) {
     const at = info.savedAt ?? info.timestamp;
     return (typeof at === 'number' ? at : Date.parse(at)) || 0;
   };
-  return [0, 1, 2, 3].filter((i) => saves[i]).sort((a, b) => {
+  return Object.keys(saves).map(Number).filter((i) => saves[i]).sort((a, b) => {
     const first = saves[a];
     const second = saves[b];
     return (stamp(second) - stamp(first)) || ((second.playtime ?? 0) - (first.playtime ?? 0)) || a - b;
@@ -172,7 +170,11 @@ export function createMenus() {
     const nav = el('nav', 'bc-menu-nav');
     const content = el('div', 'bc-menu-content');
     const footer = el('div', 'bc-menu-actions');
-    panel.append(el('p', 'bc-menu-kicker', kicker), title, nav, content, footer);
+    const over = el('p', 'bc-menu-kicker', kicker);
+    // For capitals: an i of Nilüfer keeps its dot, the one of City has none.
+    if (/^Ataevler|^Bursa City$/.test(kicker)) over.lang = kicker[0] === 'A' ? 'tr' : 'en';
+    if (heading === 'Bursa City') title.lang = 'en';
+    panel.append(over, title, nav, content, footer);
     layer.append(panel);
     const view = { layer, panel, title, nav, content, footer, prior: document.activeElement, padReady: performance.now() + 220 };
     if (top()) top().panel.inert = true;
@@ -256,14 +258,27 @@ export function createMenus() {
     view.map = null;
   }
 
-  function navigate(view, delta) {
+  /** By where the buttons stand; at the edge round to the other end of the list. */
+  function navigate(view, way) {
     const buttons = focusables(view);
     if (!buttons.length) return;
     const index = buttons.indexOf(document.activeElement);
-    const next = index < 0 ? (delta > 0 ? 0 : buttons.length - 1) : (index + delta + buttons.length) % buttons.length;
+    let next = -1;
+    if (index >= 0 && typeof way === 'string') {
+      const boxes = buttons.map((b) => {
+        const r = b.getBoundingClientRect();
+        return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
+      });
+      // Rows scrolled out of sight come before what stands below the list.
+      const list = buttons[index].closest('.bc-menu-content');
+      next = nextBox(boxes[index], boxes, way, (i) => (list && !list.contains(buttons[i]) ? 6000 : 0));
+    }
+    const delta = way === 'up' || way === 'left' || way === -1 ? -1 : 1;
+    if (next < 0) next = index < 0 ? (delta > 0 ? 0 : buttons.length - 1) : (index + delta + buttons.length) % buttons.length;
     if (buttons[next] !== document.activeElement) {
       sound('move');
       buttons[next].focus();
+      buttons[next].scrollIntoView?.({ block: 'nearest' });
     }
   }
 
@@ -288,7 +303,7 @@ export function createMenus() {
       else active.stepDown();
       active.dispatchEvent(new Event('change', { bubbles: true }));
     } else {
-      navigate(view, action === 'up' || action === 'left' ? -1 : 1);
+      navigate(view, action);
     }
   }
 
@@ -345,9 +360,7 @@ export function createMenus() {
     const view = top();
     if (!view) { frame = 0; return; }
     frame = requestAnimationFrame(poll);
-    const pads = navigator.getGamepads?.();
-    let pad;
-    if (pads) for (const item of pads) if (item?.connected && item.mapping === 'standard') { pad = item; break; }
+    const pad = G.input?.standard?.();
     const nativeStick = pad && Math.hypot(pad.axes[0], pad.axes[1]) > 0.28;
     const x = nativeStick ? pad.axes[0] : G.input?.axis?.('moveX') || 0;
     const y = nativeStick ? pad.axes[1] : G.input?.axis?.('moveY') || 0;
@@ -363,6 +376,7 @@ export function createMenus() {
         dispatch(view, action, true);
       }
     }
+    if (top() === view) view.tick?.();
     if (top() !== view) return;
     if (!view.wheelAim && direction && (nativeStick || allowContract) && (direction !== stickDirection || now >= stickRepeat)) {
       dispatch(view, direction, true);
@@ -421,27 +435,42 @@ export function createMenus() {
 
   function showSaves(view, canSave) {
     const saves = slots();
-    for (let slot = 0; slot < saves.length; slot += 1) {
+    const redo = (what) => {
+      view.content.replaceChildren();
+      showSaves(view, canSave);
+      focus(view.content.querySelector(what) ?? view.panel);
+    };
+    for (const slot of [0, 9, 1, 2, 3, 4, 5, 6]) {
       const info = saves[slot];
-      const card = row(view.content, slot ? `Slot ${slot}` : 'Autosave', info ? slotDetails(info) : 'Empty', true);
+      if (slot === 9 && !info || !canSave && slot > 3 && !info) continue;
+      const card = row(view.content, slot === 9 ? 'Before the last new game' : slot ? `Slot ${slot}` : 'Autosave', info ? slotDetails(info) : 'Empty', true);
       const buttons = el('div', 'bc-menu-actions');
       card.append(buttons);
-      const name = slot ? `slot ${slot}` : 'autosave';
+      const name = slot === 9 ? 'the game before the last new one' : slot ? `slot ${slot}` : 'autosave';
       const loadButton = button(buttons, 'Load', () => load(view, slot), { disabled: !info || typeof G.load !== 'function' });
       loadButton.setAttribute('aria-label', `Load ${name}`);
-      if (!canSave || !slot) continue;
-      const save = () => run(view, () => G.save(slot), () => {
-        view.content.replaceChildren();
-        showSaves(view, canSave);
-        focus(view.content.querySelector(`[aria-label="Save ${name}"]`));
-      }, 'Could not save your game.');
+      if (!canSave || !slot || slot === 9) continue;
+      const save = () => run(view, () => G.save(slot), () => redo(`[data-save="${slot}"]`), 'Could not save your game.');
       const saveButton = button(buttons, 'Save', () => {
         if (view.busy) return;
         if (info) confirm(`Overwrite slot ${slot}?`, 'The existing save in this slot will be replaced.', 'Overwrite', save);
         else save();
       }, { disabled: typeof G.save !== 'function' });
+      saveButton.dataset.save = slot;
       saveButton.setAttribute('aria-label', `Save ${name}`);
     }
+    const files = el('div', 'bc-menu-actions');
+    view.content.append(el('h2', '', 'As a file'), note(view.content, 'Browsers forget: keep a copy, or take your games to another device.'), files);
+    button(files, 'Download my games', () => { if (!download(G.readSlot)) sound('error'); }, { disabled: !saves.some(Boolean) });
+    button(files, 'Open a file', async () => {
+      const n = await upload(G.putSlot);
+      if (n === null || !stack.includes(view)) return;
+      redo('button');
+      const said = el('p', `bc-menu-note${n ? '' : ' bc-menu-error'}`, n ? n === 1 ? 'One game came in from the file.' : `${n} games came in from the file.` : 'There are no Bursa City games in that file.');
+      said.setAttribute('role', 'status');
+      view.content.prepend(said);
+      sound(n ? 'ok' : 'error');
+    });
   }
 
   function showBriefs(parent, view) {
@@ -471,7 +500,7 @@ export function createMenus() {
     const shift = !active && G.activities?.run;
     if (shift) {
       parent.append(el('h2', '', 'Under way'));
-      row(parent, shift.job?.title ?? 'Shift', shift.text || 'On shift.', true);
+      row(parent, shift.job?.title ?? 'Side job', shift.text || 'On shift.', true);
       button(parent.lastElementChild, 'End shift', () => {
         confirm('End this shift?', 'What you have not been paid for yet is lost.', 'End shift', () => {
           G.activities.cancel();
@@ -479,7 +508,7 @@ export function createMenus() {
         });
       });
     }
-    parent.append(el('h2', '', 'Open'));
+    parent.append(el('h2', '', 'Open missions'));
     const open = available.filter((item) => (item.id ?? item) !== (active?.id ?? active));
     if (open.length) open.forEach(brief);
     else note(parent, 'No missions open for this character.');
@@ -514,6 +543,17 @@ export function createMenus() {
       }
     }
     addStats(state.stats);
+    if (G.business) {
+      parent.append(el('h2', '', `Shares in the city ${G.business.owned.length}/${G.business.spots.length}`));
+      for (const { f, x, z } of G.business.spots) row(parent, f.name, G.business.owns(f.id) ? `yours · ${money(G.business.cash(f))} in the till` : `${money(f.price)} · ${G.world.street(x, z) || G.world.district(x, z)}`);
+    }
+    const wheels = G.stunts?.list();
+    if (!wheels) return;
+    parent.append(el('h2', '', `Stunt jumps ${wheels.found}/${wheels.total}`));
+    for (const j of wheels.jumps) row(parent, j.best ? j.name : 'Not found yet', j.best ? `${j.best[0]} m · ${j.best[1]} s${j.best[2] ? ` · ${j.best[2]}×` : ''}` : `near ${G.world.street(j.x, j.z) || G.world.district(j.x, j.z)}`);
+    const words = { far: ['Longest flight', 'm'], air: ['Longest in the air', 's'], drift: ['Longest drift', 'm'], wheelie: ['Longest wheelie', 'm'], near: ['Close passes in a row', ''], speed: ['Top speed', 'km/h'], radar: ['Fastest past a speed camera', 'km/h'], streak: ['Best run', 'TL'], glide: ['Longest flight under a wing', 'm'] };
+    parent.append(el('h2', '', 'Best at the wheel'));
+    for (const [key, [name, unit]] of Object.entries(words)) if (wheels.best[key]) row(parent, name, `${wheels.best[key]} ${unit}`.trim());
   }
 
   function saveSettings() {
@@ -550,8 +590,20 @@ export function createMenus() {
     }
   }
 
-  function showBindings(view, edit) {
-    const parent = view.content;
+  /** What every button of the controller does, by the names on the one in use. */
+  function padButtons(parent) {
+    const list = parent.appendChild(el('div', 'bc-menu-keys'));
+    const f = G.input.family ?? 'xbox';
+    for (const [button, does] of [['Left stick', 'Walk, steer'], ['Right stick', 'Look round'], [0, 'Jump'], [2, 'Use, talk / reload'], [3, 'Get in, get out'], [1, 'Kick'],
+      [7, 'Strike, fire / gas'], [6, 'Aim / brake'], [4, 'Guard'], [5, 'Next weapon, held: all / handbrake'], [10, 'Run / horn'], [11, 'Crouch / look behind'],
+      [12, 'Phone'], [13, 'Nearest places, held: other character'], [14, 'Gestures / lights'], [15, 'Next radio station'], [8, 'Camera, held: map'], [9, 'Pause']]) {
+      const item = row(list, does, '');
+      item.classList.add('bc-menu-key');
+      item.append(el('span', '', typeof button === 'number' ? padName(button, f) : button));
+    }
+  }
+
+  function showBindings(view, edit, parent = view.content, kind = '') {
     const source = readControls();
     const keys = [...new Set([...actions, ...(source instanceof Map ? source.keys() : Object.keys(source))])];
     const binding = (data, key) => data instanceof Map ? data.get(key) : data[key];
@@ -566,6 +618,11 @@ export function createMenus() {
         node.setAttribute('aria-label', `${label(key)}: ${text}. Rebind`);
       }
     };
+    if (kind === 'pad') {
+      parent.append(el('h2', '', 'Buttons'));
+      padButtons(parent);
+      return;
+    }
     if (edit) {
       parent.append(el('h2', '', 'Key bindings'));
       hint = note(parent, canBind ? '' : 'Key rebinding is not available.');
@@ -573,7 +630,12 @@ export function createMenus() {
       if (canBind) keepBindingNote(hint);
     } else {
       note(parent, 'Menus: Tab or arrow keys to move, Enter to select, Escape to go back. On a controller, use the stick or D-pad, confirm and back. On touch, tap the options.');
-      note(parent, 'The quick wheel also responds to the mouse, stick, and number keys 1–9.');
+      note(parent, 'On foot: the mouse wheel changes the weapon, guard and jump together step aside, a guard raised just before the blow parries. In talks, hold the interact key to skip to the end.');
+      if (G.input.pad) {
+        parent.append(el('h2', '', 'Gamepad'));
+        padButtons(parent);
+        parent.append(el('h2', '', 'Keys'));
+      }
     }
     if (typeof G.input?.bindings !== 'function' && !canBind) {
       note(parent, 'In-game bindings are not available.');
@@ -597,7 +659,7 @@ export function createMenus() {
       }
     }
     if (canBind) {
-      button(view.content, 'Restore default keys', () => {
+      button(parent, 'Restore default keys', () => {
         cancelBinding();
         G.input.restore();
         update();
@@ -608,79 +670,14 @@ export function createMenus() {
   }
 
   function showSettings(view) {
-    const settings = G.settings;
-    if (!settings) note(view.content, 'Settings are not available yet.');
-    for (const [key, value] of Object.entries(settings ?? {})) {
-      const line = el('label', 'bc-menu-row');
-      line.append(el('span', '', label(key)));
-      let input;
-      if (typeof value === 'string' && Object.hasOwn(settingChoices, key)) {
-        input = el('select');
-        for (const choice of new Set([...settingChoices[key], value])) {
-          const option = el('option', '', label(choice));
-          option.value = choice;
-          input.append(option);
-        }
-        input.value = value;
-      } else {
-        input = el('input');
-        if (typeof value === 'boolean') {
-          input.type = 'checkbox';
-          input.checked = value;
-        } else if (typeof value === 'number') {
-          input.type = Object.hasOwn(settingRanges, key) ? 'range' : 'number';
-          if (Object.hasOwn(settingRanges, key)) {
-            const [min, max, step] = settingRanges[key];
-            input.min = min;
-            input.max = max;
-            input.step = step;
-          } else input.step = Number.isInteger(value) ? '1' : '0.01';
-          input.valueAsNumber = value;
-        } else {
-          input.type = 'text';
-          input.value = value && typeof value === 'object' ? JSON.stringify(value) : value ?? '';
-        }
-      }
-      input.addEventListener('change', () => {
-        let next = input.value;
-        if (typeof value === 'boolean') next = input.checked;
-        if (typeof value === 'number') {
-          next = input.valueAsNumber;
-          if (!Number.isFinite(next)) { input.valueAsNumber = settings[key]; return; }
-          if (Object.hasOwn(settingRanges, key)) {
-            const [min, max] = settingRanges[key];
-            input.valueAsNumber = next = clamp(next, min, max);
-          }
-        }
-        if (value && typeof value === 'object') {
-          try { next = JSON.parse(next); }
-          catch { input.value = JSON.stringify(settings[key]); sound('error'); return; }
-        }
-        settings[key] = next;
-        if (key === 'quality') settings.picked = true;
-        saveSettings();
-      });
-      line.append(input);
-      if (input.type === 'range') {
-        const out = line.appendChild(el('output'));
-        const tell = () => {
-          const v = input.valueAsNumber;
-          out.textContent = key === 'fov' ? `${v}°` : key === 'sens' ? `${v.toFixed(2)}×` : `${Math.round(v * 100)}%`;
-        };
-        input.addEventListener('input', tell);
-        input.addEventListener('change', tell);
-        tell();
-      }
-      view.content.append(line);
-    }
-    showBindings(view, true);
+    settingsPage(view, { button, note, sound, save: saveSettings, defaults: DEFAULTS, bindings: (parent, kind) => showBindings(view, true, parent, kind) });
   }
 
   function changePauseTab(view, tab, moveFocus = false) {
     if (view.busy) return;
     view.tab = tab;
     for (const item of view.nav.children) {
-      const current = item.textContent === tab;
+      const current = item.dataset.tab === tab;
       if (current) item.setAttribute('aria-current', 'page');
       else item.removeAttribute('aria-current');
       if (current && moveFocus) focus(item);
@@ -694,6 +691,8 @@ export function createMenus() {
             view.nav.querySelector('[aria-current]')?.focus({ preventScroll: true });
           } else note(view.content, 'The city map is not available yet.');
           break;
+        case 'City Book': showBook(view.content, { button, resume: () => resume(view) }); break;
+        case 'Cheats': showCheats(view.content, { button, resume: () => resume(view) }); break;
         case 'Brief': showBriefs(view.content, view); break;
         case 'Stats': showStats(view.content); break;
         case 'Settings': showSettings(view); break;
@@ -707,6 +706,18 @@ export function createMenus() {
           break;
       }
       button(view.footer, 'Resume', () => resume(view));
+      button(view.footer, 'Photo mode', () => {
+        resume(view);
+        if (!G.photomode.open()) G.ui.help('Not just now.', 2);
+      });
+      button(view.footer, 'Keys', () => {
+        resume(view);
+        G.keycard.open();
+      });
+      button(view.footer, 'Stuck? Back to the street', () => {
+        resume(view);
+        if (!free()) G.ui?.help?.('No street to set you down on near here.', 3);
+      }, { disabled: !mayFree() });
     });
   }
 
@@ -720,7 +731,7 @@ export function createMenus() {
     view.back = () => { if (!view.busy) { sound('back'); resume(view); } };
     view.cleanup = () => exitMap(view);
     view.nav.setAttribute('aria-label', 'Pause sections');
-    for (const tab of tabs) button(view.nav, tab, () => changePauseTab(view, tab, true));
+    for (const tab of tabs) button(view.nav, tab, () => changePauseTab(view, tab, true)).dataset.tab = tab;
     changePauseTab(view, 'Map');
     defaultFocus(view);
   }
@@ -744,21 +755,36 @@ export function createMenus() {
       else if (page === 'Settings') showSettings(view);
       else {
         const slot = latestSlot(slots());
-        const newGame = () => run(view, () => G.newGame(), () => resume(view), 'Could not start a new game.');
-        view.nav.setAttribute('aria-label', 'Main menu');
-        button(view.nav, 'New Game', () => {
+        const newGame = (roam) => run(view, () => G.newGame({ roam }), () => resume(view), 'Could not start a new game.');
+        const begin = (roam) => {
           if (view.busy) return;
-          if (slot != null) confirm('Start a new game?', 'Manual saves will remain, but the autosave may be replaced.', 'New Game', newGame);
-          else newGame();
-        }, { disabled: typeof G.newGame !== 'function' });
-        button(view.nav, 'Continue', () => load(view, slot), { disabled: slot == null || typeof G.load !== 'function' });
-        button(view.nav, 'Load', () => titlePage(view, 'Load'));
-        button(view.nav, 'Settings', () => titlePage(view, 'Settings'));
+          if (slot != null) confirm(roam ? 'Roam the city afresh?' : 'Start a new game?', 'Your saved slots remain. The autosave of now is kept under Load as “Before the last new game”.', roam ? 'Roam Freely' : 'New Game', () => newGame(roam));
+          else newGame(roam);
+        };
+        view.nav.setAttribute('aria-label', 'Main menu');
+        // Whoever has played before goes on where he was.
+        const go = () => button(view.nav, 'Continue', () => load(view, slot), { disabled: slot == null || typeof G.load !== 'function' });
+        if (slot != null) go();
+        const off = { disabled: typeof G.newGame !== 'function' };
+        button(view.nav, 'Roam Freely', () => begin(true), off).append(el('small', '', 'The whole city, money in your pocket, no story in the way'));
+        button(view.nav, 'New Game: the story', () => begin(false), off).append(el('small', '', 'Kerem, Defne and the forged building files'));
+        if (slot == null) go();
+        button(view.nav, 'Load', () => titlePage(view, 'Load')).dataset.page = 'Load';
+        button(view.nav, 'Settings', () => titlePage(view, 'Settings')).dataset.page = 'Settings';
         button(view.nav, 'Credits', credits);
+        // In its own words, for whoever does not read the one the game speaks.
+        const other = spoken() === 'tr' ? 'en' : 'tr';
+        const flag = button(view.nav, { tr: 'Türkçe', en: 'English' }[other], () => {
+          G.settings.lang = other;
+          saveSettings();
+          titlePage(view);
+        });
+        flag.lang = other;
+        flag.dataset.raw = '';
       }
       if (view.back) button(view.footer, 'Back', view.back);
     });
-    if (restore) focus([...view.nav.children].find((node) => node.textContent === restore));
+    if (restore) focus([...view.nav.children].find((node) => node.dataset.page === restore));
     else if (page === 'Bursa City') defaultFocus(view);
     else focus(view.panel);
   }
@@ -799,10 +825,11 @@ export function createMenus() {
     });
   }
 
-  function wheel(items) {
+  /** `until`: chosen as soon as that is true (the key was let go); `first`: where it stands at the start. */
+  function wheel(items, { heading = 'Quick select', until = null, first = -1 } = {}) {
     if (!Array.isArray(items) || !items.some((item) => item != null && !item.disabled)) return Promise.resolve(null);
     return new Promise((resolve) => {
-      const view = overlay('radial', 'Quick select');
+      const view = overlay('radial', heading);
       const dial = el('div', 'bc-menu-wheel');
       const selectedLabel = el('span', 'bc-menu-wheel-label');
       selectedLabel.setAttribute('aria-live', 'polite');
@@ -865,7 +892,8 @@ export function createMenus() {
       view.back = () => { sound('back'); finish(null); };
       view.cleanup = () => resolve(result);
       button(view.footer, 'Cancel', view.back);
-      select(buttons.findIndex((item) => !item.disabled), true, false);
+      select(buttons[first] && !buttons[first].disabled ? first : buttons.findIndex((item) => !item.disabled), true, false);
+      view.tick = until && (() => { if (until()) finish(chosen); });
     });
   }
 
@@ -898,7 +926,7 @@ export function createMenus() {
       focus(view.panel);
     }
     const text = line ?? 'Loading the city…';
-    if (loadScreen.line.textContent !== text) loadScreen.line.textContent = text;
+    if (loadScreen.said !== text) loadScreen.line.textContent = loadScreen.said = text;
     if (loadScreen.progress.value !== value || !loadScreen.progress.hasAttribute('value')) loadScreen.progress.value = value;
   }
 
@@ -921,13 +949,24 @@ export function createMenus() {
     });
   }
 
+  /** A page of somebody else in the frame of the menus: keys, gamepad and fingers work in it as they do here. */
+  function sheet(name, heading, kicker, fill, done) {
+    const view = overlay(name, heading, kicker);
+    view.back = () => { sound('back'); remove(view); };
+    view.cleanup = done;
+    fill(view.content, button);
+    button(view.footer, 'Back', view.back);
+    defaultFocus(view);
+    return { close: () => remove(view) };
+  }
+
   function close() {
     while (top()) remove(top());
   }
 
   return {
-    title, pause, wheel, loading, credits, close,
+    title, pause, wheel, loading, credits, close, sheet,
     busted: () => incident('Busted', 'The police have taken you into custody.'),
-    wasted: () => incident('Wasted', 'You’re out of action.'),
+    wasted: () => incident('Wasted', 'The hospital patches you up. Your things stay with you.'),
   };
 }

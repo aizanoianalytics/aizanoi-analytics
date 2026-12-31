@@ -52,7 +52,7 @@ async function turnBack(p) {
   const heading = Math.atan2(to.x - from.x, to.z - from.z);
   if (v) {
     G.vehicles.clear(to.x, to.z, 5, v.id, heading);
-    v.pos.set(to.x, G.world.carHeight(to.x, to.z), to.z);
+    v.pos.set(to.x, v.aircraft ? v.pos.y : G.world.carHeight(to.x, to.z), to.z);
     Object.assign(v, { heading, vx: 0, vz: 0, w: 0 });
   } else p.teleport(to.x, to.z, heading);
   trail.length = 0;

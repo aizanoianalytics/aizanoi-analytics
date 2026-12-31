@@ -1,12 +1,22 @@
 /** Kerem or Defne: walking, climbing, stealing cars, driving, all from the input. */
+import { helped } from '../veh/steerhelp.js';
+import { keySteer } from '../veh/keysteer.js';
 import { G, clamp, damp, dampAngle, rnd, wrap } from '../core/g.js';
 import { SURF } from '../world/data.js';
 import { Person, blocked, doorPoint } from './person.js';
+import { PLAYER, breathe, taken as worn } from '../game/tough.js';
+import { drag } from './jack.js';
 
 const OUTFITS = { default: 0, sport: 1, smart: 2 };
 const NAMES = { kerem: 'Kerem', defne: 'Defne' };
-const ARMS = ['fists', 'bat', 'wrench', 'bottle', 'pistol', 'shotgun'];
-const GUNS = { pistol: 'pistol_aim', shotgun: 'pistol_aim' };
+const ARMS = ['fists', 'bat', 'wrench', 'bottle', 'pistol', 'shotgun', 'torpil'];
+/** How a weapon is carried by who stands or walks; whoever runs lets the arms swing. */
+const READY = { pistol: ['pistol_idle', 2.2], shotgun: ['rifle_idle', 99], bat: ['bat_idle', 4.6], wrench: ['bat_idle', 2.2] };
+const GUNS = { pistol: 'pistol_aim', shotgun: 'rifle_aim' };
+const RELOAD = { pistol: ['pistol_reload', 1.35], shotgun: ['rifle_reload', 1.8] };
+/** Unharmed for this many seconds, wounds close at this many points a second. */
+export const REST = 5;
+export const MEND = 5;
 const PACE = { walk: 1.5, jog: 3.2, sprint: 6.2, crouch: 1.3, aim: 1.6 };
 
 export class Player extends Person {
@@ -27,8 +37,9 @@ export class Player extends Person {
     this.surface = 'asphalt';
     this.enabled = true;
     // Blows and shots lower the health themselves and only report it.
-    G.on('hurt', ({ amount }) => {
+    G.on('hurt', ({ amount, by, part }) => {
       this.quiet = 0;
+      this.jolt(by, amount, part);
       G.input.rumble(clamp(amount / 40, 0.2, 1), 0.2);
     });
   }
@@ -58,7 +69,7 @@ export class Player extends Person {
     }
   }
   get free() {
-    return this.enabled && G.mode === 'play' && !G.paused && !G.phone?.shown && this.health > 0;
+    return this.enabled && !this.resting && G.mode === 'play' && !G.paused && !G.phone?.shown && this.health > 0;
   }
 
   // ---- vehicles -----------------------------------------------------------------------------------------------------
@@ -84,7 +95,9 @@ export class Player extends Person {
     const vehicle = this.vehicle;
     if (!vehicle) return Promise.resolve(false);
     const left = this.climbOut();
-    Object.assign(vehicle.control, { throttle: 0, brake: 0, steer: 0, hand: true });
+    // Out of it at speed the car goes on without him.
+    if (Math.hypot(vehicle.vx, vehicle.vz) > 6) vehicle.coast = G.time + 8;
+    Object.assign(vehicle.control, { throttle: 0, brake: 0, steer: 0, hand: !(vehicle.coast > G.time) });
     G.emit('exitVehicle', { vehicle, by: this });
     return left;
   }
@@ -109,13 +122,14 @@ export class Player extends Person {
     try {
       const passenger = v.driver && (v.mission || v.driver.friend) && !v.driver.hostile;
       const seat = passenger ? 1 : 0;
+      if (!passenger && v.driver) G.emit('boarding', { vehicle: v, by: this });
       const way = await this.approach(v, seat);
       if (!way) return;
       const mine = v.owned || v.authorized;
       let stolen = false;
       if (!passenger && v.driver) {
         stolen = !mine;
-        await this.pull(v);
+        if (!(await this.pull(v))) return;
         v.lock?.(false);
       } else if (v.locked && !mine) {
         stolen = true;
@@ -187,12 +201,14 @@ export class Player extends Person {
 
   async pull(v) {
     let d = v.driver;
-    this.play('interact', { from: 0.1, to: 0.45, rate: 1.4 });
-    v.door(this.doorName(v, 0), true);
-    G.audio?.play?.(v.id === 'citybus' ? 'bus_doors' : 'door_open', { at: v.pos });
-    await this.wait(0.4);
-    if (this.boarding !== v || v.driver !== d || !d) return;
-    v.stop?.();
+    // Out by himself in the meantime.
+    if (!d) return this.boarding === v;
+    if (v.id === 'citybus') {
+      v.door(this.doorName(v, 0), true);
+      G.audio?.play?.('bus_doors', { at: v.pos });
+      await this.wait(0.4);
+      if (this.boarding !== v || v.driver !== d) return false;
+    }
     if (!d.climbOut) {
       // Buses and taxis on the move only carry a name at the wheel; now somebody has to be there.
       const at = v.point(0, 0, 0);
@@ -200,12 +216,7 @@ export class Player extends Person {
       d.attach(v, 0);
       G.peds.join(d);
     }
-    d.climbOut();
-    d.bark?.('carjacked', 0);
-    d.ragdoll?.({ x: Math.cos(v.heading) * 2.4, y: 0.8, z: -Math.sin(v.heading) * 2.4 }, { power: 0.3 });
-    if (Math.random() < 0.22) d.wait(3.2).then(() => !d.gone && d.health > 0 && d.attack?.(this));
-    else d.wait(3).then(() => !d.gone && d.flee?.(this, 14));
-    await this.wait(0.3);
+    return drag(this, v, d);
   }
 
   async breakIn(v) {
@@ -217,28 +228,17 @@ export class Player extends Person {
       G.audio?.play?.('glass', { at: this.pos });
       G.cam.shake(0.12, 0.2);
       G.emit('noise', { at: this.pos.clone(), by: this });
-      if (Math.random() < 0.4) this.alarm(v);
+      if (Math.random() < 0.4) G.carlife?.alarm(v);
     }
     await this.wait(v.bike ? 1.4 : 0.6);
     if (this.boarding !== v) return false;
     v.lock(false);
     return !v.gone;
   }
-  async alarm(v) {
-    for (let i = 0; i < 14; i++) {
-      if (v.gone || v.wrecked) return;
-      v.honk(0.35);
-      v.lights = i % 2 === 0;
-      await this.wait(0.7);
-      if (this.gone) return;
-      if (this.vehicle === v && i > 7) break;
-    }
-    v.lights = false;
-  }
-
   drive(dt) {
     const v = this.vehicle;
     const i = G.input;
+    if (v.aircraft) return; // game/air.js has the stick
     if (v.driver !== this) {
       if (this.free && i.hit('enter')) this.exit();
       return;
@@ -250,8 +250,18 @@ export class Player extends Person {
     }
     c.throttle = i.axis('throttle');
     c.brake = i.axis('brake');
-    c.steer = i.axis('steer');
+    c.steer = helped(i.axis('steer'), v);
+    // The keys, not the stick or the thumb: those can do it by themselves.
+    const key = (i.down('right') ? 1 : 0) - (i.down('left') ? 1 : 0);
+    this.turning = key && c.steer === key ? keySteer(this.turning ?? 0, key, v.speed, v.speed > 4 ? Math.atan2(v.arc?.lat ?? 0, v.speed) : 0, dt) : 0;
+    if (this.turning) c.steer = this.turning;
     c.hand = i.down('handbrake');
+    // On two wheels: leaning back lifts the front one; on a bicycle it is standing on the pedals, and the jump key hops.
+    c.lean = v.bike && (i.device === 'pad' ? (i.pad?.y ?? 0) > 0.55 : i.down('sprint')) ? 1 : 0;
+    if (v.id === 'bicycle') {
+      c.hand = false;
+      if (i.hit('jump')) v.hop();
+    }
     if (i.hit('horn')) v.honk(0.45);
     else if (!i.down('horn')) this.horn = 0;
     else if ((this.horn = (this.horn ?? 0) + dt) > 0.4) {
@@ -276,6 +286,7 @@ export class Player extends Person {
     let push = Math.min(1, Math.hypot(x, y));
     let dir = push > 0.05 ? yaw + Math.atan2(-x, y) : this.heading;
     let want = 0;
+    let sprint = false;
     const aim = free && !!G.cam.aiming;
     if (free) {
       if (i.hit('walk')) this.walking = !this.walking;
@@ -290,14 +301,13 @@ export class Player extends Person {
       push = 1;
       want = 2.6;
     } else if (push > 0.05) {
-      const sprint = i.down('sprint') && !aim && !this.load && this.stamina > 0.02 && !this.tired;
+      sprint = i.down('sprint') && !aim && !this.load && this.stamina > 0.02 && !this.tired;
       if (sprint) this.crouching = false;
       want = aim ? PACE.aim : this.crouching ? PACE.crouch : sprint ? PACE.sprint : this.walking ? PACE.walk : PACE.jog;
       // Half a stick is a stroll.
       if (push < 0.95 && !sprint) want = Math.min(want, PACE.walk + (want - PACE.walk) * clamp((push - 0.45) / 0.5, 0, 1));
-      this.stamina = clamp(this.stamina + (sprint ? -0.085 : 0.05) * dt, 0, 1);
     }
-    if (!push) this.stamina = clamp(this.stamina + 0.14 * dt, 0, 1);
+    this.stamina = breathe(this.stamina, push > 0.05, sprint, dt);
     if (this.stamina <= 0.02) this.tired = true;
     else if (this.stamina > 0.25) this.tired = false;
 
@@ -336,7 +346,12 @@ export class Player extends Person {
       if (this.speed < 0.05) this.speed = 0;
     }
     if (this.real > 0.05) this.brush(dt);
-    if (free && this.onGround && i.hit('jump') && !aim && !i.down('block')) this.jump();
+    // Pressed a moment too early or just over the edge, it still counts.
+    if (i.hit('jump')) this.leap = G.time + 0.16;
+    if (free && this.leap > G.time && (this.onGround || (this.air < 0.12 && this.vel.y < 0.5)) && !aim && !i.down('block') && !G.combat?.threat) {
+      this.leap = 0;
+      this.jump();
+    }
     if (this.onGround) {
       if (this.air > 0.25 && this.body.loop === 'fall') this.body.play('idle', { loop: true, fade: 0.12 });
       this.air = 0;
@@ -384,10 +399,10 @@ export class Player extends Person {
     if (over) return void this.vault(over);
     if (this.stamina < 0.08) return;
     this.stamina -= 0.06;
-    this.vel.y = 4.6;
+    this.vel.y = G.cheats?.on.hop ? 13 : 4.6;
     this.onGround = false;
     this.pos.y += 0.02;
-    this.body.play('jump_start', { from: 0.25, to: 0.85, rate: 1.4, fade: 0.08 });
+    this.body.play('jump', { from: 0.3, rate: 0.6, fade: 0.08, full: true });
   }
 
   /** A wall or fence in front that can be climbed: its top and the ground behind. */
@@ -450,19 +465,28 @@ export class Player extends Person {
     if (this.stamina < 0.08) return false;
     this.stamina -= 0.08;
     this.dashing = { dir, t: 0.32, speed: 5.2 };
-    this.body.play('jump_start', { from: 0.3, to: 0.7, rate: 2, fade: 0.06 });
+    const side = wrap(dir - this.heading);
+    this.body.play(Math.abs(side) > 2.3 ? 'dodge_back' : Math.abs(side) < 0.8 ? 'jump_start' : side > 0 ? 'dodge_l' : 'dodge_r', { from: 0.06, to: 0.82, rate: 1.5, fade: 0.08 });
     return true;
   }
 
   landed(fall) {
     G.audio?.play?.('land', { at: this.pos, volume: clamp(fall / 9, 0.2, 1) });
+    // On the run a hard landing is rolled off, and the run goes on.
+    if (fall > 6 && fall < 12.5 && this.going > 4 && G.input.down('sprint') && this.enabled && !this.vehicle) {
+      this.body.loop = null;
+      void this.play('roll', { full: true, rate: 1.45, fade: 0.05 });
+      G.cam.shake(clamp((fall - 4) * 0.03, 0, 0.25), 0.2);
+      if (fall > 10) this.hurt((fall - 9.5) * 6, null);
+      return;
+    }
     if (fall > 5) {
-      this.body.play('land', { rate: 1.6, to: 0.6, fade: 0.06 });
+      this.body.play('land', { from: 0.1, rate: 1.1, fade: 0.06, full: true });
       this.body.loop = null; // the fall is over
       G.cam.shake(clamp((fall - 4) * 0.05, 0, 0.5), 0.25);
     }
-    if (fall > 8) this.hurt((fall - 7.5) * 9, null);
-    if (fall > 10.5 && this.health > 0) this.ragdoll({ x: Math.sin(this.heading) * 2, y: 0, z: Math.cos(this.heading) * 2 });
+    if (fall > 8 && !G.cheats?.on.hop) this.hurt((fall - 7.5) * 9, null);
+    if (fall > 10.5 && this.health > 0 && !G.cheats?.on.hop) this.ragdoll({ x: Math.sin(this.heading) * 2, y: 0, z: Math.cos(this.heading) * 2 });
   }
 
   /** What the hands hold: the phone, a `load` carried for somebody, the chosen weapon, the raised gun. */
@@ -472,17 +496,27 @@ export class Player extends Person {
     const foot = this.state === 'foot';
     if (c && this.free && foot) {
       ARMS.forEach((id, n) => i.hit(`weapon${n + 1}`) && c.select(id));
-      if (i.hit('next')) {
-        const have = ARMS.filter((id) => c.weapons[id]);
-        c.select(have[(have.indexOf(c.weapon) + 1) % have.length]);
-      }
+      const have = ARMS.filter((id) => c.weapons[id]);
+      // The wheel goes through what he carries; with bare hands only it moves the camera instead.
+      const turn = i.hit('next') ? 1 : have.length > 1 && G.activities?.active?.id !== 'fight' ? Math.sign(i.turn) : 0;
+      if (turn) c.select(have[(have.indexOf(c.weapon) + turn + have.length) % have.length]);
     }
     const weapon = c?.weapon ?? 'fists';
     const phone = foot && !!G.phone?.shown;
     const load = foot && !phone ? this.load : null;
     const gun = foot && !phone && !load && this.free && GUNS[weapon] && (G.cam.aiming || G.time < (this.raised ?? 0)) ? GUNS[weapon] : null;
     if (gun && i.hit('attack')) this.raised = G.time + 1;
-    const pose = phone ? 'phone' : load ? 'walk_carry' : gun;
+    const [ready, pace] = foot && this.free && this.onGround ? READY[weapon] ?? [] : [];
+    const slot = c?.reload;
+    if (slot && slot !== this.loading && RELOAD[weapon] && foot && !/reload/.test(this.body.action?.name)) {
+      const [clip, time] = RELOAD[weapon];
+      this.body.play(clip, { rate: this.clips[clip].length / time, fade: 0.12, full: false });
+    }
+    this.loading = slot;
+    const guard = foot && !!c?.guards?.get(this);
+    const fights = foot && this.fighting();
+    this.body.stance = this.speed || phone || load ? null : fights && !GUNS[weapon] ? 'guard' : this.health < 25 && !weapon.startsWith('p') ? 'idle_hurt' : null;
+    const pose = phone ? 'phone' : load ? 'walk_carry' : gun ?? (guard ? 'block' : null) ?? (fights && weapon === 'bat' && this.speed < 2.2 ? 'bat_ready' : null) ?? (ready && this.speed < pace ? ready : null);
     if (pose !== this.pose) {
       this.pose = pose;
       this.body.overlay(pose);
@@ -495,9 +529,18 @@ export class Player extends Person {
     }
   }
 
+  /** Is somebody who means him within a few steps? */
+  fighting() {
+    const list = G.combat?.fights;
+    if (!list?.size) return false;
+    for (const [p, f] of list) if (f.target === this && p.pos.distanceToSquared(this.pos) < 30) return true;
+    return false;
+  }
+
   // ---- health -------------------------------------------------------------------------------------------------------
   hurt(amount, by) {
-    if (this.health <= 0 || G.police?.booking || !(amount > 0)) return;
+    if (this.health <= 0 || G.police?.booking || !(amount > 0) || G.cheats?.on.safe) return;
+    amount = worn(amount, PLAYER);
     const taken = Math.min(this.armor, amount * 0.7);
     this.armor -= taken;
     this.health = Math.max(0, this.health - (amount - taken));
@@ -513,6 +556,7 @@ export class Player extends Person {
     G.emit('death', { char: this.id, by });
   }
   revive(health = 100) {
+    this.unride();
     this.died = false;
     this.health = health;
     this.stamina = 1;
@@ -522,6 +566,8 @@ export class Player extends Person {
     this.body.play('idle', { loop: true });
   }
   teleport(x, z, heading, y) {
+    G.leisure?.rise(true);
+    this.unride();
     this.over = this.dashing = this.goal = this.busy = this.boarding = null;
     this.going = 0;
     super.teleport(x, z, heading, y);
@@ -536,9 +582,11 @@ export class Player extends Person {
       this.dead(null);
       return;
     }
-    if ((this.quiet += dt) > 9 && this.health < 50) this.health = Math.min(50, this.health + 2.2 * dt);
+    if ((this.quiet += dt) > REST && this.health < 100) this.health = Math.min(100, this.health + MEND * dt);
     if (this.vehicle) return this.drive(dt);
     if (this.over) return this.climbing(dt);
+    // On a bench: game/leisure.js has the say.
+    if (this.resting) return void (this.going = this.speed = 0);
     if (this.state === 'foot') {
       if (G.frame % 30 === 0 && G.world.surface(this.pos.x, this.pos.z) === SURF.building && this.pos.y < 300) {
         const out = G.world.solid.outside(this.pos.x, this.pos.z, this.pos.y);

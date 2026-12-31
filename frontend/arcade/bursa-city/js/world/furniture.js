@@ -47,6 +47,7 @@ export function hedgeKind(long, high, deep, far) {
 export async function buildFurniture() {
   const plain = propMaterial({ fs: {} });
   const railing = propMaterial({ key: 'cut', map: bars(), cut: 0.3, side: THREE.DoubleSide });
+  const rails = propMaterial({ key: 'cut', map: bars(true), cut: 0.3, side: THREE.DoubleSide });
   const fence = propMaterial({ key: 'cut', map: await card('chainlink', { repeat: true }), cut: 0.3, side: THREE.DoubleSide });
   const flowers = propMaterial({ key: 'cut', map: await card('flowers'), cut: 0.35, side: THREE.DoubleSide });
   const ivy = propMaterial({ key: 'cut', map: await card('ivy'), cut: 0.35, side: THREE.DoubleSide });
@@ -64,7 +65,7 @@ export async function buildFurniture() {
     vs: { begin_vertex: `vPhase = 0.;\n#ifdef USE_INSTANCING_COLOR\nvPhase = instanceColor.r;\n#endif` },
     fs: { emissivemap_fragment: `${lights} totalEmissiveRadiance += diffuseColor.rgb * vExtra.w * uLamp.x * 7.;` },
   });
-  G.mats = { ...G.mats, plain, railing, fence, flowers, ivy, wood, hedge, hedgetips, goods };
+  G.mats = { ...G.mats, plain, railing, rails, fence, flowers, ivy, wood, hedge, hedgetips, goods };
 
   const F = G.field;
   /** One kind from [material, builder] pairs; the same shapes at every distance up to `far`. */
@@ -82,12 +83,13 @@ export async function buildFurniture() {
 }
 
 /** Plain welded railing: a metre of upright bars. */
-function bars() {
+function bars(rails = false) {
   const c = document.createElement('canvas');
-  [c.width, c.height] = [256, 64];
+  [c.width, c.height] = [256, rails ? 128 : 64];
   const x = c.getContext('2d');
   x.fillStyle = '#fff';
-  for (let i = 0; i < 9; i++) x.fillRect(((i + 0.5) * 256) / 9 - 3, 0, 7, 64);
+  for (let i = 0; i < 9; i++) x.fillRect(((i + 0.5) * 256) / 9 - 3, 0, 7, c.height);
+  if (rails) for (const y of [4, 112]) x.fillRect(0, y, 256, 7);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -159,6 +161,19 @@ function balconies(kind, plain, railing) {
     for (const x of [-1.57, -0.8, 0, 0.8, 1.57]) m.box(x, 1.64, DEEP - 0.02, 0.07, 1.5, 0.06, '-y+y');
     for (const x of [-1.58, 1.58]) m.box(x, 1.64, DEEP / 2, 0.05, 1.5, 0.07, '-y+y');
     use(m, 'plain', 0xb8b2a6).box(0, 2.52, DEEP / 2, BALCONY + 0.06, 0.12, DEEP + 0.06, '-z');
+  }]]);
+
+  // The later fashion: sheets of clear glass from the parapet to the slab above, which slide and fold away.
+  kind('balcony_cam', 260, [[plain, (m) => {
+    slab(m);
+    use(m, 'paint', 0xffffff, 0.94);
+    m.box(0, 0.42, DEEP - 0.06, BALCONY, 0.86, 0.12, '-y');
+    for (const x of [-1, 1]) m.box(x * (BALCONY / 2 - 0.06), 0.42, DEEP / 2 - 0.06, 0.12, 0.86, DEEP - 0.12, '-y-z');
+    use(m, 'glass', 0x6c7b80).box(0, 1.68, DEEP / 2 - 0.05, BALCONY - 0.1, 1.6, DEEP - 0.1, '-y-z+y');
+    use(m, 'steel', 0xc2c5c8);
+    for (const y of [0.88, 2.5]) m.box(0, y, DEEP / 2, BALCONY + 0.01, 0.05, DEEP + 0.01, '-z');
+    for (const x of [-1.06, -0.53, 0, 0.53, 1.06]) m.box(x, 1.69, DEEP - 0.05, 0.018, 1.6, 0.012, '-y+y-z');
+    use(m, 'paint', 0xffffff, 0.9).box(0, 2.62, DEEP / 2, BALCONY, 0.2, DEEP, '-z');
   }]]);
 
   /* what people keep on them */

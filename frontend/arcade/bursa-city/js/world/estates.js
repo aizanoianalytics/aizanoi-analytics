@@ -4,6 +4,7 @@ import { G, hash } from '../core/g.js';
 import { Mesher } from '../gfx/mesher.js';
 import { propMaterial, M } from '../gfx/props.js';
 import { F } from './facades.js';
+import { jutAt } from './streetrules.js';
 
 const STEMS = `ERGUVAN YASEMİN ÇINAR IHLAMUR MANOLYA PAPATYA ZAMBAK MENEKŞE KARANFİL LALE NERGİS SÜMBÜL KARDELEN GELİNCİK BEGONYA ORKİDE LEYLAK
 MİMOZA AKASYA SEDİR LADİN MEŞE KESTANE ZEYTİN NAR BADEM GÜNEŞ GÖKKUŞAĞI BAHAR HUZUR DOSTLUK UMUT PINAR ŞELALE IRMAK ZÜMRÜT YAKUT İNCİ
@@ -95,9 +96,11 @@ export function buildEstates(world) {
     const i = index.get(text);
     const h = Math.min(tall, ((s.size - 0.5) * H) / wide[i]);
     if (h < 0.3) return false;
+    w.named = true;
     const len = (wide[i] / H) * h;
     const t = s.at / w.L;
-    const [px, pz] = [w.ax + (w.bx - w.ax) * t, w.az + (w.bz - w.az) * t];
+    const out = jutAt(w.runs, t * w.bays);
+    const [px, pz] = [w.ax + (w.bx - w.ax) * t + w.nx * out, w.az + (w.bz - w.az) * t + w.nz * out];
     const y = w.b.floor + w.b.ground + w.b.storey * rowOf(w.b) + 0.12;
     const k = `${Math.floor((px - world.x0) / T)},${Math.floor((pz - world.z0) / T)}`;
     if (!parts.has(k)) parts.set(k, new Mesher({ extra: true }));

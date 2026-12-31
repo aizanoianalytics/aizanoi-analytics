@@ -25,6 +25,12 @@
         "by": "European Union / ESA Copernicus",
         "licence": "Copernicus Sentinel Data Terms (open access)",
         "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+      },
+      {
+        "name": "Overture Maps buildings, release 2026-12-16 (storeys of 46 houses)",
+        "by": "OpenStreetMap contributors, Overture Maps Foundation",
+        "licence": "ODbL 1.0",
+        "url": "https://docs.overturemaps.org/attribution/"
       }
     ]
   },
@@ -36,6 +42,108 @@
         "by": "three.js authors",
         "licence": "MIT",
         "url": "https://github.com/mrdoob/three.js"
+      },
+      {
+        "name": "istanbul-two-sides (wanted level rules)",
+        "by": "Muhammet Emin Akyüz",
+        "licence": "MIT",
+        "url": "https://github.com/emnakyz/istanbul-two-sides"
+      },
+      {
+        "name": "istanbul-two-sides (boarding and leaving a train on foot)",
+        "by": "Muhammet Emin Akyüz",
+        "licence": "MIT",
+        "url": "https://github.com/emnakyz/istanbul-two-sides"
+      },
+      {
+        "name": "leonida (kept key press)",
+        "by": "BridgeMind",
+        "licence": "MIT",
+        "url": "https://github.com/bridge-mind/leonida"
+      },
+      {
+        "name": "istanbul-3d (car handling and follow camera)",
+        "by": "İstanbul 3D katkıcıları",
+        "licence": "MIT",
+        "url": "https://github.com/yakupekncii/istanbul-3d"
+      },
+      {
+        "name": "pursuit-3d (slides that live on under power)",
+        "by": "MTechno",
+        "licence": "MIT",
+        "url": "https://github.com/MeTheHan/pursuit-3d"
+      },
+      {
+        "name": "grand-theft-austerity (chase camera with weight)",
+        "by": "Alex Constantin",
+        "licence": "MIT",
+        "url": "https://github.com/alexdevmotion/grand-theft-austerity-open-world"
+      },
+      {
+        "name": "GameSystems (recoil of the guns)",
+        "by": "Kasper Olesen",
+        "licence": "MIT",
+        "url": "https://github.com/kblood/GameSystems"
+      },
+      {
+        "name": "leonida (aim help and spread)",
+        "by": "BridgeMind",
+        "licence": "MIT",
+        "url": "https://github.com/bridge-mind/leonida"
+      },
+      {
+        "name": "pedal-istanbul (hanging cables)",
+        "by": "Pedal İstanbul contributors",
+        "licence": "MIT",
+        "url": "https://github.com/hwbates/pedal-istanbul"
+      },
+      {
+        "name": "istanbul-two-sides (projecting upper floors)",
+        "by": "Muhammet Emin Akyüz",
+        "licence": "MIT",
+        "url": "https://github.com/emnakyz/istanbul-two-sides"
+      },
+      {
+        "name": "istanbul-3d (window reveals, road sign places)",
+        "by": "İstanbul 3D katkıcıları",
+        "licence": "MIT",
+        "url": "https://github.com/yakupekncii/istanbul-3d"
+      },
+      {
+        "name": "Emerald Bayou (weighted draw of street encounters)",
+        "by": "Dwayne Charrington",
+        "licence": "MIT",
+        "url": "https://github.com/Vheissu/emerald-bayou"
+      },
+      {
+        "name": "gridlock-traffic-simulation (a junction is kept free while there is no room behind it)",
+        "by": "DelilahG",
+        "licence": "MIT",
+        "url": "https://github.com/DelilahG/gridlock-traffic-simulation"
+      },
+      {
+        "name": "JakSim (how people keep to a side as they pass each other)",
+        "by": "0xNihilist",
+        "licence": "MIT",
+        "url": "https://github.com/alexandephilia/JakSim"
+      },
+      {
+        "name": "coastline (race from a standstill, starred glass)",
+        "by": "Neel Satyavolu",
+        "licence": "MIT",
+        "url": "https://github.com/neelsatyavolu/coastline"
+      },
+      {
+        "name": "astra-highway (close passes and their multiplier)",
+        "by": "Kelvinn212",
+        "licence": "MIT",
+        "url": "https://github.com/Kelvinn212/astra-highway"
+      },
+      {
+        "name": "gta7 (who plays which part in a chase)",
+        "by": "GTA 7: Grand Turbo Anarchy contributors",
+        "licence": "MIT",
+        "url": "https://github.com/Tengs-Fan/gta7"
       }
     ]
   },
@@ -53,6 +161,30 @@
         "by": "Quaternius",
         "licence": "CC0 1.0",
         "url": "https://www.patreon.com/quaternius"
+      },
+      {
+        "name": "Rocketbox walking, standing, talking and sitting clips, way into a car and feet on the ground (Istanbul: Two Sides)",
+        "by": "Muhammet Emin Akyüz; clips Microsoft Corporation",
+        "licence": "MIT",
+        "url": "https://github.com/emnakyz/istanbul-two-sides"
+      },
+      {
+        "name": "Mesh2Motion animations (fight, shotgun, bat, phone)",
+        "by": "Scott Petrovic and contributors, Quaternius",
+        "licence": "CC0 1.0",
+        "url": "https://github.com/Mesh2Motion/mesh2motion-app"
+      },
+      {
+        "name": "Motion-Matching (inertialized transitions)",
+        "by": "Daniel Holden",
+        "licence": "MIT",
+        "url": "https://github.com/orangeduck/Motion-Matching"
+      },
+      {
+        "name": "TalkingHead (times of a blink)",
+        "by": "Mika Suominen",
+        "licence": "MIT",
+        "url": "https://github.com/met4citizen/TalkingHead"
       }
     ]
   },
@@ -1099,6 +1231,186 @@
         "by": "deleted_user_2104797",
         "licence": "CC0 1.0",
         "url": "https://freesound.org/people/deleted_user_2104797/sounds/164627"
+      },
+      {
+        "name": "The Free Firearm Sound Library (pistol shots, cut by mshaheerz for Ravok)",
+        "by": "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+        "licence": "CC0 1.0",
+        "url": "https://opengameart.org/content/the-free-firearm-sound-library"
+      },
+      {
+        "name": "M9 Reload (cut for Open Target Shooter)",
+        "by": "oneshotofficial",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/people/oneshotofficial/sounds/616758"
+      },
+      {
+        "name": "Car Door",
+        "by": "jackthemurray",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/433585/"
+      },
+      {
+        "name": "Car_Door-open-close.aif",
+        "by": "nmscher",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/86232/"
+      },
+      {
+        "name": "Car Door open and close 2.wav",
+        "by": "NachtmahrTV",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/556691/"
+      },
+      {
+        "name": "Clank Car Crash Collision",
+        "by": "qubodup",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/151624/"
+      },
+      {
+        "name": "S022_Plastic_Impact_Mono.wav",
+        "by": "Pól",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/385940/"
+      },
+      {
+        "name": "Car Crash",
+        "by": "squareal",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/237375/"
+      },
+      {
+        "name": "metal_collision.wav",
+        "by": "RichieMcMullen",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/386798/"
+      },
+      {
+        "name": "Car Crash_EXT.wav",
+        "by": "PauliusI",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/346299/"
+      },
+      {
+        "name": "Car Crash (with Glass)",
+        "by": "magnuswaker",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/592388/"
+      },
+      {
+        "name": "S023_Metal_Rail_Scrape_Mono.wav",
+        "by": "Pól",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/385939/"
+      },
+      {
+        "name": "bottle break.wav",
+        "by": "DeezSoundzTho",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/407431/"
+      },
+      {
+        "name": "Hard Glass Break 2",
+        "by": "ElevatorFan2020",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/861043/"
+      },
+      {
+        "name": "Body fall_01.wav",
+        "by": "deleted_user_2104797",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/346695/"
+      },
+      {
+        "name": "Animal Dog Bark 01.wav",
+        "by": "abhisheky948",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/625498/"
+      },
+      {
+        "name": "Animal Dog Bark 08.wav",
+        "by": "abhisheky948",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/625497/"
+      },
+      {
+        "name": "Dogs bark and howl",
+        "by": "Weak_Hero",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/612856/"
+      },
+      {
+        "name": "Cat Meow1.wav",
+        "by": "steffcaffrey",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/262312/"
+      },
+      {
+        "name": "cat meow II",
+        "by": "tuberatanka",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/110010/"
+      },
+      {
+        "name": "catmeow1",
+        "by": "Yoyodaman234",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/156643/"
+      },
+      {
+        "name": "crow.wav",
+        "by": "nigelcoop",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/75162/"
+      },
+      {
+        "name": "Crows and other birds",
+        "by": "Breviceps",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/515290/"
+      },
+      {
+        "name": "Gull.wav",
+        "by": "nigelcoop",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/73497/"
+      },
+      {
+        "name": "gear select.wav",
+        "by": "greatsoundstube",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/629324/"
+      },
+      {
+        "name": "hammering 2.wav",
+        "by": "cognito perceptu",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/17012/"
+      },
+      {
+        "name": "car horn.wav",
+        "by": "keweldog",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/182474/"
+      },
+      {
+        "name": "Car Horn Honk.wav",
+        "by": "DeVern",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/349922/"
+      },
+      {
+        "name": "Helicopter Loop.flac",
+        "by": "qubodup",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/187678/"
+      },
+      {
+        "name": "15_Tram passing by.wav",
+        "by": "16HPanskaWillheimova_Sara",
+        "licence": "CC0 1.0",
+        "url": "https://freesound.org/s/497560/"
       }
     ]
   }

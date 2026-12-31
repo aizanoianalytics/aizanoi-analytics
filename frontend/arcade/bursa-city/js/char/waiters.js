@@ -1,7 +1,7 @@
 /** Whoever waits: on the platforms for the train, at the kerb for the bus. They get on when it comes, and others get off. */
 import { G, pick, rnd } from '../core/g.js';
 import { railDoors } from '../game/transit/train.js';
-import { platformPoint } from '../game/transit/railway.js';
+import { DWELL, platformPoint } from '../game/transit/railway.js';
 
 const BENCH = ['sit', 'sit', 'sit_talk'];
 const STAND = ['idle', 'idle', 'idle_fold', 'idle_fold', 'phone', 'phone', 'phone'];
@@ -114,14 +114,14 @@ export function lookOut(ped) {
     const nx = Math.cos(st.heading) * out;
     const nz = -Math.sin(st.heading) * out;
     for (const train of G.transit?.rail?.live.values() ?? []) {
-      if (train.state.stop?.station.id !== st.id || train.state.dwell > 12) continue;
+      if (train.state.stop?.station.id !== st.id || train.state.dwell > DWELL - 6) continue;
       // Not everybody wants this line; whoever lets a train go decides again at the next one.
       if (ped.asked !== train) {
         ped.asked = train;
         ped.lets = Math.random() < 0.4;
       }
       if (ped.lets) continue;
-      const point = G.transit.rail.boarding(train, ped.pos, 1.3 * (15 - train.state.dwell))?.point;
+      const point = G.transit.rail.boarding(train, ped.pos, 1.3 * (DWELL - 3 - train.state.dwell))?.point;
       if (!point) continue;
       const dx = point.x - st.x;
       const dz = point.z - st.z;

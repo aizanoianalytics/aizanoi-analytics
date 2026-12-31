@@ -1,4 +1,5 @@
 import { G, clamp } from '../core/g.js';
+import { PARTS, PLACE, occasion } from './occasions.js';
 
 const zones = {
   market: [76, 'market', 'old_market', 'covered_market', 'agora_bazaar', 'fsm'],
@@ -9,14 +10,18 @@ const zones = {
   park: [86, 'park', 'hill', 'stadium_pitch', 'baris_park', 'mihrapli_park', 'hurriyet_park', 'mehmetcik_park'],
   road: [63, 'roundabout', 'north_gate', 'fuel', 'fuel_north'],
 };
+/** The big roads as a string of points; from behind the houses they are one long murmur, from one side. */
+const BIG = 11, SEA = 420;
 const teahouses = ['teahouse', 'cali_tea', 'yaylacik_tea', 'hurriyet_tea'];
 const shops = ['grocer', 'bakery', 'phoneshop', 'mall', 'cali_grocer', 'cali_bakery', 'ucevler_bakery', 'karaman_bakery', 'ihsaniye_kebab'];
 const plants = ['site_a', 'site_b', 'site_c', 'industry', 'garage', 'factory_gate', 'cali_industry', 'cali_garage'];
-// Audible, balanced bed levels (-38 to -31 LUFS in master mix).
 const districts = {
   yard: 0.19, road: 0.22, park: 0.17, field: 0.21, courtyard: 0.16,
   station: 0.20, industry: 0.21, market: 0.31, night: 0.12,
 };
+// All beds together. Somebody who walks hears the city; at the wheel it steps back behind the engine.
+const LIFT = 1.2;
+const PEOPLE = new Set(['market', 'teahouse']);
 // Dual-layer offsets and slight rate detune so looping ambience beds never repeat noticeably.
 const bedLayers = {
   place: [[0.07, 0.984], [0.54, 1.017]],
@@ -49,7 +54,8 @@ export class Ambience {
     this.live = new Map();
     this.clock = 0;
     this.sceneAt = 0;
-    this.detailAt = 4;
+    this.detailAt = 2.5;
+    this.later = [];
   }
 
   hasSample(name) {
@@ -57,6 +63,8 @@ export class Ambience {
   }
 
   bed(key, name, volume, extras = {}) {
+    volume *= LIFT;
+    extras.bus = PEOPLE.has(name) ? 'voices' : 'ambience';
     const fadeSec = extras.fade ?? 1.3;
     let rec = this.live.get(key);
     if (rec?.name !== name) {
@@ -88,8 +96,25 @@ export class Ambience {
     if (changed) rec.volume = volume;
   }
 
+  /** Direction and distance of the next big road, looked up now and then. */
+  sea(p) {
+    if (!this.big) {
+      this.big = [];
+      for (const r of G.world?.roads ?? []) if (r.width >= BIG && !r.tunnel) for (let i = 0; i < r.pts.length; i++) this.big.push(r.pts[i]);
+    }
+    let best = null, d = SEA * SEA;
+    for (const q of this.big) { const e = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (e < d) { d = e; best = q; } }
+    return best && { x: best.x, z: best.z, d: Math.sqrt(d) };
+  }
+
   update(dt, traffic) {
     this.clock += dt;
+    while (this.later.length && this.later[0].when <= this.clock) {
+      const e = this.later.shift();
+      if (e.stop) { e.stop.stop(3); continue; }
+      const v = this.a.play(e.name, { at: e.at, loop: e.name === 'siren', volume: e.volume, priority: 0.5, group: 'ambience', bus: 'ambience', loud: true, attack: e.name === 'siren' ? 2 : undefined });
+      if (e.name === 'siren') { this.later.push({ when: this.clock + 9, stop: v }); this.later.sort((a, b) => a.when - b.when); }
+    }
     const cabin = this.a.inCabin();
     const cabinChanged = this.lastCabin !== undefined && cabin !== this.lastCabin;
     if (!cabinChanged && this.clock < this.sceneAt) return;
@@ -127,7 +152,7 @@ export class Ambience {
     const shopOpen = !car && !!G.shops?.active && !teaIn;
     const indoor = G.covered ? 0.3 : teaIn || shopOpen ? 0.42 : (teaOpen && teaDist < 4.5 && night < 0.5 ? 0.62 : 1);
     const cab = cabin ? 0.34 : indoor;
-    const duck = this.a.ducking ? 0.55 : 1;
+    const duck = this.a.ducking ? 0.5 + 0.5 * (this.a.duckDeep ?? 0) : 1;
     const scale = cab * duck;
     const cut = cabin ? 1050 : indoor < 0.5 ? 2100 : 8800;
     const busy = Math.min(0.14, traffic * 0.011);
@@ -144,7 +169,7 @@ export class Ambience {
     let placeCut = cut;
     if (main === 'market') {
       const dayCurve = hour >= 10 && hour <= 16 ? 1.0 : 0.82;
-      placeVol = (0.295 + 0.14 * crowdFactor) * dayCurve * scale * gainFor('market', 1.65);
+      placeVol = (0.15 + 0.075 * crowdFactor) * dayCurve * scale * gainFor('market', 1.65);
       placeCut = cabin ? 1050 : indoor < 0.5 ? 1800 : 6200;
     } else if (main === 'station') {
       placeVol = (0.22 + busy * 0.35) * scale * gainFor('station', 1.65);
@@ -154,10 +179,10 @@ export class Ambience {
       placeVol = 0.21 * workHours * scale * gainFor('industry', 1.65);
       placeCut = cabin ? 950 : 4600;
     } else if (main === 'field') {
-      placeVol = 0.205 * scale * gainFor('field', 1.55);
+      placeVol = 0.14 * scale * gainFor('field', 1.55);
       placeCut = cabin ? 1050 : 6800;
     } else if (main === 'road') {
-      placeVol = (0.24 + busy * 0.9) * scale * gainFor('road', 1.55);
+      placeVol = (0.2 + busy * 0.74) * scale * gainFor('road', 1.55);
     } else if (realTown && ['yard', 'park', 'courtyard', 'night'].includes(main)) {
       // Distant town traffic hum replaces generic synth noise in quiet districts; volume follows district & time of day.
       placeName = 'road';
@@ -188,7 +213,7 @@ export class Ambience {
     // Steady rain on street (or car roof when inside a closed cabin; never rain_roof on motorbikes or outside views).
     const wet = cabin ? 'rain_roof' : weather === 'drizzle' ? 'rain' : 'rain_heavy';
     const rainCut = cabin ? (this.hasSample('rain_roof') ? 3800 : 1800) : indoor < 0.5 ? 2400 : 7400;
-    this.bed('rain', rain ? wet : null, (weather === 'drizzle' ? 0.22 : 0.34) * (cabin ? 0.78 : indoor) * duck * gainFor(wet, 1.5), { cut: rainCut, fade: bedFade });
+    this.bed('rain', rain ? wet : null, (weather === 'drizzle' ? 0.14 : 0.19) * (cabin ? 0.78 : indoor) * duck * gainFor(wet, 1.5), { cut: rainCut, fade: bedFade });
 
     // Morning & daytime town sparrows (strongest 05:30–10:30, softer afternoon, silent at night or in rain).
     const birdPlace = ['yard', 'park', 'field', 'courtyard', 'market'].includes(area);
@@ -199,10 +224,17 @@ export class Ambience {
 
     // Crickets active May–October in Bursa parks, yards, fields and courtyards at night.
     const cricketPlace = ['park', 'yard', 'field', 'courtyard'].includes(area);
-    this.bed('insects', month >= 5 && month <= 10 && !rain && night > 0.4 && cricketPlace ? 'crickets' : null, 0.195 * night * scale * gainFor('crickets', 1.65), { cut: cabin ? 1000 : indoor < 0.5 ? 2100 : 6800, fade: bedFade });
+    this.bed('insects', month >= 5 && month <= 10 && !rain && night > 0.4 && cricketPlace ? 'crickets' : null, 0.085 * night * scale * gainFor('crickets', 1.65), { cut: cabin ? 1000 : indoor < 0.5 ? 2100 : 6800, fade: bedFade });
 
     // Mosque courtyard şadırvan stone fountain water murmur.
     this.bed('water', area === 'courtyard' && !rain ? 'fountain' : null, 0.142 * scale * gainFor('fountain', 1.75), { cut: cabin ? 900 : 4800, fade: bedFade });
+
+    // The big road behind the houses: a murmur from its side, wider and duller the further off.
+    if (this.clock >= (this.seaAt ?? 0)) { this.seaAt = this.clock + 1.6; this.seaRoad = this.sea(p); }
+    const sea = this.seaRoad;
+    const hum = sea && sea.d > 14 && area !== 'road' ? clamp(1 - sea.d / SEA, 0, 1) ** 1.4 * (rush ? 1.2 : 1) * (1 - 0.55 * night) : 0;
+    const k = sea ? 9 / Math.max(9, sea.d) : 1;
+    this.bed('sea', hum > 0.03 && realTown ? 'road' : null, 0.2 * hum * scale, { at: sea ? { x: p.x + (sea.x - p.x) * k, y: p.y + 10, z: p.z + (sea.z - p.z) * k } : null, near: true, rate: 0.94, cut: (cabin ? 500 : 520 + 2100 * hum) * (indoor < 0.5 ? 0.6 : 1), fade: 1.6 });
 
     const shop = nearest(p, shops);
     this.bed('shop', !car && hour >= 7 && hour <= 22 && (shopOpen || dist(p, shop) < 18) ? 'refrigerator' : null, (shopOpen ? 0.14 : 0.11) * duck, { at: shopOpen ? null : shop });
@@ -216,7 +248,14 @@ export class Ambience {
     const plant = nearest(p, plants);
     const school = G.places?.school;
     const market = nearest(p, zones.market.slice(1));
-    if (area === 'courtyard' && !rain) {
+    const month = (G.sky?.date?.getUTCMonth?.() ?? 5) + 1;
+    const extra = occasion({ h: hour, a: area, month, wet: G.sky?.wet ?? 0, rain, night, car: !!G.player?.vehicle, shop: dist(p, nearest(p, shops)) < 26 }, this.lastExtra, [Math.random() * 0.9, Math.random()]);
+    if (extra) {
+      this.lastExtra = name = extra;
+      const [far, up] = PLACE[extra];
+      const angle = Math.random() * Math.PI * 2;
+      at = { x: p.x + Math.sin(angle) * far, y: (p.y ?? 0) + up, z: p.z + Math.cos(angle) * far };
+    } else if (area === 'courtyard' && !rain) {
       name = night > 0.55 ? null : 'doves';
       const angle = Math.random() * Math.PI * 2;
       at = { x: p.x + Math.sin(angle) * 11, y: (p.y ?? 0) + 4, z: p.z + Math.cos(angle) * 11 };
@@ -244,8 +283,15 @@ export class Ambience {
     }
     if (name && !G.covered) {
       const boost = this.hasSample(name) && ['doves', 'playground'].includes(name) ? 1.45 : 1;
-      this.a.play(name, { at, loop: false, volume: scale * (area === 'industry' ? 0.34 : 0.42) * boost, priority: 0 });
+      const volume = scale * (area === 'industry' ? 0.5 : 0.72) * boost;
+      const parts = PARTS[name];
+      if (parts) {
+        // Spread to the side, along the line that crosses the direction of the sound.
+        const dx = at.x - p.x, dz = at.z - p.z, d = Math.hypot(dx, dz) || 1;
+        for (const [part, wait, loud, aside] of parts) this.later.push({ when: this.clock + wait * (0.85 + Math.random() * 0.3), name: part, at: { x: at.x - dz / d * aside, y: at.y, z: at.z + dx / d * aside }, volume: volume * loud });
+        this.later.sort((a, b) => a.when - b.when);
+      } else this.a.play(name, { at, loop: false, volume, priority: 0, group: 'ambience', bus: 'ambience' });
     }
-    this.detailAt = this.clock + (night > 0.6 ? 19 : 13) + Math.random() * 14;
+    this.detailAt = this.clock + (night > 0.6 ? 7 : 4.5) + Math.random() * 7;
   }
 }

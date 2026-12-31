@@ -1,5 +1,6 @@
 import { G, money } from '../../core/g.js';
 import { climb } from '../climb.js';
+import { courseOf } from '../ghostrules.js';
 import { gap, legal, length, offsetPoints, point, resolve } from './locations.js';
 
 const WAIT = Symbol('wait');
@@ -157,7 +158,7 @@ export class JobRun {
       const now = G.state?.waypoint;
       // A waypoint the player has set or cleared meanwhile stays as it is.
       if (hidden || now?.x !== ours?.x || now?.z !== ours?.z) return;
-      if (before) G.map?.route?.(before.x, before.z);
+      if (before) G.map?.route?.(before.x, before.z, before.name);
       else G.map?.clearRoute?.();
     });
     try {
@@ -300,7 +301,7 @@ export class JobRun {
   }
 
   async trip(from, stops, opts, serve = async () => {}) {
-    const { vehicle = null, speed = 4, dwell = 0, street = true, timed = true, chime = false } = opts;
+    const { vehicle = null, speed = 4, dwell = 0, street = true, timed = true, chime = false, ghost = null } = opts;
     const list = stops.map((entry) => ({ ...entry, p: this.p(entry.at, !!vehicle) }));
     const metres = length([this.p(from, !!vehicle), ...list.map(({ p }) => p)], street);
     const par = metres / speed + dwell * list.length;
@@ -310,6 +311,10 @@ export class JobRun {
     const keep = vehicle && vehicle !== true ? this.tick(() => {
       if (!serving && this.elapsed - since > 1 && G.player.vehicle !== vehicle) this.fail('Stay with the vehicle.');
     }) : () => {};
+    // One's best run goes along (game/ghost.js).
+    const run = ghost ? G.ghostRun?.(courseOf(ghost, list.map(({ p }) => p)), vehicle?.id ?? 'run') : null;
+    const shade = run ? this.own(() => run.stop()) : () => {};
+    const beside = run ? this.tick((dt) => run.tick(dt, vehicle ?? G.player)) : () => {};
     const timeout = timed ? this.tick(() => {
       if (this.elapsed - since > par * 2.6 + 8) this.fail('The shift ran out of time.');
     }) : () => {};
@@ -317,11 +322,13 @@ export class JobRun {
       for (const entry of list) {
         await this.goto(entry.p, { vehicle, r: entry.r ?? (vehicle ? 7 : 3.5), stop: entry.stop, text: entry.text });
         if (chime) G.audio?.ui?.('ok');
+        run?.gate();
         serving = true;
         try { await serve(entry, this.elapsed - since); } finally { serving = false; }
         this.guard();
       }
-    } finally { timeout(); keep(); }
+      if (run?.finish()) G.ui?.notify?.('Your best run so far. Its ghost waits for you.', { title: ghost, seconds: 5 });
+    } finally { timeout(); keep(); beside(); shade(); }
     if (timed) {
       this.par += par;
       this.timed += this.elapsed - since;

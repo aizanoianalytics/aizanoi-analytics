@@ -1,5 +1,6 @@
 import { G, money } from '../core/g.js';
 import { CITY } from '../world/bounds.js';
+import { t } from './words.js';
 
 /** Metres to a pixel of the phone's map. */
 const METRE = 8;
@@ -390,7 +391,8 @@ export class Phone {
         }
         return;
       }
-      const action = keyboard[event.key];
+      // The key that took the call answers it and goes on in it too.
+      const action = keyboard[event.key] ?? (this.activeCall && this.screen === 'call' && G.input?.map?.interact?.includes(event.code) ? 'ok' : '');
       if (!action) return;
       if (action === 'ok' && nav.contains(document.activeElement)) return;
       event.preventDefault();
@@ -516,7 +518,8 @@ export class Phone {
     }
     if (!this.shown && this.calls.length) this.incoming();
 
-    const context = `${this.kerem}:${dateKey()}`;
+    // Whose day it is changes at midnight or with the person: looked up twice a second while the phone is away.
+    const context = this.shown || !this.context || G.frame % 30 === 0 ? `${this.kerem}:${dateKey()}` : this.context;
     if (this.context !== context) {
       const hadContext = !!this.context;
       this.context = context;
@@ -1024,8 +1027,8 @@ export class Phone {
     };
     if (service === 'mechanic' && G.vehicles?.spawn) {
       const bay = (G.state?.garage ?? []).find((g) => g?.car?.id);
-      if (!bay) return void G.ui?.notify?.('No car of yours is standing in a bay.', { title: 'Zafer’s Garage', icon: 'phone', seconds: 3 });
       const at = kerb();
+      if (!bay && at) return void this.fetchLast(at);
       if (!at) return void G.ui?.notify?.('Move closer to a road for vehicle delivery.', { title: 'Zafer’s Garage', icon: 'phone', seconds: 3 });
       const stored = bay.car;
       G.vehicles.clear?.(at.x, at.z, 5, stored.id, at.heading);
@@ -1071,12 +1074,33 @@ export class Phone {
       const at = kerb();
       if (!at) return void G.ui?.notify?.('Step out onto a street so your friend can pull up.', { title: 'Friend', icon: 'phone', seconds: 3 });
       G.vehicles.clear?.(at.x, at.z, 5, 'lineo', at.heading);
-      const v = G.vehicles.spawn('lineo', { ...at, color: '#3b6a8c', owned: true });
+      // The one of the last time goes home, if nobody took it.
+      if (this.lift && !this.lift.gone && !this.lift.driver && this.lift !== G.player.ride) this.lift.remove();
+      const v = this.lift = G.vehicles.spawn('lineo', { ...at, color: '#3b6a8c', owned: true });
       if (v) {
         v.owned = true;
         G.ui?.notify?.('Your friend pulled up at the kerb with the keys in.', { title: 'Lift arrived', icon: 'phone', seconds: 4 });
       }
     }
+  }
+
+  /** Whoever keeps no car in a bay gets the last one he drove, wherever it was left. */
+  fetchLast(at) {
+    const say = (text) => G.ui?.notify?.(text, { title: 'Zafer’s Garage', icon: 'phone', seconds: 4 });
+    const last = G.player.ride;
+    if (!last || last.mission || last.police || last.taxi || last.ambient && last.driver) return void say('Which car? You have not driven one yet.');
+    if (last.wrecked) return void say('That one I can only bring round in a bucket. Find another.');
+    if (last === G.player.vehicle || !last.gone && Math.hypot(last.pos.x - G.player.pos.x, last.pos.z - G.player.pos.z) < 40) return void say('It is standing right there, abi.');
+    if (G.police?.level) return void say('Not with the police behind you. Call again when it is quiet.');
+    const { id, color, plate, upgrades, health, fuelLitres, owned, stolen, livery } = last;
+    if (!last.gone) last.remove();
+    G.vehicles.clear?.(at.x, at.z, 5, id, at.heading);
+    const v = G.vehicles.spawn(id, { ...at, color, plate, livery });
+    if (!v) return;
+    Object.assign(v, { owned, stolen, authorized: true, health, fuelLitres });
+    G.shops?.setVehicleOptions?.(v, { upgrades });
+    G.player.ride = v;
+    say('Zafer left your last car at the kerb.');
   }
 
   renderCalls() {
@@ -1303,6 +1327,7 @@ export class Phone {
         this.button(box, 'Start job', () => this.launch(() => job.start(), 'jobs', 'This job is not available.'));
       } else this.note('Not taking shifts at the moment.', box);
     }
+    for (const job of G.jobs?.later?.() ?? []) this.note(`Open ${job.hours}${job.where ? ` · ${job.where}` : ''}`, this.card(job.title, job.brief));
   }
 
   renderMissions() {
@@ -2071,7 +2096,7 @@ export class Phone {
     const first = (n) => (n.text === 'You' ? 0 : n.text === 'Pin' ? 1 : 2);
     const taken = [];
     for (const n of names.sort((a, b) => first(a) - first(b))) {
-      let text = n.text;
+      let text = t(n.text);
       while (ctx.measureText(text).width > 120) text = `${text.replace(/…$/, '').slice(0, -1).trimEnd()}…`;
       const w = ctx.measureText(text).width;
       const x = Math.max(4, n.x + 7 + w > width - 4 ? n.x - 7 - w : n.x + 7);

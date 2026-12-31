@@ -1,10 +1,16 @@
 /** People who are not the player: orders from missions and police, and lives of their own. */
-import { G, clamp, damp, dampAngle, pick, rnd, wrap } from '../core/g.js';
+import { G, clamp, damp, dampAngle, hash, pick, rnd, wrap } from '../core/g.js';
 import { BARKS } from '../data/barks.js';
 import { Person, doorPoint } from './person.js';
+import { dare, kerbOn, thanks } from '../veh/zebras.js';
+import { avoid } from './steer.js';
+
+const way = { x: 0, z: 0, scale: 1 };
 
 const WALK = 1.35;
 const RUN = 4.3;
+/** What one can do without watching every step. */
+const CALM = { walk: true, beside: true };
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Ped extends Person {
@@ -77,6 +83,32 @@ export class Ped extends Person {
     }
     this.set_({ kind: 'flee', from: { x: at.x, z: at.z }, until: G.time + seconds, way: null });
     if (Math.random() < 0.35) this.bark('scared');
+  }
+
+  /** Down on the spot with the arms over the head; every further bang makes it longer. */
+  duck(from) {
+    const until = G.time + rnd(4.5, 8);
+    if (this.order?.kind === 'duck') return void (this.order.until = until);
+    this.set_({ kind: 'duck', from: { x: from.x, z: from.z }, until, done: () => this.body.loop === 'cower' && this.play('idle', { loop: true, fade: 0.3 }) });
+    if (Math.random() < 0.3) this.bark('scared');
+  }
+  /** The telephone comes up first. */
+  film(at, seconds = rnd(8, 14)) {
+    if (this.body.held || this.body.over) return;
+    this.lookAt({ x: at.x, y: at.y, z: at.z, pos: at });
+    this.set_({ kind: 'film', at, until: G.time + seconds, done: () => {
+      if (this.body.held?.kind === 'phone') this.body.held = null;
+      if (this.body.over === 'phone') this.body.overlay(null);
+    } });
+    this.body.held = { kind: 'phone', hand: 'right', lit: true };
+    this.body.overlay('phone');
+  }
+  /** To somebody who lies there, and down beside him. */
+  help(who) {
+    this.texts = false;
+    if (this.body.held?.kind === 'phone') this.body.held = null;
+    this.body.overlay(null);
+    this.set_({ kind: 'help', who, to: who.pos, until: G.time + rnd(16, 26), stop: 0.8, straight: 7, done: () => this.body.loop === 'kneel' && this.play('idle', { loop: true, fade: 0.5 }) });
   }
 
   /** Whoever stands about in the path of a car takes a few steps to the side when the driver sounds the horn. */
@@ -200,37 +232,30 @@ export class Ped extends Person {
       }
       q = o.way[++o.i];
       d = flat(q, p);
-      if (q.cross && G.nav?.crossing(q) === 'wait') o.waiting = G.time + 1;
+      if (!this.fear) this.atKerb(o, o.way[o.i - 1], q);
     }
-    if (o.waiting && !this.fear) {
-      if (G.time < o.waiting) {
-        this.want = 0;
-        return false;
-      }
-      o.waiting = G.nav?.crossing(q) === 'wait' ? G.time + 1 : 0;
-      if (o.waiting) return false;
-    }
+    if (o.kerb && !this.fear) {
+      if (!this.looksOut(o, q)) return false;
+    } else if (o.haste && G.time > o.haste) o.haste = 0;
+    if (o.haste) speed = Math.max(speed, this.speed > 2 ? 3 : 1.9);
     let dx = (q.x - p.x) / (d || 1);
     let dz = (q.z - p.z) / (d || 1);
-    // Pass others on the right.
-    for (const other of this.near ?? []) {
-      const ox = other.pos.x - p.x;
-      const oz = other.pos.z - p.z;
-      const r = Math.hypot(ox, oz);
-      if (other.gone || r > 1.5 || r < 1e-3 || other.vehicle) continue;
-      const ahead = (ox * dx + oz * dz) / r;
-      const k = (1.5 - r) * 0.9;
-      dx -= (ox / r) * k * (ahead > 0 ? 0.6 : 0.3);
-      dz -= (oz / r) * k * (ahead > 0 ? 0.6 : 0.3);
-      if (ahead > 0.3) {
-        dx -= (oz / r) * k * 0.7;
-        dz += (ox / r) * k * 0.7;
-      }
+    let pace = 1;
+    // Along a wall there is one way only.
+    if (this.touch || this.bumped) this.tight = G.time + 0.8;
+    if (this.near?.length && !(G.time < this.tight)) {
+      const me = (this.walks ??= { x: 0, z: 0, side: 0, until: 0 });
+      me.x = p.x;
+      me.z = p.z;
+      avoid(me, dx, dz, speed, this.near, G.time, way);
+      ({ x: dx, z: dz, scale: pace } = way);
     }
     const want = Math.atan2(dx, dz);
     const turn = Math.abs(wrap(want - this.heading));
-    this.heading = dampAngle(this.heading, want, speed > 2.5 ? 9 : 6, dt);
-    this.want = speed * (turn > 1.2 ? 0.25 : 1) * (last && d < 1.2 ? clamp(d / 1.2, 0.45, 1) : 1);
+    // One turns in an arc, not on the heel.
+    if (speed > 2.5) this.heading = dampAngle(this.heading, want, 9, dt);
+    else this.heading += clamp(wrap(want - this.heading) * 6, -3.3, 3.3) * dt;
+    this.want = speed * pace * (turn > 1.2 ? 0.25 : 1) * (last && d < 1.2 ? clamp(d / 1.2, 0.45, 1) : 1);
     // Nobody strolls over the edge of a platform.
     if (this.ambient && !this.boards && p.y - G.world.terrain(p.x, p.z) > 0.7 && G.world.height(p.x + Math.sin(this.heading) * 0.45, p.z + Math.cos(this.heading) * 0.45, p.y + 0.6) < p.y - 0.65) this.want = this.speed = 0;
     // Stuck behind something: look for another way.
@@ -251,9 +276,10 @@ export class Ped extends Person {
       o.tries = (o.tries ?? 0) + 1;
       if (o.tries > 3) {
         const n = o.way[o.i];
-        if (flat(p, G.camera.position) > 35) this.pos.set(n.x, G.world.height(n.x, n.z, n.y ?? p.y + 1), n.z);
+        if (o.tries < 7 && flat(p, G.camera.position) > 35) this.pos.set(n.x, G.world.height(n.x, n.z, n.y ?? p.y + 1), n.z);
         else if (o.tries > (this.ambient ? 4 : 7)) {
           // A goal behind a wall the map does not know about: not again for a while.
+          if (o.tries > 6) this.idler = true;
           this.avoid = { x: o.to.x, z: o.to.z, until: G.time + 90 };
           return true;
         }
@@ -261,6 +287,73 @@ export class Ped extends Person {
       this.heading += rnd(-1.2, 1.2);
     }
     return false;
+  }
+
+  /** Between two points of the way there may lie a zebra, with or without a light, or simply the street. */
+  atKerb(o, from, q) {
+    const { nav } = G;
+    // Whoever is on the carriageway already gets off it.
+    if (!nav || G.world.surface(this.pos.x, this.pos.z) === 0) return void (o.kerb = null);
+    if (flat(this.pos, G.camera.position) > 110) return void (o.kerb = q.cross && nav?.crossing(q) === 'wait' ? { since: G.time, light: true, next: G.time + 1 } : null);
+    if (q.cross) {
+      if (nav.crossing(q)) return void (o.kerb = nav.crossing(q) === 'wait' ? { since: G.time, light: true, next: G.time + 1 } : null);
+      // The first of the two points is the near kerb.
+      if (!from?.cross) return;
+      let best = null;
+      let bd = 14 * 14;
+      for (const c of nav.cross) {
+        const d = (c.x - this.pos.x) ** 2 + (c.z - this.pos.z) ** 2;
+        if (d < bd) [best, bd] = [c, d];
+      }
+      if (best) o.kerb = { since: G.time, c: best, next: G.time + rnd(0.15, 0.6) };
+      return;
+    }
+    const c = !this.boards && (q.y ?? this.pos.y) - this.pos.y < 0.7 && kerbOn(this.pos, q);
+    if (c) o.kerb = { since: G.time, c, next: G.time + rnd(0.2, 0.7), off: c.off };
+  }
+
+  /** Stands at the kerb, looks both ways, and goes when it is safe. True: goes on. */
+  looksOut(o, q) {
+    const k = o.kerb;
+    // Up to the kerb first.
+    if (k.off > 0.9 && !k.there) {
+      if (k.c && Math.abs((this.pos.x - k.c.x) * -k.c.tz + (this.pos.z - k.c.z) * k.c.tx) > k.c.road.width / 2 + 0.95) return true;
+      k.there = true;
+      k.since = G.time;
+    }
+    this.crosses = k.c ?? null;
+    if (G.time < k.next) {
+      this.want = 0;
+      return false;
+    }
+    if (k.light) {
+      k.next = G.time + 0.6;
+      // No car far and wide: half of them do not wait for the little green man.
+      const bold = !this.lead && hash(this.uid * 41) < 0.5 && G.time - k.since > 3.5;
+      if (G.nav?.crossing(q) === 'wait' && !(bold && this.clearRoad(q))) {
+        this.want = 0;
+        return false;
+      }
+    } else if (!dare(k.c, G.time - k.since, 1.5 * this.pace)) {
+      k.next = G.time + 0.25;
+      this.want = 0;
+      // Left, right, left again.
+      const side = Math.sin((G.time - k.since) * 1.7 + this.uid) > 0 ? 1 : -1;
+      this.watch = { x: this.pos.x + k.c.tx * 9 * side, y: this.pos.y, z: this.pos.z + k.c.tz * 9 * side };
+      this.watchUntil = G.time + 0.6;
+      return false;
+    }
+    if (k.c && G.time - k.since > 1.2 && thanks(this) && !this.body.over && G.vehicles.list.some((v) => v.pilot?.gives === k.c)) void this.play('wave', { loop: false, full: false });
+    o.kerb = null;
+    this.crosses = null;
+    // Across the open street one does not dawdle.
+    o.haste = G.time + (k.c ? k.c.road.width / 1.7 : 4);
+    return true;
+  }
+
+  clearRoad(q) {
+    const c = kerbOn(this.pos, q);
+    return !c || dare(c, 0, 1.3);
   }
 
   /** The way with the shorter turn round a car that stands in it, or null if it does not. */
@@ -314,6 +407,27 @@ export class Ped extends Person {
     return best && [...best.points, ...rest.slice(n)];
   }
 
+  /** Nobody stands in anybody else: whoever waits at the same kerb makes room. */
+  spread(dt) {
+    let x = 0;
+    let z = 0;
+    for (const o of this.near) {
+      if (o.gone || o.seated || o.vehicle || o.isPlayer) continue;
+      const dx = this.pos.x - o.pos.x;
+      const dz = this.pos.z - o.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 0.56) continue;
+      x += d > 1e-3 ? dx / d : Math.sin(this.uid);
+      z += d > 1e-3 ? dz / d : Math.cos(this.uid);
+    }
+    if (!x && !z) return;
+    const d = Math.hypot(x, z);
+    const to = { x: this.pos.x + (x / d) * 0.4, z: this.pos.z + (z / d) * 0.4 };
+    // Off the kerb into the traffic is no room.
+    if (d < 0.1 || (G.world.surface(to.x, to.z) === 0 && G.world.surface(this.pos.x, this.pos.z) !== 0)) return;
+    this.move((x / d) * 0.32, (z / d) * 0.32, dt);
+  }
+
   free(to) {
     const d = flat(to, this.pos);
     if (d < 0.3) return true;
@@ -326,6 +440,8 @@ export class Ped extends Person {
     const o = this.order;
     this.want = 0;
     if (this.state !== 'foot' || this.health <= 0) return;
+    // Startled by a car, or on the way out of its path.
+    if (this.leap || G.time < (this.held ?? 0)) return;
     switch (o?.kind) {
       case 'walk':
         if (this.go(o, dt, o.speed)) {
@@ -381,9 +497,38 @@ export class Ped extends Person {
         }
         break;
       }
+      case 'duck':
+        // Down where he stands, until it has been quiet for a while; then away.
+        this.fear = 1;
+        if (this.body.loop !== 'cower') void this.play('cower', { loop: true, fade: 0.18 });
+        if (G.time > o.until) this.flee(o.from, rnd(5, 9));
+        break;
+      case 'film':
+        this.face(o.at.x, o.at.z, dt, 5);
+        if (G.time > o.until) this.set_(null);
+        break;
+      case 'help':
+        if (o.who.gone || o.who.vehicle || G.time > o.until) this.set_(null);
+        else if (!o.there) {
+          o.to = o.who.pos;
+          if (this.go(o, dt, RUN * 0.8) || flat(this.pos, o.to) < 0.95) o.there = G.time;
+        } else {
+          this.face(o.who.pos.x, o.who.pos.z, dt, 7);
+          if (this.body.loop !== 'kneel') void this.play('kneel', { loop: true, fade: 0.3 });
+        }
+        break;
+      case 'beside':
+        G.peds.street.beside(this, o, dt);
+        break;
+      case 'yield':
+        // Hands up in front of a gun until it has been gone for a while.
+        this.face(o.target.pos.x, o.target.pos.z, dt, 7);
+        if (G.time > o.until) this.flee(o.target, rnd(6, 10));
+        break;
       case 'fight':
         if (!o.target || o.target.health <= 0 || o.target.gone) this.order = null;
-        else this.face(o.target.pos.x, o.target.pos.z, dt, 9);
+        // Once the blow is on its way its direction stands.
+        else if (!o.held) this.face(o.target.pos.x, o.target.pos.z, dt, 9);
         break;
       default:
         this.life?.(dt);
@@ -400,22 +545,62 @@ export class Ped extends Person {
     return 0;
   }
 
-  update(dt) {
+  /**
+   * How many frames one step of thinking serves. Whoever is far off thinks, steers and feels the walls in every second or
+   * third frame, for the time since; the way he goes he goes in all of them. Whom nobody sees stands still in between.
+   */
+  calm() {
+    const { body } = this;
+    const d = body.distance;
+    if (!(d > 12) || this.beware === G.frame || !this.ambient || this.state !== 'foot' || !this.onGround || this.vehicle || this.busy || this.leap || this.fear || this.health <= 0 ||
+      this.over || G.time < (this.held ?? 0) || (this.order && !CALM[this.order.kind])) return 1;
+    // On the carriageway and at the kerb one keeps one's eyes open, and so does whoever goes along.
+    const way = this.lead?.order ?? this.order;
+    if (way?.kerb || way?.haste) return 1;
+    return !body.shown ? 6 : d > 40 ? 3 : d > 18 ? 2 : 1;
+  }
+
+  update(frame) {
+    const after = this.calm();
+    if (after > 1 && (G.frame + this.uid) % after) {
+      // Never more than a twentieth of a second at once, a tenth out of sight: on a slow machine that is every frame again.
+      if (after === 6) {
+        if (this.owed + frame * 2 < 0.101 && !this.body.appears(this.pos)) {
+          this.owed += frame;
+          this.behind += frame;
+          return;
+        }
+      } else if (this.owed + frame * 2 < 0.0505) {
+        this.owed += frame;
+        if (this.speed && !this.seated) {
+          const v = this.speed * frame;
+          this.pos.x += Math.sin(this.heading) * v;
+          this.pos.z += Math.cos(this.heading) * v;
+        }
+        return this.draw(frame);
+      }
+    }
+    const dt = frame + this.owed;
+    // The part of it he has not walked yet, either.
+    frame += this.behind;
+    this.owed = this.behind = 0;
     this.tick(dt);
     if (this.gone) return;
     if (this.vehicle) {
       // Somebody who follows gets out with the one followed.
       const o = this.order;
       if (o?.kind === 'follow' && !o.target.vehicle && Math.abs(this.vehicle.speed) < 1) this.leave();
-      return this.draw(dt);
+      return this.draw(frame);
     }
     this.act(dt);
     if (this.gone) return;
+    const { body } = this;
+    body.stance = this.order?.kind === 'fight' && !body.held ? 'guard' : null;
     if (this.state === 'foot') {
       const far = flat(this.pos, G.camera.position) > 70;
       // Far away nobody minds the walls: whoever strayed behind one is put back in the street before it shows.
       if (this.ambient && !this.seated && this.pos.y < 300 && (G.frame + this.uid) % (far ? 40 : 90) === 0) {
-        const out = G.world.solid.outside(this.pos.x, this.pos.z, this.pos.y + 0.3);
+        const out = G.world.built(this.pos.x, this.pos.z) && G.world.solid.outside(this.pos.x, this.pos.z, this.pos.y + 0.3);
         if (out) {
           this.pos.set(out.x, G.world.height(out.x, out.z, this.pos.y + 0.6), out.z);
           if (this.order) this.order.way = null;
@@ -424,10 +609,19 @@ export class Ped extends Person {
       this.speed = damp(this.speed, this.want, this.want > this.speed ? 5 : 9, dt);
       if (this.speed < 0.03) this.speed = 0;
       if (!this.seated && (this.speed || !this.onGround || (G.frame + this.uid) % 20 === 0))
-        this.real = this.move(Math.sin(this.heading) * this.speed, Math.cos(this.heading) * this.speed, dt, far);
+        this.real = this.move(Math.sin(this.heading) * this.speed, Math.cos(this.heading) * this.speed, frame, far, dt);
       else this.real = 0;
+      // Against a wall or a car the feet do not go on walking on the spot.
+      if (this.speed > 0.4 && this.real < this.speed * 0.55 && !this.seated) this.speed = damp(this.speed, this.real + 0.2, 12, dt);
+      if (!this.speed && !far && this.near?.length && !this.seated && this.order?.kind !== 'fight') this.spread(dt);
       // The steps of whoever passes close by, never at the cost of another sound.
       if (this.speed && !G.player?.vehicle && flat(this.pos, G.camera.position) < 13) this.steps(dt, 0.4, 0.5);
+      // A glance at whoever comes close.
+      const me = G.player;
+      if (this.ambient && !this.watch && !this.fear && me && !me.vehicle && (G.frame + this.uid) % 50 === 0 && Math.random() < G.peds.street.interest(me) && flat(this.pos, me.pos) < 6.5 && Math.abs(wrap(Math.atan2(me.pos.x - this.pos.x, me.pos.z - this.pos.z) - this.heading)) < 1.2) {
+        this.watch = me;
+        this.watchUntil = G.time + rnd(0.9, 2.4);
+      }
       const w = this.watch;
       if (w && G.time < this.watchUntil) {
         this.body.look = w;
@@ -438,6 +632,6 @@ export class Ped extends Person {
       if (talk && !this.body.over) this.body.overlay('talk');
       else if (!talk && this.body.over === 'talk') this.body.overlay(null);
     }
-    this.draw(dt);
+    this.draw(frame);
   }
 }

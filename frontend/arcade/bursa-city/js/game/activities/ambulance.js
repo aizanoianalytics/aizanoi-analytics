@@ -1,5 +1,5 @@
 import { G } from '../../core/g.js';
-import { chapter, isKerem } from './locations.js';
+import { isKerem } from './locations.js';
 
 const calls = [
   { at: 'park', text: 'A dizzy patient at the park entrance.', name: 'Füsun', model: 'f_old', line: 'I stood up much too fast, that’s all.' },
@@ -8,7 +8,7 @@ const calls = [
 
 export default {
   id: 'ambulance', title: 'Clear the Way', place: 'hospital', brief: 'Respond to two calls and transport the patients safely.',
-  unlock: () => isKerem() && chapter(2),
+  unlock: () => isKerem(),
   async run(a) {
     const start = a.place('hospital', true);
     const v = a.car('ambulans', start);

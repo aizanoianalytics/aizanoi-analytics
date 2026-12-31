@@ -1131,7 +1131,7 @@ export class Nav {
     let cross = 0;
     for (;;) {
       if (cx < wx0 || cx >= wx1 || cz < wz0 || cz >= wz1) return -1;
-      const s = surf[(cz - wz0) * sw + (cx - wx0)];
+      const s = surf ? surf[(cz - wz0) * sw + (cx - wx0)] : w.blocks.get(cx - wx0, cz - wz0);
       if (COST[s] < 0) return -1;
       if (s === SURF.asphalt) {
         const id = this.crossCells.get((cx + 4000) * 8192 + (cz + 4000));
@@ -1704,9 +1704,13 @@ export class Nav {
    * way there, that is no great detour and crosses no main road but at a crossing. Null if this try finds none.
    */
   errand(x, z, rng = Math.random, y) {
-    const deck = this.deck({ x, z, y });
     const to = this.ringPoint(x, z, 20, 90, rng);
-    const way = to && this.path({ x, z, y: deck ? y : undefined }, to);
+    return to && this.wayTo({ x, z, y }, to) ? to : null;
+  }
+  /** The way from one point to another if it is a decent one: no great detour, over a main road at crossings only. */
+  wayTo({ x, y, z }, to) {
+    const deck = this.deck({ x, z, y });
+    const way = this.path({ x, z, y: deck ? y : undefined }, to);
     if (!way) return null;
     let [left, open, px, pz] = [2.4 * Math.hypot(to.x - x, to.z - z) + (deck ? 160 : 0), 24, x, z];
     for (const q of way) {
@@ -1720,7 +1724,7 @@ export class Nav {
       }
       [px, pz] = [q.x, q.z];
     }
-    return to;
+    return way;
   }
 
   /** A few metres of pavement between a wall and a main road, with no way out on foot. */

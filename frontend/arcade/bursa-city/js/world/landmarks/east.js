@@ -17,7 +17,7 @@ let clockUpdater = null;
 
 export function treeClear(world, x, z, r = 5.5) {
   for (const t of world.trees ?? []) {
-    if (Math.hypot(x - t[0], z - t[1]) < r) return false;
+    if (Math.abs(x - t[0]) < r && Math.hypot(x - t[0], z - t[1]) < r) return false;
   }
   return true;
 }
@@ -448,7 +448,8 @@ function buildSaatKulesi(world, mats, signMat, uv, parent) {
   let lastHour = -1;
   const syncHands = () => {
     const hr = G.sky?.hour ?? 12;
-    if (hr === lastHour) return;
+    // Half a degree of the minute hand is the least one can see.
+    if (Math.abs(hr - lastHour) < 1 / 720) return;
     lastHour = hr;
     const hAng = -((hr % 12) / 12) * Math.PI * 2;
     const mAng = -((hr % 1) * Math.PI * 2);

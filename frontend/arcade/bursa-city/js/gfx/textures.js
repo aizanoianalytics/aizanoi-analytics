@@ -13,7 +13,7 @@ export const GROUND = [
 export const LAYER = Object.fromEntries(GROUND.map((g, i) => [g[0], i]));
 
 export async function loadTextures(progress = () => {}) {
-  const size = G.settings.quality === 'low' ? 256 : 512;
+  const size = /low/.test(G.settings.quality) ? 256 : 512;
   const T = (G.tex = { metres: GROUND.map((g) => g[1]) });
   const index = await fetch(new URL('index.json', dir))
     .then((r) => (r.ok ? r.json() : null))
@@ -28,10 +28,10 @@ export async function loadTextures(progress = () => {}) {
     return t;
   };
   [T.facadeA, T.facadeB, T.groundA, T.groundB] = await Promise.all([
-    load('facade_a', { srgb: true, cols: cols.facade, count: 32 }, () => plainFacade(0)),
-    load('facade_b', { cols: cols.facade, count: 32 }, () => plainFacade(1)),
+    load('facade_a', { srgb: true, cols: cols.facade, count: 32, pack: true }, () => plainFacade(0)),
+    load('facade_b', { cols: cols.facade, count: 32, pack: { split: true } }, () => plainFacade(1)),
     load('ground_a', { srgb: true, cols: cols.ground, count: 14 }, () => plainGround(0)),
-    load('ground_b', { cols: cols.ground, count: 14 }, () => plainGround(1)),
+    load('ground_b', { cols: cols.ground, count: 14, pack: { split: true } }, () => plainGround(1)),
   ]);
   T.has = !!index;
 }

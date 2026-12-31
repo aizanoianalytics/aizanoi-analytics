@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-// Bursa City is an owner-supplied packed release: the game is not edited here,
-// so these checks cover the serving and discovery contract around the folder,
-// not its internals (the supplier's own suite covers gameplay).
+// Bursa City came in as a packed release and is developed here since then. These
+// checks cover the serving and discovery contract around the folder; the rules of
+// play have tests of their own in tests/bursa-city-*.test.mjs.
 const ROUTE = 'frontend/arcade/bursa-city';
 const read = (file) => readFileSync(file, 'utf8');
 const files = (dir) =>

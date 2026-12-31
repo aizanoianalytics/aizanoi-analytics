@@ -6,6 +6,7 @@
 @import url('mini-penalties.css');
 @import url('mini-arcade.css');
 @import url('mini-okey.css');
+@import url('ease.css');
 
 html,
 body {
@@ -17,6 +18,16 @@ body {
   font: 16px/1.4 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   overscroll-behavior: none;
   touch-action: none;
+  /* phones blow up small print by themselves, and flash whatever is tapped */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+html {
+  /* the page stands still under Safari's sliding address bar */
+  position: fixed;
+  inset: 0;
 }
 #view {
   position: fixed;
@@ -67,37 +78,4 @@ body {
 .ready #boot {
   opacity: 0;
   pointer-events: none;
-}
-
-/* on-screen controls */
-.touch { position: fixed; inset: 0; z-index: 3; pointer-events: none; user-select: none; -webkit-user-select: none; }
-.touch[hidden] { display: none; }
-.touch-look { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
-.touch-zone { position: absolute; left: 0; bottom: 0; width: 42vw; height: 62vh; pointer-events: auto; touch-action: none; }
-.touch-ring { position: absolute; left: 0; top: 0; width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 45%); background: rgb(16 24 32 / 25%); opacity: 0; }
-.touch-ring.on { opacity: 1; }
-.touch-knob { position: absolute; left: 36px; top: 36px; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 255 255 / 60%); }
-.touch-keys { position: absolute; right: 0; bottom: 0; width: 270px; height: 270px; }
-.touch-btn { position: absolute; width: 68px; height: 68px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 55%); background: rgb(16 24 32 / 45%); color: #fff; font: 600 14px/1 inherit; pointer-events: auto; touch-action: none; }
-.touch-btn.on { background: rgb(79 163 107 / 75%); }
-.touch-a { right: 22px; bottom: 34px; width: 88px; height: 88px; }
-.touch-b { right: 126px; bottom: 26px; }
-.touch-c { right: 118px; bottom: 112px; }
-.touch-d { right: 30px; bottom: 142px; }
-.touch-e { right: 104px; bottom: 192px; }
-.touch-f { right: 196px; bottom: 66px; }
-.touch-g, .touch-h { width: 50px; height: 50px; font-size: 11px; }
-.touch-g { right: 200px; bottom: 146px; }
-.touch-h { right: 38px; bottom: 214px; }
-.touch-top { position: absolute; right: 12px; top: clamp(80px, 14vh, 122px); display: flex; gap: 8px; }
-.touch-small { position: static; width: 58px; height: 44px; border-radius: 10px; font-size: 13px; }
-/* The buttons take the right corner: place and speed move over the map, words keep to the middle. */
-body:has(.touch:not([hidden])) .bc-hud-drive { grid-area: 2 / 1; align-items: flex-start; }
-body:has(.touch:not([hidden])) .bc-hud-drive > * { text-align: left; }
-body:has(.touch:not([hidden])) .bc-hud-captions { padding-right: 48px; }
-body:has(.touch:not([hidden])) .bc-hud-help { -webkit-line-clamp: 4; }
-body:has(.touch:not([hidden])) .bc-hud-choice button { min-height: 40px; }
-@media (orientation: portrait) {
-  body:has(.touch:not([hidden])) .bc-hud-drive { grid-area: drive; align-items: flex-end; transform: translateY(-270px); }
-  body:has(.touch:not([hidden])) .bc-hud-captions { padding-right: 0; margin-bottom: 116px; }
 }
