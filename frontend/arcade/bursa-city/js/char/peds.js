@@ -352,6 +352,7 @@ export class Peds {
     const spots = need > 0 ? G.nav.spawns(eye.x, eye.z, lo, far ? TURN - 4 : slow ? 78 : 112, need, Math.random) : [];
     for (const p of spots) {
       if (!first && Math.random() < 0.35 && G.sky.hour > 6 && G.sky.hour < 23.5 && this.street.emerge(eye.x, eye.z, 14, 70)) continue;
+      if (G.match?.inside(p)) continue;
       if ((!first && this.sees(p)) || this.throng(p) || G.nav.pocket(p.x, p.z)) {
         if (!first && G.sky.hour > 6 && G.sky.hour < 23.5) this.street.emerge(eye.x, eye.z, 14, 80);
         continue;

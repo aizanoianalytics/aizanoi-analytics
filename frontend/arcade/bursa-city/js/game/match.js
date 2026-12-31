@@ -32,6 +32,11 @@ export class MatchNight {
     return !!this.phase && !!this.at && dist2(pos.x, pos.z, this.at.cx, this.at.cz) < FAN_AREA * FAN_AREA;
   }
 
+  /** On the grass while they play: nobody's place. */
+  inside(p) {
+    return this.phase === 'play' && dist2(p.x, p.z, this.at.cx, this.at.cz) < 66 * 66;
+  }
+
   // ---- the stands ---------------------------------------------------------------------------------------------------
   /** Five thousand of them in one draw call, small in number of corners, each with a mind of its own when to jump. */
   build() {
@@ -256,7 +261,7 @@ transformed.x += sin(uBeat * 1.7 + instanceMatrix[3].x * .06) * .05 * position.y
         this.halo.material.opacity = 0.75 * clamp(sky.night, 0, 1) * clamp((d - 190) / 260, 0, 1);
       }
       if (this.at && (this.gate || near)) this.shut((now === 'play' || now === 'break') && (this.gate?.mesh.visible || d > 104));
-      if (now === 'play' && d > 50 && near) for (const q of G.peds.crowd) if (!q.gone && !q.scene && dist2(q.pos.x, q.pos.z, this.at.cx, this.at.cz) < 46 * 46 && Math.abs(q.pos.y - this.at.y0) < 3) q.remove();
+      if (now === 'play' && d > 50 && near) for (const q of G.peds.crowd) if (!q.gone && !q.scene && this.inside(q.pos)) q.remove();
       if (now !== this.phase) this.turn(this.phase, now, d);
       this.phase = now;
       if (now === 'play' || now === 'after') {
