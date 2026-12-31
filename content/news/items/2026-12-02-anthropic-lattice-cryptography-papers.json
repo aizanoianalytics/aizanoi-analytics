@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-02-anthropic-lattice-cryptography-papers",
+  "title": "Anthropic publishes a theoretical attack on post-quantum encryption and urges calm",
+  "summary": "Anthropic released four papers describing an algorithm that, in theory, solves some of the lattice problems behind ML-KEM and ML-DSA, two standards designed to resist quantum computers. The company said it tested whether the method extends to key sizes used in practice and it does not, so deployed systems are not at risk, and it briefed outside cryptographers and the US government first. One expert said breaking the standards would still need a galaxy-sized machine.",
+  "category": "ai",
+  "priority": 82,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "Al Jazeera",
+      "url": "https://www.aljazeera.com/economy/2026/12/1/anthropic-unveils-algorithm-that-could-theoretically-break-post-quantum-enc",
+      "publishedAt": "2026-12-01T12:00:00Z"
+    },
+    {
+      "publisher": "DW",
+      "url": "https://www.dw.com/en/anthropic-s-models-uncover-potential-cybersecurity-weakness/a-80102685",
+      "publishedAt": "2026-12-01T10:00:00Z"
+    },
+    {
+      "publisher": "Euronews",
+      "url": "https://www.euronews.com/2026/12/01/anthropics-claude-finds-theoretical-way-to-crack-complex-data-encryption",
+      "publishedAt": "2026-12-01T09:10:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-02T05:00:00Z",
+  "updatedAt": "2026-12-02T05:00:00Z",
+  "retrievedAt": "2026-12-02T04:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}

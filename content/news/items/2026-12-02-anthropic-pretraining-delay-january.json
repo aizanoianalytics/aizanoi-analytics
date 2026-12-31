@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-02-anthropic-pretraining-delay-january",
+  "title": "Anthropic pushes pretraining of its next frontier model into January",
+  "summary": "Anthropic has moved the start of pretraining for its next model from November to January 2027 at the earliest, a delay of at least six weeks, citing work on protecting model weights and improving alignment. Chief executive Dario Amodei said the decision followed no incident and will be extended if progress falls short. He also proposed a 60 to 90 day pause before a frontier model helps train its successor, and said the company will trial 14 days.",
+  "category": "ai",
+  "priority": 66,
+  "tags": [],
+  "sources": [
+    {
+      "publisher": "AP",
+      "url": "https://apnews.com/article/anthropic-amodei-ai-slowdown-ef0593546fb705014b86591e35887f81",
+      "publishedAt": "2026-12-01T00:30:00Z"
+    },
+    {
+      "publisher": "Ars Technica",
+      "url": "https://arstechnica.com/ai/2026/11/anthropic-delays-ai-model-training-to-address-safety-self-improvement-concerns/",
+      "publishedAt": "2026-11-30T17:00:00Z"
+    },
+    {
+      "publisher": "VentureBeat",
+      "url": "https://venturebeat.com/security/anthropic-ceo-says-next-major-ai-model-will-be-delayed-for-6-weeks-to-improve-safety-what-does-it-mean-for-customers",
+      "publishedAt": "2026-11-30T19:13:00Z"
+    }
+  ],
+  "kind": "daily",
+  "publishedAt": "2026-12-02T05:00:00Z",
+  "updatedAt": "2026-12-02T05:00:00Z",
+  "retrievedAt": "2026-12-02T04:55:00Z",
+  "author": {
+    "name": "News Desk"
+  },
+  "editor": {
+    "name": "Editorial Desk"
+  },
+  "image": null,
+  "corrections": []
+}
