@@ -138,11 +138,13 @@ export class RoadFleet {
     if (!n || n.d > 40) return null;
     const a = this.serial++;
     const side = n.road.oneway ? 1 : a % 2 ? -1 : 1;
-    for (const offset of [-95, -65, 90, 65, -35, 35]) {
+    for (const offset of [-95, -65, 90, 65, -35, 35, -140, 140, -190]) {
       const s = clamp(n.s + offset * (a % 2 ? -1 : 1), 9, n.road.length - 9);
       const p = laneAt({ road: n.road, s, side });
       const d = dist(p, focus);
       if (d < 19 || d > NEAR || !inCity(p.x, p.z, 8)) continue;
+      // Not out of thin air before the player's eyes: it comes round the corner, or a little later.
+      if (G.traffic?.origin && d < 210 && G.traffic.seen(G.camera.position, { x: p.x, y: this.world.height(p.x, p.z), z: p.z })) continue;
       const rec = this.newCar(kind, p, kind === 'minibus' ? { color: '#f1f0e7', livery: LIVERY.minibus, board: a % 2 ? 2 : 9 } : { board: 12 });
       if (!rec) continue;
       this.drive(rec, { roam: true }, 'roam');

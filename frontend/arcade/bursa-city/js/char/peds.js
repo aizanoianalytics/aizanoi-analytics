@@ -351,7 +351,7 @@ export class Peds {
         if (!first && G.sky.hour > 6 && G.sky.hour < 23.5) this.street.emerge(eye.x, eye.z, 14, 80);
         continue;
       }
-      if (Math.random() < 0.09 && G.world.surface(p.x, p.z) !== 0) this.group(p);
+      if (Math.random() < 0.13 && G.world.surface(p.x, p.z) !== 0) this.group(p);
       else {
         const ped = this.person(p.x, p.z, p.y);
         this.street.begin(ped);
