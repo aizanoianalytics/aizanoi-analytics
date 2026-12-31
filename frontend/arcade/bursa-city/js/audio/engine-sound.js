@@ -382,7 +382,7 @@ export class Engines {
     this.near = cars.filter(({ d }) => d < 48).length;
     const list = cars.filter(({ v }) => v.engine?.on || (v.siren && v.pos))
       .sort((a, b) => a.d - b.d + (this.live.has(b.v) ? 3 : 0) - (this.live.has(a.v) ? 3 : 0)).slice(0, 6);
-    if (own?.pos) list.unshift({ v: own, d: 0 });
+    if (own?.pos && !own.aircraft) list.unshift({ v: own, d: 0 });
     const keep = new Set(list.map(({ v }) => v));
     const stop = (r) => {
       r.engine?.stop(0.15);

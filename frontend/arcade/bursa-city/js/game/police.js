@@ -649,7 +649,8 @@ export class Police {
 
   enforce(p, at) {
     const v = p.vehicle;
-    if (v && G.world?.nearestRoad) {
+    if (v?.aircraft) this.traffic = null;
+    else if (v && G.world?.nearestRoad) {
       const n = G.world.nearestRoad(at.x, at.z);
       const prev = this.traffic;
       this.traffic = n && { n, at: { x: at.x, z: at.z }, v };

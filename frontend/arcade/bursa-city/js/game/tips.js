@@ -94,7 +94,7 @@ export function installTips() {
         return;
       }
       const other = G.ui.helping;
-      if (G.cam.still || G.phone.shown || G.shops.active || G.police.booking || G.player.health <= 0 || G.activities?.active || (other && other !== mine)) return;
+      if (G.cam.still || G.air?.flying || G.phone.shown || G.shops.active || G.police.booking || G.player.health <= 0 || G.activities?.active || (other && other !== mine)) return;
       const story = !!G.missions?.active;
       if (tip && ((story && !tip.early) || (!tip.when() && !tip.ok(start)))) tip = null; // its moment has passed: some other time
       if (!tip) {

@@ -418,6 +418,8 @@ export class Body {
       // A pistol nobody points at anything is held low.
       // The arms of somebody who shoves, without his bent back: level again.
       if (this.over === 'push') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.85 * this.overW);
+      // Hands on the toggles, high beside the head.
+      if (this.reach) for (const [b, k] of [[B.upperarm_l, 1], [B.upperarm_r, -1]]) P.turn(b, 0, 0, 1, k * 0.55 * this.overW);
       if (this.over === 'pistol_idle') for (const b of [B.upperarm_l, B.upperarm_r]) P.turn(b, 1, 0, 0, 0.7 * this.overW);
     } else if (!this.overOn) this.over = null;
     const a = this.action;

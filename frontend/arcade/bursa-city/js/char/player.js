@@ -234,6 +234,7 @@ export class Player extends Person {
   drive(dt) {
     const v = this.vehicle;
     const i = G.input;
+    if (v.aircraft) return; // game/air.js has the stick
     if (v.driver !== this) {
       if (this.free && i.hit('enter')) this.exit();
       return;

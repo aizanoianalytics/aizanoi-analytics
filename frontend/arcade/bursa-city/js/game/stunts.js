@@ -147,7 +147,7 @@ export class Stunts {
   update(dt) {
     const p = G.player;
     const v = p?.vehicle;
-    const live = G.mode === 'play' && v && v.driver === p && !v.wrecked && !G.transit?.ride;
+    const live = G.mode === 'play' && v && v.driver === p && !v.aircraft && !v.wrecked && !G.transit?.ride;
     if (live) {
       this.fly(v, dt);
       this.pass(v, dt);

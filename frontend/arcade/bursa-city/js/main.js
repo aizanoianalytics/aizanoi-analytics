@@ -47,6 +47,7 @@ import { installFares } from './game/fares.js';
 import { installLeisure } from './game/leisure.js';
 import { installPhotoMode } from './ui/photomode.js';
 import { installHelpCard } from './ui/helpcard.js';
+import { installAir } from './game/air.js';
 
 const canvas = document.getElementById('view');
 const bar = document.getElementById('boot-bar');
@@ -177,6 +178,7 @@ function people(world) {
   installLeisure();
   installPhotoMode();
   installHelpCard();
+  installAir();
   rules();
 }
 
@@ -316,7 +318,7 @@ function recall(ride) {
 
 /** Nothing under way that a saved game could not hold. */
 const quiet = () => G.mode === 'play' && G.player.health > 0 && !switching && !G.player.boarding &&
-  !G.missions.active && !G.activities.active && !G.police.level && !G.transit.ride && !G.cam.still;
+  !G.missions.active && !G.activities.active && !G.police.level && !G.transit.ride && !G.cam.still && !G.air.flying;
 
 /** Out cold: the hospital, a bill, and half the night gone. */
 async function hospital() {
@@ -421,7 +423,7 @@ function keys() {
 
 /** "F  Get in" beside a car, unless the bus or a mission has something to say. */
 function hints() {
-  if (G.frame % 8 || G.transit.hint || G.encounters.hint || G.race.hint || G.fares.hint || G.dares.hint || G.leisure.hint) return;
+  if (G.frame % 8 || G.transit.hint || G.encounters.hint || G.race.hint || G.fares.hint || G.dares.hint || G.leisure.hint || G.air.hint) return;
   const p = G.player;
   let text = '';
   if (p.free && p.state === 'foot' && !p.vehicle && !p.boarding) {
@@ -449,6 +451,7 @@ function simulate(dt) {
     G.collect.update(dt);
     discover();
     G.achievements.update?.(dt);
+    G.air.update(dt);
     G.player.update(dt);
     updateLimits();
     G.combat.update(dt);

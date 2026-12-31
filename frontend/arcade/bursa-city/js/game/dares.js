@@ -189,6 +189,7 @@ export class Dares {
       if (idle && far < 4) near = d;
     }
     const v = p.vehicle;
+    if (v?.aircraft) near = null;
     const foot = near?.kind === 'dash';
     const show = near && p.free && !(G.time < this.rest) && !p.boarding && (!v || (v.driver === p && Math.abs(v.speed) < 6)) && !G.encounters.scene?.met ? near : null;
     if (G.frame % 8 === 0 || !show) {

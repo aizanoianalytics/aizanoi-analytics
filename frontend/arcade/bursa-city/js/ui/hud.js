@@ -456,7 +456,10 @@ export function createUI(root = document.body) {
       const g = car.engine?.gear;
       const n = Math.round(Math.abs(car.speed ?? 0) * 3.6);
       if (n !== lastSpeed) { text(kmh, `${n} km/h`); lastSpeed = n; }
-      if (g !== lastGear || !gear.textContent) {
+      if (car.aircraft) {
+        text(gear, `${Math.max(0, Math.round(car.over || 0))} m up`);
+        lastGear = null;
+      } else if (g !== lastGear || !gear.textContent) {
         text(gear, `Gear ${g < 0 ? 'R' : g === 0 ? 'N' : g ?? '–'}`);
         lastGear = g;
       }
