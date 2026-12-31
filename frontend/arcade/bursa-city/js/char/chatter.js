@@ -1,6 +1,7 @@
-/** What people on the pavement say: remarks on the weather, the hour, the place, the player, and phone calls overheard. */
+/** What people on the pavement say: remarks on the weather, the hour, the place, the player, and phone calls and talks overheard. */
 import { G, dist2, pick, rnd } from '../core/g.js';
 import { BARKS } from '../data/barks.js';
+import { KIDS, PAIRS } from '../data/overheard.js';
 
 const HEAR = 9;
 /** Old village centres: x, z, radius. */
@@ -47,6 +48,12 @@ export function topics(ped, { sky, world, player, combat, police, places }) {
   return list;
 }
 
+/** Two who belong together: they walk side by side, or stand and talk. */
+function couple(p) {
+  const mate = p.lead ?? p.mates?.find((m) => !m.gone && m.lead === p) ?? (p.chat || p.talks !== undefined ? p.near?.find((o) => (o.chat || o.talks !== undefined) && dist2(o.pos.x, o.pos.z, p.pos.x, p.pos.z) < 4) : null);
+  return mate && !mate.gone && mate.health > 0 && mate.state === 'foot' ? (p.lead ? [mate, p] : [p, mate]) : [p, null];
+}
+
 function weighted(list) {
   let r = rnd(list.reduce((a, [, w]) => a + w, 0));
   for (const [kind, w] of list) if ((r -= w) <= 0) return kind;
@@ -83,6 +90,13 @@ export class Chatter {
       this.call = { ped, lines: pick(BARKS.phone_call), i: 0, wait: 0 };
       return;
     }
+    const [one, two] = couple(ped);
+    if (two && Math.random() < 0.6) {
+      const child = two.body.scale < 0.88 || one.body.scale < 0.88;
+      const [a, b] = one.body.scale < 0.88 ? [two, one] : [one, two];
+      this.call = { ped: a, other: b, lines: fresh(child ? KIDS : PAIRS), i: 0, wait: 0 };
+      return;
+    }
     const kind = weighted(topics(ped, G));
     if (!kind) return;
     ped.say(fresh(BARKS[kind]));
@@ -92,12 +106,13 @@ export class Chatter {
     if (other && Math.random() < 0.35) this.next = rnd(3.5, 5);
   }
 
-  /** One side of a phone call, line by line, as long as the player stays in earshot. */
+  /** One side of a phone call, or two who talk in turn, line by line, as long as the player stays in earshot. */
   phone(dt, me) {
     const c = this.call;
     if ((c.wait -= dt) > 0) return;
-    const { ped } = c;
-    if (c.i >= c.lines.length || ped.gone || ped.health <= 0 || this.quiet() ||
+    const ped = c.other && c.i % 2 ? c.other : c.ped;
+    const parted = c.other && (c.ped.gone || c.ped.fear || c.other.fear || dist2(c.ped.pos.x, c.ped.pos.z, c.other.pos.x, c.other.pos.z) > 16);
+    if (c.i >= c.lines.length || parted || ped.gone || ped.health <= 0 || this.quiet() ||
         dist2(ped.pos.x, ped.pos.z, me.pos.x, me.pos.z) > (HEAR + 4) ** 2) {
       this.call = null;
       this.next = rnd(6, 11);
@@ -105,6 +120,10 @@ export class Chatter {
     }
     const line = c.lines[c.i++];
     ped.say(line);
+    if (c.other) {
+      ped.lookAt(ped === c.ped ? c.other : c.ped);
+      ped.nextWord = G.time + 8;
+    }
     c.wait = Math.max(2, line.length * 0.062) + 0.5;
   }
 

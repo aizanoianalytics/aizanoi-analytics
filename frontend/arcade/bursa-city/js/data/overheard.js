@@ -1,0 +1,36 @@
+/** What two who walk or stand together say to each other, turn by turn, whoever happens to pass by. */
+export const PAIRS = [
+  ['So he says to me: “Bir çay içelim.” Six hours, Hasan. SIX.', 'And what did he want?', 'I still do not know.'],
+  ['We said we would only look at the curtains.', 'And?', 'We have a sofa now.'],
+  ['My mother is coming on Friday.', 'For how long?', 'She has brought her own pillow.', 'Allah kolaylık versin.'],
+  ['He has bought a drone.', 'What for?', 'To see who parks in his place.', '...I want one too.'],
+  ['The lift is being repaired again.', 'Since when?', 'Since we moved in.'],
+  ['I am on a diet.', 'And the İskender?', 'The İskender was a farewell.'],
+  ['Did you hear? The third floor sold.', 'For how much?!', 'Lower your voice. For THAT much.'],
+  ['She read my cup yesterday.', 'And?', 'A road, a letter, and a man with a moustache.', 'That is the postman, güzelim.'],
+  ['Is your boy still studying?', 'Eighth year.', 'Medicine?', 'Tourism.'],
+  ['I asked for one kilo. ONE.', 'And he said “Is a little more all right?”', 'Four kilos of plums, Ayşe!'],
+  ['Which team are you now?', 'What do you mean, now?', 'Last year you wore the other scarf.', 'That was a present.'],
+  ['The dentist says it has to come out.', 'And you?', 'I said: after the bayram.', 'Which bayram?', 'I did not say which.'],
+  ['Shall we take the metro?', 'Two stops? Let us walk, it is good weather.', 'You have been saying “two stops” since Nilüfer.'],
+  ['He greeted me. He never greets me.', 'He wants something.', 'He asked for the ladder.', 'There you are.'],
+  ['The neighbours complain about my music.', 'What do you play?', 'The darbuka.', 'When?', '...When I feel it.'],
+  ['We need bread.', 'We have bread.', 'That is yesterday’s bread.', 'We need bread.'],
+  ['They have opened a third coffee place here.', 'Good coffee?', 'I would not know. The cup costs as much as my shoes.'],
+  ['My phone is listening to me.', 'Nonsense.', 'I said “carpet” ONCE.'],
+  ['He drives like his father.', 'His father never had an accident!', 'No. But he saw many.'],
+  ['When I was a boy this was all peach trees.', 'You say that every time, baba.', 'And every time it was peach trees.'],
+  ['Who pays?', 'I pay.', 'No, no, I pay.', 'I swear I pay!', 'All right, you pay.', '...I walked right into that.'],
+  ['The gym was a good idea.', 'You go?', 'I pay. It is a start.'],
+  ['Uludağ this weekend?', 'Can you ski?', 'I can eat sucuk on bread and watch others ski.'],
+  ['Did you lock the door?', 'I locked it.', 'And the gas?', '...Turn round. We are going back.'],
+];
+/** A grown-up and a child. The first line is the grown-up’s. */
+export const KIDS = [
+  ['Give me your hand, there are cars.', 'Those cars are standing still.', 'They are thinking about it.'],
+  ['What did you learn at school today?', 'Nothing.', 'All day?', 'We learned it very slowly.'],
+  ['No ice cream before dinner.', 'And after dinner?', 'After dinner it is bedtime.', 'That is a trap!'],
+  ['Do not feed the cat your toast.', 'He is my friend.', 'He is everybody’s friend at lunchtime.'],
+  ['Come along, your grandmother is waiting.', 'Will she pinch my cheek?', 'Certainly.', 'Can we walk slower?'],
+  ['Zip up your coat.', 'I am not cold!', 'I am cold when I look at you.'],
+];

@@ -519,6 +519,14 @@ export class Pilot {
         if (style.law && !car.siren && st.kind === 'signal') {
           const now = signalState(st.road.id, st.node);
           halt = now === 'red' || now === 'ready' || (now === 'amber' && d > (car.speed * car.speed) / (this.mind.patience < 3 ? 11 : 8));
+          // Two lights so close that no car fits between them count as one: no waiting in the middle.
+          const past = this.approach !== st && this.approach.kind === 'signal';
+          if (past && st.s - (this.approach.exit ?? this.approach.s) < car.length + 4) halt = false;
+          const next = this.approach === st && !halt && d > 0 && this.stops[this.stops.indexOf(st) + 1];
+          if (next?.kind === 'signal' && next.s - (st.exit ?? st.s) < car.length + 4 && !(G.time - st.since > 40) && /red|ready/.test(signalState(next.road.id, next.node))) {
+            halt = true;
+            if (d < 9) st.since ??= G.time;
+          }
           if (d < -1.5 || st.entered) halt = false;
           if (halt && d < 9 && car.speed < 0.6) st.red = true;
           if (now === 'green' && st.red) {
@@ -537,7 +545,8 @@ export class Pilot {
           v = Math.min(v, Math.sqrt(2 * brake * Math.max(0, d - 0.35)));
           if (d < 14) this.why = st.kind;
         }
-        break;
+        // On a boulevard the next light may hang right behind this junction.
+        if (halt || d > -1.5) break;
       }
     if (style.law && !car.siren) v = this.zebra(v, brake);
     // Between two rows of cars one feels one's way.

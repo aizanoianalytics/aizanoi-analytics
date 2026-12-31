@@ -361,7 +361,7 @@ export class StreetLife {
     const [fx, fz] = [Math.sin(place.heading), Math.cos(place.heading)];
     const ped = this.peds.person(place.x - fx * 0.5, place.z - fz * 0.5, place.out.y, { heading: place.heading });
     this.through(ped, place, true, () => {
-      this.begin(ped);
+      this.begin(ped, true);
       if (ped.trip.why === 'home') this.give(ped, 'stroll');
       this.peds.stroll(ped);
     });

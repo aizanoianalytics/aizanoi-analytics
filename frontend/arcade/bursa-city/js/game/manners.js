@@ -123,7 +123,7 @@ export class Manners {
           const dz = p.z - v.pos.z;
           const ahead = dx * s + dz * c;
           const right = dz * s - dx * c;
-          if (ahead < 13 || ahead > 30 || right < 3 || right > 14 || Math.abs(p.y - v.pos.y) > 1.4 || !open(p)) continue;
+          if (ahead < 11 || ahead > 34 || (v.pilot.approach && v.pilot.approach.s - v.pilot.s < ahead + 14) || right < 3 || right > 14 || Math.abs(p.y - v.pos.y) > 1.4 || !open(p)) continue;
           return { p, ahead };
         }
     return null;
@@ -131,7 +131,7 @@ export class Manners {
   errand(v) {
     const p = v.pilot;
     const road = p.pts[p.at]?.road;
-    if (!road || road.round || road.link || road.bridge || road.tunnel || RANK[road.cls] > 4 || road.width < 7 || v.length > 6 || p.hold || p.why || (p.approach && p.approach.s - p.s < 45)) return false;
+    if (!road || road.round || road.link || road.bridge || road.tunnel || RANK[road.cls] > 5 || road.width < 6.8 || v.length > 6 || p.why || (p.approach && p.approach.s - p.s < 30)) return false;
     if (p.zebras.some((z) => z.s - p.s > 5 && z.s - p.s < 34)) return false;
     const shop = this.shopFor(v);
     if (!shop) return false;
@@ -426,7 +426,7 @@ export class Manners {
       if (!p || a.task || a.incident || a.park || a.panicUntil || a.flags || v.siren || v.speed < 3 || p.pauseUntil > G.time || dist2(v.pos, eye) > 95 ** 2) continue;
       if (hails && a.kind === 'minibus') {
         if (this.hail(v)) return void (this.next.hail = G.time + rnd(16, 34));
-      } else if (errands && (v.bike ? a.kind === 'courier' : !a.kind) && a.driver?.vehicle === v && this.tasks.size < 3 && Math.random() < 0.3 && this.errand(v)) return void (this.next.errand = G.time + rnd(28, 60));
+      } else if (errands && (v.bike ? a.kind === 'courier' : !a.kind) && a.driver?.vehicle === v && this.tasks.size < 3 && this.errand(v)) return void (this.next.errand = G.time + rnd(28, 60));
     }
   }
 }

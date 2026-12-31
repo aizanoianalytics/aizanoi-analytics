@@ -248,9 +248,10 @@ export class Ped extends Person {
       o.tries = (o.tries ?? 0) + 1;
       if (o.tries > 3) {
         const n = o.way[o.i];
-        if (flat(p, G.camera.position) > 35) this.pos.set(n.x, G.world.height(n.x, n.z, n.y ?? p.y + 1), n.z);
+        if (o.tries < 7 && flat(p, G.camera.position) > 35) this.pos.set(n.x, G.world.height(n.x, n.z, n.y ?? p.y + 1), n.z);
         else if (o.tries > (this.ambient ? 4 : 7)) {
           // A goal behind a wall the map does not know about: not again for a while.
+          if (o.tries > 6) this.idler = true;
           this.avoid = { x: o.to.x, z: o.to.z, until: G.time + 90 };
           return true;
         }
