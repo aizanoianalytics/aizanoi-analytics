@@ -1,4 +1,5 @@
 /** The city as data: height, surfaces, buildings, road graph, and everything one can bump into. */
+import { loadAsset } from '../core/asset.js';
 import { clamp } from '../core/g.js';
 import { inCity } from './bounds.js';
 import { Roofs } from './roofs.js';
@@ -9,9 +10,7 @@ import { storeys } from './liferules.js';
 import { Blocks, firstBytes } from './blocks.js';
 
 const get = async (name, kind = 'arrayBuffer', packed = true) => {
-  const r = await fetch(new URL(`../../data/world/${name}`, import.meta.url));
-  if (!r.ok) throw new Error(`${name}: ${r.status}`);
-  const data = await r[kind]();
+  const data = await loadAsset(new URL(`../../data/world/${name}`, import.meta.url), kind);
   return kind === 'arrayBuffer' && packed ? unpack(data) : data;
 };
 

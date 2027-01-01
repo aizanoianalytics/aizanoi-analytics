@@ -48,7 +48,13 @@ if [[ ${EUID} -eq 0 ]]; then
 fi
 
 render_config() {
-  rendered="$(python3 -c '
+  # Git Bash: only the file opened by native Python needs a Windows path.
+  # Keep paths embedded in the Linux Nginx fixture literal, including /tmp/.
+  local source_file="$example"
+  if command -v cygpath >/dev/null; then
+    source_file="$(cygpath -m "$example")"
+  fi
+  rendered="$(MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' python3 -c '
 import re, sys
 from pathlib import Path
 source, root, web_root, port, htpasswd, lock_config = sys.argv[1:]
@@ -59,7 +65,7 @@ text = re.sub(r"include snippets/([a-z0-9-]+)\.conf;", lambda m: f"include {root
 text = text.replace("/etc/nginx/.htpasswd-aizanoi-cvip-terminal", htpasswd)
 text = text.replace("/etc/nginx/.cvip-terminal-lock-config.js", lock_config)
 sys.stdout.write(text)
-' "$example" "$root" "$web_root" "$port" "$terminal_htpasswd" "$terminal_lock_config")"
+' "$source_file" "$root" "$web_root" "$port" "$terminal_htpasswd" "$terminal_lock_config")"
   if [[ -n "$nginx_worker_user" ]]; then
     printf 'user %s;\n' "$nginx_worker_user"
   fi

@@ -65,6 +65,18 @@ html {
   margin: 12px 0 24px;
   color: #b9b2a2;
 }
+#boot button {
+  align-self: flex-start;
+  padding: 12px 20px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: #a5e7b6;
+  color: #101820;
+  font: inherit;
+  cursor: pointer;
+}
+#boot button + .boot-track { display: none; }
 .boot-track {
   height: 3px;
   background: #2b3540;

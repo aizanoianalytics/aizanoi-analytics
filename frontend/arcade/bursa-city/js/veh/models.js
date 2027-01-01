@@ -2,6 +2,7 @@
  * Vehicle models. All parts of a car are merged into one mesh; doors, wheels and lids move as "bones" of it, and three
  * more bone slots carry the paint, lamps, dents and plate of the single car. So a car costs one draw call plus glass.
  */
+import { loadAsset } from '../core/asset.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { G } from '../core/g.js';
 import { patch } from '../gfx/shading.js';
@@ -448,13 +449,9 @@ export const Models = {
   },
   /** Sends for the files. Called while the city is still being built, so that nobody waits for them afterwards. */
   fetch() {
-    return (this.files ??= fetch(new URL('index.json', dir))
-      .then((r) => r.json())
+    return (this.files ??= loadAsset(new URL('index.json', dir), 'json')
       .then((index) => Object.entries(index).map(([id, about]) => {
-        const file = fetch(new URL(`${id}.glb`, dir)).then(async (r) => {
-          if (!r.ok) throw new Error(`${id}: ${r.status}`);
-          return unglb(await r.arrayBuffer());
-        });
+        const file = loadAsset(new URL(`${id}.glb`, dir)).then(unglb);
         file.catch(() => {}); // whoever awaits it below hears of it
         return [id, about, file];
       })));

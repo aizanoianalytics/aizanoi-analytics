@@ -1,4 +1,5 @@
 /** Loads the surface library. Anything missing is replaced by plain noise so the city can always be drawn. */
+import { loadAsset } from '../core/asset.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { G, seeded } from '../core/g.js';
 import { arrayTexture, texture } from './shading.js';
@@ -15,9 +16,7 @@ export const LAYER = Object.fromEntries(GROUND.map((g, i) => [g[0], i]));
 export async function loadTextures(progress = () => {}) {
   const size = /low/.test(G.settings.quality) ? 256 : 512;
   const T = (G.tex = { metres: GROUND.map((g) => g[1]) });
-  const index = await fetch(new URL('index.json', dir))
-    .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null);
+  const index = await loadAsset(new URL('index.json', dir), 'json').catch(() => null);
   const cols = { facade: index?.facadeCols ?? 1, ground: index?.groundCols ?? 1 };
   let n = 0;
   const load = async (name, opts, make) => {
