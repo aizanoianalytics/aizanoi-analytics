@@ -10,7 +10,7 @@ test('Bursa City: model preloads keep at most eight bodies in flight and drain t
     ok: true,
     async arrayBuffer() {
       peak = Math.max(peak, ++active);
-      await new Promise((resolve) => setImmediate(resolve));
+      await new Promise((resolve) => { setImmediate(resolve); });
       active--;
       return new ArrayBuffer(1);
     },
