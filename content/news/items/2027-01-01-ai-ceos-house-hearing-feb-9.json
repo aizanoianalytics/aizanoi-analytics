@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-01-ai-ceos-house-hearing-feb-9",
+ "title": "House Democrats call five AI chief executives to testify on February 9",
+ "summary": "Incoming House Energy and Commerce Committee chairman Frank Pallone said Anthropic's Dario Amodei, Google's Sundar Pichai, Meta's Mark Zuckerberg, OpenAI's Sam Altman and SpaceX's Elon Musk will appear voluntarily on February 9. Pallone said the panel is ready to deliver strong, enforceable guardrails for AI as Democrats take control of the House and Senate. The hearing follows months of pressure for federal rules on the industry.",
+ "category": "ai",
+ "priority": 58,
+ "publishedAt": "2027-01-01T05:20:00Z",
+ "updatedAt": "2027-01-01T05:20:00Z",
+ "retrievedAt": "2027-01-01T05:10:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "us-congress",
+  "regulation",
+  "hearing"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "CBS News",
+   "url": "https://www.cbsnews.com/news/ai-ceos-to-testify-before-congress-in-february/",
+   "publishedAt": "2026-12-29T16:40:00Z"
+  },
+  {
+   "publisher": "CNBC",
+   "url": "https://www.cnbc.com/2026/12/29/house-democrats-ai-hearing-musk-altman-zuckerberg.html",
+   "publishedAt": "2026-12-29T00:00:00Z"
+  }
+ ]
+}

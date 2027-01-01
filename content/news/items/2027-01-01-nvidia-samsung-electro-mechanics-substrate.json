@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-01-nvidia-samsung-electro-mechanics-substrate",
+ "title": "Nvidia reported to fund 9 trillion won of Samsung Electro-Mechanics substrate lines",
+ "summary": "The Korea Economic Daily reported that Nvidia plans to put about 9 trillion won ($6.1 billion) into Samsung Electro-Mechanics plants in Sejong and Busan making FC-BGA substrates for AI chips, with an agreement possible in January. Full-scale production is targeted for 2029. Neither company has confirmed the amount. Nvidia has said it wants substrate capacity at 2.5 times current levels within three years.",
+ "category": "ai",
+ "priority": 74,
+ "publishedAt": "2027-01-01T05:20:00Z",
+ "updatedAt": "2027-01-01T05:20:00Z",
+ "retrievedAt": "2027-01-01T05:10:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "nvidia",
+  "samsung",
+  "semiconductors"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Semiconductor News",
+   "url": "https://semiconductor.news/nvidia/nvidia-samsung-substrate-investment",
+   "publishedAt": "2026-12-31T10:00:00Z"
+  },
+  {
+   "publisher": "AI123",
+   "url": "https://ai123.com/newshub/22145",
+   "publishedAt": "2026-12-31T09:00:00Z"
+  }
+ ]
+}

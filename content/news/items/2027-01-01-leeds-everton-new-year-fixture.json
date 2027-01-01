@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-01-leeds-everton-new-year-fixture",
+ "title": "Leeds host Everton as the Premier League starts 2027 with a single fixture",
+ "summary": "Leeds United host Everton at Elland Road on Friday at 20:00 GMT in the only Premier League match on New Year's Day and the first fixture of 2027. Daniel Farke's fifth-placed side have 30 points from 18 games after a 5-0 win at Hull. Everton are 14th on 19 points and have not won since early November, though they held Manchester City to a 0-0 draw last time out, and meet City in an EFL Cup semi-final.",
+ "category": "football",
+ "priority": 52,
+ "publishedAt": "2027-01-01T05:20:00Z",
+ "updatedAt": "2027-01-01T05:20:00Z",
+ "retrievedAt": "2027-01-01T05:10:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "leeds",
+  "everton",
+  "premier-league"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Yahoo Sports",
+   "url": "https://sports.yahoo.com/soccer/articles/leeds-united-vs-everton-team-011900017.html",
+   "publishedAt": "2026-12-31T01:19:00Z"
+  },
+  {
+   "publisher": "BBC Sport",
+   "url": "https://www.bbc.co.uk/sport/football/premier-league/scores-fixtures/2027-01",
+   "publishedAt": "2027-01-01T05:00:00Z"
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "id": "2027-01-01-openai-q3-operating-loss-ft",
+ "title": "OpenAI posted a $13.5 billion quarterly loss before a hoped-for 2027 listing",
+ "summary": "The Financial Times reported that OpenAI's third-quarter operating loss reached $13.5 billion, including $2.6 billion of stock-based compensation, exceeding Anthropic's cumulative operating losses since 2021. OpenAI booked roughly $10 billion of revenue in the quarter against Anthropic's $16.96 billion. OpenAI aims to list in the first half of 2027 and is seeking a $1.25 trillion valuation while carrying about $600 billion of planned infrastructure spending through 2030.",
+ "category": "ai",
+ "priority": 82,
+ "publishedAt": "2027-01-01T05:20:00Z",
+ "updatedAt": "2027-01-01T05:20:00Z",
+ "retrievedAt": "2027-01-01T05:10:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "openai",
+  "anthropic",
+  "ipo"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Financial Times",
+   "url": "https://www.ft.com/content/2041badc-7d50-419d-aa76-fa40c01d530a",
+   "publishedAt": "2026-12-28T06:00:00Z"
+  },
+  {
+   "publisher": "Investing.com",
+   "url": "https://www.investing.com/news/stock-market-news/openai-revenue-growth-slows-as-q4-results-miss-targets-ft-reports-5104252",
+   "publishedAt": "2026-12-28T05:18:00Z"
+  },
+  {
+   "publisher": "24/7 Wall St. (via Yahoo Finance)",
+   "url": "https://finance.yahoo.com/technology/ai/articles/openai-lost-more-money-3-151944771.html",
+   "publishedAt": "2026-12-30T15:19:00Z"
+  }
+ ]
+}

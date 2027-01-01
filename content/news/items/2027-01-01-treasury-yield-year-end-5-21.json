@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-01-treasury-yield-year-end-5-21",
+ "title": "10-year Treasury yield ends the year at 5.21%, highest year-end since 1999",
+ "summary": "The 10-year Treasury par yield rose 15 basis points to 5.21% on Dec. 31, finishing 103 basis points above its level a year earlier, according to the Treasury's daily yield curve. The 2-year yield added 15 basis points to 4.98%, its highest since April 2024, and the 30-year climbed 12 basis points to 5.59%. Bloomberg reported the 10-year close was the highest for the final trading day of any year since 1999.",
+ "category": "economy-markets",
+ "priority": 68,
+ "publishedAt": "2027-01-01T05:20:00Z",
+ "updatedAt": "2027-01-01T05:20:00Z",
+ "retrievedAt": "2027-01-01T05:10:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "treasury",
+  "yields",
+  "bonds"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "FEDPOLICY.ORG (Treasury data)",
+   "url": "https://fedpolicy.org/releases/2026-12-31/treasury-par-curve-dec-31-2026",
+   "publishedAt": "2026-12-31T22:00:00Z"
+  },
+  {
+   "publisher": "Bloomberg",
+   "url": "https://www.bloomberg.com/news/articles/2026-12-31/the-us-benchmark-yield-is-set-to-end-the-year-at-25-year-peak",
+   "publishedAt": "2026-12-31T20:00:00Z"
+  }
+ ]
+}

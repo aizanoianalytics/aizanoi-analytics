@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-01-china-december-pmi-contraction",
+ "title": "China's factory activity shrinks for a third consecutive month",
+ "summary": "China's official manufacturing purchasing managers' index came in at 49.5 in December, matching a Reuters poll and up slightly from 49.4 in November, staying below the 50 mark that separates growth from contraction for a third month. The production subindex rose to 51.2 while new orders remained in contraction. The non-manufacturing PMI edged up to 50.0 from 49.7, Xinhua reported.",
+ "category": "economy-markets",
+ "priority": 76,
+ "publishedAt": "2027-01-01T05:20:00Z",
+ "updatedAt": "2027-01-01T05:20:00Z",
+ "retrievedAt": "2027-01-01T05:10:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "china",
+  "economy",
+  "pmi"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Reuters (via Yahoo Finance)",
+   "url": "https://finance.yahoo.com/economy/articles/chinas-factory-sector-extends-contraction-013932242.html",
+   "publishedAt": "2026-12-31T01:39:00Z"
+  },
+  {
+   "publisher": "Xinhua",
+   "url": "https://eng.yidaiyilu.gov.cn/p/0OPAJ3DD.html",
+   "publishedAt": "2026-12-31T09:00:00Z"
+  }
+ ]
+}
