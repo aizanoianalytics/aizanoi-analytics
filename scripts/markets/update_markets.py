@@ -1187,7 +1187,11 @@ def atomic_cutover(public_root: Path) -> str:
         raise ValueError("staging and public roots must share a filesystem for atomic exchange")
     instruments, checksum = validate_staged_cutover(stage)
     # Linux renameat2(RENAME_EXCHANGE): one atomic directory swap; fail closed if unavailable.
+    if sys.platform != 'linux':
+        raise OSError('atomic cutover requires Linux renameat2; public data unchanged')
     libc = ctypes.CDLL(None, use_errno=True)
+    if not hasattr(libc, 'renameat2'):
+        raise OSError('renameat2 unavailable; public data unchanged')
     result = libc.renameat2(-100, os.fsencode(stage), -100, os.fsencode(public_root), 0x2)
     if result:
         error = ctypes.get_errno()

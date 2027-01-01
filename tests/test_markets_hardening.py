@@ -127,6 +127,22 @@ class MarketsHardeningTests(unittest.TestCase):
             failures = mod.validate_crypto_pairs([btc])
         self.assertEqual(failures, [{"market":"crypto", "ticker":"BTC", "provider":"binance", "providerSymbol":"BTCUSDT", "error":"Binance pair missing or not TRADING"}])
 
+    def test_unsupported_cutover_leaves_both_directories_intact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            public = Path(tmp) / 'public'
+            stage = Path(tmp) / 'staging' / 'bootstrap'
+            public.mkdir()
+            stage.mkdir(parents=True)
+            mod.write_json_atomic(public / 'marker.json', {'old': True})
+            mod.write_json_atomic(stage / 'marker.json', {'new': True})
+            with patch.object(mod, 'validate_staged_cutover', return_value=([], 'checked')):
+                with patch.object(mod.sys, 'platform', 'win32'):
+                    with self.assertRaisesRegex(OSError, 'renameat2'):
+                        mod.atomic_cutover(public)
+            self.assertEqual(json.loads((public / 'marker.json').read_text()), {'old': True})
+            self.assertEqual(json.loads((stage / 'marker.json').read_text()), {'new': True})
+
+    @unittest.skipUnless(mod.sys.platform == 'linux', 'real directory exchange requires Linux renameat2')
     def test_atomic_cutover_exchanges_only_validated_complete_staging(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp); public = base / "public"; stage = base / "staging" / "bootstrap"
