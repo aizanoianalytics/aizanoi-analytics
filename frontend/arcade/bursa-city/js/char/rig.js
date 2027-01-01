@@ -5,6 +5,7 @@
  * Clips are stored as rotations against the rest pose in the axes of the model (x left, y up, z forward), so they fit
  * every body whatever the roll of its bones is, and "no rotation" is the rest pose.
  */
+import { loadAsset } from '../core/asset.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { G } from '../core/g.js';
 import { patch } from '../gfx/shading.js';
@@ -208,21 +209,19 @@ function coloursOf(g, pictures) {
 /** Files on their way: asked for while the city is being built, read when it is their turn. */
 const ahead = new Map();
 function get(f) {
-  if (!ahead.has(f)) ahead.set(f, fetch(new URL(f, dir)).then((r) => {
-    if (!r.ok) throw new Error(`${f}: ${r.status}`);
-    return r;
-  }));
+  const kind = f.endsWith('.json') ? 'json' : f.endsWith('.webp') ? 'blob' : 'arrayBuffer';
+  if (!ahead.has(f)) ahead.set(f, loadAsset(new URL(f, dir), kind));
   return ahead.get(f);
 }
 const CLIPS = ['anims', 'anims_extra'];
 export async function fetchPeople() {
-  const index = await (await get('index.json')).clone().json();
+  const index = await get('index.json');
   for (const f of CLIPS.flatMap((c) => [`${c}.glb`, `${c}.json`])) get(f).catch(() => {});
   for (const [id, { variants }] of Object.entries(index)) for (const f of [`${id}.glb`, ...variants.map((_, i) => `${id}_v${i + 1}.webp`)]) get(f).catch(() => {});
 }
 
 async function loadModel(id, index) {
-  const j = open(await unglb(await (await get(`${id}.glb`)).arrayBuffer()));
+  const j = open(await unglb(await get(`${id}.glb`)));
   const skin = j.skins[0].joints.map((i) => B[j.nodes[i].name]);
   const at = [];
   j.skins[0].joints.forEach((i, k) => (at[skin[k]] = j.world(i).p.toArray()));
@@ -246,7 +245,7 @@ async function loadModel(id, index) {
   const { near } = geo;
   const face = faceData({ pos: near.attributes.position.array, nor: near.attributes.normal.array, uv: near.attributes.uv.array, idx: near.index.array }, height, sex === 'female');
   near.setAttribute('face', new THREE.BufferAttribute(face.out, 4));
-  const blobs = await Promise.all([j.blob(0), ...index.variants.map((v, i) => get(`${id}_v${i + 1}.webp`).then((r) => r.blob()))]);
+  const blobs = await Promise.all([j.blob(0), ...index.variants.map((v, i) => get(`${id}_v${i + 1}.webp`))]);
   let pictures = await Promise.all(blobs.map((b) => createImageBitmap(b)));
   let size = pictures[0].width;
   if (/low/.test(G.settings.quality)) {
@@ -450,9 +449,9 @@ export const giveRow = (r) => r >= 0 && free.push(r);
 
 export async function loadPeople(progress = () => {}) {
   const [index, ...files] = await Promise.all([
-    get('index.json').then((r) => r.json()),
+    get('index.json'),
     ...CLIPS.map(async (f) => {
-      const [buf, about] = await Promise.all([get(`${f}.glb`).then((r) => r.arrayBuffer()).then(unglb), get(`${f}.json`).then((r) => r.json())]);
+      const [buf, about] = await Promise.all([get(`${f}.glb`).then(unglb), get(`${f}.json`)]);
       return { buf, about };
     }),
   ]);

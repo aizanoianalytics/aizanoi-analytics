@@ -2,6 +2,7 @@
  * Open-model street, facade, roof, park and yard scenery placed via the instanced LOD Field.
  * The 26 models come from one compact uncompressed GLB and one shared 2048x2048 PBR WebP atlas.
  */
+import { loadAsset } from '../core/asset.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { G, seeded, dist2, clamp } from '../core/g.js';
 import { unglb } from '../gfx/unglb.js';
@@ -190,9 +191,7 @@ function makeAtlasTex(srgb) {
 }
 
 async function fillAtlasTex(tex, file) {
-  const res = await fetch(new URL(file, TEX_DIR));
-  if (!res.ok) throw new Error(`${file}: ${res.status}`);
-  const blob = await res.blob();
+  const blob = await loadAsset(new URL(file, TEX_DIR), 'blob');
   tex.image = await createImageBitmap(blob);
   tex.needsUpdate = true;
   still.set(tex, { opaque: true });
@@ -1355,10 +1354,7 @@ export async function buildScenery(world, field = G.field, group = null, rng = s
   const colMap = makeAtlasTex(true);
   const norMap = makeAtlasTex(false);
   const armMap = makeAtlasTex(false);
-  const glbPromise = fetch(new URL('props.glb', MODEL_DIR)).then((r) => {
-    if (!r.ok) throw new Error(`props.glb: ${r.status}`);
-    return r.arrayBuffer().then(unglb);
-  });
+  const glbPromise = loadAsset(new URL('props.glb', MODEL_DIR)).then(unglb);
   // Decode WebP atlases off-thread via createImageBitmap while guard + placement run on CPU.
   const texPromise = Promise.all([
     fillAtlasTex(colMap, 'atlas_col.webp'),

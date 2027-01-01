@@ -3,6 +3,7 @@
  * lit material in the game (including models loaded later) gets the same haze, street-lamp light, rain, snow and
  * two-step sun shadow without knowing about it.
  */
+import { loadAsset } from '../core/asset.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { G } from '../core/g.js';
 import { still } from './release.js';
@@ -254,10 +255,9 @@ function apply(src, parts, head) {
  *  squeezed; not where four things that have nothing to do with each other share a point, or where a shader divides by the
  *  coarse levels: there the rounding shows as coloured blotches. */
 export async function arrayTexture(url, size, { srgb = false, cols = 1, count, pack = false } = {}) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  const blob = await loadAsset(url, 'blob');
   const plain = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
-  const img = await createImageBitmap(await r.blob(), plain);
+  const img = await createImageBitmap(blob, plain);
   const s = img.width / cols;
   const n = count ?? Math.round(img.height / s) * cols;
   const bytes = size * size * 4;

@@ -617,4 +617,11 @@ function frame(now) {
 boot().catch((e) => {
   console.error(e);
   line.textContent = `Bursa City could not start: ${e.message}`;
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.textContent = 'Reload game';
+  retry.addEventListener('click', () => location.reload());
+  line.after(retry);
+  // The normal language setup runs after the city loads. Keep English if offline.
+  import('./ui/words.js').then(({ language }) => language(G.settings?.lang)).catch(() => {});
 });
