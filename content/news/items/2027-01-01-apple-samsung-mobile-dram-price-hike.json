@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-01-apple-samsung-mobile-dram-price-hike",
+ "title": "Apple said to accept a 30% mobile DRAM increase from Samsung",
+ "summary": "Samsung asked Apple to pay about 30% more for mobile DRAM and Apple agreed, the Seoul Economic Daily reported, citing market tracker Sigmaintell, as memory makers shift capacity toward AI server products. Sigmaintell forecasts mobile DRAM contract prices rising 13% to 21% in the first quarter of 2027, while smartphone NAND storage prices slip 8%. Neither Apple nor Samsung has confirmed the terms.",
+ "category": "technology",
+ "priority": 64,
+ "publishedAt": "2027-01-01T05:20:00Z",
+ "updatedAt": "2027-01-01T05:20:00Z",
+ "retrievedAt": "2027-01-01T05:10:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "apple",
+  "samsung",
+  "memory"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Seoul Economic Daily",
+   "url": "https://en.sedaily.com/business/2026/12/30/smartphone-memory-splits-mobile-dram-up-21-percent-nand",
+   "publishedAt": "2026-12-30T15:40:00Z"
+  },
+  {
+   "publisher": "SamMobile",
+   "url": "https://www.sammobile.com/news/samsung-reportedly-secures-30-mobile-dram-price-hike-from-apple/",
+   "publishedAt": "2026-12-31T13:08:00Z"
+  }
+ ]
+}

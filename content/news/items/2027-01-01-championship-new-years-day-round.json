@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-01-championship-new-years-day-round",
+ "title": "Championship plays a full New Year's Day round across England",
+ "summary": "Twelve Championship fixtures are scheduled on Friday, with Millwall hosting Wolverhampton Wanderers in the early kick-off and Burnley facing Sheffield United later. Elsewhere West Ham visit Bristol City, Cardiff go to Southampton, Wrexham host Bolton and Watford meet Queens Park Rangers. Sky Sports is carrying the entire festive EFL programme live, including the league's New Year's Day slate.",
+ "category": "football",
+ "priority": 48,
+ "publishedAt": "2027-01-01T05:20:00Z",
+ "updatedAt": "2027-01-01T05:20:00Z",
+ "retrievedAt": "2027-01-01T05:10:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "championship",
+  "efl",
+  "fixtures"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Sky Sports",
+   "url": "https://www.skysports.com/football/news/13623781/christmas-and-new-year-football-live-on-sky-sports-premier-league-plus-all-108-efl-matches-from-three-festive-rounds",
+   "publishedAt": "2026-12-29T09:20:00Z"
+  },
+  {
+   "publisher": "BBC Sport",
+   "url": "https://www.bbc.co.uk/sport/football/championship/scores-fixtures/2027-01",
+   "publishedAt": "2027-01-01T05:00:00Z"
+  }
+ ]
+}

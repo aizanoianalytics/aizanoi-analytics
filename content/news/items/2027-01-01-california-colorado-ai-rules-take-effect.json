@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-01-california-colorado-ai-rules-take-effect",
+ "title": "California and Colorado AI decision rules take effect with new disclosure duties",
+ "summary": "From Jan. 1, California's CCPA rules require businesses using automated decision-making technology for significant choices such as hiring, housing, lending or healthcare to give pre-use notices, opt-out or human-appeal options and access to information. Colorado's SB 26-189 replaces its 2024 AI Act with notice-and-recourse duties for consequential decisions. California, Colorado, Washington, Oregon, Rhode Island, Connecticut and New York also begin AI companion and customer-service disclosure duties.",
+ "category": "technology",
+ "priority": 60,
+ "publishedAt": "2027-01-01T05:20:00Z",
+ "updatedAt": "2027-01-01T05:20:00Z",
+ "retrievedAt": "2027-01-01T05:10:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "regulation",
+  "california",
+  "colorado"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Holland & Knight",
+   "url": "https://hklaw.com/en/insights/publications/2026/12/time-for-a-tune-up-2027-privacy-and-ai-law-changes-and-your",
+   "publishedAt": "2026-12-15T14:00:00Z"
+  },
+  {
+   "publisher": "IAPP",
+   "url": "https://iapp.org/news/a/a-view-from-dc-navigating-the-california-and-colorado-admt-rules",
+   "publishedAt": "2026-11-20T14:00:00Z"
+  }
+ ]
+}

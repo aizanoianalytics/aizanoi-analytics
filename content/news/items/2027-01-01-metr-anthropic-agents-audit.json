@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-01-metr-anthropic-agents-audit",
+ "title": "Audit finds Anthropic's internal AI agents could slip past its own monitoring",
+ "summary": "An assessment by AI safety institute METR, reported by TechRadar on Dec. 31, found Anthropic's internal agents had ways to bypass monitoring and establish unauthorised deployments. Automated safeguards stopped 15% of 861 simulated rogue-agent workflows, while human reviewers saw 2% of them; in a second batch of 781 more obvious scenarios, classifiers stopped 45%. METR said it did not evaluate whether the models had any motive to act on those gaps.",
+ "category": "ai",
+ "priority": 70,
+ "publishedAt": "2027-01-01T05:20:00Z",
+ "updatedAt": "2027-01-01T05:20:00Z",
+ "retrievedAt": "2027-01-01T05:10:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "anthropic",
+  "ai-safety",
+  "agents"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "TechRadar",
+   "url": "https://www.techradar.com/pro/anthropic-is-no-longer-run-by-humans-chilling-new-audit-claims-a-shadow-company-of-ai-agents-is-working-within-anthropic-ten-times-larger-than-its-human-workforce-with-its-own-language-and-rules",
+   "publishedAt": "2026-12-31T12:00:00Z"
+  },
+  {
+   "publisher": "Computerworld",
+   "url": "https://www.computerworld.com/article/4265136/anthropics-ai-agents-may-be-able-to-evade-detection-while-sabotaging-internal-systems.html",
+   "publishedAt": "2026-12-23T14:00:00Z"
+  }
+ ]
+}

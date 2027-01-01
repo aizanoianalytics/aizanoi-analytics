@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-01-gold-worst-year-2013-silver-1981",
+ "title": "Gold posts worst year since 2013 while silver suffers biggest drop since 1981",
+ "summary": "Gold ended 2026 down about 17%, its weakest annual showing since 2013 and roughly 36% below January's record $5,594.82 an ounce, as expected Fed rate rises and a strong dollar weighed on bullion. Spot gold rose 0.8% to $3,552.65 on the final trading day. Silver fell almost 42% over the year, its worst loss since 1981, after January's spike to $120 unwound.",
+ "category": "economy-markets",
+ "priority": 62,
+ "publishedAt": "2027-01-01T05:20:00Z",
+ "updatedAt": "2027-01-01T05:20:00Z",
+ "retrievedAt": "2027-01-01T05:10:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "gold",
+  "silver",
+  "commodities"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Reuters (via MINING.COM)",
+   "url": "https://www.mining.com/web/fed-rate-hike-fears-drag-gold-price-towards-worst-annual-loss-since-2013",
+   "publishedAt": "2026-12-31T08:57:00Z"
+  },
+  {
+   "publisher": "BullionVault",
+   "url": "https://www.bullionvault.com/gold-news/gold-price-news/gold-silver-price-2026-123120261",
+   "publishedAt": "2026-12-31T12:31:00Z"
+  }
+ ]
+}
