@@ -59,7 +59,8 @@ def read_workbook(path: Path) -> tuple[str, str, list[str], list[list[object]]]:
             raise ValueError("Could not resolve the 'db' worksheet relationship")
         target = relation.get("Target", "").lstrip("/")
         sheet_path = target if target.startswith("xl/") else "xl/" + target
-        sheet_path = str(Path(sheet_path))
+        # XLSX member names use forward slashes even on Windows.
+        sheet_path = Path(sheet_path).as_posix()
         xml = ET.fromstring(archive.read(sheet_path))
 
         parsed_rows: list[list[object]] = []
