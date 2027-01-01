@@ -1,0 +1,41 @@
+{
+ "id": "2027-01-01-fcc-starcloud-orbital-data-centers",
+ "title": "FCC clears Starcloud to operate up to 88,000 orbital data centers",
+ "summary": "The FCC's Space Bureau authorised Starcloud, a Redmond, Washington startup backed by Nvidia, to operate up to 88,000 data-center satellites in low Earth orbit, with deployment due to begin by December 2033 and finish by December 2040. It is the agency's second orbital-computing approval after SpaceX won clearance in November for up to one million Starmind modules. The order denied petitions asking for environmental conditions.",
+ "category": "technology",
+ "priority": 72,
+ "publishedAt": "2027-01-01T05:20:00Z",
+ "updatedAt": "2027-01-01T05:20:00Z",
+ "retrievedAt": "2027-01-01T05:10:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "fcc",
+  "space",
+  "data-centers"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "GeekWire",
+   "url": "https://www.geekwire.com/2026/fcc-authorizes-starcloud-88000-data-center-satellites",
+   "publishedAt": "2026-12-31T18:45:00Z"
+  },
+  {
+   "publisher": "Al Jazeera",
+   "url": "https://www.aljazeera.com/economy/2026/12/31/fcc-approves-second-us-data-centre-project-in-space",
+   "publishedAt": "2026-12-31T18:00:00Z"
+  },
+  {
+   "publisher": "Bloomberg",
+   "url": "https://www.bloomberg.com/news/articles/2026-12-31/nvidia-backed-startup-wins-fcc-approval-for-orbital-data-centers",
+   "publishedAt": "2026-12-31T19:17:00Z"
+  }
+ ]
+}
