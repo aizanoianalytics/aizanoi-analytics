@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-02-jensen-huang-ces-2027-return",
+ "title": "Jensen Huang returns to CES stage as Nvidia faces chip-smuggling scrutiny",
+ "summary": "Nvidia CEO Jensen Huang is set to appear at a Nvidia showcase for journalists and analysts during CES 2027, his first big public stage since stepping down and returning to the helm amid an extramarital affair scandal and allegations of Nvidia chip smuggling to China. The show opens Jan. 6 in Las Vegas: AMD's Lisa Su and Intel's Lip-Bu Tan join Lenovo Tech World, Qualcomm's Cristiano Amon keynotes CES Foundry, and Samsung, SK hynix and Micron all exhibit AI memory.",
+ "category": "technology",
+ "priority": 57,
+ "publishedAt": "2027-01-02T05:20:00Z",
+ "updatedAt": "2027-01-02T05:20:00Z",
+ "retrievedAt": "2027-01-02T05:00:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "nvidia",
+  "ces",
+  "semiconductors"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "The Herald Business",
+   "url": "https://biz.heraldcorp.com/article/10985809",
+   "publishedAt": "2027-01-02T00:00:00Z"
+  },
+  {
+   "publisher": "Mashable",
+   "url": "https://mashable.com/article/nvidia-jensen-huang-ces-2027-appearance",
+   "publishedAt": "2026-12-22T00:00:00Z"
+  }
+ ]
+}

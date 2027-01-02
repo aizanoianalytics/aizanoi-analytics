@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-02-south-korea-record-december-exports",
+ "title": "South Korea exports hit record $141.3bn in December on AI chip boom",
+ "summary": "South Korea's December exports more than doubled from a year earlier to a record $141.3 billion, led by semiconductor shipments of $74.45 billion, up 258.5%. Imports rose 39% to $79.72 billion for a record monthly surplus of $61.58 billion. Full-year exports rose 68.2% to $1.19 trillion, the biggest annual gain since 1973, and the 2026 trade surplus reached $404.8 billion. The ministry expects Korea to rank as the world's fourth-largest exporter.",
+ "category": "economy-markets",
+ "priority": 62,
+ "publishedAt": "2027-01-02T05:20:00Z",
+ "updatedAt": "2027-01-02T05:20:00Z",
+ "retrievedAt": "2027-01-02T05:00:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "south-korea",
+  "exports",
+  "semiconductors"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Yonhap News Agency",
+   "url": "https://en.yna.co.kr/view/AEN20270101001452320",
+   "publishedAt": "2027-01-01T01:24:00Z"
+  },
+  {
+   "publisher": "Reuters via Yahoo Finance",
+   "url": "https://finance.yahoo.com/economy/articles/south-korea-exports-post-best-010537434.html",
+   "publishedAt": "2027-01-01T01:05:00Z"
+  }
+ ]
+}

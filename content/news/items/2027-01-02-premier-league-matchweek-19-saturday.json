@@ -1,0 +1,46 @@
+{
+ "id": "2027-01-02-premier-league-matchweek-19-saturday",
+ "title": "Arsenal and Liverpool host winnable games as Premier League midpoint arrives",
+ "summary": "Premier League matchweek 19 continues Saturday with seven matches: Brighton host Manchester United at 12:30 GMT, leaders Arsenal welcome bottom club Ipswich at 15:00, Liverpool face Coventry, Brentford host Crystal Palace, Nottingham Forest play Fulham, Sunderland meet Hull and Bournemouth take on Aston Villa at 17:30. Arsenal lead Manchester City by six points; Sunday brings Chelsea v Newcastle and City v Tottenham.",
+ "category": "football",
+ "priority": 56,
+ "publishedAt": "2027-01-02T05:20:00Z",
+ "updatedAt": "2027-01-02T05:20:00Z",
+ "retrievedAt": "2027-01-02T05:00:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "premier-league",
+  "arsenal",
+  "matchweek-19"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Premier League",
+   "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-202627-premier-league-season",
+   "publishedAt": "2026-10-19T00:00:00Z"
+  },
+  {
+   "publisher": "Arsenal.com",
+   "url": "https://www.arsenal.com/news/preview-arsenal-v-ipswich-town-aobWx1z4YHI7",
+   "publishedAt": "2027-01-01T00:00:00Z"
+  },
+  {
+   "publisher": "The Guardian",
+   "url": "https://www.theguardian.com/football/premierleague/fixtures/2027/Jan/02",
+   "publishedAt": "2027-01-02T00:00:00Z"
+  },
+  {
+   "publisher": "Yahoo Sports",
+   "url": "https://sports.yahoo.com/betting/articles/arsenal-vs-ipswich-prediction-odds-020832185.html",
+   "publishedAt": "2027-01-02T02:08:00Z"
+  }
+ ]
+}

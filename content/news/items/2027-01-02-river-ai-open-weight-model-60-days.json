@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-02-river-ai-open-weight-model-60-days",
+ "title": "River AI releases 2.66-trillion-parameter open-weight model built in 60 days",
+ "summary": "California startup River AI published River-1-Base, a 2.66-trillion-parameter mixture-of-experts base model that activates about 52.8 billion parameters per token. The company says four people built it in roughly 60 days on 2,304 Nvidia GB300 GPUs for an estimated $7.5 million in computing. The open weights total 5.32 TB on Hugging Face under a licence requiring derivatives to keep 'River' in the name. River's own tests put it ahead of DeepSeek-V4-Pro-Base on coding and maths; external verification is pending.",
+ "category": "ai",
+ "priority": 60,
+ "publishedAt": "2027-01-02T05:20:00Z",
+ "updatedAt": "2027-01-02T05:20:00Z",
+ "retrievedAt": "2027-01-02T05:00:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "river-ai",
+  "open-weights",
+  "models"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Euronews",
+   "url": "https://www.euronews.com/next/2027/01/01/four-people-60-days-could-this-new-ai-model-challenge-the-tech-giants",
+   "publishedAt": "2027-01-01T14:28:00Z"
+  },
+  {
+   "publisher": "Hugging Face",
+   "url": "https://huggingface.co/riverai-org/River-1-Base",
+   "publishedAt": "2026-12-31T18:00:00Z"
+  }
+ ]
+}

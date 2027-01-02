@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-02-google-gemini-flash-api-price-double",
+ "title": "Google doubles Gemini 3.8 and 3.6 Flash API prices for 2027",
+ "summary": "Google's Gemini API pricing took effect Jan. 1 with Gemini 3.8 Flash and 3.6 Flash rates doubling across paid tiers: standard input rose from $0.75 to $1.50 per million tokens and output from $3.75 to $7.50, with Batch, Flex, Priority, context caching and cache storage also doubling. Google's pricing page lists the new rates; Forkast News noted the change applies to paid usage tiers and that output billing includes thinking tokens.",
+ "category": "technology",
+ "priority": 58,
+ "publishedAt": "2027-01-02T05:20:00Z",
+ "updatedAt": "2027-01-02T05:20:00Z",
+ "retrievedAt": "2027-01-02T05:00:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "google",
+  "gemini",
+  "pricing"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Google AI for Developers",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing",
+   "publishedAt": "2027-01-01T00:00:00Z"
+  },
+  {
+   "publisher": "Forkast News via Yahoo Finance",
+   "url": "https://finance.yahoo.com/technology/ai/articles/google-schedules-gemini-3-8-084343356.html",
+   "publishedAt": "2026-11-06T08:43:00Z"
+  }
+ ]
+}

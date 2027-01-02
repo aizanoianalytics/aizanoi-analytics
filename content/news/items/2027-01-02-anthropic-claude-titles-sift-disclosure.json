@@ -1,0 +1,37 @@
+{
+ "id": "2027-01-02-anthropic-claude-titles-sift-disclosure",
+ "title": "Anthropic says Claude chat titles went to fraud vendor Sift for over two years",
+ "summary": "Anthropic disclosed that Claude web and desktop apps unintentionally sent chat, project and artifact titles to fraud-prevention vendor Sift from June 2024 to December 2026, along with page addresses from pre-filled prompts and, for some mobile users, location data. Titles can quote prompts word for word. Anthropic said full conversations were not shared and Sift is deleting the data; CTO Rahul Patil promised a vendor audit and privacy principles after the company also removed a desktop device-check module.",
+ "category": "ai",
+ "priority": 74,
+ "publishedAt": "2027-01-02T05:20:00Z",
+ "updatedAt": "2027-01-02T05:20:00Z",
+ "retrievedAt": "2027-01-02T05:00:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "anthropic",
+  "claude",
+  "privacy",
+  "sift"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "The Verge",
+   "url": "https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift",
+   "publishedAt": "2027-01-01T00:00:00Z"
+  },
+  {
+   "publisher": "Claude Help Center",
+   "url": "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+   "publishedAt": "2027-01-01T00:00:00Z"
+  }
+ ]
+}
