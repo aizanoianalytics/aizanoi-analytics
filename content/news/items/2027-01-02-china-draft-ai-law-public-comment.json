@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-02-china-draft-ai-law-public-comment",
+ "title": "China publishes full draft AI law with fines and power to shut down models",
+ "summary": "China's NPC Standing Committee published the full 81-article draft Artificial Intelligence Law on Dec. 31, opening public comment until Jan. 29. It says AI must stay under human control, requires providers to guard against extreme risks such as autonomous escape or manipulation of humans, sets fines up to 10 million yuan and lets authorities order a system shut down or destroyed in serious cases. It also covers foreign providers serving China and would let Beijing counter discriminatory foreign AI curbs.",
+ "category": "ai",
+ "priority": 68,
+ "publishedAt": "2027-01-02T05:20:00Z",
+ "updatedAt": "2027-01-02T05:20:00Z",
+ "retrievedAt": "2027-01-02T05:00:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "china",
+  "regulation",
+  "ai-law"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Associated Press",
+   "url": "https://apnews.com/article/e34d158cbfe2de7c2b17d6243a0eba77",
+   "publishedAt": "2027-01-01T00:00:00Z"
+  },
+  {
+   "publisher": "The Next Web",
+   "url": "https://thenextweb.com/news/china-ai-law-draft-full-text-fines-countermeasures",
+   "publishedAt": "2027-01-01T10:25:00Z"
+  }
+ ]
+}

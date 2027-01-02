@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-02-new-york-raise-act-ai-incident-reporting",
+ "title": "New York's RAISE Act opens frontier AI incident reporting with six firms registered",
+ "summary": "New York's RAISE Act took effect Jan. 1, requiring frontier AI developers operating in the state to report critical safety incidents within 72 hours and to alert law enforcement within 24 hours where death or serious injury is possible. The state registry opened with Anthropic, Alphabet, Meta, Microsoft, OpenAI and SpaceX Super Intelligence. Illinois began similar reporting rules, with outside audits required from 2028. First violations can draw fines up to $1 million.",
+ "category": "ai",
+ "priority": 82,
+ "publishedAt": "2027-01-02T05:20:00Z",
+ "updatedAt": "2027-01-02T05:20:00Z",
+ "retrievedAt": "2027-01-02T05:00:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "regulation",
+  "new-york",
+  "ai-safety"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Fortune",
+   "url": "https://fortune.com/article/hochul-raise-act-ai-safety-72-hours-openai-google-spacex/",
+   "publishedAt": "2027-01-01T22:37:00Z"
+  },
+  {
+   "publisher": "Reuters",
+   "url": "https://www.reuters.com/legal/litigation/new-yorks-ai-safety-law-takes-effect-requiring-developers-report-critical-2027-01-01",
+   "publishedAt": "2027-01-01T00:00:00Z"
+  }
+ ]
+}

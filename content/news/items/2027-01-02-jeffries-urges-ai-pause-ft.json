@@ -1,0 +1,31 @@
+{
+ "id": "2027-01-02-jeffries-urges-ai-pause-ft",
+ "title": "Incoming House Speaker Jeffries calls for pause on advanced AI development",
+ "summary": "In an FT interview, incoming US House Speaker Hakeem Jeffries said development of advanced AI models should slow and pause until their safety can be assured, and said he is watching concerns about an AI bubble. Democrats take control of Congress on Jan. 3, and the heads of Anthropic, Google, Meta, OpenAI and SpaceX are due before the House Energy and Commerce Committee on Feb. 9. Jeffries backed mandatory independent safety testing last month.",
+ "category": "ai",
+ "priority": 67,
+ "publishedAt": "2027-01-02T05:20:00Z",
+ "updatedAt": "2027-01-02T05:20:00Z",
+ "retrievedAt": "2027-01-02T05:00:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "us-congress",
+  "jeffries",
+  "regulation"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Reuters via US News",
+   "url": "https://www.usnews.com/news/politics/articles/2027-01-01/incoming-us-house-speaker-jeffries-urges-ai-pause-ft-reports",
+   "publishedAt": "2027-01-01T13:34:00Z"
+  }
+ ]
+}

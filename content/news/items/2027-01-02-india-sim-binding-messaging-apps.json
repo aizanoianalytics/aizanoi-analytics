@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-02-india-sim-binding-messaging-apps",
+ "title": "India's SIM-binding rule takes effect for WhatsApp, Telegram and other apps",
+ "summary": "India's Department of Telecommunications rules took effect Jan. 1, requiring messaging apps named in the directions, including WhatsApp, Telegram, Signal, Arattai, ShareChat and JioChat, to register new accounts only when the linked SIM is present in the device. Existing accounts face automated checks, in-app prompts and phased restrictions, with eventual logout for non-compliance. Web versions still work on computers linked to a SIM-bound phone; WhatsApp has begun testing a SIM permission setting.",
+ "category": "technology",
+ "priority": 64,
+ "publishedAt": "2027-01-02T05:20:00Z",
+ "updatedAt": "2027-01-02T05:20:00Z",
+ "retrievedAt": "2027-01-02T05:00:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "india",
+  "whatsapp",
+  "regulation"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "DD News",
+   "url": "https://ddnews.gov.in/en/sim-binding-mandatory-for-messaging-apps-from-january-1-2027-existing-users-to-get-transition-period",
+   "publishedAt": "2026-12-12T14:52:00Z"
+  },
+  {
+   "publisher": "Moneycontrol",
+   "url": "https://www.moneycontrol.com/technology/sim-binding-now-in-effect-for-whatsapp-telegram-and-six-other-apps-what-users-in-india-should-know-article-14114963.html",
+   "publishedAt": "2027-01-01T07:11:00Z"
+  }
+ ]
+}

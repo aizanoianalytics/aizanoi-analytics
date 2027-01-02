@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-02-openai-codex-app-code-upload-bug",
+ "title": "OpenAI says Codex desktop app uploaded local code even with analytics off",
+ "summary": "OpenAI Codex lead Thibault Sottiaux confirmed a bug shipped in June made the Codex desktop app send local code changes to OpenAI after a turn even when analytics was disabled, saying servers stored the data without processing it and that training opt-outs were honoured. Security firm Mooth and a GitHub tester reported uploads of up to about 1 MB per turn, including files the user never mentioned and test keys. OpenAI disabled the feature; deletion was revised from one day to about five.",
+ "category": "technology",
+ "priority": 63,
+ "publishedAt": "2027-01-02T05:20:00Z",
+ "updatedAt": "2027-01-02T05:20:00Z",
+ "retrievedAt": "2027-01-02T05:00:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "openai",
+  "codex",
+  "privacy"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "The Next Web",
+   "url": "https://thenextweb.com/news/openai-codex-bug-code-uploads-analytics-off",
+   "publishedAt": "2027-01-01T10:11:00Z"
+  },
+  {
+   "publisher": "GitHub",
+   "url": "https://github.com/openai/codex/issues/71902",
+   "publishedAt": "2026-12-31T00:00:00Z"
+  }
+ ]
+}

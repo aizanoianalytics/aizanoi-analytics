@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-02-leeds-everton-calvert-lewin",
+ "title": "Leeds beat Everton 3-1 as Calvert-Lewin haunts former club",
+ "summary": "Dominic Calvert-Lewin scored against former club Everton as Leeds United won 3-1 at Elland Road on New Year's Day, after Noah Okafor and Sean Longstaff put the hosts 3-0 up inside 24 minutes. Charly Alcaraz replied late. Leeds moved to fourth on goal difference above Liverpool and extended their unbeaten home league run to 13 matches with a fifth straight home win; Everton, booed off again, remain 14th.",
+ "category": "football",
+ "priority": 61,
+ "publishedAt": "2027-01-02T05:20:00Z",
+ "updatedAt": "2027-01-02T05:20:00Z",
+ "retrievedAt": "2027-01-02T05:00:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "leeds",
+  "everton",
+  "premier-league"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Sky Sports",
+   "url": "https://www.skysports.com/football/leeds-united-vs-everton/report/559629",
+   "publishedAt": "2027-01-01T23:48:00Z"
+  },
+  {
+   "publisher": "ESPN",
+   "url": "https://www.espn.com/soccer/match/_/gameId/401879182",
+   "publishedAt": "2027-01-01T22:00:00Z"
+  }
+ ]
+}

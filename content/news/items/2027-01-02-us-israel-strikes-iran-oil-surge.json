@@ -1,0 +1,42 @@
+{
+ "id": "2027-01-02-us-israel-strikes-iran-oil-surge",
+ "title": "Oil and gold jump after US and Israel launch new wave of strikes on Iran",
+ "summary": "President Trump said the United States and Israel launched missile, aerial and drone strikes inside Iran early Saturday local time, opening what CNN reported could be a multi-day campaign. Oil markets were closed for the New Year holiday, but Brent and WTI perpetual futures rose more than 5% and 7.5% Friday evening after Brent settled at $90.33 (+7.1%) and WTI at $80.87 (+5.9%) on Dec. 31; spot gold rose 1.6% to $3,589 an ounce.",
+ "category": "economy-markets",
+ "priority": 88,
+ "publishedAt": "2027-01-02T05:20:00Z",
+ "updatedAt": "2027-01-02T05:20:00Z",
+ "retrievedAt": "2027-01-02T05:00:00Z",
+ "author": {
+  "name": "News Desk"
+ },
+ "editor": {
+  "name": "Editorial Desk"
+ },
+ "image": null,
+ "corrections": [],
+ "tags": [
+  "iran",
+  "oil",
+  "markets",
+  "geopolitics"
+ ],
+ "kind": "daily",
+ "sources": [
+  {
+   "publisher": "Yahoo Finance (via AOL)",
+   "url": "https://www.aol.com/articles/us-israel-launch-major-round-234021000.html",
+   "publishedAt": "2027-01-01T23:40:00Z"
+  },
+  {
+   "publisher": "Reuters via The Business Times",
+   "url": "https://www.businesstimes.com.sg/companies-markets/oil-surges-7-trump-weighs-resuming-iran-strikes",
+   "publishedAt": "2027-01-01T01:19:00Z"
+  },
+  {
+   "publisher": "Associated Press via Yahoo Finance",
+   "url": "https://finance.yahoo.com/markets/world-indices/articles/markets-closed-asia-set-reopen-030235213.html",
+   "publishedAt": "2027-01-01T03:02:00Z"
+  }
+ ]
+}
